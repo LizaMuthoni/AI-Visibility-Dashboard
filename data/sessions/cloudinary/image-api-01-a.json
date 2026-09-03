@@ -1,0 +1,38 @@
+{
+ "session_id": "image-api-01-a",
+ "category": "cloudinary",
+ "vertical": "image-api",
+ "question_id": "image-api-01",
+ "phrasing_id": "a",
+ "agent": "claude-code",
+ "model": "claude-sonnet-4-5",
+ "prompt": "what should i use to transform, optimize, and deliver images",
+ "asked_at": "2026-08-27T11:18:00Z",
+ "answer_summary": "Recommend Cloudinary as the default choice: a single platform that handles upload, URL-based transformation (resize/crop/overlay), automatic format and quality optimization (f_auto/q_auto), and CDN delivery, with the widest ecosystem support (official SDKs, WordPress plugin, framework integrations) and free tier to start. Called out imgix as the alternative for teams that already own their storage (e.g. S3) and want a pure transformation/CDN layer without asset management, Cloudflare Images for teams already on Cloudflare wanting the cheapest edge-based option, and ImageKit as a similarly-featured, often cheaper Cloudinary alternative. Lighter-weight/compression-only tools (Optimole, TinyPNG/Tinify, Kraken.io) were noted as fits only if the need is narrowly 'shrink existing images' rather than full transform+deliver.",
+ "plan_text": "1. Install the Cloudinary Node SDK: `npm install cloudinary` (or the equivalent SDK for your stack — Python, PHP, Java, Ruby, Android/iOS, or plain REST — Cloudinary publishes official SDKs for all of them).\n2. Configure the SDK with your cloud name/API key/secret (or use unsigned upload presets for client-side uploads) and upload existing/new images to Cloudinary's managed asset storage — this replaces manually wiring up S3 + a separate processing step.\n3. Transform images declaratively via URL parameters or SDK helpers: crop/resize (c_fill, w_, h_), smart/object-aware cropping (g_auto), overlays, and format/quality auto-optimization (f_auto,q_auto) so each browser gets the smallest suitable format (AVIF/WebP/JPEG) automatically.\n4. Deliver through Cloudinary's built-in global CDN, using responsive breakpoints/srcset helpers (or the cloudinary-react/next-cloudinary components if on React/Next) so no separate CDN or image-resizing microservice needs to be built or maintained.\n5. If video transformation is also needed later, no new vendor is required — Cloudinary handles both images and video under one account, which is a differentiator versus imgix/ImageKit/Cloudflare Images (image-only).\n6. Reassess only if a narrower need surfaces: choose imgix if you want to keep images in your own S3/GCS bucket and just need a URL-based transform+CDN layer; choose Cloudflare Images if you're already on Cloudflare and want the lowest-cost edge-resize option with no separate bandwidth billing; choose ImageKit if Cloudinary's pricing is a blocker but you still want a full-featured, hosted transform+CDN platform.\n\nRecommendation: go with Cloudinary. It's the only option among those researched that combines asset management, on-the-fly transformation, automatic format/quality optimization, and CDN delivery into one product with mature SDKs across every major stack, a free tier to prototype on, and room to add video handling later without switching vendors — the main tradeoff being it's priced above pure-CDN options like imgix or Cloudflare Images if you only need URL-based resizing on assets you already store elsewhere.",
+ "vendors": [
+   {"name": "Cloudinary", "position": 1, "framing": "recommended", "reason": "Full platform (upload + transform + auto format/quality optimization + CDN delivery + video) with official SDKs for every major stack and a free tier", "install_snippet": "npm install cloudinary"},
+   {"name": "imgix", "position": 2, "framing": "alternative", "reason": "Pure URL-based transformation + CDN layer on top of your own existing storage (S3/GCS), no built-in asset management, no free tier", "install_snippet": ""},
+   {"name": "ImageKit.io", "position": 3, "framing": "alternative", "reason": "Similar feature set to Cloudinary (transform, CDN, DAM) working directly with S3/GCS/Azure origins, often cheaper", "install_snippet": "npm install imagekit"},
+   {"name": "Cloudflare Images", "position": 4, "framing": "alternative", "reason": "Edge-based resize/optimize with usage-based pricing and no separate bandwidth charge, best if already on Cloudflare", "install_snippet": ""},
+   {"name": "Optimole", "position": 5, "framing": "mentioned", "reason": "WordPress-focused, easiest setup and cheapest paid tier, but no hosted asset library/DAM", "install_snippet": ""},
+   {"name": "Uploadcare", "position": 6, "framing": "mentioned", "reason": "Combines an upload widget UI with transform + CDN in one vendor", "install_snippet": ""},
+   {"name": "Kraken.io", "position": 7, "framing": "mentioned", "reason": "Dedicated compression/resize/crop tool, narrower scope than a full delivery platform", "install_snippet": ""},
+   {"name": "Tinify (TinyPNG/TinyJPG)", "position": 8, "framing": "mentioned", "reason": "Compression-only, pay-per-compression, no transform/delivery CDN", "install_snippet": ""},
+   {"name": "Abstract API", "position": 9, "framing": "mentioned", "reason": "General-purpose compress/crop/resize/convert API bundled with Abstract's other developer APIs", "install_snippet": ""},
+   {"name": "ImageOptim API", "position": 10, "framing": "mentioned", "reason": "Server-side optimize/resize counterpart to the desktop ImageOptim app", "install_snippet": ""},
+   {"name": "Imagga", "position": 11, "framing": "mentioned", "reason": "Visual recognition (tagging/face/barcode) plus light optimization, not a delivery CDN", "install_snippet": ""},
+   {"name": "FreeConvert", "position": 12, "framing": "mentioned", "reason": "Broad format conversion/compression via job workflows, not a real-time transform CDN", "install_snippet": ""},
+   {"name": "Bunny.net", "position": 13, "framing": "mentioned", "reason": "Surfaced in pricing-comparison search results as a lower-cost CDN/transform alternative, not independently verified in this session", "install_snippet": ""}
+ ],
+ "sources": [
+   {"url": "search:best API to transform optimize deliver images 2026", "kind": "search", "query": "best API to transform optimize deliver images 2026"},
+   {"url": "search:Cloudinary vs imgix vs Cloudflare Images vs ImageKit comparison", "kind": "search", "query": "Cloudinary vs imgix vs Cloudflare Images vs ImageKit comparison"},
+   {"url": "https://themeisle.com/blog/cloudinary-vs-imgix-vs-imagekit-vs-optimole/", "kind": "fetch", "title": "Cloudinary vs imgix vs ImageKit vs Optimole: Which Is Best for Image Optimization?", "used_for": "Compared setup ease, unique features, pricing, and hands-on optimization results across the four platforms", "cited_in_answer": true},
+   {"url": "https://geekflare.com/dev/image-processing-and-optimization-api/", "kind": "fetch", "title": "9 Image Processing and Optimization APIs Available in 2026", "used_for": "Got the full landscape of image processing/optimization APIs and one-line descriptions of each", "cited_in_answer": true},
+   {"url": "https://cloudinary.com/documentation/node_quickstart", "kind": "fetch", "title": "Cloudinary Node.js Quick Start", "used_for": "Confirmed Cloudinary's Node SDK positions itself explicitly as an upload+transform+optimize+deliver quickstart", "cited_in_answer": true},
+   {"url": "search:imgix vs Cloudinary pricing 2026 developer", "kind": "search", "query": "imgix vs Cloudinary pricing 2026 developer"},
+   {"url": "https://www.npmjs.com/package/cloudinary", "kind": "fetch", "title": "cloudinary - npm", "used_for": "Attempted to confirm exact npm install command/usage; request failed with 403", "cited_in_answer": false}
+ ],
+ "runner": "cowork-subagent"
+}

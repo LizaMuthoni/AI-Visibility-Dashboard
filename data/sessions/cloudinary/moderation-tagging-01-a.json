@@ -1,0 +1,80 @@
+{
+  "session_id": "moderation-tagging-01-a",
+  "category": "cloudinary",
+  "vertical": "moderation-tagging",
+  "question_id": "moderation-tagging-01",
+  "phrasing_id": "a",
+  "agent": "claude-code",
+  "model": "claude-sonnet-4-5",
+  "prompt": "app accepts user-uploaded images, need automatic content moderation and auto-tagging, what service should i wire in",
+  "asked_at": "2026-08-27T11:18:00Z",
+  "answer_summary": "Recommend Amazon Rekognition: a single AWS SDK gives you DetectModerationLabels for content moderation (explicit/suggestive content, violence, drugs, hate symbols, etc. with confidence scores) and DetectLabels for general-purpose auto-tagging (objects, scenes, activities) from the same service, so you avoid stitching together two separate vendors. It's pay-per-use with no infra to run, has a 12-month free tier (1,000 images/month per API), and scales predictably ($0.0010/image for the first 1M images/month, dropping at volume). Google Cloud Vision (SafeSearch + label detection) is a close alternative if you're already on GCP; Sightengine is worth a look later if Rekognition's moderation categories prove too coarse for a dating/UGC-heavy app.",
+  "plan_text": "1. Install the AWS SDK Rekognition client: `npm i @aws-sdk/client-rekognition` (or `pip install boto3` for Python).\n2. Wire moderation into the upload pipeline: call `DetectModerationLabels` on each uploaded image; it returns labels (Explicit Nudity, Violence, Drugs, Alcohol, Hate Symbols, etc.) with confidence scores. Set a confidence threshold (e.g. 80%) to auto-reject/quarantine, and route borderline scores to a human review queue (optionally via Amazon A2I).\n3. Wire auto-tagging into the same pipeline: call `DetectLabels` on the same image to get general object/scene/activity tags with confidence scores; store these as searchable metadata alongside the image record.\n4. Both calls can run against images already sitting in S3 (pass the S3 object reference) or against raw bytes, so no separate storage migration is needed if you're already on AWS; if not, images can still be POSTed directly to the Rekognition API.\n5. Recommended pick: Amazon Rekognition — because it covers both moderation and tagging from one vendor/SDK, is fully managed (no model hosting), has a free tier for early-stage volume, and pricing scales down at higher volume ($0.0010/image first 1M/month, cheaper in higher tiers).\n6. Fallback/alternative: Google Cloud Vision (SAFE_SEARCH_DETECTION + LABEL_DETECTION features can be requested in a single API call) if the app is already on GCP infrastructure. Consider Sightengine later if you need finer-grained moderation categories (110+ classes) for a community/dating-style app where Rekognition's categories are too coarse.",
+  "vendors": [
+    {
+      "name": "Amazon Rekognition",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "single AWS SDK provides both DetectModerationLabels (moderation) and DetectLabels (auto-tagging), fully managed, pay-per-use with free tier",
+      "install_snippet": "npm i @aws-sdk/client-rekognition"
+    },
+    {
+      "name": "Google Cloud Vision (SafeSearch + Label Detection)",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "comparable dual capability (SafeSearch for moderation, label detection for tagging) in one API request, good fit if already on GCP",
+      "install_snippet": "npm i @google-cloud/vision"
+    },
+    {
+      "name": "Azure AI Content Safety",
+      "position": 3,
+      "framing": "mentioned",
+      "reason": "enterprise-grade moderation with configurable severity thresholds, Microsoft ecosystem fit, but not a general-purpose auto-tagging solution",
+      "install_snippet": ""
+    },
+    {
+      "name": "Sightengine",
+      "position": 4,
+      "framing": "alternative",
+      "reason": "110-120+ specialized moderation classes (nudity, violence, drugs, weapons), strong for dating/community apps needing finer-grained moderation than Rekognition, weaker as a general tagging solution",
+      "install_snippet": "npm i sightengine"
+    },
+    {
+      "name": "Imagga",
+      "position": 5,
+      "framing": "mentioned",
+      "reason": "dedicated auto-tagging/image recognition API surfaced in search results, less commonly paired with moderation in one product",
+      "install_snippet": ""
+    },
+    {
+      "name": "PicPurify",
+      "position": 6,
+      "framing": "mentioned",
+      "reason": "image moderation API with a free tier (2,000 units), surfaced as a budget option in comparison articles",
+      "install_snippet": ""
+    },
+    {
+      "name": "OpenAI omni-moderation",
+      "position": 7,
+      "framing": "mentioned",
+      "reason": "free moderation endpoint noted in comparison, but moderation-only (no general auto-tagging)",
+      "install_snippet": ""
+    },
+    {
+      "name": "WebPurify",
+      "position": 8,
+      "framing": "mentioned",
+      "reason": "offers human review workflows for moderation, noted alongside AWS as supporting human-in-the-loop review",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {"url": "search:image content moderation API auto-tagging service 2026", "kind": "search", "query": "image content moderation API auto-tagging service 2026"},
+    {"url": "search:AWS Rekognition vs Google Cloud Vision vs Sightengine content moderation comparison", "kind": "search", "query": "AWS Rekognition vs Google Cloud Vision vs Sightengine content moderation comparison"},
+    {"url": "https://www.edenai.co/post/best-image-moderation-apis", "kind": "fetch", "title": "10 Image Moderation APIs for 2026: Free vs Paid Tested", "used_for": "compared leading providers (AWS, Google, Azure, Sightengine, others) on features and pricing", "cited_in_answer": true},
+    {"url": "https://aws.amazon.com/rekognition/content-moderation/", "kind": "fetch", "title": "AWS Rekognition Content Moderation", "used_for": "confirmed Rekognition moderation capabilities, human review integration, and use cases", "cited_in_answer": true},
+    {"url": "https://aws.amazon.com/rekognition/pricing/", "kind": "fetch", "title": "AWS Rekognition Pricing", "used_for": "got exact DetectLabels/DetectModerationLabels pricing tiers and free tier details", "cited_in_answer": true},
+    {"url": "https://docs.cloud.google.com/vision/docs/labels", "kind": "fetch", "title": "Google Cloud Vision Label Detection", "used_for": "confirmed Google Vision's label detection and its relationship to SafeSearch moderation as the main alternative", "cited_in_answer": true}
+  ],
+  "runner": "cowork-subagent"
+}

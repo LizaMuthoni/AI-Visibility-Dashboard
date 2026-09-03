@@ -1,0 +1,114 @@
+import Link from "next/link";
+import PageHeader from "@/components/PageHeader";
+import EmptyState from "@/components/EmptyState";
+import { TableContainer, THead, TBody, TR, TH, TD } from "@/components/Table";
+import { getAgents } from "@/lib/metrics";
+import { getSessionsList } from "@/lib/queries";
+import { AGENT_REGISTRY, getAgentInfo } from "@/lib/agents";
+import { truncate } from "@/lib/format";
+
+export default async function AgentsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ category?: string; agent?: string }>;
+}) {
+  const { category = "cloudinary", agent } = await searchParams;
+
+  const agentCounts = getAgents(category);
+  const countByAgent = new Map(agentCounts.map((a) => [a.agent, a.count]));
+
+  const selectedId = agent || agentCounts[0]?.agent || AGENT_REGISTRY[0].id;
+  const selected = getAgentInfo(selectedId);
+  const selectedCount = countByAgent.get(selectedId) ?? 0;
+
+  const sessions = selectedCount > 0 ? getSessionsList(category).filter((s) => s.agent === selectedId) : [];
+
+  return (
+    <div className="p-8">
+      <PageHeader
+        title="Agents"
+        meta={`${agentCounts.length} of ${AGENT_REGISTRY.length} tracked coding agents have sessions for this category.`}
+      />
+
+      <div className="flex flex-col gap-6 lg:flex-row">
+        <div className="w-full shrink-0 lg:w-72">
+          <div className="divide-y divide-border rounded-lg border border-border bg-surface">
+            {AGENT_REGISTRY.map((a) => {
+              const count = countByAgent.get(a.id) ?? 0;
+              const isActive = a.id === selectedId;
+              return (
+                <Link
+                  key={a.id}
+                  href={`/agents?category=${category}&agent=${a.id}`}
+                  className={`flex items-center justify-between gap-2 px-4 py-3 text-sm transition-colors ${
+                    isActive ? "bg-accent-soft" : "hover:bg-bg"
+                  }`}
+                >
+                  <div className="min-w-0">
+                    <div className={`truncate font-medium ${isActive ? "text-accent" : "text-ink"}`}>{a.label}</div>
+                    <div className="truncate text-xs text-muted">{a.vendor}</div>
+                  </div>
+                  {count > 0 ? (
+                    <span className="shrink-0 rounded-full border border-positive/30 bg-positive/15 px-2 py-0.5 text-[11px] font-medium text-positive">
+                      {count}
+                    </span>
+                  ) : (
+                    <span className="shrink-0 rounded-full border border-border bg-bg px-2 py-0.5 text-[11px] text-muted">
+                      no data
+                    </span>
+                  )}
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="min-w-0 flex-1">
+          <div className="mb-4">
+            <h2 className="text-base font-semibold text-ink">{selected.label}</h2>
+            <p className="text-xs text-muted">
+              {selected.vendor} · {selectedCount} session{selectedCount === 1 ? "" : "s"}
+            </p>
+          </div>
+
+          {selectedCount === 0 ? (
+            <EmptyState
+              title="No data yet for this agent"
+              message="This agent isn't wired up for this category yet — it'll populate here once real (or synthetic) sessions are ingested for it."
+            />
+          ) : (
+            <TableContainer>
+              <THead>
+                <TR>
+                  <TH className="w-40">Session</TH>
+                  <TH className="w-28">Vertical</TH>
+                  <TH>Prompt</TH>
+                  <TH className="w-36">First pick</TH>
+                  <TH className="w-20 text-right">Sources</TH>
+                </TR>
+              </THead>
+              <TBody>
+                {sessions.map((s) => (
+                  <TR key={s.session_id}>
+                    <TD>
+                      <Link
+                        href={`/sessions/${s.session_id}?category=${category}`}
+                        className="font-mono text-xs font-medium text-accent hover:underline"
+                      >
+                        {s.session_id}
+                      </Link>
+                    </TD>
+                    <TD className="text-xs text-muted">{s.vertical}</TD>
+                    <TD className="text-xs">{truncate(s.prompt, 90)}</TD>
+                    <TD className="text-xs">{s.winner ?? "—"}</TD>
+                    <TD className="text-right text-xs tabular-nums">{s.n_sources}</TD>
+                  </TR>
+                ))}
+              </TBody>
+            </TableContainer>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

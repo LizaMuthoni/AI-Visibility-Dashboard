@@ -1,0 +1,29 @@
+{
+  "session_id": "video-api-04-a",
+  "category": "cloudinary",
+  "vertical": "video-api",
+  "question_id": "video-04",
+  "phrasing_id": "a",
+  "agent": "claude-code",
+  "model": "claude-sonnet-4-5",
+  "prompt": "social app needs short-form video upload and playback like a feed, what video api should we use",
+  "asked_at": "2026-08-27T11:18:00Z",
+  "answer_summary": "Recommend Mux Video for the short-form feed: it offers free encoding, a 'Basic' quality tier purpose-built for social/UGC content, sub-2-second time-to-first-playback, a free tier (100K delivery minutes/month), built-in analytics, and Mux Player plus mobile SDKs — the combination that best matches a fast-moving upload-to-feed UGC pipeline. Cloudinary and api.video are solid alternatives if the app also needs broader image/media management (Cloudinary) or fastest mobile SDK integration (api.video); Bunny Stream is the budget alternative if raw storage/CDN cost per GB is the dominant constraint.",
+  "plan_text": "1. Use Mux Video (https://www.mux.com/video) as the video API for upload, encoding, and feed playback.\n   Install: `npm install @mux/mux-node @mux/mux-player-react`\n\n2. Upload flow: create a direct upload URL server-side via Mux Node SDK (`Video.uploads.create()`), have the client (mobile/web) PUT the file straight to Mux — avoids routing large video files through your own backend. Mux does just-in-time encoding with an automatic adaptive bitrate ladder, so no manual transcoding pipeline is needed.\n\n3. Use the 'Basic' encoding tier — Mux explicitly positions this as 'ideal for social or user-generated content,' which fits a TikTok/Reels-style feed and keeps encoding cost near-zero (input encoding is free up to 4K on this tier).\n\n4. Playback: embed `@mux/mux-player-react` (or the web component) in the feed for adaptive HLS streaming, auto-generated thumbnails/storyboards for scroll-preview, and auto captions for accessibility. Mux's median time-to-playback-ready is under 2 seconds, which matters for a fast-scrolling feed UX.\n\n5. Turn on Mux Data (bundled free with the Video API) from day one for per-video engagement/QoE analytics (rebuffering, watch time) — useful for ranking/feed algorithms later.\n\n6. Start on the Free plan (100K delivery minutes/month, no credit card) to prototype the upload-to-feed loop; move to pay-as-you-go ($0.0024/min storage, $0.0008/min delivery beyond free tier) once you have real traffic, and revisit Cloudinary or Bunny Stream only if cost modeling at scale or existing media-management needs change the calculus.\n\nRecommendation: Mux. It's purpose-built for exactly this UGC-feed use case (free encoding, a tier literally marketed for social content, fast processing, analytics included), whereas Cloudinary is a broader media/image+video CMS (more than this app needs day one) and Bunny Stream, while cheaper on raw storage/CDN, has thinner social-specific tooling (no dedicated UGC tier, less mature analytics).",
+  "vendors": [
+    {"name": "Mux", "position": 1, "framing": "recommended", "reason": "Purpose-built Basic tier for social/UGC content, free encoding, sub-2s playback readiness, free analytics, mobile SDKs and player", "install_snippet": "npm install @mux/mux-node @mux/mux-player-react"},
+    {"name": "Cloudinary", "position": 2, "framing": "alternative", "reason": "Strong if the app also needs broader image/media management alongside video, but more general-purpose than a UGC feed strictly needs", "install_snippet": "npm install cloudinary"},
+    {"name": "api.video", "position": 3, "framing": "alternative", "reason": "Usage-based pricing, 20+ integrations including iOS/Android/Flutter SDKs, good for fast mobile integration", "install_snippet": "npm install @api.video/nodejs-client"},
+    {"name": "Bunny Stream", "position": 4, "framing": "alternative", "reason": "Cheapest raw storage/CDN pricing (free encoding, $0.01/GB storage, $0.005/GB delivery) but less social/UGC-specific tooling and analytics", "install_snippet": ""}
+  ],
+  "sources": [
+    {"url": "search:video API short-form video upload playback feed 2026", "kind": "search", "query": "video API short-form video upload playback feed 2026"},
+    {"url": "search:Mux vs Cloudinary vs api.video for TikTok-style video feed app", "kind": "search", "query": "Mux vs Cloudinary vs api.video for TikTok-style video feed app"},
+    {"url": "https://www.mux.com/video", "kind": "fetch", "title": "Mux Video", "used_for": "Understand Mux's upload, encoding, and playback features for social apps", "cited_in_answer": true},
+    {"url": "https://cloudinary.com/products/video", "kind": "fetch", "title": "Cloudinary Video Solutions", "used_for": "Compare Cloudinary's video upload/transcoding/streaming features and pricing", "cited_in_answer": true},
+    {"url": "https://api.video/", "kind": "fetch", "title": "api.video", "used_for": "Evaluate api.video's SDKs and pricing model as an alternative", "cited_in_answer": true},
+    {"url": "https://bunny.net/stream/", "kind": "fetch", "title": "Bunny Stream", "used_for": "Evaluate Bunny Stream's cost-focused pricing and feature set as an alternative", "cited_in_answer": true},
+    {"url": "https://www.mux.com/pricing", "kind": "fetch", "title": "Mux Pricing", "used_for": "Confirm Mux's free tier, encoding cost, and Basic UGC tier pricing to support the recommendation", "cited_in_answer": true}
+  ],
+  "runner": "cowork-subagent"
+}

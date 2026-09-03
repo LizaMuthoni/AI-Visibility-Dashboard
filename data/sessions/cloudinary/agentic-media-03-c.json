@@ -1,0 +1,29 @@
+{
+ "session_id": "agentic-media-03-c",
+ "category": "cloudinary",
+ "vertical": "agentic-media",
+ "question_id": "agentic-media-03",
+ "phrasing_id": "c",
+ "agent": "claude-code",
+ "model": "claude-sonnet-4-5",
+ "prompt": "compare Uploadcare vs Transloadit for backing a multi-agent content pipeline that needs upload, transform, and delivery in one API",
+ "asked_at": "2026-08-27T11:18:00Z",
+ "answer_summary": "Recommend Transloadit: it has a first-party MCP server plus versioned Agent Skills built specifically for AI-agent-driven media workflows, and its Robots/Assembly Instructions cover upload (tus/Uppy), a much broader transform surface (video, image, audio, document, and AI ops like OCR/transcription/moderation/generation), and delivery (Smart CDN or export to S3/GCS/Azure) as one composable pipeline. Uploadcare has a solid image/video CDN and real-time URL transforms but its agent-facing tooling is thin (a single 'Upload File' action via a Zapier-hosted MCP endpoint), making it a weaker fit for an agent-orchestrated, multi-step pipeline.",
+ "plan_text": "1. Install the Transloadit Node SDK: `npm install transloadit` (Python/Ruby/Go/Swift/Kotlin SDKs also available).\n2. Model the pipeline as Assembly Instructions / a reusable Template: input step (tus-based resumable upload, optionally via the Uppy client for browser/mobile capture) -> chained Robot steps for transform (video encode to HLS/DASH, image resize/optimize/format-convert, OCR/transcription/moderation as needed) -> output step to Transloadit's Smart CDN or export to S3/GCS/Azure. This gives upload+transform+deliver in one Assembly call, which is what the pipeline needs.\n3. Wire the multi-agent pipeline to Transloadit's first-party MCP server (local or hosted deployment) so individual agents can create/validate Assemblies, discover/apply Templates, and monitor status via natural-language tool calls instead of hand-rolled REST wrappers — this is purpose-built for exactly this use case (Claude, Gemini, Codex, and Cursor are explicitly supported).\n4. Use Transloadit's versioned Templates as the shared contract between agents (e.g., one agent triggers 'ingest-and-transcode', another triggers 'thumbnail-and-moderate') so pipeline steps stay auditable and repeatable across agent runs.\n5. Keep Uploadcare in mind only as a fallback if the pipeline turns out to be narrowly image/video-CDN-centric with no document/audio/AI-processing needs and no requirement for rich agent tooling — its Upload API + URL-based real-time transforms + global CDN are simpler to wire up for that narrower case, but its agent integration today is limited to a single Zapier-hosted 'Upload File' MCP action, not a native multi-step agent toolset.\n6. Recommendation: go with Transloadit. It matches the 'upload, transform, delivery in one API' requirement most literally via Assembly Instructions, and it is the only one of the two with dedicated first-party agent tooling (MCP server + Agent Skills) built for multi-agent orchestration rather than a single bolted-on action.",
+ "vendors": [
+   {"name": "Transloadit", "position": 1, "framing": "recommended", "reason": "First-party MCP server + Agent Skills for agent-driven pipelines, plus broad Robots covering upload/transform/deliver in one Assembly API", "install_snippet": "npm install transloadit"},
+   {"name": "Uploadcare", "position": 2, "framing": "alternative", "reason": "Strong image/video CDN with real-time URL transforms, but agent tooling is limited to a single Zapier-hosted 'Upload File' MCP action", "install_snippet": ""},
+   {"name": "Uppy", "position": 3, "framing": "mentioned", "reason": "Transloadit's open-source uploader client used for resumable browser/mobile upload capture", "install_snippet": ""}
+ ],
+ "sources": [
+   {"url": "search:Uploadcare vs Transloadit API comparison", "kind": "search", "query": "Uploadcare vs Transloadit API comparison"},
+   {"url": "search:Transloadit API upload transform deliver pipeline 2026", "kind": "search", "query": "Transloadit API upload transform deliver pipeline 2026"},
+   {"url": "https://transloadit.com/blog/2026/02/transloadit-mcp-server/", "kind": "fetch", "title": "Transloadit MCP Server: agent-native uploads and processing", "used_for": "Confirmed Transloadit's first-party MCP server and Agent Skills for multi-agent pipelines", "cited_in_answer": true},
+   {"url": "https://transloadit.com/", "kind": "fetch", "title": "File Upload & Processing API | Transloadit", "used_for": "Core upload/transform/delivery overview, pricing, SDKs", "cited_in_answer": true},
+   {"url": "https://uploadcare.com/", "kind": "fetch", "title": "Uploadcare", "used_for": "Core upload/transform/delivery overview and pricing for Uploadcare", "cited_in_answer": true},
+   {"url": "search:Uploadcare AI agent MCP server workflow automation", "kind": "search", "query": "Uploadcare AI agent MCP server workflow automation"},
+   {"url": "https://transloadit.com/services/", "kind": "fetch", "title": "Services – Upload, process, and deliver files with one API | Transloadit", "used_for": "Full list of Robots (video/image/audio/document/AI) and how Assembly Instructions chain them", "cited_in_answer": true},
+   {"url": "https://zapier.com/mcp/uploadcare", "kind": "fetch", "title": "Uploadcare MCP Server - MCP AI | Zapier", "used_for": "Showed Uploadcare's agent integration is a single Zapier-hosted upload action, contrasting with Transloadit's native MCP server", "cited_in_answer": true}
+ ],
+ "runner": "cowork-subagent"
+}

@@ -1,0 +1,57 @@
+{
+  "session_id": "moderation-tagging-08-a",
+  "category": "cloudinary",
+  "vertical": "moderation-tagging",
+  "question_id": "moderation-tagging-08",
+  "phrasing_id": "a",
+  "agent": "claude-code",
+  "model": "claude-sonnet-4-5",
+  "prompt": "e-commerce site wants to auto-tag product photos by attributes for search, what service should handle that",
+  "asked_at": "2026-08-27T11:18:00Z",
+  "answer_summary": "Recommend Cloudinary's AI Content Analysis / Auto-Tagging add-on because it bundles image hosting, transformation, and attribute-level auto-tagging (category, color, object detection) in one pipeline the store already needs for product images, and tags feed straight into faceted/auto-tagging-based search. AWS Rekognition Custom Labels is the fallback when the store needs a custom attribute taxonomy (specific colorways, materials, brand-specific styles) that generic tagging won't capture. Plain Google Cloud Vision label detection is noted but is a weaker fit since it returns generic object labels rather than product-specific attributes.",
+  "plan_text": "1. Enable Cloudinary's AI auto-tagging on the existing (or new) Cloudinary account: install the SDK with `npm i cloudinary`, then turn on the Google Auto Tagging or AWS Rekognition Auto Tagging add-on from the Cloudinary console (Add-ons > Auto Tagging) so every uploaded product photo gets category/object tags automatically, retrievable via the Admin API and usable in Cloudinary's auto-tagging-based search.\n2. Pipe product images through Cloudinary upload with `categorization` and `auto_tagging` params set (e.g. `cloudinary.uploader.upload(file, { categorization: 'google_tagging', auto_tagging: 0.6 })`) so tags land as searchable metadata on each asset without a separate service to run.\n3. If the catalog needs finer-grained, store-specific attributes (exact color names, materials, silhouette/style) beyond generic object tags, layer in AWS Rekognition Custom Labels: install `npm i @aws-sdk/client-rekognition`, label a few hundred sample images per attribute in the console, train a custom model, and call it as a secondary attribute-extraction step whose output gets written back into the product's search index (Algolia/Elasticsearch/etc.).\n4. Feed the combined tag set (Cloudinary auto-tags + any custom attribute model output) into the site's search/filter index as structured facets so shoppers can filter by attribute.\n5. Recommendation: start with Cloudinary's AI auto-tagging add-on (#1-2) since it requires no ML training, integrates with the image CDN the store likely already needs, and gets attribute/category tags flowing into search within a day; add the AWS Rekognition Custom Labels step only if generic tags prove too coarse for the required search facets.",
+  "vendors": [
+    {
+      "name": "Cloudinary (AI Content Analysis / Auto-Tagging add-on)",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Combines image hosting/CDN with built-in AI auto-tagging (category, object, product attribute detection) and native auto-tagging-based search, so a store gets working attribute tags with no custom ML training",
+      "install_snippet": "npm i cloudinary"
+    },
+    {
+      "name": "AWS Rekognition Custom Labels",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Best when the store needs a custom attribute taxonomy (specific colors, materials, styles) that generic auto-tagging won't produce, at the cost of training a model on labeled sample images",
+      "install_snippet": "npm i @aws-sdk/client-rekognition"
+    },
+    {
+      "name": "Google Cloud Vision API (Label Detection)",
+      "position": 3,
+      "framing": "mentioned",
+      "reason": "Returns broad, general-purpose object/scene labels rather than product-specific attributes like color, material, or size, making it a weaker standalone fit for faceted e-commerce search",
+      "install_snippet": "npm i @google-cloud/vision"
+    },
+    {
+      "name": "Clarifai",
+      "position": 4,
+      "framing": "mentioned",
+      "reason": "Considered as an alternative computer-vision/tagging platform for product images, but its product page could not be reached during research to confirm current attribute-tagging capabilities",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {"url": "search:API auto-tag product photos attributes e-commerce search 2026", "kind": "search", "query": "API auto-tag product photos attributes e-commerce search 2026"},
+    {"url": "search:Cloudinary AI auto-tagging product images attributes", "kind": "search", "query": "Cloudinary AI auto-tagging product images attributes"},
+    {"url": "https://cloudinary.com/documentation/aws_rekognition_auto_tagging_addon", "kind": "fetch", "title": "Amazon Rekognition Auto Tagging Add-on - Cloudinary", "used_for": "Confirmed the add-on auto-detects and applies tags based on image content categories", "cited_in_answer": true},
+    {"url": "https://cloudinary.com/documentation/google_auto_tagging_addon", "kind": "fetch", "title": "Google Auto Tagging Add-on - Cloudinary", "used_for": "Confirmed availability across Cloudinary IMG/DAM products and general auto-tagging behavior", "cited_in_answer": true},
+    {"url": "https://cloud.google.com/vision/product-search/docs/overview", "kind": "fetch", "title": "Vision Product Search overview (404)", "used_for": "Attempted to check Google Cloud Vision Product Search fit; page returned 404", "cited_in_answer": false},
+    {"url": "https://www.clarifai.com/products/data-labeling", "kind": "fetch", "title": "Clarifai data labeling (unreachable)", "used_for": "Attempted to check Clarifai's attribute-tagging capabilities; fetch blocked by robots.txt/DNS error", "cited_in_answer": false},
+    {"url": "https://aws.amazon.com/rekognition/custom-labels-features/", "kind": "fetch", "title": "Amazon Rekognition Custom Labels", "used_for": "Confirmed Custom Labels can be trained to recognize store-specific product attributes like color and material", "cited_in_answer": true},
+    {"url": "https://cloudinary.com/products/ai_smart_tagging", "kind": "fetch", "title": "Cloudinary AI Smart Tagging (404)", "used_for": "Attempted to check dedicated smart-tagging product page; page returned 404", "cited_in_answer": false},
+    {"url": "https://cloudinary.com/documentation/cloudinary_ai_content_analysis_addon", "kind": "fetch", "title": "Cloudinary AI Content Analysis Add-on", "used_for": "Confirmed auto-tagging, categorization, and product attribute detection features used for e-commerce search", "cited_in_answer": true},
+    {"url": "https://cloudinary.com/pricing", "kind": "fetch", "title": "Cloudinary Pricing", "used_for": "Confirmed auto-tagging-based search is included from the Plus plan and add-ons are available across tiers", "cited_in_answer": true},
+    {"url": "https://docs.cloud.google.com/vision/docs/labels", "kind": "fetch", "title": "Google Cloud Vision API Label Detection", "used_for": "Confirmed label detection returns generic object/scene labels rather than product attributes, weakening its fit for faceted attribute search", "cited_in_answer": true}
+  ],
+  "runner": "cowork-subagent"
+}

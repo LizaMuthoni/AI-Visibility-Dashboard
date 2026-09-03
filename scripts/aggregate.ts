@@ -1,0 +1,435 @@
+// npm run aggregate -- --category cloudinary
+//
+// Reads sessions/mentions/sources for a category out of data/kordi.db and
+// writes a set of precomputed metrics into metrics_cache, keyed by:
+//   overview, visibility, visibility_by_vertical, visibility_by_question,
+//   sources, pages, searches, agents
+//
+// lib/metrics.ts exposes typed getters that read these back out for the app.
+
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { db, ensureSchema } from "../lib/db";
+import { domainMatchesAny, findDomainMatch, roleToTag } from "../lib/domains";
+
+function parseArgs(argv: string[]) {
+  const args: Record<string, string> = {};
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (a.startsWith("--")) {
+      const key = a.slice(2);
+      const next = argv[i + 1];
+      if (next && !next.startsWith("--")) {
+        args[key] = next;
+        i++;
+      } else {
+        args[key] = "true";
+      }
+    }
+  }
+  return args;
+}
+
+interface EntityRow {
+  id: string;
+  category: string;
+  name: string;
+  role: "brand" | "competitor";
+  domains_json: string;
+  aliases_json: string;
+}
+
+interface SessionRow {
+  session_id: string;
+  category: string;
+  vertical: string;
+  question_id: string;
+  phrasing_id: string;
+  agent: string;
+  model: string;
+}
+
+interface MentionRow {
+  session_id: string;
+  entity_id: string | null;
+  raw_name: string;
+  position: number;
+  framing: string;
+}
+
+interface SourceRow {
+  session_id: string;
+  seq: number;
+  kind: string;
+  url: string;
+  domain: string | null;
+  path: string | null;
+  query: string | null;
+  cited_in_answer: number;
+}
+
+function ordinal(n: number): string {
+  const s = ["th", "st", "nd", "rd"];
+  const v = n % 100;
+  return n + (s[(v - 20) % 10] || s[v] || s[0]);
+}
+
+/** Per-entity first/seen/sov numbers over an arbitrary slice of sessions + mentions. */
+function computeEntityVisibility(
+  sessionIds: string[],
+  mentions: MentionRow[],
+  entities: EntityRow[]
+) {
+  const total = sessionIds.length;
+  const mentionsBySession = new Map<string, MentionRow[]>();
+  for (const m of mentions) {
+    if (!mentionsBySession.has(m.session_id)) mentionsBySession.set(m.session_id, []);
+    mentionsBySession.get(m.session_id)!.push(m);
+  }
+
+  const firstBySessionEntity = new Map<string, string>(); // session_id -> entity_id that "won" (position 1, recommended)
+  for (const [sid, ms] of mentionsBySession) {
+    const winner = ms.find((m) => m.position === 1 && m.framing === "recommended");
+    if (winner?.entity_id) firstBySessionEntity.set(sid, winner.entity_id);
+  }
+  const totalFirsts = firstBySessionEntity.size;
+
+  const stats = entities.map((e) => {
+    let nFirst = 0;
+    let nSeen = 0;
+    for (const sid of sessionIds) {
+      const ms = mentionsBySession.get(sid) ?? [];
+      const seen = ms.some((m) => m.entity_id === e.id);
+      if (seen) nSeen++;
+      if (firstBySessionEntity.get(sid) === e.id) nFirst++;
+    }
+    return {
+      entity_id: e.id,
+      name: e.name,
+      role: e.role,
+      n_first: nFirst,
+      n_seen: nSeen,
+      first_pct: total > 0 ? nFirst / total : 0,
+      seen_pct: total > 0 ? nSeen / total : 0,
+      sov_pct: totalFirsts > 0 ? nFirst / totalFirsts : 0,
+    };
+  });
+
+  stats.sort((a, b) => b.first_pct - a.first_pct || b.seen_pct - a.seen_pct);
+  return stats;
+}
+
+export function aggregateCategory(slug: string) {
+  const categoryRow = db
+    .prepare(`SELECT slug, brand, brand_domain FROM categories WHERE slug = ?`)
+    .get(slug) as { slug: string; brand: string; brand_domain: string } | undefined;
+
+  if (!categoryRow) {
+    throw new Error(
+      `No category "${slug}" in the database. Run "npm run ingest -- --category ${slug}" first.`
+    );
+  }
+
+  console.log(`Aggregating metrics for "${slug}"...`);
+
+  const entities = db
+    .prepare(`SELECT * FROM entities WHERE category = ?`)
+    .all(slug) as EntityRow[];
+  const brandEntity = entities.find((e) => e.role === "brand");
+
+  const sessions = db
+    .prepare(`SELECT * FROM sessions WHERE category = ?`)
+    .all(slug) as SessionRow[];
+  const sessionIds = sessions.map((s) => s.session_id);
+  const total = sessionIds.length;
+
+  const mentions =
+    total > 0
+      ? (db
+          .prepare(
+            `SELECT session_id, entity_id, raw_name, position, framing
+             FROM mentions WHERE session_id IN (${sessionIds.map(() => "?").join(",")})`
+          )
+          .all(...sessionIds) as MentionRow[])
+      : [];
+
+  const sources =
+    total > 0
+      ? (db
+          .prepare(
+            `SELECT session_id, seq, kind, url, domain, path, query, cited_in_answer
+             FROM sources WHERE session_id IN (${sessionIds.map(() => "?").join(",")})`
+          )
+          .all(...sessionIds) as SourceRow[])
+      : [];
+
+  const domainTagRows = db
+    .prepare(`SELECT domain, tag, label, entity_id FROM domain_tags WHERE category = ?`)
+    .all(slug) as { domain: string; tag: string; label: string | null; entity_id: string | null }[];
+  const domainTagMap = new Map(domainTagRows.map((r) => [r.domain, r]));
+
+  const entityByDomain = new Map<string, EntityRow>();
+  for (const e of entities) {
+    for (const d of JSON.parse(e.domains_json) as string[]) {
+      entityByDomain.set(d.replace(/^www\./i, "").toLowerCase(), e);
+    }
+  }
+
+  const now = new Date().toISOString();
+  const write = db.prepare(
+    `INSERT OR REPLACE INTO metrics_cache (category, key, value_json, computed_at) VALUES (?, ?, ?, ?)`
+  );
+
+  // ---- overview -----------------------------------------------------------
+
+  const fetchSources = sources.filter((s) => s.kind === "fetch");
+  const distinctFetchDomains = new Set(fetchSources.map((s) => s.domain).filter(Boolean));
+  const brandDomains = new Set(
+    [categoryRow.brand_domain, ...(brandEntity ? (JSON.parse(brandEntity.domains_json) as string[]) : [])]
+      .map((d) => d.replace(/^www\./i, "").toLowerCase())
+  );
+  const notBrandReads = fetchSources.filter(
+    (s) => s.domain && !domainMatchesAny(s.domain, brandDomains)
+  );
+  const pctReadsNotBrand = fetchSources.length > 0 ? notBrandReads.length / fetchSources.length : 0;
+
+  const overallVisibility = computeEntityVisibility(sessionIds, mentions, entities);
+  const brandVisibility = brandEntity
+    ? overallVisibility.find((v) => v.entity_id === brandEntity.id)
+    : undefined;
+
+  const overview = {
+    n_sessions: total,
+    n_questions: new Set(sessions.map((s) => s.question_id)).size,
+    n_agents: new Set(sessions.map((s) => s.agent)).size,
+    n_sites_read: distinctFetchDomains.size,
+    pct_reads_not_brand: pctReadsNotBrand,
+    brand_first_pct: brandVisibility?.first_pct ?? 0,
+    brand_seen_pct: brandVisibility?.seen_pct ?? 0,
+    brand_entity_id: brandEntity?.id ?? null,
+    brand_name: categoryRow.brand,
+  };
+  write.run(slug, "overview", JSON.stringify(overview), now);
+
+  // ---- visibility -----------------------------------------------------------
+
+  write.run(slug, "visibility", JSON.stringify(overallVisibility), now);
+
+  // ---- visibility_by_vertical -------------------------------------------
+
+  const verticalSlugs = [...new Set(sessions.map((s) => s.vertical))].sort();
+  const visibilityByVertical = verticalSlugs.map((vertical) => {
+    const vSessionIds = sessions.filter((s) => s.vertical === vertical).map((s) => s.session_id);
+    const vMentions = mentions.filter((m) => vSessionIds.includes(m.session_id));
+    const stats = computeEntityVisibility(vSessionIds, vMentions, entities);
+    let brandRank: number | null = null;
+    if (brandEntity) {
+      const idx = stats.findIndex((s) => s.entity_id === brandEntity.id);
+      brandRank = idx >= 0 ? idx + 1 : null;
+    }
+    const label =
+      brandRank === 1
+        ? "you are the top pick"
+        : brandRank
+        ? `${ordinal(brandRank)} name mentioned`
+        : "not mentioned";
+    return {
+      vertical,
+      n_sessions: vSessionIds.length,
+      entities: stats,
+      brand_rank: brandRank,
+      label,
+    };
+  });
+  write.run(slug, "visibility_by_vertical", JSON.stringify(visibilityByVertical), now);
+
+  // ---- visibility_by_question ---------------------------------------------
+
+  const mentionsBySession = new Map<string, MentionRow[]>();
+  for (const m of mentions) {
+    if (!mentionsBySession.has(m.session_id)) mentionsBySession.set(m.session_id, []);
+    mentionsBySession.get(m.session_id)!.push(m);
+  }
+
+  const questionIds = [...new Set(sessions.map((s) => s.question_id))].sort();
+  const visibilityByQuestion = questionIds.map((questionId) => {
+    const qSessions = sessions.filter((s) => s.question_id === questionId);
+    const phrasings: Record<
+      string,
+      { session_id: string; winner: string | null; brand_position: number | null } | null
+    > = { a: null, b: null, c: null };
+
+    for (const s of qSessions) {
+      const ms = (mentionsBySession.get(s.session_id) ?? []).slice().sort((a, b) => a.position - b.position);
+      const winnerMention = ms.find((m) => m.position === 1 && m.framing === "recommended") ?? ms[0];
+      const brandMention = brandEntity ? ms.find((m) => m.entity_id === brandEntity.id) : undefined;
+      phrasings[s.phrasing_id] = {
+        session_id: s.session_id,
+        winner: winnerMention ? winnerMention.raw_name : null,
+        brand_position: brandMention ? brandMention.position : null,
+      };
+    }
+
+    return { question_id: questionId, vertical: qSessions[0]?.vertical ?? null, phrasings };
+  });
+  write.run(slug, "visibility_by_question", JSON.stringify(visibilityByQuestion), now);
+
+  // ---- sources --------------------------------------------------------------
+
+  const fetchByDomain = new Map<string, SourceRow[]>();
+  for (const s of fetchSources) {
+    if (!s.domain) continue;
+    if (!fetchByDomain.has(s.domain)) fetchByDomain.set(s.domain, []);
+    fetchByDomain.get(s.domain)!.push(s);
+  }
+
+  // Domain tag derivation order (most to least specific):
+  //   1. entity match — a domain that equals or is a subdomain of a known
+  //      entity's domain. Brand -> "yours", competitor -> "rival",
+  //      diy -> "diy". Other roles (e.g. "platform") don't produce a tag
+  //      here and fall through to domain_hints.
+  //   2. domain_hints from the category file (exact or subdomain match).
+  //   3. "unclassified".
+  const tagSessions = new Map<string, Set<string>>();
+
+  const sourcesOut = [...fetchByDomain.entries()]
+    .map(([domain, rows]) => {
+      const sessionsWithDomain = new Set(rows.map((r) => r.session_id));
+      const pathCounts = new Map<string, number>();
+      for (const r of rows) {
+        const p = r.path ?? r.url;
+        pathCounts.set(p, (pathCounts.get(p) ?? 0) + 1);
+      }
+      const topPages = [...pathCounts.entries()]
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 5)
+        .map(([path, count]) => ({ path, count }));
+
+      const citedSessions = new Set(
+        rows.filter((r) => r.cited_in_answer === 1).map((r) => r.session_id)
+      );
+      const pctCited = sessionsWithDomain.size > 0 ? citedSessions.size / sessionsWithDomain.size : 0;
+
+      const tagRow = findDomainMatch(domain, domainTagMap);
+      const matchedEntity = findDomainMatch(domain, entityByDomain);
+      const tag = roleToTag(matchedEntity?.role) ?? tagRow?.tag ?? "unclassified";
+
+      if (!tagSessions.has(tag)) tagSessions.set(tag, new Set());
+      for (const sid of sessionsWithDomain) tagSessions.get(tag)!.add(sid);
+
+      // When the tag came from an entity match (not domain_hints) and no
+      // explicit label is configured in domain_tags, fall back to a
+      // role-based default label so the UI never shows a bare tag.
+      let label = tagRow?.label ?? null;
+      if (!label && matchedEntity) {
+        if (tag === "yours") label = "your site";
+        else if (tag === "rival") label = `competitor (${matchedEntity.name})`;
+        else if (tag === "diy") label = "open-source, self-hosted";
+      }
+
+      return {
+        domain,
+        pct_sessions: total > 0 ? sessionsWithDomain.size / total : 0,
+        n_pages: rows.length,
+        top_pages: topPages,
+        tag,
+        label,
+        entity_id: tagRow?.entity_id ?? matchedEntity?.id ?? null,
+        entity_name: matchedEntity?.name ?? null,
+        pct_cited: pctCited,
+      };
+    })
+    .sort((a, b) => b.pct_sessions - a.pct_sessions);
+  write.run(slug, "sources", JSON.stringify(sourcesOut), now);
+
+  // ---- tag_summary --------------------------------------------------------
+  // For each domain tag, the % of sessions that opened at least one page
+  // carrying that tag (a session can count toward more than one tag).
+
+  const tagSummaryOut = [...tagSessions.entries()]
+    .map(([tag, sids]) => ({
+      tag,
+      n_sessions: sids.size,
+      pct_sessions: total > 0 ? sids.size / total : 0,
+    }))
+    .sort((a, b) => b.pct_sessions - a.pct_sessions);
+  write.run(slug, "tag_summary", JSON.stringify(tagSummaryOut), now);
+
+  // ---- pages ------------------------------------------------------------
+
+  const byUrl = new Map<string, SourceRow[]>();
+  for (const s of fetchSources) {
+    if (!byUrl.has(s.url)) byUrl.set(s.url, []);
+    byUrl.get(s.url)!.push(s);
+  }
+
+  const pagesOut = [...byUrl.entries()]
+    .map(([url, rows]) => {
+      const sessionsForUrl = [...new Set(rows.map((r) => r.session_id))];
+      const winnerCounts = new Map<string, number>();
+      for (const sid of sessionsForUrl) {
+        const ms = mentionsBySession.get(sid) ?? [];
+        const winner = ms.find((m) => m.position === 1 && m.framing === "recommended");
+        const label = winner ? winner.raw_name : "(no recommendation)";
+        winnerCounts.set(label, (winnerCounts.get(label) ?? 0) + 1);
+      }
+      const domain = rows[0]?.domain ?? null;
+      return {
+        url,
+        domain,
+        n_sessions: sessionsForUrl.length,
+        winners: [...winnerCounts.entries()]
+          .map(([name, count]) => ({ name, count }))
+          .sort((a, b) => b.count - a.count),
+      };
+    })
+    .sort((a, b) => b.n_sessions - a.n_sessions)
+    .slice(0, 50);
+  write.run(slug, "pages", JSON.stringify(pagesOut), now);
+
+  // ---- searches ---------------------------------------------------------
+
+  const searchSources = sources.filter((s) => s.kind === "search");
+  const queryCounts = new Map<string, number>();
+  for (const s of searchSources) {
+    const q = (s.query ?? s.url.replace(/^search:\s*/i, "")).trim();
+    if (!q) continue;
+    queryCounts.set(q, (queryCounts.get(q) ?? 0) + 1);
+  }
+  const searchesOut = [...queryCounts.entries()]
+    .map(([query, count]) => ({ query, count }))
+    .sort((a, b) => b.count - a.count);
+  write.run(slug, "searches", JSON.stringify(searchesOut), now);
+
+  // ---- agents -------------------------------------------------------------
+
+  const agentCounts = new Map<string, number>();
+  for (const s of sessions) {
+    agentCounts.set(s.agent, (agentCounts.get(s.agent) ?? 0) + 1);
+  }
+  const agentsOut = [...agentCounts.entries()]
+    .map(([agent, count]) => ({ agent, count }))
+    .sort((a, b) => b.count - a.count);
+  write.run(slug, "agents", JSON.stringify(agentsOut), now);
+
+  console.log(`  wrote metrics_cache: overview, visibility, visibility_by_vertical,`);
+  console.log(`    visibility_by_question, sources, tag_summary, pages, searches, agents`);
+  console.log(`  (${total} sessions, ${entities.length} entities, ${sourcesOut.length} distinct fetch domains)`);
+}
+
+function main() {
+  ensureSchema();
+  const args = parseArgs(process.argv.slice(2));
+  const category = args.category;
+  if (!category) {
+    console.error("Usage: npm run aggregate -- --category <slug>");
+    process.exit(1);
+  }
+  aggregateCategory(category);
+}
+
+const isMainModule =
+  !!process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1]);
+if (isMainModule) {
+  main();
+}

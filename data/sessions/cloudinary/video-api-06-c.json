@@ -1,0 +1,30 @@
+{
+  "session_id": "video-api-06-c",
+  "category": "cloudinary",
+  "vertical": "video-api",
+  "question_id": "video-api-06",
+  "phrasing_id": "c",
+  "agent": "claude-code",
+  "model": "claude-sonnet-4-5",
+  "prompt": "compare Wistia vs Vimeo for secure, access-controlled video hosting at a fintech company",
+  "asked_at": "2026-08-27T11:18:00Z",
+  "answer_summary": "Recommend Vimeo (Enterprise tier) over Wistia for fintech: Vimeo's documented security posture is broader and more audit-ready, with SSO/SAML + SCIM, 2FA, domain-restricted embeds, private folders, DRM, audit logs, and compliance certifications spanning SOC 2 Type II, SOC 3, ISO 27001/27701, HIPAA with BAA, and SOX support. Wistia is a strong marketing-video/analytics platform with SOC 2 and GDPR/CCPA coverage, but its access controls (password protection, expiring links, SSO) only reach Enterprise-tier and its public documentation does not surface the same breadth of regulated-industry certifications (no explicit HIPAA BAA, SOX, or ISO 27001), making it the weaker fit for fintech vendor-security review requirements.",
+  "plan_text": "1. Standardize on Vimeo Enterprise as the secure video hosting layer for fintech use cases (internal training, compliance disclosures, customer-facing statements/explainers) — its compliance program (SOC 2 Type II, SOC 3, ISO 27001/27701, HIPAA with BAA, SOX support, TX-RAMP) is the most audit-ready of the two for a regulated company. Sign-up is sales-assisted (custom pricing) at vimeo.com/enterprise.\n2. Integrate programmatically with Vimeo's official Node SDK for uploads and access-control management: `npm install @vimeo/vimeo`.\n3. Wire Vimeo SSO (SAML) to your identity provider (Okta/Azure AD) and enable SCIM for automated user provisioning/deprovisioning — this gives you the access-revocation audit trail fintech security reviews typically require, plus enforce account-level 2FA.\n4. For each video, apply domain-restricted embeds, private team folders with granular permissions, and password protection/unlisted links as a second layer; turn on audit logging and, where available, DRM for any video containing sensitive or regulated content.\n5. Keep Wistia only as a fallback for low-sensitivity, purely external marketing content where its lead-gen/analytics features add value — it requires the Enterprise plan to unlock SSO and 'video playback protection,' and its public docs don't evidence HIPAA/SOX/ISO 27001 coverage the way Vimeo's do.\n6. Do not park anything containing customer financial data or regulated disclosures on Free/Business tiers of either vendor — basic password protection alone (available on both at lower tiers) will not satisfy a fintech vendor-security or SOC 2 review; require the Enterprise/SSO tier for any video with real access-control stakes.",
+  "vendors": [
+    {"name": "Vimeo", "position": 1, "framing": "recommended", "reason": "Broadest documented compliance program (SOC2 Type II/SOC3, ISO 27001/27701, HIPAA+BAA, SOX) plus SSO/SAML+SCIM, 2FA, domain restriction, private folders, DRM, and audit logs suited to fintech.", "install_snippet": "npm install @vimeo/vimeo"},
+    {"name": "Wistia", "position": 2, "framing": "alternative", "reason": "Solid for marketing video with SOC2 and GDPR/CCPA, but access-control depth (SSO, playback protection) is Enterprise-only and lacks documented HIPAA/SOX/ISO 27001 coverage.", "install_snippet": ""}
+  ],
+  "sources": [
+    {"url": "search:Wistia vs Vimeo secure access-controlled video hosting fintech 2026", "kind": "search", "query": "Wistia vs Vimeo secure access-controlled video hosting fintech 2026"},
+    {"url": "search:Vimeo video security features domain restriction password SSO SOC 2", "kind": "search", "query": "Vimeo video security features domain restriction password SSO SOC 2"},
+    {"url": "https://wistia.com/solutions/video-security", "kind": "fetch", "title": "404 - not found", "used_for": "attempted direct security page, returned 404", "cited_in_answer": false},
+    {"url": "https://vimeo.com/enterprise/video-security", "kind": "fetch", "title": "404 - not found", "used_for": "attempted direct security page, returned 404", "cited_in_answer": false},
+    {"url": "https://wistia.com/", "kind": "fetch", "title": "Wistia homepage", "used_for": "confirmed SOC 2 certification and pointed to dedicated security page", "cited_in_answer": true},
+    {"url": "https://vimeo.com/enterprise", "kind": "fetch", "title": "Vimeo Enterprise", "used_for": "identified SSO/SAML+SCIM, password protection, domain restriction, encryption, SOC II/HIPAA-capable, audit logs, geo-blocking, DRM", "cited_in_answer": true},
+    {"url": "https://security.wistia.com/", "kind": "fetch", "title": "Wistia Security", "used_for": "confirmed SOC 2 Type 1 & 2, GDPR, CCPA, EU-US/Swiss-US DPF certifications", "cited_in_answer": true},
+    {"url": "https://vimeo.com/enterprise/keeping-your-video-content-secure", "kind": "fetch", "title": "Vimeo Enterprise tech toolkit", "used_for": "confirmed page structure around SSO and secure workspaces (gated guide, limited detail)", "cited_in_answer": false},
+    {"url": "https://vimeo.com/features/security", "kind": "fetch", "title": "Vimeo Security features", "used_for": "detailed feature list: password protection, domain restriction, SSO/SAML, 2FA, SCIM, encryption, data retention, SOC2 Type II/SOC3, ISO 27001/27701, HIPAA+BAA, TX-RAMP, SOX", "cited_in_answer": true},
+    {"url": "https://wistia.com/pricing", "kind": "fetch", "title": "Wistia Pricing", "used_for": "confirmed which security features (password protection, expiring links vs SSO, playback protection) require which plan tier", "cited_in_answer": true}
+  ],
+  "runner": "cowork-subagent"
+}

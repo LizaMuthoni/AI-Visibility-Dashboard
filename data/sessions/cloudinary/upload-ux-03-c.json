@@ -1,0 +1,39 @@
+{
+ "session_id": "upload-ux-03-c",
+ "category": "cloudinary",
+ "vertical": "upload-ux",
+ "question_id": "upload-ux-03",
+ "phrasing_id": "c",
+ "agent": "claude-code",
+ "model": "claude-sonnet-4-5",
+ "prompt": "compare Transloadit vs Uploadcare for resumable large-file uploads",
+ "asked_at": "2026-08-27T11:18:00Z",
+ "answer_summary": "Transloadit is the better fit for true resumable large-file uploads: its recommended client, Uppy, ships tus-protocol support out of the box (Transloadit hosts the tusd endpoint), and its docs explicitly guarantee uploads survive network hiccups, browser crashes, and accidental tab closes, plus it bundles a media processing pipeline for the uploaded files. Uploadcare's File Uploader supports multipart uploads up to 5TB with progress tracking, and pause/continue is explicitly documented for its iOS/Android SDKs, but the web widget's docs don't make the same crash/navigate-away resumability guarantee that tus provides. Recommendation: Transloadit (via Uppy + tus).",
+ "plan_text": "1. Install Uppy with the tus and Transloadit plugins: `npm i @uppy/core @uppy/dashboard @uppy/tus @uppy/transloadit` (or pull the hosted CDN bundle from releases.transloadit.com for a quick prototype).\n2. Wire `@uppy/transloadit` to a server-signed Transloadit Template (keep the Auth Secret server-side, sign short-lived Assembly options) so the browser never holds unsigned processing instructions.\n3. Uploads go through Transloadit's hosted tusd endpoint automatically — large files are chunked and the upload resumes from the last completed chunk after Wi-Fi drops, browser crashes, or accidental tab closes, per Transloadit's own docs.\n4. Add `@uppy/dashboard` for a ready-made progress/pause/resume UI, or listen to Uppy's `upload-progress`/`upload-resume` events for a custom UI.\n5. Let the same Assembly template handle post-upload processing (encode/transcode/store) so you don't need a separate pipeline once the large file lands.\n6. Skip Uploadcare unless you specifically need its broader CDN/asset-management/image-transformation platform — its File Uploader (`npm install @uploadcare/file-uploader`) does multipart uploads up to 5TB with per-file progress, and pause/continue is called out for its mobile SDKs, but the web widget's docs don't make the same explicit browser-crash/navigate-away resumability guarantee that tus provides, and it has no built-in encoding pipeline.\n\nRecommendation: go with Transloadit (via Uppy + the tus protocol) for resumable large-file uploads — it's built directly on tus, the purpose-made resumable-upload standard, with an explicit crash/network-drop resumability guarantee and a bundled processing pipeline, which matches this requirement more directly than Uploadcare's multipart approach.",
+ "vendors": [
+  {"name": "Transloadit", "position": 1, "framing": "recommended", "reason": "Ships Uppy + tus (hosted tusd) with an explicit guarantee uploads survive network hiccups, browser crashes, and navigate-aways, plus bundled media processing", "install_snippet": "npm i @uppy/core @uppy/dashboard @uppy/tus @uppy/transloadit"},
+  {"name": "Uploadcare", "position": 2, "framing": "alternative", "reason": "File Uploader/Upload API supports multipart uploads up to 5TB with progress tracking; pause/continue is documented for mobile SDKs but not explicitly for the web widget's crash resumability", "install_snippet": "npm install @uploadcare/file-uploader"},
+  {"name": "Uppy", "position": 3, "framing": "mentioned", "reason": "Open-source browser uploader (built by Transloadit) that implements tus resumability and is the recommended client for Transloadit integrations", "install_snippet": "npm i @uppy/core @uppy/dashboard @uppy/tus"},
+  {"name": "tus", "position": 4, "framing": "mentioned", "reason": "Open resumable-upload protocol underlying Transloadit's/Uppy's resumability guarantees", "install_snippet": ""}
+ ],
+ "sources": [
+  {"url": "search:Transloadit vs Uploadcare resumable large file uploads", "kind": "search", "query": "Transloadit vs Uploadcare resumable large file uploads"},
+  {"url": "search:Uploadcare resumable uploads tus large files", "kind": "search", "query": "Uploadcare resumable uploads tus large files"},
+  {"url": "https://transloadit.com/devtips/implementing-resumable-uploads/", "kind": "fetch", "title": "404 (page not found)", "used_for": "attempted devtip page, no content available", "cited_in_answer": false},
+  {"url": "https://uploadcare.com/docs/file-uploader/", "kind": "fetch", "title": "File Uploader | Uploadcare docs (initial attempt hit tool session limit; content later retrieved separately)", "used_for": "attempted resumable/multipart lookup, tool call failed", "cited_in_answer": false},
+  {"url": "https://transloadit.com/devtips/implementing-resumable-file-uploads/", "kind": "fetch", "title": "404 (page not found)", "used_for": "retry of devtip URL variant, no content", "cited_in_answer": false},
+  {"url": "https://uploadcare.com/docs/file-uploader/multipart/", "kind": "fetch", "title": "404 (Fern docs error page)", "used_for": "attempted direct multipart doc URL, no content", "cited_in_answer": false},
+  {"url": "https://registry.npmjs.org/@uppy/tus/latest", "kind": "fetch", "title": "npm registry: @uppy/tus package metadata", "used_for": "confirmed @uppy/tus exists as the tus resumable-upload plugin for Uppy", "cited_in_answer": true},
+  {"url": "https://registry.npmjs.org/@uploadcare/file-uploader/latest", "kind": "fetch", "title": "npm registry: @uploadcare/file-uploader package metadata", "used_for": "confirmed npm package name/version for Uploadcare's File Uploader", "cited_in_answer": true},
+  {"url": "https://registry.npmjs.org/transloadit/latest", "kind": "fetch", "title": "npm registry: transloadit package metadata", "used_for": "confirmed Transloadit's server-side Node SDK package", "cited_in_answer": false},
+  {"url": "https://transloadit.com/docs/topics/resumable-uploads/", "kind": "fetch", "title": "404 (page not found)", "used_for": "attempted direct resumable-uploads doc URL, no content", "cited_in_answer": false},
+  {"url": "search:transloadit resumable uploads tus docs (via Bing)", "kind": "search", "query": "transloadit resumable uploads tus docs"},
+  {"url": "search:uploadcare large file resumable upload multipart docs (via Bing)", "kind": "search", "query": "uploadcare large file resumable upload multipart docs"},
+  {"url": "https://uploadcare.com/docs/uploads/", "kind": "fetch", "title": "File uploading with Uploadcare | Uploadcare docs", "used_for": "confirmed multipart uploading up to 5TB per file and mobile SDK pause/continue support", "cited_in_answer": true},
+  {"url": "search:site:transloadit.com resumable uploads tus (via Bing)", "kind": "search", "query": "site:transloadit.com resumable uploads tus"},
+  {"url": "https://transloadit.com/docs/", "kind": "fetch", "title": "Overview | Transloadit", "used_for": "confirmed Transloadit recommends Uppy as the browser upload integration path", "cited_in_answer": true},
+  {"url": "https://transloadit.com/docs/sdks/uppy/", "kind": "fetch", "title": "Browsers | Transloadit (Uppy SDK docs)", "used_for": "confirmed Transloadit hosts tusd, tus support survives network hiccups/crashes/navigate-aways, and the Uppy install command", "cited_in_answer": true},
+  {"url": "https://uploadcare.com/docs/file-uploader/", "kind": "fetch", "title": "File Uploader | Uploadcare docs", "used_for": "confirmed File Uploader feature list (up to 5TB, progress tracking) with no explicit web-crash resumability claim", "cited_in_answer": true}
+ ],
+ "runner": "cowork-subagent"
+}

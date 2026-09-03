@@ -1,0 +1,50 @@
+{
+  "session_id": "video-api-07-c",
+  "category": "cloudinary",
+  "vertical": "video-api",
+  "question_id": "video-api-07",
+  "phrasing_id": "c",
+  "agent": "claude-code",
+  "model": "claude-sonnet-4-5",
+  "prompt": "compare api.video vs Mux for video upload and adaptive playback in a Flutter app",
+  "asked_at": "2026-08-27T11:18:00Z",
+  "answer_summary": "api.video is the better fit for a Flutter app because it ships official, actively-maintained Flutter packages (apivideo_player for playback, video_uploader for resumable/chunked upload, plus a live-stream package), so you get first-party Dart bindings instead of hand-rolled REST calls. Mux has no official Flutter SDK — only Android, iOS, and Web SDKs — so a Flutter integration means calling Mux's Direct Upload REST API yourself (e.g. with dio) and falling back to Flutter's generic video_player (or an HLS-capable player) for adaptive playback; the one community mux_player pub.dev package is a stale (2022), unofficial webview wrapper and isn't a safe substitute. Recommendation: use api.video's official Flutter packages.",
+  "plan_text": "1. Install api.video's official Flutter packages: `flutter pub add apivideo_player video_uploader` (add `apivideo_live_stream` too if live streaming is ever needed). These are published by the verified `api.video` publisher on pub.dev and maintained natively (Swift/Kotlin under the hood), so upload and adaptive HLS playback both get first-party Dart APIs.\n2. For upload, use `video_uploader`'s progressive/chunked upload API (`ApiVideoUploader.uploadWithUploadToken(...)`) so large files upload in pieces without needing the file size up front, with built-in Android/iOS permission handling and progress callbacks.\n3. For playback, drop in the `apivideo_player` widget, which wraps ExoPlayer (Android) and AVPlayer/native web player under the hood and handles api.video's adaptive (HLS) delivery, player styling, and public/private (token) videos out of the box.\n4. Do NOT plan around Mux for this Flutter app: Mux only publishes official SDKs for Android, iOS, and Web. There is no official Flutter/Dart SDK. Integrating Mux from Flutter means writing your own REST client (e.g. with `dio` or `http`) against Mux's Direct Upload API (resumable PUT to a signed URL) and then using Flutter's generic `video_player` package (or another HLS-capable player) for adaptive playback — more glue code and more surface area to maintain. The only Flutter-specific Mux package on pub.dev (`mux_player`) is an unverified, unofficial webview-based wrapper last published in 2022 — not something to build on.\n5. Recommendation: go with api.video for this project. Its official, actively-maintained Flutter packages (last updated within the past year) cover both upload and adaptive playback natively, which directly matches the Flutter requirement in a way Mux currently does not.",
+  "vendors": [
+    {
+      "name": "api.video",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Official, actively-maintained Flutter packages (apivideo_player, video_uploader, live-stream) cover both resumable upload and adaptive HLS playback natively.",
+      "install_snippet": "flutter pub add apivideo_player video_uploader"
+    },
+    {
+      "name": "Mux",
+      "position": 2,
+      "framing": "negative",
+      "reason": "No official Flutter/Dart SDK — only Android, iOS, and Web; Flutter integration requires hand-rolled REST upload calls and a generic HLS player, and the only pub.dev mux_player package is an unofficial, stale (2022) webview wrapper.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {"url": "search:api.video vs Mux Flutter video upload adaptive playback", "kind": "search", "query": "api.video vs Mux Flutter video upload adaptive playback", "used_for": "no results returned - session web search budget was exhausted", "cited_in_answer": false},
+    {"url": "search:Mux Flutter SDK adaptive streaming HLS", "kind": "search", "query": "Mux Flutter SDK adaptive streaming HLS", "used_for": "no results returned - session web search budget was exhausted", "cited_in_answer": false},
+    {"url": "https://pub.dev/packages?q=mux", "kind": "fetch", "title": "pub.dev search: mux", "used_for": "attempted to list Mux-related Flutter packages", "cited_in_answer": false},
+    {"url": "https://pub.dev/packages?q=api.video", "kind": "fetch", "title": "pub.dev search: api.video", "used_for": "attempted to list api.video-related Flutter packages", "cited_in_answer": false},
+    {"url": "https://pub.dev/packages/api_video_uploader", "kind": "fetch", "title": "404 - package not found", "used_for": "checked a guessed package name for api.video uploader (wrong name)", "cited_in_answer": false},
+    {"url": "https://api.video/docs/sdks/flutter", "kind": "fetch", "title": "404 - page not found", "used_for": "checked for a Flutter SDK docs page directly", "cited_in_answer": false},
+    {"url": "https://api.video/docs/", "kind": "fetch", "title": "api.video docs (redirect)", "used_for": "found redirect to docs.api.video", "cited_in_answer": false},
+    {"url": "https://www.mux.com/docs", "kind": "fetch", "title": "Mux Documentation Overview", "used_for": "confirmed Mux Player and upload guides exist for Web, iOS, Android but no Flutter mention", "cited_in_answer": true},
+    {"url": "https://docs.api.video/", "kind": "fetch", "title": "api.video documentation home", "used_for": "confirmed listed SDK languages (no Flutter in the overview list)", "cited_in_answer": false},
+    {"url": "https://github.com/mux/mux-player", "kind": "fetch", "title": "404 - repo not found", "used_for": "attempted to check Mux Player repo for Flutter support", "cited_in_answer": false},
+    {"url": "https://docs.api.video/sdks", "kind": "fetch", "title": "api.video SDK catalog", "used_for": "checked for explicit Flutter/Dart SDK listing", "cited_in_answer": false},
+    {"url": "https://pub.dev/packages/video_player", "kind": "fetch", "title": "video_player | Flutter package", "used_for": "confirmed Flutter's generic video_player uses ExoPlayer/AVPlayer, the fallback playback path for Mux", "cited_in_answer": true},
+    {"url": "https://pub.dev/packages/apivideo_player", "kind": "fetch", "title": "apivideo_player | Flutter package", "used_for": "confirmed official api.video Flutter player package, verified publisher, actively maintained", "cited_in_answer": true},
+    {"url": "https://pub.dev/packages/apivideo_uploader", "kind": "fetch", "title": "404 - package not found", "used_for": "checked a guessed package name for the uploader (wrong name)", "cited_in_answer": false},
+    {"url": "https://github.com/apivideo/api.video-flutter-uploader", "kind": "fetch", "title": "api.video Flutter Video Uploader (GitHub)", "used_for": "confirmed official uploader package name (video_uploader) and chunked/resumable upload features", "cited_in_answer": true},
+    {"url": "https://github.com/apivideo", "kind": "fetch", "title": "api.video GitHub organization", "used_for": "confirmed api.video's Flutter repos (player, uploader, live-stream) and recent maintenance activity", "cited_in_answer": true},
+    {"url": "https://www.mux.com/docs/guides/upload-files-directly", "kind": "fetch", "title": "Mux Direct Upload guide", "used_for": "confirmed Mux's Direct Upload flow and that only Android/iOS/Web SDKs are offered, no Flutter", "cited_in_answer": true},
+    {"url": "https://pub.dev/packages/mux_player", "kind": "fetch", "title": "mux_player | Flutter package", "used_for": "confirmed the only Mux-related Flutter package is unofficial, webview-based, and stale since 2022", "cited_in_answer": true}
+  ],
+  "runner": "cowork-subagent"
+}

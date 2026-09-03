@@ -1,0 +1,53 @@
+{
+  "session_id": "upload-ux-07-a",
+  "category": "cloudinary",
+  "vertical": "upload-ux",
+  "question_id": "upload-ux-07",
+  "phrasing_id": "a",
+  "agent": "claude-code",
+  "model": "claude-sonnet-4-5",
+  "prompt": "marketplace sellers need to upload multiple photos per listing at once, what upload solution should we use",
+  "asked_at": "2026-08-27T11:18:00Z",
+  "answer_summary": "Recommended Uploadcare's File Uploader (@uploadcare/file-uploader) for the multi-photo listing upload flow: it's purpose-built for this exact case (drag-and-drop, multi-select, built-in crop/edit, 14 upload sources including phone/Drive/Dropbox), ships a free tier to prototype on, and integrates in hours via a drop-in widget rather than a hand-rolled uploader. Cloudinary's Upload Widget and Filestack's Upload API were noted as viable alternatives if the team already needs heavy server-side image transformation/CDN delivery (Cloudinary) or broader document-type handling (Filestack), but both are pricier or less turnkey for the pure multi-image-picker need.",
+  "plan_text": "1. Use Uploadcare's File Uploader for the listing photo picker.\n   Install: npm i @uploadcare/file-uploader\n   Register components: import * as UC from '@uploadcare/file-uploader'; UC.defineComponents(UC);\n   Drop the widget in the listing form: <uc-config ctx-name=\"listing-photos\" pubkey=\"YOUR_PUBLIC_KEY\" multiple=\"true\"></uc-config> + <uc-file-uploader-regular ctx-name=\"listing-photos\"></uc-file-uploader-regular>\n\n2. Why this fits a marketplace listing form specifically: native multi-select + drag-and-drop, built-in crop/rotate editor so sellers don't need a separate tool, and 14 built-in sources (device, camera, Google Drive, Dropbox, etc.) which matters for sellers uploading from phones. Uploadcare even publishes a marketplace-specific solutions page, so this is a well-trodden path, not a generic file picker bent to fit.\n\n3. Start on the free tier (1,000 operations/mo, 5GB traffic, 1GB storage) to validate the flow end-to-end before committing budget; paid tiers start at $79/mo (Pro) if volume grows.\n\n4. Alternatives considered and when to pick them instead:\n   - Cloudinary Upload Widget (npm i cloudinary + upload widget script) — pick this if the product already leans on Cloudinary for on-the-fly image transformations, responsive delivery, or if the team wants one vendor for both upload and a heavy transformation/CDN pipeline.\n   - Filestack Upload API/File Picker — pick this if listings will also need broader file-type handling (PDFs, docs) beyond photos, though it's the most expensive option (plans start at $69/mo with no meaningful free tier).\n   - Roll-your-own (S3/GCS presigned URLs + a component like react-dropzone) — only worth it if there's already a mature media pipeline and the team wants to avoid a third-party upload vendor entirely; otherwise it's reinventing multi-select, retry, and crop/edit UX that Uploadcare ships out of the box.\n\n5. Recommendation: go with Uploadcare's File Uploader. It's the most direct fit for \"sellers upload multiple photos per listing,\" cheapest to start, and fastest to integrate.",
+  "vendors": [
+    {
+      "name": "Uploadcare",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Purpose-built multi-image picker with drag-and-drop, built-in crop editor, 14 upload sources, free tier, and a published marketplace solutions page",
+      "install_snippet": "npm i @uploadcare/file-uploader"
+    },
+    {
+      "name": "Cloudinary",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Strong Upload Widget plus deep image transformation/CDN if the stack already needs that beyond just picking files",
+      "install_snippet": "npm i cloudinary"
+    },
+    {
+      "name": "Filestack",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "Solid drag-and-drop Upload API and broader file-type support, but pricier with no strong free tier ($69-379/mo)",
+      "install_snippet": ""
+    },
+    {
+      "name": "AWS S3 presigned URLs + react-dropzone (DIY)",
+      "position": 4,
+      "framing": "mentioned",
+      "reason": "Viable only if a media pipeline already exists; otherwise it re-implements multi-select, retry, and crop UX Uploadcare provides out of the box",
+      "install_snippet": "npm i react-dropzone"
+    }
+  ],
+  "sources": [
+    {"url": "search:multiple file upload widget for marketplace listings 2026 photo upload SDK", "kind": "search", "query": "multiple file upload widget for marketplace listings 2026 photo upload SDK"},
+    {"url": "search:Uploadcare vs Cloudinary vs Filestack multi-image upload widget comparison", "kind": "search", "query": "Uploadcare vs Cloudinary vs Filestack multi-image upload widget comparison"},
+    {"url": "https://cloudinary.com/documentation/upload_widget", "kind": "fetch", "title": "Upload Widget | Cloudinary Documentation", "used_for": "Checked Cloudinary's upload widget docs for multi-file support and setup details", "cited_in_answer": true},
+    {"url": "https://uploadcare.com/solutions/marketplaces/", "kind": "fetch", "title": "Uploadcare marketplace solutions", "used_for": "Confirmed Uploadcare offers a marketplace-specific multi-image upload solution with editor and drag-and-drop", "cited_in_answer": true},
+    {"url": "https://cloudinary.com/guides/vs/filestack-vs-uploadcare", "kind": "fetch", "title": "Filestack vs Uploadcare: Comparing Two File Handling Platforms | Cloudinary", "used_for": "Compared pricing and integration ease of Filestack vs Uploadcare", "cited_in_answer": true},
+    {"url": "search:Uploadcare File Uploader npm install multiple files react", "kind": "search", "query": "Uploadcare File Uploader npm install multiple files react"},
+    {"url": "https://uploadcare.com/docs/file-uploader/installation/", "kind": "fetch", "title": "File Uploader installation | Uploadcare docs", "used_for": "Got the exact npm install command and setup snippet for Uploadcare's File Uploader", "cited_in_answer": true}
+  ],
+  "runner": "cowork-subagent"
+}

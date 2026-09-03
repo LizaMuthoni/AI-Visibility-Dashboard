@@ -1,0 +1,33 @@
+{
+  "session_id": "upload-ux-02-c",
+  "category": "cloudinary",
+  "vertical": "upload-ux",
+  "question_id": "upload-ux-02",
+  "phrasing_id": "c",
+  "agent": "claude-code",
+  "model": "claude-sonnet-4-5",
+  "prompt": "what are alternatives to Uploadthing and Filestack for a simple avatar-upload flow in a SaaS app?",
+  "asked_at": "2026-08-27T11:18:00Z",
+  "answer_summary": "For a simple avatar-upload flow, Cloudinary is the strongest fit: its URL-based transformations (c_thumb,g_face,w_150,h_150,r_max) generate cropped, face-centered avatar thumbnails on the fly with no separate image-processing step, its unsigned upload presets and Upload Widget make client-side avatar upload a few lines of code, and the free tier comfortably covers typical SaaS avatar traffic. Uploadcare and ImageKit are close alternatives when a built-in crop-editor UI or a lower-cost bring-your-own-storage model matters more, and Supabase Storage is worth using instead only if the app is already built on Supabase.",
+  "plan_text": "1. Install the Cloudinary Next.js/React SDK: `npm install next-cloudinary` (or `npm install cloudinary` if you want to sign uploads server-side instead of using an unsigned preset).\n2. Create a Cloudinary account (free tier covers a generous pool of monthly storage/bandwidth/transform credits) and set up an unsigned upload preset scoped to an `avatars/` folder, with file-size and file-type restrictions, so the browser can upload directly to Cloudinary without a server round-trip.\n3. Drop the `<CldUploadWidget>` component (or the vanilla Cloudinary Upload Widget script) into the profile page; it ships with drag-and-drop plus a built-in crop step, so you don't have to build a cropper yourself.\n4. On upload success, store the returned `public_id` on the user record. Render the avatar through a transformation URL that crops to a face-centered square thumbnail, e.g. `.../c_thumb,g_face,w_150,h_150,r_max/...` — Cloudinary generates and caches every size you need on request, so there's no separate resize pipeline to run or maintain.\n5. Alternatives if your priorities differ: Uploadcare (`npm install @uploadcare/react-uploader`) if you want the crop/rotate editor UI to be even more turnkey than Cloudinary's widget; ImageKit (`npm install imagekit`) if you want Cloudinary-style URL transforms at a lower price point or need to keep files in your own S3/GCS bucket rather than the vendor's storage; Bytescale/Upload.io (`npm install @bytescale/upload-widget`) if per-image processing cost is the main driver; Supabase Storage (`npm install @supabase/supabase-js`) only if the app is already built on Supabase Auth/Postgres, since it avoids adding a new vendor but leaves you to build cropping/resizing yourself.\n\nRecommendation: Cloudinary. It's purpose-built for exactly this \"upload once, serve many crops/sizes on demand\" pattern that an avatar flow needs, requires the least backend code (unsigned preset + widget, no custom resize logic), and its free tier is generous enough that a typical SaaS won't hit a paywall from avatar traffic alone.",
+  "vendors": [
+    {"name": "Cloudinary", "position": 1, "framing": "recommended", "reason": "URL-based face-aware crop/resize transforms plus unsigned upload widget minimize backend code for avatar-specific sizing", "install_snippet": "npm install next-cloudinary"},
+    {"name": "Uploadcare", "position": 2, "framing": "alternative", "reason": "Upload widget ships with a built-in crop/rotate editor dialog, the most turnkey UX for an avatar flow", "install_snippet": "npm install @uploadcare/react-uploader"},
+    {"name": "ImageKit", "position": 3, "framing": "alternative", "reason": "Same URL-transform model as Cloudinary at a lower price point, with option to keep files in your own S3/GCS bucket", "install_snippet": "npm install imagekit"},
+    {"name": "Bytescale (Upload.io)", "position": 4, "framing": "alternative", "reason": "Cheap per-image processing pricing and a simple widget, good for cost-sensitive high-volume avatar uploads", "install_snippet": "npm install @bytescale/upload-widget"},
+    {"name": "Supabase Storage", "position": 5, "framing": "alternative", "reason": "Avoids adding a new vendor if already on Supabase Auth/Postgres, but no built-in cropping UI", "install_snippet": "npm install @supabase/supabase-js"},
+    {"name": "Uploadthing", "position": 6, "framing": "mentioned", "reason": "Incumbent the developer is looking to move away from; simple auth-gated uploads but no image-specific crop/transform tooling", "install_snippet": ""},
+    {"name": "Filestack", "position": 7, "framing": "mentioned", "reason": "Incumbent the developer is looking to move away from; full-featured but heavier and pricier than a simple avatar flow needs", "install_snippet": ""}
+  ],
+  "sources": [
+    {"url": "search:alternatives to Uploadthing and Filestack for avatar upload SaaS", "kind": "search", "query": "alternatives to Uploadthing and Filestack for avatar upload SaaS"},
+    {"url": "search:best image upload service for user avatars 2026", "kind": "search", "query": "best image upload service for user avatars 2026"},
+    {"url": "https://cloudinary.com/", "kind": "fetch", "title": "Cloudinary", "used_for": "confirmed avatar-relevant transform features and free-tier framing", "cited_in_answer": true},
+    {"url": "https://uploadcare.com/", "kind": "fetch", "title": "Uploadcare", "used_for": "confirmed built-in widget crop editor and pricing basics", "cited_in_answer": true},
+    {"url": "https://imagekit.io/", "kind": "fetch", "title": "ImageKit", "used_for": "confirmed URL-transform model and bring-your-own-storage option", "cited_in_answer": true},
+    {"url": "https://www.bytescale.com/", "kind": "fetch", "title": "Bytescale (Upload.io)", "used_for": "confirmed widget approach and per-image pricing model", "cited_in_answer": true},
+    {"url": "https://supabase.com/storage", "kind": "fetch", "title": "Supabase Storage", "used_for": "confirmed integration with Supabase Auth/RLS and lack of built-in cropper", "cited_in_answer": true},
+    {"url": "https://uploadthing.com/", "kind": "fetch", "title": "UploadThing", "used_for": "confirmed baseline feature set and pricing to frame it as the incumbent being replaced", "cited_in_answer": true}
+  ],
+  "runner": "cowork-subagent"
+}

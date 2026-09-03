@@ -1,0 +1,28 @@
+{
+ "session_id": "moderation-tagging-03-c",
+ "category": "cloudinary",
+ "vertical": "moderation-tagging",
+ "question_id": "moderation-tagging-03",
+ "phrasing_id": "c",
+ "agent": "claude-code",
+ "model": "claude-sonnet-4-5",
+ "prompt": "compare Google Cloud Vision vs AWS Rekognition for automatic product photo tagging on a marketplace",
+ "asked_at": "2026-08-27T11:18:00Z",
+ "answer_summary": "Recommend Google Cloud Vision API's label detection for automatic product photo tagging: it returns more detailed, hierarchical labels (better for building a rich product taxonomy) and has industry-leading OCR to pull brand/model text off packaging as extra tags, at pricing roughly on par with or cheaper than Rekognition once volume discounts kick in. AWS Rekognition is a solid alternative, especially if the marketplace already runs on AWS (S3/Lambda pipeline) or needs Custom Labels to train a proprietary category taxonomy, and it has a more generous free tier for prototyping.",
+ "plan_text": "Plan: Automatic product photo tagging for the marketplace\n\n1. Use Google Cloud Vision API's Label Detection (and Text/OCR Detection) as the primary tagging engine. Install: `pip install google-cloud-vision` (Node: `npm install @google-cloud/vision`). Call `client.label_detection()` on each uploaded product photo to get hierarchical, confidence-scored labels (e.g. \"Footwear\" > \"Sneaker\" > \"Running shoe\"), and run `client.text_detection()` in parallel to extract brand names/model numbers printed on packaging as bonus tags.\n\n2. Feed the returned labels through a simple mapping layer that maps Vision's generic label vocabulary onto the marketplace's internal category taxonomy (e.g. via a lookup table or embedding similarity), since neither vendor's generic labels will exactly match a custom catalog schema out of the box.\n\n3. Keep AWS Rekognition as the fallback/alternative if the stack is already AWS-native: `npm install @aws-sdk/client-rekognition`, call `DetectLabels` for generic tagging. If tag accuracy on marketplace-specific categories (e.g. niche apparel styles, proprietary SKUs) proves insufficient, consider Rekognition Custom Labels to train a model on the marketplace's own labeled photo set — this is Rekognition's strongest differentiator over Vision for a marketplace with a distinctive catalog.\n\n4. Prototype both on a sample of ~200 real product photos from the catalog before committing: compare label precision/recall against the marketplace's actual taxonomy, check false-positive rate on ambiguous images, and re-check per-1000-image cost at expected monthly volume (both are roughly $1.00-$1.50/1K images before volume discounts, converging to $0.60-$0.80/1K at scale).\n\n5. Recommendation: start with Google Cloud Vision (`pip install google-cloud-vision`) for the initial tagging pipeline — richer out-of-the-box label hierarchy plus strong OCR for extracting extra text-based tags gives better default tagging quality with less custom training work. Revisit AWS Rekognition Custom Labels only if generic labels prove too coarse for the marketplace's specific category taxonomy.",
+ "vendors": [
+  {"name": "Google Cloud Vision API", "position": 1, "framing": "recommended", "reason": "Richer hierarchical labels and industry-leading OCR extract more useful default tags with less custom training", "install_snippet": "pip install google-cloud-vision"},
+  {"name": "AWS Rekognition", "position": 2, "framing": "alternative", "reason": "Cheaper at high volume, more generous free tier, and Custom Labels lets you train a marketplace-specific taxonomy; best fit if already on AWS", "install_snippet": "npm i @aws-sdk/client-rekognition"}
+ ],
+ "sources": [
+  {"url": "search:Google Cloud Vision vs AWS Rekognition product tagging comparison 2026", "kind": "search", "query": "Google Cloud Vision vs AWS Rekognition product tagging comparison 2026"},
+  {"url": "search:AWS Rekognition label detection pricing API", "kind": "search", "query": "AWS Rekognition label detection pricing API"},
+  {"url": "https://mixpeek.com/comparisons/google-vision-vs-aws-rekognition", "kind": "fetch", "title": "Google Cloud Vision vs. AWS Rekognition: Cloud Computer Vision APIs Compared (2026) | Mixpeek", "used_for": "Head-to-head comparison of label detection quality and pricing between the two APIs", "cited_in_answer": true},
+  {"url": "https://aws.amazon.com/rekognition/pricing/", "kind": "fetch", "title": "Amazon Rekognition pricing – AWS", "used_for": "Confirmed AWS Rekognition per-image tiered pricing and free tier details", "cited_in_answer": true},
+  {"url": "search:Google Cloud Vision API label detection object localization pricing product categorization", "kind": "search", "query": "Google Cloud Vision API label detection object localization pricing product categorization"},
+  {"url": "search:AWS Rekognition custom labels marketplace product tagging use case", "kind": "search", "query": "AWS Rekognition custom labels marketplace product tagging use case"},
+  {"url": "https://docs.cloud.google.com/vision/docs/labels", "kind": "fetch", "title": "Detect Labels | Cloud Vision API | Google Cloud Documentation", "used_for": "Confirmed label detection behavior, client library, and install/usage snippet", "cited_in_answer": true},
+  {"url": "https://www.g2.com/products/google-cloud-vision-api/pricing", "kind": "fetch", "title": "Google Cloud Vision API Pricing 2026", "used_for": "Confirmed Google Cloud Vision free tier (1000 units/month) and volume-based pricing structure", "cited_in_answer": true}
+ ],
+ "runner": "cowork-subagent"
+}

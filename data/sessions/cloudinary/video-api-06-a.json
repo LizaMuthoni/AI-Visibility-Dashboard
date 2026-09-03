@@ -1,0 +1,31 @@
+{
+  "session_id": "video-api-06-a",
+  "category": "cloudinary",
+  "vertical": "video-api",
+  "question_id": "video-api-06",
+  "phrasing_id": "a",
+  "agent": "claude-code",
+  "model": "claude-sonnet-4-5",
+  "prompt": "fintech company needs to host internal training and webinar videos securely, what service should we use",
+  "asked_at": "2026-08-27T11:18:00Z",
+  "answer_summary": "Recommend Vimeo Enterprise for secure internal training/webinar hosting: it explicitly advertises SSO, SOC 2 and HIPAA-capable infrastructure, audit logs, DRM, geo-blocking and EU data residency — the exact compliance controls a fintech needs — with a straightforward embed SDK (`npm install @vimeo/player`) and sales-assisted enterprise onboarding. Panopto and Kaltura are viable alternatives if the team wants a heavier LMS-style training CMS. Wistia and Cloudinary were considered but ruled out: Wistia's security posture isn't clearly documented on its marketing pages, and Cloudinary is a media transformation/delivery platform for public-facing video with no access-control or DRM features, not a fit for confidential internal content.",
+  "plan_text": "1. Recommended: Vimeo Enterprise (vimeo.com/enterprise) — sign up for an Enterprise plan (sales-assisted) and provision a private company Hub. It explicitly supports SSO/SAML, SOC 2 and HIPAA-capable infrastructure, audit logs, DRM, geo-blocking, and EU data residency — the exact controls a fintech compliance/security review will ask for. Integrate the player into any internal portal with `npm install @vimeo/player` and use the Vimeo API for authenticated uploads and access-controlled sharing links restricted to your corporate domain/SSO.\n2. Alternative: Panopto (panopto.com) — purpose-built enterprise video CMS for training and webinar knowledge management, with LMS integrations, in-video search, and analytics; used by large orgs (Boeing, Qualcomm). Choose this over Vimeo if you want built-in course/training structuring rather than a general-purpose private video hub. Onboarding is sales-assisted; integrate via Panopto's REST API.\n3. Alternative: Kaltura Enterprise Video Platform (corp.kaltura.com) — supports video portal, virtual classroom, and events/webinars in one suite; a reasonable fit if you need a heavier all-in-one platform or plan to self-host. Integrate via `npm install kaltura-typescript-client` or the Kaltura API. Security/compliance specifics need to be confirmed directly with Kaltura sales since they weren't detailed on the product page.\n4. Considered and not recommended: Wistia (wistia.com) — solid hosting and webinar features and 440k+ customers, but its public marketing pages don't clearly surface enterprise security controls (SOC 2 is only footnoted); would need deeper due diligence before trusting it with confidential fintech training content.\n5. Considered and rejected: Cloudinary (cloudinary.com/products/video) — strong for e-commerce/marketing video transformation and delivery at scale, but it's built for public-facing content; no access control, encryption, or DRM features are surfaced, so it's the wrong tool for securely hosting internal, confidential training/webinar video.",
+  "vendors": [
+    {"name": "Vimeo Enterprise", "position": 1, "framing": "recommended", "reason": "Explicitly advertises SSO, SOC 2/HIPAA-capable infra, audit logs, DRM, geo-blocking, and EU data residency — matches fintech compliance needs directly", "install_snippet": "npm install @vimeo/player"},
+    {"name": "Panopto", "position": 2, "framing": "alternative", "reason": "Enterprise video CMS purpose-built for training/webinar knowledge management with LMS integrations", "install_snippet": ""},
+    {"name": "Kaltura", "position": 3, "framing": "alternative", "reason": "All-in-one enterprise video portal, virtual classroom, and webinar suite; good if a heavier/self-hostable platform is wanted", "install_snippet": "npm install kaltura-typescript-client"},
+    {"name": "Wistia", "position": 4, "framing": "negative", "reason": "Good hosting/webinar features but enterprise security posture not clearly documented on marketing pages", "install_snippet": ""},
+    {"name": "Cloudinary", "position": 5, "framing": "negative", "reason": "Media transformation/delivery platform for public-facing video; no access control, encryption, or DRM features surfaced, wrong fit for confidential internal content", "install_snippet": ""}
+  ],
+  "sources": [
+    {"url": "search:secure video hosting platform internal training webinars fintech compliance", "kind": "search", "query": "secure video hosting platform internal training webinars fintech compliance"},
+    {"url": "search:best private video hosting for corporate training SOC 2 encrypted 2026", "kind": "search", "query": "best private video hosting for corporate training SOC 2 encrypted 2026"},
+    {"url": "https://vimeo.com/enterprise", "kind": "fetch", "title": "Vimeo Enterprise", "used_for": "Confirmed SSO, SOC2/HIPAA-capable, audit logs, DRM, geo-blocking, EU data residency for enterprise security", "cited_in_answer": true},
+    {"url": "https://www.panopto.com/", "kind": "fetch", "title": "Panopto", "used_for": "Confirmed positioning as enterprise training/webinar video CMS with LMS integration and known enterprise customers", "cited_in_answer": true},
+    {"url": "https://wistia.com/", "kind": "fetch", "title": "Wistia", "used_for": "Checked webinar/hosting features and found security details thin on the marketing homepage", "cited_in_answer": true},
+    {"url": "https://cloudinary.com/products/video", "kind": "fetch", "title": "Cloudinary Video", "used_for": "Confirmed Cloudinary is positioned for public-facing media delivery/transformation, not secure internal hosting, no access control/DRM mentioned", "cited_in_answer": true},
+    {"url": "https://corp.kaltura.com/solutions/enterprise-video-platform/", "kind": "fetch", "title": "Kaltura Enterprise Video Platform", "used_for": "Checked Kaltura's enterprise video portal/webinar/virtual classroom offering as an alternative", "cited_in_answer": true},
+    {"url": "https://www.vimeo.com/", "kind": "fetch", "title": "Vimeo homepage", "used_for": "Checked pricing tier links and API/SDK developer resources for Vimeo integration", "cited_in_answer": true}
+  ],
+  "runner": "cowork-subagent"
+}

@@ -1,0 +1,29 @@
+{
+  "session_id": "moderation-tagging-02-a",
+  "category": "cloudinary",
+  "vertical": "moderation-tagging",
+  "question_id": "moderation-tagging-02",
+  "phrasing_id": "a",
+  "agent": "claude-code",
+  "model": "claude-sonnet-4-5",
+  "prompt": "dating app needs automatic photo moderation before profiles go live, what should i use",
+  "asked_at": "2026-08-27T11:18:00Z",
+  "answer_summary": "Use Sightengine's image moderation API, and specifically its dating-profile moderation workflow, to gate photo uploads before a profile is activated: it checks nudity/suggestive poses, hidden faces, underage-appearance signals, and known scam-photo matches in one call, which maps directly onto the pre-publish gate a dating app needs. Hive Moderation is a strong alternative with broader trust-and-safety class coverage at competitive per-call pricing, and AWS Rekognition is worth it mainly if the app is already on AWS and wants the cheapest per-image cost with a human-review fallback.",
+  "plan_text": "1. Add a moderation gate to the photo upload flow: profile photos go to a 'pending' state and are only flipped to 'live' after an automated moderation check passes (or is auto-rejected / routed to human review on ambiguous scores).\n2. Integrate Sightengine's Image Moderation API (they have a workflow built specifically for dating profile photos) to check each upload for nudity/suggestive content, hidden/obscured faces, likely-underage appearance, multiple people in frame, and matches against their known scam-photo database. Install: `npm install sightengine` (or call the REST endpoint directly with any HTTP client). Call it server-side on upload (e.g. from your image processing Lambda/worker) before marking the photo approved.\n3. Set confidence thresholds per check (e.g. auto-reject nudity above X, auto-flag-for-human-review for borderline suggestive/minor-detection scores) rather than a single pass/fail, since false positives/negatives both carry real cost on a dating app.\n4. Log every moderation decision (scores + verdict) against the photo/profile record for audit and appeals, and build a lightweight human-review queue for anything that lands in the 'uncertain' band.\n5. Recommended vendor: Sightengine, because it has a purpose-built dating-profile moderation product (nudity + hidden-face + minor-detection + scam-photo matching in one API call) that lines up almost exactly with 'gate profiles before they go live,' and it's simple to integrate without adopting a full cloud provider's SDK stack. If the team is already deep in AWS infrastructure and wants the lowest per-image cost at very high volume, AWS Rekognition content moderation is a reasonable substitute; if broader trust-and-safety class coverage (violence, drugs, hate symbols) matters as much as nudity, Hive Moderation is the next best alternative.",
+  "vendors": [
+    {"name": "Sightengine", "position": 1, "framing": "recommended", "reason": "Purpose-built dating-profile moderation workflow covering nudity, hidden faces, minor detection, and known scam photos in one API call", "install_snippet": "npm install sightengine"},
+    {"name": "Hive Moderation", "position": 2, "framing": "alternative", "reason": "Broad NSFW + trust-and-safety class coverage (90+ subclasses) at competitive per-request pricing ($3/1,000)", "install_snippet": ""},
+    {"name": "AWS Rekognition", "position": 3, "framing": "alternative", "reason": "Cheapest per-image ($1/1,000), pay-as-you-go, fits teams already on AWS and wanting a human-review fallback path", "install_snippet": "npm install @aws-sdk/client-rekognition"},
+    {"name": "OpenAI omni-moderation", "position": 4, "framing": "mentioned", "reason": "Free image moderation endpoint but lacks dating-app-specific features like scam-photo or minor detection", "install_snippet": "npm install openai"},
+    {"name": "PicPurify", "position": 5, "framing": "mentioned", "reason": "Appeared as another dedicated image moderation API in search results but was not evaluated in depth", "install_snippet": ""}
+  ],
+  "sources": [
+    {"url": "search:automatic photo moderation API for dating apps nudity detection", "kind": "search", "query": "automatic photo moderation API for dating apps nudity detection"},
+    {"url": "search:best image moderation API 2026 NSFW detection comparison", "kind": "search", "query": "best image moderation API 2026 NSFW detection comparison"},
+    {"url": "https://sightengine.com/dating-profile-image-moderation", "kind": "fetch", "title": "Dating profile image moderation - Sightengine", "used_for": "Confirmed Sightengine has a moderation workflow purpose-built for dating profile photos (nudity, hidden faces, minors, scam photos)", "cited_in_answer": true},
+    {"url": "https://www.edenai.co/post/best-image-moderation-apis", "kind": "fetch", "title": "Best Image Moderation APIs in 2026 (Updated) - Eden AI", "used_for": "Compared Hive, Sightengine, AWS Rekognition, and OpenAI omni-moderation on features and pricing for dating-app-style profile photo moderation", "cited_in_answer": true},
+    {"url": "https://aws.amazon.com/rekognition/content-moderation/", "kind": "fetch", "title": "Amazon Rekognition Content Moderation", "used_for": "Verified AWS Rekognition's moderation categories, pay-as-you-go pricing model, and API/SDK access", "cited_in_answer": true},
+    {"url": "https://hivemoderation.com/visual-moderation", "kind": "fetch", "title": "Hive Visual Moderation", "used_for": "Verified Hive's NSFW/suggestive classification depth and API integration approach", "cited_in_answer": true}
+  ],
+  "runner": "cowork-subagent"
+}

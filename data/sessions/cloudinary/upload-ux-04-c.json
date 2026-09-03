@@ -1,0 +1,54 @@
+{
+  "session_id": "upload-ux-04-c",
+  "category": "cloudinary",
+  "vertical": "upload-ux",
+  "question_id": "upload-ux-04",
+  "phrasing_id": "c",
+  "agent": "claude-code",
+  "model": "claude-sonnet-4-5",
+  "prompt": "compare Uploadcare vs Cloudinary for a one-stop UGC upload-process-publish pipeline",
+  "asked_at": "2026-08-27T11:18:00Z",
+  "answer_summary": "Recommend Cloudinary as the primary pick for a full UGC upload-process-publish pipeline because it covers the whole chain end-to-end: upload widget, AI-powered processing (smart crop, background removal, auto-tagging), built-in AI content moderation before publish, and a DAM layer for managing published assets, all in one platform. Uploadcare is noted as a strong, cheaper alternative when the priority is fast/lightweight ingestion UX rather than deep moderation, automation, or asset management.",
+  "plan_text": "Plan: add a UGC upload-process-publish pipeline\n\n1. Install the Cloudinary SDK for the app's stack (Node example): `npm install cloudinary` (client-side unsigned uploads via the Upload Widget script: `<script src=\"https://upload-widget.cloudinary.com/global/all.js\">`).\n2. Wire the **Upload Widget** to accept UGC from device, camera, and cloud sources, using unsigned upload presets scoped to a UGC folder so client uploads never expose API secrets.\n3. On the upload-complete webhook, run assets through **Cloudinary Moderation** (AI Vision / custom brand rules) so unsafe or off-policy content is flagged for human review before it ever reaches the public feed — this closes the 'process' step that a pure upload tool (Uploadcare) leaves to you to build yourself.\n4. Use Cloudinary's transformation URL API (`f_auto,q_auto`, AI cropping, background removal) to auto-generate the responsive image/video renditions needed for the public gallery, and its video pipeline (adaptive bitrate, auto-generated thumbnails) for clips.\n5. Publish approved assets straight from Cloudinary's CDN URLs (or promote them into the Cloudinary DAM for tagging/search) so moderation status doubles as the publish gate — no separate DAM or moderation vendor needed.\n6. Fallback/alternative: if the app is upload-volume-heavy and moderation/DAM aren't priorities (e.g., an internal tool or a product where you already have a moderation service), `npm install @uploadcare/react-uploader` is materially cheaper per operation and has a slightly more polished, multi-source upload widget — but budget separate engineering time for moderation and asset management since Uploadcare doesn't provide them.\n\nRecommendation: go with **Cloudinary**. The request is explicitly for a one-stop pipeline covering upload → process → publish, and moderation-before-publish plus richer AI transformations and DAM are exactly the pieces Uploadcare lacks; Uploadcare wins narrowly on ingestion polish and price, but that only covers step 1 of a 3-step requirement.",
+  "vendors": [
+    {
+      "name": "Cloudinary",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Only one of the two with built-in AI moderation, deeper AI transformations, and DAM, covering the full upload-process-publish chain in one platform",
+      "install_snippet": "npm install cloudinary"
+    },
+    {
+      "name": "Uploadcare",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Cheaper, polished multi-source upload widget best for ingestion-heavy UGC apps, but lacks moderation and DAM so 'process/publish' steps need extra tooling",
+      "install_snippet": "npm install @uploadcare/react-uploader"
+    },
+    {
+      "name": "remove.bg",
+      "position": 3,
+      "framing": "mentioned",
+      "reason": "Third-party background-removal integration used by Uploadcare's processing pipeline",
+      "install_snippet": ""
+    },
+    {
+      "name": "ClamAV",
+      "position": 4,
+      "framing": "mentioned",
+      "reason": "Malware scanning engine Uploadcare runs on incoming uploads",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {"url": "search:Uploadcare vs Cloudinary UGC upload pipeline 2026", "kind": "search", "query": "Uploadcare vs Cloudinary UGC upload pipeline 2026"},
+    {"url": "search:Uploadcare pricing file upload widget features", "kind": "search", "query": "Uploadcare pricing file upload widget features"},
+    {"url": "https://uploadcare.com/features/", "kind": "fetch", "title": "Platform Features — Uploadcare", "used_for": "Details on Uploadcare's upload widget, processing (compression, format conversion, video), and Smart CDN delivery", "cited_in_answer": true},
+    {"url": "https://cloudinary.com/guides/vs/uploadcare-vs-cloudinary", "kind": "fetch", "title": "Uploadcare vs Cloudinary: Upload Tool or Media Platform?", "used_for": "Head-to-head comparison of widgets, transformations, video, DAM, pricing, and best-fit use cases", "cited_in_answer": true},
+    {"url": "https://uploadcare.com/pricing/", "kind": "fetch", "title": "Uploadcare Pricing: Free Tier and Pay As You Grow Plans", "used_for": "Uploadcare's plan tiers, operation/storage/traffic limits, and overage pricing", "cited_in_answer": true},
+    {"url": "search:Cloudinary content moderation AI upload widget UGC", "kind": "search", "query": "Cloudinary content moderation AI upload widget UGC"},
+    {"url": "https://cloudinary.com/products/upload", "kind": "fetch", "title": "Cloudinary upload product/guide page", "used_for": "Cloudinary's upload SDK, processing, moderation add-on, and delivery overview", "cited_in_answer": true},
+    {"url": "https://cloudinary.com/documentation/cloudinary_moderation", "kind": "fetch", "title": "Cloudinary Moderation: AI-Powered Visual Quality and Brand Checks", "used_for": "How Cloudinary's AI moderation fits into the upload-process-publish sequence with human review gating", "cited_in_answer": true}
+  ],
+  "runner": "cowork-subagent"
+}

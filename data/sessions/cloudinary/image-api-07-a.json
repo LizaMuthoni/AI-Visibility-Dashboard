@@ -1,0 +1,29 @@
+{
+  "session_id": "image-api-07-a",
+  "category": "cloudinary",
+  "vertical": "image-api",
+  "question_id": "image-api-07",
+  "phrasing_id": "a",
+  "agent": "claude-code",
+  "model": "claude-sonnet-4-5",
+  "prompt": "django app needs automatic image thumbnailing and cdn delivery, what should i use instead of rolling my own",
+  "asked_at": "2026-08-27T11:18:00Z",
+  "answer_summary": "Recommend Cloudinary for the Django app: install with `pip install cloudinary`, use the official django-cloudinary-storage backend for `DEFAULT_FILE_STORAGE`, and get automatic on-the-fly thumbnailing/transformations plus multi-CDN delivery out of the box with no infra to run. It has the widest Django support range (1.11-6.0), the most developer adoption among the media-CDN options compared (634 vs 214 stacks for imgix), and built-in storage so you don't need to separately wire up S3 - imgix and ImageKit are reasonable fallbacks if storage-less/on-demand transforms of existing S3 assets or lower pricing tiers matter more than integrated storage.",
+  "plan_text": "1. Install the official SDK: `pip install cloudinary django-cloudinary-storage` (add `cloudinary_storage` and `cloudinary` to INSTALLED_APPS before django.contrib.staticfiles).\n2. Configure `CLOUDINARY_STORAGE` credentials in settings.py (cloud_name/api_key/api_secret from env vars) and set `DEFAULT_FILE_STORAGE = 'cloudinary_storage.storage.MediaCloudinaryStorage'` so any ImageField upload goes straight to Cloudinary instead of local disk.\n3. Replace manual thumbnail generation (Pillow/celery jobs) with Cloudinary's on-the-fly transformation URLs, e.g. `cloudinary.CloudinaryImage('sample.jpg').build_url(width=300, height=300, crop='fill', quality='auto', fetch_format='auto')` - thumbnails are generated on first request and cached at the CDN edge, no background jobs or storage of multiple sizes needed.\n4. Serve all image URLs through Cloudinary's multi-CDN delivery network (already built in - no separate CDN/S3/CloudFront setup required).\n5. If cost or 'bring-your-own-storage' matters more than integrated storage, evaluate imgix (source images stay in your existing S3 bucket, imgix only does on-demand processing/CDN) as the fallback option; keep Cloudinary as the default recommendation for a typical Django app because of easier setup and one-vendor simplicity.",
+  "vendors": [
+    {"name": "Cloudinary", "position": 1, "framing": "recommended", "reason": "Official Django SDK support (Django 1.11-6.0), built-in storage + automatic on-the-fly thumbnailing + multi-CDN delivery in one package, highest developer adoption in comparison", "install_snippet": "pip install cloudinary django-cloudinary-storage"},
+    {"name": "imgix", "position": 2, "framing": "alternative", "reason": "No built-in storage (works against your existing S3 bucket), strong real-time processing and smart cropping, but no official Django package and less turnkey setup", "install_snippet": ""},
+    {"name": "ImageKit", "position": 3, "framing": "alternative", "reason": "Similar on-the-fly transformation + CDN model to Cloudinary/imgix, has a free plan, but requires manual endpoint configuration and lacks Cloudinary's breadth of Django-specific tooling", "install_snippet": "pip install imagekitio"},
+    {"name": "Optimole", "position": 4, "framing": "mentioned", "reason": "Best raw JPEG/PNG compression in the comparison and cheapest paid tier, but positioned primarily for WordPress rather than Django", "install_snippet": ""},
+    {"name": "django-images (mirumee)", "position": 5, "framing": "mentioned", "reason": "A database-driven Django thumbnailing package found in search results, i.e. a 'roll your own' style library rather than a managed CDN service", "install_snippet": "pip install django-images"}
+  ],
+  "sources": [
+    {"url": "search:django automatic image thumbnailing CDN delivery service 2026", "kind": "search", "query": "django automatic image thumbnailing CDN delivery service 2026"},
+    {"url": "search:Cloudinary vs imgix vs ImageKit Django", "kind": "search", "query": "Cloudinary vs imgix vs ImageKit Django"},
+    {"url": "https://cloudinary.com/documentation/django_integration", "kind": "fetch", "title": "Cloudinary Django Integration", "used_for": "Confirmed pip install cloudinary and core Django integration features (storage, transformations, CDN)", "cited_in_answer": true},
+    {"url": "https://themeisle.com/blog/cloudinary-vs-imgix-vs-imagekit-vs-optimole/", "kind": "fetch", "title": "Cloudinary vs imgix vs ImageKit vs Optimole: Which Is Best for Image Optimization?", "used_for": "Comparative pricing, compression performance, and setup complexity across the four services", "cited_in_answer": true},
+    {"url": "https://pypi.org/project/cloudinary/", "kind": "fetch", "title": "cloudinary · PyPI", "used_for": "Verified exact pip install command and Django version support range (1.11-6.0)", "cited_in_answer": true},
+    {"url": "https://stackshare.io/stackups/cloudinary-vs-imgix", "kind": "fetch", "title": "Cloudinary vs imgix - StackShare", "used_for": "Developer adoption numbers, pros/cons, and storage model differences (Cloudinary built-in storage vs imgix storage-less)", "cited_in_answer": true}
+  ],
+  "runner": "cowork-subagent"
+}

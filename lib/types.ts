@@ -1,0 +1,137 @@
+// Shared types for the Kordi data pipeline.
+//
+// `KordiSession` mirrors docs/session-schema.json exactly — that file is the
+// contract; keep this in sync with it by hand (there's no codegen step yet).
+//
+// `CategoryConfig` is Kordi's own contract for categories/<slug>.json, the
+// seed file scripts/ingest.ts reads to populate categories/entities/
+// verticals/questions before it loads session JSON.
+
+export type AgentName =
+  | "claude-code"
+  | "codex"
+  | "copilot-cli"
+  | "cursor"
+  | "antigravity"
+  | "gemini-cli"
+  | "windsurf"
+  | "amazon-q"
+  | "cline"
+  | "aider"
+  | "replit-agent"
+  | "devin";
+
+export type VendorFraming = "recommended" | "alternative" | "mentioned" | "negative";
+
+export interface SessionVendor {
+  name: string;
+  position: number;
+  framing: VendorFraming;
+  reason?: string;
+  install_snippet?: string;
+}
+
+export type SourceKind = "search" | "fetch";
+
+export interface SessionSource {
+  url: string;
+  kind: SourceKind;
+  query?: string;
+  title?: string;
+  used_for?: string;
+  cited_in_answer?: boolean;
+}
+
+export type RunnerName = "agent-sdk" | "cowork-subagent" | "synthetic-demo";
+
+export interface KordiSession {
+  session_id: string;
+  category: string;
+  vertical: string;
+  question_id: string;
+  phrasing_id: string;
+  agent: AgentName;
+  model: string;
+  prompt: string;
+  asked_at: string;
+  answer_summary: string;
+  plan_text?: string;
+  vendors: SessionVendor[];
+  sources: SessionSource[];
+  runner: RunnerName;
+}
+
+export const REQUIRED_SESSION_KEYS: (keyof KordiSession)[] = [
+  "session_id",
+  "category",
+  "vertical",
+  "question_id",
+  "phrasing_id",
+  "agent",
+  "model",
+  "prompt",
+  "asked_at",
+  "answer_summary",
+  "vendors",
+  "sources",
+  "runner",
+];
+
+// ---------------------------------------------------------------------------
+// categories/<slug>.json — Kordi's seed-data contract
+// ---------------------------------------------------------------------------
+
+export type EntityRole = "brand" | "competitor";
+
+export interface CategoryEntity {
+  /** Optional — ingest derives a stable slug id from `name` when omitted. */
+  id?: string;
+  name: string;
+  role: EntityRole;
+  domains?: string[];
+  aliases?: string[];
+}
+
+export interface CategoryVertical {
+  slug: string;
+  name: string;
+  audience?: string;
+  headline_question?: string;
+}
+
+/**
+ * Questions may spell out phrasings either as a flat phrasing_a/b/c triple,
+ * or as a nested `{a, b, c}` object — ingest reads either shape.
+ */
+export interface CategoryQuestion {
+  id: string;
+  vertical: string;
+  intent?: string;
+  phrasing_a?: string;
+  phrasing_b?: string;
+  phrasing_c?: string;
+  phrasings?: { a?: string; b?: string; c?: string };
+}
+
+export type DomainTagName = "yours" | "rival" | "unclassified" | string;
+
+export interface CategoryDomainTag {
+  domain: string;
+  tag: DomainTagName;
+  label?: string;
+  entity_id?: string;
+}
+
+export interface CategoryConfig {
+  slug: string;
+  brand: string;
+  brand_domain: string;
+  entities: CategoryEntity[];
+  verticals: CategoryVertical[];
+  questions: CategoryQuestion[];
+  /** Either shape is accepted: an array of tag objects, or a flat {domain: tag} map. */
+  domain_tags?: CategoryDomainTag[] | Record<string, DomainTagName>;
+  domain_hints?: CategoryDomainTag[] | Record<string, DomainTagName>;
+  /** Anything else in the file is preserved verbatim in categories.config_json. */
+  [key: string]: unknown;
+}

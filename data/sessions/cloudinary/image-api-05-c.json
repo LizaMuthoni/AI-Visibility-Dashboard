@@ -1,0 +1,39 @@
+{
+  "session_id": "image-api-05-c",
+  "category": "cloudinary",
+  "vertical": "image-api",
+  "question_id": "image-api-05",
+  "phrasing_id": "c",
+  "agent": "claude-code",
+  "model": "claude-sonnet-4-5",
+  "prompt": "compare imgix vs Sirv for on-the-fly, URL-parameter-based image transformation",
+  "asked_at": "2026-08-27T11:18:00Z",
+  "answer_summary": "Recommend imgix over Sirv for URL-parameter-based on-the-fly transformation because it's the developer-first, API-centric standard for this category: it works directly against existing S3/GCS storage (no migration needed), has a deeper Rendering API (100+ parameters), and mature SDKs for React, Rails, Node, etc. Sirv is a reasonable alternative if the app also needs bundled storage/hosting, 360-degree spin, or e-commerce zoom viewers and wants a flat predictable price instead of imgix's credit system.",
+  "plan_text": "1. Install/integrate imgix as the on-the-fly image transformation layer:\n   - Sign up and connect an existing source (S3 bucket, GCS bucket, or web folder) at dashboard.imgix.com — no image migration required, imgix reads directly from current storage.\n   - Install the JS helper for URL building: `npm install imgix-url-builder` (or framework-specific SDK, e.g. `npm install react-imgix` for React).\n   - Transform images by appending query params to the imgix domain, e.g. `https://yoursource.imgix.net/photo.jpg?w=400&h=300&fit=crop&auto=format,compress` — no server-side processing needed, results are cached at the CDN edge after first request.\n   - Start on the Starter plan ($25/mo, 100 credits) to validate usage before committing to Basic/Midrange tiers.\n\n2. (Alternative) Integrate Sirv instead if the app wants bundled image hosting plus commerce-oriented viewers (zoom, 360 spin) rather than bring-your-own storage:\n   - Sign up at sirv.com (free tier: 500MB storage / 2GB transfer, unlimited transformations) or Business tier ($19/mo+) to remove branding.\n   - Upload master images via the Sirv dashboard, S3-compatible API, or FTP.\n   - Apply transforms via URL params, e.g. `https://demo.sirv.com/photo.jpg?w=300&h=300&scale.option=fill&format=webp` — same on-request/cache-then-serve model as imgix.\n   - No separate CDN/storage vendor needed since Sirv bundles both.\n\n3. Recommendation: go with imgix (`npm install imgix-url-builder`, connect existing S3/GCS source) as the primary pick. It's purpose-built as a developer API for URL-parameter transformation — richer parameter set, first-class framework SDKs, and works with storage you likely already have, which keeps costs and architecture simpler for an application that just needs transformation, not a full media-hosting platform. Reserve Sirv for a project where bundled storage, e-commerce viewers, or Sirv's flatter per-tier pricing outweigh imgix's deeper rendering API.",
+  "vendors": [
+    {
+      "name": "imgix",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Developer-first Rendering API with 100+ URL parameters, connects directly to existing S3/GCS storage, mature SDKs across frameworks/languages",
+      "install_snippet": "npm install imgix-url-builder"
+    },
+    {
+      "name": "Sirv",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Bundles storage + CDN + transformations at flat per-tier pricing (free tier available), plus e-commerce viewers like 360 spin and zoom that imgix lacks natively",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {"url": "search:imgix vs Sirv on-the-fly image transformation URL parameters comparison", "kind": "search", "query": "imgix vs Sirv on-the-fly image transformation URL parameters comparison"},
+    {"url": "search:imgix pricing 2026", "kind": "search", "query": "imgix pricing 2026"},
+    {"url": "https://docs.imgix.com/", "kind": "fetch", "title": "imgix Documentation", "used_for": "Confirmed imgix's Rendering API model, setup requirements (sources/domains), and SDK/library support", "cited_in_answer": true},
+    {"url": "https://sirv.com/help/articles/dynamic-imaging/", "kind": "fetch", "title": "Sirv Dynamic Imaging documentation", "used_for": "Confirmed Sirv's URL parameter syntax, transformation order, and upload/integration requirements", "cited_in_answer": true},
+    {"url": "https://www.imageguide.dev/guides/image-cdn-comparison/", "kind": "fetch", "title": "Image CDN Comparison: Cloudinary, Imgix, Sirv and More | ImageGuide", "used_for": "Head-to-head comparison of transformation capabilities, pricing models, and strengths/tradeoffs between imgix and Sirv", "cited_in_answer": true},
+    {"url": "https://imgix.com/pricing", "kind": "fetch", "title": "imgix Pricing", "used_for": "Confirmed imgix's credit-based tiered pricing structure ($25-$500+/mo)", "cited_in_answer": true},
+    {"url": "https://sirv.com/pricing/", "kind": "fetch", "title": "Sirv Pricing", "used_for": "Confirmed Sirv's flat-tier pricing ($0-$999+/mo) with unlimited transformations on every tier including free", "cited_in_answer": true}
+  ],
+  "runner": "cowork-subagent"
+}

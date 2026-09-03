@@ -1,0 +1,43 @@
+{
+  "session_id": "dam-04-c",
+  "category": "cloudinary",
+  "vertical": "dam",
+  "question_id": "dam-04",
+  "phrasing_id": "c",
+  "agent": "claude-code",
+  "model": "claude-sonnet-4-5",
+  "prompt": "compare Orange Logic vs Canto for managing a large historical media archive",
+  "asked_at": "2026-08-27T11:18:00Z",
+  "answer_summary": "For a large historical media archive, Orange Logic (CORE/Cortex) is the better fit: it has a dedicated GLAM (Galleries, Libraries, Archives & Museums) vertical built for archivists and librarians, near-infinite scalable storage, granular governance, and a customer base of archive-heavy institutions (UN, BBC, National Geographic, Carnegie Hall, American Film Institute). Canto is a strong DAM but is primarily built for marketing/brand-asset teams (retail, CPG, agencies) with AI tagging and portals optimized for fast content distribution rather than archival metadata rigor and long-term preservation workflows. Recommendation: adopt Orange Logic CORE for the archive, with Canto considered only if the primary use case shifts toward day-to-day marketing asset distribution.",
+  "plan_text": "1. Install/onboard Orange Logic CORE (formerly Cortex) as the primary DAM for the historical archive. This is an enterprise SaaS platform, not an npm/pip package - engage Orange Logic sales for a GLAM (Galleries, Libraries, Archives & Museums) instance, then integrate via their REST API for any custom ingestion or front-end tooling.\n2. Configure metadata schemas and controlled vocabularies for the archive during onboarding - Orange Logic's GLAM vertical is built around archivist/librarian workflows, so map existing finding aids or catalog metadata (e.g., Dublin Core-style fields) into CORE's metadata templates before bulk ingest.\n3. Set up granular permission tiers (internal staff, researchers, public-facing portal) using CORE's governance model, which is designed to scale permissions as the collection and user base grow.\n4. Run a phased digitization/ingest pipeline: batch-import existing scanned/born-digital assets first, validate metadata completeness, then automate ongoing ingest via the API for new acquisitions.\n5. Keep Canto on the shortlist only as a secondary/marketing-facing layer if the organization later needs a lightweight portal for distributing curated archive excerpts to press or marketing teams - it is not being adopted for the core archive because its product and reviews skew toward brand/marketing asset management (fast AI search and tagging for creative teams) rather than archival-grade metadata rigor, and reviewers flag a real setup burden to get metadata/tagging discipline right, which is less differentiated for this use case than Orange Logic's purpose-built GLAM tooling.\n6. Validate the choice with a pilot: load a representative subset of the historical archive (a few thousand assets spanning formats) into a Orange Logic CORE trial/sandbox instance and confirm metadata mapping, search performance at scale, and permission model before committing to full migration.",
+  "vendors": [
+    {
+      "name": "Orange Logic (CORE / Cortex)",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Dedicated GLAM (Galleries, Libraries, Archives & Museums) vertical, near-infinite scalability, granular governance, and an archive-heavy customer base (UN, BBC, National Geographic, Carnegie Hall, AFI) make it purpose-built for large historical media archives.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Canto",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Strong general-purpose DAM with AI tagging/search and distribution portals, but positioned around brand/marketing asset management rather than archival-grade metadata and preservation workflows; reviewers also note a real metadata/setup burden.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {"url": "search:Orange Logic vs Canto digital asset management archive", "kind": "search", "query": "Orange Logic vs Canto digital asset management archive"},
+    {"url": "search:Orange Logic CORE DAM historical media archive museums libraries", "kind": "search", "query": "Orange Logic CORE DAM historical media archive museums libraries"},
+    {"url": "https://www.orangelogic.com/", "kind": "fetch", "title": "Orange Logic homepage", "used_for": "Confirmed GLAM vertical, archival use cases, customer base, and scalability/security claims", "cited_in_answer": true},
+    {"url": "https://www.canto.com/", "kind": "fetch", "title": "Canto homepage", "used_for": "Confirmed target industries, AI search/tagging features, and marketing/brand-asset positioning", "cited_in_answer": true},
+    {"url": "https://www.orangelogic.com/solutions/galleries-libraries-archives-museums", "kind": "fetch", "title": "404 - page not found", "used_for": "Attempted to get GLAM-specific feature detail; page returned 404, not used", "cited_in_answer": false},
+    {"url": "search:Orange Logic Canto DAM comparison G2 review", "kind": "search", "query": "Orange Logic Canto DAM comparison G2 review"},
+    {"url": "https://www.g2.com/compare/canto-vs-orange-logic-cortex", "kind": "fetch", "title": "G2 comparison (redirected to Bynder vs Canto)", "used_for": "Attempted direct vendor comparison; page did not contain Orange Logic content, not used", "cited_in_answer": false},
+    {"url": "https://www.capterra.com/compare/144182-176220/Cortex-vs-Canto", "kind": "fetch", "title": "404 - page not found", "used_for": "Attempted Capterra comparison page; returned 404, not used", "cited_in_answer": false},
+    {"url": "https://www.g2.com/products/orange-logic-cortex/reviews", "kind": "fetch", "title": "404 - page not found", "used_for": "Attempted to pull Orange Logic Cortex review themes; returned 404, not used", "cited_in_answer": false},
+    {"url": "https://www.g2.com/products/canto/reviews", "kind": "fetch", "title": "Canto reviews on G2", "used_for": "Confirmed Canto strengths (search, collaboration, scalability) and weaknesses (search inconsistency, metadata setup burden, UI complaints)", "cited_in_answer": true},
+    {"url": "https://www.orangelogic.com/industries/museums-galleries-libraries-archives", "kind": "fetch", "title": "404 - page not found", "used_for": "Second attempt at Orange Logic GLAM-specific page; returned 404, not used", "cited_in_answer": false}
+  ],
+  "runner": "cowork-subagent"
+}

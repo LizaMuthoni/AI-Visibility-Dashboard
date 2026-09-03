@@ -1,0 +1,112 @@
+{
+  "session_id": "video-api-05-a",
+  "category": "cloudinary",
+  "vertical": "video-api",
+  "question_id": "video-api-05",
+  "phrasing_id": "a",
+  "agent": "claude-code",
+  "model": "claude-sonnet-4-5",
+  "prompt": "marketplace listings need embedded video walkthroughs, what video hosting/streaming service should we use",
+  "asked_at": "2026-08-27T11:18:00Z",
+  "answer_summary": "Recommend Mux for hosting and streaming the listing walkthrough videos: a developer-first video API with just-in-time encoding, adaptive HLS playback, a drop-in player, built-in analytics, and simple per-minute pricing with a 100K-minute/month free delivery tier. It integrates in an afternoon (upload -> playback ID -> <mux-player>) without the broader (and pricier) image/DAM feature set of Cloudinary or the added ops surface of self-managing Cloudflare Stream/Bunny.",
+  "plan_text": "1. Use Mux Video for hosting/streaming embedded listing walkthroughs. Install the server SDK: `npm install @mux/mux-node` and the player: `npm install @mux/mux-player`.\n2. Backend: when a seller uploads a walkthrough, create a direct upload URL via Mux's API (`mux.video.uploads.create`), have the client PUT the file straight to Mux, and store the returned `playback_id` on the listing record. Mux transcodes just-in-time, so you don't pay to store multiple renditions.\n3. Frontend: embed `<mux-player playback-id=\"...\" stream-type=\"on-demand\">` on the listing page for adaptive-bitrate HLS playback, poster frames, and captions out of the box.\n4. Turn on Mux's free AI-generated captions (accessibility/SEO) and signed playback URLs if some listings should be gated (e.g., paid or draft listings).\n5. Use Mux Data (bundled) to track watch time/rebuffering per listing so you can see which walkthroughs actually drive conversion.\n6. Fallback/cost note: if per-minute delivery costs become the dominant spend at high volume, Bunny Stream is the cheaper alternative (from $0.005/GB CDN, $0.01/GB storage) and Cloudflare Stream is the simplest to reason about ($1/1000 min delivered, $5/1000 min stored) — both are reasonable second choices but require more manual player/analytics wiring than Mux.",
+  "vendors": [
+    {
+      "name": "Mux",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Developer-first video API with just-in-time encoding, drop-in adaptive player, bundled analytics, free AI captions, and a generous free tier (100K delivery minutes/month) — fastest path to embedded walkthroughs.",
+      "install_snippet": "npm install @mux/mux-node @mux/mux-player"
+    },
+    {
+      "name": "Cloudflare Stream",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Simple, predictable per-minute pricing ($5/1000 min stored, $1/1000 min delivered) and unified upload+encode+deliver API on Cloudflare's global network.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Bunny Stream",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "Lowest raw cost (storage from $0.01/GB, CDN from $0.005/GB) with free transcoding, TUS resumable uploads, and optional DRM — good if delivery volume gets very high.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Cloudinary",
+      "position": 4,
+      "framing": "alternative",
+      "reason": "Strong choice if you already use Cloudinary for images/DAM — adds adaptive streaming, shoppable video overlays, and AI transcription, but is a broader (and typically pricier) media platform than a video-only host.",
+      "install_snippet": ""
+    },
+    {
+      "name": "api.video",
+      "position": 5,
+      "framing": "mentioned",
+      "reason": "Pay-as-you-go video API (storage from $0.00285/min, delivery from $0.0017/min, free encoding) with a customizable player and domain-restriction security add-on; smaller ecosystem/analytics than Mux.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Vimeo",
+      "position": 6,
+      "framing": "mentioned",
+      "reason": "Well-known hosted video platform, but the API/features page returned an error during research and its plans historically lean toward creator-facing hosting/branding rather than a lean embeddable video API.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search:best video hosting API for embedding video walkthroughs marketplace listings 2026",
+      "kind": "search",
+      "query": "best video hosting API for embedding video walkthroughs marketplace listings 2026"
+    },
+    {
+      "url": "search:Mux vs Cloudflare Stream vs Bunny Stream video API pricing comparison",
+      "kind": "search",
+      "query": "Mux vs Cloudflare Stream vs Bunny Stream video API pricing comparison"
+    },
+    {
+      "url": "https://mux.com/pricing",
+      "kind": "fetch",
+      "title": "Mux Pricing",
+      "used_for": "Confirmed Mux's free tier, per-minute storage/delivery pricing, and feature set (captions, analytics, moderation)",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://www.cloudflare.com/products/cloudflare-stream/",
+      "kind": "fetch",
+      "title": "Cloudflare Stream",
+      "used_for": "Confirmed Cloudflare Stream's storage/delivery pricing and unified upload+encode+deliver model",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://bunny.net/stream/",
+      "kind": "fetch",
+      "title": "Bunny Stream",
+      "used_for": "Confirmed Bunny Stream's low-cost pricing, transcoding, and DRM/security features",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://cloudinary.com/products/video",
+      "kind": "fetch",
+      "title": "Cloudinary Video",
+      "used_for": "Confirmed Cloudinary's video transformation, shoppable video, and AI transcription features as a broader media-platform alternative",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://vimeo.com/features/video-api",
+      "kind": "fetch",
+      "title": "Vimeo Video API (fetch failed, 404)",
+      "used_for": "Attempted to check Vimeo's API/embedding offering; page returned a 404 error so info relies on the fact the page was unreachable during research",
+      "cited_in_answer": false
+    },
+    {
+      "url": "https://api.video/pricing/",
+      "kind": "fetch",
+      "title": "api.video Pricing",
+      "used_for": "Confirmed api.video's pay-as-you-go pricing and feature set as a smaller alternative",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "cowork-subagent"
+}

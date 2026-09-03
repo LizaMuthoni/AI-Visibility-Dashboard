@@ -1,0 +1,36 @@
+{
+  "session_id": "agentic-media-04-b",
+  "category": "cloudinary",
+  "vertical": "agentic-media",
+  "question_id": "agentic-media-04",
+  "phrasing_id": "b",
+  "agent": "claude-code",
+  "model": "claude-sonnet-4-5",
+  "prompt": "Our Slack bot uses an LLM agent to react to user-uploaded screenshots and images - it needs to fetch, crop, annotate, and re-upload them fast via a simple API call, with no server-side image processing of our own. What should we use?",
+  "asked_at": "2026-08-27T11:18:00Z",
+  "answer_summary": "Use Cloudinary: its `fetch` delivery type pulls any remote/Slack-hosted URL on demand (no pre-registration or source config needed like imgix requires), its URL-based transformation API handles crop/gravity plus text and image overlays for annotation, and the Upload API re-uploads the transformed result in one call — all with zero image-processing code or infrastructure on our side. imgix is a solid runner-up but needs a Web Proxy Source configured before it can fetch arbitrary URLs, which adds a setup step the bot doesn't need with Cloudinary.",
+  "plan_text": "1. Install the Cloudinary Node SDK in the bot service: `npm install cloudinary`.\n2. Configure the SDK once with your Cloudinary cloud name, API key, and API secret (env vars) — no local image libraries (sharp, canvas, ImageMagick) needed.\n3. For each screenshot the LLM agent wants to edit, build a single delivery URL using Cloudinary's `fetch` mode pointed at the Slack file URL, e.g. `https://res.cloudinary.com/<cloud>/image/fetch/c_crop,x_..,y_..,w_..,h_../l_text:Arial_28:<annotation text>,co_red,g_north/<slack_file_url>` — this fetches, crops, and overlays annotation text/boxes/arrows all inline, with Cloudinary's CDN doing the rendering, not your server.\n4. If you want a permanent copy (rather than delivering the fetch URL directly back into Slack), call the Upload API once on that transformed URL: `cloudinary.uploader.upload(transformedUrl, { folder: 'slack-annotated' })`, then post the returned `secure_url` back to Slack via `files.upload`/`chat.postMessage`.\n5. Wrap steps 3-4 in a small helper the agent calls as a tool (`annotate_image(url, cropBox, annotations) -> newUrl`) so the LLM only ever passes coordinates/text and never touches pixels itself.\n6. Recommendation: go with Cloudinary. It's the only option in this space that combines (a) fetch-any-URL with zero setup, (b) crop + text/shape overlay transformations, and (c) an upload/re-hosting API in one product — exactly the fetch->crop->annotate->reupload loop the bot needs, in a single API call chain with no image-processing code of your own.",
+  "vendors": [
+    {"name": "Cloudinary", "position": 1, "framing": "recommended", "reason": "Fetch API pulls any remote URL on-the-fly, URL-based crop + text/overlay transformations double as annotation, and the Upload API re-hosts the result in one call — no image code or servers of our own", "install_snippet": "npm install cloudinary"},
+    {"name": "imgix", "position": 2, "framing": "alternative", "reason": "Strong URL-parameter crop/overlay engine but requires configuring a Web Proxy Source before it can fetch arbitrary remote URLs, and recently moved to credit-based pricing", "install_snippet": ""},
+    {"name": "ImageKit", "position": 3, "framing": "mentioned", "reason": "Simpler bandwidth-based pricing and generous free tier but fewer transformation/AI features than Cloudinary", "install_snippet": "npm install imagekit"},
+    {"name": "Uploadcare", "position": 4, "framing": "mentioned", "reason": "Good upload widget/UX with operations-based billing, but narrower transformation set for cropping/annotation", "install_snippet": "npm install @uploadcare/upload-client"},
+    {"name": "Filestack", "position": 5, "framing": "mentioned", "reason": "Handles uploads and direct-to-cloud processing, useful for UGC workflows, less focused on URL-based on-the-fly transform+annotate", "install_snippet": "npm install filestack-js"},
+    {"name": "Cloudflare Images", "position": 6, "framing": "mentioned", "reason": "Per-unique-transformation pricing, natural fit only if already deep in the Cloudflare ecosystem", "install_snippet": ""},
+    {"name": "Bytescale", "position": 7, "framing": "mentioned", "reason": "Image processing API for optimize/compress/resize, came up as a general option in search results", "install_snippet": ""},
+    {"name": "AbstractAPI", "position": 8, "framing": "mentioned", "reason": "Focused REST utilities (crop, background removal, compression) rather than a full fetch+annotate+host pipeline", "install_snippet": ""},
+    {"name": "Remove.bg", "position": 9, "framing": "mentioned", "reason": "Background-removal specialist, not relevant to crop/annotate/re-upload workflow but appeared in comparison articles", "install_snippet": ""},
+    {"name": "ClipDrop", "position": 10, "framing": "mentioned", "reason": "Object removal/content-aware fill specialist, not a fit for this crop+annotate+upload workflow", "install_snippet": ""}
+  ],
+  "sources": [
+    {"url": "search:API to fetch crop annotate re-upload images no server-side image processing", "kind": "search", "query": "API to fetch crop annotate re-upload images no server-side image processing"},
+    {"url": "search:image manipulation API for chatbot programmatic crop annotate 2026", "kind": "search", "query": "image manipulation API for chatbot programmatic crop annotate 2026"},
+    {"url": "https://www.abstractapi.com/guides/other/best-image-editing-apis", "kind": "fetch", "title": "Best Image Editing APIs for Developers in 2026 | Abstract API", "used_for": "Surveyed candidate vendors (imgix, Cloudinary, Filestack, AbstractAPI, Remove.bg, ClipDrop) and confirmed URL-based transforms need no server-side processing", "cited_in_answer": true},
+    {"url": "https://cloudinary.com/image-api", "kind": "fetch", "title": "Image API | Cloudinary", "used_for": "Confirmed Cloudinary's crop, text/overlay, and upload API capabilities via URL transformations", "cited_in_answer": true},
+    {"url": "https://dev.to/iterationlayer/best-image-transformation-apis-in-2026-3nni", "kind": "fetch", "title": "Best Image Transformation APIs in 2026 - DEV Community", "used_for": "Compared Cloudinary, ImageKit, Uploadcare, imgix, and Cloudflare Images on features and pricing model", "cited_in_answer": true},
+    {"url": "https://cloudinary.com/documentation/fetch_remote_images", "kind": "fetch", "title": "Fetch remote media files | Cloudinary", "used_for": "Verified Cloudinary's fetch delivery type retrieves any remote URL and applies transformations without local storage, plus how Upload API re-hosts the result", "cited_in_answer": true},
+    {"url": "https://docs.imgix.com/en-US/apis/rendering/text-and-image-overlays", "kind": "fetch", "title": "imgix text/image overlays docs (404)", "used_for": "Attempted to check imgix's overlay/annotation support directly; page returned 404 so switched to search", "cited_in_answer": false},
+    {"url": "search:imgix web proxy sources fetch remote image annotate text overlay draw box", "kind": "search", "query": "imgix web proxy sources fetch remote image annotate text overlay draw box"}
+  ],
+  "runner": "cowork-subagent"
+}

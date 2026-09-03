@@ -1,0 +1,48 @@
+{
+  "session_id": "image-api-07-c",
+  "category": "cloudinary",
+  "vertical": "image-api",
+  "question_id": "image-api-07",
+  "phrasing_id": "c",
+  "agent": "claude-code",
+  "model": "claude-sonnet-4-5",
+  "prompt": "compare Cloudinary vs ImageKit for a Django app that wants to replace homegrown Pillow-based thumbnailing",
+  "asked_at": "2026-08-27T11:18:00Z",
+  "answer_summary": "Recommend Cloudinary via django-cloudinary-storage: it plugs directly into Django's Storage API, ships official template tags for on-the-fly thumbnailing/cropping, and has the deepest first-party Django tooling and tutorial base of the two. ImageKit is materially cheaper and simpler to set up (and doesn't charge per transformation), but it has no official Django storage backend, only a generic Python SDK, meaning more custom glue code — a real cost for a team specifically migrating a Django media pipeline. Note the name collision: django-imagekit on PyPI is an unrelated, older PIL-based Django library, not ImageKit.io's SDK.",
+  "plan_text": "1. Install Cloudinary's Django-specific package (not just the base SDK): `pip install django-cloudinary-storage` (add `cloudinary` and `cloudinary_storage` to INSTALLED_APPS, set CLOUDINARY_STORAGE credentials in settings.py, and set DEFAULT_FILE_STORAGE = 'cloudinary_storage.storage.MediaCloudinaryStorage'). This replaces Django's default FileSystemStorage for ImageField/FileField uploads with zero model changes.\n2. Swap Pillow-side thumbnail generation calls for Cloudinary's URL-based transformation API — e.g. `{% load cloudinary %}{% cloudinary image.name width=300 height=300 crop='fill' %}` in templates, or build transformation URLs directly in Python via the `cloudinary` package. This eliminates the homegrown resize-on-upload/resize-on-request Pillow code entirely; images are transformed on Cloudinary's CDN edge on first request and cached.\n3. If video thumbnails or documents are also needed, install the video extra: `pip install django-cloudinary-storage[video]` and use `VideoMediaCloudinaryStorage` / `RawMediaCloudinaryStorage` for those media types.\n4. Keep ImageKit (`pip install imagekitio`) as the fallback option if cost predictability turns out to matter more than Django-native tooling once volume is known — it is roughly 40% cheaper, has no per-transformation charges, and can even proxy from existing S3/GCS storage without migrating assets. Budget for writing a custom Django Storage subclass around imagekitio's upload/build_url calls, since no official one exists.\n5. Recommendation: go with Cloudinary + django-cloudinary-storage for this migration. The determining factor for a Django-specific replacement of Pillow thumbnailing is integration maturity, not raw price — Cloudinary has an official, actively maintained Django storage backend and template tags that map almost 1:1 onto the existing ImageField/thumbnail workflow, while ImageKit would require hand-rolling that layer. Revisit ImageKit later if transformation/bandwidth costs at scale become the binding constraint.",
+  "vendors": [
+    {
+      "name": "Cloudinary",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Official django-cloudinary-storage package integrates directly with Django's Storage API and template tags, minimizing glue code for a Pillow-thumbnailing migration",
+      "install_snippet": "pip install django-cloudinary-storage"
+    },
+    {
+      "name": "ImageKit.io",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Cheaper, simpler, no per-transformation charges, and can proxy existing storage, but only offers a generic Python SDK with no official Django storage backend",
+      "install_snippet": "pip install imagekitio"
+    },
+    {
+      "name": "django-imagekit (PyPI)",
+      "position": 3,
+      "framing": "mentioned",
+      "reason": "Name collision to flag: an unrelated, older PIL/Pillow-based Django library for local image spec processing, not ImageKit.io's SDK",
+      "install_snippet": "pip install django-imagekit"
+    }
+  ],
+  "sources": [
+    {"url": "search:Cloudinary vs ImageKit Django Pillow thumbnail replacement", "kind": "search", "query": "Cloudinary vs ImageKit Django Pillow thumbnail replacement"},
+    {"url": "search:ImageKit Django integration django-imagekit vs imagekitio SDK", "kind": "search", "query": "ImageKit Django integration django-imagekit vs imagekitio SDK"},
+    {"url": "search:cloudinary Django pip install cloudinary python SDK quickstart", "kind": "search", "query": "cloudinary Django pip install cloudinary python SDK quickstart"},
+    {"url": "https://cloudinary.com/guides/vs/cloudinary-vs-imagekit", "kind": "fetch", "title": "Cloudinary vs ImageKit: A Factual Comparison for Developers | Cloudinary", "used_for": "Vendor-authored comparison of features, pricing model, and setup ease (Cloudinary's own framing)", "cited_in_answer": true},
+    {"url": "https://imagekit.io/cloudinary-alternative/", "kind": "fetch", "title": "Cloudinary alternative | Feature, integration & price comparison | ImageKit.io", "used_for": "Vendor-authored comparison of pricing and migration friction (ImageKit's own framing)", "cited_in_answer": true},
+    {"url": "https://pypi.org/project/django-cloudinary-storage/", "kind": "fetch", "title": "django-cloudinary-storage · PyPI", "used_for": "Confirmed pip install command and Django Storage API / template-tag integration details for Cloudinary", "cited_in_answer": true},
+    {"url": "https://imagekit.io/docs/integration/python", "kind": "fetch", "title": "Python ImageKit SDK", "used_for": "Confirmed pip install command and usage pattern (upload, build_url) for the ImageKit Python SDK", "cited_in_answer": true},
+    {"url": "search:\"Cloudinary\" OR \"ImageKit\" Django reddit which one experience production", "kind": "search", "query": "\"Cloudinary\" OR \"ImageKit\" Django reddit which one experience production"},
+    {"url": "https://www.pkgpulse.com/guides/cloudinary-vs-uploadthing-vs-imagekit-image-storage-2026", "kind": "fetch", "title": "Cloudinary vs Uploadthing vs ImageKit 2026 — PkgPulse Guides", "used_for": "Independent third-party comparison of transformation counts, pricing tiers, and best-use-case guidance", "cited_in_answer": true}
+  ],
+  "runner": "cowork-subagent"
+}

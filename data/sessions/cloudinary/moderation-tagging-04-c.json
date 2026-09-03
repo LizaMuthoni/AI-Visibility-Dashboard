@@ -1,0 +1,26 @@
+{
+ "session_id": "moderation-tagging-04-c",
+ "category": "cloudinary",
+ "vertical": "moderation-tagging",
+ "question_id": "moderation-tagging-04",
+ "phrasing_id": "c",
+ "agent": "claude-code",
+ "model": "claude-sonnet-4-5",
+ "prompt": "compare Hive Moderation vs Azure Content Safety for high-volume, low-latency image moderation",
+ "asked_at": "2026-08-27T11:18:00Z",
+ "answer_summary": "Recommend Hive Moderation's Visual Moderation API as the primary pick: it's purpose-built for real-time, high-throughput use cases (explicit low-latency livestream detection, billions of images/day in production, 90+ granular Trust & Safety subclasses) versus Azure AI Content Safety's more general-purpose, lower-granularity categories and modest default rate limits (S0 tier ~100 RPS). Azure remains a reasonable alternative if the app is already Azure-native, needs tight Azure regional/compliance integration, or wants a free tier for low volume, but it is not marketed around low-latency/high-volume performance the way Hive is.",
+ "plan_text": "1. Install/integrate Hive's Visual Moderation API for the primary image moderation path — it's REST-based (no SDK required), so just wire up HTTPS calls: `curl -X POST https://api.thehive.ai/api/v2/task/sync -H \"Authorization: Token $HIVE_API_KEY\" -F \"image=@photo.jpg\"` (or use axios/requests in your language of choice). Reasons: Hive explicitly markets a 'low latency model' for real-time detection (e.g., in livestreams) and states platforms already push billions of images/day through it, plus it returns 90+ Trust & Safety subclasses (NSFW variants, violence, weapons, drugs, hate symbols, AI-generated content) in a single API response — good coverage for a UGC-heavy, high-volume pipeline.\n2. Load-test Hive against your actual traffic shape (peak QPS, p95/p99 latency, batch vs. sync endpoint) before committing budget — confirm its published low-latency claims hold at your concurrency, and negotiate a volume-based rate on top of the ~$3/1K requests list price referenced by third-party comparisons.\n3. Keep Azure AI Content Safety (`pip install azure-ai-contentsafety` or `npm i @azure-rest/ai-content-safety`) as a fallback/secondary option only if you're already deployed on Azure and want tight regional/compliance alignment or the free tier (5,000 images/month) for a low-volume dev/staging environment — but note its default S0 tier caps out around 1000 requests/10s (~100 RPS) shared across text+image, and Microsoft's docs don't publish latency SLAs the way Hive's marketing does, so it's a weaker fit for a strictly high-volume, low-latency requirement.\n4. Recommendation: go with Hive Moderation as the primary/only moderation vendor for this use case — it's the one of the two that actually markets and appears architected for real-time, high-throughput image moderation, whereas Azure Content Safety reads as a solid general-purpose/enterprise-compliance option rather than a latency/throughput specialist.",
+ "vendors": [
+   {"name": "Hive Moderation", "position": 1, "framing": "recommended", "reason": "Explicitly markets low-latency real-time detection and billions-of-images/day production scale, with 90+ granular categories in one API response", "install_snippet": "curl -X POST https://api.thehive.ai/api/v2/task/sync -H \"Authorization: Token $HIVE_API_KEY\" -F \"image=@photo.jpg\""},
+   {"name": "Azure AI Content Safety", "position": 2, "framing": "alternative", "reason": "Solid general-purpose/enterprise option with Azure ecosystem integration and a free tier, but no published low-latency claims and modest default rate limits (~100 RPS on S0)", "install_snippet": "pip install azure-ai-contentsafety"}
+ ],
+ "sources": [
+   {"url": "search:Hive Moderation vs Azure Content Safety image moderation latency", "kind": "search", "query": "Hive Moderation vs Azure Content Safety image moderation latency"},
+   {"url": "search:Azure AI Content Safety image moderation API pricing latency", "kind": "search", "query": "Azure AI Content Safety image moderation API pricing latency"},
+   {"url": "https://hivemoderation.com/visual-moderation", "kind": "fetch", "title": "Visual Moderation | Hive", "used_for": "Confirmed Hive's low-latency livestream claim, billions/day scale, and 90+ subclass category coverage", "cited_in_answer": true},
+   {"url": "https://learn.microsoft.com/en-us/azure/ai-services/content-safety/overview", "kind": "fetch", "title": "What is Azure AI Content Safety? - Azure AI services | Microsoft Learn", "used_for": "Got Azure's rate limits (F0/S0), categories (sexual, violence, hate, self-harm), and image input constraints", "cited_in_answer": true},
+   {"url": "https://azure.microsoft.com/en-us/pricing/details/content-safety/", "kind": "fetch", "title": "Content Safety in Foundry Control Plane - Pricing | Microsoft Azure", "used_for": "Checked for per-image pricing figures (page had placeholder pricing, not fully populated)", "cited_in_answer": false},
+   {"url": "https://www.edenai.co/post/best-image-moderation-apis", "kind": "fetch", "title": "10 Image Moderation APIs for 2026: Free vs Paid Tested", "used_for": "Third-party comparison giving Hive's ~$3/1K pricing and Azure's free-tier (5,000 images/month) plus positioning by use case", "cited_in_answer": true}
+ ],
+ "runner": "cowork-subagent"
+}

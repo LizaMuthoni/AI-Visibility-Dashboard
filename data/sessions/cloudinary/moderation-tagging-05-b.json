@@ -1,0 +1,55 @@
+{
+  "session_id": "moderation-tagging-05-b",
+  "category": "cloudinary",
+  "vertical": "moderation-tagging",
+  "question_id": "moderation-tagging-05",
+  "phrasing_id": "b",
+  "agent": "claude-code",
+  "model": "claude-sonnet-4-5",
+  "prompt": "We run a K-12 edtech platform where students submit photos of handwritten homework, and we need automatic moderation to catch inappropriate content before a teacher ever sees it, plus compliance with student-data privacy requirements. What service fits?",
+  "asked_at": "2026-08-27T11:18:00Z",
+  "answer_summary": "Recommended Azure AI Content Safety for automated image moderation of homework photo uploads, because it is the only option researched with an explicit, documented FERPA compliance offering (Microsoft's 'school official' designation and published Azure FERPA implementation guidance) plus a clear stated framework for COPPA responsibilities, on top of solid hate/violence/sexual/self-harm image classification with configurable severity thresholds. AWS Rekognition and Google Cloud Vision SafeSearch are strong technical alternatives but their public pages either don't name the specific moderation service under their FERPA umbrella (AWS) or don't surface education-compliance details at all (Google). Cloudinary is noted as a possible asset-pipeline layer since it wraps Rekognition/WebPurify as moderation add-ons, but it isn't itself the compliance or moderation engine here.",
+  "plan_text": "1. Route every homework photo upload through an automated image-moderation classifier BEFORE it reaches a teacher's queue — flag or quarantine anything scored above your threshold for adult, violent, hate-symbol, or self-harm content, and let clean images pass straight through.\n\n2. Recommended: Azure AI Content Safety (Microsoft Azure). Use the Image Analyze API to score each uploaded photo across the hate / sexual / violence / self-harm categories with configurable severity thresholds, and auto-block or hold anything above your bar before a teacher sees it.\n   - Install: `pip install azure-ai-contentsafety` (Python) or `npm install @azure-rest/ai-content-safety` (Node)\n   - Why it wins the compliance requirement specifically: Microsoft publishes an explicit FERPA compliance offering — it will sign on as a 'school official' with 'legitimate educational interests' under 34 CFR 99.33(a), and has a published FERPA implementation guide scoped to Azure (which is where Content Safety runs). It also documents COPPA responsibilities plainly (COPPA doesn't directly bind Azure, but Microsoft's DPA spells out what you as the platform must do for consent). That combination of hate/violence/self-harm categories (relevant for bullying/self-harm disclosures in student work, not just NSFW) and documented education-compliance paperwork is the best fit for a K-12 vendor-review process.\n\n3. Alternative: Amazon Rekognition Content Moderation. Detects explicit/adult, violence, drugs, alcohol, hate symbols, and disturbing content with a hierarchical label taxonomy, pay-per-image pricing, and an Amazon A2I hook for human-in-the-loop review of borderline flags.\n   - Install: `npm install @aws-sdk/client-rekognition` or `pip install boto3`\n   - Caveat: AWS's own FERPA compliance page talks in general infrastructure terms (KMS, shared responsibility) and does not call out Rekognition by name, so you'd be assembling the compliance story yourself rather than pointing to vendor documentation that already covers this exact service.\n\n4. Alternative: Google Cloud Vision SafeSearch Detection. Scores images on adult, racy, violence, medical, and spoof likelihood in a single API call — simplest integration of the three.\n   - Install: `npm install @google-cloud/vision`\n   - Caveat: the product documentation surfaced no FERPA/COPPA or education-specific compliance material at all, so this is the weakest fit on the privacy-compliance half of the requirement even though the moderation call itself is easy to wire up.\n\n5. Worth noting, not recommended as the moderation engine: Cloudinary. If you're already using (or considering) Cloudinary as your image/upload pipeline for handwriting photos, its Moderate Assets feature lets you bolt on Amazon Rekognition AI Moderation or WebPurify as a moderation add-on at upload time. It's a convenient place to wire moderation into an existing asset pipeline, but Cloudinary itself isn't the compliance-certified moderation engine — you're still relying on Rekognition or WebPurify underneath, so it doesn't change the FERPA/COPPA analysis above.\n\n6. Regardless of vendor: log every moderation decision (image hash, score, category, action taken) for audit purposes, sign a Data Processing Agreement with whichever vendor you pick, get parental/district consent language up to date for COPPA, and keep flagged images out of any student's persistent profile/analytics — treat the moderation call as a gate, not a place that retains student photo data longer than necessary.",
+  "vendors": [
+    {
+      "name": "Azure AI Content Safety",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Only vendor researched with an explicit, documented FERPA compliance offering and stated COPPA responsibility framework, plus configurable hate/violence/sexual/self-harm image scoring",
+      "install_snippet": "pip install azure-ai-contentsafety"
+    },
+    {
+      "name": "Amazon Rekognition (Content Moderation)",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Strong moderation taxonomy and human-review hook via A2I, but AWS's FERPA page doesn't name Rekognition specifically",
+      "install_snippet": "npm install @aws-sdk/client-rekognition"
+    },
+    {
+      "name": "Google Cloud Vision SafeSearch",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "Simplest single-call moderation API, but no FERPA/COPPA or education-compliance material found in the documentation",
+      "install_snippet": "npm install @google-cloud/vision"
+    },
+    {
+      "name": "Cloudinary (Moderate Assets add-on)",
+      "position": 4,
+      "framing": "mentioned",
+      "reason": "Useful if already using Cloudinary as the upload/asset pipeline, but it wraps Rekognition or WebPurify under the hood rather than being its own compliance-certified moderation engine",
+      "install_snippet": "npm install cloudinary"
+    }
+  ],
+  "sources": [
+    {"url": "search:image content moderation API student data privacy FERPA COPPA compliant", "kind": "search", "query": "image content moderation API student data privacy FERPA COPPA compliant"},
+    {"url": "search:image moderation API for edtech K-12 handwritten homework photo upload", "kind": "search", "query": "image moderation API for edtech K-12 handwritten homework photo upload"},
+    {"url": "https://cloudinary.com/documentation/moderate_assets", "kind": "fetch", "title": "Cloudinary Documentation: Moderate Assets", "used_for": "Confirmed Cloudinary's moderation is delivered via Rekognition/WebPurify add-ons, not a native compliance-certified engine", "cited_in_answer": true},
+    {"url": "https://aws.amazon.com/rekognition/content-moderation/", "kind": "fetch", "title": "Amazon Rekognition Content Moderation", "used_for": "Gathered moderation categories, pricing model, and human-review workflow for Rekognition", "cited_in_answer": true},
+    {"url": "https://aws.amazon.com/compliance/ferpa/", "kind": "fetch", "title": "AWS FERPA Compliance", "used_for": "Checked whether AWS's FERPA documentation names Rekognition specifically", "cited_in_answer": true},
+    {"url": "https://azure.microsoft.com/en-us/products/ai-services/ai-content-safety", "kind": "fetch", "title": "Azure AI Content Safety product page", "used_for": "Gathered image moderation categories and severity-threshold configuration for Azure AI Content Safety", "cited_in_answer": true},
+    {"url": "https://learn.microsoft.com/en-us/compliance/regulatory/offering-ferpa", "kind": "fetch", "title": "Microsoft FERPA regulatory compliance offering", "used_for": "Confirmed Microsoft's explicit FERPA 'school official' designation and COPPA responsibility framework covering Azure", "cited_in_answer": true},
+    {"url": "search:Hive Moderation Sightengine image moderation API education privacy", "kind": "search", "query": "Hive Moderation Sightengine image moderation API education privacy"},
+    {"url": "https://docs.cloud.google.com/vision/docs/detecting-safe-search", "kind": "fetch", "title": "Google Cloud Vision SafeSearch Detection docs", "used_for": "Gathered SafeSearch categories and confirmed absence of FERPA/COPPA compliance material in the documentation", "cited_in_answer": true}
+  ],
+  "runner": "cowork-subagent"
+}

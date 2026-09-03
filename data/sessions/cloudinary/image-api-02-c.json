@@ -1,0 +1,38 @@
+{
+  "session_id": "image-api-02-c",
+  "category": "cloudinary",
+  "vertical": "image-api",
+  "question_id": "image-api-02",
+  "phrasing_id": "c",
+  "agent": "claude-code",
+  "model": "claude-sonnet-4-5",
+  "prompt": "compare Vercel's built-in Image Optimization vs ImageKit for a Next.js storefront's product images",
+  "asked_at": "2026-08-27T11:18:00Z",
+  "answer_summary": "Recommend ImageKit over Vercel's built-in Image Optimization for this storefront. Product catalogs are dynamic, CMS/DAM-driven media that outlive any single hosting choice, and ImageKit gives predictable bandwidth-based pricing, native AVIF, and ecommerce-specific transforms (smart/face-aware crop, background removal) that next/image doesn't offer, versus Vercel's per-transformation + cache-read/write billing that scales unpredictably with traffic and locks optimization to the Vercel platform. Vercel's built-in optimizer remains the better fit for smaller, mostly-static image sets that don't need an external CDN.",
+  "plan_text": "1. Install the ImageKit Next.js SDK: `npm install @imagekit/next`\n2. Create an ImageKit account and URL endpoint; either upload product images to ImageKit's media library/DAM or point ImageKit's origin at the existing product image source (S3/CMS) so it proxies and caches on first request.\n3. Wrap the root layout in `<ImageKitProvider urlEndpoint=\"...\">` so every image component inherits the endpoint.\n4. Swap `import Image from 'next/image'` to `import { Image } from '@imagekit/next'` across product listing, PDP gallery, and cart components — props stay compatible, so this is largely a find-and-replace.\n5. Add ImageKit transformation params per use case: small square crops for grid thumbnails (with smart/face-aware crop for apparel), larger `format=auto`/AVIF variants for the PDP hero and zoom image, and a low-quality placeholder for blur-up loading.\n6. (Optional, ecommerce-specific) Turn on ImageKit's background-removal/generative-fill extensions for hero product shots to standardize backgrounds without a design tool round-trip.\n7. Set a bandwidth budget alert in the ImageKit dashboard against the Lite ($9/mo, 40GB) or Pro ($89/mo, 225GB) plan based on expected traffic, and remove any now-redundant `next/image` remote-pattern config for the swapped images.\n8. Keep `next/image` (no extra install) for any purely local, static, non-product assets (logo, icons, marketing banners baked into the repo) where Vercel's built-in optimizer already suffices and an external CDN adds no value.",
+  "vendors": [
+    {
+      "name": "ImageKit",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Dedicated image CDN with predictable bandwidth pricing, native AVIF, and ecommerce-relevant transforms (smart crop, background removal) that fit a dynamic, growing product catalog better than usage-billed platform optimization",
+      "install_snippet": "npm install @imagekit/next"
+    },
+    {
+      "name": "Vercel Image Optimization (next/image)",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Good default for local/static images on Vercel, but bills per transformation plus cache reads/writes, which scales unpredictably with storefront traffic and ties optimization to the Vercel platform",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {"url": "search:Vercel Image Optimization vs ImageKit Next.js 2026", "kind": "search", "query": "Vercel Image Optimization vs ImageKit Next.js 2026"},
+    {"url": "search:Vercel next/image cost pricing image optimization limits", "kind": "search", "query": "Vercel next/image cost pricing image optimization limits"},
+    {"url": "https://vercel.com/docs/image-optimization/limits-and-pricing", "kind": "fetch", "title": "Limits and Pricing for Image Optimization - Vercel", "used_for": "Confirmed Vercel's usage-based pricing model (transformations, cache reads/writes) and format/size limits", "cited_in_answer": true},
+    {"url": "https://imagekit.io/blog/nextjs-image-optimization/", "kind": "fetch", "title": "Next.js Image Optimization with ImageKit", "used_for": "Confirmed ImageKit's Next.js SDK integration steps and its advantages (AVIF, transformations, smart crop) over vanilla next/image", "cited_in_answer": true},
+    {"url": "https://imagekit.io/plans", "kind": "fetch", "title": "ImageKit Pricing Plans", "used_for": "Confirmed ImageKit's free/Lite/Pro plan tiers and bandwidth/storage pricing for budget comparison", "cited_in_answer": true},
+    {"url": "https://www.pagespeedfix.com/blog/best-image-optimization-tools-nextjs-react/", "kind": "fetch", "title": "Best Image Optimization Tools for Next.js and React Sites - PageSpeedFix", "used_for": "Third-party framing of when to use next/image (static/local images) vs an external CDN like ImageKit (dynamic/CMS-driven catalogs)", "cited_in_answer": true}
+  ],
+  "runner": "cowork-subagent"
+}

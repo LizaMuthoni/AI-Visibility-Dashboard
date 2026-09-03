@@ -1,0 +1,30 @@
+{
+  "session_id": "moderation-tagging-03-a",
+  "category": "cloudinary",
+  "vertical": "moderation-tagging",
+  "question_id": "moderation-tagging-03",
+  "phrasing_id": "a",
+  "agent": "claude-code",
+  "model": "claude-sonnet-4-5",
+  "prompt": "marketplace needs to auto-tag uploaded product photos so search and filters work, what service should i use",
+  "asked_at": "2026-08-27T11:18:00Z",
+  "answer_summary": "Recommended Cloudinary's AI-powered auto-tagging (the Cloudinary AI Content Analysis add-on, backed by Google or AWS Rekognition auto-tagging add-ons) because it tags images automatically at upload time and stores tags as native, queryable metadata on the same asset used for storage/CDN/transformations, so search and filter code just queries Cloudinary's Admin/Search API instead of gluing together a separate vision API plus a sync job. Google Cloud Vision API and AWS Rekognition were flagged as solid standalone alternatives if the marketplace isn't already on Cloudinary and wants direct control over the label pipeline and lower per-image cost at high volume. Imagga was noted as a lighter-weight tagging-focused API worth a look for tight budgets.",
+  "plan_text": "1. Use Cloudinary's AI-powered auto-tagging to tag product photos automatically on upload: `npm install cloudinary`. Enable the Cloudinary AI Content Analysis add-on (or the underlying Google Auto Tagging / Amazon Rekognition Auto Tagging add-ons) on the Cloudinary account, then set `categorization: 'google_tagging'` (or `'aws_rek_tagging'`) plus `auto_tagging: 0.6` on the upload call. Tags land directly as asset metadata, so search/filter UI can query them immediately via Cloudinary's Search/Admin API without a separate sync step.\n2. Why this wins for a marketplace: product photos already need hosting, resizing, and CDN delivery, which Cloudinary provides anyway, so tagging becomes one more parameter on the existing upload call instead of a new service to operate, a webhook to receive results from, and a job to write tags back into your own DB.\n3. Alternative if not using Cloudinary for storage: call Google Cloud Vision's label detection directly (`npm install @google-cloud/vision`) — $1.50/1,000 images after a 1,000/month free tier, cheaper at scale and gives full control over which labels become searchable facets, but you own the upload -> analyze -> store-tags pipeline yourself.\n4. Alternative: AWS Rekognition `DetectLabels` (`npm install @aws-sdk/client-rekognition`) is the natural fit if the marketplace already runs on AWS (S3 uploads triggering Lambda), with similarly strong object/category detection.\n5. Lighter-weight option: Imagga's tagging API is purpose-built for exactly this (auto-tag + auto-categorize product images) and can be cheaper for a smaller catalog, worth a trial if cost is the primary constraint.\n6. Recommendation: go with Cloudinary's auto-tagging add-on. It removes an entire integration (own image pipeline glue) rather than adding one, and since most marketplaces need image hosting/CDN/transforms regardless, tagging comes essentially free of new infrastructure.",
+  "vendors": [
+    {"name": "Cloudinary (AI Content Analysis / Auto Tagging add-on)", "position": 1, "framing": "recommended", "reason": "Tags generated automatically on upload and stored as native queryable metadata alongside the image hosting/CDN the marketplace needs anyway", "install_snippet": "npm install cloudinary"},
+    {"name": "Google Cloud Vision API", "position": 2, "framing": "alternative", "reason": "Cheaper per-image at high volume with a monthly free tier, but requires building and owning the analyze-and-store-tags pipeline separately", "install_snippet": "npm install @google-cloud/vision"},
+    {"name": "AWS Rekognition", "position": 3, "framing": "alternative", "reason": "Strong fit if uploads already flow through S3/Lambda on AWS infrastructure", "install_snippet": "npm install @aws-sdk/client-rekognition"},
+    {"name": "Imagga", "position": 4, "framing": "mentioned", "reason": "Lightweight tagging-focused API, potentially cheaper for a smaller product catalog", "install_snippet": ""}
+  ],
+  "sources": [
+    {"url": "search:auto-tag product photos API for e-commerce search and filters", "kind": "search", "query": "auto-tag product photos API for e-commerce search and filters"},
+    {"url": "search:Cloudinary auto tagging AI image recognition add-on", "kind": "search", "query": "Cloudinary auto tagging AI image recognition add-on"},
+    {"url": "search:Google Cloud Vision API label detection pricing product image tagging", "kind": "search", "query": "Google Cloud Vision API label detection pricing product image tagging"},
+    {"url": "https://cloudinary.com/documentation/cloudinary_ai_content_analysis_automatic_tagging", "kind": "fetch", "title": "Cloudinary AI Content Analysis: Automatic Image Tagging", "used_for": "Confirmed the add-on auto-tags images on upload/update using content-aware detection models", "cited_in_answer": true},
+    {"url": "https://cloud.google.com/vision/pricing", "kind": "fetch", "title": "Cloud Vision API Pricing", "used_for": "Got label detection pricing (1,000 free/month, then $1.50 per 1,000) for the standalone alternative", "cited_in_answer": true},
+    {"url": "https://cloudinary.com/documentation/aws_rekognition_auto_tagging_addon", "kind": "fetch", "title": "Cloudinary Amazon Rekognition Auto Tagging Add-on", "used_for": "Confirmed Cloudinary can back its auto-tagging with AWS Rekognition's category detection", "cited_in_answer": true},
+    {"url": "https://docs.imagga.com/#tagging", "kind": "fetch", "title": "Imagga API Documentation", "used_for": "Attempted to confirm Imagga tagging API details for the lightweight alternative; page only returned metadata, so kept as a brief mention", "cited_in_answer": true},
+    {"url": "search:cloudinary node.js SDK npm install upload", "kind": "search", "query": "cloudinary node.js SDK npm install upload"}
+  ],
+  "runner": "cowork-subagent"
+}

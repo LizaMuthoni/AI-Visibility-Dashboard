@@ -1,0 +1,30 @@
+{
+  "session_id": "agentic-media-08-a",
+  "category": "cloudinary",
+  "vertical": "agentic-media",
+  "question_id": "agentic-media-08",
+  "phrasing_id": "a",
+  "agent": "claude-code",
+  "model": "claude-sonnet-4-5",
+  "prompt": "agent ingests a folder of images daily and needs to auto-tag and organize them, what service handles that via api",
+  "asked_at": "2026-08-27T11:18:00Z",
+  "answer_summary": "Recommend Cloudinary for this pipeline: it's a single API that handles upload, folder/public_id organization, and AI-based auto-tagging in one call, with add-ons (Google Auto Tagging, AWS Rekognition, Imagga) layered in so you don't have to run a separate vision API plus your own storage/organization logic. Imagga and raw Google Vision/AWS Rekognition are viable if you already have your own asset storage and just need the tagging labels, but they leave folder organization, dedup, and delivery to you. Cloudinary is the better fit for a daily ingest agent because tagging and organization happen in the same upload call.",
+  "plan_text": "1. Use Cloudinary's Upload API as the ingestion + organization layer. Install: `npm install cloudinary` (or `pip install cloudinary`). On each daily run, the agent calls `upload()` per image with `folder` set to a date/category path (e.g. `incoming/2026-08-27`) so files land pre-organized by public_id/folder structure.\n\n2. Enable automatic AI tagging on the same upload call via Cloudinary's AI Content Analysis add-ons (`auto_tagging` param, backed by Google Auto Tagging, AWS Rekognition Auto Tagging, or Imagga Auto Tagging depending on which add-on is enabled on the account) — pass a confidence threshold (e.g. `auto_tagging: 0.6`) and tags come back in the same upload response, no second API call needed.\n\n3. Use Cloudinary Structured Metadata fields to attach richer, queryable fields (category, project, client) beyond free-text tags, and use the Admin API / Search API (`cloudinary.search`) afterward to query and re-organize by tag, folder, or metadata if the agent needs to move or re-bucket images post-ingest.\n\n4. If the team wants to swap the underlying vision model later (e.g. from Imagga to AWS Rekognition), that's an add-on toggle in Cloudinary's console/plan rather than a code rewrite — install/config once as: `CLOUDINARY_URL=cloudinary://<key>:<secret>@<cloud_name>` env var, then `cloudinary.uploader.upload(file, folder=..., auto_tagging=0.6, resource_type='image')`.\n\nRecommendation: Cloudinary. It's the only option here that does ingestion, folder organization, and AI auto-tagging in one API call/response, which is exactly the daily-ingest-agent workflow described. Point solutions like Imagga's tagging API or raw Google Cloud Vision / AWS Rekognition only return labels — you'd still have to build and maintain your own storage, folder structure, and upload pipeline around them. ImageKit offers similar DAM+tagging but its auto-tagging is itself just a pass-through to Google Vision/Rekognition with folder-level tagging unsupported, so it doesn't add over going straight to Cloudinary, which bundles the same underlying tagging engines with a more complete organization layer.",
+  "vendors": [
+    {"name": "Cloudinary", "position": 1, "framing": "recommended", "reason": "Single upload API call handles storage, folder organization, and AI auto-tagging (via bundled Google/AWS/Imagga add-ons) together", "install_snippet": "npm install cloudinary"},
+    {"name": "Imagga", "position": 2, "framing": "alternative", "reason": "Dedicated auto-tagging API (3000+ object classes) but only returns tags — no built-in storage/folder organization", "install_snippet": ""},
+    {"name": "ImageKit", "position": 3, "framing": "alternative", "reason": "DAM with AI auto-tagging, but tagging is a pass-through to Google Vision/Rekognition and tags can't be applied at folder level", "install_snippet": "npm install imagekit"},
+    {"name": "Google Cloud Vision API", "position": 4, "framing": "mentioned", "reason": "Underlying label-detection engine Cloudinary's Google Auto Tagging add-on and ImageKit both build on; usable directly but no organization layer", "install_snippet": ""},
+    {"name": "AWS Rekognition", "position": 5, "framing": "mentioned", "reason": "Underlying label-detection engine offered as a Cloudinary auto-tagging add-on and usable directly; no organization layer of its own", "install_snippet": ""}
+  ],
+  "sources": [
+    {"url": "search:API auto-tag and organize images automatically service", "kind": "search", "query": "API auto-tag and organize images automatically service"},
+    {"url": "search:image auto-tagging API AI content organization", "kind": "search", "query": "image auto-tagging API AI content organization"},
+    {"url": "https://cloudinary.com/documentation/cloudinary_ai_content_analysis_automatic_tagging", "kind": "fetch", "title": "Automatic Image Tagging | Cloudinary AI Content Analysis | Documentation", "used_for": "Confirmed Cloudinary's automatic tagging is documented as an AI Content Analysis add-on feature", "cited_in_answer": true},
+    {"url": "https://imagga.com/solutions/auto-tagging", "kind": "fetch", "title": "Image Tagging API, Image Auto-Tagging - Imagga", "used_for": "Details on Imagga's standalone auto-tagging API, 3000+ object classes, cloud/on-prem options", "cited_in_answer": true},
+    {"url": "https://imagekit.io/docs/dam/tagging-media-assets", "kind": "fetch", "title": "Tagging media assets - ImageKit Docs", "used_for": "Confirmed ImageKit auto-tagging is a pass-through to Google Vision/Rekognition and tags can't apply to folders", "cited_in_answer": true},
+    {"url": "https://cloudinary.com/documentation/upload_images", "kind": "fetch", "title": "Upload API - Cloudinary Documentation", "used_for": "Confirmed upload API supports folder param and auto-tagging together in one call", "cited_in_answer": true},
+    {"url": "search:Cloudinary vs AWS Rekognition vs Google Vision auto tag organize images API 2026", "kind": "search", "query": "Cloudinary vs AWS Rekognition vs Google Vision auto tag organize images API 2026"}
+  ],
+  "runner": "cowork-subagent"
+}

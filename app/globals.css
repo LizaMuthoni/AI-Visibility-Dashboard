@@ -1,0 +1,70 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --k-bg: #f7f7f5;
+  --k-surface: #ffffff;
+  --k-border: #e6e4df;
+  --k-ink: #111111;
+  --k-muted: #6b6b66;
+  --k-accent: #e63322;
+  --k-accent-soft: #fdece8;
+  --k-positive: #2fa36b;
+  --k-warning: #f4c24c;
+
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+}
+
+.dark {
+  --k-bg: #0a0b0d;
+  --k-surface: #15171b;
+  --k-border: #2a2d33;
+  --k-ink: #f2f2f0;
+  --k-muted: #9a9a97;
+  --k-accent: #ff6a52;
+  --k-accent-soft: #2a1512;
+  --k-positive: #3fbf83;
+  --k-warning: #f4c24c;
+}
+
+@theme inline {
+  --color-bg: var(--k-bg);
+  --color-surface: var(--k-surface);
+  --color-border: var(--k-border);
+  --color-ink: var(--k-ink);
+  --color-muted: var(--k-muted);
+  --color-accent: var(--k-accent);
+  --color-accent-soft: var(--k-accent-soft);
+  --color-positive: var(--k-positive);
+  --color-warning: var(--k-warning);
+  --font-sans: var(--font-sans);
+}
+
+/* Wrapped in Tailwind's `base` layer (not left unlayered) so these defaults
+   stay overridable by utility classes like `text-accent` on an <a>/<Link> —
+   unlayered CSS otherwise wins over every layered Tailwind utility
+   regardless of specificity. */
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  html,
+  body {
+    height: 100%;
+  }
+
+  body {
+    background: var(--k-bg);
+    color: var(--k-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+
+  a {
+    color: inherit;
+  }
+}

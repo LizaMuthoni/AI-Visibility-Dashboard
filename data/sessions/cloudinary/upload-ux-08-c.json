@@ -1,0 +1,26 @@
+{
+  "session_id": "upload-ux-08-c",
+  "category": "cloudinary",
+  "vertical": "upload-ux",
+  "question_id": "upload-ux-08",
+  "phrasing_id": "c",
+  "agent": "claude-code",
+  "model": "claude-sonnet-4-5",
+  "prompt": "compare Uploadthing vs Filestack for powering a no-code builder's file-upload block",
+  "asked_at": "2026-08-27T11:18:00Z",
+  "answer_summary": "Recommend Filestack over Uploadthing for a no-code builder's file-upload block: Filestack ships a framework-agnostic embeddable widget with multi-language SDKs (JS, React, Angular, Python, Java, PHP), built-in cloud-source pickers (Drive, Dropbox, OneDrive, etc.), camera capture, and URL-based transformations — the right shape for a block that must render inside arbitrary generated end-user sites. Uploadthing has excellent DX but its core is built around React/Next.js/T3-stack typed server functions, which fits a single app you own far better than an embeddable block a builder injects into many different customer projects.",
+  "plan_text": "1. Install and evaluate Filestack's JS widget as the file-upload block's engine: `npm install filestack-js` (or `<script src=\"https://static.filestackapi.com/filestack-js/3.x.x/filestack.min.js\"></script>` for a zero-build drop-in). It's framework-agnostic, so the same block can render inside whatever runtime the no-code builder's canvas/preview and published sites use, not just React.\n2. Use Filestack's `client.picker()` widget as the block's UI: it gives drag-drop, 20+ built-in cloud sources (Google Drive, Dropbox, OneDrive, Instagram, GitHub, etc.), webcam/mic capture, client-side crop/rotate, and progress UI out of the box — this covers most of what a builder's non-technical users would otherwise have to configure by hand.\n3. Wire uploads to Filestack's CDN storage (or bring-your-own S3/GCS via their storage integrations) and use URL-based transformation parameters (resize/crop/convert) so the block can expose \"image optimization\" toggles in the no-code builder's property panel without custom backend work.\n4. Prototype the same block using `npm install uploadthing` against a Next.js test app to confirm the DX comparison: it's genuinely nicer for a single React/Next app (typed end-to-end, `UploadButton`/`UploadDropzone` components, tight S3 integration) but its architecture assumes the host app owns a Next.js/React server — awkward for a builder that needs to inject the block into many different generated projects/frameworks, or into a runtime it doesn't fully control.\n5. Pilot Filestack on the Free plan (1GB storage/bandwidth, 500 uploads, 1,000 transformations/month) for the block's development and internal testing, then plan for the Start tier ($69/mo, 50GB storage, 20k uploads, 50k transformations) once the block ships to real builder customers, since usage will scale with the builder's end users rather than with the builder's own dev team.\n6. Recommendation: build the file-upload block on Filestack. It's the framework-agnostic, drop-in widget with the cloud-source picker and transformation features a no-code builder's block needs across arbitrary customer projects; keep Uploadthing in mind only if a future product decision locks the builder's runtime to Next.js/React specifically.",
+  "vendors": [
+    {"name": "Filestack", "position": 1, "framing": "recommended", "reason": "Framework-agnostic embeddable widget with built-in cloud-source picker, transformations, and multi-language SDKs — fits a block injected into arbitrary generated builder output", "install_snippet": "npm install filestack-js"},
+    {"name": "Uploadthing", "position": 2, "framing": "alternative", "reason": "Best-in-class DX and type safety but architecturally tied to React/Next.js/T3-stack server functions, awkward as a drop-in block for non-React generated sites", "install_snippet": "npm install uploadthing"}
+  ],
+  "sources": [
+    {"url": "search:Uploadthing vs Filestack comparison", "kind": "search", "query": "Uploadthing vs Filestack comparison"},
+    {"url": "search:Filestack file upload widget no-code builder API", "kind": "search", "query": "Filestack file upload widget no-code builder API"},
+    {"url": "https://uploadthing.com", "kind": "fetch", "title": "UploadThing", "used_for": "Confirmed React/Next.js-oriented UploadButton component, dashboard, and pricing tiers", "cited_in_answer": true},
+    {"url": "https://www.filestack.com/products/file-upload/", "kind": "fetch", "title": "Filestack File Upload API for Easy Cloud Integration", "used_for": "Confirmed framework-agnostic embeddable widget, cloud sources, camera capture, transformations", "cited_in_answer": true},
+    {"url": "https://www.filestack.com/pricing/", "kind": "fetch", "title": "Filestack Plans & Pricing", "used_for": "Pricing tiers (Free/Start/Grow/Scale/Enterprise) with storage, bandwidth, upload and transformation limits", "cited_in_answer": true},
+    {"url": "search:Uploadthing framework agnostic vanilla JS non-Next.js support", "kind": "search", "query": "Uploadthing framework agnostic vanilla JS non-Next.js support", "used_for": "Confirmed core UploadThing is React/Next/T3-stack oriented, with a separate community fork needed for framework-agnostic use", "cited_in_answer": true}
+  ],
+  "runner": "cowork-subagent"
+}

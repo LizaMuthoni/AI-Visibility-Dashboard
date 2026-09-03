@@ -1,0 +1,59 @@
+{
+  "session_id": "image-api-04-b",
+  "category": "cloudinary",
+  "vertical": "image-api",
+  "question_id": "image-api-04",
+  "phrasing_id": "b",
+  "agent": "claude-code",
+  "model": "claude-sonnet-4-5",
+  "prompt": "I run a WordPress publishing site with a large legacy media library and need automatic responsive image resizing, lazy-loading-friendly URLs, and CDN delivery without rewriting all my templates. What should I use?",
+  "asked_at": "2026-08-27T11:18:00Z",
+  "answer_summary": "Install the official Cloudinary WordPress plugin: it auto-syncs your entire existing media library to Cloudinary on activation, rewrites image URLs at the theme-output layer (no template edits), and generates responsive srcset breakpoints plus built-in lazy-loading placeholders, all served off Cloudinary's CDN. It has a free tier to prove it out and paid plans starting at $29/mo once you outgrow it, making it the lowest-friction fit for a large legacy library where rewriting templates isn't an option. Optimole and ImageEngine were considered as close alternatives with similar zero-template-rewrite behavior, and ShortPixel came up mainly as a compression-focused tool rather than a full image-CDN/responsive solution.",
+  "plan_text": "Plan: Add automatic responsive images + CDN to the legacy WordPress site\n\n1. Install the official Cloudinary WordPress plugin from the plugin directory: `wp plugin install cloudinary-image-management-and-manipulation-in-the-cloud-cdn --activate` (or Plugins > Add New > search \"Cloudinary\" > Install > Activate in wp-admin).\n2. Create a free Cloudinary account and paste the generated CLOUDINARY_URL environment string into the plugin's setup wizard to connect the site.\n3. Let the plugin's initial sync run against the existing media library — it walks the full historical Media Library and mirrors every existing attachment to Cloudinary automatically, so nothing needs to be manually re-uploaded or re-tagged.\n4. Leave the plugin's default \"Media Library replacement\" mode on: it intercepts `wp_get_attachment_image` / content image URLs at output time and rewrites them to Cloudinary URLs, so existing theme templates, widgets, and page-builder blocks keep working unchanged — no template edits required.\n5. Enable the plugin's built-in responsive breakpoints (auto-generates a `srcset` per image based on device width/DPR) and its native lazy-loading option (placeholder + viewport-triggered load) in Cloudinary > Global Settings, rather than adding a separate lazy-load plugin.\n6. Verify a handful of legacy posts and the homepage in a browser dev tools network tab to confirm images are now resolving through res.cloudinary.com with responsive srcset and lazy attributes, then monitor usage against the free tier and upgrade to the $29/mo Small plan (or higher) once traffic/transformation volume requires it.\n\nRecommendation: Cloudinary WordPress plugin. It's purpose-built for exactly this scenario — large legacy libraries, zero template rewrites, responsive + lazy-loading + CDN all bundled into one plugin with a generous free tier to start, rather than stitching together a compression plugin, a separate lazy-load plugin, and a separate CDN.",
+  "vendors": [
+    {
+      "name": "Cloudinary",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Auto-syncs legacy media library, rewrites URLs without template changes, native responsive breakpoints + lazy loading + CDN in one plugin, free tier available",
+      "install_snippet": "wp plugin install cloudinary-image-management-and-manipulation-in-the-cloud-cdn --activate"
+    },
+    {
+      "name": "Optimole",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Works with all themes/page builders without template edits, auto-resizes and lazy-loads, 5-minute setup, free plan",
+      "install_snippet": "wp plugin install optimole-wp --activate"
+    },
+    {
+      "name": "ImageEngine",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "Device-aware automatic optimization and CDN delivery with no template modifications, but relies on a separate 'Kube' delivery address setup rather than a self-contained SaaS signup",
+      "install_snippet": "wp plugin install image-cdn --activate"
+    },
+    {
+      "name": "ShortPixel",
+      "position": 4,
+      "framing": "mentioned",
+      "reason": "Came up in comparison searches but is primarily a compression tool rather than a full responsive-image + CDN solution",
+      "install_snippet": ""
+    },
+    {
+      "name": "Sirv",
+      "position": 5,
+      "framing": "mentioned",
+      "reason": "Appeared in search results as an image optimizer/resizer/CDN plugin for WordPress but was not investigated in depth",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {"url": "search:WordPress automatic responsive image CDN plugin without rewriting templates", "kind": "search", "query": "WordPress automatic responsive image CDN plugin without rewriting templates"},
+    {"url": "search:Cloudinary WordPress plugin legacy media library responsive images", "kind": "search", "query": "Cloudinary WordPress plugin legacy media library responsive images"},
+    {"url": "https://wordpress.org/plugins/cloudinary-image-management-and-manipulation-in-the-cloud-cdn/", "kind": "fetch", "title": "Cloudinary – Deliver Images and Videos at Scale – WordPress plugin | WordPress.org", "used_for": "Confirmed legacy library auto-sync, no-template-rewrite URL transformation, responsive/lazy features, install steps and pricing", "cited_in_answer": true},
+    {"url": "https://optimole.com/", "kind": "fetch", "title": "Optimole – Real-time Image Processing and Image CDN for WordPress", "used_for": "Evaluated as an alternative: auto-resize, lazy load, CDN, works with all themes without template changes", "cited_in_answer": true},
+    {"url": "https://wordpress.org/plugins/image-cdn/", "kind": "fetch", "title": "ImageEngine – Optimize the Images on Your WordPress Site Like No Other Plugin", "used_for": "Evaluated as an alternative: device-aware optimization, no template modifications, install/pricing model", "cited_in_answer": true},
+    {"url": "search:Cloudinary vs Optimole vs ShortPixel WordPress large media library 2026", "kind": "search", "query": "Cloudinary vs Optimole vs ShortPixel WordPress large media library 2026"}
+  ],
+  "runner": "cowork-subagent"
+}

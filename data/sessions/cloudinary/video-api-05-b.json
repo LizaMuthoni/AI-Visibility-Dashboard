@@ -1,0 +1,29 @@
+{
+  "session_id": "video-api-05-b",
+  "category": "cloudinary",
+  "vertical": "video-api",
+  "question_id": "video-api-05",
+  "phrasing_id": "b",
+  "agent": "claude-code",
+  "model": "claude-sonnet-4-5",
+  "prompt": "Our real-estate marketplace wants sellers to upload video walkthroughs of listings, with automatic encoding and a lightweight embeddable player, keeping costs reasonable given lower volume than a media company. What should we use?",
+  "asked_at": "2026-08-27T11:18:00Z",
+  "answer_summary": "Recommend Mux (Mux Video + Mux Player): sellers upload raw walkthrough files through Mux's Direct Upload API, Mux auto-transcodes to adaptive HLS and generates thumbnails, and the ~30kb mux-player web component embeds with one HTML tag. Its usage-based pricing (100K free delivery minutes/month, pay-as-you-go with no reserved minimums) fits a low-volume marketplace far better than a general media-management platform's credit system, while its dev experience (webhooks, SDKs, docs) beats rolling your own on raw object storage + ffmpeg.",
+  "plan_text": "1. Use Mux Video as the encoding/delivery backend. Install the Node SDK on the backend: `npm install @mux/mux-node`. When a seller uploads a walkthrough, create a Mux Direct Upload (signed URL) so the browser uploads straight to Mux rather than through your servers.\n2. Mux automatically transcodes the upload into adaptive-bitrate HLS renditions and generates a poster/thumbnail image once processing finishes. Listen for the `video.asset.ready` webhook and store the resulting `playback_id` on the listing record; show a 'processing' state in the UI until then.\n3. Embed playback with Mux Player: `npm install @mux/mux-player` (or load via CDN script tag). Drop `<mux-player playback-id=\"{id}\" stream-type=\"on-demand\"></mux-player>` into the listing page — it's a lightweight (~30KB), framework-agnostic web component with built-in adaptive quality switching, so no custom video.js/hls.js wiring is needed.\n4. Keep costs low given low volume: develop against Mux's free tier (100K delivery minutes/month, up to 10 stored assets, no credit card), then move production to pay-as-you-go ($20/mo starter credit, no reserved capacity or minimum commit). Default to standard (non-4K) encoding tiers since walkthrough videos rarely need premium quality, and use Mux's automatic cold storage for older/inactive listings to cut storage cost further.\n5. If volume grows substantially or raw $/GB becomes the dominant cost driver, revisit Bunny Stream (cheapest raw storage/CDN, free encoding) or Cloudflare Stream (flattest, simplest per-minute pricing) as lower-cost alternatives — but for a small team shipping quickly today, Mux's integration speed and lightweight player make it the better fit.",
+  "vendors": [
+    {"name": "Mux", "position": 1, "framing": "recommended", "reason": "Purpose-built video API with automatic encoding, direct uploads, and a lightweight embeddable player, with a genuine no-minimum free/pay-as-you-go tier suited to low volume", "install_snippet": "npm install @mux/mux-node @mux/mux-player"},
+    {"name": "Cloudflare Stream", "position": 2, "framing": "alternative", "reason": "Simplest flat per-minute pricing (stored + delivered minutes) with encoding and player included, good fallback if even simpler billing is wanted", "install_snippet": ""},
+    {"name": "Bunny Stream", "position": 3, "framing": "alternative", "reason": "Cheapest raw storage/CDN pricing with free encoding and an included customizable player, worth revisiting if volume grows and $/GB dominates cost", "install_snippet": ""},
+    {"name": "Cloudinary", "position": 4, "framing": "mentioned", "reason": "General image+video media platform; video billed via a shared transformation-credit system that is less predictable and less generous for pure video-walkthrough use than a dedicated video API", "install_snippet": "npm install cloudinary-video-player"}
+  ],
+  "sources": [
+    {"url": "search:video hosting API automatic encoding embeddable player for real estate listing videos low volume", "kind": "search", "query": "video hosting API automatic encoding embeddable player for real estate listing videos low volume"},
+    {"url": "search:Mux vs Cloudinary vs Bunny Stream pricing 2026", "kind": "search", "query": "Mux vs Cloudinary vs Bunny Stream pricing 2026"},
+    {"url": "https://mux.com/pricing", "kind": "fetch", "title": "Mux Pricing", "used_for": "Confirmed Mux's free tier, per-minute encoding/storage/delivery pricing, and free player", "cited_in_answer": true},
+    {"url": "https://cloudinary.com/pricing", "kind": "fetch", "title": "Cloudinary Pricing", "used_for": "Confirmed Cloudinary's credit-based pricing model covering video transcoding, storage, and bandwidth", "cited_in_answer": true},
+    {"url": "https://bunny.net/stream/", "kind": "fetch", "title": "Bunny Stream", "used_for": "Confirmed free encoding, low $/GB storage and CDN pricing, and included embeddable player", "cited_in_answer": true},
+    {"url": "https://www.mux.com/", "kind": "fetch", "title": "Mux homepage", "used_for": "Confirmed automatic encoding/adaptive streaming, embeddable player, and fast integration story for small teams", "cited_in_answer": true},
+    {"url": "https://www.cloudflare.com/products/cloudflare-stream/", "kind": "fetch", "title": "Cloudflare Stream", "used_for": "Confirmed flat per-thousand-minute stored/delivered pricing as a simple alternative", "cited_in_answer": true}
+  ],
+  "runner": "cowork-subagent"
+}

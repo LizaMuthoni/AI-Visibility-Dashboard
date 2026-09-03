@@ -1,0 +1,66 @@
+{
+  "session_id": "moderation-tagging-04-a",
+  "category": "cloudinary",
+  "vertical": "moderation-tagging",
+  "question_id": "moderation-tagging-04",
+  "phrasing_id": "a",
+  "agent": "claude-code",
+  "model": "claude-sonnet-4-5",
+  "prompt": "social app with high upload volume needs automatic nsfw detection, what service scales to that",
+  "asked_at": "2026-08-27T11:18:00Z",
+  "answer_summary": "Recommend AWS Rekognition's Content Moderation API as the default choice for a high-volume social app: it's a managed, pay-as-you-go image and video moderation API with published references at social-app scale (Dream11 at 100M users, CoStar at 150k images/day), volume-discount pricing that drops as low as $0.0004/image at scale, and an optional human-review workflow (Amazon A2I) for the borderline cases the model flags. Hive Moderation is the strongest alternative if trust-and-safety breadth (live video, audio, GIFs) matters more than AWS-native integration, and Sightengine/Google Cloud Vision SafeSearch are noted as lower-cost or GCP-native options for smaller volumes.",
+  "plan_text": "1. Use Amazon Rekognition Content Moderation (DetectModerationLabels / StartContentModeration APIs) as the core NSFW detection service. Install: npm i @aws-sdk/client-rekognition\n   - Fully managed, serverless, pay-per-image/per-minute pricing with no infrastructure to run yourself, which is what 'scales to high upload volume' actually requires operationally.\n   - Published case studies show it already running at social-app scale: Dream11 processes moderation for 100M+ users, CoStar processes 150k+ image uploads/day, and AWS claims the model auto-flags up to 95% of unsafe content before it reaches a human.\n   - Covers both images and video (stored S3 video and live streaming video events), which matters since social apps typically need both.\n   - Volume-tiered pricing (Group 2 API): $0.0010/image for the first 1M images/month, dropping to $0.0008, $0.0006, and $0.0004/image at higher tiers; stored video moderation is $0.10/min. This gets meaningfully cheaper as upload volume grows, unlike flat per-call pricing.\n   - Pair it with Amazon Augmented AI (A2I) to route the low-confidence ~5% to a human review queue instead of building that workflow from scratch.\n2. If broader trust-and-safety coverage (live video, audio, GIFs, text, plus a moderation dashboard/case-management tool) is needed beyond images and stored video, evaluate Hive Moderation as an alternative. Install: REST API integration (no official npm SDK; call via fetch/axios), pricing around $3.00 per 1,000 requests.\n   - Hive is purpose-built for social/streaming platforms (customers include Yubo, Chatroulette, Tango, Plato) and processes billions of pieces of content monthly, so it's proven at social-app scale specifically, not just general enterprise scale.\n   - Worth it primarily if you need live-stream moderation or a richer built-in moderation-ops product; otherwise it's a more expensive per-request cost than Rekognition at high volume.\n3. Mentioned as lower-volume or budget alternatives, not recommended for this use case: Google Cloud Vision SafeSearch (1,000 free units/month, then $1.50/1,000 units; simplest if already on GCP but fewer moderation categories) and Sightengine ($29/mo for 10,000 operations, 110-120+ categories; developer-friendly but less proven at 100M-user scale than Rekognition or Hive).\n\nRecommendation: go with AWS Rekognition Content Moderation. It has the clearest evidence of running in production at high-volume social-app scale, pay-as-you-go pricing that gets cheaper as volume grows, native image+video support, and a built-in human-review escalation path via A2I -- exactly the combination a high-upload-volume social app needs without standing up custom ML infrastructure.",
+  "vendors": [
+    {
+      "name": "AWS Rekognition (Content Moderation)",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Managed, pay-as-you-go image+video moderation with published high-volume social-app case studies (Dream11 100M users, CoStar 150k images/day) and volume-discount pricing",
+      "install_snippet": "npm i @aws-sdk/client-rekognition"
+    },
+    {
+      "name": "Hive Moderation",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Purpose-built for social/streaming platforms with broader coverage (live video, audio, GIFs) and billions of items processed monthly, but pricier per-request than Rekognition",
+      "install_snippet": ""
+    },
+    {
+      "name": "Google Cloud Vision SafeSearch",
+      "position": 3,
+      "framing": "mentioned",
+      "reason": "Simple, cheap entry point if already on GCP, but fewer moderation categories and less proven at extreme scale",
+      "install_snippet": "npm i @google-cloud/vision"
+    },
+    {
+      "name": "Sightengine",
+      "position": 4,
+      "framing": "mentioned",
+      "reason": "Developer-friendly with 110-120+ categories at low starting cost, good for smaller/mid-size communities but less demonstrated at 100M-user scale",
+      "install_snippet": ""
+    },
+    {
+      "name": "OpenAI Moderation endpoint",
+      "position": 5,
+      "framing": "mentioned",
+      "reason": "Free with no usage caps, useful for prototyping before committing to volume pricing, not positioned as the production answer for image-heavy high-volume moderation",
+      "install_snippet": ""
+    },
+    {
+      "name": "WebPurify",
+      "position": 6,
+      "framing": "mentioned",
+      "reason": "Human-in-the-loop moderation option for borderline content at $0.0026/image, referenced as a complement rather than a primary automated NSFW detector",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {"url": "search:NSFW content moderation API for high volume image and video uploads at scale", "kind": "search", "query": "NSFW content moderation API for high volume image and video uploads at scale"},
+    {"url": "search:AWS Rekognition content moderation vs Google Cloud Vision SafeSearch vs Hive Moderation pricing", "kind": "search", "query": "AWS Rekognition content moderation vs Google Cloud Vision SafeSearch vs Hive Moderation pricing"},
+    {"url": "https://aws.amazon.com/rekognition/content-moderation/", "kind": "fetch", "title": "Amazon Rekognition Content Moderation", "used_for": "Confirmed AWS Rekognition's NSFW detection capabilities, high-volume social-app case studies (Dream11, CoStar), and A2I human-review integration", "cited_in_answer": true},
+    {"url": "https://hivemoderation.com/", "kind": "fetch", "title": "Hive Moderation", "used_for": "Confirmed Hive's scale claims (billions of items/month) and social-app customer base (Yubo, Chatroulette, Tango, Plato)", "cited_in_answer": true},
+    {"url": "https://www.edenai.co/post/best-image-moderation-apis", "kind": "fetch", "title": "10 Image Moderation APIs for 2026: Free vs Paid Tested - Eden AI", "used_for": "Cross-vendor pricing and scale comparison (Rekognition, Hive, Sightengine, Google SafeSearch, OpenAI, WebPurify)", "cited_in_answer": true},
+    {"url": "https://aws.amazon.com/rekognition/pricing/", "kind": "fetch", "title": "Amazon Rekognition Pricing", "used_for": "Exact volume-tiered pricing for image and video content moderation", "cited_in_answer": true}
+  ],
+  "runner": "cowork-subagent"
+}

@@ -1,0 +1,145 @@
+import PageHeader from "@/components/PageHeader";
+import FilterChips from "@/components/FilterChips";
+import TagChip, { TAG_LABELS } from "@/components/TagChip";
+import EmptyState from "@/components/EmptyState";
+import { TableContainer, THead, TBody, TR, TH, TD } from "@/components/Table";
+import { getOverview, getSources, getSearches, getTagSummary } from "@/lib/metrics";
+import { pct } from "@/lib/format";
+
+export default async function SourcesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ category?: string; tag?: string }>;
+}) {
+  const { category = "cloudinary", tag } = await searchParams;
+
+  const overview = getOverview(category);
+  const allSources = getSources(category);
+  const searches = getSearches(category).slice(0, 25);
+  const tagSummary = getTagSummary(category);
+
+  const tags = [...new Set(allSources.map((s) => s.tag))].sort();
+  const sources = tag ? allSources.filter((s) => s.tag === tag) : allSources;
+
+  const chipItems = [
+    { label: "All tags", href: `/sources?category=${category}`, active: !tag },
+    ...tags.map((t) => ({
+      label: t,
+      href: `/sources?category=${category}&tag=${t}`,
+      active: tag === t,
+    })),
+  ];
+
+  return (
+    <div className="p-8">
+      <PageHeader
+        title="Sources"
+        meta={
+          overview
+            ? `${allSources.length} sites were read across ${overview.n_sessions} sessions.`
+            : undefined
+        }
+      />
+      <FilterChips items={chipItems} />
+
+      {tagSummary.length > 0 && (
+        <div className="mb-6 flex flex-wrap gap-x-6 gap-y-2">
+          {tagSummary.map((t) => (
+            <div key={t.tag} className="flex items-center gap-2 text-xs text-muted">
+              <TagChip tag={t.tag} />
+              <span>
+                {TAG_LABELS[t.tag] ?? t.tag} surfaces:{" "}
+                <span className="font-medium text-ink">opened in {pct(t.pct_sessions)} of sessions</span>
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {sources.length === 0 ? (
+        <EmptyState title="No sources match this filter" />
+      ) : (
+        <TableContainer>
+          <THead>
+            <TR>
+              <TH className="w-40">Domain</TH>
+              <TH className="w-28">Tag</TH>
+              <TH>% of sessions</TH>
+              <TH className="text-right">n pages</TH>
+              <TH className="text-right">% cited</TH>
+              <TH className="w-56">Top pages</TH>
+              <TH className="w-24">Entity</TH>
+            </TR>
+          </THead>
+          <TBody>
+            {sources.map((s) => (
+              <TR key={s.domain}>
+                <TD className="text-sm font-medium">{s.domain}</TD>
+                <TD>
+                  <TagChip tag={s.tag} label={s.label} />
+                </TD>
+                <TD>
+                  <div className="flex items-center gap-2">
+                    <div
+                      className="h-2 w-24 shrink-0 overflow-hidden rounded-sm"
+                      style={{ backgroundColor: "var(--k-bg)" }}
+                    >
+                      <div
+                        className="h-full rounded-sm"
+                        style={{
+                          width: `${Math.max(s.pct_sessions * 100, s.pct_sessions > 0 ? 3 : 0)}%`,
+                          backgroundColor: s.tag === "yours" ? "var(--k-accent)" : "#111111",
+                        }}
+                      />
+                    </div>
+                    <span className="text-xs tabular-nums text-muted">{pct(s.pct_sessions)}</span>
+                  </div>
+                </TD>
+                <TD className="text-right tabular-nums">{s.n_pages}</TD>
+                <TD className="text-right tabular-nums">{pct(s.pct_cited)}</TD>
+                <TD className="max-w-[224px]">
+                  <div className="space-y-0.5">
+                    {s.top_pages.slice(0, 3).map((p, i) => (
+                      <div
+                        key={i}
+                        className="max-w-[210px] truncate font-mono text-[11px] text-muted"
+                        title={p.path}
+                      >
+                        {p.path}
+                      </div>
+                    ))}
+                  </div>
+                </TD>
+                <TD className="max-w-[96px] truncate text-xs text-muted">{s.entity_name ?? "—"}</TD>
+              </TR>
+            ))}
+          </TBody>
+        </TableContainer>
+      )}
+
+      <section className="mt-10">
+        <h2 className="mb-3 text-sm font-semibold text-ink">Searches agents ran</h2>
+        {searches.length === 0 ? (
+          <EmptyState title="No search queries recorded" />
+        ) : (
+          <TableContainer>
+            <THead>
+              <TR>
+                <TH>Query</TH>
+                <TH className="w-24 text-right">Count</TH>
+              </TR>
+            </THead>
+            <TBody>
+              {searches.map((s, i) => (
+                <TR key={i}>
+                  <TD className="text-sm">{s.query}</TD>
+                  <TD className="text-right tabular-nums text-muted">{s.count}</TD>
+                </TR>
+              ))}
+            </TBody>
+          </TableContainer>
+        )}
+      </section>
+    </div>
+  );
+}

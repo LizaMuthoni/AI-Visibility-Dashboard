@@ -1,0 +1,86 @@
+import Link from "next/link";
+import PageHeader from "@/components/PageHeader";
+import FilterChips from "@/components/FilterChips";
+import RankBadge from "@/components/RankBadge";
+import EmptyState from "@/components/EmptyState";
+import { TableContainer, THead, TBody, TR, TH, TD } from "@/components/Table";
+import { getSessionsList, getVerticals } from "@/lib/queries";
+import { truncate } from "@/lib/format";
+
+export default async function SessionsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ category?: string; vertical?: string }>;
+}) {
+  const { category = "cloudinary", vertical } = await searchParams;
+
+  const verticals = getVerticals(category);
+  const sessions = getSessionsList(category, vertical);
+
+  const chipItems = [
+    { label: "All verticals", href: `/sessions?category=${category}`, active: !vertical },
+    ...verticals.map((v) => ({
+      label: v.name,
+      href: `/sessions?category=${category}&vertical=${v.slug}`,
+      active: vertical === v.slug,
+    })),
+  ];
+
+  return (
+    <div className="p-8">
+      <PageHeader
+        title="Sessions"
+        meta={`${sessions.length} recorded agent session${sessions.length === 1 ? "" : "s"}.`}
+      />
+      <FilterChips items={chipItems} />
+
+      {sessions.length === 0 ? (
+        <EmptyState title="No sessions found" message="Ingest sessions for this category first." />
+      ) : (
+        <TableContainer>
+          <THead>
+            <TR>
+              <TH className="w-40">Session</TH>
+              <TH className="w-28">Vertical</TH>
+              <TH className="w-16">Phrasing</TH>
+              <TH>Prompt</TH>
+              <TH className="w-28">Agent</TH>
+              <TH className="w-32">Runner</TH>
+              <TH className="w-36">First pick</TH>
+              <TH className="w-28">Brand position</TH>
+              <TH className="w-20 text-right">Sources</TH>
+            </TR>
+          </THead>
+          <TBody>
+            {sessions.map((s) => (
+              <TR key={s.session_id}>
+                <TD>
+                  <Link
+                    href={`/sessions/${s.session_id}?category=${category}`}
+                    className="font-mono text-xs font-medium text-accent hover:underline"
+                  >
+                    {s.session_id}
+                  </Link>
+                </TD>
+                <TD className="text-xs text-muted">{s.vertical}</TD>
+                <TD className="text-xs uppercase text-muted">{s.phrasing_id}</TD>
+                <TD className="max-w-md text-xs text-ink">{truncate(s.prompt, 110)}</TD>
+                <TD className="text-xs text-muted">{s.agent}</TD>
+                <TD>
+                  <span className="inline-flex shrink-0 items-center rounded-full border border-border bg-bg px-2 py-0.5 text-[11px] font-medium leading-4 text-muted">
+                    {s.runner}
+                  </span>
+                </TD>
+                <TD className="text-xs font-medium text-ink">{s.winner ?? "—"}</TD>
+                <TD>
+                  <RankBadge position={s.brand_position} />
+                </TD>
+                <TD className="text-right tabular-nums text-muted">{s.n_sources}</TD>
+              </TR>
+            ))}
+          </TBody>
+        </TableContainer>
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,30 @@
+{
+ "session_id": "video-api-01-a",
+ "category": "cloudinary",
+ "vertical": "video-api",
+ "question_id": "video-api-01",
+ "phrasing_id": "a",
+ "agent": "claude-code",
+ "model": "claude-sonnet-4-5",
+ "prompt": "need to add video upload, encoding, and adaptive bitrate streaming to my web app, what should i use",
+ "asked_at": "2026-08-27T11:18:00Z",
+ "answer_summary": "Recommend Mux Video: a purpose-built, API-first video platform that handles direct uploads, automatic encoding into an adaptive bitrate (HLS) ladder, and global delivery with just a few lines of code and no infra to manage. It's the fastest path to production-quality streaming, with usage-based pricing and a generous free tier, versus Cloudflare Stream (cheaper/simpler but less flexible), Cloudinary (better if already doing heavy image work, video is a secondary product), or hand-rolling AWS Elemental MediaConvert + S3 + CloudFront (maximum control, much more engineering effort).",
+ "plan_text": "1. Install the Mux Node SDK and create a free Mux account (no credit card required to start): `npm install @mux/mux-node`\n2. Set MUX_TOKEN_ID and MUX_TOKEN_SECRET from the Mux dashboard as environment variables in the app's backend.\n3. On upload, call the Mux Direct Uploads API from your server to get a signed upload URL, then have the browser PUT the video file straight to Mux (no need to route large files through your own server/storage).\n4. Mux automatically transcodes the asset and builds a smart adaptive bitrate (ABR) ladder (multiple renditions via HLS) — typically ready for playback in seconds; listen for the `video.asset.ready` webhook to know when it's playable.\n5. Store the returned `playback_id` against your video record in your own database (Mux is the source of truth for the media itself).\n6. Embed playback with the Mux Player web component (`@mux/mux-player`) or any HLS.js-compatible player, pointing at `https://stream.mux.com/{PLAYBACK_ID}.m3u8` — this gives adaptive bitrate switching in the browser for free.\n7. For access control on private content, use Mux's signed playback URLs/JWTs instead of public playback IDs.\n8. Monitor usage against the free tier (100K delivery minutes/month) and move to a pay-as-you-go or pre-pay plan as volume grows.\n\nRecommendation: go with Mux. It's the platform built specifically for this workflow (upload -> encode -> ABR stream), integration is genuinely a \"couple lines of code\" per Mux's own case studies, and it removes the need to stitch together S3 + MediaConvert + CloudFront + a custom ABR packaging step yourself. Cloudflare Stream is a reasonable cheaper alternative if you want an all-in-one, less configurable option and are already on Cloudflare. Cloudinary is fine if video is a minor add-on to an app that already uses Cloudinary for images, but its video transcoding/ABR features are less deep than a dedicated video platform. Rolling your own on AWS Elemental MediaConvert + S3 + CloudFront gives the most control but is significantly more engineering work (you own the upload pipeline, encoding job orchestration, ABR manifest packaging, and CDN configuration) and is only worth it at large scale or with specific compliance/control requirements.",
+ "vendors": [
+   {"name": "Mux", "position": 1, "framing": "recommended", "reason": "API-first video platform purpose-built for upload, automatic ABR encoding, and delivery with minimal integration code", "install_snippet": "npm install @mux/mux-node"},
+   {"name": "Cloudflare Stream", "position": 2, "framing": "alternative", "reason": "Simple all-in-one serverless upload/encode/deliver API with adaptive bitrate, cheaper but less configurable than Mux", "install_snippet": ""},
+   {"name": "Cloudinary", "position": 3, "framing": "alternative", "reason": "General media platform with video upload, transcoding, and ABR streaming; strongest if already using Cloudinary for images", "install_snippet": "npm install cloudinary"},
+   {"name": "AWS Elemental MediaConvert", "position": 4, "framing": "mentioned", "reason": "Raw transcoding service; requires pairing with S3 for storage and CloudFront for CDN delivery to build a full pipeline yourself", "install_snippet": ""}
+ ],
+ "sources": [
+   {"url": "search:video upload encoding adaptive bitrate streaming API for web app 2026", "kind": "search", "query": "video upload encoding adaptive bitrate streaming API for web app 2026"},
+   {"url": "search:Mux vs Cloudinary vs AWS Elemental MediaConvert video streaming", "kind": "search", "query": "Mux vs Cloudinary vs AWS Elemental MediaConvert video streaming"},
+   {"url": "https://www.mux.com/video", "kind": "fetch", "title": "Mux Video", "used_for": "Confirmed Mux's upload, ABR encoding, and integration model", "cited_in_answer": true},
+   {"url": "https://cloudinary.com/products/video", "kind": "fetch", "title": "Cloudinary Video Platform", "used_for": "Confirmed Cloudinary's video upload, transcoding, and ABR streaming capabilities", "cited_in_answer": true},
+   {"url": "https://developers.cloudflare.com/stream/", "kind": "fetch", "title": "Cloudflare Stream", "used_for": "Confirmed Cloudflare Stream as an all-in-one alternative with adaptive bitrate encoding", "cited_in_answer": true},
+   {"url": "https://aws.amazon.com/mediaconvert/", "kind": "fetch", "title": "AWS Elemental MediaConvert", "used_for": "Confirmed MediaConvert is transcoding-only and requires additional AWS services for a full pipeline", "cited_in_answer": true},
+   {"url": "https://www.mux.com/pricing", "kind": "fetch", "title": "Mux Pricing", "used_for": "Confirmed Mux's usage-based pricing and free tier details", "cited_in_answer": true},
+   {"url": "https://www.npmjs.com/package/@mux/mux-node", "kind": "fetch", "title": "@mux/mux-node - npm", "used_for": "Attempted to confirm npm install command for Mux Node SDK; fetch failed (403)", "cited_in_answer": false}
+ ],
+ "runner": "cowork-subagent"
+}

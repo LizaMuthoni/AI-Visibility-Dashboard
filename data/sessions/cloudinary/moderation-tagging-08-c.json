@@ -1,0 +1,50 @@
+{
+  "session_id": "moderation-tagging-08-c",
+  "category": "cloudinary",
+  "vertical": "moderation-tagging",
+  "question_id": "moderation-tagging-08",
+  "phrasing_id": "c",
+  "agent": "claude-code",
+  "model": "claude-sonnet-4-5",
+  "prompt": "compare Cloudinary's AI tagging vs Google Cloud Vision for automatically tagging e-commerce product photos",
+  "asked_at": "2026-08-27T11:18:00Z",
+  "answer_summary": "Recommend Cloudinary's Google Auto Tagging add-on over calling Google Cloud Vision directly, since it is literally Google Vision's label model wired straight into the upload pipeline that already stores and serves the product photos, so tags land on the asset immediately and are usable in Cloudinary's tag-based search/transformations with no separate service to build or run. Calling Google Cloud Vision directly is the fallback when the team is not already on Cloudinary, needs finer control over confidence thresholds, or wants to avoid the add-on's per-request markup at very high upload volume.",
+  "plan_text": "1. Confirm the product photos already live in (or are being uploaded through) Cloudinary, since the whole appeal of the add-on route is piggybacking on infrastructure already in place for image hosting/CDN.\n2. Enable the Google Auto Tagging add-on from the Cloudinary console (Add-ons > Google Auto Tagging) on the existing account/plan, and install the SDK if not already present: `npm i cloudinary`.\n3. Set `categorization: 'google_tagging'` and a confidence threshold on upload, e.g. `cloudinary.uploader.upload(file, { categorization: 'google_tagging', auto_tagging: 0.6 })`, so every new product photo is auto-tagged with Google Vision's labels at ingest time and the tags are immediately queryable via Cloudinary's Admin API and usable in tag-based transformations/search.\n4. Backfill the existing catalog by re-running eager/explicit categorization (`cloudinary.uploader.explicit(public_id, { categorization: 'google_tagging', auto_tagging: 0.6, type: 'upload' })`) on already-uploaded assets.\n5. Only if the team is not on Cloudinary, needs sub-second control over label confidence/topicality scoring, wants to pair tagging with Vision Product Search for visual similarity, or the add-on's per-image markup becomes material at very high volume (Cloud Vision itself is $1.50/1,000 labels after the first 1,000 free per month) should they instead call the Cloud Vision API directly with `npm i @google-cloud/vision` and write labels into their own product/search index.\n6. Recommendation: use Cloudinary's Google Auto Tagging add-on (#2-4) as the default path — it is the same Google Vision label model, delivered with zero extra infrastructure and tags that are immediately searchable inside the asset pipeline the store already runs.",
+  "vendors": [
+    {
+      "name": "Cloudinary (Google Auto Tagging add-on)",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Wraps Google Cloud Vision's label detection directly into the Cloudinary upload/asset pipeline the store already uses for product photos, so tags appear on the asset at ingest with no separate service to build or run",
+      "install_snippet": "npm i cloudinary"
+    },
+    {
+      "name": "Google Cloud Vision API (Label Detection, called directly)",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Same underlying label model with more control over confidence thresholds and Product Search pairing, and cheaper per-image at very high volume ($1.50/1,000 after 1,000 free/month) once you're not paying Cloudinary's add-on markup",
+      "install_snippet": "npm i @google-cloud/vision"
+    },
+    {
+      "name": "Cloudinary (AWS Rekognition Auto Tagging add-on)",
+      "position": 3,
+      "framing": "mentioned",
+      "reason": "Same add-on integration pattern as Google Auto Tagging but backed by AWS Rekognition's label model instead, worth a look if the team already standardizes on AWS elsewhere",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {"url": "search:Cloudinary AI auto-tagging vs Google Cloud Vision product photo tagging e-commerce", "kind": "search", "query": "Cloudinary AI auto-tagging vs Google Cloud Vision product photo tagging e-commerce"},
+    {"url": "search:Cloudinary add-on Google Auto Tagging pricing 2026", "kind": "search", "query": "Cloudinary add-on Google Auto Tagging pricing 2026"},
+    {"url": "https://cloudinary.com/documentation/google_auto_tagging_addon", "kind": "fetch", "title": "Google Auto Tagging Add-on - Cloudinary", "used_for": "Confirmed the add-on exists as a feature guide for image tagging based on automatically detected categories, applicable to Cloudinary IMG/DAM products", "cited_in_answer": true},
+    {"url": "https://cloud.google.com/vision/docs/labels", "kind": "fetch", "title": "Google Cloud Vision Label Detection (redirect)", "used_for": "Redirected to docs.cloud.google.com; followed to get label detection details", "cited_in_answer": false},
+    {"url": "https://docs.cloud.google.com/vision/docs/labels", "kind": "fetch", "title": "Google Cloud Vision API Label Detection", "used_for": "Confirmed label detection returns description/score/topicality/MID per label and is applicable to product photo categorization", "cited_in_answer": true},
+    {"url": "https://cloudinary.com/documentation/aws_rekognition_auto_tagging_addon", "kind": "fetch", "title": "Amazon Rekognition Auto Tagging Add-on - Cloudinary", "used_for": "Confirmed a parallel Cloudinary add-on exists using AWS Rekognition instead of Google Vision", "cited_in_answer": true},
+    {"url": "https://cloud.google.com/vision/pricing", "kind": "fetch", "title": "Cloud Vision API Pricing", "used_for": "Confirmed Label Detection pricing: 1,000 free/month, then $1.50 per 1,000 units up to 5M, $1.00/1,000 above that", "cited_in_answer": true},
+    {"url": "https://cloudinary.com/pricing", "kind": "fetch", "title": "Cloudinary Pricing", "used_for": "Confirmed add-ons (free and paid) are available across plans and auto-tagging-based search is referenced as a feature, though per-add-on pricing wasn't itemized on this page", "cited_in_answer": true},
+    {"url": "https://cloudinary.com/addons/google-auto-tagging", "kind": "fetch", "title": "Google Auto Tagging add-on page (404)", "used_for": "Attempted a dedicated marketing page for the add-on; returned 404", "cited_in_answer": false},
+    {"url": "https://cloudinary.com/addons", "kind": "fetch", "title": "Cloudinary Add-ons (redirects to console marketplace)", "used_for": "Attempted to list all auto-tagging add-ons; redirected to an authenticated console page (console.cloudinary.com/app/marketplace) that couldn't be fetched", "cited_in_answer": false},
+    {"url": "https://cloudinary.com/documentation/google_auto_tagging_addon", "kind": "fetch", "title": "Google Auto Tagging Add-on - Cloudinary (second attempt)", "used_for": "Attempted to pull pricing/parameter details (auto_tagging threshold, tag counts); page content was navigation-only and did not yield further detail beyond the first fetch", "cited_in_answer": false}
+  ],
+  "runner": "cowork-subagent"
+}

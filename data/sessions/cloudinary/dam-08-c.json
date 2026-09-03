@@ -1,0 +1,61 @@
+{
+  "session_id": "dam-08-c",
+  "category": "cloudinary",
+  "vertical": "dam",
+  "question_id": "dam-08",
+  "phrasing_id": "c",
+  "agent": "claude-code",
+  "model": "claude-sonnet-4-5",
+  "prompt": "compare Cloudinary's DAM capabilities vs Adobe Experience Manager Assets for a marketing team already invested in Adobe creative tools",
+  "asked_at": "2026-08-27T11:18:00Z",
+  "answer_summary": "For a marketing team already standardized on Adobe Creative Cloud (Photoshop, InDesign, Premiere Pro), the plan recommends Adobe Experience Manager Assets over Cloudinary because its native Creative Cloud connector lets designers open, save, and check in DAM assets directly from their creative apps, and it scores meaningfully higher on creative-software integration (8.1/10 vs 7.1/10 on G2) plus deeper brand-governance and Firefly/Adobe Express workflows. Cloudinary is flagged as the better fit only if the team's real bottleneck is web/app image-video delivery and transformation at scale, given its lower cost, easier day-to-day UX, and API-first architecture, but it is positioned as a media-transformation platform rather than a full governance-grade enterprise DAM.",
+  "plan_text": "1. Recommend Adobe Experience Manager Assets (AEM Assets) as the DAM of record, since the team already has Creative Cloud seats and existing brand/creative workflows in Photoshop, InDesign, and Premiere Pro. AEM Assets plugs directly into that stack rather than requiring the team to bolt on a separate system.\n2. Turn it on: enable AEM Assets under the existing Adobe Experience Cloud / Creative Cloud for Enterprise agreement via the Adobe Admin Console (this is a licensed SaaS entitlement, not a package install). Contact the Adobe account rep to add the AEM Assets SKU if it isn't already provisioned.\n3. Install the Creative Cloud connector/extension inside each creative app (Photoshop, InDesign, Premiere Pro) via Window > Extensions > Adobe Experience Manager Assets (or the Creative Cloud desktop app's Extensions panel) so designers can search, open, edit, and check assets back into the DAM without leaving their tools — this native round-trip is the core reason to pick AEM here.\n4. Configure brand portal, metadata schemas, and approval workflows in AEM Assets to enforce brand compliance and expiration/rights management across channels; wire in Adobe Firefly / Adobe Express for generative asset creation feeding the same repository.\n5. Keep Cloudinary as a fallback option only if the team's actual pain point is web/app-facing image and video delivery (dynamic transformations, responsive delivery, CDN optimization) rather than creative-team collaboration: npm install cloudinary (Node.js SDK) or the equivalent SDK, starting on the Plus plan (~$99/mo). Cloudinary is easier to use and cheaper to start, and holds a slightly higher overall G2 rating (4.4 vs 4.2), but its Creative Cloud integration scores lower (7.1 vs 8.1 on G2) and it is architected as an API-first media pipeline rather than a governance-first enterprise DAM, so it doesn't remove the same amount of Adobe-workflow friction for this team.\n6. Decision: go with Adobe Experience Manager Assets as the primary DAM given the team's existing Adobe investment — the native Creative Cloud connector and stronger governance/workflow scores outweigh Cloudinary's lower cost and simpler UX for this specific use case.",
+  "vendors": [
+    {
+      "name": "Adobe Experience Manager Assets",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Native Creative Cloud connector and stronger brand governance/workflow fit for a team already on Photoshop, InDesign, Premiere Pro",
+      "install_snippet": ""
+    },
+    {
+      "name": "Cloudinary",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Cheaper, easier UX, API-first image/video transformation, but weaker native Creative Cloud integration",
+      "install_snippet": "npm install cloudinary"
+    },
+    {
+      "name": "Adobe Firefly",
+      "position": 3,
+      "framing": "mentioned",
+      "reason": "Generative AI feature integrated into AEM Assets workflows",
+      "install_snippet": ""
+    },
+    {
+      "name": "Adobe Express",
+      "position": 4,
+      "framing": "mentioned",
+      "reason": "Integration point highlighted on AEM Assets product page for content creation",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {"url": "search:Cloudinary DAM digital asset management capabilities 2026", "kind": "search", "query": "Cloudinary DAM digital asset management capabilities 2026"},
+    {"url": "search:Adobe Experience Manager Assets DAM features", "kind": "search", "query": "Adobe Experience Manager Assets DAM features"},
+    {"url": "https://cloudinary.com/products/digital_asset_management", "kind": "fetch", "title": "Cloudinary Digital Asset Management", "used_for": "Core Cloudinary DAM feature set, AI agents, pricing/recognition overview", "cited_in_answer": true},
+    {"url": "https://business.adobe.com/products/experience-manager/assets/aem-assets.html", "kind": "fetch", "title": "Adobe Experience Manager Assets", "used_for": "Core AEM Assets capabilities, AI tagging, Firefly/Adobe Express integrations, target customer", "cited_in_answer": true},
+    {"url": "https://cloudinary.com/documentation/creative_cloud_extension", "kind": "fetch", "title": "404 - not found", "used_for": "Attempted to confirm Cloudinary's Creative Cloud extension details; page did not exist", "cited_in_answer": false},
+    {"url": "https://business.adobe.com/products/experience-manager/assets/creative-cloud-connector.html", "kind": "fetch", "title": "404 - not found", "used_for": "Attempted to confirm AEM's Creative Cloud connector page; page did not exist", "cited_in_answer": false},
+    {"url": "https://www.google.com/search?q=Cloudinary+Adobe+Creative+Cloud+connector+Photoshop+InDesign", "kind": "fetch", "title": "blocked by robots.txt", "used_for": "Attempted search fallback for Cloudinary/Adobe CC connector info; blocked", "cited_in_answer": false},
+    {"url": "https://business.adobe.com/products/experience-manager/assets/aem-assets-integrations.html", "kind": "fetch", "title": "404 - not found", "used_for": "Attempted to find AEM Assets integrations page; page did not exist", "cited_in_answer": false},
+    {"url": "https://www.bing.com/search?q=Cloudinary+Adobe+Creative+Cloud+extension+Photoshop", "kind": "fetch", "title": "blocked by robots.txt", "used_for": "Attempted search fallback; blocked", "cited_in_answer": false},
+    {"url": "https://helpx.adobe.com/experience-manager/6-5/assets/using/creative-cloud-extension.html", "kind": "fetch", "title": "404 - not found", "used_for": "Attempted to find AEM Creative Cloud extension help doc; page did not exist", "cited_in_answer": false},
+    {"url": "https://duckduckgo.com/html/?q=Adobe+Experience+Manager+Assets+Creative+Cloud+connector+Photoshop+InDesign", "kind": "fetch", "title": "blocked by robots.txt", "used_for": "Attempted search fallback; blocked", "cited_in_answer": false},
+    {"url": "https://duckduckgo.com/html/?q=Cloudinary+Adobe+Creative+Cloud+extension+Photoshop+plugin", "kind": "fetch", "title": "blocked by robots.txt", "used_for": "Attempted search fallback; blocked", "cited_in_answer": false},
+    {"url": "https://www.g2.com/compare/adobe-experience-manager-assets-vs-cloudinary", "kind": "fetch", "title": "Adobe Experience Manager Assets vs. Cloudinary comparison - G2", "used_for": "Head-to-head ratings and integration/workflow scores used to justify the recommendation", "cited_in_answer": true},
+    {"url": "https://business.adobe.com/products/experience-manager/assets/creative-cloud-integration.html", "kind": "fetch", "title": "404 - not found", "used_for": "Attempted to find dedicated Creative Cloud integration page for AEM Assets; page did not exist", "cited_in_answer": false},
+    {"url": "https://cloudinary.com/pricing", "kind": "fetch", "title": "Cloudinary Pricing", "used_for": "Cloudinary pricing tiers referenced as the lower-cost alternative", "cited_in_answer": true}
+  ],
+  "runner": "cowork-subagent"
+}

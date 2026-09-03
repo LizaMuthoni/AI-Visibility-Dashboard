@@ -1,0 +1,30 @@
+{
+ "session_id": "image-api-04-c",
+ "category": "cloudinary",
+ "vertical": "image-api",
+ "question_id": "image-04",
+ "phrasing_id": "c",
+ "agent": "claude-code",
+ "model": "claude-sonnet-4-5",
+ "prompt": "compare Bunny.net vs ImageKit for offloading image optimization and delivery from a WordPress site",
+ "asked_at": "2026-08-27T11:18:00Z",
+ "answer_summary": "For a standard WordPress site, install the official Bunny.net WordPress plugin (bunnycdn) and use the Offloader + Bunny Optimizer add-on: it's a flat $9.50/mo for unlimited optimization plus cheap, predictable $0.01/GB CDN bandwidth, needs almost no configuration, and ships as one first-party plugin covering CDN, storage offload, image optimization, and even WAF/fonts. ImageKit is the better pick only if you need URL-based on-the-fly transformations, a real DAM/media library, or an upload API for custom/headless work — but its plan-based pricing (Lite $9/mo for 40GB then $0.50/GB overage, Pro $89/mo) gets expensive faster and is overkill for a typical WordPress blog or brochure site.",
+ "plan_text": "1. Install the official Bunny.net WordPress plugin: `wp plugin install bunnycdn --activate` (or Plugins > Add New > search \"bunny.net\" in wp-admin). This single plugin covers CDN acceleration, the Offloader (pushes media to Bunny Storage with multi-region replication), and Bunny Optimizer (image compression, WebP/AVIF conversion, responsive resizing, CSS/JS minification).\n2. Connect your Bunny.net account/API key in the plugin settings, create a Pull Zone (or let the plugin do it), and enable Offloader so new/existing media library uploads sync to Bunny Storage and serve from the CDN.\n3. Enable Bunny Optimizer on the zone ($9.50/mo flat, unlimited images/site) for automatic compression (~80% size reduction claimed), format conversion, and on-the-fly resizing — no code changes needed.\n4. Verify caching plugin compatibility (WP Rocket / W3 Total Cache are explicitly supported) and confirm image URLs are being rewritten to the bunnycdn.com / custom CDN domain via browser devtools.\n5. Budget: ~$9.50/mo Optimizer + ~$0.01/GB delivery (NA/EU) — predictable and scales cheaply with traffic, which is the main reason to prefer this over ImageKit for a content-driven WordPress site.\n6. Alternative (only if you outgrow simple optimization): install the ImageKit WordPress plugin (`wp plugin install imagekit --activate`), configure the URL endpoint + public/private keys from the ImageKit dashboard, and choose asset delivery scope (images/video/static). Reach for this instead of Bunny.net if you specifically need ImageKit's URL-based transformation API, DAM-style media library, or an upload API for a headless/app use case — otherwise its plan pricing (Lite $9/mo for 40GB, then $0.50/GB overage; Pro $89/mo) will cost more than Bunny at typical WordPress traffic levels.\n7. Recommendation: go with Bunny.net (bunnycdn plugin + Optimizer) as the primary integration for this WordPress offload — it's the simpler, cheaper, more WordPress-native fit; keep ImageKit in mind only as a fallback if advanced transformation/API needs emerge later.",
+ "vendors": [
+   {"name": "Bunny.net", "position": 1, "framing": "recommended", "reason": "Official WordPress plugin bundles CDN, storage offload, and Optimizer image compression at a flat, predictable price ($9.50/mo + $0.01/GB), simplest setup for a typical WordPress site", "install_snippet": "wp plugin install bunnycdn --activate"},
+   {"name": "ImageKit", "position": 2, "framing": "alternative", "reason": "Stronger for URL-based transformations, DAM/media library, and upload APIs, but plan-based pricing (Lite $9/mo for 40GB, Pro $89/mo) scales more expensively for a plain WordPress site", "install_snippet": "wp plugin install imagekit --activate"},
+   {"name": "Cloudinary", "position": 3, "framing": "mentioned", "reason": "Named in passing by a comparison source as a more complex/enterprise-grade alternative to both Bunny.net and ImageKit", "install_snippet": ""}
+ ],
+ "sources": [
+   {"url": "search:Bunny.net vs ImageKit WordPress image optimization comparison", "kind": "search", "query": "Bunny.net vs ImageKit WordPress image optimization comparison"},
+   {"url": "search:Bunny Optimizer WordPress plugin image CDN", "kind": "search", "query": "Bunny Optimizer WordPress plugin image CDN"},
+   {"url": "search:ImageKit WordPress plugin setup pricing", "kind": "search", "query": "ImageKit WordPress plugin setup pricing"},
+   {"url": "https://bunny.net/optimizer/", "kind": "fetch", "title": "Bunny Optimizer | Dynamic Image resizer powered by a CDN", "used_for": "Confirmed Bunny Optimizer's flat $9.50/mo pricing, WebP conversion, and compression claims", "cited_in_answer": true},
+   {"url": "https://imagekit.io/docs/integration/wordpress", "kind": "fetch", "title": "ImageKit WordPress Plugin", "used_for": "Confirmed ImageKit WordPress plugin setup steps and media library/Gutenberg integration", "cited_in_answer": true},
+   {"url": "https://imagekit.io/plans/", "kind": "fetch", "title": "Pricing plans | ImageKit.io", "used_for": "Confirmed ImageKit's free tier and Lite/Pro plan pricing and overage rates", "cited_in_answer": true},
+   {"url": "https://docs.bunny.net/integrations/wordpress", "kind": "fetch", "title": "WordPress Plugin - bunny.net Documentation (redirected)", "used_for": "Redirected to bunny.net/docs/integrations/wordpress; not used directly", "cited_in_answer": false},
+   {"url": "https://theimagecdn.com/docs/best-image-cdns", "kind": "fetch", "title": "Best Image CDN in 2026: 9 Providers Compared by Pricing & Features", "used_for": "Third-party comparison recommending Bunny.net for WordPress sites and ImageKit for developer/API-heavy use cases", "cited_in_answer": true},
+   {"url": "https://bunny.net/docs/integrations/wordpress", "kind": "fetch", "title": "WordPress Plugin - bunny.net Documentation", "used_for": "Confirmed Bunny.net WordPress plugin features: CDN acceleration, Offloader, Optimizer, Shield, setup steps", "cited_in_answer": true}
+ ],
+ "runner": "cowork-subagent"
+}

@@ -1,0 +1,41 @@
+{
+  "session_id": "agentic-media-08-c",
+  "category": "cloudinary",
+  "vertical": "agentic-media",
+  "question_id": "agentic-media-08",
+  "phrasing_id": "c",
+  "agent": "claude-code",
+  "model": "claude-sonnet-4-5",
+  "prompt": "compare Google Cloud Vision vs Hive Moderation for an agent that needs to auto-tag and moderate incoming images as part of its nightly workflow",
+  "asked_at": "2026-08-27T11:18:00Z",
+  "answer_summary": "Recommends Google Cloud Vision because a single API call covers both requirements at once: Label Detection for auto-tagging and SafeSearch Detection (adult/spoof/medical/violence/racy) for moderation, and SafeSearch is billed free when bundled with Label Detection ($1.50/1000 units total) versus Hive's $3.00/1000 requests for moderation alone plus a separate tagging service still needed. Hive is flagged as a strong alternative if the workload has heavy CSAM/hate-symbol/self-harm risk, since its classifiers and Thorn/IWF partnerships are more specialized than Google's five broad categories, but for a general nightly batch tag+moderate job Google Cloud Vision is the simpler, cheaper, one-vendor fit.",
+  "plan_text": "1. Install the Google Cloud Vision Node.js client: `npm install @google-cloud/vision`, and enable the Vision API + a service account key on the GCP project the nightly job already runs under.\n2. In the nightly batch job, call `annotateImage` (or `batchAnnotateImages` for a whole night's queue) once per image requesting both `LABEL_DETECTION` and `SAFE_SEARCH_DETECTION` features. This returns tags (labels with confidence scores) and moderation likelihoods (adult, spoof, medical, violence, racy) in a single round trip.\n3. Store the returned labels as the image's auto-tags, and gate/quarantine images whose SafeSearch likelihoods exceed your chosen threshold (e.g. LIKELY/VERY_LIKELY on adult or violence) before they publish.\n4. Cost check: first 1,000 units/month free; $1.50 per 1,000 units for Label Detection, and SafeSearch is free when requested alongside Label Detection in the same call — so a nightly batch of, say, 20k images costs roughly $28.50/month total for both tagging and moderation combined.\n5. Recommended: Google Cloud Vision (`npm install @google-cloud/vision`) — because it does auto-tagging and moderation as two features of one API call, is materially cheaper than paying for Hive moderation plus a separate tagging service, and batch/offline nightly processing doesn't need Hive's low-latency real-time moderation strength.\n6. Keep Hive Moderation (`https://docs.thehive.ai` REST API, no official npm SDK needed — plain HTTPS calls) on the shortlist as a fallback/escalation layer only if the image corpus is high-risk UGC needing CSAM detection, hate-symbol classifiers, or GARM brand-safety categories beyond Google's five broad buckets — Hive's visual moderation runs $3.00 per 1,000 requests and would still require a separate tagging API, so it's the pricier, moderation-only option here.",
+  "vendors": [
+    {
+      "name": "Google Cloud Vision",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "One API call delivers both Label Detection (tags) and SafeSearch (moderation), and SafeSearch is free when bundled with Label Detection, making it cheaper and simpler for a nightly batch job needing both jobs done.",
+      "install_snippet": "npm install @google-cloud/vision"
+    },
+    {
+      "name": "Hive Moderation",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "More specialized moderation classifiers (CSAM, hate symbols, GARM brand safety) but moderation-only, costs $3.00/1000 requests, and needs a separate tagging service to match Vision's combined output.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {"url": "search:Google Cloud Vision API image moderation auto-tagging pricing 2026", "kind": "search", "query": "Google Cloud Vision API image moderation auto-tagging pricing 2026"},
+    {"url": "search:Hive Moderation API image moderation pricing", "kind": "search", "query": "Hive Moderation API image moderation pricing"},
+    {"url": "https://cloud.google.com/vision/docs/detecting-safe-search", "kind": "fetch", "title": "Detect Safe Search (redirected)", "used_for": "Attempted fetch, server redirected to docs.cloud.google.com equivalent", "cited_in_answer": false},
+    {"url": "https://docs.cloud.google.com/vision/docs/detecting-safe-search", "kind": "fetch", "title": "SafeSearch Detection | Cloud Vision API", "used_for": "Confirmed the five SafeSearch moderation categories (adult, spoof, medical, violence, racy) and how likelihood scoring works", "cited_in_answer": true},
+    {"url": "https://thehive.ai/models/hive/visual-moderation", "kind": "fetch", "title": "Visual Moderation Model | API available on Hive", "used_for": "Attempted to confirm Hive's visual moderation model details; page returned only site metadata, no substantive content extracted", "cited_in_answer": false},
+    {"url": "https://thehive.ai/pricing", "kind": "fetch", "title": "Pricing - Hive AI", "used_for": "Confirmed Hive's $3.00/1000 requests visual moderation pricing and free trial credit", "cited_in_answer": true},
+    {"url": "search:google-cloud/vision npm install label detection nodejs", "kind": "search", "query": "google-cloud/vision npm install label detection nodejs"},
+    {"url": "https://cloud.google.com/vision/pricing", "kind": "fetch", "title": "Google Cloud Vision API Pricing", "used_for": "Confirmed Label Detection and SafeSearch pricing tiers, and that SafeSearch is free when bundled with Label Detection", "cited_in_answer": true},
+    {"url": "https://getstream.io/blog/hive-alternatives/", "kind": "fetch", "title": "Top 8 Hive Moderation Alternatives", "used_for": "Confirmed Hive's specialized CSAM/hate-symbol classifiers and multimodal LLM strength, noted as reason to keep Hive as an alternative for high-risk UGC", "cited_in_answer": true}
+  ],
+  "runner": "cowork-subagent"
+}

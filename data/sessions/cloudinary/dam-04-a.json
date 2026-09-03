@@ -1,0 +1,47 @@
+{
+  "session_id": "dam-04-a",
+  "category": "cloudinary",
+  "vertical": "dam",
+  "question_id": "dam-04",
+  "phrasing_id": "a",
+  "agent": "claude-code",
+  "model": "claude-sonnet-4-5",
+  "prompt": "media company with a huge historical photo and video archive, need a dam to organize and search it, what should we use",
+  "asked_at": "2026-08-27T11:18:00Z",
+  "answer_summary": "Recommends Cloudinary Assets (Cloudinary's DAM) as the primary system: it pairs true digital asset management (metadata, taxonomy, permissions, brand/rights controls) with AI-powered natural-language and image-based search (its Search Agent and Taxonomy Agent), and its transformation/delivery infrastructure is already built to handle huge image and video libraries at scale. It's also the most developer-friendly to integrate into a bulk historical-digitization pipeline via its SDKs/API. iconik and Bynder are named as viable alternatives -- iconik for teams that are primarily broadcast/post-production-centric with multi-cloud storage federation, and Bynder for organizations whose DAM needs skew toward marketing/brand asset distribution rather than raw archive ingestion and video-heavy search.",
+  "plan_text": "Plan: Digital Asset Management for a large historical photo/video archive\n\n1. Stand up Cloudinary Assets (Cloudinary's DAM) as the system of record. Create a Cloudinary account/org and provision a DAM workspace at cloudinary.com. This gives metadata-driven organization (collections, structured metadata, taxonomy), role-based permissions for rights-managed historical media, and built-in image/video transformation and delivery so the same platform that stores the archive also serves it out to editorial/production tools.\n\n2. Bulk-ingest the historical archive via the SDK/API rather than manual upload. Install the Node SDK: `npm install cloudinary` (or the Python/Ruby/PHP equivalents) and script the migration -- auto-tagging and metadata extraction (EXIF/IPTC for photos, embedded metadata for video) run on ingest so decades of untagged archive material becomes searchable immediately.\n\n3. Turn on AI search for discovery. Use Cloudinary's Search Agent for natural-language and image-based (\"find images like this\") queries across the archive, and the Taxonomy Agent to auto-generate and keep a consistent tag/category schema -- critical for an archive too large to tag by hand.\n\n4. Set access, moderation, and rights controls. Configure role-based access and asset-level permissions so sensitive/rights-restricted historical footage is gated, and enable automated content moderation to flag anything that shouldn't be surfaced broadly.\n\n5. Evaluate two alternatives before committing, given the archive is video-heavy and historical:\n   - iconik -- a media-specific MAM built for broadcasters/post houses (900M+ assets, 330+ PB managed for clients like MGM, Vice), with strong multi-cloud/on-prem storage federation (AWS, LucidLink, on-prem) and AI tagging/transcription. Better fit if the team is primarily video post-production-centric and needs to keep footage across mixed storage rather than centralizing in one cloud.\n   - Bynder -- a marketing-oriented DAM (#1 on G2, Forrester Wave Leader) with strong AI search, face recognition, and duplicate detection, well suited to brand/marketing asset distribution but less video-transformation-native than Cloudinary or iconik.\n\n6. Recommendation: go with Cloudinary. It's the only option here that combines genuine DAM (taxonomy, search, rights/permissions) with the image/video processing and delivery pipeline the archive will need downstream (thumbnails, proxies, format conversion, CDN delivery), and it's the easiest to script for a large one-time historical migration via its SDK/API. Fall back to iconik if the archive's needs turn out to be dominated by broadcast-grade post-production workflows across distributed storage rather than centralized search and delivery.",
+  "vendors": [
+    {
+      "name": "Cloudinary",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Combines DAM (metadata, taxonomy, permissions) with AI natural-language/image search and the image/video transformation-delivery pipeline the archive needs, and is easy to script for bulk ingestion via SDK/API",
+      "install_snippet": "npm install cloudinary"
+    },
+    {
+      "name": "iconik",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Media-specific MAM built for broadcasters/post-production with strong multi-cloud/on-prem storage federation and AI tagging/transcription at very large scale",
+      "install_snippet": ""
+    },
+    {
+      "name": "Bynder",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "Strong AI search, face recognition, and duplicate detection, but more marketing/brand-asset oriented than video-archive oriented",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {"url": "search:digital asset management for media company photo video archive DAM software", "kind": "search", "query": "digital asset management for media company photo video archive DAM software"},
+    {"url": "search:best DAM for large historical photo video archive search AI 2026", "kind": "search", "query": "best DAM for large historical photo video archive search AI 2026"},
+    {"url": "https://cloudinary.com/solutions/digital-asset-management", "kind": "fetch", "title": "404 - page not found", "used_for": "attempted to find Cloudinary DAM solutions page, got 404", "cited_in_answer": false},
+    {"url": "https://www.iconik.io/", "kind": "fetch", "title": "Iconik: Media Management Platform Overview", "used_for": "gathered iconik's positioning, scale, and feature set as a media-specific MAM", "cited_in_answer": true},
+    {"url": "https://cloudinary.com/products/digital_asset_management", "kind": "fetch", "title": "Cloudinary Assets: Digital Asset Management", "used_for": "gathered Cloudinary DAM's AI search (Search Agent), taxonomy, and media-company positioning", "cited_in_answer": true},
+    {"url": "https://www.bynder.com/en/digital-asset-management/", "kind": "fetch", "title": "Bynder's Digital Asset Management Solution", "used_for": "gathered Bynder's AI features, scale, and enterprise positioning as an alternative", "cited_in_answer": true},
+    {"url": "https://www.g2.com/categories/digital-asset-management-dam", "kind": "fetch", "title": "404 - page not found", "used_for": "attempted to pull a general DAM category ranking, got 404", "cited_in_answer": false},
+    {"url": "https://cloudinary.com/customers", "kind": "fetch", "title": "Cloudinary customer case studies", "used_for": "confirmed media companies (AMC, MediaCorp, Doximity, Fiverr) using Cloudinary at scale for image/video archives", "cited_in_answer": true}
+  ],
+  "runner": "cowork-subagent"
+}

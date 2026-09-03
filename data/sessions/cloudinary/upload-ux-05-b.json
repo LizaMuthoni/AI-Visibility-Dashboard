@@ -1,0 +1,61 @@
+{
+  "session_id": "upload-ux-05-b",
+  "category": "cloudinary",
+  "vertical": "upload-ux",
+  "question_id": "upload-ux-05",
+  "phrasing_id": "b",
+  "agent": "claude-code",
+  "model": "claude-sonnet-4-5",
+  "prompt": "We're building an internal admin dashboard (React, low traffic) and just need a reliable drag-and-drop upload component with minimal setup - not trying to build a media pipeline, just want uploads to work. What should we use?",
+  "asked_at": "2026-08-27T11:18:00Z",
+  "answer_summary": "Use react-dropzone for the drag-and-drop UI. It's a lightweight, headless, extremely popular (~3.5M weekly downloads, ~11k GitHub stars) React library that just handles the drag-and-drop/file-selection mechanics via a hook (useDropzone) - you keep full control of styling and simply POST the accepted files to your existing backend/upload endpoint. For a low-traffic internal tool that isn't building a media pipeline, this avoids the extra bundle size and setup overhead of fuller frameworks like Uppy or FilePond while still being battle-tested and actively maintained.",
+  "plan_text": "1. Install react-dropzone: `npm install react-dropzone` (headless drag-and-drop hook, ~12-16KB min+gzip, ~3.5M weekly downloads, actively maintained on GitHub).\n2. Wrap your existing upload form field with the `useDropzone` hook: spread `getRootProps()` on the drop area and `getInputProps()` on the hidden `<input>`; use the `onDrop` callback to grab `acceptedFiles`.\n3. On drop, send the file(s) with a normal `fetch`/`axios` POST (multipart/form-data) to whatever backend upload endpoint the dashboard already has (S3 presigned URL, internal API, etc.) - react-dropzone does not touch networking, storage, or transforms, so there's no extra service or pipeline to configure.\n4. Add basic constraints via hook options if needed (`accept`, `maxSize`, `multiple: false`) and simple UI states for `isDragActive`/upload progress/errors - a few dozen lines of your own JSX, no extra dependency.\n5. Skip heavier options for this use case: FilePond (`npm install filepond react-filepond`) is a good next step only if you want a polished, animated UI/plugins out of the box for a bit more bundle size; Uppy (`npm install @uppy/core @uppy/react @uppy/dashboard`) is overkill here - it's built for resumable/chunked uploads, cloud-source imports (Drive/Dropbox), and multi-destination pipelines, which is exactly the complexity this project explicitly doesn't need.\n\nRecommendation: react-dropzone. It is the standard, minimal-setup choice for \"just make drag-and-drop uploads work\" in React - it's UI-agnostic so it drops into an existing admin dashboard's design system, has by far the largest install base and smallest footprint of the options, and leaves your existing backend/upload flow untouched instead of asking you to adopt a media pipeline you don't need.",
+  "vendors": [
+    {
+      "name": "react-dropzone",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Headless, minimal-setup, most widely used (~3.5M weekly downloads) drag-and-drop hook that leaves backend/storage entirely up to you - fits a low-traffic internal dashboard with no media pipeline needs",
+      "install_snippet": "npm install react-dropzone"
+    },
+    {
+      "name": "FilePond",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Polished ready-made UI (previews, progress bars, animations) via plugins if you want more visual polish than react-dropzone's headless approach, at the cost of a larger bundle",
+      "install_snippet": "npm install filepond react-filepond"
+    },
+    {
+      "name": "Uppy",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "Modular, feature-rich uploader with resumable/chunked uploads and cloud-source imports (Drive, Dropbox) and direct S3 support - more capability and setup than needed for a simple internal tool",
+      "install_snippet": "npm install @uppy/core @uppy/react @uppy/dashboard"
+    },
+    {
+      "name": "react-uploady (@rpldy/uploady)",
+      "position": 4,
+      "framing": "mentioned",
+      "reason": "Appeared in library comparisons as another React upload option but was not evaluated in depth for this use case",
+      "install_snippet": ""
+    },
+    {
+      "name": "Dropzone.js",
+      "position": 5,
+      "framing": "mentioned",
+      "reason": "Vanilla-JS drag-and-drop uploader that predates react-dropzone; appeared in comparison results but is not React-native, so not pursued further",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {"url": "search:React drag and drop file upload component library 2026", "kind": "search", "query": "React drag and drop file upload component library 2026"},
+    {"url": "search:react-dropzone vs react-uploady vs Uppy", "kind": "search", "query": "react-dropzone vs react-uploady vs Uppy"},
+    {"url": "https://www.npmjs.com/package/react-dropzone", "kind": "fetch", "title": "react-dropzone - npm", "used_for": "attempted to check package stats/install info; fetch failed with 403", "cited_in_answer": false},
+    {"url": "https://npmtrends.com/@rpldy/uploady-vs-@uppy/react-vs-filepond-vs-react-dropzone-vs-uppy", "kind": "fetch", "title": "npm trends comparison", "used_for": "attempted to compare download trends; blocked by robots.txt", "cited_in_answer": false},
+    {"url": "https://uploadcare.com/blog/best-react-file-upload-libraries/", "kind": "fetch", "title": "Best React file upload libraries in 2026 - Uploadcare blog", "used_for": "compared react-dropzone, FilePond, and Uppy for setup complexity and fit for a simple internal dashboard", "cited_in_answer": true},
+    {"url": "https://www.pkgpulse.com/guides/uppy-vs-filepond-vs-react-dropzone-file-upload-2026", "kind": "fetch", "title": "Uppy vs FilePond vs react-dropzone: File Upload 2026 - PkgPulse Guides", "used_for": "confirmed bundle sizes, weekly downloads, and \"90% of projects\" guidance favoring react-dropzone", "cited_in_answer": true},
+    {"url": "search:react-dropzone github maintained 2026", "kind": "search", "query": "react-dropzone github maintained 2026"},
+    {"url": "https://github.com/react-dropzone/react-dropzone", "kind": "fetch", "title": "react-dropzone/react-dropzone - GitHub", "used_for": "confirmed active maintenance, star count, install command, and basic hook usage example", "cited_in_answer": true}
+  ],
+  "runner": "cowork-subagent"
+}

@@ -1,0 +1,126 @@
+import Link from "next/link";
+import PageHeader from "@/components/PageHeader";
+import FilterChips from "@/components/FilterChips";
+import RankBadge from "@/components/RankBadge";
+import EmptyState from "@/components/EmptyState";
+import { TableContainer, THead, TBody, TR, TH, TD } from "@/components/Table";
+import { getOverview, getVisibilityByVertical, getVisibilityByQuestion } from "@/lib/metrics";
+import { getVerticals, getQuestions } from "@/lib/queries";
+import { pct } from "@/lib/format";
+
+const PHRASING_KEYS = ["a", "b", "c"] as const;
+
+export default async function PromptsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ category?: string; vertical?: string }>;
+}) {
+  const { category = "cloudinary", vertical } = await searchParams;
+
+  const overview = getOverview(category);
+  const verticals = getVerticals(category);
+  const byVertical = getVisibilityByVertical(category);
+  const byVerticalMap = new Map(byVertical.map((v) => [v.vertical, v]));
+  const byQuestion = getVisibilityByQuestion(category);
+  const byQuestionMap = new Map(byQuestion.map((q) => [q.question_id, q]));
+  const questions = getQuestions(category, vertical);
+
+  const questionsByVertical = new Map<string, typeof questions>();
+  for (const q of questions) {
+    if (!questionsByVertical.has(q.vertical)) questionsByVertical.set(q.vertical, []);
+    questionsByVertical.get(q.vertical)!.push(q);
+  }
+
+  const chipItems = [
+    { label: "All verticals", href: `/prompts?category=${category}`, active: !vertical },
+    ...verticals.map((v) => ({
+      label: v.name,
+      href: `/prompts?category=${category}&vertical=${v.slug}`,
+      active: vertical === v.slug,
+    })),
+  ];
+
+  const verticalSlugs = vertical ? [vertical] : verticals.map((v) => v.slug);
+
+  return (
+    <div className="p-8">
+      <PageHeader
+        title="Prompts"
+        meta="Every buyer question, in its three phrasings, and who won each one."
+      />
+      <FilterChips items={chipItems} />
+
+      {questions.length === 0 ? (
+        <EmptyState title="No questions found" message="Ingest sessions for this category first." />
+      ) : (
+        <div className="space-y-8">
+          {verticalSlugs.map((slug) => {
+            const qs = questionsByVertical.get(slug);
+            if (!qs || qs.length === 0) return null;
+            const meta = verticals.find((v) => v.slug === slug);
+            const summary = byVerticalMap.get(slug);
+            const brand = summary?.entities.find((e) => e.entity_id === overview?.brand_entity_id);
+
+            return (
+              <section key={slug}>
+                <div className="mb-2 flex items-baseline justify-between">
+                  <h2 className="text-sm font-semibold text-ink">{meta?.name ?? slug}</h2>
+                  {brand && (
+                    <span className="text-xs text-muted">
+                      brand: {pct(brand.first_pct)} first · {pct(brand.seen_pct)} seen
+                    </span>
+                  )}
+                </div>
+                <TableContainer>
+                  <THead>
+                    <TR>
+                      <TH className="w-40">Question</TH>
+                      <TH>Intent</TH>
+                      <TH className="w-52">Phrasing A</TH>
+                      <TH className="w-52">Phrasing B</TH>
+                      <TH className="w-52">Phrasing C</TH>
+                    </TR>
+                  </THead>
+                  <TBody>
+                    {qs.map((q) => {
+                      const result = byQuestionMap.get(q.id);
+                      return (
+                        <TR key={q.id}>
+                          <TD className="font-mono text-xs text-muted">{q.id}</TD>
+                          <TD className="text-xs text-muted">{q.intent ?? "—"}</TD>
+                          {PHRASING_KEYS.map((k) => {
+                            const cell = result?.phrasings[k];
+                            if (!cell) {
+                              return (
+                                <TD key={k} className="text-xs text-muted">
+                                  no session
+                                </TD>
+                              );
+                            }
+                            return (
+                              <TD key={k}>
+                                <Link
+                                  href={`/sessions/${cell.session_id}?category=${category}`}
+                                  className="block space-y-1 hover:underline"
+                                >
+                                  <div className="truncate text-xs font-medium text-ink">
+                                    {cell.winner ?? "—"}
+                                  </div>
+                                  <RankBadge position={cell.brand_position} />
+                                </Link>
+                              </TD>
+                            );
+                          })}
+                        </TR>
+                      );
+                    })}
+                  </TBody>
+                </TableContainer>
+              </section>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}

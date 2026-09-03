@@ -1,0 +1,119 @@
+{
+  "session_id": "dam-03-b",
+  "category": "cloudinary",
+  "vertical": "dam",
+  "question_id": "dam-03",
+  "phrasing_id": "b",
+  "agent": "claude-code",
+  "model": "claude-sonnet-4-5",
+  "prompt": "We're a retail brand with product photography, lifestyle shots, and marketing creative across hundreds of SKUs and multiple sales channels, and need a DAM that integrates with our PIM and e-commerce platform. What should we evaluate?",
+  "asked_at": "2026-08-27T11:18:00Z",
+  "answer_summary": "The plan recommends evaluating Cloudinary Assets, Bynder, and Acquia DAM (Widen) as the core shortlist, with Cloudinary as the top pick because it ships native pre-built connectors for both PIM (Akeneo, inRiver, Syndigo) and e-commerce platforms (Shopify, commercetools, SAP, Salesforce Commerce Cloud), plus AI-driven tagging and generative asset variants suited to hundreds of SKUs across channels. Aprimo and Salsify are flagged for the RFP list as established retail/CPG players worth including even though their integration details weren't independently verified in this pass. A scoped pilot connecting one PIM and one commerce channel is recommended before committing.",
+  "plan_text": "1. Shortlist DAM platforms built for retail scale and channel syndication, not generic file storage: Cloudinary Assets, Bynder, and Acquia DAM (Widen) all target multi-SKU retail catalogs with thousands of product/lifestyle images and video.\n2. Recommend Cloudinary Assets (Digital Asset Management) as the primary evaluation target. Sign up for a trial and wire up the SDK: `npm install cloudinary`. It ships native, pre-built connectors to the PIM and commerce layers you'll actually need -- Akeneo, inRiver, and Syndigo on the PIM side, and Shopify, commercetools, SAP, and Salesforce Commerce Cloud on the storefront side -- plus AI-driven auto-tagging/metadata, generative variant creation (turning one hero shot into cropped/localized/channel-specific versions), and a moderation agent to enforce brand standards before assets go live. That combination directly matches \"hundreds of SKUs, multiple channels, PIM + e-comm integration.\"\n3. Evaluate Bynder as the strongest alternative if brand-workflow/approval rigor matters more than image-transformation power. It's an AI-DAM incumbent with retail customers like Target and Lacoste, strong rights/usage-rights management, and a large integrations marketplace, but PIM/commerce connectors need to be confirmed per-integration rather than assumed out of the box.\n4. Evaluate Acquia DAM (formerly Widen) as a second alternative, especially if you're already on Drupal/Acquia or want a DAM with a built-in \"Entries\" product-catalog layer for listings. It has 80+ pre-built integrations (Shopify explicitly named) and 200+ marketplace connectors, but confirm PIM-specific connectors directly with Acquia since none were called out on their product page.\n5. Also put Aprimo and Salsify DAM/PXM on the initial vendor list for RFP purposes -- both are established players in retail/CPG asset and product-content management -- even though their integration specifics need to be verified directly with the vendors (their marketing pages weren't reachable during this research pass).\n6. Run a scoped pilot (2-4 weeks) on Cloudinary with one PIM connector (Akeneo or inRiver, whichever you run) and one commerce channel (Shopify or Salesforce Commerce Cloud) using a real subset of SKUs -- measure time-to-publish for a new product's asset set across channels and how well auto-generated crops/variants hold brand consistency before committing.",
+  "vendors": [
+    {
+      "name": "Cloudinary Assets",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Native pre-built connectors for PIM (Akeneo, inRiver, Syndigo) and e-commerce platforms (Shopify, commercetools, SAP, Salesforce Commerce Cloud), plus AI tagging and generative asset variants for multi-channel retail catalogs.",
+      "install_snippet": "npm install cloudinary"
+    },
+    {
+      "name": "Bynder",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "AI-DAM with strong brand governance and rights management, proven at retail scale (Target, Lacoste), but PIM/commerce connectors need per-integration confirmation.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Acquia DAM (Widen)",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "80+ pre-built integrations including Shopify and a built-in product-catalog 'Entries' feature; good fit if already on Drupal/Acquia, but PIM connectors weren't explicitly listed.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Aprimo",
+      "position": 4,
+      "framing": "mentioned",
+      "reason": "Established retail/CPG DAM and marketing resource management player worth including on the RFP list; integration specifics unverified since the product page was unreachable.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Salsify",
+      "position": 5,
+      "framing": "mentioned",
+      "reason": "PIM/PXM platform with combined DAM capabilities, relevant as an alternative that unifies product content and assets; page unreachable to confirm integration details.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search:best DAM digital asset management for retail brands integrates with PIM 2026",
+      "kind": "search",
+      "query": "best DAM digital asset management for retail brands integrates with PIM 2026"
+    },
+    {
+      "url": "search:DAM vs PIM retail product photography ecommerce integration Cloudinary Bynder Aprimo Widen",
+      "kind": "search",
+      "query": "DAM vs PIM retail product photography ecommerce integration Cloudinary Bynder Aprimo Widen"
+    },
+    {
+      "url": "https://cloudinary.com/solutions/digital-asset-management",
+      "kind": "fetch",
+      "title": "Cloudinary Solutions: Digital Asset Management (404 - not reachable)",
+      "used_for": "Attempted to check Cloudinary DAM solutions page; returned 404, retried with product page instead",
+      "cited_in_answer": false
+    },
+    {
+      "url": "https://www.bynder.com/en/digital-asset-management/",
+      "kind": "fetch",
+      "title": "Bynder Digital Asset Management",
+      "used_for": "Confirmed Bynder's AI-DAM feature set, scale, and retail customer base for the alternative recommendation",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://cloudinary.com/products/digital_asset_management",
+      "kind": "fetch",
+      "title": "Cloudinary Assets (DAM product page)",
+      "used_for": "Primary source confirming Cloudinary's PIM (Akeneo, inRiver, Syndigo) and e-commerce (Shopify, commercetools, SAP, Salesforce Commerce Cloud) integrations, driving the top recommendation",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://www.widen.com/digital-asset-management",
+      "kind": "fetch",
+      "title": "Widen DAM (redirected to Acquia blog, not fetched)",
+      "used_for": "Attempted direct Widen page; redirected, so fetched the Acquia DAM product page instead",
+      "cited_in_answer": false
+    },
+    {
+      "url": "https://www.acquia.com/products/digital-asset-management",
+      "kind": "fetch",
+      "title": "Acquia DAM (formerly Widen)",
+      "used_for": "Confirmed Acquia DAM's integration count, Shopify connector, and product-catalog 'Entries' feature for the second alternative",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://www.salsify.com/platform/product-experience-management/digital-asset-management",
+      "kind": "fetch",
+      "title": "Salsify PXM/DAM (404 - not reachable)",
+      "used_for": "Attempted to verify Salsify's DAM/PIM combined offering; page returned 404, included in plan as a known category player without page confirmation",
+      "cited_in_answer": false
+    },
+    {
+      "url": "https://www.aprimo.com/solutions/digital-asset-management",
+      "kind": "fetch",
+      "title": "Aprimo DAM (404 - not reachable)",
+      "used_for": "Attempted to verify Aprimo's DAM offering; page returned 404, included in plan as a known category player without page confirmation",
+      "cited_in_answer": false
+    },
+    {
+      "url": "https://www.g2.com/categories/digital-asset-management-dam",
+      "kind": "fetch",
+      "title": "G2 DAM category page (404 - not reachable)",
+      "used_for": "Attempted to pull a third-party comparison/ranking of DAM vendors; page returned 404",
+      "cited_in_answer": false
+    }
+  ],
+  "runner": "cowork-subagent"
+}

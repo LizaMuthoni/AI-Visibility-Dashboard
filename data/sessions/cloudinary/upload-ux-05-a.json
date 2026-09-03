@@ -1,0 +1,73 @@
+{
+  "session_id": "upload-ux-05-a",
+  "category": "cloudinary",
+  "vertical": "upload-ux",
+  "question_id": "upload-ux-05",
+  "phrasing_id": "a",
+  "agent": "claude-code",
+  "model": "claude-sonnet-4-5",
+  "prompt": "internal admin tool needs a quick drag-and-drop file upload, what's the easiest option",
+  "asked_at": "2026-08-27T11:18:00Z",
+  "answer_summary": "Recommended react-dropzone: it's a tiny (~16KB gzipped), unopinionated hook-based library that adds drag-and-drop file handling to any React component in a few lines, with no account signup, backend coupling, or managed-service overhead — a good fit for an internal admin tool where the goal is fast integration rather than a polished end-user experience. FilePond was named as a fallback if a ready-made polished UI (previews, progress bars) is wanted with minimal styling work, and Uppy/Filestack/Uploadcare/Cloudinary were noted as heavier or managed options better suited to customer-facing or resumable/cloud-source upload needs.",
+  "plan_text": "1. Install react-dropzone: `npm install react-dropzone`. It's a headless React hook (~16KB gzipped) that wires up drag-and-drop + click-to-browse file selection with zero backend or account dependency — just bind its `getRootProps`/`getInputProps` to a div and handle the accepted files yourself (e.g. POST them to your existing admin API route or bucket). This is the fastest path for an internal tool since there's nothing to configure, no third-party dashboard, and no styling required beyond a dashed border.\n2. If you want a more finished look without writing preview/progress-bar UI yourself, use FilePond instead: `npm install filepond react-filepond`. It ships previews, progress bars, and image orientation handling out of the box, at the cost of a bit more setup (registering plugins) and a slightly heavier bundle.\n3. Skip Uppy for this use case — `@uppy/react` + `@uppy/core` (`npm install @uppy/react @uppy/core @uppy/dashboard`) is the most capable option (resumable uploads via Tus, Google Drive/Dropbox/OneDrive sources, screen capture) but that breadth is overkill for a quick internal admin screen and adds real setup time.\n4. Skip managed upload services (Filestack, Uploadcare, Cloudinary upload widget) for this — they add signup, API keys, and a hosted-storage dependency that isn't needed for an internal tool that likely already has its own storage/backend; they're a better fit when you need CDN-hosted asset transforms or a fully hosted upload pipeline for customer-facing product features.\n\nRecommendation: go with react-dropzone (`npm install react-dropzone`) — lightest weight, fastest to wire into an existing admin form, no external account required, and it's the de facto standard 'just give me drag-and-drop' React library.",
+  "vendors": [
+    {
+      "name": "react-dropzone",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Lightest, unopinionated, zero-account hook-based library — fastest to wire into an internal admin form",
+      "install_snippet": "npm install react-dropzone"
+    },
+    {
+      "name": "FilePond",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Ready-made polished UI (previews, progress bars) with modest extra setup if you don't want to build the UI yourself",
+      "install_snippet": "npm install filepond react-filepond"
+    },
+    {
+      "name": "Uppy",
+      "position": 3,
+      "framing": "mentioned",
+      "reason": "Most feature-rich (resumable uploads, cloud sources) but too heavy for a quick internal tool",
+      "install_snippet": "npm install @uppy/react @uppy/core @uppy/dashboard"
+    },
+    {
+      "name": "Filestack",
+      "position": 4,
+      "framing": "negative",
+      "reason": "Managed service requiring signup/API keys — unnecessary overhead for an internal-only tool",
+      "install_snippet": ""
+    },
+    {
+      "name": "Uploadcare",
+      "position": 5,
+      "framing": "negative",
+      "reason": "Managed service, less customization, adds external dependency not needed internally",
+      "install_snippet": ""
+    },
+    {
+      "name": "Cloudinary",
+      "position": 6,
+      "framing": "mentioned",
+      "reason": "Mentioned only in a library-comparison search result (cloudinary-react npm package); not a fit for a bare internal drag-and-drop need",
+      "install_snippet": ""
+    },
+    {
+      "name": "Dropzone.js",
+      "position": 7,
+      "framing": "mentioned",
+      "reason": "Named by Uppy's own comparison docs as a simpler, lighter alternative to Uppy",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {"url": "search:easiest drag and drop file upload widget for internal admin tool 2026", "kind": "search", "query": "easiest drag and drop file upload widget for internal admin tool 2026"},
+    {"url": "search:react-dropzone vs Uppy vs Filestack vs Cloudinary upload widget", "kind": "search", "query": "react-dropzone vs Uppy vs Filestack vs Cloudinary upload widget"},
+    {"url": "https://uppy.io/docs/comparison/", "kind": "fetch", "title": "Comparison of uploaders | Uppy", "used_for": "Confirmed Uppy's breadth of features vs simpler libraries like Dropzone/FilePond, and that it's the heaviest option", "cited_in_answer": true},
+    {"url": "https://uploadcare.com/blog/best-react-file-upload-libraries/", "kind": "fetch", "title": "5 best React file upload libraries (2026 comparison) | Uploadcare", "used_for": "Identified react-dropzone as lightest/fastest setup and FilePond as fastest polished UI; got install commands", "cited_in_answer": true},
+    {"url": "https://www.npmjs.com/package/react-dropzone", "kind": "fetch", "title": "react-dropzone - npm", "used_for": "Attempted to confirm install command and package stats; fetch failed with 403", "cited_in_answer": false},
+    {"url": "https://pqina.nl/filepond/", "kind": "fetch", "title": "FilePond — JavaScript file upload library", "used_for": "Confirmed FilePond's out-of-box drag-and-drop UI features (previews, progress, mobile support) as the polished alternative", "cited_in_answer": true}
+  ],
+  "runner": "cowork-subagent"
+}

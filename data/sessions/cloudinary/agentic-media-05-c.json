@@ -1,0 +1,40 @@
+{
+  "session_id": "agentic-media-05-c",
+  "category": "cloudinary",
+  "vertical": "agentic-media",
+  "question_id": "agentic-media-05",
+  "phrasing_id": "c",
+  "agent": "claude-code",
+  "model": "claude-sonnet-4-5",
+  "prompt": "compare Mux vs api.video as the video backend for an AI agent that needs a simple encode-and-get-playback-url tool call",
+  "asked_at": "2026-08-27T11:18:00Z",
+  "answer_summary": "Recommend Mux: a single POST to /video/v1/assets (via the official @mux/mux-node SDK) returns an asset id and playback id immediately, and the playback URL is a deterministic template (https://stream.mux.com/{playback_id}.m3u8) once status flips to ready — this maps cleanly onto one agent tool call. api.video's flow needs an extra create-then-upload-then-getStatus sequence and its API/delivery pricing is notably higher at modest scale (no free delivery tier vs Mux's 100K free minutes/month), so it's kept as a viable but secondary option for teams prioritizing EU data residency or a slightly flatter learning curve.",
+  "plan_text": "1. Install the official Mux Node SDK: `npm install @mux/mux-node`. Store MUX_TOKEN_ID and MUX_TOKEN_SECRET as agent secrets/env vars.\n2. Implement the agent tool `encode_and_get_playback_url(source_url)` as a single call: `client.video.assets.create({ inputs: [{ url: source_url }], playback_policy: ['public'] })`. This one POST returns the asset id and a playback id immediately (asset status starts as \"preparing\") — no separate upload step is needed when the source is a public URL.\n3. Poll `client.video.assets.retrieve(assetId)` (or, better, register a Mux webhook for `video.asset.ready`) until `status === 'ready'`.\n4. Construct the playback URL deterministically from the playback id: `https://stream.mux.com/{playback_id}.m3u8` (add `.jpg`/thumbnail variants the same way if the agent also needs a poster image). Return this URL as the tool's result — no extra \"get playback URL\" endpoint call is required.\n5. Recommendation: use Mux. For an agent that just needs \"encode video, hand me a URL,\" Mux's asset-create call is the smaller, more deterministic surface (one call out, one templated URL back) and it's substantially cheaper at low-to-moderate volume thanks to its free delivery tier. Keep api.video (`npm install @api.video/nodejs-client`) as the fallback pick only if the product has a hard EU-data-residency requirement or the team wants api.video's slightly more constrained, opinionated REST surface.",
+  "vendors": [
+    {
+      "name": "Mux",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "One asset-create call returns a playback id immediately, playback URL is a deterministic template, cheaper at scale with a free delivery tier — smallest surface for a single agent tool call",
+      "install_snippet": "npm install @mux/mux-node"
+    },
+    {
+      "name": "api.video",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Cleaner/simpler REST patterns and faster time-to-production for basic hosting, but the encode-to-playback flow needs an extra create/upload/status sequence and pricing is notably higher with no free delivery tier",
+      "install_snippet": "npm install @api.video/nodejs-client"
+    }
+  ],
+  "sources": [
+    {"url": "search:Mux vs api.video API comparison 2026", "kind": "search", "query": "Mux vs api.video API comparison 2026"},
+    {"url": "search:Mux API upload video get playback url", "kind": "search", "query": "Mux API upload video get playback url"},
+    {"url": "https://docs.mux.com/core/stream-video-files", "kind": "fetch", "title": "Stream videos in five minutes | Mux (redirected)", "used_for": "Attempted fetch, hit a 302 redirect to www.mux.com; re-fetched the redirect target instead", "cited_in_answer": false},
+    {"url": "https://apiscout.dev/guides/mux-vs-api-video-2026", "kind": "fetch", "title": "Mux vs api.video: Video Hosting APIs Compared in 2026 | APIScout", "used_for": "Head-to-head on ease of use, API simplicity, and pricing at 10K/100K minute scale", "cited_in_answer": true},
+    {"url": "https://www.mux.com/docs/core/stream-video-files", "kind": "fetch", "title": "Stream videos in five minutes | Mux", "used_for": "Confirmed the single POST /assets call, immediate playback id, and stream.mux.com playback URL template", "cited_in_answer": true},
+    {"url": "search:api.video API upload video get playback url quickstart", "kind": "search", "query": "api.video API upload video get playback url quickstart"},
+    {"url": "https://docs.api.video/vod/get-started-in-5-minutes", "kind": "fetch", "title": "Get Started with VOD in 5 Minutes | api.video documentation", "used_for": "Confirmed api.video's create/upload/getStatus multi-call flow and the Node SDK install command", "cited_in_answer": true},
+    {"url": "search:Mux node SDK npm install mux-node", "kind": "search", "query": "Mux node SDK npm install mux-node"}
+  ],
+  "runner": "cowork-subagent"
+}

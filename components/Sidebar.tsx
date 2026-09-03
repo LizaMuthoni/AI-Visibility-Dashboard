@@ -1,0 +1,147 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname, useSearchParams, useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
+import {
+  LayoutDashboard,
+  Bot,
+  MessageSquareText,
+  Swords,
+  Link2,
+  FileText,
+  Wrench,
+  History,
+  ChevronDown,
+  RefreshCw,
+} from "lucide-react";
+
+const NAV_ITEMS = [
+  { label: "Overview", href: "/overview", icon: LayoutDashboard },
+  { label: "Agents", href: "/agents", icon: Bot },
+  { label: "Prompts", href: "/prompts", icon: MessageSquareText },
+  { label: "Competitors", href: "/competitors", icon: Swords },
+  { label: "Sources", href: "/sources", icon: Link2 },
+  { label: "Pages", href: "/pages", icon: FileText },
+  { label: "Fix list", href: "/fixes", icon: Wrench },
+  { label: "Sessions", href: "/sessions", icon: History },
+];
+
+export interface SidebarCategory {
+  slug: string;
+  brand: string;
+}
+
+export default function Sidebar({ categories }: { categories: SidebarCategory[] }) {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [refreshing, startRefresh] = useTransition();
+  const [refreshMsg, setRefreshMsg] = useState<string | null>(null);
+
+  const category = searchParams.get("category") || categories[0]?.slug || "cloudinary";
+  const currentCat = categories.find((c) => c.slug === category);
+
+  function withCategory(href: string) {
+    return `${href}?category=${encodeURIComponent(category)}`;
+  }
+
+  function isActive(href: string) {
+    // strip trailing segments for nested routes like /sessions/[id] or /competitors/[id]
+    if (href === "/overview") return pathname === "/overview" || pathname.startsWith("/overview/");
+    return pathname === href || pathname.startsWith(`${href}/`);
+  }
+
+  function handleRefresh() {
+    setRefreshMsg(null);
+    startRefresh(async () => {
+      try {
+        const res = await fetch("/api/refresh", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ category }),
+        });
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok || json?.ok === false) {
+          setRefreshMsg(json?.error || "Refresh failed");
+        } else {
+          setRefreshMsg(`Refreshed · ${json.n_sessions ?? "?"} sessions`);
+          router.refresh();
+        }
+      } catch (err) {
+        setRefreshMsg((err as Error).message);
+      }
+    });
+  }
+
+  return (
+    <aside className="flex h-full w-60 shrink-0 flex-col border-r border-border bg-surface">
+      <div className="flex items-center gap-2 border-b border-border px-5 py-5">
+        <div className="flex h-6 w-6 items-center justify-center rounded bg-accent text-sm font-bold text-white">
+          A
+        </div>
+        <span className="text-[15px] font-semibold tracking-tight text-ink">Aligned Visibility</span>
+      </div>
+
+      <div className="relative mx-3 mt-4">
+        <button
+          type="button"
+          onClick={() => setPickerOpen((v) => !v)}
+          className="flex w-full items-center justify-between rounded-md border border-border bg-bg px-3 py-2 text-left text-sm text-ink"
+        >
+          <span className="truncate font-medium">{currentCat?.brand ?? "Select a category"}</span>
+          <ChevronDown size={16} className="shrink-0 text-muted" />
+        </button>
+        {pickerOpen && (
+          <div className="absolute left-0 right-0 top-full z-10 mt-1 rounded-md border border-border bg-surface py-1 shadow-md">
+            {categories.map((c) => (
+              <Link
+                key={c.slug}
+                href={`${pathname}?category=${encodeURIComponent(c.slug)}`}
+                replace
+                onClick={() => setPickerOpen(false)}
+                className={`block px-3 py-1.5 text-sm hover:bg-bg ${
+                  c.slug === category ? "font-semibold text-accent" : "text-ink"
+                }`}
+              >
+                {c.brand}
+              </Link>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <nav className="mt-4 flex-1 space-y-0.5 px-3">
+        {NAV_ITEMS.map(({ label, href, icon: Icon }) => (
+          <Link
+            key={label}
+            href={withCategory(href)}
+            className={`flex items-center gap-2.5 rounded-md px-3 py-2 text-sm transition-colors ${
+              isActive(href)
+                ? "bg-accent/10 font-medium text-accent"
+                : "text-muted hover:bg-bg hover:text-ink"
+            }`}
+          >
+            <Icon size={16} className="shrink-0" />
+            <span>{label}</span>
+          </Link>
+        ))}
+      </nav>
+
+      <div className="border-t border-border px-3 py-4">
+        <button
+          type="button"
+          onClick={handleRefresh}
+          disabled={refreshing}
+          className="flex w-full items-center justify-center gap-2 rounded-md border border-border bg-bg px-3 py-2 text-xs font-medium text-ink transition-colors hover:bg-border/40 disabled:opacity-60"
+        >
+          <RefreshCw size={13} className={refreshing ? "animate-spin" : ""} />
+          {refreshing ? "Refreshing…" : "Refresh data"}
+        </button>
+        {refreshMsg && <div className="mt-2 text-[11px] leading-snug text-muted">{refreshMsg}</div>}
+        <div className="mt-3 text-xs text-muted">Profound for coding agents</div>
+      </div>
+    </aside>
+  );
+}

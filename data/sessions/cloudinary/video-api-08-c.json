@@ -1,0 +1,40 @@
+{
+  "session_id": "video-api-08-c",
+  "category": "cloudinary",
+  "vertical": "video-api",
+  "question_id": "video-api-08",
+  "phrasing_id": "c",
+  "agent": "claude-code",
+  "model": "claude-sonnet-4-5",
+  "prompt": "compare Cloudinary's video API vs Mux for building a VOD platform with a large long-form video catalog",
+  "asked_at": "2026-08-27T11:18:00Z",
+  "answer_summary": "Recommend Mux for a large long-form VOD catalog: it's purpose-built video streaming infrastructure with just-in-time encoding, predictable per-minute pricing, automatic cold-storage discounts (up to 60% savings on rarely-watched titles) that fit a big back catalog with long-tail viewership, built-in DRM, and included analytics/player. Cloudinary is a strong general media/DAM platform with good video transformation and AI tagging, but its shared image+video credit system gets harder to forecast at catalog scale and it lacks Mux's dedicated streaming-video depth (DRM, cold storage economics, VOD-tuned analytics).",
+  "plan_text": "1. Install the Mux Node SDK for server-side asset creation and playback ID/signed-URL management: `npm install @mux/mux-node`\n2. Install Mux's prebuilt player for the frontend (React example): `npm install @mux/mux-player-react` (framework-agnostic web component `@mux/mux-player` also available)\n3. Model the catalog: upload each long-form title as a Mux Asset with `playback_policy: signed` (or `public` for open content); let Mux's just-in-time encoding build the adaptive bitrate ladder per title on first request rather than pre-transcoding the whole catalog up front, which saves encoding spend on titles that get little or no plays\n4. Turn on Mux's automatic cold storage tier for the catalog — inactive assets (30+ days without a view) get moved to cheaper storage automatically with up to 60% savings, then reactivate transparently on the next view. This directly targets the economics of a large long-form catalog, where most value sits in a long tail of infrequently watched titles\n5. Use Mux's built-in DRM and signed playback URLs to protect premium/paid long-form content, and Mux Data (analytics) — included free with Mux Video — for per-title engagement, watch-time, and quality-of-experience metrics across the catalog\n6. Add captions/subtitles and, optionally, Mux's AI \"robots\" (auto-chaptering, summarization, moderation) to generate metadata at catalog scale: `~$0.0003/min` for transcription-type jobs plus a small per-job fee\n7. Keep Cloudinary in mind only as a secondary/alternative option if the product also needs heavy image/media-asset transformation and DAM-style workflows alongside video (`npm install cloudinary`) — but for a video-first VOD platform with a large long-form catalog, standardize on Mux as the primary video API.\n\nRecommendation: go with Mux. It's built specifically for streaming video (not video-as-one-of-many-asset-types like Cloudinary), its per-minute pricing and automatic cold-storage discounts map well onto a large long-form catalog's long-tail viewing pattern, and it ships DRM, adaptive streaming, and analytics as first-class, included features. Cloudinary's shared image/video credit system is reported by reviewers as harder to forecast at scale and its video feature set (no clear DRM story) is thinner than Mux's for a pure VOD product; it's the better pick only if the platform needs broad image+video DAM functionality beyond streaming.",
+  "vendors": [
+    {
+      "name": "Mux",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Purpose-built video streaming API with just-in-time encoding, cold-storage discounts for long-tail catalogs, included DRM and analytics, and predictable per-minute pricing",
+      "install_snippet": "npm install @mux/mux-node @mux/mux-player-react"
+    },
+    {
+      "name": "Cloudinary",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Strong general media/DAM and transformation platform with video support, but shared image+video credit pricing is harder to forecast at large catalog scale and video-specific depth (DRM) is thinner than Mux",
+      "install_snippet": "npm install cloudinary"
+    }
+  ],
+  "sources": [
+    {"url": "search:Cloudinary video API vs Mux VOD platform comparison", "kind": "search", "query": "Cloudinary video API vs Mux VOD platform comparison"},
+    {"url": "search:Mux vs Cloudinary large video catalog long-form video pricing", "kind": "search", "query": "Mux vs Cloudinary large video catalog long-form video pricing"},
+    {"url": "https://mux.com/pricing", "kind": "fetch", "title": "Mux Pricing", "used_for": "Per-minute pricing model, cold storage discounts, encoding/storage/delivery costs", "cited_in_answer": true},
+    {"url": "https://cloudinary.com/pricing", "kind": "fetch", "title": "Cloudinary Pricing", "used_for": "Credit-based pricing system spanning transformations, storage, and bandwidth", "cited_in_answer": true},
+    {"url": "https://www.mux.com/video", "kind": "fetch", "title": "Mux Video product page", "used_for": "VOD feature set: just-in-time encoding, ABR, playback speed, analytics, DRM, captions, MP4 downloads", "cited_in_answer": true},
+    {"url": "https://cloudinary.com/products/video_api", "kind": "fetch", "title": "Cloudinary Video API product page", "used_for": "Video transcoding, adaptive streaming, player, analytics, captions, AI tagging/moderation features", "cited_in_answer": true},
+    {"url": "https://www.g2.com/compare/mux-vs-cloudinary", "kind": "fetch", "title": "Mux vs Cloudinary comparison on G2", "used_for": "Reviewer ratings, strengths/weaknesses, and typical use-case framing for each vendor", "cited_in_answer": true},
+    {"url": "https://www.mux.com/docs/guides/vod-vs-live", "kind": "fetch", "title": "Mux docs: VOD vs Live (404 - page not found)", "used_for": "Attempted to find catalog-scale VOD guidance; page returned 404, not used", "cited_in_answer": false}
+  ],
+  "runner": "cowork-subagent"
+}

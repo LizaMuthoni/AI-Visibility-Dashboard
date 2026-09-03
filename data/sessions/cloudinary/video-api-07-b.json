@@ -1,0 +1,56 @@
+{
+  "session_id": "video-api-07-b",
+  "category": "cloudinary",
+  "vertical": "video-api",
+  "question_id": "video-api-07",
+  "phrasing_id": "b",
+  "agent": "claude-code",
+  "model": "claude-sonnet-4-5",
+  "prompt": "Our Flutter app lets users record and upload short clips that need encoding and adaptive playback across a wide range of devices and network conditions. What video API should we integrate?",
+  "asked_at": "2026-08-27T11:18:00Z",
+  "answer_summary": "Integrate Mux Video: create a direct-upload URL from your backend via the Mux API, upload the recorded clip straight from the Flutter app, and let Mux's just-in-time encoder build the adaptive bitrate ladder automatically. Playback is standard HLS, so any Flutter HLS-capable player (video_player/better_player) works without needing a bespoke native SDK. Mux is purpose-built for exactly this UGC-video-at-scale problem (dedicated 'Video for UGC' solution, sub-2s time-to-first-frame, smart ABR), whereas Cloudinary and api.video are viable general-purpose alternatives and Cloudflare Stream is a weaker fit given no clear Flutter-side integration story.",
+  "plan_text": "1. Integrate Mux Video (https://mux.com/video) as the encoding + adaptive streaming backend.\n   - Backend: `npm install @mux/mux-node` (or the Python/Ruby/Go/PHP equivalent) in your server to create a Direct Upload URL per recording via the Mux API.\n   - Flutter app: upload the recorded clip directly to the signed Mux upload URL over HTTP (multipart/resumable PUT) — no proprietary upload SDK required.\n   - Mux runs just-in-time encoding and builds a smart adaptive-bitrate ladder automatically; you get back a playback ID and standard HLS manifest.\n2. Play back with a standard Flutter HLS player: `flutter pub add video_player` (add `chewie` for UI controls if desired). Point it at the Mux HLS URL (`https://stream.mux.com/{PLAYBACK_ID}.m3u8`) — this handles adaptive switching across devices/network conditions natively.\n3. Turn on Mux Data (bundled) for real-time QoE/playback analytics (rebuffering, startup time, quality-of-experience by device/network) so you can monitor how adaptive playback is actually performing in the field.\n4. Fallback/alternatives evaluated but not selected as primary:\n   - Cloudinary Video API (`flutter pub add cloudinary_flutter cloudinary_url_gen`) — has an official Flutter SDK and adaptive bitrate streaming, but it's a general media-management product (images+video) rather than a video-first UGC/streaming platform; keep as a fallback if the team is already standardized on Cloudinary for images.\n   - api.video — also has a Flutter client and simple upload+encode API; reasonable smaller alternative, less mature ecosystem/analytics than Mux.\n   - Cloudflare Stream — solid encode+ABR primitives and low cost, but no clear Flutter SDK/integration path was found in their docs; deprioritized for this Flutter-specific requirement.\n5. Recommendation: go with Mux for the core encoding/adaptive-playback pipeline; only reconsider Cloudinary if there's a strong existing dependency on Cloudinary's asset-transformation ecosystem elsewhere in the app.",
+  "vendors": [
+    {
+      "name": "Mux",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Purpose-built video infra with a dedicated UGC solution, just-in-time encoding, smart ABR, sub-2s playback start, and standard HLS output that any Flutter HLS player can consume",
+      "install_snippet": "npm install @mux/mux-node (backend) + flutter pub add video_player (playback)"
+    },
+    {
+      "name": "Cloudinary",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Official Flutter SDK and adaptive bitrate streaming, but broader image+video media-management product rather than video-first streaming infra",
+      "install_snippet": "flutter pub add cloudinary_flutter cloudinary_url_gen"
+    },
+    {
+      "name": "api.video",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "Simple upload-and-encode API with a Flutter client and global CDN delivery; smaller ecosystem and analytics than Mux",
+      "install_snippet": ""
+    },
+    {
+      "name": "Cloudflare Stream",
+      "position": 4,
+      "framing": "negative",
+      "reason": "Strong encode/ABR primitives at low cost, but no documented Flutter SDK or integration path",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {"url": "search:video API encoding adaptive streaming for Flutter app user generated video uploads", "kind": "search", "query": "video API encoding adaptive streaming for Flutter app user generated video uploads"},
+    {"url": "search:Mux vs Cloudinary vs api.video for video upload encoding HLS", "kind": "search", "query": "Mux vs Cloudinary vs api.video for video upload encoding HLS"},
+    {"url": "https://mux.com/video", "kind": "fetch", "title": "Mux Video", "used_for": "Confirmed direct upload, just-in-time encoding, smart ABR, Flutter listed among integrations, and a dedicated 'Video for UGC' solution", "cited_in_answer": true},
+    {"url": "https://cloudinary.com/products/video_management", "kind": "fetch", "title": "Cloudinary Video Management (404)", "used_for": "Attempted fetch returned 404, retried with corrected URL", "cited_in_answer": false},
+    {"url": "https://cloudinary.com/products/video", "kind": "fetch", "title": "Cloudinary Video", "used_for": "Confirmed upload widgets, dynamic transcoding, and adaptive bitrate streaming features", "cited_in_answer": true},
+    {"url": "https://api.video/", "kind": "fetch", "title": "api.video", "used_for": "Confirmed upload/encode/deliver workflow, global CDN, and explicit Flutter plugin support", "cited_in_answer": true},
+    {"url": "https://pub.dev/packages/mux_player", "kind": "fetch", "title": "mux_player | Flutter package", "used_for": "Checked Mux's Flutter-side story; found only a low-adoption, unverified community player package (upload not covered), informing the decision to rely on standard HLS playback instead", "cited_in_answer": true},
+    {"url": "https://cloudinary.com/documentation/cloudinary_sdks", "kind": "fetch", "title": "Cloudinary SDKs", "used_for": "Confirmed Cloudinary publishes an official Flutter SDK alongside iOS/Android/React Native SDKs", "cited_in_answer": true},
+    {"url": "https://developers.cloudflare.com/stream/", "kind": "fetch", "title": "Cloudflare Stream docs", "used_for": "Confirmed encode+ABR capability but no mention of Flutter support", "cited_in_answer": true},
+    {"url": "https://github.com/cloudinary/cloudinary_flutter", "kind": "fetch", "title": "cloudinary/cloudinary_flutter (GitHub)", "used_for": "Verified this is the official Cloudinary Flutter SDK repo and assessed its maintenance activity", "cited_in_answer": true}
+  ],
+  "runner": "cowork-subagent"
+}

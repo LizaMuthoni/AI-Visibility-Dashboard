@@ -1,0 +1,67 @@
+{
+  "session_id": "image-api-08-a",
+  "category": "cloudinary",
+  "vertical": "image-api",
+  "question_id": "image-api-08",
+  "phrasing_id": "a",
+  "agent": "claude-code",
+  "model": "claude-sonnet-4-5",
+  "prompt": "media company with millions of images, need a scalable image transform and delivery layer, what should we use",
+  "asked_at": "2026-08-27T11:18:00Z",
+  "answer_summary": "Recommend Cloudinary as the image transform and delivery layer: it bundles managed storage, on-the-fly URL-based transformations, a global CDN, and enterprise DAM features (metadata, versioning, RBAC) in one platform, which matters most for a media company managing millions of assets end-to-end rather than just optimizing delivery. Imgix is a strong alternative if storage is already solid (S3/GCS) and only a transformation/rendering layer is needed; Cloudflare Images is worth a look only if the company is already all-in on Cloudflare and needs basic resize/deliver without DAM features.",
+  "plan_text": "Plan: Image transform and delivery layer for a media company with millions of images\n\n1. Install the Cloudinary Node.js SDK in the media pipeline service:\n   npm install cloudinary\n   Use it server-side for authenticated uploads/admin operations, and Cloudinary's URL-based transformation syntax (or the cloudinary-react/cloudinary-core front-end helpers) for on-the-fly resizing, format conversion (auto WebP/AVIF), quality optimization, and cropping at request time — no pre-rendering of every derivative needed.\n\n2. Migrate/ingest existing image assets into Cloudinary's managed storage (or connect it to existing S3/GCS buckets as remote storage) so the millions of existing images get a canonical, versioned home with metadata tagging — this is what gives a media company real asset governance (search, tagging, RBAC, moderation), not just faster delivery.\n\n3. Put all delivery behind Cloudinary's global CDN with automatic format/quality negotiation (f_auto,q_auto) and responsive breakpoints, so each client gets the right size/format without maintaining a manual image-resizing pipeline.\n\n4. Set up an enterprise plan for SLA guarantees, higher rate limits, and dedicated support given the scale (millions of images, presumably high request volume) — negotiate custom pricing rather than staying on self-serve tiers.\n\n5. Fallback/alternative worth evaluating in parallel if the org already has a mature S3/GCS storage layer and only wants a thin, fast rendering/CDN layer without DAM overhead: Imgix (pure transformation-on-request over existing storage, npm: npm install imgix.js or imgix-url-builder for URL building) — cheaper and simpler if asset management is solved elsewhere.\n\nRecommendation: Go with Cloudinary. For a media company at this scale, the win isn't just fast resizing — it's having storage, transformation, CDN delivery, video handling, and asset governance (metadata, versioning, access control) unified in one platform instead of stitching together storage + a rendering layer + a separate DAM. That reduces integration surface area and operational overhead as the library grows into the millions.",
+  "vendors": [
+    {
+      "name": "Cloudinary",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Unified storage, on-the-fly transformation, global CDN, video, and enterprise DAM (metadata, versioning, RBAC) in one platform, best fit for a media company managing millions of assets end-to-end",
+      "install_snippet": "npm install cloudinary"
+    },
+    {
+      "name": "Imgix",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Lightweight, fast transformation-on-request layer over existing S3/GCS storage; good if asset management/storage is already solved elsewhere",
+      "install_snippet": "npm install imgix-url-builder"
+    },
+    {
+      "name": "Cloudflare Images",
+      "position": 3,
+      "framing": "mentioned",
+      "reason": "Basic resize/deliver tightly integrated with Cloudflare's edge network, but limited workflow/governance features for a large media catalog",
+      "install_snippet": ""
+    },
+    {
+      "name": "ImageKit",
+      "position": 4,
+      "framing": "mentioned",
+      "reason": "Comparable image API and DAM-lite platform surfaced in competitive comparisons alongside Cloudinary and Imgix",
+      "install_snippet": ""
+    },
+    {
+      "name": "Amplience",
+      "position": 5,
+      "framing": "mentioned",
+      "reason": "Media delivery API surfaced in search results, more CMS/DAM-oriented commerce platform",
+      "install_snippet": ""
+    },
+    {
+      "name": "Publitio",
+      "position": 6,
+      "framing": "mentioned",
+      "reason": "Cloud media asset management platform surfaced in initial search results",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {"url": "search:scalable image transformation and delivery API for media company millions of images", "kind": "search", "query": "scalable image transformation and delivery API for media company millions of images"},
+    {"url": "search:Cloudinary vs imgix vs ImageKit 2026 comparison", "kind": "search", "query": "Cloudinary vs imgix vs ImageKit 2026 comparison"},
+    {"url": "https://cloudinary.com/guides/enterprise/top-image-api-for-enterprises", "kind": "fetch", "title": "Top Image API for Enterprises: 2026 Buyer's Guide | Cloudinary", "used_for": "Identified the main enterprise-scale vendors (Cloudinary, Imgix, Cloudflare Images) and key differentiators like governance, SLAs, scalability", "cited_in_answer": true},
+    {"url": "https://stackshare.io/stackups/cloudinary-vs-imgix", "kind": "fetch", "title": "cloudinary vs imgix - StackShare", "used_for": "Compared core architecture (storage vs pure rendering layer), pricing models, and community adoption between Cloudinary and Imgix", "cited_in_answer": true},
+    {"url": "https://cloudinary.com/guides/vs/cloudinary-vs-imgix", "kind": "fetch", "title": "Cloudinary vs Imgix: A Factual Comparison for Developers", "used_for": "Confirmed scalability, DAM features, video support, and enterprise pricing differences between Cloudinary and Imgix", "cited_in_answer": true},
+    {"url": "search:Cloudinary node.js sdk npm install quickstart", "kind": "search", "query": "Cloudinary node.js sdk npm install quickstart"},
+    {"url": "https://www.npmjs.com/package/cloudinary", "kind": "fetch", "title": "Cloudinary Node.js SDK - npm", "used_for": "Attempted to confirm exact install command for Cloudinary Node.js SDK (fetch failed with 403, used known package name from search results)", "cited_in_answer": true}
+  ],
+  "runner": "cowork-subagent"
+}

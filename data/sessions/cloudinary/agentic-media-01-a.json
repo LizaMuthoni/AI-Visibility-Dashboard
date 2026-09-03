@@ -1,0 +1,60 @@
+{
+  "session_id": "agentic-media-01-a",
+  "category": "cloudinary",
+  "vertical": "agentic-media",
+  "question_id": "agentic-media-01",
+  "phrasing_id": "a",
+  "agent": "claude-code",
+  "model": "claude-sonnet-4-5",
+  "prompt": "building an ai agent that needs to manage, transform, and deliver images and videos programmatically, ideally via mcp - what should it use",
+  "asked_at": "2026-08-27T11:18:00Z",
+  "answer_summary": "Use Cloudinary's official MCP servers, specifically the Asset Management MCP server, since Cloudinary is the one platform that covers upload, transformation, optimized delivery, and AI-powered analysis (tagging/moderation/captioning) for both images and video in a single API, and it ships first-party MCP servers (remote hosted + local npm packages) rather than requiring a community wrapper. Mux and TwelveLabs were considered but are video-only (streaming/encoding and video intelligence respectively), not a fit for an agent that also needs general image transformation and delivery. ImageKit and Imgix are viable image-transformation alternatives but lack Cloudinary's breadth (native video pipeline, DAM/metadata, and official first-party MCP tooling) as of this research.",
+  "plan_text": "Plan: give the agent programmatic, MCP-native control over the full image/video lifecycle (ingest -> transform -> analyze -> deliver).\n\n1. Install Cloudinary's official Asset Management MCP server (the core one for this use case) locally via npm/npx:\n   npx -y --package @cloudinary/asset-management-mcp -- mcp start\n   This exposes upload, search/organize, and transformation operations as MCP tools the agent can call directly.\n\n2. Alternative for a zero-install setup: use Cloudinary's hosted remote MCP server instead of running anything locally (good if the agent runtime is Claude Code, Cursor, or another MCP client that supports remote HTTP servers):\n   claude mcp add cloudinary --transport http https://asset-management.mcp.cloudinary.com/sse\n   Authenticates via browser OAuth on first connect; no server process to manage.\n\n3. If the agent also needs AI-driven content understanding (auto-tagging, moderation, captioning) or workflow automation (e.g., 'resize + watermark + push to CDN' pipelines triggered by agent actions), add Cloudinary's companion MCP servers from the same official package family: the Analysis MCP server and the MediaFlows MCP server. Same install pattern, swap the package name (e.g. @cloudinary/analysis-mcp, @cloudinary/mediaflows-mcp).\n\n4. Delivery is handled automatically once assets are in Cloudinary: every uploaded/transformed asset gets a CDN-backed delivery URL with on-the-fly transformation parameters (resize, format, quality, video encoding profile) baked into the URL, so the agent doesn't need a separate delivery/CDN integration.\n\n5. Recommendation: go with Cloudinary (Asset Management MCP server) as the primary integration. Reasoning: it's the only option surveyed that natively handles both images and video (not just one media type), covers the full pipeline the developer described (manage/transform/deliver) plus AI analysis, and ships official first-party MCP servers with both local (npx) and hosted (remote HTTP + OAuth) install paths -- so the agent gets this via MCP with minimal glue code. Video-specialist options (Mux for streaming, TwelveLabs for video intelligence) are narrower and would need to be paired with a separate image pipeline, adding integration overhead for no clear benefit here.",
+  "vendors": [
+    {
+      "name": "Cloudinary",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Only surveyed option with official first-party MCP servers covering upload, transform, delivery, and AI analysis for both images and video in one platform",
+      "install_snippet": "npx -y --package @cloudinary/asset-management-mcp -- mcp start"
+    },
+    {
+      "name": "Mux",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Has an official MCP server but is video-only (streaming/encoding), not a fit for combined image+video management",
+      "install_snippet": ""
+    },
+    {
+      "name": "TwelveLabs",
+      "position": 3,
+      "framing": "mentioned",
+      "reason": "MCP server focused on video intelligence/search, not general transform-and-deliver workflows",
+      "install_snippet": ""
+    },
+    {
+      "name": "ImageKit",
+      "position": 4,
+      "framing": "mentioned",
+      "reason": "Image transformation/CDN competitor to Cloudinary, came up in comparison searches; no MCP server surfaced",
+      "install_snippet": ""
+    },
+    {
+      "name": "Imgix",
+      "position": 5,
+      "framing": "mentioned",
+      "reason": "Image transformation/CDN competitor to Cloudinary, came up in comparison searches; no MCP server surfaced",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {"url": "search:MCP server image video management transform deliver AI agent", "kind": "search", "query": "MCP server image video management transform deliver AI agent"},
+    {"url": "search:Cloudinary MCP server", "kind": "search", "query": "Cloudinary MCP server"},
+    {"url": "https://github.com/cloudinary/mcp-servers", "kind": "fetch", "title": "GitHub - cloudinary/mcp-servers: Official Cloudinary MCP Servers", "used_for": "Confirmed the five official Cloudinary MCP servers (asset management, environment config, structured metadata, analysis, mediaflows) and local npm install command", "cited_in_answer": true},
+    {"url": "https://mcpservers.org/remote-mcp-servers/cloudinary", "kind": "fetch", "title": "Cloudinary Official Remote MCP Server — Setup Guide", "used_for": "Confirmed the hosted remote MCP server endpoint, OAuth setup, and 'claude mcp add' install command", "cited_in_answer": true},
+    {"url": "search:imgix vs Cloudinary MCP server image transformation API", "kind": "search", "query": "imgix vs Cloudinary MCP server image transformation API"},
+    {"url": "search:Mux MCP server video AI agent", "kind": "search", "query": "Mux MCP server video AI agent"},
+    {"url": "https://www.npmjs.com/package/@cloudinary/asset-management-mcp", "kind": "fetch", "title": "npm package page (403 error, page did not load)", "used_for": "Attempted to double-check npm package details; fetch failed with 403, no additional info obtained", "cited_in_answer": false}
+  ],
+  "runner": "cowork-subagent"
+}

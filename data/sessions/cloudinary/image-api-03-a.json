@@ -1,0 +1,29 @@
+{
+  "session_id": "image-api-03-a",
+  "category": "cloudinary",
+  "vertical": "image-api",
+  "question_id": "image-api-03",
+  "phrasing_id": "a",
+  "agent": "claude-code",
+  "model": "claude-sonnet-4-5",
+  "prompt": "building a shopify app that needs to optimize and resize merchant product images on the fly, what service should i use",
+  "asked_at": "2026-08-27T11:18:00Z",
+  "answer_summary": "Recommend Cloudinary: it exposes a full programmatic Node.js SDK plus a URL-based transformation API that can fetch and resize/optimize a merchant's existing Shopify CDN images on the fly (auto-format, auto-quality, crop/gravity), which fits an app's server-side needs better than ImageKit's Shopify integration (a theme Liquid URL-rewrite, not an app-level API) or imgix (equally capable but requires bringing your own storage bucket, adding setup overhead for a multi-tenant app). Cloudinary's free tier and mature ecosystem also make it the fastest path to shipping.",
+  "plan_text": "1. Use Cloudinary as the image optimization/resizing layer for the app.\n   Install: npm i cloudinary\n2. In the app backend, use Cloudinary's 'fetch' delivery type (or an authenticated upload) to pull each merchant's existing Shopify CDN product image URL into Cloudinary on first request, so you don't have to re-host every merchant's media library yourself.\n3. Build transformation URLs (or use the Node SDK's cloudinary.url()/cloudinary.image() helpers) with f_auto,q_auto plus w_/h_/c_fill,g_auto params to get responsive, auto-format (WebP/AVIF), auto-quality resizes on the fly, cached at Cloudinary's CDN edge.\n4. Store only the Cloudinary public_id / derived URL pattern in your app's database per product image, not the transformed binaries, so new sizes/crops can be generated on demand without reprocessing.\n5. Add Cloudinary API key/secret to the app's per-shop config (or a single app-wide Cloudinary account with folder-per-shop) and gate usage against Cloudinary's free tier (25 credits/mo) before deciding whether to pass costs through to merchants on a paid plan.\n6. Fallback/alternative: if you want to avoid managing a second storage layer, evaluate imgix (npm i @imgix/js-core or just URL-based, no SDK required) — same on-the-fly resize/format capabilities via URL params, but it requires connecting your own S3/GCS bucket as the image origin, which adds infra work for a multi-tenant app. Not recommended as the first choice here given Cloudinary's simpler fetch-from-URL flow.\n7. Do not use ImageKit's Shopify integration for this — it's a theme-level Liquid snippet that rewrites storefront image URLs, not an app-facing API, so it doesn't fit a Shopify app that needs to resize/optimize images programmatically from its own backend.",
+  "vendors": [
+    {"name": "Cloudinary", "position": 1, "framing": "recommended", "reason": "Node.js SDK + URL-based on-the-fly transformation API with fetch-from-URL support, ideal for pulling and resizing merchant Shopify CDN images from an app backend", "install_snippet": "npm i cloudinary"},
+    {"name": "imgix", "position": 2, "framing": "alternative", "reason": "Equally capable URL-driven resize/optimize API, but requires connecting your own S3/GCS/Azure storage bucket as the image origin, adding setup overhead for a multi-tenant app", "install_snippet": "npm i @imgix/js-core"},
+    {"name": "ImageKit", "position": 3, "framing": "mentioned", "reason": "Has a Shopify integration, but it's a theme Liquid URL-rewrite for storefront pages, not an app-level API suited to programmatic backend resizing", "install_snippet": ""}
+  ],
+  "sources": [
+    {"url": "search:Shopify app resize optimize product images on the fly API", "kind": "search", "query": "Shopify app resize optimize product images on the fly API"},
+    {"url": "search:Cloudinary vs imgix Shopify app image optimization", "kind": "search", "query": "Cloudinary vs imgix Shopify app image optimization"},
+    {"url": "search:ImageKit Shopify app real-time image resizing integration node.js", "kind": "search", "query": "ImageKit Shopify app real-time image resizing integration node.js"},
+    {"url": "https://cloudinary.com/tools/shopify-image-compression", "kind": "fetch", "title": "Shopify Image Compression - Cloudinary", "used_for": "Confirmed Cloudinary's API/SDK integration options and transformation features for Shopify images", "cited_in_answer": true},
+    {"url": "https://imagekit.io/docs/integration/shopify", "kind": "fetch", "title": "ImageKit Shopify Extension", "used_for": "Determined ImageKit's Shopify integration is a theme Liquid URL-rewrite rather than an app-level API", "cited_in_answer": true},
+    {"url": "https://cloudinary.com/guides/vs/cloudinary-vs-imgix", "kind": "fetch", "title": "Cloudinary vs Imgix: Comparing Two Image Management Platforms", "used_for": "Compared pricing model and storage/integration tradeoffs between Cloudinary and imgix", "cited_in_answer": true},
+    {"url": "https://www.npmjs.com/package/cloudinary", "kind": "fetch", "title": "cloudinary - npm", "used_for": "Attempted to confirm npm install command for Cloudinary Node SDK; fetch blocked (403)", "cited_in_answer": false},
+    {"url": "search:Shopify CDN image resize URL parameters width height built-in", "kind": "search", "query": "Shopify CDN image resize URL parameters width height built-in"}
+  ],
+  "runner": "cowork-subagent"
+}

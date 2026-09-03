@@ -1,0 +1,41 @@
+{
+  "session_id": "video-api-01-c",
+  "category": "cloudinary",
+  "vertical": "video-api",
+  "question_id": "video-api-01",
+  "phrasing_id": "c",
+  "agent": "claude-code",
+  "model": "claude-sonnet-4-5",
+  "prompt": "compare Mux vs api.video for video upload, encoding, and adaptive bitrate streaming",
+  "asked_at": "2026-08-27T11:18:00Z",
+  "answer_summary": "Recommend Mux (npm i @mux/mux-node) for the video upload/encoding/ABR pipeline: it has a slightly more polished direct-upload + webhook developer workflow, includes analytics and AI features (captioning, moderation) free/cheap on top of encoding, and is the more common default in the JS/web ecosystem. api.video is a solid, cheaper-on-paper alternative (free unlimited encoding, slightly lower delivery/storage per-minute rates, simple REST upload) and is worth a second look if raw cost-per-minute at high volume is the deciding factor.",
+  "plan_text": "1. Install the Mux Node SDK in the backend service that will own uploads: `npm i @mux/mux-node`. Add MUX_TOKEN_ID / MUX_TOKEN_SECRET to env config from the Mux dashboard.\n2. Server-side, create a Direct Upload per user session (mux.video.uploads.create) specifying playback_policy and encoding quality tier (basic/plus/premium), and return the signed upload URL to the client.\n3. Client uploads the file via PUT to that URL (use UpChunk for resumable/chunked uploads on large files) - no video processing logic needed client-side.\n4. Configure a webhook endpoint to receive video.asset.ready (and video.asset.errored) events; Mux automatically encodes the asset into an adaptive bitrate HLS ladder (with just-in-time encoding) once upload completes - store the playback_id against your own video record when the ready webhook fires.\n5. Embed playback with Mux's hosted player or the HLS manifest URL (stream.mux.com/{playback_id}.m3u8) in any hls.js/Video.js/native HLS player for adaptive bitrate delivery; enable Mux Data (bundled free) for QoE analytics.\n6. Fallback/alternative evaluated: api.video (`npm i @api.video/nodejs-client`) - functionally comparable (multipart or delegated-token upload, automatic 360p-2160p HLS ladder at /hls/manifest.m3u8, free unlimited encoding, ~$0.0017-0.0029/min storage+delivery). Keep as the pick if per-minute cost at scale outweighs Mux's extra analytics/AI tooling and marginally simpler onboarding.\n7. Recommendation: start with Mux for this integration - the direct-upload + webhook pattern is well documented, analytics and AI robots (captions, moderation) come bundled rather than bolted on, and it's the more battle-tested choice at scale (Patreon, Shopify, HubSpot). Revisit api.video only if a cost audit at production volume shows meaningful savings.",
+  "vendors": [
+    {
+      "name": "Mux",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Polished direct-upload + webhook workflow, bundled analytics and AI (captions/moderation), proven at scale for major customers",
+      "install_snippet": "npm i @mux/mux-node"
+    },
+    {
+      "name": "api.video",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Free unlimited encoding and slightly lower per-minute storage/delivery pricing, simple REST/multipart upload with automatic HLS ladder",
+      "install_snippet": "npm i @api.video/nodejs-client"
+    }
+  ],
+  "sources": [
+    {"url": "search:Mux vs api.video video upload encoding adaptive bitrate streaming 2026", "kind": "search", "query": "Mux vs api.video video upload encoding adaptive bitrate streaming 2026"},
+    {"url": "search:Mux API video upload direct uploads HLS pricing", "kind": "search", "query": "Mux API video upload direct uploads HLS pricing"},
+    {"url": "https://www.mux.com/video", "kind": "fetch", "title": "Mux Video", "used_for": "Overview of Mux's upload, encoding, and ABR feature set", "cited_in_answer": true},
+    {"url": "https://api.video/", "kind": "fetch", "title": "api.video homepage", "used_for": "Overview of api.video's upload, encoding, and ABR feature set", "cited_in_answer": true},
+    {"url": "https://www.mux.com/pricing", "kind": "fetch", "title": "Mux Pricing", "used_for": "Encoding/storage/delivery pricing and free tier details", "cited_in_answer": true},
+    {"url": "https://api.video/pricing/", "kind": "fetch", "title": "api.video Pricing", "used_for": "Encoding/storage/delivery pricing and free tier details", "cited_in_answer": true},
+    {"url": "https://docs.mux.com/guides/upload-files-directly", "kind": "fetch", "title": "Mux docs redirect", "used_for": "Attempted fetch, redirected to www.mux.com/docs equivalent", "cited_in_answer": false},
+    {"url": "https://www.mux.com/docs/guides/upload-files-directly", "kind": "fetch", "title": "Mux Direct Upload guide", "used_for": "Direct upload + webhook developer workflow detail for the plan steps", "cited_in_answer": true},
+    {"url": "https://docs.api.video/reference/api/Videos", "kind": "fetch", "title": "api.video Videos API reference", "used_for": "Upload methods and HLS manifest delivery detail", "cited_in_answer": true}
+  ],
+  "runner": "cowork-subagent"
+}

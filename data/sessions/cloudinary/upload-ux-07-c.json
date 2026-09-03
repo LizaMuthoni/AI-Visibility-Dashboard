@@ -1,0 +1,48 @@
+{
+  "session_id": "upload-ux-07-c",
+  "category": "cloudinary",
+  "vertical": "upload-ux",
+  "question_id": "upload-ux-07",
+  "phrasing_id": "c",
+  "agent": "claude-code",
+  "model": "claude-sonnet-4-5",
+  "prompt": "compare Filestack vs Cloudinary for multi-file listing-photo uploads on a marketplace",
+  "asked_at": "2026-08-27T11:18:00Z",
+  "answer_summary": "Cloudinary is the better fit: its Upload Widget already supports multi-file selection, drag-and-drop, and multiple sources (local, camera, Dropbox, URL), and unlike Filestack it also owns the downstream job that matters most for listing photos — automatic format/quality optimization and responsive delivery across thumbnails, galleries, and detail pages. Filestack's picker UX is slightly more polished for the upload step alone, but it leaves optimized multi-size delivery as a secondary feature, which means pairing it with another service for production-grade listing images. Recommend starting with Cloudinary's Upload Widget plus its transformation/delivery URLs so upload and rendering live in one platform.",
+  "plan_text": "1. Use Cloudinary's Upload Widget for the multi-photo listing uploader — it natively supports selecting/dragging multiple files at once, mobile camera capture, and sources like local disk, URL, and Dropbox, and hands off directly into Cloudinary's asset pipeline. Embed via script tag (no npm needed for the widget itself): `<script src=\"https://upload-widget.cloudinary.com/global/all.js\"></script>`, or install a React wrapper with `npm install react-cloudinary-upload-widget` if the seller-side form is React-based.\n2. Configure an unsigned upload preset scoped to the listing-photos folder so sellers can upload directly from the browser without round-tripping through your backend for signing, and cap `maxFiles`/file size/format in the preset so a seller can't dump 50 unoptimized RAW files into a listing.\n3. On the delivery side, use Cloudinary's URL-based transformations (`f_auto,q_auto`, responsive breakpoints, named transformations for thumbnail vs. gallery vs. full-size) so every listing photo is auto-optimized per device/browser without a separate image-processing step — this is the part Filestack does not cover as deeply.\n4. Keep Filestack as a fallback option only if the priority is the absolute simplest drop-in picker UX and you're fine bolting on a separate CDN/optimization layer later — `npm install filestack-js`, then `const client = filestack.init('<apikey>'); client.picker({ maxFiles: 10, accept: 'image/*', fromSources: ['local_file_system', 'camera'] }).open();` gives multi-file + camera capture out of the box.\n5. Recommendation: go with Cloudinary. For a marketplace, listing photos aren't just uploaded once — they're resized and re-served constantly across search grids, listing pages, and mobile, and Cloudinary's auto format/quality optimization and responsive delivery reduce both bandwidth cost and engineering work that Filestack would otherwise require a second vendor to solve.",
+  "vendors": [
+    {
+      "name": "Cloudinary",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Multi-file Upload Widget plus best-in-class automatic image optimization and responsive delivery, which matters more for listing photos than the upload step alone",
+      "install_snippet": "<script src=\"https://upload-widget.cloudinary.com/global/all.js\"></script>  (or: npm install react-cloudinary-upload-widget)"
+    },
+    {
+      "name": "Filestack",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Simpler, more polished multi-file picker and camera capture UX, but weaker on downstream optimized/responsive delivery compared to Cloudinary",
+      "install_snippet": "npm install filestack-js"
+    },
+    {
+      "name": "Uploadcare",
+      "position": 3,
+      "framing": "mentioned",
+      "reason": "Named alongside Filestack and Cloudinary in third-party comparison listings as another file-upload/CDN competitor, not evaluated in depth",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {"url": "search:Filestack vs Cloudinary multi-file upload comparison 2026", "kind": "search", "query": "Filestack vs Cloudinary multi-file upload comparison 2026"},
+    {"url": "search:Filestack pricing multi file upload widget", "kind": "search", "query": "Filestack pricing multi file upload widget"},
+    {"url": "https://cloudinary.com/guides/vs/filestack-vs-cloudinary", "kind": "fetch", "title": "Filestack vs Cloudinary: Comparing Two Media Management Platforms | Cloudinary", "used_for": "Vendor-authored comparison of multi-file upload UX and marketplace/listing photo use cases", "cited_in_answer": true},
+    {"url": "https://www.filestack.com/products/file-upload/", "kind": "fetch", "title": "Filestack File Upload API for Easy Cloud Integration", "used_for": "Confirmed Filestack's multi-file upload, drag-and-drop, mobile camera capture, and transformation features", "cited_in_answer": true},
+    {"url": "https://cloudinary.com/documentation/upload_widget", "kind": "fetch", "title": "Cloudinary Upload Widget documentation", "used_for": "Confirmed Cloudinary Upload Widget's multi-source, multi-file, drag-and-drop capabilities and e-commerce integration pattern", "cited_in_answer": true},
+    {"url": "https://slashdot.org/software/comparison/Cloudinary-vs-Filestack-vs-Uploadcare/", "kind": "fetch", "title": "Compare Cloudinary vs. Filestack vs. Uploadcare in 2026", "used_for": "Third-party pricing and integration-count comparison to balance the vendor-authored source", "cited_in_answer": true},
+    {"url": "search:cloudinary upload widget npm install script tag", "kind": "search", "query": "cloudinary upload widget npm install script tag"},
+    {"url": "search:filestack-js npm install picker multiple files", "kind": "search", "query": "filestack-js npm install picker multiple files"},
+    {"url": "https://www.npmjs.com/package/filestack-js", "kind": "fetch", "title": "filestack-js - npm", "used_for": "Confirmed exact install command and multi-file picker code snippet for Filestack", "cited_in_answer": true}
+  ],
+  "runner": "cowork-subagent"
+}

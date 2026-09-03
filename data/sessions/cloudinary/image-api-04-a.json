@@ -1,0 +1,31 @@
+{
+ "session_id": "image-api-04-a",
+ "category": "cloudinary",
+ "vertical": "image-api",
+ "question_id": "image-api-04",
+ "phrasing_id": "a",
+ "agent": "claude-code",
+ "model": "claude-sonnet-4-5",
+ "prompt": "wordpress site is slow because of big images, what plugin or service should handle resizing and cdn delivery",
+ "asked_at": "2026-08-27T11:18:00Z",
+ "answer_summary": "Start with Jetpack's free CDN/Site Accelerator (bundled in the Jetpack plugin) since it auto-resizes images per device and serves them from a global CDN at zero cost with one-click setup. If you need deeper compression control or bulk optimization of an existing media library, add ShortPixel on top. Cloudinary, ImageEngine, Imagify, and Smush are solid alternatives depending on budget and whether you want a full image-management API versus a simple set-and-forget plugin.",
+ "plan_text": "1. Install and activate Jetpack (`wp plugin install jetpack --activate`), then enable the Site Accelerator / Image CDN module from the Jetpack dashboard. This is free, requires no code changes, and immediately starts serving all images through Jetpack's global CDN with automatic device-based resizing — the fastest fix for 'slow because of big images.'\n2. If the free tier isn't enough (e.g., you want AVIF/WebP conversion, aggressive lossy compression, or bulk re-optimization of thousands of existing media files), add ShortPixel (`wp plugin install shortpixel-image-optimiser --activate`). It layers compression + format conversion + optional Cloudflare CDN integration on top without replacing what Jetpack handles.\n3. For a site with heavy traffic, a headless/JS frontend, or where you want on-the-fly transformations (crops, responsive breakpoints, art direction) via a proper image API rather than a WP-only plugin, evaluate Cloudinary (`wp plugin install cloudinary-image-management-and-optimization --activate`). It's the most capable option but has the most setup and a paid tier once you exceed the free quota.\n4. Alternatives worth a quick look depending on constraints: Imagify (`wp plugin install imagify --activate`) for best-in-class compression ratios with a very simple UI; Smush (`wp plugin install wp-smushit --activate`) if you're already on WPMU DEV/Hummingbird and want one bundled subscription; ImageEngine (`wp plugin install image-cdn --activate`) if you want a dedicated edge-CDN service with device detection separate from your host's CDN.\n5. Recommendation: enable Jetpack's free CDN first as the immediate, zero-cost fix. Add ShortPixel only if compression/format needs exceed what Jetpack provides.",
+ "vendors": [
+  {"name":"Jetpack (Site Accelerator/CDN)", "position":1, "framing":"recommended", "reason":"Free, one-click setup, auto-resizes images per device and serves via a global CDN with no plugin conflicts", "install_snippet":"wp plugin install jetpack --activate"},
+  {"name":"ShortPixel", "position":2, "framing":"alternative", "reason":"Best balance of compression quality/size, free tier includes full feature set, optional Cloudflare CDN integration", "install_snippet":"wp plugin install shortpixel-image-optimiser --activate"},
+  {"name":"Cloudinary", "position":3, "framing":"alternative", "reason":"Full image-management API with on-the-fly transformations, best for high-traffic or headless setups, more setup and paid tiers", "install_snippet":"wp plugin install cloudinary-image-management-and-optimization --activate"},
+  {"name":"Imagify", "position":4, "framing":"mentioned", "reason":"Highest compression ratios in independent tests (up to 96% size reduction), very easy setup, no built-in CDN", "install_snippet":"wp plugin install imagify --activate"},
+  {"name":"Smush", "position":5, "framing":"mentioned", "reason":"Reliable, bundled with WPMU DEV membership including CDN, but free tier offers much weaker compression", "install_snippet":"wp plugin install wp-smushit --activate"},
+  {"name":"ImageEngine", "position":6, "framing":"mentioned", "reason":"Dedicated edge-CDN with device detection, requires its own account/delivery address, smaller install base", "install_snippet":"wp plugin install image-cdn --activate"}
+ ],
+ "sources": [
+  {"url":"search:WordPress plugin image resizing CDN delivery slow images 2026", "kind":"search", "query":"WordPress plugin image resizing CDN delivery slow images 2026"},
+  {"url":"search:Cloudinary vs ShortPixel vs Smush WordPress image optimization comparison", "kind":"search", "query":"Cloudinary vs ShortPixel vs Smush WordPress image optimization comparison"},
+  {"url":"https://wp-rocket.me/blog/best-image-optimization-plugins-wordpress/", "kind":"fetch", "title":"The 7 Best WordPress Image Optimization Plugins in 2026", "used_for":"Compared Imagify, ShortPixel, and Smush pricing, compression results, and CDN availability", "cited_in_answer":true},
+  {"url":"https://shortpixel.com/compare/shortpixel-vs-smush-pro", "kind":"fetch", "title":"ShortPixel vs. Smush PRO", "used_for":"Detailed feature/pricing/CDN comparison between ShortPixel and Smush Pro", "cited_in_answer":true},
+  {"url":"https://wordpress.org/plugins/image-cdn/", "kind":"fetch", "title":"ImageEngine – Optimize the Images on Your WordPress Site Like No Other Plugin", "used_for":"Checked ImageEngine's resizing, CDN architecture, and setup complexity", "cited_in_answer":true},
+  {"url":"search:Jetpack Boost free image CDN WordPress automatic resizing", "kind":"search", "query":"Jetpack Boost free image CDN WordPress automatic resizing"},
+  {"url":"https://jetpack.com/features/design/content-delivery-network/", "kind":"fetch", "title":"Free CDN for WordPress Sites - Content Delivery Network", "used_for":"Confirmed Jetpack's free CDN auto-resizes images and requires only one-click setup, informing the top recommendation", "cited_in_answer":true}
+ ],
+ "runner": "cowork-subagent"
+}

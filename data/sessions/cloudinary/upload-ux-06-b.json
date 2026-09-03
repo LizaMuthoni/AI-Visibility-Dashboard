@@ -1,0 +1,60 @@
+{
+  "session_id": "upload-ux-06-b",
+  "category": "cloudinary",
+  "vertical": "upload-ux",
+  "question_id": "upload-ux-06",
+  "phrasing_id": "b",
+  "agent": "claude-code",
+  "model": "claude-sonnet-4-5",
+  "prompt": "Our React Native app lets users pick photos from their camera roll and upload them, and we want reliable background upload with retry logic and progress reporting rather than writing our own upload manager. What should we use?",
+  "asked_at": "2026-08-27T11:18:00Z",
+  "answer_summary": "Install react-native-background-upload (the actively maintained Vydia fork), which gives true OS-level background upload (NSURLSession on iOS, a foreground upload service on Android), configurable retry (maxRetries on Android, OS-persisted sessions on iOS), and built-in progress/error/completed/cancelled event listeners. It was recommended over tus-js-client (great for chunked resumability but doesn't itself provide OS-level background execution in RN) and over expo-file-system's createUploadTask, which currently has open regressions around background progress reporting.",
+  "plan_text": "1. Install react-native-background-upload (Vydia's actively-maintained fork):\n   npm install --save react-native-background-upload\n   cd ios && pod install && cd ..\n   (Android: add the ProGuard keep rule for net.gotev.uploadservice in proguard-rules.pro)\n\n2. Wire it into the existing photo-picker flow. For each selected camera-roll asset, call\n   Upload.startUpload({ url, path: asset.uri, method: 'POST', type: 'multipart', field: 'file' })\n   and attach Upload.addListener('progress' | 'error' | 'completed' | 'cancelled', uploadId, handler)\n   to drive your progress UI and success/failure states.\n\n3. Configure retry behavior: set maxRetries on Android (defaults to 2, raise if you want more\n   resilience on flaky networks) and rely on iOS's NSURLSession-backed background session, which\n   the OS itself persists and resumes even if the app is suspended/killed and relaunched.\n\n4. Keep an upload queue (even a simple array in AsyncStorage/MMKV) mapping asset id -> uploadId/\n   status, so you can re-attach listeners to in-flight uploads after an app relaunch and show\n   \"resuming upload\" in the UI rather than losing track of it.\n\n5. Skip building a custom NSURLSession/WorkManager bridge yourselves, and skip expo-file-system's\n   createUploadTask for this — its progress-callback support has open regressions/inconsistent\n   behavior in background mode. If your backend later exposes a tus-protocol endpoint, tus-js-client\n   is a reasonable complementary choice for chunked resumability, but it does not itself provide\n   OS-level background execution on RN, so it doesn't replace react-native-background-upload for\n   the \"background\" requirement in this ask.\n\nRecommendation: react-native-background-upload. It's purpose-built for exactly this ask — true\nOS-level background upload (NSURLSession on iOS, a foreground Android upload service), configurable\nretry, and progress/error/completed event listeners out of the box — so you're not hand-rolling\nbackground session management, retry backoff, and progress plumbing yourselves.",
+  "vendors": [
+    {
+      "name": "react-native-background-upload",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Purpose-built OS-level background upload with configurable retry and progress/error/completed event listeners out of the box",
+      "install_snippet": "npm install --save react-native-background-upload"
+    },
+    {
+      "name": "tus-js-client",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Strong resumable-chunked-upload protocol client with retryDelays and onProgress, but no native OS-level background session integration in RN on its own",
+      "install_snippet": "npm install tus-js-client"
+    },
+    {
+      "name": "expo-file-system (createUploadTask)",
+      "position": 3,
+      "framing": "negative",
+      "reason": "Built-in Expo upload task, but has open GitHub issues/regressions around progress callbacks and slow uploads in background mode",
+      "install_snippet": ""
+    },
+    {
+      "name": "Cloudinary React Native SDK / upload widget",
+      "position": 4,
+      "framing": "mentioned",
+      "reason": "Surfaced in search results as a media-focused upload/delivery SDK, but is not itself a generic background-upload-with-retry manager",
+      "install_snippet": ""
+    },
+    {
+      "name": "Transloadit",
+      "position": 5,
+      "framing": "mentioned",
+      "reason": "Named in the comparison search query as a file-processing/upload service but not substantively explored",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {"url": "search:React Native background upload retry progress library 2026", "kind": "search", "query": "React Native background upload retry progress library 2026"},
+    {"url": "search:react-native-background-upload vs Transloadit vs Cloudinary upload widget", "kind": "search", "query": "react-native-background-upload vs Transloadit vs Cloudinary upload widget"},
+    {"url": "https://www.npmjs.com/package/react-native-background-upload", "kind": "fetch", "title": "react-native-background-upload - npm", "used_for": "Attempted to check npm package page directly; request failed with a 403 error so info was pulled from GitHub instead", "cited_in_answer": false},
+    {"url": "search:tus resumable upload React Native tus-js-client background retry", "kind": "search", "query": "tus resumable upload React Native tus-js-client background retry"},
+    {"url": "https://github.com/Vydia/react-native-background-upload", "kind": "fetch", "title": "Vydia/react-native-background-upload", "used_for": "Confirmed background upload, retry (maxRetries, NSURLSession), progress/error/completed event API, and install steps", "cited_in_answer": true},
+    {"url": "https://github.com/tus/tus-js-client/blob/main/README.md", "kind": "fetch", "title": "tus-js-client README", "used_for": "Checked retry/resumable-upload support, onProgress callback, and RN compatibility to compare against react-native-background-upload", "cited_in_answer": true},
+    {"url": "search:expo-file-system createUploadTask background upload progress", "kind": "search", "query": "expo-file-system createUploadTask background upload progress"}
+  ],
+  "runner": "cowork-subagent"
+}

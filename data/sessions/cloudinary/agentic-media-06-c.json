@@ -1,0 +1,75 @@
+{
+  "session_id": "agentic-media-06-c",
+  "category": "cloudinary",
+  "vertical": "agentic-media",
+  "question_id": "agentic-media-06",
+  "phrasing_id": "c",
+  "agent": "claude-code",
+  "model": "claude-sonnet-4-5",
+  "prompt": "does Cloudinary's MCP server offer meaningfully more agent-ready tooling than wrapping Google Cloud's Vision and Transcoder APIs myself?",
+  "asked_at": "2026-08-27T11:18:00Z",
+  "answer_summary": "Yes for this project: Cloudinary ships five official, scoped MCP servers (asset management, environment config, structured metadata, analysis, MediaFlows) with pre-built agent tool schemas covering upload, search, tagging, moderation, and AI content analysis out of the box. Google Cloud now publishes official MCP servers for 50+ products but explicitly does not cover Vision or Transcoder, so integrating those still means hand-writing tool definitions and JSON schemas around the REST/gRPC clients yourself. Install @cloudinary/asset-management-mcp and @cloudinary/analysis via npx and skip the custom wrapper work.",
+  "plan_text": "1. Install Cloudinary's official MCP servers as the primary integration: `npx -y --package @cloudinary/asset-management-mcp -- mcp start` for upload/search/tag/organize, and `npx -y --package @cloudinary/analysis -- mcp start` for AI-driven tagging, moderation, captioning, and object detection (auth via CLOUDINARY_URL or CLOUDINARY_CLOUD_NAME/API_KEY/API_SECRET env vars). These are agent-ready today: pre-built tool schemas an LLM can call directly, no custom function-calling glue.\n2. Add `@cloudinary/environment-config-mcp` and `@cloudinary/structured-metadata-mcp` if the agent also needs to manage upload presets/transformation settings or custom metadata fields — same npx install pattern, same package family, so there's no second integration paradigm to learn.\n3. Confirm Google Cloud does NOT close this gap: docs.cloud.google.com/mcp/supported-products lists 50+ officially MCP-wrapped Google Cloud products (BigQuery, Cloud Run, Cloud Storage, Spanner, etc.) but Vision API and Transcoder API are absent. There is no first-party or well-maintained community MCP server for either — only generic connector platforms (LangDB, Pipedream) that re-expose raw endpoints, not agent-tuned tool definitions.\n4. If you still need Vision/Transcoder for capabilities Cloudinary's analysis server doesn't cover (e.g., specific Transcoder job templates), plan to hand-roll that MCP wrapper yourself: pull in `@google-cloud/vision` and `@google-cloud/video-transcoder` via `npm install @google-cloud/vision @google-cloud/video-transcoder`, then write and maintain your own MCP tool definitions/JSON schemas around them.\n5. Recommendation: use Cloudinary's MCP server stack (`@cloudinary/asset-management-mcp` + `@cloudinary/analysis`) as the primary agent-facing media layer since it's meaningfully more agent-ready out of the box — pre-packaged, versioned, documented tool calls vs. DIY schema-writing and auth plumbing around Vision/Transcoder. Only add a custom Google Cloud wrapper later for narrow gaps (e.g., a specific transcoding job spec) that Cloudinary's analysis/MediaFlows tools don't cover.",
+  "vendors": [
+    {
+      "name": "Cloudinary MCP Servers (@cloudinary/asset-management-mcp, @cloudinary/analysis)",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Official, pre-built agent tool schemas for upload, search, tagging, moderation, and AI content analysis — no custom wrapper work needed",
+      "install_snippet": "npx -y --package @cloudinary/asset-management-mcp -- mcp start"
+    },
+    {
+      "name": "@cloudinary/environment-config-mcp",
+      "position": 2,
+      "framing": "recommended",
+      "reason": "Companion official server for upload presets, transformation settings, and webhook config, same install pattern",
+      "install_snippet": "npx -y --package @cloudinary/environment-config-mcp -- mcp start"
+    },
+    {
+      "name": "@cloudinary/structured-metadata-mcp",
+      "position": 3,
+      "framing": "recommended",
+      "reason": "Official server for custom metadata field/rule management if the agent needs richer asset descriptions",
+      "install_snippet": "npx -y --package @cloudinary/structured-metadata-mcp -- mcp start"
+    },
+    {
+      "name": "Cloudinary MediaFlows (remote MCP)",
+      "position": 4,
+      "framing": "mentioned",
+      "reason": "Remote-only MCP for conversational workflow automation (moderation/approval logic), extra capability Google APIs don't offer at all",
+      "install_snippet": ""
+    },
+    {
+      "name": "Google Cloud Vision API + Transcoder API (self-wrapped)",
+      "position": 5,
+      "framing": "alternative",
+      "reason": "No official MCP coverage; developer must hand-write MCP tool definitions/schemas around @google-cloud/vision and @google-cloud/video-transcoder",
+      "install_snippet": "npm install @google-cloud/vision @google-cloud/video-transcoder"
+    },
+    {
+      "name": "Google Cloud official MCP servers (docs.cloud.google.com/mcp)",
+      "position": 6,
+      "framing": "mentioned",
+      "reason": "Covers 50+ Google Cloud products (BigQuery, Cloud Run, Cloud Storage, etc.) but explicitly excludes Vision and Transcoder as of Aug 2026",
+      "install_snippet": ""
+    },
+    {
+      "name": "felores/cloudinary-mcp-server (community, npm @felores/cloudinary-mcp-server)",
+      "position": 7,
+      "framing": "mentioned",
+      "reason": "Earlier community-built Cloudinary MCP server for uploads with Claude Desktop, superseded by Cloudinary's own official package family",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {"url": "search:Cloudinary MCP server agent tools", "kind": "search", "query": "Cloudinary MCP server agent tools"},
+    {"url": "search:Google Cloud Vision API Transcoder API MCP server", "kind": "search", "query": "Google Cloud Vision API Transcoder API MCP server"},
+    {"url": "https://cloudinary.com/documentation/cloudinary_llm_mcp", "kind": "fetch", "title": "Cloudinary AI Agent Tools and MCP Servers | Documentation", "used_for": "Confirmed existence of official Cloudinary AI agent/MCP documentation hub, though page fetched was a nav index without tool detail", "cited_in_answer": false},
+    {"url": "https://cloudinary.com/blog/cloudinary-mcp-server-development", "kind": "fetch", "title": "Introduction to the Cloudinary MCP Server Development", "used_for": "Identified five capability categories: asset management, environment config, structured metadata, analysis, MediaFlows", "cited_in_answer": true},
+    {"url": "search:cloudinary-mcp-server npm install github", "kind": "search", "query": "cloudinary-mcp-server npm install github"},
+    {"url": "https://github.com/cloudinary/mcp-servers", "kind": "fetch", "title": "cloudinary/mcp-servers: Official Cloudinary MCP Servers", "used_for": "Got exact npm package names and npx install commands for each official Cloudinary MCP server plus auth env vars", "cited_in_answer": true},
+    {"url": "search:Google Cloud official MCP server Vision Transcoder 2026", "kind": "search", "query": "Google Cloud official MCP server Vision Transcoder 2026"},
+    {"url": "https://docs.cloud.google.com/mcp/supported-products", "kind": "fetch", "title": "Supported products | Google Cloud MCP servers", "used_for": "Confirmed Vision API and Transcoder API are absent from Google's official MCP server product list", "cited_in_answer": true}
+  ],
+  "runner": "cowork-subagent"
+}

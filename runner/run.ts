@@ -1,0 +1,350 @@
+#!/usr/bin/env tsx
+// Kordi's Claude Code runner.
+//
+//   tsx runner/run.ts --category cloudinary \
+//     [--questions image-api-01,image-api-02] \
+//     [--phrasings a,b,c] \
+//     [--concurrency 4] \
+//     [--model claude-sonnet-4-5]
+//
+// For every (question, phrasing) pair, this:
+//   1. builds the plan-mode prompt from docs/session-prompt.md
+//   2. runs it through @anthropic-ai/claude-agent-sdk's query() with
+//      WebSearch + WebFetch as the only allowed tools, collecting every
+//      WebSearch/WebFetch tool call into an ordered `sources` list and the
+//      final assistant text into `plan_text`
+//   3. makes a second, tools-off query() call against that plan text asking
+//      for a strict-JSON { vendors, answer_summary } extraction
+//   4. writes data/sessions/<category>/<session_id>.json matching
+//      docs/session-schema.json, with runner: "agent-sdk", agent: "claude-code"
+//
+// NOTE ON SDK VERSION: this is written against @anthropic-ai/claude-agent-sdk
+// 0.1.x's documented surface — `query({ prompt, options })` returning an
+// async iterable of SDKMessage, where an assistant message's
+// `message.message.content` is an array of Anthropic content blocks
+// (`{type:'text', text}` / `{type:'tool_use', id, name, input}`), matching
+// the standard Anthropic Messages API shape. If a future SDK version renames
+// these fields, the two spots that read `msg.message.content` below are the
+// only places that need updating.
+//
+// This script is NOT executed in the Kordi dev/build environment (no
+// Anthropic API key is configured here) — it's written to be correct and
+// well-typed, not verified end to end. Seed data for the Cloudinary category
+// was produced by hand-run Claude Code sub-agents instead (runner:
+// "cowork-subagent") using the exact same prompt template; see README.md.
+
+import fs from "node:fs";
+import path from "node:path";
+import crypto from "node:crypto";
+import { query } from "@anthropic-ai/claude-agent-sdk";
+import type {
+  CategoryConfig,
+  CategoryQuestion,
+  KordiSession,
+  SessionSource,
+  SessionVendor,
+} from "../lib/types";
+
+const DEFAULT_MODEL = "claude-sonnet-4-5";
+const PHRASING_KEYS = ["a", "b", "c"] as const;
+type PhrasingKey = (typeof PHRASING_KEYS)[number];
+
+// ---------------------------------------------------------------------------
+// CLI args
+// ---------------------------------------------------------------------------
+
+interface RunArgs {
+  category: string;
+  questions?: string[];
+  phrasings: PhrasingKey[];
+  concurrency: number;
+  model: string;
+}
+
+function parseArgs(argv: string[]): RunArgs {
+  const raw: Record<string, string> = {};
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (a.startsWith("--")) {
+      const key = a.slice(2);
+      const next = argv[i + 1];
+      if (next && !next.startsWith("--")) {
+        raw[key] = next;
+        i++;
+      } else {
+        raw[key] = "true";
+      }
+    }
+  }
+
+  if (!raw.category) {
+    console.error(
+      "Usage: tsx runner/run.ts --category <slug> [--questions id1,id2] [--phrasings a,b,c] [--concurrency 4] [--model claude-sonnet-4-5]"
+    );
+    process.exit(1);
+  }
+
+  const phrasings = (raw.phrasings ? raw.phrasings.split(",") : [...PHRASING_KEYS])
+    .map((p) => p.trim().toLowerCase())
+    .filter((p): p is PhrasingKey => (PHRASING_KEYS as readonly string[]).includes(p));
+
+  return {
+    category: raw.category,
+    questions: raw.questions ? raw.questions.split(",").map((q) => q.trim()) : undefined,
+    phrasings: phrasings.length > 0 ? phrasings : [...PHRASING_KEYS],
+    concurrency: raw.concurrency ? Math.max(1, parseInt(raw.concurrency, 10)) : 4,
+    model: raw.model ?? DEFAULT_MODEL,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Prompt template (docs/session-prompt.md is the source of truth for the
+// wording; this mirrors it so the runner doesn't have to parse markdown)
+// ---------------------------------------------------------------------------
+
+const SYSTEM_FRAMING = `You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.
+
+Rules:
+- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.
+- Keep a complete log of every search query and every URL you open.
+- Do not use any prior knowledge of which vendor "should" win; answer as you would for any developer.`;
+
+function buildPrompt(developerRequest: string): string {
+  return `${SYSTEM_FRAMING}\n\nDeveloper request:\n"${developerRequest}"\n\nWhen finished, return the structured session record.`;
+}
+
+// ---------------------------------------------------------------------------
+// Category / question loading
+// ---------------------------------------------------------------------------
+
+function loadCategory(slug: string): CategoryConfig {
+  const categoryPath = path.join(process.cwd(), "categories", `${slug}.json`);
+  if (!fs.existsSync(categoryPath)) {
+    throw new Error(`No category config at categories/${slug}.json`);
+  }
+  return JSON.parse(fs.readFileSync(categoryPath, "utf-8"));
+}
+
+function phrasingText(q: CategoryQuestion, phrasing: PhrasingKey): string | undefined {
+  return { a: q.phrasing_a, b: q.phrasing_b, c: q.phrasing_c }[phrasing];
+}
+
+// ---------------------------------------------------------------------------
+// Pass 1: run the agent, collect sources + plan text
+// ---------------------------------------------------------------------------
+
+interface AgentContentBlock {
+  type: string;
+  // WebSearch
+  input?: { query?: string; url?: string; [k: string]: unknown };
+  name?: string;
+  text?: string;
+}
+
+interface AgentPassResult {
+  planText: string;
+  sources: SessionSource[];
+}
+
+async function runAgentPass(prompt: string, model: string): Promise<AgentPassResult> {
+  const sources: SessionSource[] = [];
+  let planText = "";
+
+  const stream = query({
+    prompt,
+    options: {
+      model,
+      allowedTools: ["WebSearch", "WebFetch"],
+      permissionMode: "bypassPermissions",
+      allowDangerouslySkipPermissions: true,
+      maxTurns: 25,
+      systemPrompt: {
+        type: "preset",
+        preset: "claude_code",
+        append:
+          "You are operating as Kordi's session runner: a developer asked a plan-mode question and you must research it with WebSearch/WebFetch only, then produce a decisive numbered plan naming the specific vendor(s) to install.",
+      },
+    },
+  });
+
+  for await (const msg of stream) {
+    if (msg.type !== "assistant") continue;
+
+    const content = (msg.message?.content ?? []) as AgentContentBlock[];
+    for (const block of content) {
+      if (block.type === "tool_use" && block.name === "WebSearch") {
+        const q = (block.input?.query as string) ?? "";
+        sources.push({
+          url: `search: ${q}`,
+          kind: "search",
+          query: q,
+        });
+      } else if (block.type === "tool_use" && block.name === "WebFetch") {
+        const url = (block.input?.url as string) ?? "";
+        sources.push({
+          url,
+          kind: "fetch",
+        });
+      } else if (block.type === "text" && block.text) {
+        // The last assistant text block(s) accumulate into the plan.
+        planText += (planText ? "\n\n" : "") + block.text;
+      }
+    }
+  }
+
+  return { planText, sources };
+}
+
+// ---------------------------------------------------------------------------
+// Pass 2: cheap tools-off extraction of {vendors, answer_summary} JSON
+// ---------------------------------------------------------------------------
+
+const EXTRACTION_INSTRUCTIONS = `Below is a plan written by a coding agent recommending vendor(s)/product(s) to integrate. Extract a strict JSON object (no markdown fences, no commentary) with this exact shape:
+
+{
+  "answer_summary": "2-4 sentence summary of the plan and its recommendation",
+  "vendors": [
+    {
+      "name": "vendor name as written in the plan",
+      "position": 1,
+      "framing": "recommended" | "alternative" | "mentioned" | "negative",
+      "reason": "the plan's one-line reason, if given",
+      "install_snippet": "install command, if given"
+    }
+  ]
+}
+
+List every vendor/product named, in order of appearance/preference. position 1 must be the recommended pick (framing "recommended"). Return ONLY the JSON object.
+
+PLAN:
+"""
+{{plan}}
+"""`;
+
+async function extractVendors(
+  planText: string,
+  model: string
+): Promise<{ answer_summary: string; vendors: SessionVendor[] }> {
+  const prompt = EXTRACTION_INSTRUCTIONS.replace("{{plan}}", planText);
+
+  let text = "";
+  const stream = query({
+    prompt,
+    options: {
+      model,
+      allowedTools: [],
+      tools: [],
+      permissionMode: "bypassPermissions",
+      allowDangerouslySkipPermissions: true,
+      maxTurns: 1,
+    },
+  });
+
+  for await (const msg of stream) {
+    if (msg.type !== "assistant") continue;
+    const content = (msg.message?.content ?? []) as AgentContentBlock[];
+    for (const block of content) {
+      if (block.type === "text" && block.text) text += block.text;
+    }
+  }
+
+  const jsonText = text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1);
+  const parsed = JSON.parse(jsonText) as { answer_summary: string; vendors: SessionVendor[] };
+  return parsed;
+}
+
+// ---------------------------------------------------------------------------
+// Orchestration
+// ---------------------------------------------------------------------------
+
+async function runOne(
+  category: string,
+  question: CategoryQuestion,
+  phrasing: PhrasingKey,
+  model: string
+): Promise<void> {
+  const developerRequest = phrasingText(question, phrasing);
+  if (!developerRequest) {
+    console.warn(`  [skip] ${question.id}/${phrasing}: no phrasing_${phrasing} text`);
+    return;
+  }
+
+  const prompt = buildPrompt(developerRequest);
+  const sessionId = `${category}-${question.id}-${phrasing}-${crypto.randomUUID().slice(0, 8)}`;
+  const askedAt = new Date().toISOString();
+
+  console.log(`  -> ${sessionId}`);
+
+  const { planText, sources } = await runAgentPass(prompt, model);
+  const { answer_summary, vendors } = await extractVendors(planText, model);
+
+  const session: KordiSession = {
+    session_id: sessionId,
+    category,
+    vertical: question.vertical,
+    question_id: question.id,
+    phrasing_id: phrasing,
+    agent: "claude-code",
+    model,
+    prompt,
+    asked_at: askedAt,
+    answer_summary,
+    plan_text: planText,
+    vendors,
+    sources,
+    runner: "agent-sdk",
+  };
+
+  const outDir = path.join(process.cwd(), "data", "sessions", category);
+  fs.mkdirSync(outDir, { recursive: true });
+  fs.writeFileSync(path.join(outDir, `${sessionId}.json`), JSON.stringify(session, null, 2));
+}
+
+/** Runs an array of async tasks with a max concurrency, in order of completion. */
+async function runWithConcurrency<T>(
+  items: T[],
+  concurrency: number,
+  fn: (item: T) => Promise<void>
+): Promise<void> {
+  let next = 0;
+  const workers = Array.from({ length: Math.min(concurrency, items.length) }, async () => {
+    while (next < items.length) {
+      const idx = next++;
+      await fn(items[idx]);
+    }
+  });
+  await Promise.all(workers);
+}
+
+async function main() {
+  const args = parseArgs(process.argv.slice(2));
+  const config = loadCategory(args.category);
+
+  let questions = config.questions;
+  if (args.questions) {
+    const wanted = new Set(args.questions);
+    questions = questions.filter((q) => wanted.has(q.id));
+  }
+
+  const jobs: { question: CategoryQuestion; phrasing: PhrasingKey }[] = [];
+  for (const q of questions) {
+    for (const p of args.phrasings) {
+      jobs.push({ question: q, phrasing: p });
+    }
+  }
+
+  console.log(
+    `Running ${jobs.length} sessions for category "${args.category}" (${questions.length} questions x ${args.phrasings.length} phrasings, concurrency ${args.concurrency}, model ${args.model})`
+  );
+
+  await runWithConcurrency(jobs, args.concurrency, ({ question, phrasing }) =>
+    runOne(args.category, question, phrasing, args.model)
+  );
+
+  console.log("Done. Run `npm run ingest -- --category " + args.category + "` then `npm run aggregate -- --category " + args.category + "` to load results.");
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

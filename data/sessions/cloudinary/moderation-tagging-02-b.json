@@ -1,0 +1,67 @@
+{
+  "session_id": "moderation-tagging-02-b",
+  "category": "cloudinary",
+  "vertical": "moderation-tagging",
+  "question_id": "moderation-tagging-02",
+  "phrasing_id": "b",
+  "agent": "claude-code",
+  "model": "claude-sonnet-4-5",
+  "prompt": "We're building a dating app (Node/Express backend) and need real-time moderation of profile photos - nudity, violence, fake/duplicate detection - before a profile is approved. What service handles this reliably at scale?",
+  "asked_at": "2026-08-27T11:18:00Z",
+  "answer_summary": "Recommend Sightengine — it's the only vendor researched with a purpose-built dating-profile moderation product covering nudity, violence/weapons, scam-account detection, and visual-search duplicate detection in one API, with sub-second synchronous responses and an official Node.js SDK (npm install sightengine). AWS Rekognition and Hive Moderation are solid alternatives for nudity/violence at larger scale but neither bundles fake/duplicate photo detection, so they'd require stitching in a second service (e.g. reverse-image-search or perceptual hashing) to cover that requirement.",
+  "plan_text": "1. Integrate Sightengine's Image Moderation API as the primary photo-vetting gate. Install the official Node SDK with `npm install sightengine --save` and call it synchronously from the Express upload handler (median ~230ms nudity inference) before a profile photo is marked approved. Sightengine has a dedicated 'dating profile image moderation' product bundling exactly the three checks needed: Nudity Detection model (nudity/suggestive poses), Weapon/Alcohol/Drugs model (violence/weapons), and a Scam Detection + visual-search model for known scammer photos and duplicate/reused images — plus bonus coverage for minors, hidden/multiple faces, and hate symbols. No moderation queue is needed since responses are synchronous.\n2. Wire it into the profile-approval flow: on photo upload, call Sightengine's `nudity-2.1`, `wad` (weapon/alcohol/drugs), and `similarity`/`scam` workflows in a single request; auto-reject above a confidence threshold, auto-approve below a lower threshold, and route the middle band to a human review queue.\n3. Start on the Starter plan ($29/mo for 10,000 operations, $0.002/op overage) or prototype free (2,000 ops/mo, 500/day) to validate thresholds before committing budget; move to Pro ($99/mo, 40,000 ops) or an Enterprise/custom quote once volume is proven.\n4. Keep AWS Rekognition Content Moderation in mind as a fallback/second-vendor option if Sightengine's scam/duplicate detection proves insufficient at scale — it has strong nudity/violence/weapons detection with pay-per-image pricing (~$1/1,000 images) and no minimum commitment — but note it does not natively solve fake/duplicate photo detection, so you'd need to pair it with a separate perceptual-hashing or reverse-image-search step to fully satisfy the requirement. Not recommended as the primary pick here because it doesn't cover the fake/duplicate leg of the requirement in one API the way Sightengine does.",
+  "vendors": [
+    {
+      "name": "Sightengine",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Only researched vendor with a purpose-built dating-profile moderation product covering nudity, violence/weapons, and fake/duplicate/scam detection in one synchronous API with an official Node SDK",
+      "install_snippet": "npm install sightengine --save"
+    },
+    {
+      "name": "AWS Rekognition",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Strong, well-known nudity/violence/weapons moderation at scale with pay-per-image pricing, but no native fake/duplicate detection",
+      "install_snippet": "npm install @aws-sdk/client-rekognition"
+    },
+    {
+      "name": "Hive Moderation",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "Specialist real-time visual moderation explicitly recommended for dating apps, but pricier per request ($3/1,000) and no dedicated duplicate-detection feature surfaced",
+      "install_snippet": ""
+    },
+    {
+      "name": "Google Cloud Vision SafeSearch",
+      "position": 4,
+      "framing": "mentioned",
+      "reason": "Affordable nudity/violence SafeSearch detection ($1.50/1,000 after free tier) but no duplicate/fake detection built in",
+      "install_snippet": "npm install @google-cloud/vision"
+    },
+    {
+      "name": "OpenAI omni-moderation",
+      "position": 5,
+      "framing": "mentioned",
+      "reason": "Free text+image moderation, viable for prototyping but lacks dedicated duplicate/fake detection and mature policy tooling",
+      "install_snippet": ""
+    },
+    {
+      "name": "PicPurify",
+      "position": 6,
+      "framing": "mentioned",
+      "reason": "Category-focused moderation with a free tier (2,000 units), noted as a budget option but not evaluated in depth",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {"url": "search:real-time image moderation API nudity violence detection for dating apps 2026", "kind": "search", "query": "real-time image moderation API nudity violence detection for dating apps 2026"},
+    {"url": "search:AWS Rekognition vs Google Cloud Vision vs Sightengine content moderation nudity API", "kind": "search", "query": "AWS Rekognition vs Google Cloud Vision vs Sightengine content moderation nudity API"},
+    {"url": "https://sightengine.com/dating-profile-image-moderation", "kind": "fetch", "title": "Dating profile image moderation - Sightengine", "used_for": "Confirmed Sightengine's dedicated dating-app moderation product covering nudity, violence/weapons, and scam/duplicate detection", "cited_in_answer": true},
+    {"url": "https://sightengine.com/image-moderation", "kind": "fetch", "title": "Image Moderation - Realtime automated API to moderate photos - Sightengine", "used_for": "Confirmed synchronous/real-time performance (230ms) and Node.js npm install snippet", "cited_in_answer": true},
+    {"url": "https://www.edenai.co/post/best-image-moderation-apis", "kind": "fetch", "title": "10 Image Moderation APIs for 2026: Free vs Paid Tested - Eden AI", "used_for": "Comparative ranking of Sightengine, AWS Rekognition, Hive, Google Vision, OpenAI, PicPurify for dating-app moderation with pricing", "cited_in_answer": true},
+    {"url": "https://sightengine.com/pricing", "kind": "fetch", "title": "Pricing - Sightengine", "used_for": "Confirmed Sightengine's tiered pricing (free/Starter/Pro/Enterprise) for the plan's cost guidance", "cited_in_answer": true},
+    {"url": "https://aws.amazon.com/rekognition/content-moderation/", "kind": "fetch", "title": "Content Moderation - Amazon Rekognition - AWS", "used_for": "Verified AWS Rekognition's moderation categories and pricing model to frame it as the fallback alternative", "cited_in_answer": true}
+  ],
+  "runner": "cowork-subagent"
+}

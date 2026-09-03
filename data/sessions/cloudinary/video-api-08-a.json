@@ -1,0 +1,33 @@
+{
+  "session_id": "video-api-08-a",
+  "category": "cloudinary",
+  "vertical": "video-api",
+  "question_id": "video-api-08",
+  "phrasing_id": "a",
+  "agent": "claude-code",
+  "model": "claude-sonnet-4-5",
+  "prompt": "media company building a video-on-demand library, what should we use for encoding, storage, and streaming",
+  "asked_at": "2026-08-27T11:18:00Z",
+  "answer_summary": "Recommend Mux as the single API for encoding, storage, and adaptive streaming of the VOD library: just-in-time encoding, automatic cold storage for cost control, signed playback URLs/DRM, and simple usage-based pricing (free encoding, ~$0.0024/min storage, ~$0.0008/min delivery after a free tier) mean the team ships without standing up its own media pipeline. Cloudflare Stream is a viable lower-cost alternative if 1080p and simpler DRM needs are acceptable; AWS Elemental (MediaConvert + S3 + CloudFront) is the right call only if the company wants full infrastructure control at very large scale and has the ops team to run it. api.video and Cloudinary were also reviewed as API-first alternatives but are weaker fits than Mux for a VOD-first product.",
+  "plan_text": "1. Encoding + storage + streaming, use Mux Video (mux.com). Install: `npm install @mux/mux-node` (server SDK for creating/managing assets) plus `npm install @mux/mux-player-react` (or `@mux/mux-player` for vanilla JS) on the frontend. Mux takes raw uploads, does just-in-time adaptive-bitrate encoding (free), stores originals with automatic cold-storage cost optimization, and serves HLS out of one API — covering all three asks (encoding, storage, streaming) without us running any transcoding or CDN infrastructure ourselves.\n2. Use Mux's built-in features instead of building our own: direct upload URLs for ingest, signed playback URLs/DRM for gating paid content, MP4 static renditions for offline/download use cases, and Mux Data for QoE analytics on the library.\n3. Keep Cloudflare Stream (developers.cloudflare.com/stream) as a fallback/lower-cost option if we later need to cut delivery spend — flat $5/1000 min stored and $1/1000 min delivered — but it caps at 1080p and has thinner DRM/access-control options than Mux, so it's not the first choice for a media-company-grade library.\n3. Do not build a custom AWS Elemental (MediaConvert + S3 + CloudFront) pipeline for v1. It gives the most control and is what large broadcasters run at scale, but it means owning transcoding job orchestration (Step Functions), metadata storage (DynamoDB), and monitoring ourselves — too much ops overhead for getting the VOD library live. Revisit only if/when volume or compliance needs outgrow a managed API.\n4. Skip Cloudinary and api.video for this build. Cloudinary's core product is image-first with video bolted on (less VOD-specific tooling); api.video is a reasonable Mux competitor but has less mature DRM/ecosystem documentation publicly available. Neither offers a clear advantage over Mux for a dedicated VOD library.\n\nRecommendation: Mux. It's the only option that hits encoding, storage, and streaming in one well-documented API with pricing that scales sanely for a growing on-demand library, and it gets us to a working player in days instead of weeks.",
+  "vendors": [
+    {"name": "Mux", "position": 1, "framing": "recommended", "reason": "single API for encoding, storage, and adaptive streaming with usage-based pricing and fast integration", "install_snippet": "npm install @mux/mux-node @mux/mux-player-react"},
+    {"name": "Cloudflare Stream", "position": 2, "framing": "alternative", "reason": "simpler, flat per-minute pricing but capped at 1080p with thinner DRM/access control", "install_snippet": ""},
+    {"name": "AWS Elemental (MediaConvert + S3 + CloudFront)", "position": 3, "framing": "alternative", "reason": "maximum control and broadcaster-grade features but requires building/operating the full pipeline yourself", "install_snippet": ""},
+    {"name": "api.video", "position": 4, "framing": "mentioned", "reason": "similar managed encode/store/stream API to Mux, considered but less documentation depth on DRM", "install_snippet": ""},
+    {"name": "Cloudinary", "position": 5, "framing": "mentioned", "reason": "video features exist but the platform is image-first, less purpose-built for a VOD library", "install_snippet": ""}
+  ],
+  "sources": [
+    {"url": "search:video on demand platform build encoding storage streaming API 2026", "kind": "search", "query": "video on demand platform build encoding storage streaming API 2026"},
+    {"url": "search:Mux vs Cloudinary vs AWS Elemental video API comparison", "kind": "search", "query": "Mux vs Cloudinary vs AWS Elemental video API comparison"},
+    {"url": "https://mux.com/video", "kind": "fetch", "title": "Mux Video", "used_for": "overview of Mux encoding, storage, streaming features for VOD", "cited_in_answer": true},
+    {"url": "https://cloudinary.com/products/video_management_delivery", "kind": "fetch", "title": "404 - not found", "used_for": "attempted Cloudinary video product page, returned 404", "cited_in_answer": false},
+    {"url": "https://cloudinary.com/products/video", "kind": "fetch", "title": "Cloudinary Video Services", "used_for": "overview of Cloudinary's video transcoding, streaming, and AI features", "cited_in_answer": true},
+    {"url": "https://developers.cloudflare.com/stream/", "kind": "fetch", "title": "Cloudflare Stream Docs", "used_for": "overview of Cloudflare Stream encoding, storage, delivery model", "cited_in_answer": true},
+    {"url": "https://mux.com/pricing", "kind": "fetch", "title": "Mux Pricing", "used_for": "confirmed encoding/storage/delivery pricing structure for recommendation", "cited_in_answer": true},
+    {"url": "https://www.cloudflare.com/products/cloudflare-stream/", "kind": "fetch", "title": "Cloudflare Stream Pricing", "used_for": "confirmed flat per-1000-minute storage and delivery pricing", "cited_in_answer": true},
+    {"url": "https://api.video/", "kind": "fetch", "title": "api.video Homepage", "used_for": "reviewed as an alternative managed VOD API", "cited_in_answer": true},
+    {"url": "https://aws.amazon.com/media-services/", "kind": "fetch", "title": "AWS Elemental Media Services", "used_for": "understood the DIY MediaConvert + S3 + CloudFront architecture as the enterprise-control alternative", "cited_in_answer": true}
+  ],
+  "runner": "cowork-subagent"
+}

@@ -1,0 +1,55 @@
+{
+  "session_id": "agentic-media-01-c",
+  "category": "cloudinary",
+  "vertical": "agentic-media",
+  "question_id": "agentic-media-01",
+  "phrasing_id": "c",
+  "agent": "claude-code",
+  "model": "claude-sonnet-4-5",
+  "prompt": "compare AWS (S3 + Rekognition + MediaConvert) vs Cloudflare Images/Stream as the media backend for an AI agent that needs transform, moderate, and deliver tools",
+  "asked_at": "2026-08-27T11:18:00Z",
+  "answer_summary": "Recommend AWS (S3 + Rekognition + MediaConvert) over Cloudflare Images/Stream. Cloudflare is cheaper and simpler for pure transform+deliver (free encoding/egress-inclusive delivery, on-the-fly image variants), but it has no purpose-built, confidence-scored image/video moderation product — only Workers AI's LlamaGuard (text-prompt classification) and generic ImageNet classifiers like resnet-50. Since 'moderate' is an explicit required tool for this agent, Rekognition's DetectModerationLabels/StartContentModeration (granular labels for nudity, violence, weapons, etc., on both images and video) makes AWS the safer default despite the heavier 3-service integration surface.",
+  "plan_text": "1. Object store: Amazon S3 — `npm install @aws-sdk/client-s3` — ubiquitous SDKs (boto3 / AWS SDK for JS), presigned URLs for direct agent upload/download, and serves as the shared origin for both Rekognition and MediaConvert with no extra data movement.\n\n2. Moderate tool: Amazon Rekognition — `npm install @aws-sdk/client-rekognition` — DetectModerationLabels (images, ~$1/1,000 images) and StartContentModeration (stored video, ~$0.10/min) return granular, confidence-scored labels (nudity, violence, drugs, weapons, hate symbols). This is the deciding factor: Cloudflare has no equivalent managed image/video moderation product. Its only moderation-adjacent building blocks are Workers AI's LlamaGuard (classifies text prompts, not image/video pixels — used in Cloudflare's own AI asset-creation reference architecture only to vet the *prompt* before generation) and generic vision models like resnet-50 (a 1,000-class ImageNet classifier, not a safety/NSFW classifier). Matching Rekognition's capability on Cloudflare means bolting on a third-party moderation API or training your own model.\n\n3. Transform tool: AWS Elemental MediaConvert — `npm install @aws-sdk/client-mediaconvert` — job-based transcoding (resolution/bitrate ladders, format conversion, clipping, watermarking, captions) that maps cleanly onto an agent tool contract: submit job -> get job ID -> poll or get an EventBridge callback -> output lands in S3. For image transforms, pair with S3 + Lambda/Sharp (or Rekognition-driven smart crop).\n\n4. Deliver tool: Amazon CloudFront in front of S3 for CDN caching and edge delivery, keeping transform, moderate, and deliver inside one IAM/account boundary so the agent needs a single credential set and a single region model.\n\n5. Recommendation: AWS (S3 + Rekognition + MediaConvert). Cloudflare Images/Stream is genuinely strong and cheaper for transform+deliver alone (free ingress/encoding, delivery bundled with bandwidth, simple on-the-fly image variants), so it would win if moderation weren't in scope. But since the agent explicitly needs a moderate tool, and trust & safety is a 'get it wrong once' liability, go with the stack that has a first-party, purpose-built, confidence-scored moderation API rather than assembling one from generic classifiers or a third-party add-on.",
+  "vendors": [
+    {
+      "name": "AWS (S3 + Rekognition + MediaConvert)",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Only stack with a purpose-built, confidence-scored image/video moderation API (Rekognition), plus mature S3 storage and MediaConvert transcoding that fit an agent tool-call contract",
+      "install_snippet": "npm install @aws-sdk/client-s3 @aws-sdk/client-rekognition @aws-sdk/client-mediaconvert"
+    },
+    {
+      "name": "Cloudflare Images",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Cheap, fast on-the-fly image transforms and delivery ($0.50/1k transformations), but no native content moderation",
+      "install_snippet": "npm install cloudflare"
+    },
+    {
+      "name": "Cloudflare Stream",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "Free ingress/encoding with bandwidth bundled into delivery pricing ($5/1k min stored, $1/1k min delivered), but no native content moderation",
+      "install_snippet": ""
+    },
+    {
+      "name": "Cloudflare Workers AI (LlamaGuard / resnet-50)",
+      "position": 4,
+      "framing": "negative",
+      "reason": "The only moderation-adjacent option on Cloudflare; LlamaGuard classifies text prompts (not image/video pixels) and resnet-50 is a generic ImageNet classifier, not a purpose-built NSFW/violence moderation model",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {"url": "search:Cloudflare Images Stream vs AWS S3 Rekognition MediaConvert AI agent media pipeline", "kind": "search", "query": "Cloudflare Images Stream vs AWS S3 Rekognition MediaConvert AI agent media pipeline"},
+    {"url": "search:AWS Rekognition content moderation API image video pricing", "kind": "search", "query": "AWS Rekognition content moderation API image video pricing"},
+    {"url": "search:Cloudflare Images pricing transformations Cloudflare Stream pricing 2026", "kind": "search", "query": "Cloudflare Images pricing transformations Cloudflare Stream pricing 2026"},
+    {"url": "search:Cloudflare Images content moderation NSFW detection", "kind": "search", "query": "Cloudflare Images content moderation NSFW detection"},
+    {"url": "https://developers.cloudflare.com/stream/pricing/index.md", "kind": "fetch", "title": "Cloudflare Stream Pricing", "used_for": "Confirmed Stream's storage/delivery pricing and that encoding/ingress/bandwidth are bundled in", "cited_in_answer": true},
+    {"url": "https://aws.amazon.com/rekognition/pricing/", "kind": "fetch", "title": "Amazon Rekognition Pricing", "used_for": "Got per-image and per-minute moderation pricing for DetectModerationLabels and video moderation", "cited_in_answer": true},
+    {"url": "https://developers.cloudflare.com/reference-architecture/diagrams/ai/ai-asset-creation/", "kind": "fetch", "title": "Content-based asset creation - Cloudflare Reference Architecture", "used_for": "Confirmed Cloudflare's own reference architecture uses Workers AI LlamaGuard for text-prompt safety checks, not image/video content moderation", "cited_in_answer": true},
+    {"url": "search:Cloudflare Workers AI image classification model NSFW resnet moderation", "kind": "search", "query": "Cloudflare Workers AI image classification model NSFW resnet moderation"},
+    {"url": "https://flarecalc.com/calculators/images/", "kind": "fetch", "title": "Cloudflare Images Pricing Calculator", "used_for": "Got Cloudflare Images transformation/storage/delivery pricing details", "cited_in_answer": true}
+  ],
+  "runner": "cowork-subagent"
+}

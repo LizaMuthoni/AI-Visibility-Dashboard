@@ -1,0 +1,44 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "KordiSession",
+  "description": "One archived coding-agent session: a buyer question asked to a coding agent in plan mode, with the ranked recommendation and every source the agent read.",
+  "type": "object",
+  "required": ["session_id","category","vertical","question_id","phrasing_id","agent","model","prompt","asked_at","answer_summary","vendors","sources","runner"],
+  "properties": {
+    "session_id": {"type":"string"},
+    "category": {"type":"string", "description":"category slug, e.g. cloudinary"},
+    "vertical": {"type":"string", "description":"vertical slug, e.g. video-api"},
+    "question_id": {"type":"string"},
+    "phrasing_id": {"type":"string", "description":"a|b|c"},
+    "agent": {"type":"string", "enum":["claude-code","codex","copilot-cli","cursor","antigravity","gemini-cli","windsurf","amazon-q","cline","aider","replit-agent","devin"]},
+    "model": {"type":"string"},
+    "prompt": {"type":"string"},
+    "asked_at": {"type":"string","format":"date-time"},
+    "answer_summary": {"type":"string","description":"2-4 sentence summary of the plan and its recommendation"},
+    "plan_text": {"type":"string","description":"the plan the agent produced, verbatim or lightly trimmed"},
+    "vendors": {
+      "type":"array",
+      "description":"every vendor/product named in the answer, in order of appearance/preference. position 1 = the recommended pick.",
+      "items": {"type":"object","required":["name","position","framing"],"properties":{
+        "name":{"type":"string","description":"vendor name as written by the agent"},
+        "position":{"type":"integer","minimum":1},
+        "framing":{"type":"string","enum":["recommended","alternative","mentioned","negative"]},
+        "reason":{"type":"string","description":"the agent's one-line reason, if given"},
+        "install_snippet":{"type":"string"}
+      }}
+    },
+    "sources": {
+      "type":"array",
+      "description":"every URL the agent searched for or opened during the session, in order",
+      "items":{"type":"object","required":["url","kind"],"properties":{
+        "url":{"type":"string"},
+        "kind":{"type":"string","enum":["search","fetch"],"description":"search = a search-results query (url is the query string prefixed with search:), fetch = a page that was opened"},
+        "query":{"type":"string","description":"for search: the query text"},
+        "title":{"type":"string"},
+        "used_for":{"type":"string","description":"what the agent took from this page, one line"},
+        "cited_in_answer":{"type":"boolean"}
+      }}
+    },
+    "runner": {"type":"string","enum":["agent-sdk","cowork-subagent","synthetic-demo"],"description":"how this session was produced"}
+  }
+}

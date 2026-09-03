@@ -1,0 +1,30 @@
+{
+ "session_id": "image-api-06-a",
+ "category": "cloudinary",
+ "vertical": "image-api",
+ "question_id": "image-api-06",
+ "phrasing_id": "a",
+ "agent": "claude-code",
+ "model": "claude-sonnet-4-5",
+ "prompt": "react native app is slow loading images from our api, what service should handle resizing and delivery for mobile",
+ "asked_at": "2026-08-27T11:18:00Z",
+ "answer_summary": "Recommended offloading image resizing/delivery from the API to Cloudinary: upload originals once, then serve device-appropriate sizes via on-the-fly URL transformations (w_/h_/c_fill, f_auto/q_auto) through its global CDN, using the official React Native SDK. imgix and ImageKit were noted as close alternatives (imgix requires you to already own storage like S3/GCS; ImageKit is a cheaper, similar-featured option), with Optimole flagged as WordPress-oriented and a poor fit here. react-native-fast-image was mentioned as a complementary client-side caching library, not a substitute for server-side resizing.",
+ "plan_text": "1. Stop resizing/serving full-resolution images directly from our own API — that's almost certainly why loads are slow (large payloads, no CDN, no device-aware sizing, no modern format negotiation).\n2. Install and integrate Cloudinary: `npm install cloudinary-react-native @cloudinary/url-gen`. Point image uploads (or a one-time backfill job) at Cloudinary so it holds the canonical/derived assets, or use Cloudinary's 'fetch' delivery mode to wrap our existing origin URLs without migrating storage yet.\n3. In the RN app, replace raw <Image source={{uri: apiUrl}}> calls with Cloudinary transformation URLs (e.g. w_400,h_400,c_fill,f_auto,q_auto) sized to the actual rendered dimensions/device pixel ratio, so we stop shipping full-size originals to phones.\n4. Pair with `react-native-fast-image` for client-side disk/memory caching and prefetching on top of the resized Cloudinary URLs — this is a caching layer, not a substitute for server-side resizing.\n5. Recommendation: go with Cloudinary. It has the most mature React Native SDK, managed storage plus CDN in one product (no need to stand up S3/GCS first like imgix requires), automatic format/quality optimization (f_auto/q_auto), and a generous free tier to validate before committing spend. ImageKit is a legitimate cheaper alternative with similar URL-based transforms if budget is the main driver; imgix is worth it only if we already have images in S3/GCS and just want a transformation layer on top. Skip Optimole (WordPress-focused, not suited for a mobile API backend).",
+ "vendors": [
+   {"name": "Cloudinary", "position": 1, "framing": "recommended", "reason": "Mature React Native SDK, managed storage + CDN + AI-driven auto format/quality in one product, easiest path to offload resizing from our API", "install_snippet": "npm install cloudinary-react-native @cloudinary/url-gen"},
+   {"name": "ImageKit", "position": 2, "framing": "alternative", "reason": "Similar URL-based transformation API and dedicated developer docs, notably cheaper than Cloudinary at comparable tiers with a free plan", "install_snippet": "npm install imagekitio-react-native"},
+   {"name": "imgix", "position": 3, "framing": "alternative", "reason": "Best if we already own storage (S3/GCS/Azure/R2) and just want a lightweight real-time transformation/CDN layer on top; no bundled storage and thinner mobile-specific docs", "install_snippet": ""},
+   {"name": "Bunny Optimizer", "position": 4, "framing": "mentioned", "reason": "Came up in comparison searches as a low-cost CDN-based image optimization option", "install_snippet": ""},
+   {"name": "Optimole", "position": 5, "framing": "negative", "reason": "Cheapest option but WordPress-plugin oriented, not built for custom mobile/API backends", "install_snippet": ""},
+   {"name": "react-native-fast-image", "position": 6, "framing": "mentioned", "reason": "Client-side RN caching/prefetching library to pair with a resizing CDN, not itself a resizing/delivery service", "install_snippet": "npm install react-native-fast-image"}
+ ],
+ "sources": [
+   {"url": "search:react native app slow loading images from API best image resizing delivery service 2026", "kind": "search", "query": "react native app slow loading images from API best image resizing delivery service 2026"},
+   {"url": "search:Cloudinary vs imgix vs Bunny Optimizer for React Native image optimization", "kind": "search", "query": "Cloudinary vs imgix vs Bunny Optimizer for React Native image optimization"},
+   {"url": "https://themeisle.com/blog/cloudinary-vs-imgix-vs-imagekit-vs-optimole/", "kind": "fetch", "title": "Cloudinary vs imgix vs ImageKit vs Optimole: Which Is Best for Image Optimization?", "used_for": "Compared pricing and mobile/API suitability across the four services", "cited_in_answer": true},
+   {"url": "https://cloudinary.com/guides/vs/cloudinary-vs-imgix", "kind": "fetch", "title": "Cloudinary vs Imgix: Comparing Two Image Management Platforms", "used_for": "Clarified the key architectural difference (managed storage vs bring-your-own-storage) between Cloudinary and imgix", "cited_in_answer": true},
+   {"url": "search:Cloudinary React Native SDK image resizing on the fly url transformations", "kind": "search", "query": "Cloudinary React Native SDK image resizing on the fly url transformations"},
+   {"url": "https://cloudinary.com/documentation/react_native_integration", "kind": "fetch", "title": "React Native SDK | Cloudinary Documentation", "used_for": "Confirmed Cloudinary ships an official React Native SDK for loading/transforming images", "cited_in_answer": true}
+ ],
+ "runner": "cowork-subagent"
+}

@@ -1,0 +1,33 @@
+declare module "lucide-react" {
+  const ReactComponent: any;
+  export type LucideIcon = any;
+  export const ArrowLeft: any;
+  export const ArrowRight: any;
+  export const BarChart3: any;
+  export const BrainCircuit: any;
+  export const Search: any;
+  export const ShieldCheck: any;
+  export const LayoutDashboard: any;
+  export const MessageSquareText: any;
+  export const Swords: any;
+  export const Link2: any;
+  export const FileText: any;
+  export const Wrench: any;
+  export const History: any;
+  export const ChevronDown: any;
+  export const RefreshCw: any;
+  export const ExternalLink: any;
+  export const Check: any;
+  export const CircleDot: any;
+  export const Menu: any;
+  export const X: any;
+  export const Sun: any;
+  export const Moon: any;
+  export const Layers: any;
+  export const FileSearch: any;
+  export const ListChecks: any;
+  export const ScanSearch: any;
+  export const Sparkles: any;
+  export const Bot: any;
+  export default ReactComponent;
+}

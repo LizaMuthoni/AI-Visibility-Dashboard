@@ -1,0 +1,39 @@
+{
+  "session_id": "video-api-02-c",
+  "category": "cloudinary",
+  "vertical": "video-api",
+  "question_id": "video-api-02",
+  "phrasing_id": "c",
+  "agent": "claude-code",
+  "model": "claude-sonnet-4-5",
+  "prompt": "compare Vimeo OTT vs Mux for hosting and streaming course video at an edtech company",
+  "asked_at": "2026-08-27T11:18:00Z",
+  "answer_summary": "Recommend Mux (npm i @mux/mux-node @mux/mux-player-react) for course video hosting: it's a developer-first video API that embeds directly into the existing LMS/app with per-minute usage pricing, built-in playback analytics, signed URLs, and DRM add-on -- exactly the control an edtech product needs. Vimeo OTT is ruled out because it's a turnkey SVOD storefront/app product (its own website + native apps, subscriber billing) meant for standalone streaming businesses like Dropout or National Theatre, not a video API for embedding inside a custom course platform.",
+  "plan_text": "1. Rule out Vimeo OTT for this use case. It's a managed, white-label SVOD/TVOD storefront product ($1/subscriber/month Starter, or custom Enterprise pricing) that ships its own web/Roku/Apple TV/Fire TV apps and subscriber checkout. It's built for content businesses that ARE the streaming service (e.g., Dropout, National Theatre), not for a company that already has an LMS/course app and just needs a video backend to embed into it. Adopting it would mean bolting the course platform onto Vimeo's storefront rather than the reverse.\n2. Adopt Mux as the video hosting/streaming layer: `npm install @mux/mux-node @mux/mux-player-react` (or `@mux/mux-uploader-react` for direct browser uploads). Mux is an API-first video platform: upload via direct/TUS upload, automatic adaptive-bitrate encoding, playback through Mux Player (web/iOS/Android) or your own player, signed/JWT playback URLs for gated course access, and per-video engagement analytics (completion, rebuffering, quality) out of the box.\n3. Wire up the core integration: server-side create an Asset per lesson video via the Mux Node SDK on upload, store the returned playback ID against the lesson record in your app DB, and serve playback with signed URLs scoped to enrolled users so non-paying users can't hotlink content.\n4. Turn on content protection appropriate to the catalog value: start with signed URLs + domain/referrer restriction (free), and add Mux's DRM (Widevine/FairPlay/PlayReady, ~$100/mo + $0.003/play) only for premium/paid certificate courses where screen-recording resistance matters.\n5. Use Mux Data (bundled) to track per-lesson watch-through and rebuffer rates -- useful for both infra monitoring and course-completion/engagement reporting to the edtech product team, without needing a separate analytics vendor.\n6. Budget on usage: expect costs to scale with storage minutes + delivery minutes (roughly $0.0024/min stored, $0.0008/min delivered at 720p, scaling up for 1080p/4K), which is far more predictable for a growing course library than Vimeo OTT's per-subscriber fee, since course platforms often have many enrolled users who don't stream constantly.",
+  "vendors": [
+    {
+      "name": "Mux",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Developer-first video API that embeds directly into an existing course/LMS app with usage-based pricing, signed URLs, DRM option, and built-in analytics",
+      "install_snippet": "npm install @mux/mux-node @mux/mux-player-react"
+    },
+    {
+      "name": "Vimeo OTT",
+      "position": 2,
+      "framing": "negative",
+      "reason": "Turnkey SVOD storefront/app product for standalone streaming businesses, not an API meant to embed inside a company's own course platform",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {"url": "search:Vimeo OTT vs Mux video API comparison 2026", "kind": "search", "query": "Vimeo OTT vs Mux video API comparison 2026"},
+    {"url": "search:Mux video API pricing for course platform edtech", "kind": "search", "query": "Mux video API pricing for course platform edtech"},
+    {"url": "https://www.mux.com/pricing", "kind": "fetch", "title": "Mux Pricing", "used_for": "Established Mux's usage-based pricing model (storage/delivery per minute, DRM add-on, free analytics)", "cited_in_answer": true},
+    {"url": "https://vimeo.com/ott", "kind": "fetch", "title": "Vimeo OTT overview", "used_for": "Confirmed Vimeo OTT is a managed subscription-streaming storefront product, not a developer video API", "cited_in_answer": true},
+    {"url": "https://www.mux.com/use-cases/education", "kind": "fetch", "title": "Mux for education (404)", "used_for": "Attempted to find edtech-specific positioning; page returned 404, not used", "cited_in_answer": false},
+    {"url": "https://vimeo.com/ott/pricing", "kind": "fetch", "title": "Vimeo OTT Pricing", "used_for": "Confirmed per-subscriber and Enterprise pricing structure, reinforcing OTT's storefront/subscriber-business model", "cited_in_answer": true},
+    {"url": "https://www.mux.com/docs", "kind": "fetch", "title": "Mux Docs overview", "used_for": "Confirmed SDK/API integration pattern (upload, encode, playback, analytics) for embedding into a custom app", "cited_in_answer": true}
+  ],
+  "runner": "cowork-subagent"
+}

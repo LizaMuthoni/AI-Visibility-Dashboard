@@ -1,0 +1,38 @@
+{
+  "session_id": "video-api-04-c",
+  "category": "cloudinary",
+  "vertical": "video-api",
+  "question_id": "video-api-04",
+  "phrasing_id": "c",
+  "agent": "claude-code",
+  "model": "claude-sonnet-4-5",
+  "prompt": "compare Mux vs Cloudinary for powering short-form video upload, encoding, and feed playback",
+  "asked_at": "2026-08-27T11:18:00Z",
+  "answer_summary": "Recommend Mux Video for the short-form upload/encode/feed-playback stack: it's purpose-built video infrastructure with per-minute usage pricing, direct uploads, just-in-time adaptive-bitrate HLS encoding, sub-2-second median time-to-first-frame, and native iOS/Android/web players tuned for feed-style scrubbing and autoplay. Cloudinary is a strong asset-management/transformation platform (credit-based pricing shared across images and video, smart cropping, shoppable video overlays) but is image-first with video as an add-on, making it a better fit if the team is already standardized on Cloudinary for images than as the primary engine for a video-native feed product.",
+  "plan_text": "1. Install the Mux Node SDK for server-side upload/asset management: `npm install @mux/mux-node`.\n2. Install Mux's web/mobile player packages for feed playback: `npm install @mux/mux-player-react` (web) and the Mux Player iOS/Android SDKs for native feed scrubbing/autoplay.\n3. Use Mux Direct Uploads to let clients upload straight to Mux (signed upload URLs from your API), avoiding proxying large video files through your own servers.\n4. Let Mux's just-in-time encoding generate the adaptive bitrate HLS ladder automatically per asset; use its auto-generated thumbnails/storyboards for feed scrub-preview UI and GIF previews for feed cards.\n5. Wire up Mux webhooks (video.asset.ready, video.asset.errored) to flip an asset's status to \"ready\" in your DB before surfacing it in the feed.\n6. Keep Cloudinary (or continue using it) only if the team already relies on it for image assets/transformations elsewhere in the app — it is not the primary recommendation for the video pipeline itself.\n7. Recommended: Mux, because it is purpose-built streaming-video infrastructure (usage priced per minute of storage/delivery rather than generic \"credits\"), optimizes specifically for fast time-to-first-frame and adaptive playback at feed scale, and ships native mobile players designed for short-form/vertical feed UX — versus Cloudinary, which is fundamentally an image-and-media transformation/CDN platform with video bolted on and billed through a shared, less video-specific credit system.",
+  "vendors": [
+    {
+      "name": "Mux",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Purpose-built video API with per-minute pricing, direct uploads, just-in-time ABR/HLS encoding, sub-2s time-to-first-frame, and native feed-ready players",
+      "install_snippet": "npm install @mux/mux-node @mux/mux-player-react"
+    },
+    {
+      "name": "Cloudinary",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Strong image/video transformation and CDN platform with adaptive bitrate streaming and smart cropping, but video is secondary to its image-first, credit-based product",
+      "install_snippet": "npm install cloudinary"
+    }
+  ],
+  "sources": [
+    {"url": "search:Mux vs Cloudinary video API short-form video upload encoding", "kind": "search", "query": "Mux vs Cloudinary video API short-form video upload encoding"},
+    {"url": "search:Mux video API short-form feed adaptive streaming pricing", "kind": "search", "query": "Mux video API short-form feed adaptive streaming pricing"},
+    {"url": "https://mux.com/pricing", "kind": "fetch", "title": "Mux Pricing", "used_for": "Understand Mux's usage-based per-minute pricing model and plan tiers", "cited_in_answer": true},
+    {"url": "https://cloudinary.com/products/video", "kind": "fetch", "title": "Cloudinary Video Product", "used_for": "Understand Cloudinary's video feature set: smart cropping, dynamic transcoding, adaptive bitrate streaming", "cited_in_answer": true},
+    {"url": "https://mux.com/video", "kind": "fetch", "title": "Mux Video", "used_for": "Confirm Mux's direct upload flow, just-in-time ABR encoding, native players, thumbnails/storyboards for feed UX", "cited_in_answer": true},
+    {"url": "https://cloudinary.com/pricing", "kind": "fetch", "title": "Cloudinary Pricing", "used_for": "Understand Cloudinary's shared image/video credit-based pricing system", "cited_in_answer": true}
+  ],
+  "runner": "cowork-subagent"
+}

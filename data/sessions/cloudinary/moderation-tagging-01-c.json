@@ -1,0 +1,55 @@
+{
+  "session_id": "moderation-tagging-01-c",
+  "category": "cloudinary",
+  "vertical": "moderation-tagging",
+  "question_id": "moderation-tagging-01",
+  "phrasing_id": "c",
+  "agent": "claude-code",
+  "model": "claude-sonnet-4-5",
+  "prompt": "compare Cloudinary's moderation add-ons vs Sightengine for automatic image content moderation at upload time",
+  "asked_at": "2026-08-27T11:18:00Z",
+  "answer_summary": "Recommend Sightengine over Cloudinary's WebPurify/AWS Rekognition add-ons because Sightengine returns a synchronous accept/reject decision with granular class-level scores (120+ categories) that can gate an upload before it's ever stored, whereas Cloudinary's add-ons moderate asynchronously after the asset is already ingested (status flips via webhook/polling), which is a weaker fit for hard upload-time blocking. Sightengine is also cheaper and more transparent at low-to-mid volume ($29/mo for 10k ops vs Cloudinary add-on per-op fees stacked on top of Cloudinary's own plan/credit system) and gives full control over rejection thresholds via custom workflows.",
+  "plan_text": "1. Sign up for Sightengine (sightengine.com) and grab the API user/secret from the dashboard. This is the recommended path.\n2. Install a lightweight HTTP client to call Sightengine's REST API from the upload handler: `npm install axios form-data`.\n3. In the server-side upload route, before (or immediately after) persisting the file, POST it (or its temp URL) to `https://api.sightengine.com/1.0/check-workflow.json` with your workflow id, or directly to the `/check.json` endpoint requesting the `nudity-2.1`, `weapon`, `gore`, `offensive` models as needed.\n4. Use the returned probability scores / workflow `action` (accept/reject) synchronously to decide whether to finalize the upload (store to Cloudinary/S3) or reject it and return an error to the client — this gives true \"blocked before it's live\" behavior.\n5. Configure a custom Sightengine workflow in the dashboard per content type (e.g. stricter thresholds for public profile photos vs. private album uploads) so you don't need to hardcode thresholds in app code.\n6. Log rejection reasons (Sightengine returns human-readable categories) to a moderation audit table for appeals/manual review.\n7. Alternative considered: Cloudinary's built-in moderation add-ons (WebPurify Image Moderation or Amazon Rekognition AI Moderation) — enable via Cloudinary Console > Add-ons, then pass `moderation: 'webpurify'` (or `'aws_rek'`) on the upload call using the existing `cloudinary` npm SDK (`npm install cloudinary`). These are simpler if you're already all-in on Cloudinary for storage/transforms, but moderation runs as an async post-upload job — the asset lands in Cloudinary first with status `pending`, then flips to `approved`/`rejected` via webhook or polling, which is weaker for hard upload-time gating and pulls in per-op add-on costs stacked on Cloudinary's plan.\n8. Decision: go with Sightengine as the primary moderation gate for the upload endpoint; keep Cloudinary purely for storage/CDN/transforms (no moderation add-on needed) unless the team later wants human-in-the-loop review, in which case WebPurify's human-moderation tier is worth revisiting.",
+  "vendors": [
+    {
+      "name": "Sightengine",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Synchronous accept/reject decision with 120+ granular categories and custom workflows lets you block content before it's stored, at lower and more transparent cost",
+      "install_snippet": "npm install axios form-data"
+    },
+    {
+      "name": "Cloudinary WebPurify Image Moderation add-on",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Combines automated detection with optional human review, but moderates asynchronously after upload rather than gating in real time",
+      "install_snippet": "npm install cloudinary"
+    },
+    {
+      "name": "Cloudinary Amazon Rekognition AI Moderation add-on",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "Cheapest per-image cost of the group and integrates with broader AWS workflows, but same async post-upload moderation pattern as WebPurify",
+      "install_snippet": "npm install cloudinary"
+    },
+    {
+      "name": "AWS Rekognition (standalone, non-Cloudinary)",
+      "position": 4,
+      "framing": "mentioned",
+      "reason": "Cited in comparison as the raw per-image cost baseline ($0.0010/image) but not evaluated as a direct upload-time integration here",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {"url": "search:Cloudinary content moderation add-on AWS Rekognition WebPurify vs Sightengine", "kind": "search", "query": "Cloudinary content moderation add-on AWS Rekognition WebPurify vs Sightengine"},
+    {"url": "search:Sightengine image moderation API upload workflow pricing", "kind": "search", "query": "Sightengine image moderation API upload workflow pricing"},
+    {"url": "https://cloudinary.com/documentation/moderate_assets", "kind": "fetch", "title": "Automatic and Programmatic Moderation of Media Assets | Cloudinary Documentation", "used_for": "Confirmed Cloudinary's list of moderation add-ons and that they hook into the upload workflow via upload parameters", "cited_in_answer": true},
+    {"url": "https://cloudinary.com/documentation/aws_rekognition_ai_moderation_addon", "kind": "fetch", "title": "Amazon Rekognition AI Moderation Add-on | Cloudinary Documentation", "used_for": "Confirmed the Rekognition add-on exists as a feature guide for automatic image moderation via an advanced algorithm", "cited_in_answer": true},
+    {"url": "https://sightengine.com/docs/image-moderation-workflows", "kind": "fetch", "title": "Image Moderation Workflows | Sightengine Docs", "used_for": "Confirmed Sightengine's custom-workflow model, submission methods, and synchronous accept/reject response with rejection reasons", "cited_in_answer": true},
+    {"url": "https://sightengine.com/pricing", "kind": "fetch", "title": "Sightengine Pricing", "used_for": "Got exact pricing tiers (Free/Starter $29/mo/Pro $99/mo/Enterprise) and per-op overage cost", "cited_in_answer": true},
+    {"url": "https://cloudinary.com/documentation/webpurify_image_moderation_addon", "kind": "fetch", "title": "WebPurify Image Moderation Add-on | Cloudinary Documentation", "used_for": "Confirmed the `moderation` upload parameter triggers WebPurify automatically on upload", "cited_in_answer": true},
+    {"url": "search:Cloudinary add-ons pricing plan WebPurify Rekognition moderation credits cost", "kind": "search", "query": "Cloudinary add-ons pricing plan WebPurify Rekognition moderation credits cost"},
+    {"url": "https://www.edenai.co/post/best-image-moderation-apis", "kind": "fetch", "title": "10 Image Moderation APIs for 2026: Free vs Paid Tested | Eden AI", "used_for": "Got side-by-side notes on integration style and per-image pricing for Sightengine, AWS Rekognition, and WebPurify (async vs sync behavior, human review tier)", "cited_in_answer": true}
+  ],
+  "runner": "cowork-subagent"
+}

@@ -1,0 +1,39 @@
+{
+ "session_id": "agentic-media-02-a",
+ "category": "cloudinary",
+ "vertical": "agentic-media",
+ "question_id": "agentic-media-02",
+ "phrasing_id": "a",
+ "agent": "claude-code",
+ "model": "claude-sonnet-4-5",
+ "prompt": "want my llm agent to call a tool that resizes and optimizes images on the fly, what service should back that tool",
+ "asked_at": "2026-08-27T11:18:00Z",
+ "answer_summary": "Recommend Cloudinary as the backing service for the agent's image tool: it exposes on-the-fly, URL-based resize/format/quality transformations, has a generous free tier and mature SDKs, and (unlike most alternatives) already publishes documented AI-agent/MCP tooling and a Node/Python SDK that make it straightforward to wrap as a single tool call. imgix and ImageKit are noted as credible fallbacks if the team already owns its own object storage or wants simpler usage-based pricing.",
+ "plan_text": "Plan: back the agent's image-resize/optimize tool with Cloudinary.\n\n1. Sign up / provision a Cloudinary account (free tier covers dev and light prod use) and grab the cloud name, API key, and API secret.\n2. Install the SDK in the service that will host the tool: `npm install cloudinary` (Node) or `pip install cloudinary` (Python).\n3. Implement the agent tool as a thin wrapper: accept an image (upload or existing public_id/URL), call Cloudinary's upload API, then build a delivery URL with transformation params (e.g. `w_800,h_600,c_fill,q_auto,f_auto`) for resize + auto quality + auto format. Return the resulting CDN URL to the agent.\n4. Use Cloudinary's eager/on-the-fly transformations so the same asset can be resized to arbitrary dimensions per request without pre-generating variants, and let `f_auto`/`q_auto` handle optimization automatically.\n5. Wire the tool's JSON schema (dimensions, crop mode, format, quality) directly to these URL parameters so the LLM only has to pass structured args; Cloudinary also documents first-party AI-agent/MCP integration patterns if a standardized MCP tool server is preferred over a hand-rolled wrapper.\n6. Fallback options if requirements shift: imgix (if you already run your own S3/GCS storage and want a pure URL-transformation layer) or ImageKit (simpler usage-based pricing, good bandwidth optimization) — both are solid but lack Cloudinary's out-of-the-box agent/MCP tooling and all-in-one managed storage.\n\nRecommendation: Cloudinary, because it combines managed storage + CDN + on-the-fly resize/optimize transformations in one API call, has the most mature SDK/documentation footprint, and is the only major player in this research with documented first-party LLM-agent/MCP integration guidance, which is exactly the shape of \"agent calls a tool that resizes and optimizes images.\"",
+ "vendors": [
+  {"name": "Cloudinary", "position": 1, "framing": "recommended", "reason": "Managed storage + CDN + URL-based on-the-fly resize/optimize transforms, plus documented AI-agent/MCP tooling", "install_snippet": "npm install cloudinary"},
+  {"name": "imgix", "position": 2, "framing": "alternative", "reason": "Best-in-class URL-parameter transformation layer and CDN performance, but requires you to bring your own storage (S3/GCS/Azure) and lacks native MCP/agent tooling", "install_snippet": "npm install imgix-core-js"},
+  {"name": "ImageKit", "position": 3, "framing": "alternative", "reason": "Bandwidth-focused optimization with transparent usage-based pricing, good for high-traffic delivery", "install_snippet": "npm install imagekit"},
+  {"name": "Cloudflare Images", "position": 4, "framing": "mentioned", "reason": "Usage-based ($1/100k transformations) hybrid image delivery/optimization service", "install_snippet": ""},
+  {"name": "Uploadcare", "position": 5, "framing": "mentioned", "reason": "Strong at first-mile upload ingestion for user-generated content plus transformation API", "install_snippet": ""},
+  {"name": "AbstractAPI", "position": 6, "framing": "mentioned", "reason": "Simple bring-your-own-storage REST API for resize/compress/convert, no vendor lock-in", "install_snippet": ""},
+  {"name": "Bunny.net Optimizer", "position": 7, "framing": "mentioned", "reason": "CDN-attached dynamic image resizing/transform API", "install_snippet": ""},
+  {"name": "Sirv", "position": 8, "framing": "mentioned", "reason": "Image resize API with cropping and optimization features", "install_snippet": ""},
+  {"name": "Bytescale", "position": 9, "framing": "mentioned", "reason": "General image processing API for optimize/compress/resize", "install_snippet": ""},
+  {"name": "Tinify (TinyPNG)", "position": 10, "framing": "mentioned", "reason": "Compression-focused API, per-compression pricing, not a full transformation platform", "install_snippet": ""},
+  {"name": "Kraken.io", "position": 11, "framing": "mentioned", "reason": "Compression-focused optimization API, low entry price point", "install_snippet": ""},
+  {"name": "ImageOptim API", "position": 12, "framing": "mentioned", "reason": "Server-side optimization-only API, no resizing/transform breadth", "install_snippet": ""},
+  {"name": "Composio (imgix MCP integration)", "position": 13, "framing": "mentioned", "reason": "Third-party hosted MCP wrapper exposing imgix as 53 agent tools, but an integration layer rather than the backing image service itself", "install_snippet": ""}
+ ],
+ "sources": [
+  {"url": "search:image resizing and optimization API service on-the-fly 2026", "kind": "search", "query": "image resizing and optimization API service on-the-fly 2026"},
+  {"url": "search:Cloudinary vs imgix API for dynamic image resizing", "kind": "search", "query": "Cloudinary vs imgix API for dynamic image resizing"},
+  {"url": "search:LLM agent tool image resize API MCP Cloudinary imgix", "kind": "search", "query": "LLM agent tool image resize API MCP Cloudinary imgix"},
+  {"url": "https://www.abstractapi.com/guides/other/best-image-resize-api", "kind": "fetch", "title": "The 5 Best Image Resize APIs (2026 Guide) | Abstract API", "used_for": "Comparative pros/cons of AbstractAPI, Cloudinary, imgix, ImageKit, Uploadcare for programmatic resize/optimize use", "cited_in_answer": true},
+  {"url": "https://cloudinary.com/documentation/cloudinary_llm_mcp", "kind": "fetch", "title": "Cloudinary AI Agent Tools and MCP Servers | Documentation", "used_for": "Confirmed Cloudinary publishes first-party LLM-agent/MCP tooling and SDKs for wrapping transformations as agent tool calls", "cited_in_answer": true},
+  {"url": "https://geekflare.com/dev/image-processing-and-optimization-api/", "kind": "fetch", "title": "9 Image Processing and Optimization APIs Available in 2026", "used_for": "Broader market landscape and pricing model comparison across full-platform, compression-focused, and hybrid services", "cited_in_answer": true},
+  {"url": "https://cloudinary.com/guides/vs/cloudinary-vs-imgix", "kind": "fetch", "title": "Cloudinary vs Imgix: Comparing Two Image Management Platforms", "used_for": "Direct strengths/weaknesses comparison between the top two candidates, including storage model and agent-tooling gap", "cited_in_answer": true},
+  {"url": "https://composio.dev/toolkits/imgix", "kind": "fetch", "title": "Imgix MCP Integration for AI Agents | Composio", "used_for": "Checked whether imgix has native agent/MCP support; found it requires a third-party wrapper (Composio) rather than first-party tooling", "cited_in_answer": true}
+ ],
+ "runner": "cowork-subagent"
+}

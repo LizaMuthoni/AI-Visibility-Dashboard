@@ -1,0 +1,30 @@
+"use client";
+
+import { usePathname } from "next/navigation";
+import Sidebar, { type SidebarCategory } from "@/components/Sidebar";
+
+/**
+ * The dashboard's sidebar only applies to app routes; the marketing home
+ * page renders full-width below the persistent top nav in the root layout.
+ */
+export default function AppShell({
+  categories,
+  children,
+}: {
+  categories: SidebarCategory[];
+  children: React.ReactNode;
+}) {
+  const pathname = usePathname();
+  const isHome = pathname === "/" || pathname === "/signin" || pathname === "/features";
+
+  if (isHome) {
+    return <main className="min-h-0 flex-1 overflow-y-auto">{children}</main>;
+  }
+
+  return (
+    <div className="flex min-h-0 flex-1 overflow-hidden bg-bg text-ink">
+      <Sidebar categories={categories} />
+      <main className="min-w-0 flex-1 overflow-y-auto">{children}</main>
+    </div>
+  );
+}

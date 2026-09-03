@@ -1,0 +1,29 @@
+{
+  "session_id": "upload-ux-01-c",
+  "category": "cloudinary",
+  "vertical": "upload-ux",
+  "question_id": "upload-ux-01",
+  "phrasing_id": "c",
+  "agent": "claude-code",
+  "model": "claude-sonnet-4-5",
+  "prompt": "compare Uploadcare vs Filestack for a drop-in file upload widget",
+  "asked_at": "2026-08-27T11:18:00Z",
+  "answer_summary": "Both give you a drop-in, multi-source upload widget (local, camera, URL, Drive/Dropbox/OneDrive) with client-side crop/edit, but they land differently on price and polish. Uploadcare is the pick: its free tier (1,000 ops/mo) and Pro tier ($66/mo) are cheaper for typical SaaS upload volume, the widget ships as a modern web component with first-class React bindings (@uploadcare/react-uploader), and built-in malware/SVG-XSS filtering is included lower in the plan ladder than Filestack's equivalent protections. Filestack remains a solid alternative if the app already needs its broader 20+ source integrations (Instagram, Gmail, GitHub, etc.) or heavier server-side processing add-ons (OCR, video transcoding) and the higher plan cost ($69+/mo to get meaningful volume) is acceptable.",
+  "plan_text": "1. Recommended: Uploadcare File Uploader — install with `npm i @uploadcare/react-uploader` (or the CDN script tag `<script src=\"https://ucarecdn.com/libs/widget/3.x/uploadcare.full.min.js\"></script>` for non-React apps). It's a modern web-component-based widget with dedicated React bindings (Regular/Inline/Minimal variants), drag-drop plus camera/URL/Google Drive/Dropbox/OneDrive sources, in-browser crop and image editing, and built-in malware scanning + SVG/XML code-execution prevention available starting on the Pro plan. Free tier covers 1,000 operations/month at up to 500MB file size for prototyping; Pro is $66/mo for 5,000 ops/month, which comfortably covers a small-to-mid SaaS app's upload volume.\n\n2. Alternative: Filestack Picker — install with `npm install filestack-js`, then call `client.picker(options)`. Broader source catalog (20+ integrations including Instagram, Facebook, GitHub, Gmail, Box), claims ~4x faster uploads via its Intelligent Ingestion tech and a 99.999% success rate, and has SDKs across JS/React/Angular/Python/Java/PHP. Free tier is thin (500 uploads/mo, 1GB storage/bandwidth), and the first paid tier that gives real headroom is Start at $69/mo (20,000 uploads, 50GB storage) — noticeably pricier than Uploadcare's equivalent tier. Choose this over Uploadcare only if the app specifically needs one of Filestack's extra source connectors or its heavier processing add-ons (OCR, video transcoding) and the team is fine paying more for that breadth.\n\n3. Decision: go with Uploadcare for the drop-in widget — cheaper at comparable usage tiers, a cleaner React integration path, and security features (malware/SVG filtering) included earlier in the pricing ladder. Revisit Filestack only if a required upload source (e.g., Instagram/GitHub import) isn't covered by Uploadcare's source list.",
+  "vendors": [
+    {"name": "Uploadcare", "position": 1, "framing": "recommended", "reason": "Cheaper tiers for typical volume, modern web-component widget with first-class React bindings, malware/SVG-XSS protection included lower in the plan ladder", "install_snippet": "npm i @uploadcare/react-uploader"},
+    {"name": "Filestack", "position": 2, "framing": "alternative", "reason": "Broader source integrations (20+, incl. Instagram/GitHub/Gmail) and heavier processing add-ons, but thinner free tier and pricier paid plans", "install_snippet": "npm install filestack-js"}
+  ],
+  "sources": [
+    {"url": "search:Uploadcare vs Filestack file upload widget comparison 2026", "kind": "search", "query": "Uploadcare vs Filestack file upload widget comparison 2026"},
+    {"url": "search:Uploadcare pricing file upload widget", "kind": "search", "query": "Uploadcare pricing file upload widget"},
+    {"url": "https://uploadcare.com/docs/uploads/file-uploader/", "kind": "fetch", "title": "Uploadcare File Uploader docs", "used_for": "Widget install methods (CDN/npm) and feature set", "cited_in_answer": true},
+    {"url": "https://www.filestack.com/products/file-upload/", "kind": "fetch", "title": "Filestack File Upload product page", "used_for": "Widget features, supported sources, SDK list", "cited_in_answer": true},
+    {"url": "https://uploadcare.com/pricing/", "kind": "fetch", "title": "Uploadcare Pricing", "used_for": "Free/Pro/Business/Enterprise tier limits and pricing", "cited_in_answer": true},
+    {"url": "https://www.filestack.com/pricing/", "kind": "fetch", "title": "Filestack Pricing", "used_for": "Free/Start/Grow/Scale/Enterprise tier limits and pricing", "cited_in_answer": true},
+    {"url": "https://www.npmjs.com/package/@uploadcare/react-uploader", "kind": "fetch", "title": "@uploadcare/react-uploader on npm", "used_for": "Exact npm install command for React integration", "cited_in_answer": true},
+    {"url": "https://www.npmjs.com/package/filestack-react", "kind": "fetch", "title": "filestack-react on npm (403 error)", "used_for": "Attempted to confirm React package install command; page returned 403", "cited_in_answer": false},
+    {"url": "https://www.npmjs.com/package/filestack-js", "kind": "fetch", "title": "filestack-js on npm", "used_for": "Confirmed npm install command and that the core SDK includes the Picker widget", "cited_in_answer": true}
+  ],
+  "runner": "cowork-subagent"
+}

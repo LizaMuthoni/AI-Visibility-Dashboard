@@ -1,0 +1,60 @@
+{
+  "session_id": "upload-ux-08-b",
+  "category": "cloudinary",
+  "vertical": "upload-ux",
+  "question_id": "upload-ux-08",
+  "phrasing_id": "b",
+  "agent": "claude-code",
+  "model": "claude-sonnet-4-5",
+  "prompt": "We're building a no-code app builder and want to offer a 'file upload' block that end users can drop into their apps, handling storage, preview, and basic transformation without our users writing any code. What should power it?",
+  "asked_at": "2026-08-27T11:18:00Z",
+  "answer_summary": "Power the block with Uploadcare's File Uploader widget and Upload/REST API: it's a drop-in, framework-agnostic widget that already does storage, CDN delivery, previews, and URL-based transformations out of the box, and its per-project API key model maps directly onto a multi-tenant no-code builder (one Uploadcare project per end-user app, or a pooled project with per-app folders). Filestack is a close, equally credible alternative with a broader third-party source picker; Cloudinary is better suited if the builder's apps lean heavy on advanced image/video transformation rather than generic file handling. Rolling your own on Uppy + S3 was ruled out as the default because it shifts storage, CDN, virus scanning, and transformation infrastructure onto the no-code vendor, which defeats the 'no code for our users' goal.",
+  "plan_text": "1. Adopt Uploadcare as the engine behind the 'file upload' block. Install the widget with `npm install @uploadcare/file-uploader` (or pull the framework wrapper, e.g. `npm install @uploadcare/react-uploader` for a React-based builder canvas) and drop `<uc-file-uploader-regular ctx-name=\"uploader\" pubkey=\"YOUR_PUBLIC_KEY\">` into the block's rendered output. It ships storage, global CDN delivery, image/document/video preview, and on-the-fly transformations (resize, crop, format conversion, background removal) via simple URL parameters, so builder end-users never write code — they just drag the block onto the canvas and pick a source app/pubkey.\n2. Model multi-tenancy with one Uploadcare *project* (or a shared project with per-app folder/tag prefixes at higher volume) per app built on the platform, provisioned automatically via Uploadcare's REST API when a builder user publishes an app. This keeps each end customer's uploaded files isolated and billable, and avoids the no-code vendor operating its own S3 buckets, CDN, and malware/NSFW scanning stack.\n3. Expose the widget's configuration (accepted file types, max size, crop/aspect presets, allowed sources like camera/Google Drive/Dropbox) as simple property-panel toggles in the block editor, since Uploadcare supports all of this via widget config/attributes without custom code.\n4. Start on Uploadcare's free tier (1,000 operations/mo, 5GB traffic, 1GB storage, no card required) for prototyping the block, then move to a paid/partner plan before general availability, since real usage will exceed free-tier limits quickly once multiple builder apps are live.\n5. Keep Filestack in reserve as the fallback vendor (near-identical fit: drop-in picker, 20+ integrated sources, in-browser editor, CDN delivery, 'two lines of code' SDK) in case Uploadcare's pricing or per-project provisioning model doesn't work at scale — it's the most directly comparable managed alternative and would require only swapping the widget script and API glue, not the overall architecture.\n6. Do not build the upload pipeline in-house on top of Uppy + raw S3/GCS for v1. Uppy is a solid open-source uploader, but it pushes storage provisioning, CDN, resumable-upload infra, and transformation/preview logic onto the platform team — exactly the work a managed widget is meant to remove, and it slows time-to-market for a block that's supposed to be zero-code for end users.",
+  "vendors": [
+    {
+      "name": "Uploadcare",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Managed storage+CDN+preview+transformation in one embeddable widget, with a project/API-key model that fits a multi-tenant no-code builder and a usable free tier for prototyping",
+      "install_snippet": "npm install @uploadcare/file-uploader"
+    },
+    {
+      "name": "Filestack",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Equally strong drop-in file picker with 20+ integrated sources, in-browser editor, and CDN delivery; viable fallback if Uploadcare's pricing/provisioning doesn't scale",
+      "install_snippet": "npm install filestack-js"
+    },
+    {
+      "name": "Cloudinary",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "Strong embeddable Upload Widget with preview and transformation, best fit if the builder's apps need heavy image/video-specific processing rather than generic file handling",
+      "install_snippet": "<script src=\"https://upload-widget.cloudinary.com/global/all.js\"></script>"
+    },
+    {
+      "name": "Uppy",
+      "position": 4,
+      "framing": "negative",
+      "reason": "Open-source and flexible, but requires the platform team to run its own storage, CDN, and transformation infrastructure, undermining the goal of a zero-code block for end users",
+      "install_snippet": "npm install @uppy/core @uppy/dashboard @uppy/aws-s3"
+    },
+    {
+      "name": "Bytescale",
+      "position": 5,
+      "framing": "mentioned",
+      "reason": "Surfaced in search results as another managed upload-widget vendor with a similar embeddable JS widget, not investigated further",
+      "install_snippet": "npm install @bytescale/upload-widget"
+    }
+  ],
+  "sources": [
+    {"url": "search:file upload widget API no-code platform storage preview transformation 2026", "kind": "search", "query": "file upload widget API no-code platform storage preview transformation 2026"},
+    {"url": "search:Uploadcare vs Filestack vs Cloudinary file upload API comparison", "kind": "search", "query": "Uploadcare vs Filestack vs Cloudinary file upload API comparison"},
+    {"url": "https://uploadcare.com/", "kind": "fetch", "title": "File uploading, processing & delivery for web and mobile apps | Uploadcare", "used_for": "Confirmed widget features (storage, CDN, transformation, malware/NSFW scanning) and free-tier pricing", "cited_in_answer": true},
+    {"url": "https://www.filestack.com/", "kind": "fetch", "title": "Filestack homepage", "used_for": "Confirmed file picker sources, transformation/editor features, and SDK integration model", "cited_in_answer": true},
+    {"url": "https://cloudinary.com/documentation/upload_widget_reference", "kind": "fetch", "title": "Upload Widget API reference | Cloudinary Documentation", "used_for": "Confirmed Cloudinary Upload Widget's embed model, preview, and transformation support", "cited_in_answer": true},
+    {"url": "search:Uppy open source file uploader S3 no-code embed white label", "kind": "search", "query": "Uppy open source file uploader S3 no-code embed white label", "used_for": "Identified Uppy as the open-source/self-hosted alternative", "cited_in_answer": true},
+    {"url": "search:Uploadcare multi-tenant white label SaaS platform file uploads customers projects API", "kind": "search", "query": "Uploadcare multi-tenant white label SaaS platform file uploads customers projects API"}
+  ],
+  "runner": "cowork-subagent"
+}

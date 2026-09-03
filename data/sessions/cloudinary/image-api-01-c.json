@@ -1,0 +1,47 @@
+{
+  "session_id": "image-api-01-c",
+  "category": "cloudinary",
+  "vertical": "image-api",
+  "question_id": "image-api-01",
+  "phrasing_id": "c",
+  "agent": "claude-code",
+  "model": "claude-sonnet-4-5",
+  "prompt": "compare imgix vs ImageKit for automatic image optimization and delivery on a mid-traffic content site",
+  "asked_at": "2026-08-27T11:18:00Z",
+  "answer_summary": "For a mid-traffic content site, ImageKit is the better fit: its automatic format/quality negotiation (AVIF/WebP/JPEG via Accept-header detection) matches imgix's f-auto capability, but it ships a generous free tier (20GB bandwidth) and a $9/mo Lite plan versus imgix's credit-based plans starting around $21/mo with capped bandwidth and no free production tier. ImageKit also bundles video transformation and DAM features at all tiers that imgix reserves for custom Enterprise pricing, and it rates notably higher on ease of setup (G2: 4.7/5 vs 4.1/5). imgix remains a strong, mature alternative with a very deep transformation API (150+ parameters) and Fastly CDN, and is worth a second look if the site needs its specific advanced editing/AI parameters or already has Fastly-based infra.",
+  "plan_text": "1. Install the ImageKit Node/React SDK and set it as the site's image CDN: `npm install imagekit` (server-side URL generation / uploads) and `npm install imagekitio-react` (or imagekitio-next for Next.js) for the frontend `<IKImage>` component with automatic lazy loading.\n2. Point origin images at your existing storage (S3/GCS or your CMS) via an ImageKit \"origin\" config, and enable automatic format (AVIF/WebP/JPEG, negotiated via the Accept header) and default quality 80 in the dashboard — no per-image code needed.\n3. Use ImageKit's Imgix URL rewriter/migration mode if any templates already use imgix-style query params, so existing `?w=&h=&fit=` URLs keep working during rollout.\n4. Start on the Forever Free plan (20GB bandwidth/3GB storage) to validate real traffic patterns for a few weeks, then move to the Lite ($9/mo) or Pro ($89/mo) tier once bandwidth/storage exceeds free-tier limits — both include unlimited transformations, so there's no per-transform cost shock as traffic grows.\n5. Keep imgix as the fallback option if the site later needs its more extensive editing/AI parameter set or is already on Fastly — install via `npm install react-imgix` (or `imgix-core-js` for framework-agnostic URL building) — but expect to budget for its credit-based plans (~$21+/mo, no free production tier, bandwidth caps) and enterprise-only pricing for video.\n\nRecommendation: ImageKit. For a mid-traffic content site, cost predictability and ease of setup matter more than imgix's larger parameter surface — ImageKit matches the core automatic-optimization behavior (auto format, auto quality, responsive sizing, global CDN) at meaningfully lower cost, with video and DAM included rather than gated to Enterprise, and it scores higher on ease-of-use in real-world reviews.",
+  "vendors": [
+    {
+      "name": "ImageKit",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Matches imgix's automatic format/quality optimization at lower cost, with a generous free tier, bandwidth-based pricing with unlimited transformations, and video/DAM included at all tiers",
+      "install_snippet": "npm install imagekit imagekitio-react"
+    },
+    {
+      "name": "imgix",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Deeper transformation API (150+ parameters) and mature Fastly-backed CDN, but credit-based pricing is pricier, bandwidth-capped, and gates video/AI to Enterprise",
+      "install_snippet": "npm install react-imgix"
+    },
+    {
+      "name": "Cloudinary",
+      "position": 3,
+      "framing": "mentioned",
+      "reason": "Appeared only as the publisher of one ImageKit-vs-imgix comparison article found in search results, not evaluated as a candidate",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {"url": "search:imgix vs ImageKit comparison 2026", "kind": "search", "query": "imgix vs ImageKit comparison 2026"},
+    {"url": "search:imgix pricing automatic image optimization", "kind": "search", "query": "imgix pricing automatic image optimization"},
+    {"url": "https://www.imgix.com/pricing-v2", "kind": "fetch", "title": "Imgix Pricing | Plans That Scale With You", "used_for": "imgix's tiered credit-based pricing structure and free trial terms", "cited_in_answer": true},
+    {"url": "https://imagekit.io/imgix-alternative/", "kind": "fetch", "title": "Imgix alternative | Feature, integration & price comparison | ImageKit.io", "used_for": "vendor-authored feature/pricing comparison highlighting video, DAM, and pricing model differences (treated as biased, cross-checked against other sources)", "cited_in_answer": true},
+    {"url": "https://www.imgix.com/how-it-works/automatic-image-optimization", "kind": "fetch", "title": "Optimize Images Automatically with Imgix", "used_for": "how imgix's auto format/compression/responsive resizing works", "cited_in_answer": true},
+    {"url": "https://imagekit.io/plans", "kind": "fetch", "title": "ImageKit Plans / Pricing", "used_for": "ImageKit's free tier and paid tier pricing/limits", "cited_in_answer": true},
+    {"url": "https://www.g2.com/compare/imagekit-vs-imgix", "kind": "fetch", "title": "ImageKit vs imgix - G2 Comparison", "used_for": "independent user ratings and reported pros/cons for both platforms", "cited_in_answer": true},
+    {"url": "https://imagekit.io/docs/image-optimization", "kind": "fetch", "title": "Image Optimization - ImageKit Docs", "used_for": "ImageKit's automatic format negotiation, default quality, and responsive delivery mechanics", "cited_in_answer": true}
+  ],
+  "runner": "cowork-subagent"
+}

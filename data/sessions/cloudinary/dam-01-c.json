@@ -1,0 +1,40 @@
+{
+  "session_id": "dam-01-c",
+  "category": "cloudinary",
+  "vertical": "dam",
+  "question_id": "dam-01",
+  "phrasing_id": "c",
+  "agent": "claude-code",
+  "model": "claude-sonnet-4-5",
+  "prompt": "compare Bynder vs Brandfolder for enterprise brand asset management",
+  "asked_at": "2026-08-27T11:18:00Z",
+  "answer_summary": "Both are credible enterprise DAM/brand asset management platforms, but Bynder is the stronger pick for a true enterprise rollout: it has a larger enterprise customer base (4,000+ orgs including Spotify, Target, Mazda), a composable MACH/headless architecture with 155+ pre-built integrations, OAuth2 APIs and official SDKs (e.g. npm install @bynder/bynder-js-sdk), and meaningfully higher customer-support scores. Brandfolder (now part of Smartsheet) is a strong alternative, especially for teams already standardized on Smartsheet/Canva, but reviewers flag rising, less transparent pricing at scale.",
+  "plan_text": "1. Evaluate Bynder as the primary candidate. It's an AI-powered enterprise DAM (4,000+ customers, incl. Spotify, Target, Mazda) with centralized asset management, AI search/tagging, content workflow tooling, and a composable MACH-Alliance architecture. Developer access is via OAuth 2.0 REST APIs plus official SDKs, e.g. install with `npm install @bynder/bynder-js-sdk`, then authenticate with a permanent token and call methods like bynder.getMediaList(). Bynder offers 155+ pre-built marketplace integrations (Salesforce, Adobe GenStudio, Dropbox, Shopify, etc.) and scored higher on support quality (9.3 vs 8.8) in third-party comparisons.\n2. Evaluate Brandfolder as the alternative. Now part of Smartsheet, it offers an intuitive UI, AI-driven auto-tagging, a Smart CDN for embedding assets, Brandguide for brand guidelines, and API access via Smartsheet's developer platform. It integrates tightly with Smartsheet and Canva, and reviewers rate its interface as easier to use, but multiple reviews cite steep, less transparent enterprise pricing.\n3. Recommendation: choose Bynder for enterprise brand asset management. For an enterprise deployment that needs governance at scale, a headless/composable architecture to slot into an existing MarTech/CMS stack, deep API/SDK access, and strong dedicated support, Bynder is the safer long-term platform. Prototype the integration immediately with `npm install @bynder/bynder-js-sdk`, wire up OAuth2 (permanent token) against the Bynder portal, and pull a test asset list via bynder.getMediaList({ type: 'image', limit: 9, page: 1 }) before committing to a full rollout.\n4. Exception: if the organization is already standardized on Smartsheet for creative/project workflow, evaluate Brandfolder first since it plugs directly into that existing ecosystem — but budget extra time for a pricing/contract review given reported cost increases at renewal.",
+  "vendors": [
+    {
+      "name": "Bynder",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Larger enterprise customer base, composable MACH architecture, richer API/SDK ecosystem, and higher support scores make it the safer enterprise-scale pick",
+      "install_snippet": "npm install @bynder/bynder-js-sdk"
+    },
+    {
+      "name": "Brandfolder",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Easier-to-use interface and tight Smartsheet/Canva integration, but reviewers flag opaque and rising enterprise pricing",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {"url": "search:Bynder vs Brandfolder enterprise brand asset management 2026", "kind": "search", "query": "Bynder vs Brandfolder enterprise brand asset management 2026"},
+    {"url": "search:Bynder API integration developer documentation", "kind": "search", "query": "Bynder API integration developer documentation"},
+    {"url": "https://www.g2.com/compare/bynder-vs-brandfolder", "kind": "fetch", "title": "Bynder vs Brandfolder Comparison - G2", "used_for": "Ratings, pricing perception, feature strengths, support scores, target audience for both vendors", "cited_in_answer": true},
+    {"url": "https://www.bynder.com/en/", "kind": "fetch", "title": "Bynder - Enterprise DAM Platform", "used_for": "Core features, integrations, AI capabilities, and target enterprise customers for Bynder", "cited_in_answer": true},
+    {"url": "https://brandfolder.com/", "kind": "fetch", "title": "Brandfolder - Digital Asset Management", "used_for": "Core features, API/integration model, target customers, and pricing approach for Brandfolder", "cited_in_answer": true},
+    {"url": "https://developer.bynder.com/", "kind": "fetch", "title": "Bynder Developer Portal (redirected)", "used_for": "Confirming redirect to developers.bynder.com for SDK/API docs", "cited_in_answer": false},
+    {"url": "https://developers.bynder.com/", "kind": "fetch", "title": "Bynder Developers - API & SDKs", "used_for": "Auth method (OAuth 2.0), available SDKs, and API capability overview", "cited_in_answer": true},
+    {"url": "https://www.npmjs.com/package/@bynder/bynder-js-sdk", "kind": "fetch", "title": "@bynder/bynder-js-sdk - npm", "used_for": "Exact install command and basic usage code for the Bynder JS SDK", "cited_in_answer": true}
+  ],
+  "runner": "cowork-subagent"
+}

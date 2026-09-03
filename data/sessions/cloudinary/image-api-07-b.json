@@ -1,0 +1,62 @@
+{
+  "session_id": "image-api-07-b",
+  "category": "cloudinary",
+  "vertical": "image-api",
+  "question_id": "image-api-07",
+  "phrasing_id": "b",
+  "agent": "claude-code",
+  "model": "claude-sonnet-4-5",
+  "prompt": "I have a Django app (Python) with user-uploaded photos and need automatic thumbnail generation, format optimization, and CDN delivery, ideally with a Python SDK or simple REST calls instead of maintaining Pillow-based resizing myself. What should I use?",
+  "asked_at": "2026-08-27T11:18:00Z",
+  "answer_summary": "Recommend Cloudinary: use django-cloudinary-storage as the ImageField/FileField storage backend plus the official cloudinary Python SDK, which together replace hand-rolled Pillow resizing with URL-based transformations, automatic thumbnailing, f_auto/q_auto format and quality optimization, and CDN delivery out of the box. It's the most mature, Django-specific integration (dedicated storage backend, template tags, management commands) with a generous free tier, so it needs the least custom glue code. ImageKit is noted as a solid alternative with a comparable Python SDK and lower/simpler pricing if Cloudinary's cost or feature surface is a concern.",
+  "plan_text": "1. Install the Cloudinary Django integration: `pip install django-cloudinary-storage cloudinary` (adds the official `cloudinary` Python SDK plus a Django storage backend built specifically for ImageField/FileField).\n2. In settings.py, add `cloudinary_storage` and `cloudinary` to INSTALLED_APPS (cloudinary_storage before django.contrib.staticfiles), set CLOUDINARY_STORAGE = {CLOUD_NAME, API_KEY, API_SECRET} from your Cloudinary dashboard, and point STORAGES['default']['BACKEND'] (or DEFAULT_FILE_STORAGE on older Django) to 'cloudinary_storage.storage.MediaCloudinaryStorage'.\n3. Keep your existing ImageField definitions as-is -- uploads now go straight to Cloudinary's storage/CDN instead of local disk, so no Pillow-based save-time resizing code is needed.\n4. Generate thumbnails and responsive variants on the fly via URL parameters or the Python SDK's CloudinaryImage/CloudinaryResource helpers (e.g. width/height/crop transformations) rather than pre-generating fixed sizes -- this replaces manual Pillow thumbnail logic entirely.\n5. Turn on automatic format and quality optimization by adding f_auto,q_auto to transformation URLs (or as a default in CLOUDINARY_STORAGE) so each browser gets WebP/AVIF/JPEG automatically at the smallest acceptable quality.\n6. Serve all images through Cloudinary's built-in CDN URLs (no separate CDN setup needed) -- update templates to use {% cloudinary %} template tags or the generated .url property instead of MEDIA_URL paths.\n7. If cost or vendor lock-in becomes a concern later, ImageKit (`pip install imagekitio`) is a solid drop-in alternative with a comparable Python SDK, URL-based transformations, and CDN delivery -- worth a look if Cloudinary's pricing/feature set doesn't fit, but Cloudinary is the better starting point given its dedicated, mature Django storage backend.",
+  "vendors": [
+    {
+      "name": "Cloudinary",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Has a purpose-built Django storage backend (django-cloudinary-storage) plus official Python SDK, covering thumbnailing, f_auto/q_auto optimization, and CDN delivery with minimal glue code",
+      "install_snippet": "pip install django-cloudinary-storage cloudinary"
+    },
+    {
+      "name": "ImageKit",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Comparable Python SDK with URL-based transformations and CDN delivery, often cited as a lower-cost alternative to Cloudinary",
+      "install_snippet": "pip install imagekitio"
+    },
+    {
+      "name": "imgix",
+      "position": 3,
+      "framing": "mentioned",
+      "reason": "Frequently compared against Cloudinary as an image CDN/transformation service in search results, though no dedicated Django storage package was found for it",
+      "install_snippet": ""
+    },
+    {
+      "name": "Cloudflare Images",
+      "position": 4,
+      "framing": "mentioned",
+      "reason": "Appeared in image CDN comparison articles as another resizing/CDN option",
+      "install_snippet": ""
+    },
+    {
+      "name": "sorl-thumbnail",
+      "position": 5,
+      "framing": "negative",
+      "reason": "A Django package for local Pillow-based thumbnail generation -- exactly the self-maintained approach the developer wants to avoid, so not recommended here",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {"url": "search:Django image upload automatic thumbnail generation format optimization CDN 2026", "kind": "search", "query": "Django image upload automatic thumbnail generation format optimization CDN 2026"},
+    {"url": "search:Cloudinary vs imgix Python SDK Django image resizing CDN", "kind": "search", "query": "Cloudinary vs imgix Python SDK Django image resizing CDN"},
+    {"url": "search:cloudinary django integration pip install cloudinary-python thumbnail CDN", "kind": "search", "query": "cloudinary django integration pip install cloudinary-python thumbnail CDN"},
+    {"url": "search:ImageKit Django python SDK image optimization CDN pricing", "kind": "search", "query": "ImageKit Django python SDK image optimization CDN pricing"},
+    {"url": "search:django-cloudinary-storage pypi ImageField storage backend", "kind": "search", "query": "django-cloudinary-storage pypi ImageField storage backend"},
+    {"url": "https://cloudinary.com/documentation/django_integration", "kind": "fetch", "title": "Python SDK - Python Upload + Image, Video Transformations | Documentation", "used_for": "Confirmed Cloudinary's Python/Django SDK covers upload, transformations, f_auto/q_auto optimization, and CDN delivery", "cited_in_answer": true},
+    {"url": "https://pypi.org/project/cloudinary/", "kind": "fetch", "title": "cloudinary · PyPI", "used_for": "Got the exact pip install command and current package version for the Cloudinary Python SDK", "cited_in_answer": true},
+    {"url": "https://imagekit.io/docs/integration/python", "kind": "fetch", "title": "Python ImageKit SDK", "used_for": "Confirmed ImageKit's Python SDK install command, upload methods, and transformation/CDN support as an alternative", "cited_in_answer": true},
+    {"url": "https://github.com/klis87/django-cloudinary-storage", "kind": "fetch", "title": "django-cloudinary-storage README", "used_for": "Got exact Django settings.py configuration (INSTALLED_APPS, STORAGES backend) for wiring Cloudinary as the ImageField storage backend", "cited_in_answer": true}
+  ],
+  "runner": "cowork-subagent"
+}

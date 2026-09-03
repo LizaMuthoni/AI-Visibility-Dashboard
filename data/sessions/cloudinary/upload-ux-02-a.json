@@ -1,0 +1,54 @@
+{
+  "session_id": "upload-ux-02-a",
+  "category": "cloudinary",
+  "vertical": "upload-ux",
+  "question_id": "upload-ux-02",
+  "phrasing_id": "a",
+  "agent": "claude-code",
+  "model": "claude-sonnet-4-5",
+  "prompt": "need a simple avatar upload feature for my saas app, what should i use",
+  "asked_at": "2026-08-27T11:18:00Z",
+  "answer_summary": "Recommended Cloudinary's Upload Widget + SDK for the avatar feature because it bundles the upload UI, automatic cropping/resizing to a square avatar, image optimization, and CDN delivery in one free-tier service, avoiding the need to stand up S3 + a resizing pipeline yourself. Uploadcare and UploadThing were noted as close alternatives with similar free tiers, and raw S3 presigned uploads were mentioned as the DIY baseline Cloudinary/UploadThing are positioned against.",
+  "plan_text": "1. Install the Cloudinary SDK and use its Upload Widget for the avatar picker: `npm install cloudinary` (server-side SDK) plus the hosted Upload Widget script for the client (or a framework wrapper like `next-cloudinary`). No separate resizing/CDN infra needed.\n2. Configure an unsigned or signed upload preset scoped to avatars (max file size, allowed formats: jpg/png/webp) in the Cloudinary dashboard, and set an eager transformation (e.g. c_fill,g_face,w_256,h_256) so every avatar is auto-cropped to a square, face-centered thumbnail on upload.\n3. On the client, drop in the Upload Widget (or a simple `<input type=\"file\">` + cloudinary-react/next-cloudinary component) so users can select/drag an image; on success you get back a secure_url + public_id to store on the user's profile record in your DB.\n4. Serve the avatar via Cloudinary's CDN URL with on-the-fly transformations (e.g. append `w_64,h_64,c_fill` for a nav-bar-sized thumbnail vs `w_256` for a profile page) instead of storing multiple resized copies yourself.\n5. Stay on Cloudinary's free tier (25 credits/month = ~1GB storage + 1GB bandwidth + 1,000 transforms) while validating the feature; upgrade to the Plus plan (~$89/mo) only if avatar volume grows significantly.\n\nRecommendation: use Cloudinary. For \"simple avatar upload,\" the value isn't just storage — it's the widget UI, automatic square/face-cropping, format optimization, and CDN delivery all coming for free out of the box, which is exactly the boilerplate you'd otherwise have to hand-roll on top of raw S3. Uploadcare and UploadThing are reasonable alternatives with comparable free tiers and less image-transformation depth, and UploadThing is explicitly positioned as an easier alternative to the DIY S3-presigned-URL approach — but Cloudinary's widget + transformation API is the most turnkey fit for an avatar-specifically feature.",
+  "vendors": [
+    {
+      "name": "Cloudinary",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Bundles an upload widget, automatic face-centered cropping/resizing, format optimization, and CDN delivery in one free-tier product, purpose-built for avatar/profile-picture use cases",
+      "install_snippet": "npm install cloudinary"
+    },
+    {
+      "name": "Uploadcare",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Lightweight File Uploader widget with a comparable free tier (1,000 ops/5GB traffic/1GB storage) and files immediately usable with no intermediate steps",
+      "install_snippet": ""
+    },
+    {
+      "name": "UploadThing",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "Type-safe, developer-friendly alternative to raw S3 for Next.js apps; server-side auth + hosted upload with a free 2GB tier, but less built-in image transformation than Cloudinary",
+      "install_snippet": ""
+    },
+    {
+      "name": "AWS S3 (presigned URLs)",
+      "position": 4,
+      "framing": "mentioned",
+      "reason": "The DIY baseline approach that Cloudinary/UploadThing are positioned as simpler alternatives to; requires building your own resizing/CDN pipeline",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {"url": "search:simple avatar upload SaaS app image upload service 2026", "kind": "search", "query": "simple avatar upload SaaS app image upload service 2026"},
+    {"url": "search:Cloudinary vs Uploadcare vs S3 presigned URL avatar upload", "kind": "search", "query": "Cloudinary vs Uploadcare vs S3 presigned URL avatar upload"},
+    {"url": "https://cloudinary.com/documentation/upload_widget", "kind": "fetch", "title": "Cloudinary Upload Widget Documentation", "used_for": "Confirmed the Upload Widget's features: multi-source upload, cropping/gravity, post-upload transforms, CDN delivery, and a dedicated profile-picture sample project", "cited_in_answer": true},
+    {"url": "https://uploadcare.com/solutions/user-avatar/", "kind": "fetch", "title": "Uploadcare avatar solution page (404)", "used_for": "Attempted to check Uploadcare's dedicated avatar use-case page; page returned 404 so fell back to the homepage", "cited_in_answer": false},
+    {"url": "https://uploadcare.com/", "kind": "fetch", "title": "Uploadcare homepage", "used_for": "Confirmed Uploadcare's File Uploader widget, framework support, and free tier limits (1,000 ops/5GB traffic/1GB storage)", "cited_in_answer": true},
+    {"url": "https://uploadthing.com/", "kind": "fetch", "title": "UploadThing homepage", "used_for": "Confirmed UploadThing's positioning as an S3 alternative, its fileRouter/auth model, and free/paid pricing tiers", "cited_in_answer": true},
+    {"url": "https://cloudinary.com/pricing", "kind": "fetch", "title": "Cloudinary Pricing", "used_for": "Confirmed the free-forever tier (25 credits/month) and Plus plan pricing (~$89/month) to size the recommendation for a small SaaS", "cited_in_answer": true},
+    {"url": "https://www.npmjs.com/package/cloudinary", "kind": "fetch", "title": "cloudinary npm package (403 error)", "used_for": "Attempted to confirm the exact npm install command for the Cloudinary server SDK; fetch blocked with a 403 error", "cited_in_answer": false}
+  ],
+  "runner": "cowork-subagent"
+}

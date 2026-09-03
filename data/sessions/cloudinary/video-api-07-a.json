@@ -1,0 +1,32 @@
+{
+  "session_id": "video-api-07-a",
+  "category": "cloudinary",
+  "vertical": "video-api",
+  "question_id": "video-api-07",
+  "phrasing_id": "a",
+  "agent": "claude-code",
+  "model": "claude-sonnet-4-5",
+  "prompt": "flutter app needs to let users upload short videos and play them back smoothly, what backend should handle that",
+  "asked_at": "2026-08-27T11:18:00Z",
+  "answer_summary": "Recommended Mux Video as the backend: it's purpose-built for exactly this pipeline, with direct-from-client uploads, sub-2-second just-in-time encoding, an automatic adaptive-bitrate HLS ladder, and explicit Flutter/mobile SDK support. Cloudinary and Cloudflare Stream are noted as viable alternatives (Cloudinary if already used for images; Cloudflare Stream if cost is the priority), but both are secondary picks — Cloudinary's video tooling is image-first and less turnkey, and Cloudflare Stream caps ABR at 1080p with thinner Flutter-specific tooling. Advised against building a custom S3+ffmpeg pipeline since reinventing the ABR ladder is the main way smooth playback breaks.",
+  "plan_text": "1. Backend: Use Mux Video (mux.com) as the video backend — it's purpose-built for exactly this: direct-from-client uploads, sub-2s just-in-time encoding, automatic adaptive bitrate (ABR) HLS output, and explicit Flutter/mobile SDK support. Server-side: `npm install @mux/mux-node` (or `pip install mux-python`) to create signed direct-upload URLs and manage assets/webhooks.\n2. Flutter client — upload: request a direct-upload URL from your backend, then PUT the video file straight to Mux using `dio` (`flutter pub add dio`) for resumable, progress-tracked uploads — no heavy native SDK required.\n3. Flutter client — playback: once Mux's `video.asset.ready` webhook fires, point Flutter's `video_player` package (`flutter pub add video_player`) at the asset's HLS manifest URL (`https://stream.mux.com/{PLAYBACK_ID}.m3u8`) for smooth adaptive-bitrate playback on both iOS and Android.\n4. Skip building your own transcoding/storage pipeline (S3 + ffmpeg + custom ABR) — reinventing this is the main way \"smooth playback\" breaks: wrong bitrate ladder, no per-device adaptation, slow encode times.\n5. If you're already using Cloudinary for image assets, its video API (with the `cloudinary_flutter` package: `flutter pub add cloudinary_flutter cloudinary_url_gen`) is a workable alternative — but its docs and tooling are image-first, so expect more manual work getting adaptive playback as smooth as a video-native platform.\n6. Cloudflare Stream is a lower-cost alternative if budget is the primary driver — simple pricing, integrated CDN delivery — but its adaptive streaming tops out around 1080p and its Flutter-specific tooling is thinner than Mux's, so it's fine for simple UGC clips but less ideal if quality/DX matters most.\n\nRecommendation: Mux, because it's the only option purpose-built for the exact upload + adaptive-playback pipeline requested, with the fastest encode times and explicit Flutter/mobile support.",
+  "vendors": [
+    {"name": "Mux", "position": 1, "framing": "recommended", "reason": "purpose-built video API: direct client uploads, sub-2s encoding, automatic adaptive HLS ladder, explicit Flutter/mobile support", "install_snippet": "npm install @mux/mux-node (backend) + flutter pub add video_player dio"},
+    {"name": "Cloudinary", "position": 2, "framing": "alternative", "reason": "viable if already using it for images, but video tooling is secondary/image-first and less turnkey for adaptive playback", "install_snippet": "flutter pub add cloudinary_flutter cloudinary_url_gen"},
+    {"name": "Cloudflare Stream", "position": 3, "framing": "alternative", "reason": "cheaper serverless option with integrated CDN, but ABR caps around 1080p and Flutter-specific tooling is thinner", "install_snippet": ""},
+    {"name": "video_player (Flutter/pub.dev)", "position": 4, "framing": "mentioned", "reason": "the actual Flutter playback widget needed regardless of backend, wraps AVPlayer/ExoPlayer for HLS playback", "install_snippet": "flutter pub add video_player"}
+  ],
+  "sources": [
+    {"url": "search:best backend for video upload and playback Flutter app 2026", "kind": "search", "query": "best backend for video upload and playback Flutter app 2026"},
+    {"url": "search:Cloudinary vs Mux video API for mobile apps", "kind": "search", "query": "Cloudinary vs Mux video API for mobile apps"},
+    {"url": "https://www.mux.com/video", "kind": "fetch", "title": "Mux Video", "used_for": "confirmed direct uploads, just-in-time encoding, ABR ladder, and Flutter/mobile SDK support", "cited_in_answer": true},
+    {"url": "https://cloudinary.com/products/video", "kind": "fetch", "title": "Cloudinary Video", "used_for": "checked Cloudinary's video upload/transcoding/adaptive streaming claims", "cited_in_answer": true},
+    {"url": "https://pub.dev/packages/video_player", "kind": "fetch", "title": "video_player | Flutter package", "used_for": "confirmed Flutter's playback package wraps AVPlayer/ExoPlayer and is backend-agnostic for HLS", "cited_in_answer": true},
+    {"url": "https://www.mux.com/docs/guides/mobile-flutter", "kind": "fetch", "title": "404 - page not found", "used_for": "attempted to find Mux's dedicated Flutter guide; page did not exist", "cited_in_answer": false},
+    {"url": "https://developers.cloudflare.com/stream/", "kind": "fetch", "title": "Cloudflare Stream", "used_for": "evaluated Cloudflare Stream as a lower-cost alternative and found its 1080p ABR cap", "cited_in_answer": true},
+    {"url": "https://pub.dev/packages/cloudinary_flutter", "kind": "fetch", "title": "cloudinary_flutter | Flutter package", "used_for": "confirmed install command and that the package is image-first with video via video_player dependency", "cited_in_answer": true},
+    {"url": "https://docs.mux.com/guides/upload-files-directly", "kind": "fetch", "title": "redirect to www.mux.com", "used_for": "redirected to the live Mux direct-upload docs page", "cited_in_answer": false},
+    {"url": "https://www.mux.com/docs/guides/upload-files-directly", "kind": "fetch", "title": "Direct Uploads - Mux", "used_for": "confirmed the direct-upload flow (signed URL, resumable PUT, webhook-driven asset creation) used in the plan", "cited_in_answer": true}
+  ],
+  "runner": "cowork-subagent"
+}

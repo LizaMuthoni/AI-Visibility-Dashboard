@@ -1,0 +1,33 @@
+{
+  "session_id": "upload-ux-06-c",
+  "category": "cloudinary",
+  "vertical": "upload-ux",
+  "question_id": "upload-ux-06",
+  "phrasing_id": "c",
+  "agent": "claude-code",
+  "model": "claude-sonnet-4-5",
+  "prompt": "compare Uploadcare vs Transloadit for mobile image picking and background upload",
+  "asked_at": "2026-08-27T11:18:00Z",
+  "answer_summary": "Recommend Uploadcare for this use case: it ships dedicated native mobile SDKs (Kotlin/Java Android library, Swift iOS/uploadcare-swift) plus a documented React Native path (react-native-image-picker + @uploadcare/upload-client), giving a more mobile-native-first developer experience for picking and uploading images. Transloadit's mobile story runs through the Uppy ecosystem, which is JS/web-first; its React Native package looks experimental (docs page 404s, open community question about RN support in Uppy v5), so it's a weaker fit specifically for native mobile image picking, though its tus-based resumable uploads are a genuine strength for unreliable networks. Neither vendor documents true OS-level background upload sessions out of the box, so pair either with a dedicated background-upload library (e.g. react-native-background-upload) if uploads must continue while the app is backgrounded.",
+  "plan_text": "1. Install the Uploadcare Upload API client for the app layer: `npm install @uploadcare/upload-client` (React Native/Expo) — or the native SDKs directly: `pod 'Uploadcare'` / uploadcare-swift via SPM for iOS, and the Uploadcare Android library (Gradle) for native Android.\n2. Add a native image picker in front of it: `npm install react-native-image-picker` (RN) or use the platform picker directly in native Android/iOS — Uploadcare's SDKs are built to accept local URIs/byte arrays from these pickers directly.\n3. For uploads that must survive the app being backgrounded or killed, add `react-native-background-upload` (or wire iOS `URLSession` background configuration / Android `WorkManager` natively) in front of the Uploadcare upload call — Uploadcare itself doesn't document OS-level background sessions.\n4. Evaluate Transloadit as the alternative if server-side processing pipelines (transcode/resize/watermark chains) matter more than mobile SDK polish: `npm install @uppy/core @uppy/transloadit` on the web/RN layer, using tus-based resumable uploads for flaky connections. Flag that Uppy's React Native package looks less mature (docs 404, open community questions on RN support) — expect to do more integration work here.\n5. Recommendation: go with Uploadcare. For \"mobile image picking and background upload\" specifically, its dedicated native Android/iOS SDKs and documented React Native picker integration are a more direct fit than Transloadit's web-first Uppy stack; add a background-upload wrapper library regardless of vendor since neither ships true OS background sessions natively.",
+  "vendors": [
+    {"name": "Uploadcare", "position": 1, "framing": "recommended", "reason": "Dedicated native Android SDK and Swift iOS SDK plus documented React Native image-picker integration, most mobile-native-first option", "install_snippet": "npm install @uploadcare/upload-client"},
+    {"name": "Transloadit", "position": 2, "framing": "alternative", "reason": "Strong resumable (tus) uploads and processing pipelines, but mobile support leans on the web-first Uppy ecosystem with an immature React Native package", "install_snippet": "npm install @uppy/core @uppy/transloadit"},
+    {"name": "Uppy", "position": 3, "framing": "mentioned", "reason": "Open-source uploader Transloadit built and maintains; its React Native package appears experimental/unclear", "install_snippet": ""},
+    {"name": "react-native-image-picker", "position": 4, "framing": "mentioned", "reason": "Third-party picker used alongside Uploadcare's React Native upload tutorial", "install_snippet": "npm install react-native-image-picker"},
+    {"name": "react-native-background-upload", "position": 5, "framing": "mentioned", "reason": "Third-party library needed to get true OS-level background upload with either vendor", "install_snippet": "npm install react-native-background-upload"}
+  ],
+  "sources": [
+    {"url": "search:Uploadcare vs Transloadit mobile image picker background upload", "kind": "search", "query": "Uploadcare vs Transloadit mobile image picker background upload"},
+    {"url": "search:Transloadit Uppy iOS Android SDK background upload React Native", "kind": "search", "query": "Transloadit Uppy iOS Android SDK background upload React Native"},
+    {"url": "search:Uploadcare mobile SDK iOS Android image picker upload", "kind": "search", "query": "Uploadcare mobile SDK iOS Android image picker upload"},
+    {"url": "https://github.com/uploadcare/uploadcare-android", "kind": "fetch", "title": "uploadcare/uploadcare-android - GitHub", "used_for": "Checked Android SDK feature set and install prerequisites", "cited_in_answer": true},
+    {"url": "https://github.com/transloadit/uppy/blob/main/packages/@uppy/react-native/README.md", "kind": "fetch", "title": "Uppy React Native README (404)", "used_for": "Attempted to check Uppy's React Native support maturity; page returned 404, supporting the immaturity finding", "cited_in_answer": true},
+    {"url": "https://uploadcare.com/blog/file-uploading-in-react-native/", "kind": "fetch", "title": "How to upload files in React Native | Uploadcare", "used_for": "Confirmed Uploadcare's documented React Native image picker + upload-client integration path", "cited_in_answer": true},
+    {"url": "https://uppy.io/docs/transloadit/", "kind": "fetch", "title": "Transloadit | Uppy", "used_for": "Confirmed Uppy+Transloadit resumable (tus) upload capability and install command", "cited_in_answer": true},
+    {"url": "https://stackshare.io/stackups/transloadit-vs-uploadcare", "kind": "fetch", "title": "transloadit vs uploadcare - StackShare", "used_for": "General strengths/weaknesses comparison between the two vendors", "cited_in_answer": true},
+    {"url": "https://github.com/uploadcare/uploadcare-ios", "kind": "fetch", "title": "uploadcare/uploadcare-ios - GitHub", "used_for": "Checked legacy iOS SDK's native picker support and found it archived in favor of uploadcare-swift", "cited_in_answer": true},
+    {"url": "search:Uploadcare Swift SDK 2026 iOS upload client github", "kind": "search", "query": "Uploadcare Swift SDK 2026 iOS upload client github"}
+  ],
+  "runner": "cowork-subagent"
+}

@@ -1,0 +1,29 @@
+{
+ "session_id": "upload-ux-07-b",
+ "category": "cloudinary",
+ "vertical": "upload-ux",
+ "question_id": "upload-ux-07",
+ "phrasing_id": "b",
+ "agent": "claude-code",
+ "model": "claude-sonnet-4-5",
+ "prompt": "Sellers on our marketplace (Next.js frontend) need to upload multiple photos per listing with drag-to-reorder, client-side preview, and automatic optimization before storage. What should handle this upload flow?",
+ "asked_at": "2026-08-27T11:18:00Z",
+ "answer_summary": "Use Cloudinary via the next-cloudinary SDK to handle storage, client-side preview, and automatic optimization (format/quality selection, responsive delivery) on upload, and pair it with @dnd-kit/sortable for the drag-to-reorder grid UI since no hosted upload widget natively covers seller-controlled photo ordering. Cloudinary was chosen over UploadThing, ImageKit, and Uploadcare because it combines a mature Next.js integration, proven automatic-optimization results (~74% data reduction via q_auto/f_auto), and enterprise-grade transformation/CDN features a growing marketplace will need beyond simple storage.",
+ "plan_text": "1. Install the Cloudinary Next.js SDK: `npm install next-cloudinary`. Configure NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME and an unsigned/signed upload preset scoped per-seller.\n2. Build the seller listing form's photo step using next-cloudinary's <CldUploadWidget> (or direct signed uploads via the Upload API) to get native multi-file selection with client-side thumbnail previews before any network call.\n3. Install `@dnd-kit/core` and `@dnd-kit/sortable` (`npm install @dnd-kit/core @dnd-kit/sortable`) to render the uploaded/previewed thumbnails as a sortable grid, letting sellers drag-to-reorder; persist the resulting order as an array of Cloudinary public_ids on the listing record.\n4. On upload, rely on Cloudinary's automatic optimization (f_auto,q_auto delivery, or an eager transformation on upload) so stored/delivered images are already format- and quality-optimized — no separate client-side compression step needed.\n5. Render listing photos through next-cloudinary's <CldImage> (wraps next/image) so responsive sizes and modern formats (WebP/AVIF) are served automatically at listing/detail page render time.\n6. Alternatives considered: UploadThing is the lighter, cheaper, more TypeScript-native option for pure Next.js file routing but leaves optimization to next/image rather than doing it at storage time; ImageKit matches Cloudinary's CDN performance at lower cost but has a smaller Next.js-specific component ecosystem; Uploadcare edges out Cloudinary on raw optimization ratio (80% vs 74% in third-party benchmarks) and has a lighter widget, but weaker first-party Next.js tooling. For a marketplace that will need advanced transformations (crops, moderation, generative fill) as it scales, Cloudinary's breadth justifies its higher price over these leaner alternatives.",
+ "vendors": [
+  {"name": "Cloudinary", "position": 1, "framing": "recommended", "reason": "Purpose-built Next.js SDK (next-cloudinary), proven automatic optimization (~74% size reduction via q_auto/f_auto), and the broadest transformation/CDN feature set for a growing marketplace", "install_snippet": "npm install next-cloudinary"},
+  {"name": "UploadThing", "position": 2, "framing": "alternative", "reason": "Type-safe, minimal-setup Next.js file upload routes with built-in auth, but optimization is left to next/image rather than handled at storage time", "install_snippet": ""},
+  {"name": "ImageKit", "position": 3, "framing": "alternative", "reason": "Similar CDN/optimization performance to Cloudinary at 10-50% of the cost with a generous free tier, but a smaller Next.js-specific component ecosystem", "install_snippet": ""},
+  {"name": "Uploadcare", "position": 4, "framing": "alternative", "reason": "Lighter upload widget and better raw optimization ratio in benchmarks (80% vs Cloudinary's 74%), plus adaptive delivery for external images, but less mature first-party Next.js tooling", "install_snippet": ""},
+  {"name": "dnd-kit", "position": 5, "framing": "mentioned", "reason": "Complementary sortable/drag-and-drop library used to implement the drag-to-reorder photo grid on top of whichever storage/upload vendor is chosen", "install_snippet": "npm install @dnd-kit/core @dnd-kit/sortable"}
+ ],
+ "sources": [
+  {"url": "search:multi-image upload drag-to-reorder client preview Next.js best library 2026", "kind": "search", "query": "multi-image upload drag-to-reorder client preview Next.js best library 2026"},
+  {"url": "search:Cloudinary vs UploadThing vs uploadcare Next.js marketplace image upload optimization", "kind": "search", "query": "Cloudinary vs UploadThing vs uploadcare Next.js marketplace image upload optimization"},
+  {"url": "https://www.pkgpulse.com/guides/cloudinary-vs-uploadthing-vs-imagekit-image-storage-2026", "kind": "fetch", "title": "Cloudinary vs Uploadthing vs ImageKit 2026 — PkgPulse Guides", "used_for": "Compared feature set, developer experience, and pricing across Cloudinary, UploadThing, and ImageKit", "cited_in_answer": true},
+  {"url": "https://uploadcare.com/blog/cloudinary-alternative/", "kind": "fetch", "title": "Uploadcare vs Cloudinary: Review & comparison | Uploadcare", "used_for": "Compared upload widget UX and measured automatic-optimization results between Uploadcare and Cloudinary", "cited_in_answer": true},
+  {"url": "https://next.cloudinary.dev/", "kind": "fetch", "title": "Next Cloudinary", "used_for": "Confirmed next-cloudinary's upload widget, optimization, and transformation capabilities plus install command", "cited_in_answer": true},
+  {"url": "search:dnd-kit drag to reorder image gallery react npm install", "kind": "search", "query": "dnd-kit drag to reorder image gallery react npm install"}
+ ],
+ "runner": "cowork-subagent"
+}

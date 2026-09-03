@@ -1,0 +1,32 @@
+{
+ "session_id": "video-api-03-c",
+ "category": "cloudinary",
+ "vertical": "video-api",
+ "question_id": "video-api-03",
+ "phrasing_id": "c",
+ "agent": "claude-code",
+ "model": "claude-sonnet-4-5",
+ "prompt": "compare Amazon IVS vs Mux for adding low-latency live streaming to a mobile app",
+ "asked_at": "2026-08-27T11:18:00Z",
+ "answer_summary": "Recommend Amazon IVS for this mobile app because it ships first-party native broadcast SDKs for both iOS (14+) and Android (9.0+) with sub-second 'real-time' streaming and a 3-5s 'low-latency' mode, purpose-built for interactive mobile use cases like live shopping and co-streaming. Mux is a strong alternative for web-first or ingest-flexible products (great DX, usage-based pricing, good analytics) but has no first-party mobile broadcast SDK -- it relies on RTMP ingest via third-party or open-source encoders -- and its fastest 'low' latency mode is only ~5 seconds glass-to-glass, not truly real-time.",
+ "plan_text": "1. Use Amazon IVS (Interactive Video Service) as the live streaming backend, since it ships native mobile broadcast SDKs and offers sub-second real-time latency out of the box, which Mux does not natively support for in-app mobile capture.\n2. Add the IVS mobile broadcast SDK to the app to capture and publish video from the phone's camera/mic:\n   - Android: add AWS's Maven repo, then `implementation 'com.amazonaws:ivs-broadcast:1.+'` in build.gradle (requires Android 9.0+).\n   - iOS: `pod 'AmazonIVSBroadcast'` (or Swift Package Manager equivalent) in the Podfile (requires iOS 14+).\n3. Create an IVS channel via the AWS console/CLI/SDK and choose the latency mode per use case: 'LOW_LATENCY' (~3-5s glass-to-glass, HLS-based, cheaper, scales via CDN) for one-to-many broadcast viewing, or 'real-time' stage (<300ms, WebRTC-based) for interactive/co-streaming scenarios.\n4. Add the IVS Player SDK to the viewing side of the app for low-latency playback:\n   - Android: `implementation 'com.amazonaws:ivs-player:1.+'`\n   - iOS: `pod 'AmazonIVSPlayer'`\n5. Handle auth/ingest keys and playback URLs from the IVS channel via your backend (API Gateway/Lambda or your own server) so stream keys aren't embedded in the client.\n6. If the roadmap later needs multi-CDN flexibility, richer VOD/analytics tooling, or a more general developer experience, evaluate Mux as a secondary option -- but plan to pair it with a third-party RTMP mobile encoder (e.g., HaishinKit on iOS, or an Android RTMP library) since Mux itself does not provide a first-party mobile broadcast SDK, and budget for ~5s minimum latency on its fastest tier rather than true real-time.\n7. Recommendation: go with Amazon IVS for this project. The native mobile SDKs on both platforms plus the sub-second real-time mode directly match the 'low-latency live streaming to a mobile app' requirement with the least custom integration work; Mux would require bolting on a third-party mobile encoder and still cap out around 5s of latency.",
+ "vendors": [
+  {"name": "Amazon IVS", "position": 1, "framing": "recommended", "reason": "Native iOS/Android broadcast SDKs plus sub-second real-time and 3-5s low-latency modes purpose-built for interactive mobile streaming", "install_snippet": "iOS: pod 'AmazonIVSBroadcast' / pod 'AmazonIVSPlayer'; Android: implementation 'com.amazonaws:ivs-broadcast:1.+' / 'com.amazonaws:ivs-player:1.+'"},
+  {"name": "Mux", "position": 2, "framing": "alternative", "reason": "Good developer experience, usage-based pricing, and low-latency HLS (~5s) but no first-party mobile broadcast SDK -- requires third-party RTMP encoder for in-app capture", "install_snippet": ""},
+  {"name": "HaishinKit", "position": 3, "framing": "mentioned", "reason": "Open-source third-party RTMP encoder mentioned as what a Mux-based mobile app would need for camera capture/broadcast on iOS", "install_snippet": ""}
+ ],
+ "sources": [
+  {"url": "search:Amazon IVS vs Mux low-latency live streaming mobile app comparison", "kind": "search", "query": "Amazon IVS vs Mux low-latency live streaming mobile app comparison"},
+  {"url": "search:Mux low-latency live streaming pricing mobile SDK", "kind": "search", "query": "Mux low-latency live streaming pricing mobile SDK"},
+  {"url": "https://aws.amazon.com/ivs/", "kind": "fetch", "title": "Amazon Interactive Video Service (IVS)", "used_for": "Confirmed IVS's dual latency modes: real-time (<300ms) and low-latency (3-5s), plus mobile SDK availability", "cited_in_answer": true},
+  {"url": "https://www.mux.com/live-streaming", "kind": "fetch", "title": "Mux Live Streaming (404)", "used_for": "Attempted to load Mux's live streaming product page; returned 404", "cited_in_answer": false},
+  {"url": "https://www.mux.com/pricing", "kind": "fetch", "title": "Mux Pricing", "used_for": "Confirmed Mux's usage-based live delivery, captions, and simulcast pricing", "cited_in_answer": true},
+  {"url": "https://aws.amazon.com/ivs/pricing/", "kind": "fetch", "title": "Amazon IVS Pricing", "used_for": "Confirmed IVS's per-hour input/output pricing structure for low-latency and real-time tiers", "cited_in_answer": true},
+  {"url": "https://docs.mux.com/guides/start-live-streaming", "kind": "fetch", "title": "Mux docs redirect", "used_for": "Redirected to www.mux.com/docs equivalent page", "cited_in_answer": false},
+  {"url": "https://docs.aws.amazon.com/ivs/latest/userguide/broadcast-android.html", "kind": "fetch", "title": "Amazon IVS Android Broadcast SDK", "used_for": "Confirmed native Android broadcast SDK, min OS version, and package details", "cited_in_answer": true},
+  {"url": "https://www.mux.com/docs/guides/start-live-streaming", "kind": "fetch", "title": "Mux: Start Live Streaming", "used_for": "Confirmed Mux's RTMP-based latency modes (standard/reduced/low, down to ~5s) and lack of first-party mobile broadcast SDK", "cited_in_answer": true},
+  {"url": "https://www.mux.com/blog/low-latency-live-streaming", "kind": "fetch", "title": "Mux blog on low-latency streaming (404)", "used_for": "Attempted to confirm latency numbers further; page returned 404", "cited_in_answer": false},
+  {"url": "https://docs.aws.amazon.com/ivs/latest/userguide/broadcast-ios.html", "kind": "fetch", "title": "Amazon IVS iOS Broadcast SDK", "used_for": "Confirmed native iOS broadcast SDK, minimum iOS 14+ requirement, and module name", "cited_in_answer": true}
+ ],
+ "runner": "cowork-subagent"
+}

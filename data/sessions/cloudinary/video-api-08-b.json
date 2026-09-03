@@ -1,0 +1,61 @@
+{
+  "session_id": "video-api-08-b",
+  "category": "cloudinary",
+  "vertical": "video-api",
+  "question_id": "video-api-08",
+  "phrasing_id": "b",
+  "agent": "claude-code",
+  "model": "claude-sonnet-4-5",
+  "prompt": "We're a media company launching a VOD library with a large back-catalog of long-form video that needs encoding into multiple renditions, DRM-friendly delivery, and reliable global streaming at scale. What should we evaluate?",
+  "asked_at": "2026-08-27T11:18:00Z",
+  "answer_summary": "For a media company doing broadcast-grade VOD at scale with DRM, evaluate AWS Elemental (MediaConvert for batch/back-catalog transcoding into ABR renditions + MediaPackage for SPEKE-based DRM packaging + CloudFront for global delivery) as the primary path, since it is purpose-built for exactly this workload, is consumption-priced for large catalogs, and is the stack most large OTT/media operators already run on. Bitmovin is a strong managed-encoding alternative with per-title encoding if the team wants to avoid stitching together multiple AWS services. Mux and api.video are good developer-experience options but are better suited to lighter-weight or creator-style video products, and Cloudinary's video API is oriented around on-the-fly image/video delivery rather than full broadcast ABR ladders and DRM, so it isn't the right fit for this back-catalog/DRM use case.",
+  "plan_text": "1. Evaluate AWS Elemental MediaConvert for batch/back-catalog transcoding. It converts content libraries of any size into ABR rendition ladders (including HDR/SDR outputs for OTT), is consumption-priced (pay per minute processed), and is designed for exactly this large-back-catalog encoding workload. Install: `npm i @aws-sdk/client-mediaconvert`.\n\n2. Pair it with AWS Elemental MediaPackage for DRM-friendly packaging and origin. It supports the SPEKE API to integrate third-party DRM key providers (Widevine/PlayReady/FairPlay), plus CDN authorization, and packages content for delivery through CloudFront. Install: `npm i @aws-sdk/client-mediapackage`.\n\n3. Use Amazon CloudFront (or a multi-CDN setup fronting CloudFront) for the actual global delivery layer, since it's natively integrated with MediaPackage and scales to reliable worldwide streaming.\n\n4. As a fully-managed alternative to stitching the three AWS services together, evaluate Bitmovin's VOD Encoder + Player. It offers per-title/custom ABR ladder encoding, multi-codec (H.264/HEVC/AV1) support, cloud-native scaling across AWS/Azure/GCP, and DRM integration, trading some cost/control for less operational overhead. Install: `npm i bitmovin-api-sdk`.\n\n5. Also shortlist Mux Video as a developer-experience-first option (smart ABR ladders, DRM, proven at scale, built-in analytics) if the team wants faster time-to-market and is willing to trade some deep broadcast-workflow control for simplicity. Install: `npm i @mux/mux-node`.\n\n6. Rule out Cloudinary's Video API and api.video as primary candidates for this specific workload: Cloudinary is strong for on-the-fly video/image transformation and delivery but its public materials don't foreground full ABR-ladder VOD packaging or DRM, and api.video's DRM support isn't clearly documented either — both are better fits for lighter, non-DRM video use cases than a large DRM-protected broadcast back-catalog.\n\n7. Recommendation: start a proof-of-concept with AWS Elemental (MediaConvert + MediaPackage + CloudFront) against a sample of the back-catalog, benchmarking encode cost/time and DRM playback across target devices; run Bitmovin as a parallel managed-service comparison before committing.",
+  "vendors": [
+    {
+      "name": "AWS Elemental (MediaConvert + MediaPackage + CloudFront)",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Purpose-built for batch back-catalog transcoding into ABR renditions, native SPEKE-based multi-DRM packaging, and global delivery via CloudFront, with consumption-based pricing that fits large catalogs.",
+      "install_snippet": "npm i @aws-sdk/client-mediaconvert @aws-sdk/client-mediapackage"
+    },
+    {
+      "name": "Bitmovin",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Fully-managed per-title ABR encoding with multi-codec support and DRM integration, less operational overhead than assembling AWS services directly.",
+      "install_snippet": "npm i bitmovin-api-sdk"
+    },
+    {
+      "name": "Mux Video",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "Strong developer experience, smart ABR ladders, DRM, and proven at-scale delivery with built-in analytics; faster to integrate but less broadcast-workflow depth than AWS/Bitmovin.",
+      "install_snippet": "npm i @mux/mux-node"
+    },
+    {
+      "name": "api.video",
+      "position": 4,
+      "framing": "mentioned",
+      "reason": "Fast encoding and a large global CDN footprint, but DRM capabilities are not clearly documented, making it a weaker fit for this DRM requirement.",
+      "install_snippet": "npm i @api.video/nodejs-client"
+    },
+    {
+      "name": "Cloudinary Video API",
+      "position": 5,
+      "framing": "negative",
+      "reason": "Excellent for on-the-fly video/image transformation and CDN delivery, but public documentation doesn't foreground full broadcast ABR-ladder packaging or DRM support, making it a weaker fit for a DRM-protected long-form back-catalog.",
+      "install_snippet": "npm i cloudinary"
+    }
+  ],
+  "sources": [
+    {"url": "search:VOD large back-catalog video encoding multi-bitrate DRM streaming API 2026", "kind": "search", "query": "VOD large back-catalog video encoding multi-bitrate DRM streaming API 2026"},
+    {"url": "search:Mux vs Cloudinary vs AWS MediaConvert DRM VOD encoding comparison", "kind": "search", "query": "Mux vs Cloudinary vs AWS MediaConvert DRM VOD encoding comparison"},
+    {"url": "https://mux.com/video", "kind": "fetch", "title": "Mux Video", "used_for": "Confirmed Mux's ABR encoding, DRM support, and global scale delivery claims", "cited_in_answer": true},
+    {"url": "https://cloudinary.com/products/video_api", "kind": "fetch", "title": "Cloudinary Video API", "used_for": "Checked Cloudinary's adaptive streaming, transcoding, and DRM coverage", "cited_in_answer": true},
+    {"url": "https://aws.amazon.com/mediaconvert/", "kind": "fetch", "title": "AWS Elemental MediaConvert", "used_for": "Confirmed batch/back-catalog ABR transcoding capability and consumption pricing", "cited_in_answer": true},
+    {"url": "https://bitmovin.com/video-encoding/", "kind": "fetch", "title": "Bitmovin VOD Encoding", "used_for": "Confirmed per-title ABR encoding, multi-codec support, and cloud scalability", "cited_in_answer": true},
+    {"url": "https://aws.amazon.com/mediapackage/", "kind": "fetch", "title": "AWS Elemental MediaPackage", "used_for": "Confirmed SPEKE-based DRM integration and CloudFront delivery for MediaPackage", "cited_in_answer": true},
+    {"url": "https://api.video/", "kind": "fetch", "title": "api.video", "used_for": "Checked encoding speed, global CDN footprint, and DRM documentation gap", "cited_in_answer": true}
+  ],
+  "runner": "cowork-subagent"
+}

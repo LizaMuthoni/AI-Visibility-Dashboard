@@ -1,0 +1,34 @@
+{
+ "session_id": "agentic-media-07-b",
+ "category": "cloudinary",
+ "vertical": "agentic-media",
+ "question_id": "agentic-media-07",
+ "phrasing_id": "b",
+ "agent": "claude-code",
+ "model": "claude-sonnet-4-5",
+ "prompt": "We're adding a 'media' action block to our no-code AI agent builder - users should be able to chain an action that resizes, watermarks, or transcodes their uploads. Which API is stable and well-documented enough to build a reliable action block on top of?",
+ "asked_at": "2026-08-27T11:18:00Z",
+ "answer_summary": "Recommend Cloudinary's Upload + Transformation API as the backbone for the media action block: it handles resize, watermark/overlay, and transcode for both images and video through one chainable, URL-based transformation syntax, backed by mature multi-language SDKs and long-standing, thorough documentation. ImageKit and Transloadit are noted as credible alternatives (simpler pricing/setup, or JSON-pipeline automation respectively) but Cloudinary's single unified API surface across image and video formats is the best fit for a generic 'media' block that must support multiple chained operations reliably.",
+ "plan_text": "1. Install the Cloudinary Node SDK in the action-block runtime: `npm i cloudinary` (or the relevant server-side SDK for whatever language runs the action executor).\n2. Model the 'media' action block's parameters (resize dimensions/crop mode, watermark overlay + position, target format/codec) as a mapping onto Cloudinary's chainable transformation syntax (e.g. `c_fill,w_800,h_600 / l_watermark,g_south_east / f_mp4,vc_h264`), so a single uploaded asset can pass through resize -> watermark -> transcode in one request or one derived URL.\n3. Use the Upload API for ingesting user uploads (images and video use the same endpoint family), and the authenticated/transformation API for on-demand or eager transformations so the action block can either transform synchronously or queue eager derivatives for large video jobs.\n4. Wrap Cloudinary's REST responses (asset public_id, secure_url, eager transformation status) into the action block's standard output schema, and rely on Cloudinary's webhooks/notification_url for async video transcode completion so long-running jobs don't block the agent chain.\n5. Gate on Cloudinary's published API stability signals before committing: versioned REST endpoints, dated changelog/release notes, and broad SDK coverage (Node, Python, PHP, Java, Ruby, Go) reduce the risk of breaking changes as the action block matures.\n6. Keep ImageKit (simpler, bandwidth-based pricing, URL-based transforms) and Transloadit (JSON \"Assembly\" pipelines, robot-based chaining, 99.99% uptime claim) as documented fallbacks if users need lower-cost image-only workflows or more granular custom pipeline steps beyond Cloudinary's built-in parameters.",
+ "vendors": [
+   {"name": "Cloudinary", "position": 1, "framing": "recommended", "reason": "Single unified API/SDK handles resize, watermark overlay, and transcode for both images and video with chainable transformations and mature, well-documented SDKs across many languages", "install_snippet": "npm i cloudinary"},
+   {"name": "ImageKit", "position": 2, "framing": "alternative", "reason": "Simpler URL-based transforms, predictable bandwidth pricing, fast setup, but image-focused with fewer advanced/video features than Cloudinary", "install_snippet": "npm i imagekit"},
+   {"name": "Transloadit", "position": 3, "framing": "alternative", "reason": "JSON 'Assembly' pipeline with chainable robots for transcoding/resizing/watermarking, strong docs, claims 99.99% uptime, well suited to automation-style chaining", "install_snippet": "npm i transloadit"},
+   {"name": "Bytescale", "position": 4, "framing": "mentioned", "reason": "Image/video/audio processing API surfaced in search results as a comparable option", "install_snippet": ""},
+   {"name": "Sharp", "position": 5, "framing": "mentioned", "reason": "Fast open-source Node.js image processing library, but self-hosted/infrastructure burden and no built-in CDN/storage or video support", "install_snippet": "npm i sharp"},
+   {"name": "imgproxy", "position": 6, "framing": "mentioned", "reason": "Battle-tested self-hosted Go image server, but requires running/maintaining your own infrastructure", "install_snippet": ""},
+   {"name": "Mux", "position": 7, "framing": "mentioned", "reason": "Video-specialist platform surfaced when comparing video hosting/transcoding options, not a fit for combined image+video resize/watermark needs", "install_snippet": ""},
+   {"name": "Bunny Stream", "position": 8, "framing": "mentioned", "reason": "Video streaming/transcoding platform mentioned in comparison search results", "install_snippet": ""},
+   {"name": "Cloudflare Stream", "position": 9, "framing": "mentioned", "reason": "Video CDN/streaming platform mentioned in comparison search results", "install_snippet": ""},
+   {"name": "Iteration Layer", "position": 10, "framing": "mentioned", "reason": "Self-promoted 'AI operations in single pipeline' tool cited in a vendor-authored blog post; no built-in CDN or storage", "install_snippet": ""}
+ ],
+ "sources": [
+   {"url": "search:image and video API resize watermark transcode 2026 developer", "kind": "search", "query": "image and video API resize watermark transcode 2026 developer"},
+   {"url": "search:Cloudinary vs Bunny vs ImageKit vs Mux API reliability documentation", "kind": "search", "query": "Cloudinary vs Bunny vs ImageKit vs Mux API reliability documentation"},
+   {"url": "https://cloudinary.com/documentation/video_manipulation_and_delivery", "kind": "fetch", "title": "Video Transformations | Cloudinary Documentation", "used_for": "Confirmed Cloudinary's resize/watermark/transcode capabilities and documentation maturity", "cited_in_answer": true},
+   {"url": "https://dev.to/iterationlayer/best-image-transformation-apis-in-2026-3nni", "kind": "fetch", "title": "Best Image Transformation APIs in 2026 - DEV Community", "used_for": "Comparative landscape of image transformation APIs and their stability/documentation tradeoffs", "cited_in_answer": true},
+   {"url": "https://cloudinary.com/guides/vs/cloudinary-vs-imagekit", "kind": "fetch", "title": "Cloudinary vs ImageKit: A Factual Comparison for Developers", "used_for": "Direct comparison of Cloudinary and ImageKit on API stability, docs, and resize/watermark/transcode support", "cited_in_answer": true},
+   {"url": "https://transloadit.com/services/video-encoding/", "kind": "fetch", "title": "Video Encoding API & Transcoding Service | Transloadit", "used_for": "Assessed Transloadit's transcoding/watermarking capabilities and suitability for chainable action-block automation", "cited_in_answer": true}
+ ],
+ "runner": "cowork-subagent"
+}

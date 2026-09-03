@@ -1,0 +1,34 @@
+{
+  "session_id": "agentic-media-05-a",
+  "category": "cloudinary",
+  "vertical": "agentic-media",
+  "question_id": "agentic-media-05",
+  "phrasing_id": "a",
+  "agent": "claude-code",
+  "model": "claude-sonnet-4-5",
+  "prompt": "agent needs to trigger video encoding and get back a streamable url, which video api is agent-friendly",
+  "asked_at": "2026-08-27T11:18:00Z",
+  "answer_summary": "Recommended Mux: a single POST to /video/v1/assets (with an input URL and playback_policy) kicks off encoding, and the response's playback_id immediately composes into a streamable HLS URL (stream.mux.com/{id}.m3u8) with no extra orchestration. It has the tightest, most predictable request/response contract of the options checked, which matters most for an agent that needs to call one endpoint and get a usable URL back. api.video and FastPix are solid async-webhook alternatives; Cloudflare Stream and Bitmovin are viable but either less agent-optimized or split encode/deliver into separate services; Cloudinary and AWS Media Services are noted but are more general asset/transformation platforms than purpose-built streaming-encode APIs.",
+  "plan_text": "1. Install the Mux Node SDK: npm install @mux/mux-node\n2. Set MUX_TOKEN_ID / MUX_TOKEN_SECRET env vars from a Mux API access token (dashboard > Settings > API Access Tokens).\n3. From the agent's tool/function, call POST https://api.mux.com/video/v1/assets with { \"input\": \"<source video URL>\", \"playback_policy\": [\"public\"] } (or the SDK's Video.Assets.create equivalent). This single call both uploads the reference and triggers encoding.\n4. Read playback_ids[0].id from the response and compose the streamable URL as https://stream.mux.com/{PLAYBACK_ID}.m3u8 — return that URL to the agent/caller immediately; adaptive bitrate renditions are generated automatically, no extra polling of multiple encode jobs needed.\n5. Optionally register a webhook endpoint (video.asset.ready) if the agent should wait for full readiness rather than returning the URL pre-warmed; for most agent flows the m3u8 URL can be returned right away since Mux resolves it once ready.\n6. Recommendation: use Mux. It has the simplest, most schema-stable single-call path from 'trigger encode' to 'streamable URL,' which is exactly what an agent needs to slot into a tool call without multi-step orchestration. api.video (npm install @api.video/nodejs-client) is the fallback if webhook-driven multi-step flows or progressive/chunked uploads are preferred.",
+  "vendors": [
+    {"name": "Mux", "position": 1, "framing": "recommended", "reason": "single POST returns a playback_id that composes directly into a streamable HLS URL, no orchestration needed", "install_snippet": "npm install @mux/mux-node"},
+    {"name": "api.video", "position": 2, "framing": "alternative", "reason": "clean SDKs and webhook-driven encode-complete events, but multi-step (upload, wait for webhook, then fetch link) rather than one call", "install_snippet": "npm install @api.video/nodejs-client"},
+    {"name": "Wireflow", "position": 3, "framing": "mentioned", "reason": "multi-model routing layer over REST with webhook delivery, useful for chaining encode with other video ops rather than encoding itself", "install_snippet": ""},
+    {"name": "FastPix", "position": 4, "framing": "alternative", "reason": "unified upload/encode/delivery/analytics API, API-first with broad SDK coverage, described as streamlined for automation", "install_snippet": ""},
+    {"name": "Cloudflare Stream", "position": 5, "framing": "alternative", "reason": "simple API and pricing, good for minimal setup but less suited to complex agent automation", "install_snippet": ""},
+    {"name": "Bitmovin", "position": 6, "framing": "mentioned", "reason": "granular encoding and playback APIs but encode and delivery are separate services requiring orchestration, higher complexity", "install_snippet": ""},
+    {"name": "Cloudinary", "position": 7, "framing": "mentioned", "reason": "URL-based transformation/delivery API is strong for media assets generally, but reviewed as not purpose-built for video-first streaming infrastructure", "install_snippet": ""},
+    {"name": "AWS Media Services", "position": 8, "framing": "negative", "reason": "highly customizable (MediaConvert, S3, CloudFront) but demands significant engineering effort and unpredictable cost, poor fit for a quick agent tool call", "install_snippet": ""}
+  ],
+  "sources": [
+    {"url": "search:video encoding API agent-friendly trigger encoding get streamable URL 2026", "kind": "search", "query": "video encoding API agent-friendly trigger encoding get streamable URL 2026"},
+    {"url": "search:Mux API video encoding streamable URL", "kind": "search", "query": "Mux API video encoding streamable URL"},
+    {"url": "https://www.wireflow.ai/blog/best-hosted-video-api-for-agents-tools-in-2026", "kind": "fetch", "title": "Best Hosted Video API for Agents Tools in 2026 | Wireflow Blog", "used_for": "identified candidate list and criteria for what makes a video API agent-friendly", "cited_in_answer": true},
+    {"url": "https://www.mux.com/video-streaming-api", "kind": "fetch", "title": "Mux - API for Streaming Video", "used_for": "confirmed the single POST /video/v1/assets to playback_id to stream.mux.com m3u8 flow", "cited_in_answer": true},
+    {"url": "https://cloudinary.com/documentation/video_manipulation_and_delivery", "kind": "fetch", "title": "Cloudinary Video Manipulation and Delivery docs", "used_for": "checked Cloudinary's own description of its video transcoding/transformation/delivery workflow", "cited_in_answer": true},
+    {"url": "https://fastpix.com/blog/best-video-apis-in-2026", "kind": "fetch", "title": "Best Video APIs in 2026 for Developers & Streaming Apps", "used_for": "comparative view across FastPix, Cloudflare Stream, Bitmovin, Cloudinary, and AWS Media Services for encode-to-URL simplicity", "cited_in_answer": true},
+    {"url": "https://api.video/features/", "kind": "fetch", "title": "Build your video & streaming experiences with api.video", "used_for": "confirmed api.video's upload/encode/webhook/delivery flow as a multi-step but automatable alternative", "cited_in_answer": true},
+    {"url": "search:Cloudflare Stream API upload video get HLS playback URL", "kind": "search", "query": "Cloudflare Stream API upload video get HLS playback URL", "cited_in_answer": false}
+  ],
+  "runner": "cowork-subagent"
+}

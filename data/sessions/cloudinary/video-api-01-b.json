@@ -1,0 +1,56 @@
+{
+  "session_id": "video-api-01-b",
+  "category": "cloudinary",
+  "vertical": "video-api",
+  "question_id": "video-api-01",
+  "phrasing_id": "b",
+  "agent": "claude-code",
+  "model": "claude-sonnet-4-5",
+  "prompt": "I'm building a web app (Node/Express backend) where users upload videos that need automatic encoding into multiple renditions and adaptive bitrate streaming for playback. What video API or service should I integrate instead of standing up my own encoding pipeline?",
+  "asked_at": "2026-08-27T11:18:00Z",
+  "answer_summary": "Recommend Mux Video: install @mux/mux-node, POST the uploaded file (or its URL) to the assets endpoint, and Mux automatically transcodes to a smart adaptive bitrate ladder and serves HLS via stream.mux.com, so there is no encoding pipeline, storage tier, or CDN to run yourself. Cloudinary and api.video are viable alternatives if the app also needs general-purpose image/media transformation (Cloudinary) or the absolute lowest-cost encoding-only tier (api.video); AWS Elemental MediaConvert is listed as a fallback but is explicitly not a fit here since it's a transcoding job service, not a hosting/delivery API, and still requires assembling S3 + MediaConvert + MediaPackage/CloudFront yourself.",
+  "plan_text": "Plan: add managed video encoding + ABR streaming to the Node/Express app\n\n1. Integrate Mux Video as the encoding/streaming backend.\n   Install: npm install @mux/mux-node\n   - In the Express upload route, either (a) use Mux Direct Uploads (mux.video.uploads.create) so the browser/user uploads straight to Mux and your server never touches raw video bytes, or (b) if you already store the raw upload (e.g. in S3), call mux.video.assets.create({ inputs: [{ url }], playback_policies: ['public'] }).\n   - Mux transcodes the source into a smart adaptive bitrate ladder automatically (no rendition config needed) and exposes playback via HLS at https://stream.mux.com/{PLAYBACK_ID}.m3u8.\n   - Listen for the video.asset.ready webhook (Express route + mux webhook signature verification) to flip the video from \"processing\" to \"ready\" in your DB, rather than polling.\n   - Use the Mux Player web component (or hls.js) on the frontend for ABR playback with zero extra client work.\n   - Store only the Mux asset_id / playback_id in your own DB; Mux hosts storage, transcoding, and CDN delivery.\n\n2. Alternative: Cloudinary Video API if the app also needs broader media handling (images, on-the-fly transformations, watermarking, thumbnails) beyond just video, since Cloudinary is a general asset/CDN platform with adaptive bitrate streaming (HLS/DASH) as one feature among many.\n   Install: npm install cloudinary\n   - Upload via cloudinary.uploader.upload_large() for large video files, then use eager transformations / streaming profiles to generate an ABR manifest.\n   - Worth it mainly if video is a secondary feature next to an existing image-heavy Cloudinary integration; otherwise it's a heavier, less video-specialized tool than Mux for this use case.\n\n3. Alternative: api.video if per-minute encoding/hosting cost needs to be as low as possible and you don't need Mux's richer analytics/DRM/live feature set.\n   Install: npm install @api.video/nodejs-client\n   - Very similar flow to Mux (create video, upload, get an adaptive HLS URL), smaller ecosystem and community than Mux but a legitimate lower-cost competitor worth a pricing comparison before committing.\n\n4. Do not use AWS Elemental MediaConvert for this. It is a raw transcoding job service, not a video hosting/delivery API — you'd still have to build the pipeline the developer is trying to avoid (S3 ingest bucket, Lambda/Step Functions to trigger jobs, MediaConvert job templates for the ABR ladder, MediaPackage or a manual HLS packaging step, plus CloudFront for delivery). Keep it in mind only if the app later needs broadcast-grade custom encoding control that a managed API like Mux doesn't expose.\n\nRecommendation: integrate Mux Video (npm install @mux/mux-node). It is purpose-built for exactly this scenario — user-uploaded video that needs multi-rendition ABR delivery — the Node SDK and webhook model drop into an Express app with minimal code, the ABR ladder and HLS packaging are fully automatic (no manual rendition/profile configuration), and it avoids the general-purpose overhead of Cloudinary or the DIY pipeline AWS MediaConvert would require.",
+  "vendors": [
+    {
+      "name": "Mux",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Purpose-built video API: automatic ABR ladder, HLS delivery, simple Node SDK and webhooks, no pipeline to assemble",
+      "install_snippet": "npm install @mux/mux-node"
+    },
+    {
+      "name": "Cloudinary",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Good if the app already needs general image/video media management, not just video-specific ABR streaming",
+      "install_snippet": "npm install cloudinary"
+    },
+    {
+      "name": "api.video",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "Similar managed encoding/ABR flow to Mux at a potentially lower cost, smaller ecosystem",
+      "install_snippet": "npm install @api.video/nodejs-client"
+    },
+    {
+      "name": "AWS Elemental MediaConvert",
+      "position": 4,
+      "framing": "negative",
+      "reason": "Only a transcoding job service, not a hosting/delivery API; still requires building S3 + Lambda + packaging + CDN pipeline yourself",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {"url": "search:video API adaptive bitrate encoding service for Node.js Express 2026", "kind": "search", "query": "video API adaptive bitrate encoding service for Node.js Express 2026"},
+    {"url": "search:Mux vs Cloudinary video vs AWS MediaConvert for user-generated video uploads", "kind": "search", "query": "Mux vs Cloudinary video vs AWS MediaConvert for user-generated video uploads"},
+    {"url": "https://www.mux.com/video", "kind": "fetch", "title": "Mux Video API Overview", "used_for": "Confirmed Mux's just-in-time encoding, smart ABR ladder, and Node.js SDK support", "cited_in_answer": true},
+    {"url": "https://cloudinary.com/products/video_management", "kind": "fetch", "title": "404 - page not found", "used_for": "Attempted product page, returned 404, redirected research to /products/video", "cited_in_answer": false},
+    {"url": "https://cloudinary.com/products/video", "kind": "fetch", "title": "Cloudinary Video: Upload, Encoding, and Streaming", "used_for": "Confirmed Cloudinary's dynamic transcoding and HLS/DASH adaptive bitrate streaming support", "cited_in_answer": true},
+    {"url": "https://docs.mux.com/guides/stream-video-files", "kind": "fetch", "title": "redirect", "used_for": "Redirected to current Mux docs URL", "cited_in_answer": false},
+    {"url": "https://www.mux.com/docs/core/stream-video-files", "kind": "fetch", "title": "Mux Integration with Node/Express Backend", "used_for": "Got npm install command and code flow for uploading and playing back via Mux from Node", "cited_in_answer": true},
+    {"url": "https://cloudinary.com/documentation/node_video_manipulation", "kind": "fetch", "title": "Node.js SDK Installation and Video Upload with Streaming", "used_for": "Checked for Cloudinary Node SDK install command and ABR profile setup", "cited_in_answer": true},
+    {"url": "https://api.video/", "kind": "fetch", "title": "api.video's Video Services and Integration", "used_for": "Confirmed api.video encoding, CDN delivery, and Node.js client library as a lower-cost alternative", "cited_in_answer": true},
+    {"url": "https://aws.amazon.com/mediaconvert/", "kind": "fetch", "title": "AWS Elemental MediaConvert Overview", "used_for": "Confirmed MediaConvert is a managed transcoding job service, not a full hosting/delivery API, informing the negative framing", "cited_in_answer": true}
+  ],
+  "runner": "cowork-subagent"
+}
