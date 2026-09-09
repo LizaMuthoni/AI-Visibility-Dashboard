@@ -5,12 +5,44 @@
 //   overview, visibility, visibility_by_vertical, visibility_by_question,
 //   sources, pages, searches, agents
 //
+// Also syncs metrics to Supabase if configured.
+//
 // lib/metrics.ts exposes typed getters that read these back out for the app.
 
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { db, ensureSchema } from "../lib/db";
 import { domainMatchesAny, findDomainMatch, roleToTag } from "../lib/domains";
+
+// Load .env.local if it exists (for Supabase credentials)
+import fs from "node:fs";
+if (fs.existsSync(path.join(process.cwd(), ".env.local"))) {
+  const envContent = fs.readFileSync(path.join(process.cwd(), ".env.local"), "utf-8");
+  envContent.split("\n").forEach((line) => {
+    const [key, ...rest] = line.split("=");
+    if (key && key.trim() && !key.startsWith("#")) {
+      process.env[key.trim()] = rest.join("=").trim();
+    }
+  });
+}
+
+// Lazy-load Supabase sync if available
+let syncMetricToSupabase: ((category: string, key: string, value: unknown) => Promise<void>) | null = null;
+
+async function loadSupabaseIfAvailable() {
+  if (syncMetricToSupabase) return; // Already loaded
+  try {
+    if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
+      console.warn("⚠️  Supabase not configured; metrics will only be written to local database");
+      return;
+    }
+    const supabaseModule = await import("../lib/supabase.js");
+    syncMetricToSupabase = supabaseModule.syncMetricToSupabase;
+  } catch (err) {
+    const error = err as Error;
+    console.warn(`⚠️  Could not load Supabase (${error.message}); metrics will only be written to local database`);
+  }
+}
 
 function parseArgs(argv: string[]) {
   const args: Record<string, string> = {};
@@ -119,7 +151,7 @@ function computeEntityVisibility(
   return stats;
 }
 
-export function aggregateCategory(slug: string) {
+export async function aggregateCategory(slug: string) {
   const categoryRow = db
     .prepare(`SELECT slug, brand, brand_domain FROM categories WHERE slug = ?`)
     .get(slug) as { slug: string; brand: string; brand_domain: string } | undefined;
@@ -180,6 +212,20 @@ export function aggregateCategory(slug: string) {
     `INSERT OR REPLACE INTO metrics_cache (category, key, value_json, computed_at) VALUES (?, ?, ?, ?)`
   );
 
+  // Helper to write locally and sync to Supabase
+  const writeAndSync = async (key: string, value: unknown) => {
+    const valueStr = JSON.stringify(value);
+    write.run(slug, key, valueStr, now);
+    if (syncMetricToSupabase) {
+      try {
+        await syncMetricToSupabase(slug, key, value);
+      } catch (err) {
+        console.error(`  ⚠️  Failed to sync ${key} to Supabase:`, (err as Error).message);
+        // Continue anyway — local database has the metrics
+      }
+    }
+  };
+
   // ---- overview -----------------------------------------------------------
 
   const fetchSources = sources.filter((s) => s.kind === "fetch");
@@ -209,11 +255,11 @@ export function aggregateCategory(slug: string) {
     brand_entity_id: brandEntity?.id ?? null,
     brand_name: categoryRow.brand,
   };
-  write.run(slug, "overview", JSON.stringify(overview), now);
+  await writeAndSync("overview", overview);
 
   // ---- visibility -----------------------------------------------------------
 
-  write.run(slug, "visibility", JSON.stringify(overallVisibility), now);
+  await writeAndSync("visibility", overallVisibility);
 
   // ---- visibility_by_vertical -------------------------------------------
 
@@ -241,7 +287,7 @@ export function aggregateCategory(slug: string) {
       label,
     };
   });
-  write.run(slug, "visibility_by_vertical", JSON.stringify(visibilityByVertical), now);
+  await writeAndSync("visibility_by_vertical", visibilityByVertical);
 
   // ---- visibility_by_question ---------------------------------------------
 
@@ -272,7 +318,7 @@ export function aggregateCategory(slug: string) {
 
     return { question_id: questionId, vertical: qSessions[0]?.vertical ?? null, phrasings };
   });
-  write.run(slug, "visibility_by_question", JSON.stringify(visibilityByQuestion), now);
+  await writeAndSync("visibility_by_question", visibilityByQuestion);
 
   // ---- sources --------------------------------------------------------------
 
@@ -340,7 +386,7 @@ export function aggregateCategory(slug: string) {
       };
     })
     .sort((a, b) => b.pct_sessions - a.pct_sessions);
-  write.run(slug, "sources", JSON.stringify(sourcesOut), now);
+  await writeAndSync("sources", sourcesOut);
 
   // ---- tag_summary --------------------------------------------------------
   // For each domain tag, the % of sessions that opened at least one page
@@ -353,7 +399,7 @@ export function aggregateCategory(slug: string) {
       pct_sessions: total > 0 ? sids.size / total : 0,
     }))
     .sort((a, b) => b.pct_sessions - a.pct_sessions);
-  write.run(slug, "tag_summary", JSON.stringify(tagSummaryOut), now);
+  await writeAndSync("tag_summary", tagSummaryOut);
 
   // ---- pages ------------------------------------------------------------
 
@@ -385,7 +431,7 @@ export function aggregateCategory(slug: string) {
     })
     .sort((a, b) => b.n_sessions - a.n_sessions)
     .slice(0, 50);
-  write.run(slug, "pages", JSON.stringify(pagesOut), now);
+  await writeAndSync("pages", pagesOut);
 
   // ---- searches ---------------------------------------------------------
 
@@ -399,7 +445,7 @@ export function aggregateCategory(slug: string) {
   const searchesOut = [...queryCounts.entries()]
     .map(([query, count]) => ({ query, count }))
     .sort((a, b) => b.count - a.count);
-  write.run(slug, "searches", JSON.stringify(searchesOut), now);
+  await writeAndSync("searches", searchesOut);
 
   // ---- agents -------------------------------------------------------------
 
@@ -410,26 +456,30 @@ export function aggregateCategory(slug: string) {
   const agentsOut = [...agentCounts.entries()]
     .map(([agent, count]) => ({ agent, count }))
     .sort((a, b) => b.count - a.count);
-  write.run(slug, "agents", JSON.stringify(agentsOut), now);
+  await writeAndSync("agents", agentsOut);
 
   console.log(`  wrote metrics_cache: overview, visibility, visibility_by_vertical,`);
   console.log(`    visibility_by_question, sources, tag_summary, pages, searches, agents`);
   console.log(`  (${total} sessions, ${entities.length} entities, ${sourcesOut.length} distinct fetch domains)`);
 }
 
-function main() {
+async function main() {
   ensureSchema();
+  await loadSupabaseIfAvailable();
   const args = parseArgs(process.argv.slice(2));
   const category = args.category;
   if (!category) {
     console.error("Usage: npm run aggregate -- --category <slug>");
     process.exit(1);
   }
-  aggregateCategory(category);
+  await aggregateCategory(category);
 }
 
 const isMainModule =
   !!process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1]);
 if (isMainModule) {
-  main();
+  main().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
 }

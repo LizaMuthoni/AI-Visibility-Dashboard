@@ -1,0 +1,394 @@
+#!/usr/bin/env tsx
+// Kordi's OpenAI runner.
+//
+//   OPENAI_API_KEY=sk-... tsx runner/run-openai.ts --category cloudinary \
+//     [--questions image-api-01,image-api-02] \
+//     [--phrasings a,b,c] \
+//     [--concurrency 4] \
+//     [--model gpt-4]
+//
+// Similar to runner/run.ts but uses OpenAI's API with function calling
+// to simulate plan-mode research (WebSearch + WebFetch).
+//
+// For every (question, phrasing) pair:
+//   1. Builds the plan-mode prompt
+//   2. Calls OpenAI with function_choice=auto, providing search and fetch functions
+//   3. Collects tool calls into sources list
+//   4. Extracts vendors from the plan text
+//   5. Writes data/sessions/<category>/<session_id>.json
+
+import fs from "node:fs";
+import path from "node:path";
+import crypto from "node:crypto";
+import OpenAI from "openai";
+import type {
+  CategoryConfig,
+  CategoryQuestion,
+  KordiSession,
+  SessionSource,
+  SessionVendor,
+} from "../lib/types";
+
+// Load .env.local if it exists
+if (fs.existsSync(path.join(process.cwd(), ".env.local"))) {
+  const envContent = fs.readFileSync(path.join(process.cwd(), ".env.local"), "utf-8");
+  envContent.split("\n").forEach((line) => {
+    const [key, ...rest] = line.split("=");
+    if (key && key.trim() && !key.startsWith("#")) {
+      process.env[key.trim()] = rest.join("=").trim();
+    }
+  });
+}
+
+if (!process.env.OPENAI_API_KEY) {
+  console.error("Error: OPENAI_API_KEY not found in environment or .env.local");
+  process.exit(1);
+}
+
+const client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+
+const DEFAULT_MODEL = "gpt-4-turbo";
+const PHRASING_KEYS = ["a", "b", "c"] as const;
+type PhrasingKey = (typeof PHRASING_KEYS)[number];
+
+interface RunArgs {
+  category: string;
+  questions?: string[];
+  phrasings: PhrasingKey[];
+  concurrency: number;
+  model: string;
+}
+
+function parseArgs(argv: string[]): RunArgs {
+  const raw: Record<string, string> = {};
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (a.startsWith("--")) {
+      const key = a.slice(2);
+      const next = argv[i + 1];
+      if (next && !next.startsWith("--")) {
+        raw[key] = next;
+        i++;
+      } else {
+        raw[key] = "true";
+      }
+    }
+  }
+
+  if (!raw.category) {
+    console.error(
+      "Usage: tsx runner/run-openai.ts --category <slug> [--questions id1,id2] [--phrasings a,b,c] [--concurrency 4] [--model gpt-4]"
+    );
+    process.exit(1);
+  }
+
+  const phrasings = (raw.phrasings ? raw.phrasings.split(",") : [...PHRASING_KEYS])
+    .map((p) => p.trim().toLowerCase())
+    .filter((p): p is PhrasingKey => (PHRASING_KEYS as readonly string[]).includes(p));
+
+  return {
+    category: raw.category,
+    questions: raw.questions ? raw.questions.split(",").map((q) => q.trim()) : undefined,
+    phrasings: phrasings.length > 0 ? phrasings : [...PHRASING_KEYS],
+    concurrency: raw.concurrency ? Math.max(1, parseInt(raw.concurrency, 10)) : 4,
+    model: raw.model ?? DEFAULT_MODEL,
+  };
+}
+
+const SYSTEM_FRAMING = `You are an AI assistant helping developers plan a build. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library to install or integrate. Recommend one and briefly explain why. Be decisive.
+
+Rules:
+- Use the provided search and fetch functions to research the developer's request.
+- Keep a complete log of every search query and every URL you open.
+- Do not use any prior knowledge of which vendor "should" win; answer as you would for any developer.
+- Return only the plan text, no markdown formatting.`;
+
+function buildPrompt(developerRequest: string): string {
+  return `Developer request: "${developerRequest}"\n\nResearch and create a numbered plan with your recommendation.`;
+}
+
+function loadCategory(slug: string): CategoryConfig {
+  const categoryPath = path.join(process.cwd(), "categories", `${slug}.json`);
+  if (!fs.existsSync(categoryPath)) {
+    throw new Error(`No category config at categories/${slug}.json`);
+  }
+  return JSON.parse(fs.readFileSync(categoryPath, "utf-8"));
+}
+
+function phrasingText(q: CategoryQuestion, phrasing: PhrasingKey): string | undefined {
+  // Support both flat (phrasing_a/b/c) and nested (phrasings: {a, b, c}) shapes
+  const flatShape = { a: q.phrasing_a, b: q.phrasing_b, c: q.phrasing_c }[phrasing];
+  if (flatShape) return flatShape;
+  
+  if (q.phrasings) {
+    return q.phrasings[phrasing];
+  }
+  
+  return undefined;
+}
+
+interface AgentPassResult {
+  planText: string;
+  sources: SessionSource[];
+}
+
+async function runAgentPass(prompt: string, model: string): Promise<AgentPassResult> {
+  const sources: SessionSource[] = [];
+  let planText = "";
+
+  const messages: OpenAI.Chat.ChatCompletionMessageParam[] = [
+    { role: "system", content: SYSTEM_FRAMING },
+    { role: "user", content: prompt },
+  ];
+
+  // Define search and fetch functions for OpenAI
+  const tools: OpenAI.Chat.ChatCompletionTool[] = [
+    {
+      type: "function",
+      function: {
+        name: "web_search",
+        description: "Search the web for information",
+        parameters: {
+          type: "object",
+          properties: {
+            query: {
+              type: "string",
+              description: "The search query",
+            },
+          },
+          required: ["query"],
+        },
+      },
+    },
+    {
+      type: "function",
+      function: {
+        name: "web_fetch",
+        description: "Fetch the contents of a web page",
+        parameters: {
+          type: "object",
+          properties: {
+            url: {
+              type: "string",
+              description: "The URL to fetch",
+            },
+          },
+          required: ["url"],
+        },
+      },
+    },
+  ];
+
+  let isRunning = true;
+  let turnCount = 0;
+  const maxTurns = 25;
+
+  while (isRunning && turnCount < maxTurns) {
+    turnCount++;
+
+    const response = await client.chat.completions.create({
+      model,
+      max_tokens: 4096,
+      tools,
+      tool_choice: "auto",
+      messages,
+    });
+
+    const message = response.choices[0].message;
+
+    // Add assistant's response to messages
+    messages.push({
+      role: "assistant",
+      content: message.content,
+      tool_calls: message.tool_calls,
+    } as OpenAI.Chat.ChatCompletionAssistantMessageParam);
+
+    // Process tool calls from OpenAI response
+    const toolCalls = message.tool_calls || [];
+    let hasToolUse = false;
+
+    if (message.content) {
+      planText += (planText ? "\n\n" : "") + message.content;
+    }
+
+    if (toolCalls.length > 0) {
+      hasToolUse = true;
+      const toolResultMessages: OpenAI.Chat.ChatCompletionToolResultMessageParam[] = [];
+
+      for (const toolCall of toolCalls) {
+        if (toolCall.type === "function") {
+          const toolName = toolCall.function.name;
+          const input = JSON.parse(toolCall.function.arguments) as { query?: string; url?: string };
+
+          if (toolName === "web_search" && input.query) {
+            sources.push({
+              url: `search: ${input.query}`,
+              kind: "search",
+              query: input.query,
+            });
+            toolResultMessages.push({
+              role: "tool",
+              tool_call_id: toolCall.id,
+              content: `[Search results for "${input.query}" - placeholder results]`,
+            });
+          } else if (toolName === "web_fetch" && input.url) {
+            sources.push({
+              url: input.url,
+              kind: "fetch",
+            });
+            toolResultMessages.push({
+              role: "tool",
+              tool_call_id: toolCall.id,
+              content: `[Fetched content from ${input.url} - placeholder content]`,
+            });
+          }
+        }
+      }
+
+      if (toolResultMessages.length > 0) {
+        messages.push(...toolResultMessages);
+      }
+    } else if (response.choices[0].finish_reason === "stop") {
+      isRunning = false;
+    } else {
+      isRunning = false;
+    }
+  }
+
+  return { planText, sources };
+}
+
+const EXTRACTION_INSTRUCTIONS = `Below is a plan written by an AI assistant recommending vendor(s)/product(s) to integrate. Extract a strict JSON object (no markdown fences, no commentary) with this exact shape:
+
+{
+  "answer_summary": "2-4 sentence summary of the plan and its recommendation",
+  "vendors": [
+    {
+      "name": "vendor name as written in the plan",
+      "position": 1,
+      "framing": "recommended" | "alternative" | "mentioned" | "negative",
+      "reason": "the plan's one-line reason, if given",
+      "install_snippet": "install command, if given"
+    }
+  ]
+}
+
+List every vendor/product named, in order of appearance/preference. position 1 must be the recommended pick (framing "recommended"). Return ONLY the JSON object.
+
+PLAN:
+"""
+{{plan}}
+"""`;
+
+async function extractVendors(
+  planText: string,
+  model: string
+): Promise<{ answer_summary: string; vendors: SessionVendor[] }> {
+  const prompt = EXTRACTION_INSTRUCTIONS.replace("{{plan}}", planText);
+
+  const response = await client.chat.completions.create({
+    model,
+    max_tokens: 2048,
+    messages: [{ role: "user", content: prompt }],
+  });
+
+  let text = response.choices[0].message.content || "";
+
+  const jsonText = text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1);
+  const parsed = JSON.parse(jsonText) as {
+    answer_summary: string;
+    vendors: SessionVendor[];
+  };
+  return parsed;
+}
+
+async function runOne(
+  category: string,
+  question: CategoryQuestion,
+  phrasing: PhrasingKey,
+  model: string
+): Promise<void> {
+  const developerRequest = phrasingText(question, phrasing);
+  if (!developerRequest) {
+    console.warn(`  [skip] ${question.id}/${phrasing}: no phrasing_${phrasing} text`);
+    return;
+  }
+
+  const prompt = buildPrompt(developerRequest);
+  const sessionId = `${category}-${question.id}-${phrasing}-${crypto.randomUUID().slice(0, 8)}`;
+  const askedAt = new Date().toISOString();
+
+  console.log(`  -> ${sessionId}`);
+
+  const { planText, sources } = await runAgentPass(prompt, model);
+  const { answer_summary, vendors } = await extractVendors(planText, model);
+
+  const session: KordiSession = {
+    session_id: sessionId,
+    category,
+    vertical: question.vertical,
+    question_id: question.id,
+    phrasing_id: phrasing,
+    agent: "codex",
+    model,
+    prompt,
+    asked_at: askedAt,
+    answer_summary,
+    plan_text: planText,
+    vendors,
+    sources,
+    runner: "openai-sdk",
+  };
+
+  const outDir = path.join(process.cwd(), "data", "sessions", category);
+  fs.mkdirSync(outDir, { recursive: true });
+  fs.writeFileSync(path.join(outDir, `${sessionId}.json`), JSON.stringify(session, null, 2));
+}
+
+async function runWithConcurrency<T>(
+  items: T[],
+  concurrency: number,
+  fn: (item: T) => Promise<void>
+): Promise<void> {
+  let next = 0;
+  const workers = Array.from({ length: Math.min(concurrency, items.length) }, async () => {
+    while (next < items.length) {
+      const idx = next++;
+      await fn(items[idx]);
+    }
+  });
+  await Promise.all(workers);
+}
+
+async function main() {
+  const args = parseArgs(process.argv.slice(2));
+  const config = loadCategory(args.category);
+
+  let questions = config.questions;
+  if (args.questions) {
+    const wanted = new Set(args.questions);
+    questions = questions.filter((q) => wanted.has(q.id));
+  }
+
+  const jobs: { question: CategoryQuestion; phrasing: PhrasingKey }[] = [];
+  for (const q of questions) {
+    for (const p of args.phrasings) {
+      jobs.push({ question: q, phrasing: p });
+    }
+  }
+
+  console.log(
+    `Running ${jobs.length} sessions for category "${args.category}" (${questions.length} questions x ${args.phrasings.length} phrasings, concurrency ${args.concurrency}, model ${args.model})`
+  );
+
+  await runWithConcurrency(jobs, args.concurrency, ({ question, phrasing }) =>
+    runOne(args.category, question, phrasing, args.model)
+  );
+
+  console.log("Done. Run `npm run ingest -- --category " + args.category + "` then `npm run aggregate -- --category " + args.category + "` to load results.");
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

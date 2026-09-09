@@ -2,17 +2,19 @@ import Link from "next/link";
 import PageHeader from "@/components/PageHeader";
 import EmptyState from "@/components/EmptyState";
 import { TableContainer, THead, TBody, TR, TH, TD } from "@/components/Table";
+import { DateFilter } from "@/components/DateFilter";
+import { RealtimeMetricsListener } from "@/components/RealtimeMetricsListener";
 import { getAgents } from "@/lib/metrics";
-import { getSessionsList } from "@/lib/queries";
+import { getSessionsList, getMetricsComputedAt } from "@/lib/queries";
 import { AGENT_REGISTRY, getAgentInfo } from "@/lib/agents";
 import { truncate } from "@/lib/format";
 
 export default async function AgentsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ category?: string; agent?: string }>;
+  searchParams: Promise<{ category?: string; agent?: string; from?: string; to?: string }>;
 }) {
-  const { category = "cloudinary", agent } = await searchParams;
+  const { category = "cloudinary", agent, from: fromDate, to: toDate } = await searchParams;
 
   const agentCounts = getAgents(category);
   const countByAgent = new Map(agentCounts.map((a) => [a.agent, a.count]));
@@ -21,7 +23,12 @@ export default async function AgentsPage({
   const selected = getAgentInfo(selectedId);
   const selectedCount = countByAgent.get(selectedId) ?? 0;
 
-  const sessions = selectedCount > 0 ? getSessionsList(category).filter((s) => s.agent === selectedId) : [];
+  // Get sessions with date filtering
+  const allSessions = selectedCount > 0 ? getSessionsList(category, undefined, fromDate, toDate) : [];
+  const sessions = allSessions.filter((s) => s.agent === selectedId);
+
+  // Get the timestamp of the last computed metrics
+  const lastComputed = getMetricsComputedAt(category);
 
   return (
     <div className="p-8">
@@ -64,17 +71,26 @@ export default async function AgentsPage({
         </div>
 
         <div className="min-w-0 flex-1">
-          <div className="mb-4">
-            <h2 className="text-base font-semibold text-ink">{selected.label}</h2>
-            <p className="text-xs text-muted">
-              {selected.vendor} · {selectedCount} session{selectedCount === 1 ? "" : "s"}
-            </p>
+          <div className="mb-4 flex flex-col gap-2">
+            <div>
+              <h2 className="text-base font-semibold text-ink">{selected.label}</h2>
+              <p className="text-xs text-muted">
+                {selected.vendor} · {sessions.length} session{sessions.length === 1 ? "" : "s"}
+              </p>
+            </div>
+            {lastComputed && (
+              <RealtimeMetricsListener category={category} />
+            )}
           </div>
 
-          {selectedCount === 0 ? (
+          <div className="mb-6">
+            <DateFilter />
+          </div>
+
+          {sessions.length === 0 ? (
             <EmptyState
-              title="No data yet for this agent"
-              message="This agent isn't wired up for this category yet — it'll populate here once real (or synthetic) sessions are ingested for it."
+              title={fromDate || toDate ? "No data in this date range" : "No data yet for this agent"}
+              message={fromDate || toDate ? "Try adjusting your date filter or running the agent." : "This agent isn't wired up for this category yet — it'll populate here once real (or synthetic) sessions are ingested for it."}
             />
           ) : (
             <TableContainer>
@@ -83,6 +99,7 @@ export default async function AgentsPage({
                   <TH className="w-40">Session</TH>
                   <TH className="w-28">Vertical</TH>
                   <TH>Prompt</TH>
+                  <TH className="w-32">Asked At</TH>
                   <TH className="w-36">First pick</TH>
                   <TH className="w-20 text-right">Sources</TH>
                 </TR>
@@ -99,7 +116,10 @@ export default async function AgentsPage({
                       </Link>
                     </TD>
                     <TD className="text-xs text-muted">{s.vertical}</TD>
-                    <TD className="text-xs">{truncate(s.prompt, 90)}</TD>
+                    <TD className="text-xs">{truncate(s.prompt, 70)}</TD>
+                    <TD className="text-xs text-muted">
+                      {new Date(s.asked_at).toLocaleDateString()} {new Date(s.asked_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                    </TD>
                     <TD className="text-xs">{s.winner ?? "—"}</TD>
                     <TD className="text-right text-xs tabular-nums">{s.n_sources}</TD>
                   </TR>

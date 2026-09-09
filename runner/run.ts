@@ -1,7 +1,7 @@
 #!/usr/bin/env tsx
 // Kordi's Claude Code runner.
 //
-//   tsx runner/run.ts --category cloudinary \
+//   ANTHROPIC_API_KEY=sk-... tsx runner/run.ts --category cloudinary \
 //     [--questions image-api-01,image-api-02] \
 //     [--phrasings a,b,c] \
 //     [--concurrency 4] \
@@ -18,6 +18,8 @@
 //   4. writes data/sessions/<category>/<session_id>.json matching
 //      docs/session-schema.json, with runner: "agent-sdk", agent: "claude-code"
 //
+// Requires ANTHROPIC_API_KEY in environment (or .env.local).
+//
 // NOTE ON SDK VERSION: this is written against @anthropic-ai/claude-agent-sdk
 // 0.1.x's documented surface — `query({ prompt, options })` returning an
 // async iterable of SDKMessage, where an assistant message's
@@ -26,17 +28,34 @@
 // the standard Anthropic Messages API shape. If a future SDK version renames
 // these fields, the two spots that read `msg.message.content` below are the
 // only places that need updating.
-//
-// This script is NOT executed in the Kordi dev/build environment (no
-// Anthropic API key is configured here) — it's written to be correct and
-// well-typed, not verified end to end. Seed data for the Cloudinary category
-// was produced by hand-run Claude Code sub-agents instead (runner:
-// "cowork-subagent") using the exact same prompt template; see README.md.
 
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import { query } from "@anthropic-ai/claude-agent-sdk";
+import type {
+  CategoryConfig,
+  CategoryQuestion,
+  KordiSession,
+  SessionSource,
+  SessionVendor,
+} from "../lib/types";
+
+// Load .env.local if it exists
+if (fs.existsSync(path.join(process.cwd(), ".env.local"))) {
+  const envContent = fs.readFileSync(path.join(process.cwd(), ".env.local"), "utf-8");
+  envContent.split("\n").forEach((line) => {
+    const [key, ...rest] = line.split("=");
+    if (key && key.trim() && !key.startsWith("#")) {
+      process.env[key.trim()] = rest.join("=").trim();
+    }
+  });
+}
+
+if (!process.env.ANTHROPIC_API_KEY) {
+  console.error("Error: ANTHROPIC_API_KEY not found in environment or .env.local");
+  process.exit(1);
+}
 import type {
   CategoryConfig,
   CategoryQuestion,
@@ -126,7 +145,15 @@ function loadCategory(slug: string): CategoryConfig {
 }
 
 function phrasingText(q: CategoryQuestion, phrasing: PhrasingKey): string | undefined {
-  return { a: q.phrasing_a, b: q.phrasing_b, c: q.phrasing_c }[phrasing];
+  // Support both flat (phrasing_a/b/c) and nested (phrasings: {a, b, c}) shapes
+  const flatShape = { a: q.phrasing_a, b: q.phrasing_b, c: q.phrasing_c }[phrasing];
+  if (flatShape) return flatShape;
+  
+  if (q.phrasings) {
+    return q.phrasings[phrasing];
+  }
+  
+  return undefined;
 }
 
 // ---------------------------------------------------------------------------

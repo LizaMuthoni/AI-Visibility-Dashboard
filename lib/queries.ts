@@ -165,6 +165,7 @@ export interface SessionListRow {
   prompt: string;
   agent: string;
   runner: string;
+  asked_at: string;
   winner: string | null;
   brand_position: number | null;
   n_sources: number;
@@ -178,6 +179,7 @@ interface RawSessionRow {
   prompt: string;
   agent: string;
   runner: string;
+  asked_at: string;
 }
 interface RawMentionRow {
   session_id: string;
@@ -187,25 +189,49 @@ interface RawMentionRow {
   framing: string;
 }
 
-export function getSessionsList(category: string, vertical?: string): SessionListRow[] {
+export function getSessionsList(
+  category: string,
+  vertical?: string,
+  fromDate?: string,
+  toDate?: string
+): SessionListRow[] {
   const brandEntityId = getBrandEntityId(category);
-  const sessions = (
-    vertical
-      ? db
-          .prepare(
-            `SELECT session_id, vertical, question_id, phrasing_id, prompt, agent, runner
-             FROM sessions WHERE category = ? AND vertical = ?
-             ORDER BY question_id, phrasing_id`
-          )
-          .all(category, vertical)
-      : db
-          .prepare(
-            `SELECT session_id, vertical, question_id, phrasing_id, prompt, agent, runner
-             FROM sessions WHERE category = ?
-             ORDER BY question_id, phrasing_id`
-          )
-          .all(category)
-  ) as RawSessionRow[];
+
+  // Build WHERE clause with date filtering
+  let whereClause = "WHERE category = ?";
+  const params: (string | undefined)[] = [category];
+
+  if (vertical) {
+    whereClause += " AND vertical = ?";
+    params.push(vertical);
+  }
+
+  if (fromDate) {
+    whereClause += " AND asked_at >= ?";
+    params.push(fromDate);
+  }
+
+  if (toDate) {
+    whereClause += " AND asked_at <= ?";
+    // Ensure toDate includes the entire day by setting time to 23:59:59.999Z
+    let adjustedToDate = toDate;
+    if (adjustedToDate.includes("T") && !adjustedToDate.includes("Z")) {
+      // Format: "2026-09-09T00:00" -> "2026-09-09T23:59:59.999Z"
+      const dateOnly = adjustedToDate.split("T")[0];
+      adjustedToDate = dateOnly + "T23:59:59.999Z";
+    } else if (!adjustedToDate.includes("T")) {
+      // Format: "2026-09-09" -> "2026-09-09T23:59:59.999Z"
+      adjustedToDate = adjustedToDate + "T23:59:59.999Z";
+    }
+    params.push(adjustedToDate);
+  }
+
+  const query = `SELECT session_id, vertical, question_id, phrasing_id, prompt, agent, runner, asked_at
+    FROM sessions
+    ${whereClause}
+    ORDER BY asked_at DESC, question_id, phrasing_id`;
+
+  const sessions = db.prepare(query).all(...params) as RawSessionRow[];
 
   if (sessions.length === 0) return [];
   const sessionIds = sessions.map((s) => s.session_id);
@@ -242,6 +268,7 @@ export function getSessionsList(category: string, vertical?: string): SessionLis
       prompt: s.prompt,
       agent: s.agent,
       runner: s.runner,
+      asked_at: s.asked_at,
       winner: winnerMention ? winnerMention.raw_name : null,
       brand_position: brandMention ? brandMention.position : null,
       n_sources: sourceCountMap.get(s.session_id) ?? 0,

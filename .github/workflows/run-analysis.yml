@@ -1,0 +1,101 @@
+name: Run Agent Analysis
+
+on:
+  workflow_dispatch:
+    inputs:
+      category:
+        description: 'Category to run (e.g., cloudinary, aws, mux)'
+        required: true
+        type: string
+        default: 'cloudinary'
+      runner:
+        description: 'Which runner to use'
+        required: true
+        type: choice
+        options:
+          - claude
+          - openai
+          - both
+        default: 'both'
+      questions:
+        description: 'Specific questions to run (comma-separated, or empty for all)'
+        required: false
+        type: string
+      phrasings:
+        description: 'Phrasings to use (a,b,c or subset)'
+        required: false
+        type: string
+        default: 'a,b,c'
+
+jobs:
+  run_analysis:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    
+    permissions:
+      contents: read
+      
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Initialize database
+        run: npm run db:init
+
+      - name: Run Claude agent
+        if: ${{ github.event.inputs.runner == 'claude' || github.event.inputs.runner == 'both' }}
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          npx tsx runner/run.ts \
+            --category "${{ github.event.inputs.category }}" \
+            ${{ github.event.inputs.questions && format('--questions {0}', github.event.inputs.questions) || '' }} \
+            --phrasings "${{ github.event.inputs.phrasings }}" \
+            --concurrency 4 \
+            --model claude-sonnet-4-5
+
+      - name: Run OpenAI agent
+        if: ${{ github.event.inputs.runner == 'openai' || github.event.inputs.runner == 'both' }}
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          npx tsx runner/run-openai.ts \
+            --category "${{ github.event.inputs.category }}" \
+            ${{ github.event.inputs.questions && format('--questions {0}', github.event.inputs.questions) || '' }} \
+            --phrasings "${{ github.event.inputs.phrasings }}" \
+            --concurrency 4 \
+            --model gpt-4-turbo
+
+      - name: Ingest sessions
+        run: npm run ingest -- --category "${{ github.event.inputs.category }}"
+
+      - name: Aggregate metrics
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: npm run aggregate -- --category "${{ github.event.inputs.category }}"
+
+      - name: Upload session files as artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sessions-${{ github.event.inputs.category }}
+          path: data/sessions/${{ github.event.inputs.category }}/
+          retention-days: 30
+
+      - name: Upload database as artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kordi-db-${{ github.event.inputs.category }}
+          path: data/kordi.db
+          retention-days: 7
