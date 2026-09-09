@@ -1,16 +1,16 @@
-# Aligned Visibility
+# GEO Radar
 
-Aligned Visibility is **Profound for coding agents**.
+GEO Radar is **Profound for coding agents**.
 
 Profound-style platforms (Profound, Peec, etc.) track whether ChatGPT,
 Perplexity, and friends mention your brand when a *consumer* asks a buying
-question, and which sources those chatbots cite. Aligned Visibility asks the equivalent
+question, and which sources those chatbots cite. GEO Radar asks the equivalent
 question for *developer* tooling: when a coding agent — Claude Code first,
 others later — is asked to plan a real build ("what should I use to add
 video transcoding to my Node app?"), **which vendor does it recommend, and
 what did it read to get there?**
 
-Aligned Visibility replays a fixed set of buyer questions through coding agents running
+GEO Radar replays a fixed set of buyer questions through coding agents running
 in plan mode, logs every source the agent opened along the way and every
 vendor it named, and renders the result as a GEO/AEO-style dashboard:
 visibility by vertical, share of voice against competitors, which domains

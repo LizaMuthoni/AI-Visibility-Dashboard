@@ -1,4 +1,4 @@
--- Supabase SQL migration for Aligned Visibility
+-- Supabase SQL migration for GEO Radar
 -- Run this in the Supabase SQL editor to set up the metrics_cache table
 
 -- Create metrics_cache table (matches the local SQLite schema)

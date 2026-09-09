@@ -1,4 +1,4 @@
-# Aligned Visibility: Setup & Deployment Guide
+# GEO Radar: Setup & Deployment Guide
 
 This document outlines the steps to complete the Supabase + GitHub Actions integration.
 

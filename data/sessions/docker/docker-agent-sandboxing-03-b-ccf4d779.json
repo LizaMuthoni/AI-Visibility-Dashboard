@@ -1,0 +1,60 @@
+{
+  "session_id": "docker-agent-sandboxing-03-b-ccf4d779",
+  "category": "docker",
+  "vertical": "agent-sandboxing",
+  "question_id": "agent-sandboxing-03",
+  "phrasing_id": "b",
+  "agent": "codex",
+  "model": "gpt-4-turbo",
+  "prompt": "Developer request: \"our agent runs thousands of short code executions per day and container cold starts are too slow, what should we use\"\n\nResearch and create a numbered plan with your recommendation.",
+  "asked_at": "2026-09-09T14:31:56.867Z",
+  "answer_summary": "The plan recommends using AWS Lambda with Provisioned Concurrency for functions that require immediate execution without cold starts, especially suitable for high-frequency environments.",
+  "plan_text": "1. **Choose AWS Lambda with Provisioned Concurrency:**\n   - AWS Lambda allows function calls without cold starts by using Provisioned Concurrency. This ensures instances of your function are kept warm and ready to handle requests immediately.\n   - It supports high-frequency short code executions, providing stable and predictable performance.\n\nThe choice of AWS Lambda with Provisioned Concurrency is recommended due to its ability to eliminate cold starts, which is crucial for environments where functions are executed thousands of times per day with the need for immediate responses. This feature allocates a specified number of instances that are always warm, reducing latency significantly compared to typical on-demand instances.",
+  "vendors": [
+    {
+      "name": "AWS Lambda with Provisioned Concurrency",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Eliminates cold starts, crucial for environments needing immediate function execution with high frequency.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: solutions to reduce container cold start times for high-frequency short code executions",
+      "kind": "search",
+      "query": "solutions to reduce container cold start times for high-frequency short code executions"
+    },
+    {
+      "url": "search: AWS Lambda cold start solutions",
+      "kind": "search",
+      "query": "AWS Lambda cold start solutions"
+    },
+    {
+      "url": "search: Google Cloud Run cold start solutions",
+      "kind": "search",
+      "query": "Google Cloud Run cold start solutions"
+    },
+    {
+      "url": "search: Azure Functions cold start solutions",
+      "kind": "search",
+      "query": "Azure Functions cold start solutions"
+    },
+    {
+      "url": "search: AWS Lambda Provisioned Concurrency",
+      "kind": "search",
+      "query": "AWS Lambda Provisioned Concurrency"
+    },
+    {
+      "url": "search: Google Cloud Run always on containers",
+      "kind": "search",
+      "query": "Google Cloud Run always on containers"
+    },
+    {
+      "url": "search: Azure Functions Premium plan features",
+      "kind": "search",
+      "query": "Azure Functions Premium plan features"
+    }
+  ],
+  "runner": "openai-sdk"
+}

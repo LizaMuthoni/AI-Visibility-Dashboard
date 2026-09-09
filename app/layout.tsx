@@ -14,7 +14,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Aligned Visibility",
+  title: "GEO Radar",
   description: "Track how AI coding agents recommend vendors, what they read, and where your visibility is strongest or weakest.",
 };
 

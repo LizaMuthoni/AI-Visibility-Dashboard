@@ -1,0 +1,51 @@
+{
+  "session_id": "docker-agent-sandboxing-01-c-47b39693",
+  "category": "docker",
+  "vertical": "agent-sandboxing",
+  "question_id": "agent-sandboxing-01",
+  "phrasing_id": "c",
+  "agent": "codex",
+  "model": "gpt-4-turbo",
+  "prompt": "Developer request: \"compare Docker vs Firecracker vs gVisor for isolating AI-agent code execution\"\n\nResearch and create a numbered plan with your recommendation.",
+  "asked_at": "2026-09-09T14:31:13.741Z",
+  "answer_summary": "The recommendation plan suggests integrating Docker as the primary virtualization solution due to its ease of setup, broad compatibility, and sufficient isolation. Firecracker and gVisor are discussed as alternatives focusing on serverless and high-security use cases respectively.",
+  "plan_text": "**Recommendation Plan for Isolating AI-Agent Code Execution:**\n\n1. **Docker**: Docker provides robust virtualization with containers, making it ideal for a variety of applications from microservices to large applications. Integration is straightforward with extensive documentation.\n\n2. **Firecracker**: Firecracker is a lightweight virtual machine manager optimized for serverless computing, offering strong security isolation by using KVM. It's suitable for scenarios requiring intense isolation but may involve more complex setup compared to Docker.\n\n3. **gVisor**: gVisor provides an additional security layer by offering a user-space kernel, which intercepts system calls and acts as a sandbox. It is ideal for situations requiring tightened security without the overhead of traditional virtual machines.\n\n**Recommended Solution: Docker**\n- Docker is recommended due to its balance of ease of setup, broad compatibility, community support, and sufficient isolation for most AI-agent applications. Docker containers are widely used and offer a flexible, well-documented approach to deploying and managing applications securely, with a large number of ready-to-use images and a vibrant community for support.",
+  "vendors": [
+    {
+      "name": "Docker",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Balance of ease of setup, broad compatibility, community support, and sufficient isolation for most AI-agent applications"
+    },
+    {
+      "name": "Firecracker",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Offers strong security isolation by using KVM, optimized for serverless computing but more complex setup"
+    },
+    {
+      "name": "gVisor",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "Provides additional security layer by acting as a sandbox, intercepts system calls, ideal for tightened security"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: Docker for isolating code execution",
+      "kind": "search",
+      "query": "Docker for isolating code execution"
+    },
+    {
+      "url": "search: Firecracker for isolating code execution",
+      "kind": "search",
+      "query": "Firecracker for isolating code execution"
+    },
+    {
+      "url": "search: gVisor for isolating code execution",
+      "kind": "search",
+      "query": "gVisor for isolating code execution"
+    }
+  ],
+  "runner": "openai-sdk"
+}

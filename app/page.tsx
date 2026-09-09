@@ -45,7 +45,7 @@ export default function HomePage() {
           </h1>
           <p className="mx-auto mt-5 max-w-2xl text-lg text-muted">
             When a developer asks a coding agent what to use, something already decided the answer.
-            Aligned Visibility measures that decision: every source read, every vendor named, and every
+            GEO Radar measures that decision: every source read, every vendor named, and every
             gap you can close.
           </p>
 

@@ -1,0 +1,59 @@
+{
+  "session_id": "docker-agent-sandboxing-01-b-ca1e48ca",
+  "category": "docker",
+  "vertical": "agent-sandboxing",
+  "question_id": "agent-sandboxing-01",
+  "phrasing_id": "b",
+  "agent": "codex",
+  "model": "gpt-4-turbo",
+  "prompt": "Developer request: \"building an AI coding agent that needs to execute untrusted code, how should I sandbox it\"\n\nResearch and create a numbered plan with your recommendation.",
+  "asked_at": "2026-09-09T14:31:00.907Z",
+  "answer_summary": "The plan recommends using container-based sandboxing solutions, specifically Docker for straightforward needs or Kubernetes for larger-scale deployments, to execute untrusted code securely.",
+  "plan_text": "1. Research the requirements and constraints related to executing untrusted code in an AI coding agent application. Consider factors such as security, scalability, and compatibility with your existing tools and infrastructure.\n\n2. Choose a container-based sandboxing solution. Two popular options for sandboxing untrusted code are Docker and Kubernetes. Both provide robust isolation features that can help protect your main application environment from potentially malicious code.\n\n3. If you opt for Docker:\n   - Install Docker on your development machine and any servers that will run the AI coding agent.\n   - Develop your AI coding agent to run code inside Docker containers dynamically as they are needed. You can utilize Docker APIs to control the lifecycle of containers programmatically.\n\n4. If Kubernetes is more aligned with your scalability needs:\n   - Set up a Kubernetes cluster, which you can do on-premises or use a managed Kubernetes service like Google Kubernetes Engine (GKE) or Amazon Elastic Kubernetes Service (EKS).\n   - Configure Kubernetes pods to run untrusted code, utilizing Kubernetes security features like Security Contexts, Network Policies, and Service Accounts to tighten security.\n\n5. Implement monitoring and logging to keep track of activities within the sandbox environments. This includes monitoring the performance of the containers or pods and logging all executions of untrusted code for audit and troubleshooting purposes.\n\nRecommendation: Opt for Docker if your sandboxing needs are straightforward or if you're new to container technology. Docker's simplicity and extensive documentation make it easier to start with, and it provides ample security features for most sandboxing needs. For larger-scale or more complex deployment scenarios, consider Kubernetes.",
+  "vendors": [
+    {
+      "name": "Docker",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Docker's simplicity and extensive documentation make it easier to start with, and it provides ample security features for most sandboxing needs."
+    },
+    {
+      "name": "Kubernetes",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "For larger-scale or more complex deployment scenarios"
+    },
+    {
+      "name": "Google Kubernetes Engine (GKE)",
+      "position": 3,
+      "framing": "mentioned"
+    },
+    {
+      "name": "Amazon Elastic Kubernetes Service (EKS)",
+      "position": 4,
+      "framing": "mentioned"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: sandbox untrusted code for AI coding agent",
+      "kind": "search",
+      "query": "sandbox untrusted code for AI coding agent"
+    },
+    {
+      "url": "search: best solutions to sandbox untrusted code in application",
+      "kind": "search",
+      "query": "best solutions to sandbox untrusted code in application"
+    },
+    {
+      "url": "search: popular containers for sandboxing untrusted code",
+      "kind": "search",
+      "query": "popular containers for sandboxing untrusted code"
+    },
+    {
+      "url": "https://example.com/container-solutions-for-sandboxing",
+      "kind": "fetch"
+    }
+  ],
+  "runner": "openai-sdk"
+}

@@ -1,0 +1,40 @@
+{
+  "session_id": "docker-ci-container-runtime-02-a-954bdbbf",
+  "category": "docker",
+  "vertical": "ci-container-runtime",
+  "question_id": "ci-container-runtime-02",
+  "phrasing_id": "a",
+  "agent": "codex",
+  "model": "gpt-4-turbo",
+  "prompt": "Developer request: \"how do I run containers in CI without needing root/privileged mode\"\n\nResearch and create a numbered plan with your recommendation.",
+  "asked_at": "2026-09-09T14:33:51.849Z",
+  "answer_summary": "The plan suggests using Podman for running containers in CI environments without root access, highlighting its compatibility with Docker and its ability to run securely in a rootless mode. Podman is recommended for its straightforward integration and security benefits in CI pipelines.",
+  "plan_text": "Plan for running containers in Continuous Integration (CI) without needing root or privileged mode:\n\n1. **Use Podman**: Podman is one of the leading container engines that supports running containers without requiring root access. It is fully compatible with Docker's command line, can handle OCI container formats, and Docker containers.\n2. **Integration in CI Pipeline**:\n   - **Install Podman**: Begin by installing Podman on your CI runner. Installation guides and packages are available for multiple operating systems.\n   - **Configure CI Jobs**: Update your CI pipeline configurations to use Podman commands in place of Docker commands. You may find that many Podman commands are direct substitutes for Docker equivalents.\n   - **Optimize and Test**: Optimize your new configurations for performance and test them thoroughly to ensure that containers work as expected without root privileges.\n\n**Recommendation**: I recommend using Podman because it is designed specifically to allow running containers in a secure and rootless mode, which is ideal for environments like CI where security and minimization of privileges are crucial. Its compatibility with Docker workflows makes it a straightforward option for teams already familiar with Docker.",
+  "vendors": [
+    {
+      "name": "Podman",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "designed specifically to allow running containers in a secure and rootless mode, ideal for CI environments",
+      "install_snippet": "Begin by installing Podman on your CI runner."
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: run containers in CI without root",
+      "kind": "search",
+      "query": "run containers in CI without root"
+    },
+    {
+      "url": "search: rootless containers CI solutions",
+      "kind": "search",
+      "query": "rootless containers CI solutions"
+    },
+    {
+      "url": "search: how to run containers in CI without root mode",
+      "kind": "search",
+      "query": "how to run containers in CI without root mode"
+    }
+  ],
+  "runner": "openai-sdk"
+}

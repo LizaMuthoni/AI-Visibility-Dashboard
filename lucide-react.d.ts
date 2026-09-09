@@ -31,5 +31,6 @@ declare module "lucide-react" {
   export const Bot: any;
   export const Calendar: any;
   export const CalendarIcon: any;
+  export const Send: any;
   export default ReactComponent;
 }

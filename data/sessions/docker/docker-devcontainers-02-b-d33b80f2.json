@@ -1,0 +1,54 @@
+{
+  "session_id": "docker-devcontainers-02-b-d33b80f2",
+  "category": "docker",
+  "vertical": "devcontainers",
+  "question_id": "devcontainers-02",
+  "phrasing_id": "b",
+  "agent": "codex",
+  "model": "gpt-4-turbo",
+  "prompt": "Developer request: \"I want engineers to open the repo in VS Code and get a working environment automatically, how do I do that\"\n\nResearch and create a numbered plan with your recommendation.",
+  "asked_at": "2026-09-09T14:33:07.062Z",
+  "answer_summary": "The plan recommends using Dev Containers with VS Code to create an isolated and consistent development environment, leveraging Docker for easy setup and reproducibility.",
+  "plan_text": "1. Install the **Remote - Containers** extension in Visual Studio Code. This extension allows you to open any folder inside (or mounted into) a container and take advantage of Visual Studio Code's full feature set.\n\n2. Create a **Dockerfile** in your repository if you don't already have one. This Dockerfile will specify the base image and any software installations needed for the development environment.\n\n3. Add a **.devcontainer/devcontainer.json** file to your repository. This JSON file will configure how the VS Code attaches to the container and what features to enable.\n\n4. Specify settings, extensions, and forward ports in the **devcontainer.json** file according to the project's needs.\n\n5. Use the **Remote-Containers: Open Folder in Container** command in VS Code, or simply reopen VS Code in the containerized environment when prompted after cloning the repo.\n\n6. Document the setup in your README to make sure all developers know how to use the dev container environment.\n\n---\n\nI recommend using **Dev Containers** with VS Code because it provides an isolated, consistent, and reproducible development environment for all engineers, solving many common setup issues across varied local development systems. By leveraging Docker, Dev Containers also ensure that your development environment can be automatically set up in just a few steps, significantly improving the onboarding process for new developers.",
+  "vendors": [
+    {
+      "name": "Remote - Containers",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Allows you to open any folder inside a container and utilize VS Code's full feature set."
+    },
+    {
+      "name": "Dockerfile",
+      "position": 2,
+      "framing": "recommended",
+      "reason": "Specifies the base image and software installations for the development environment."
+    },
+    {
+      "name": "Dev Containers",
+      "position": 3,
+      "framing": "recommended",
+      "reason": "Provides an isolated, consistent, and reproducible development environment."
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: automatically configure VS Code development environment for repo",
+      "kind": "search",
+      "query": "automatically configure VS Code development environment for repo"
+    },
+    {
+      "url": "search: VS Code Dev Containers",
+      "kind": "search",
+      "query": "VS Code Dev Containers"
+    },
+    {
+      "url": "https://code.visualstudio.com/docs/remote/containers-tutorial",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://code.visualstudio.com/docs/remote/containers",
+      "kind": "fetch"
+    }
+  ],
+  "runner": "openai-sdk"
+}

@@ -14,6 +14,7 @@ import {
   History,
   ChevronDown,
   RefreshCw,
+  Sparkles,
 } from "lucide-react";
 
 const NAV_ITEMS = [
@@ -25,6 +26,7 @@ const NAV_ITEMS = [
   { label: "Pages", href: "/pages", icon: FileText },
   { label: "Fix list", href: "/fixes", icon: Wrench },
   { label: "Sessions", href: "/sessions", icon: History },
+  { label: "Context Manager", href: "/context-manager", icon: Sparkles },
 ];
 
 export interface SidebarCategory {
@@ -79,9 +81,9 @@ export default function Sidebar({ categories }: { categories: SidebarCategory[] 
     <aside className="flex h-full w-60 shrink-0 flex-col border-r border-border bg-surface">
       <div className="flex items-center gap-2 border-b border-border px-5 py-5">
         <div className="flex h-6 w-6 items-center justify-center rounded bg-accent text-sm font-bold text-white">
-          A
+          G
         </div>
-        <span className="text-[15px] font-semibold tracking-tight text-ink">Aligned Visibility</span>
+        <span className="text-[15px] font-semibold tracking-tight text-ink">GEO Radar</span>
       </div>
 
       <div className="relative mx-3 mt-4">

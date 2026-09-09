@@ -1,0 +1,46 @@
+{
+  "session_id": "docker-ci-container-runtime-01-a-21c742d8",
+  "category": "docker",
+  "vertical": "ci-container-runtime",
+  "question_id": "ci-container-runtime-01",
+  "phrasing_id": "a",
+  "agent": "codex",
+  "model": "gpt-4-turbo",
+  "prompt": "Developer request: \"which container runtime should we use for our CI build servers\"\n\nResearch and create a numbered plan with your recommendation.",
+  "asked_at": "2026-09-09T14:33:31.559Z",
+  "answer_summary": "The plan outlines a process to select a container runtime for CI build servers, recommending Docker due to its widespread use and ease of integration. Alternative options discussed are Podman and Containerd, each noted for specific advantages like security and simplicity.",
+  "plan_text": "Plan for Choosing a Container Runtime for CI Build Servers:\n\n1. Evaluate key requirements:\n   - Evaluate the needs of your CI build servers, such as compatibility with existing CI/CD pipelines, security features, performance requirements, and ease of integration.\n\n2. Consider the options:\n   - **Docker:** Widely used, supports extensive documentation and community support, and is compatible with most tools and platforms.\n   - **Podman:** Known for its daemon-less architecture which can enhance security by running containers without a root privilege.\n   - **Containerd:** A lighter option than Docker, integrated into Kubernetes, and focuses on simplicity and robustness.\n\n3. Analyze security features:\n   - Review each option based on their security features. Podman's rootless feature might be particularly attractive for enhancing security.\n\n4. Test performance and compatibility:\n   - Set up a test environment to evaluate how each runtime performs under load and how well they integrate with your existing tools and workflows.\n\n5. Make a decision:\n   - Based on the gathered information and test results, choose the runtime that best fits your CI environment.\n\nGiven the widespread use and comprehensive community support, **Docker** is recommended for most CI build server environments. It is generally easier to integrate with a wide range of existing tools and workflows, which facilitates smoother adoption and troubleshooting processes.",
+  "vendors": [
+    {
+      "name": "Docker",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Widely used and supports extensive documentation and community support, and is compatible with most tools and platforms."
+    },
+    {
+      "name": "Podman",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Known for its daemon-less architecture which can enhance security by running containers without a root privilege."
+    },
+    {
+      "name": "Containerd",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "A lighter option than Docker, integrated into Kubernetes, and focuses on simplicity and robustness."
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: best container runtime for CI build servers 2023",
+      "kind": "search",
+      "query": "best container runtime for CI build servers 2023"
+    },
+    {
+      "url": "search: compare Docker vs Podman vs containerd for CI servers",
+      "kind": "search",
+      "query": "compare Docker vs Podman vs containerd for CI servers"
+    }
+  ],
+  "runner": "openai-sdk"
+}

@@ -1,4 +1,4 @@
-# Aligned Visibility: Complete Changelog
+# GEO Radar: Complete Changelog
 
 ## Schema & Database Changes
 

@@ -1,0 +1,49 @@
+{
+  "session_id": "docker-local-dev-containers-03-a-7a6990bd",
+  "category": "docker",
+  "vertical": "local-dev-containers",
+  "question_id": "local-dev-containers-03",
+  "phrasing_id": "a",
+  "agent": "codex",
+  "model": "gpt-4-turbo",
+  "prompt": "Developer request: \"best way to run Linux containers on Windows for development\"\n\nResearch and create a numbered plan with your recommendation.",
+  "asked_at": "2026-09-09T14:30:17.589Z",
+  "answer_summary": "The plan recommends using Docker Desktop integrated with Windows Subsystem for Linux (WSL) 2 for running Linux containers on Windows, citing robust integration, user-friendly interface, and extensive support.",
+  "plan_text": "Based on the research, here is the recommended plan for running Linux containers on Windows for development:\n\n1. **Install Windows Subsystem for Linux (WSL)**\n   - Visit the official Windows documentation to download and install WSL: [Windows Subsystem for Linux Installation Guide](https://docs.microsoft.com/en-us/windows/wsl/install).\n   - Choose WSL 2, as it offers a full Linux kernel built into Windows and better performance functionalities compared to WSL 1.\n\n2. **Install Docker Desktop on Windows**\n   - Navigate to the Docker official website to download Docker Desktop for Windows: [Download Docker Desktop for Windows](https://www.docker.com/products/docker-desktop).\n   - During the installation, ensure to include the WSL 2 backend option. Docker Desktop will integrate with WSL 2 to manage and run your containers.\n\n3. **Setup Docker within WSL**\n   - After installation, configure Docker Desktop to use WSL 2 by enabling the WSL Integration feature in Docker Desktop settings.\n   - Select your preferred Linux distribution for which you want to enable Docker support.\n\n4. **Verify Installation**\n   - Open your WSL terminal (e.g., Ubuntu) and type `docker -v` to check the Docker version.\n   - Test running a container by using a command such as `docker run hello-world`.\n\nThis recommendation of using Docker Desktop with the WSL 2 backend is selected because it offers robust integration with Windows, a user-friendly interface, and a wide range of community and official support due to its popularity and large user base. Docker provides a highly reliable and efficient platform for developing and testing Linux containers directly on a Windows machine.",
+  "vendors": [
+    {
+      "name": "Windows Subsystem for Linux (WSL)",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "offers a full Linux kernel with better performance functionalities",
+      "install_snippet": "Visit the official Windows documentation to download and install"
+    },
+    {
+      "name": "Docker Desktop",
+      "position": 2,
+      "framing": "recommended",
+      "reason": "integrates with WSL 2 to manage and run containers",
+      "install_snippet": "Navigate to the Docker official website to download Docker Desktop for Windows"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: best way to run Linux containers on Windows for development",
+      "kind": "search",
+      "query": "best way to run Linux containers on Windows for development"
+    },
+    {
+      "url": "https://www.docker.com/why-docker",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://docs.microsoft.com/en-us/windows/wsl/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://podman.io/getting-started/installation.html",
+      "kind": "fetch"
+    }
+  ],
+  "runner": "openai-sdk"
+}

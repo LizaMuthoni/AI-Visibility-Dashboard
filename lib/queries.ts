@@ -171,6 +171,50 @@ export interface SessionListRow {
   n_sources: number;
 }
 
+// ---------------------------------------------------------------------------
+// Context Manager (RAG chatbox) — grounding data for the chat feature
+// ---------------------------------------------------------------------------
+
+export interface ContextSession {
+  session_id: string;
+  agent: string;
+  prompt: string;
+  answer_summary: string | null;
+  vendors: { name: string; position: number; framing: string }[];
+}
+
+/** All sessions for a category, with their answer summary and ranked vendor
+ *  mentions, for the Context Manager chatbox to search over and cite. */
+export function getSessionsForContext(category: string): ContextSession[] {
+  const sessions = db
+    .prepare(`SELECT session_id, agent, prompt, answer_summary FROM sessions WHERE category = ?`)
+    .all(category) as { session_id: string; agent: string; prompt: string; answer_summary: string | null }[];
+
+  if (sessions.length === 0) return [];
+  const sessionIds = sessions.map((s) => s.session_id);
+  const placeholders = sessionIds.map(() => "?").join(",");
+  const mentions = db
+    .prepare(
+      `SELECT session_id, raw_name, position, framing FROM mentions
+       WHERE session_id IN (${placeholders}) ORDER BY position`
+    )
+    .all(...sessionIds) as { session_id: string; raw_name: string; position: number; framing: string }[];
+
+  const mentionsBySession = new Map<string, { name: string; position: number; framing: string }[]>();
+  for (const m of mentions) {
+    if (!mentionsBySession.has(m.session_id)) mentionsBySession.set(m.session_id, []);
+    mentionsBySession.get(m.session_id)!.push({ name: m.raw_name, position: m.position, framing: m.framing });
+  }
+
+  return sessions.map((s) => ({
+    session_id: s.session_id,
+    agent: s.agent,
+    prompt: s.prompt,
+    answer_summary: s.answer_summary,
+    vendors: mentionsBySession.get(s.session_id) ?? [],
+  }));
+}
+
 interface RawSessionRow {
   session_id: string;
   vertical: string;
