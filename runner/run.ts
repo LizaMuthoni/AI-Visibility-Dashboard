@@ -56,13 +56,6 @@ if (!process.env.ANTHROPIC_API_KEY) {
   console.error("Error: ANTHROPIC_API_KEY not found in environment or .env.local");
   process.exit(1);
 }
-import type {
-  CategoryConfig,
-  CategoryQuestion,
-  KordiSession,
-  SessionSource,
-  SessionVendor,
-} from "../lib/types";
 
 const DEFAULT_MODEL = "claude-sonnet-4-5";
 const PHRASING_KEYS = ["a", "b", "c"] as const;

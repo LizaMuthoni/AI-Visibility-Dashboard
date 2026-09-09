@@ -42,7 +42,7 @@ export interface SessionSource {
   cited_in_answer?: boolean;
 }
 
-export type RunnerName = "agent-sdk" | "cowork-subagent" | "synthetic-demo";
+export type RunnerName = "agent-sdk" | "openai-sdk" | "cowork-subagent" | "synthetic-demo";
 
 export interface KordiSession {
   session_id: string;

@@ -36,7 +36,7 @@ async function loadSupabaseIfAvailable() {
       console.warn("⚠️  Supabase not configured; metrics will only be written to local database");
       return;
     }
-    const supabaseModule = await import("../lib/supabase.js");
+    const supabaseModule = await import("../lib/supabase");
     syncMetricToSupabase = supabaseModule.syncMetricToSupabase;
   } catch (err) {
     const error = err as Error;

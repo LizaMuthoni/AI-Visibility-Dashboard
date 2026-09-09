@@ -213,7 +213,7 @@ async function runAgentPass(prompt: string, model: string): Promise<AgentPassRes
 
     if (toolCalls.length > 0) {
       hasToolUse = true;
-      const toolResultMessages: OpenAI.Chat.ChatCompletionToolResultMessageParam[] = [];
+      const toolResultMessages: OpenAI.Chat.ChatCompletionToolMessageParam[] = [];
 
       for (const toolCall of toolCalls) {
         if (toolCall.type === "function") {
