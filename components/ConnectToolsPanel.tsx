@@ -13,17 +13,15 @@ interface Provider {
   accountLabel: string | null;
 }
 
-const DISMISS_KEY = "geo-radar-context-manager-tools-dismissed";
-
-/** Dismissible "Connect tools" banner + expandable panel. Clicking a tool
- *  starts a real OAuth flow (Slack, Google Drive, Notion, Dropbox, Linear)
- *  that redirects all the way through the provider and back, landing here
- *  with a success/error message. */
+/** Always-visible "Connect tools" banner + expandable panel. Clicking a
+ *  tool starts a real OAuth flow (Slack, Google Drive, Notion, Dropbox,
+ *  Linear) that redirects all the way through the provider and back,
+ *  landing here with a success/error message. Never permanently hides
+ *  itself, so it stays discoverable across every brand. */
 export default function ConnectToolsPanel({ category }: { category: string }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [providers, setProviders] = useState<Provider[]>([]);
-  const [dismissed, setDismissed] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [flash, setFlash] = useState<{ type: "success" | "error"; message: string } | null>(null);
 
@@ -35,7 +33,6 @@ export default function ConnectToolsPanel({ category }: { category: string }) {
   }
 
   useEffect(() => {
-    if (localStorage.getItem(DISMISS_KEY) === "1") setDismissed(true);
     loadProviders();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [category]);
@@ -45,12 +42,10 @@ export default function ConnectToolsPanel({ category }: { category: string }) {
     const error = searchParams.get("integration_error");
     if (connected) {
       setExpanded(true);
-      setDismissed(false);
       setFlash({ type: "success", message: `Connected to ${connected.charAt(0).toUpperCase()}${connected.slice(1).replace("-", " ")}!` });
       loadProviders();
     } else if (error) {
       setExpanded(true);
-      setDismissed(false);
       setFlash({ type: "error", message: error });
     }
     if (connected || error) {
@@ -62,11 +57,6 @@ export default function ConnectToolsPanel({ category }: { category: string }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams]);
 
-  function handleDismiss() {
-    setDismissed(true);
-    localStorage.setItem(DISMISS_KEY, "1");
-  }
-
   async function handleDisconnect(providerId: string) {
     await fetch(`/api/integrations/${providerId}/disconnect`, {
       method: "POST",
@@ -74,10 +64,6 @@ export default function ConnectToolsPanel({ category }: { category: string }) {
       body: JSON.stringify({ category }),
     });
     loadProviders();
-  }
-
-  if (dismissed && !expanded && !flash) {
-    return null;
   }
 
   const connectedCount = providers.filter((p) => p.connected).length;
@@ -110,14 +96,6 @@ export default function ConnectToolsPanel({ category }: { category: string }) {
           className="rounded-full border border-border px-3 py-1 text-xs font-medium text-ink transition hover:border-accent hover:text-accent"
         >
           {expanded ? "Hide tools" : "Connect tools"}
-        </button>
-        <button
-          type="button"
-          onClick={handleDismiss}
-          aria-label="Dismiss"
-          className="text-muted transition hover:text-ink"
-        >
-          <X className="h-4 w-4" />
         </button>
       </div>
 
