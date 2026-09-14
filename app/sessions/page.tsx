@@ -71,7 +71,7 @@ export default async function SessionsPage({
                     {s.runner}
                   </span>
                 </TD>
-                <TD className="text-xs font-medium text-ink">{s.winner ?? "—"}</TD>
+                <TD className="text-xs font-medium text-ink">{s.winner ?? "-"}</TD>
                 <TD>
                   <RankBadge position={s.brand_position} />
                 </TD>

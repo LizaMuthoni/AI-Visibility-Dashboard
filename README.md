@@ -5,8 +5,8 @@ GEO Radar is **Profound for coding agents**.
 Profound-style platforms (Profound, Peec, etc.) track whether ChatGPT,
 Perplexity, and friends mention your brand when a *consumer* asks a buying
 question, and which sources those chatbots cite. GEO Radar asks the equivalent
-question for *developer* tooling: when a coding agent — Claude Code first,
-others later — is asked to plan a real build ("what should I use to add
+question for *developer* tooling: when a coding agent - Claude Code first,
+others later - is asked to plan a real build ("what should I use to add
 video transcoding to my Node app?"), **which vendor does it recommend, and
 what did it read to get there?**
 
@@ -24,7 +24,7 @@ categories/<slug>.json          category seed: brand, competitor entities,
                                  and which domains are "yours" vs a rival's
 
 data/sessions/<slug>/*.json     one file per replayed session, matching
-                                 docs/session-schema.json exactly — the
+                                 docs/session-schema.json exactly - the
                                  contract every runner writes to and every
                                  downstream step reads from
         │
@@ -45,20 +45,20 @@ metrics_cache                   precomputed overview / visibility /
                                  lib/metrics.ts
         │
         ▼
-app/ (Next.js)                  the dashboard — sidebar shell is built;
+app/ (Next.js)                  the dashboard - sidebar shell is built;
                                  the data pages themselves are the next step
 ```
 
 Two things can *produce* `data/sessions/<slug>/*.json`:
 
-- **`runner/run.ts`** — the real runner, built on
+- **`runner/run.ts`** - the real runner, built on
   `@anthropic-ai/claude-agent-sdk`. For every (question, phrasing) pair it
   runs the prompt from `docs/session-prompt.md` through `query()` with only
   `WebSearch`/`WebFetch` allowed, records every tool call as a source in
   order, captures the agent's final plan text, then makes a second
   tools-off `query()` call to extract a strict `{ vendors, answer_summary }`
   JSON object from that plan. It writes `runner: "agent-sdk"`.
-- **Claude Code sub-agents run by hand in Cowork** — see the honesty note
+- **Claude Code sub-agents run by hand in Cowork** - see the honesty note
   below. These write `runner: "cowork-subagent"`.
 
 Both write the exact same session shape, so the rest of the pipeline
@@ -93,7 +93,7 @@ npx tsx runner/run.ts --category cloudinary \
 
 Every flag but `--category` is optional; omitting `--questions` runs the
 whole category, and omitting `--phrasings` runs all three (`a`, `b`, `c`).
-Output lands in `data/sessions/<category>/<session_id>.json` — run `ingest`
+Output lands in `data/sessions/<category>/<session_id>.json` - run `ingest`
 and `aggregate` afterward to pull it into the dashboard.
 
 ## Study results, Aug 27 2026 (Cloudinary)
@@ -108,23 +108,23 @@ Numbers pulled straight from `metrics_cache` after the latest
 - **145** distinct domains were read; **78%** of all page reads landed
   outside a Cloudinary domain.
 - **Verticals won** (Cloudinary is the top pick):
-  - Agentic Media (MCP) — 67% first-pick
-  - Image API — 58% first-pick
-  - Upload UX — 33% first-pick (Uploadcare 21%)
+  - Agentic Media (MCP) - 67% first-pick
+  - Image API - 58% first-pick
+  - Upload UX - 33% first-pick (Uploadcare 21%)
 - **Verticals lost** (Cloudinary is not the top pick):
-  - Digital Asset Management — lost to **Bynder** (21% first-pick)
-  - Moderation & Tagging — lost to **AWS** (25% first-pick, via Amazon Rekognition)
-  - Video API — lost to **Mux** (67% first-pick)
+  - Digital Asset Management - lost to **Bynder** (21% first-pick)
+  - Moderation & Tagging - lost to **AWS** (25% first-pick, via Amazon Rekognition)
+  - Video API - lost to **Mux** (67% first-pick)
 - **Top 8 source domains** (share of sessions that opened the domain, and
   its dashboard tag):
-  1. `cloudinary.com` — 69% — **yours** ("your site")
-  2. `mux.com` — 19% — **rival** ("competitor (Mux)")
-  3. `aws.amazon.com` — 19% — **rival** ("competitor (Amazon IVS)")
-  4. `g2.com` — 17% — **your-listing**
-  5. `npmjs.com` — 16% — **your-listing**
-  6. `bynder.com` — 14% — **rival** ("competitor (Bynder)")
-  7. `imagekit.io` — 13% — **rival** ("competitor (ImageKit)")
-  8. `github.com` — 10% — **publish-here**
+  1. `cloudinary.com` - 69% - **yours** ("your site")
+  2. `mux.com` - 19% - **rival** ("competitor (Mux)")
+  3. `aws.amazon.com` - 19% - **rival** ("competitor (Amazon IVS)")
+  4. `g2.com` - 17% - **your-listing**
+  5. `npmjs.com` - 16% - **your-listing**
+  6. `bynder.com` - 14% - **rival** ("competitor (Bynder)")
+  7. `imagekit.io` - 13% - **rival** ("competitor (ImageKit)")
+  8. `github.com` - 10% - **publish-here**
 
 ### Known gaps
 
@@ -136,18 +136,18 @@ Numbers pulled straight from `metrics_cache` after the latest
   ingest.
 - **Source lists are captured two different ways** depending on which
   runner produced the session: the Claude Code sub-agent runs (used for all
-  of the Cloudinary seed data — see the honesty note below) have the agent
+  of the Cloudinary seed data - see the honesty note below) have the agent
   **self-report** the URLs it says it visited, while `runner/run.ts` (the
   Agent SDK runner) captures sources directly from the **tool-call stream**,
   which is the more reliable of the two.
 - **`% cited-in-answer` is self-reported** by the same sub-agent process
-  that reports sources, not verified against the answer text — it should be
+  that reports sources, not verified against the answer text - it should be
   expected to **skew high**.
 
 ## Honest note on the seed data
 
 `runner/run.ts` is written to the Agent SDK's documented surface but has
-**not** been executed in this environment — there's no Anthropic API key
+**not** been executed in this environment - there's no Anthropic API key
 configured here to run it against. It's structured and typed to be correct,
 not verified end to end.
 
@@ -156,12 +156,12 @@ from **Claude Code sub-agents run by hand inside Cowork**, each one given
 the exact prompt template in `docs/session-prompt.md` and asked to research
 and answer in plan mode the same way the real runner would. Those sessions
 are marked `"runner": "cowork-subagent"` in their JSON so this is visible in
-the data itself, not just in this README — `agent` is still `"claude-code"`
+the data itself, not just in this README - `agent` is still `"claude-code"`
 because it's the same model and the same plan-mode behavior; `runner`
 records how the session was produced, not who produced it.
 
 Practically: the *dashboard's numbers* for Cloudinary are only as trustworthy
-as hand-run sub-agent sessions can be — they weren't sampled through the
+as hand-run sub-agent sessions can be - they weren't sampled through the
 unattended SDK loop, so there's more room for a human's framing of the task
 to have nudged an outcome than there would be with `runner/run.ts` driving
 things end to end. Treat the Cloudinary category as a realistic demo of what
@@ -175,7 +175,7 @@ Kordi shows, not as an audited benchmark, until sessions produced by
 one is meant to be an adapter, not a rewrite:
 
 1. Write a runner (`runner/run-<agent>.ts`) that drives that agent's plan
-   mode / research mode however it's automatable — CLI subprocess, SDK,
+   mode / research mode however it's automatable - CLI subprocess, SDK,
    or (like Cowork today) a documented manual procedure.
 2. Have it log the same three things every runner logs: every search query,
    every URL opened, and the vendors named in the final answer with their
@@ -184,8 +184,8 @@ one is meant to be an adapter, not a rewrite:
    `docs/session-schema.json`, with `agent` set to that tool and `runner`
    set to however the session was actually produced.
 
-Nothing downstream — `scripts/ingest.ts`, `scripts/aggregate.ts`, or the
-dashboard — needs to know which agent or runner wrote a session file. The
+Nothing downstream - `scripts/ingest.ts`, `scripts/aggregate.ts`, or the
+dashboard - needs to know which agent or runner wrote a session file. The
 `agents` metric in `metrics_cache` and an agent filter on the dashboard are
 what start making cross-agent comparisons ("does Cursor recommend the same
 vendor as Claude Code?") visible once more than one agent has sessions.
@@ -193,7 +193,7 @@ vendor as Claude Code?") visible once more than one agent has sessions.
 ## Project layout
 
 ```
-app/                  Next.js app router — shell is built (sidebar + layout);
+app/                  Next.js app router - shell is built (sidebar + layout);
                        data pages (Overview, Prompts, Competitors, Sources,
                        Pages, Fix list, Sessions) are not built yet
 components/            shared UI (Sidebar today)

@@ -110,7 +110,7 @@ export default async function SourcesPage({
                     ))}
                   </div>
                 </TD>
-                <TD className="max-w-[96px] truncate text-xs text-muted">{s.entity_name ?? "—"}</TD>
+                <TD className="max-w-[96px] truncate text-xs text-muted">{s.entity_name ?? "-"}</TD>
               </TR>
             ))}
           </TBody>

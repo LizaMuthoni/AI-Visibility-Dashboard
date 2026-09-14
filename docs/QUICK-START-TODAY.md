@@ -3,7 +3,7 @@
 ## What You Asked For vs What You Got
 
 ### Request 1: "Date search button to all categories in agent"
-✅ **COMPLETE** — Date filter component with:
+✅ **COMPLETE** - Date filter component with:
 - From/To datetime inputs
 - Filters across all categories
 - Works with all agents  
@@ -11,7 +11,7 @@
 - Clear button to reset
 
 ### Request 2: "Tell me all the changes we have made to categories"
-✅ **COMPLETE** — Full changelog with:
+✅ **COMPLETE** - Full changelog with:
 - All file changes documented
 - Schema changes (none breaking)
 - Type changes (backward compatible)
@@ -19,7 +19,7 @@
 - Before/after code examples
 
 ### Request 3: "Real-time: see data change to Supabase as Claude runs"
-✅ **COMPLETE** — Live indicator with:
+✅ **COMPLETE** - Live indicator with:
 - Green dot when connected
 - "Live • Last update: XX:XX:XX" status
 - Auto-updates as metrics sync
@@ -176,7 +176,7 @@ Agent ➜ SQLite ➜ Aggregate ➜ Supabase
 ## 🔍 Schema & Types Summary
 
 ### Sessions Now Include
-- `asked_at` — Exact timestamp when session was run
+- `asked_at` - Exact timestamp when session was run
 - Queryable by date range
 - Sortable newest-first
 - Displayed in UI with timezone

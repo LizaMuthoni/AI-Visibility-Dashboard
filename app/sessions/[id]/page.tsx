@@ -63,7 +63,7 @@ export default async function SessionDetailPage({
             <span className="h-2.5 w-2.5 rounded-full bg-[#ffbd2e]" />
             <span className="h-2.5 w-2.5 rounded-full bg-[#27c93f]" />
             <span className="ml-3 font-mono text-[11px] text-white/50">
-              {session.agent} — plan mode
+              {session.agent} - plan mode
             </span>
           </div>
           <pre className="whitespace-pre-wrap px-4 py-3 font-mono text-xs leading-relaxed text-[#d6ffd6]">
@@ -126,14 +126,14 @@ export default async function SessionDetailPage({
                       {m.framing}
                     </span>
                   </td>
-                  <td className="max-w-xs px-3 py-2 align-top text-xs text-muted">{m.reason ?? "—"}</td>
+                  <td className="max-w-xs px-3 py-2 align-top text-xs text-muted">{m.reason ?? "-"}</td>
                   <td className="max-w-xs px-3 py-2 align-top">
                     {m.install_snippet ? (
                       <code className="rounded bg-bg px-1.5 py-0.5 font-mono text-[11px] text-ink">
                         {m.install_snippet}
                       </code>
                     ) : (
-                      <span className="text-xs text-muted">—</span>
+                      <span className="text-xs text-muted"> - </span>
                     )}
                   </td>
                 </tr>

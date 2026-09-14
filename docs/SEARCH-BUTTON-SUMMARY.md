@@ -16,8 +16,8 @@ The date filter now has a dedicated **Search button** that users click after ent
 **How it works:**
 1. User opens **Agents** page
 2. Sees date range section with two inputs:
-   - `From` (Start date) — datetime-local input
-   - `To` (End date) — datetime-local input
+   - `From` (Start date) - datetime-local input
+   - `To` (End date) - datetime-local input
 3. User clicks **Search** button (with calendar icon)
 4. URL updates: `?from=2026-09-09T00:00&to=2026-09-09T23:59`
 5. Sessions table filters to show only matching results
@@ -38,7 +38,7 @@ The date filter now has a dedicated **Search button** that users click after ent
 Dashboard shows **live connection status** to Supabase:
 
 **What you see:**
-- `✅ Live updates enabled` — Connection is active
+- `✅ Live updates enabled` - Connection is active
 - Status updates when you interact with the date filter
 - Ready for real-time metrics sync when agents run
 

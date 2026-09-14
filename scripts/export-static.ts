@@ -6,7 +6,7 @@
 // Prompts, Competitors [+ detail], Sources, Pages, Fix list, Sessions
 // [+ detail]) is embedded as one JSON blob; a small client-side hash
 // router renders the same views the Next.js app renders, from that
-// blob alone — no server, no build step, no external requests besides
+// blob alone - no server, no build step, no external requests besides
 // Google Fonts.
 //
 // Usage: npx tsx scripts/export-static.ts [--category cloudinary] [--out docs/kordi-snapshot.html]
@@ -175,7 +175,7 @@ function resolveLabel(domain: string | null): string | null {
   return tagRow?.label ?? null;
 }
 
-// sessions (with full mentions + sources, tags resolved) — this backs the
+// sessions (with full mentions + sources, tags resolved) - this backs the
 // sessions list, session detail, prompts drill-down, entity drill-down, and
 // the pages view's client-side aggregation.
 const sessionRows = db

@@ -1,5 +1,5 @@
 // Raw SQL query helpers over data/kordi.db that go beyond what's precomputed
-// in metrics_cache (lib/metrics.ts) — session lists/detail, entity drill-downs,
+// in metrics_cache (lib/metrics.ts) - session lists/detail, entity drill-downs,
 // fixes, and filtered page/source joins. Kept separate from lib/metrics.ts so
 // that file stays a pure typed reader over the metrics_cache JSON blobs.
 
@@ -172,7 +172,7 @@ export interface SessionListRow {
 }
 
 // ---------------------------------------------------------------------------
-// Context Manager (RAG chatbox) — grounding data for the chat feature
+// Context Manager (RAG chatbox) - grounding data for the chat feature
 // ---------------------------------------------------------------------------
 
 export interface ContextSession {

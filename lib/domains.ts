@@ -5,7 +5,7 @@
 //
 // Rule: a domain matches a configured domain if it's an exact match, or if
 // it ends with "." + the configured domain (i.e. is a subdomain of it).
-// "notimgix.com" must NOT match "imgix.com" — only a real subdomain boundary
+// "notimgix.com" must NOT match "imgix.com" - only a real subdomain boundary
 // counts.
 
 export function domainMatchesKey(domain: string, key: string): boolean {
@@ -49,7 +49,7 @@ export function domainMatchesAny(domain: string, keys: Iterable<string>): boolea
 /**
  * Maps an entity role to the domain tag it produces when a source domain
  * matches that entity's domains. 'platform' (and any other role) produces no
- * tag here — the caller should fall through to domain_hints instead.
+ * tag here - the caller should fall through to domain_hints instead.
  */
 export function roleToTag(role: string | undefined | null): string | null {
   if (role === "brand") return "yours";

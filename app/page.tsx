@@ -18,7 +18,7 @@ const HOW_IT_WORKS = [
     step: "03",
     icon: FileSearch,
     title: "Capture every source & answer",
-    text: "Every search query, every page opened, and every vendor named is logged in order — not just the final answer.",
+    text: "Every search query, every page opened, and every vendor named is logged in order - not just the final answer.",
   },
   {
     step: "04",
@@ -41,7 +41,7 @@ export default function HomePage() {
             AI coding agent visibility
           </div>
           <h1 className="mx-auto max-w-3xl text-4xl font-bold tracking-tight text-ink md:text-6xl">
-            See who AI coding agents recommend — and why
+            See who AI coding agents recommend - and why
           </h1>
           <p className="mx-auto mt-5 max-w-2xl text-lg text-muted">
             When a developer asks a coding agent what to use, something already decided the answer.
@@ -95,7 +95,7 @@ export default function HomePage() {
           <div>
             <h2 className="text-xl font-semibold text-ink">Want the full picture?</h2>
             <p className="mt-1 text-sm text-muted">
-              Explore every capability — from source tracking to the prioritized fix list.
+              Explore every capability - from source tracking to the prioritized fix list.
             </p>
           </div>
           <Link

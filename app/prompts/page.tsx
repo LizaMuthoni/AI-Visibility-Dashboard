@@ -87,7 +87,7 @@ export default async function PromptsPage({
                       return (
                         <TR key={q.id}>
                           <TD className="font-mono text-xs text-muted">{q.id}</TD>
-                          <TD className="text-xs text-muted">{q.intent ?? "—"}</TD>
+                          <TD className="text-xs text-muted">{q.intent ?? "-"}</TD>
                           {PHRASING_KEYS.map((k) => {
                             const cell = result?.phrasings[k];
                             if (!cell) {
@@ -104,7 +104,7 @@ export default async function PromptsPage({
                                   className="block space-y-1 hover:underline"
                                 >
                                   <div className="truncate text-xs font-medium text-ink">
-                                    {cell.winner ?? "—"}
+                                    {cell.winner ?? "-"}
                                   </div>
                                   <RankBadge position={cell.brand_position} />
                                 </Link>

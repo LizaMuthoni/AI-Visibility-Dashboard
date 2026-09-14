@@ -1,0 +1,74 @@
+name: Scheduled Pipeline Refresh
+
+# Live pipeline: runs the full extract -> transform -> load cycle for every
+# category on a schedule, with no manual intervention required. Runs both
+# agent runners, then the Data Transformer (ingest + aggregate + Supabase
+# sync) for each category found under categories/*.json.
+
+on:
+  schedule:
+    # 06:00 UTC daily
+    - cron: '0 6 * * *'
+  workflow_dispatch: {}
+
+jobs:
+  refresh_all_categories:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Initialize database
+        run: npm run db:init
+
+      - name: Discover categories
+        id: categories
+        run: |
+          SLUGS=$(node -e "console.log(require('fs').readdirSync('categories').filter(f=>f.endsWith('.json')).map(f=>f.replace(/\.json$/,'')).join(' '))")
+          echo "slugs=$SLUGS" >> "$GITHUB_OUTPUT"
+
+      - name: Run Claude agent for every category
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          for slug in ${{ steps.categories.outputs.slugs }}; do
+            echo "=== claude: $slug ==="
+            npx tsx runner/run.ts --category "$slug" --concurrency 4 || echo "claude run failed for $slug, continuing"
+          done
+
+      - name: Run OpenAI agent for every category
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          for slug in ${{ steps.categories.outputs.slugs }}; do
+            echo "=== openai: $slug ==="
+            npx tsx runner/run-openai.ts --category "$slug" --concurrency 4 || echo "openai run failed for $slug, continuing"
+          done
+
+      - name: Transform (ingest + aggregate + Supabase sync) every category
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: npm run transform
+
+      - name: Upload database as artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kordi-db-scheduled-${{ github.run_id }}
+          path: data/kordi.db
+          retention-days: 7

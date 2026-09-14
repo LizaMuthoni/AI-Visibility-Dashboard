@@ -21,7 +21,7 @@
 // Requires ANTHROPIC_API_KEY in environment (or .env.local).
 //
 // NOTE ON SDK VERSION: this is written against @anthropic-ai/claude-agent-sdk
-// 0.1.x's documented surface — `query({ prompt, options })` returning an
+// 0.1.x's documented surface - `query({ prompt, options })` returning an
 // async iterable of SDKMessage, where an assistant message's
 // `message.message.content` is an array of Anthropic content blocks
 // (`{type:'text', text}` / `{type:'tool_use', id, name, input}`), matching

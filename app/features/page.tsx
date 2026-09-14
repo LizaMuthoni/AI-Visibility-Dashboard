@@ -66,7 +66,7 @@ export default function FeaturesPage() {
             Everything you need to track AI visibility
           </h1>
           <p className="mt-4 text-lg text-muted">
-            One methodology, applied consistently across every category you track — from raw session
+            One methodology, applied consistently across every category you track - from raw session
             transcripts down to a prioritized list of what to fix first.
           </p>
         </div>

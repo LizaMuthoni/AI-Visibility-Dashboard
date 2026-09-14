@@ -54,10 +54,10 @@ Today's work has set up a production-ready pipeline for running AI coding agents
 
 1. Go to your repository `Settings → Secrets and variables → Actions`
 2. Add 4 secrets:
-   - `ANTHROPIC_API_KEY` — your Anthropic key
-   - `OPENAI_API_KEY` — your OpenAI key
-   - `SUPABASE_URL` — from `.env.local` (starts with `https://...supabase.co`)
-   - `SUPABASE_SERVICE_ROLE_KEY` — from `.env.local`
+   - `ANTHROPIC_API_KEY` - your Anthropic key
+   - `OPENAI_API_KEY` - your OpenAI key
+   - `SUPABASE_URL` - from `.env.local` (starts with `https://...supabase.co`)
+   - `SUPABASE_SERVICE_ROLE_KEY` - from `.env.local`
 
 ### **Phase 3: Local Testing (10-15 min)**
 
@@ -163,9 +163,9 @@ scripts/aggregate.ts                Added async Supabase sync for each metric ty
 - GitHub secrets are encrypted
 
 ⚠️ **Keep in Mind:**
-- `.env.local` is in `.gitignore` — never commit it
+- `.env.local` is in `.gitignore` - never commit it
 - GitHub secrets are visible to anyone with repo access (use a private repo)
-- Service role key is powerful — treat it like a root password
+- Service role key is powerful - treat it like a root password
 - Monitor API usage for both Anthropic and OpenAI
 
 ---

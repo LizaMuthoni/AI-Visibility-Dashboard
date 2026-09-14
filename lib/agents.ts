@@ -1,5 +1,5 @@
 // Registry of known AI coding agents this product can track. Only sessions
-// with a matching `agent` value in metrics_cache actually have data — the
+// with a matching `agent` value in metrics_cache actually have data - the
 // rest render as "no data yet" until real (or synthetic) sessions exist for
 // them. Keep this list in sync with lib/types.ts's AgentName union.
 

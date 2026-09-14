@@ -301,12 +301,12 @@ All tested features are working as expected.
 ## 📋 Files Changed
 
 ### New Files
-- ✅ `components/DateFilter.tsx` — Date range input UI with Search button
-- ✅ `docs/TEST-RESULTS.md` — This report
+- ✅ `components/DateFilter.tsx` - Date range input UI with Search button
+- ✅ `docs/TEST-RESULTS.md` - This report
 
 ### Modified Files
-- ✅ `runner/run.ts` — Fixed phrasingText() to support nested phrasings
-- ✅ `runner/run-openai.ts` — Fixed phrasingText() to support nested phrasings
+- ✅ `runner/run.ts` - Fixed phrasingText() to support nested phrasings
+- ✅ `runner/run-openai.ts` - Fixed phrasingText() to support nested phrasings
 
 ---
 

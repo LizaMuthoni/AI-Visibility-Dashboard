@@ -62,7 +62,7 @@ export default async function FixesPage({
                         >
                           {u.url}
                         </a>
-                        {u.note && <span className="text-muted"> — {u.note}</span>}
+                        {u.note && <span className="text-muted"> - {u.note}</span>}
                       </li>
                     ))}
                   </ul>

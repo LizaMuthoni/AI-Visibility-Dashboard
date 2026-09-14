@@ -5,6 +5,8 @@ import StatTile from "@/components/StatTile";
 import VisibilityBar from "@/components/VisibilityBar";
 import TagChip from "@/components/TagChip";
 import EmptyState from "@/components/EmptyState";
+import Collapsible from "@/components/Collapsible";
+import OverviewChatWidget from "@/components/OverviewChatWidget";
 import {
   getOverview,
   getVisibility,
@@ -97,98 +99,97 @@ export default async function OverviewPage({
 
       <p className="mt-4 text-sm text-ink">{headline}</p>
 
-      <section className="mt-8">
-        <div className="mb-1 flex items-baseline justify-between">
-          <h2 className="text-sm font-semibold text-ink">Overall visibility</h2>
-          <span className="text-xs text-muted">top {topEntities.length} of {visibility.length} entities</span>
-        </div>
-        <p className="mb-3 text-xs text-muted">
-          The dark bar is how often a vendor is the first name in the answer (recommended); the
-          lighter bar behind it is how often it&apos;s mentioned at all.
-        </p>
-        {topEntities.length === 0 ? (
-          <EmptyState title="No visibility data yet" message="Ingest sessions for this category to see rankings." />
-        ) : (
-          <div className="rounded-lg border border-border bg-surface p-2">
-            {topEntities.map((e, i) => (
-              <VisibilityBar
-                key={e.entity_id}
-                rank={i + 1}
-                name={e.name}
-                firstPct={e.first_pct}
-                seenPct={e.seen_pct}
-                sovPct={e.sov_pct}
-                highlight={e.entity_id === overview.brand_entity_id}
-                href={`/competitors/${e.entity_id}?category=${category}`}
-              />
-            ))}
-          </div>
-        )}
-      </section>
+      <div className="mt-8 space-y-4">
+        <Collapsible
+          title="Overall visibility"
+          meta={<span className="text-xs text-muted">top {topEntities.length} of {visibility.length} entities</span>}
+        >
+          <p className="mb-3 text-xs text-muted">
+            The dark bar is how often a vendor is the first name in the answer (recommended); the
+            lighter bar behind it is how often it&apos;s mentioned at all.
+          </p>
+          {topEntities.length === 0 ? (
+            <EmptyState title="No visibility data yet" message="Ingest sessions for this category to see rankings." />
+          ) : (
+            <div className="rounded-lg border border-border bg-surface p-2">
+              {topEntities.map((e, i) => (
+                <VisibilityBar
+                  key={e.entity_id}
+                  rank={i + 1}
+                  name={e.name}
+                  firstPct={e.first_pct}
+                  seenPct={e.seen_pct}
+                  sovPct={e.sov_pct}
+                  highlight={e.entity_id === overview.brand_entity_id}
+                  href={`/competitors/${e.entity_id}?category=${category}`}
+                />
+              ))}
+            </div>
+          )}
+        </Collapsible>
 
-      <section className="mt-8">
-        <h2 className="mb-3 text-sm font-semibold text-ink">By vertical</h2>
-        {byVertical.length === 0 ? (
-          <EmptyState title="No verticals ingested" />
-        ) : (
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {byVertical.map((v) => {
-              const meta = verticalBySlug.get(v.vertical);
-              const isTop = v.brand_rank === 1;
-              const badgeStyle = isTop
-                ? "bg-positive/15 text-positive border-positive/30"
-                : v.brand_rank
-                ? "bg-warning/20 text-[#7a5b06] border-warning/40"
-                : "bg-bg text-muted border-border";
-              return (
-                <div key={v.vertical} className="flex flex-col rounded-lg border border-border bg-surface p-4">
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <div className="text-sm font-semibold text-ink">{meta?.name ?? v.vertical}</div>
-                      {meta?.audience && <div className="text-xs text-muted">{meta.audience}</div>}
+        <Collapsible title="By vertical">
+          {byVertical.length === 0 ? (
+            <EmptyState title="No verticals ingested" />
+          ) : (
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+              {byVertical.map((v) => {
+                const meta = verticalBySlug.get(v.vertical);
+                const isTop = v.brand_rank === 1;
+                const badgeStyle = isTop
+                  ? "bg-positive/15 text-positive border-positive/30"
+                  : v.brand_rank
+                  ? "bg-warning/20 text-[#7a5b06] border-warning/40"
+                  : "bg-bg text-muted border-border";
+                return (
+                  <div key={v.vertical} className="flex flex-col rounded-lg border border-border bg-surface p-4">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <div className="text-sm font-semibold text-ink">{meta?.name ?? v.vertical}</div>
+                        {meta?.audience && <div className="text-xs text-muted">{meta.audience}</div>}
+                      </div>
+                      <span
+                        className={`shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-medium ${badgeStyle}`}
+                      >
+                        {v.label}
+                      </span>
                     </div>
-                    <span
-                      className={`shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-medium ${badgeStyle}`}
-                    >
-                      {v.label}
-                    </span>
+                    {meta?.headline_question && (
+                      <p className="mt-2 text-xs italic leading-snug text-muted">
+                        &ldquo;{meta.headline_question}&rdquo;
+                      </p>
+                    )}
+                    <div className="mt-3 flex-1 space-y-0.5">
+                      {v.entities.slice(0, 6).map((e) => (
+                        <VisibilityBar
+                          key={e.entity_id}
+                          name={e.name}
+                          firstPct={e.first_pct}
+                          seenPct={e.seen_pct}
+                          highlight={e.entity_id === overview.brand_entity_id}
+                          compact
+                        />
+                      ))}
+                    </div>
+                    <div className="mt-2 text-[11px] text-muted">{v.n_sessions} sessions</div>
                   </div>
-                  {meta?.headline_question && (
-                    <p className="mt-2 text-xs italic leading-snug text-muted">
-                      &ldquo;{meta.headline_question}&rdquo;
-                    </p>
-                  )}
-                  <div className="mt-3 flex-1 space-y-0.5">
-                    {v.entities.slice(0, 6).map((e) => (
-                      <VisibilityBar
-                        key={e.entity_id}
-                        name={e.name}
-                        firstPct={e.first_pct}
-                        seenPct={e.seen_pct}
-                        highlight={e.entity_id === overview.brand_entity_id}
-                        compact
-                      />
-                    ))}
-                  </div>
-                  <div className="mt-2 text-[11px] text-muted">{v.n_sessions} sessions</div>
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </section>
+                );
+              })}
+            </div>
+          )}
+        </Collapsible>
 
-      <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <section>
-          <div className="mb-3 flex items-baseline justify-between">
-            <h2 className="text-sm font-semibold text-ink">Top sources</h2>
+        <Collapsible
+          title="Top sources"
+          meta={
             <Link
               href={`/sources?category=${category}`}
               className="flex items-center gap-1 text-xs font-medium text-accent hover:underline"
             >
               View all sources <ArrowRight size={12} />
             </Link>
-          </div>
+          }
+        >
           {topSources.length === 0 ? (
             <EmptyState title="No sources read yet" />
           ) : (
@@ -206,18 +207,19 @@ export default async function OverviewPage({
               ))}
             </div>
           )}
-        </section>
+        </Collapsible>
 
-        <section>
-          <div className="mb-3 flex items-baseline justify-between">
-            <h2 className="text-sm font-semibold text-ink">Where we would start</h2>
+        <Collapsible
+          title="Where we would start"
+          meta={
             <Link
               href={`/fixes?category=${category}`}
               className="flex items-center gap-1 text-xs font-medium text-accent hover:underline"
             >
               View fix list <ArrowRight size={12} />
             </Link>
-          </div>
+          }
+        >
           {fixes.length === 0 ? (
             <EmptyState
               title="Fix list not generated yet"
@@ -238,8 +240,10 @@ export default async function OverviewPage({
               ))}
             </div>
           )}
-        </section>
+        </Collapsible>
       </div>
+
+      <OverviewChatWidget category={category} brand={overview.brand_name} />
     </div>
   );
 }

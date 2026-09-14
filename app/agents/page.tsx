@@ -90,7 +90,7 @@ export default async function AgentsPage({
           {sessions.length === 0 ? (
             <EmptyState
               title={fromDate || toDate ? "No data in this date range" : "No data yet for this agent"}
-              message={fromDate || toDate ? "Try adjusting your date filter or running the agent." : "This agent isn't wired up for this category yet — it'll populate here once real (or synthetic) sessions are ingested for it."}
+              message={fromDate || toDate ? "Try adjusting your date filter or running the agent." : "This agent isn't wired up for this category yet - it'll populate here once real (or synthetic) sessions are ingested for it."}
             />
           ) : (
             <TableContainer>
@@ -120,7 +120,7 @@ export default async function AgentsPage({
                     <TD className="text-xs text-muted">
                       {new Date(s.asked_at).toLocaleDateString()} {new Date(s.asked_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                     </TD>
-                    <TD className="text-xs">{s.winner ?? "—"}</TD>
+                    <TD className="text-xs">{s.winner ?? "-"}</TD>
                     <TD className="text-right text-xs tabular-nums">{s.n_sources}</TD>
                   </TR>
                 ))}

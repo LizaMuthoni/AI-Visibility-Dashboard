@@ -1,0 +1,51 @@
+name: On-Demand Category Refresh
+
+# Triggered by the app itself (POST /api/trigger-refresh) via GitHub's
+# repository_dispatch API whenever someone clicks Search on the Agents page.
+# Runs the pipeline for just that one category in the background, so the
+# dashboard's Supabase-backed data gets fresh sessions within a few minutes
+# without anyone having to run scripts by hand.
+
+on:
+  repository_dispatch:
+    types: [refresh-category]
+
+jobs:
+  refresh_one_category:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Initialize database
+        run: npm run db:init
+
+      - name: Run Claude agent
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: npx tsx runner/run.ts --category "${{ github.event.client_payload.category }}" --concurrency 4 || echo "claude run failed, continuing"
+
+      - name: Run OpenAI agent
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: npx tsx runner/run-openai.ts --category "${{ github.event.client_payload.category }}" --concurrency 4 || echo "openai run failed, continuing"
+
+      - name: Transform (ingest + aggregate + Supabase sync)
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: npm run transform -- --category "${{ github.event.client_payload.category }}"

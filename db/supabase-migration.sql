@@ -1,7 +1,10 @@
 -- Supabase SQL migration for GEO Radar
--- Run this in the Supabase SQL editor to set up the metrics_cache table
+-- Run this in the Supabase SQL editor to set up all remote tables.
 
--- Create metrics_cache table (matches the local SQLite schema)
+-- ---------------------------------------------------------------------------
+-- metrics_cache - precomputed dashboard metrics (unchanged)
+-- ---------------------------------------------------------------------------
+
 CREATE TABLE IF NOT EXISTS metrics_cache (
   category TEXT NOT NULL,
   key TEXT NOT NULL,
@@ -10,17 +13,13 @@ CREATE TABLE IF NOT EXISTS metrics_cache (
   PRIMARY KEY (category, key)
 );
 
--- Create index for faster queries
 CREATE INDEX IF NOT EXISTS idx_metrics_cache_category ON metrics_cache(category);
 
--- Set up Row Level Security (RLS) — allow public read, restrict writes to authenticated users
 ALTER TABLE metrics_cache ENABLE ROW LEVEL SECURITY;
 
--- Public can read all metrics
 CREATE POLICY "Enable read access for all users" ON metrics_cache
   FOR SELECT USING (true);
 
--- Only authenticated users (via service role key) can insert/update
 CREATE POLICY "Enable insert/update for service role" ON metrics_cache
   FOR INSERT
   WITH CHECK (auth.role() = 'service_role');
@@ -29,3 +28,140 @@ CREATE POLICY "Enable update for service role" ON metrics_cache
   FOR UPDATE
   USING (auth.role() = 'service_role')
   WITH CHECK (auth.role() = 'service_role');
+
+-- ---------------------------------------------------------------------------
+-- Raw data mirror - categories/entities/sessions/mentions/sources, mirroring
+-- the local SQLite schema (db/schema.sql) so every ingest also becomes the
+-- system of record in Supabase, not just the precomputed metrics.
+-- ---------------------------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS categories (
+  slug          TEXT PRIMARY KEY,
+  brand         TEXT NOT NULL,
+  brand_domain  TEXT NOT NULL,
+  config_json   TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS entities (
+  id            TEXT NOT NULL,
+  category      TEXT NOT NULL REFERENCES categories(slug) ON DELETE CASCADE,
+  name          TEXT NOT NULL,
+  role          TEXT NOT NULL,
+  domains_json  TEXT NOT NULL DEFAULT '[]',
+  aliases_json  TEXT NOT NULL DEFAULT '[]',
+  PRIMARY KEY (category, id)
+);
+
+CREATE TABLE IF NOT EXISTS sessions (
+  session_id      TEXT NOT NULL,
+  category        TEXT NOT NULL REFERENCES categories(slug) ON DELETE CASCADE,
+  vertical        TEXT NOT NULL,
+  question_id     TEXT NOT NULL,
+  phrasing_id     TEXT NOT NULL,
+  agent           TEXT NOT NULL,
+  model           TEXT NOT NULL,
+  prompt          TEXT NOT NULL,
+  asked_at        TEXT NOT NULL,
+  answer_summary  TEXT,
+  plan_text       TEXT,
+  runner          TEXT NOT NULL,
+  raw_json        TEXT NOT NULL,
+  PRIMARY KEY (category, session_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_sessions_category ON sessions(category);
+
+CREATE TABLE IF NOT EXISTS mentions (
+  id                BIGSERIAL PRIMARY KEY,
+  session_id        TEXT NOT NULL,
+  category          TEXT NOT NULL REFERENCES categories(slug) ON DELETE CASCADE,
+  entity_id         TEXT,
+  raw_name          TEXT NOT NULL,
+  position          INTEGER NOT NULL,
+  framing           TEXT NOT NULL,
+  reason            TEXT,
+  install_snippet   TEXT
+);
+
+CREATE INDEX IF NOT EXISTS idx_mentions_session ON mentions(session_id);
+
+CREATE TABLE IF NOT EXISTS sources (
+  id                BIGSERIAL PRIMARY KEY,
+  session_id        TEXT NOT NULL,
+  category          TEXT NOT NULL REFERENCES categories(slug) ON DELETE CASCADE,
+  seq               INTEGER NOT NULL,
+  kind              TEXT NOT NULL,
+  url               TEXT NOT NULL,
+  domain            TEXT,
+  path              TEXT,
+  query             TEXT,
+  title             TEXT,
+  used_for          TEXT,
+  cited_in_answer   BOOLEAN NOT NULL DEFAULT false
+);
+
+CREATE INDEX IF NOT EXISTS idx_sources_session ON sources(session_id);
+
+ALTER TABLE categories ENABLE ROW LEVEL SECURITY;
+ALTER TABLE entities ENABLE ROW LEVEL SECURITY;
+ALTER TABLE sessions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE mentions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE sources ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Public read categories" ON categories FOR SELECT USING (true);
+CREATE POLICY "Service role writes categories" ON categories FOR ALL
+  USING (auth.role() = 'service_role') WITH CHECK (auth.role() = 'service_role');
+
+CREATE POLICY "Public read entities" ON entities FOR SELECT USING (true);
+CREATE POLICY "Service role writes entities" ON entities FOR ALL
+  USING (auth.role() = 'service_role') WITH CHECK (auth.role() = 'service_role');
+
+CREATE POLICY "Public read sessions" ON sessions FOR SELECT USING (true);
+CREATE POLICY "Service role writes sessions" ON sessions FOR ALL
+  USING (auth.role() = 'service_role') WITH CHECK (auth.role() = 'service_role');
+
+CREATE POLICY "Public read mentions" ON mentions FOR SELECT USING (true);
+CREATE POLICY "Service role writes mentions" ON mentions FOR ALL
+  USING (auth.role() = 'service_role') WITH CHECK (auth.role() = 'service_role');
+
+CREATE POLICY "Public read sources" ON sources FOR SELECT USING (true);
+CREATE POLICY "Service role writes sources" ON sources FOR ALL
+  USING (auth.role() = 'service_role') WITH CHECK (auth.role() = 'service_role');
+
+-- ---------------------------------------------------------------------------
+-- Context Manager chat history - persists chatbox conversations per category
+-- ---------------------------------------------------------------------------
+
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
+
+CREATE TABLE IF NOT EXISTS chat_sessions (
+  id            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  category      TEXT NOT NULL,
+  title         TEXT NOT NULL,
+  created_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at    TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_chat_sessions_category ON chat_sessions(category, updated_at DESC);
+
+CREATE TABLE IF NOT EXISTS chat_messages (
+  id            BIGSERIAL PRIMARY KEY,
+  session_id    UUID NOT NULL REFERENCES chat_sessions(id) ON DELETE CASCADE,
+  role          TEXT NOT NULL,
+  content       TEXT NOT NULL,
+  sources_json  TEXT,
+  created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_chat_messages_session ON chat_messages(session_id, created_at);
+
+ALTER TABLE chat_sessions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE chat_messages ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Public read chat_sessions" ON chat_sessions FOR SELECT USING (true);
+CREATE POLICY "Service role writes chat_sessions" ON chat_sessions FOR ALL
+  USING (auth.role() = 'service_role') WITH CHECK (auth.role() = 'service_role');
+
+CREATE POLICY "Public read chat_messages" ON chat_messages FOR SELECT USING (true);
+CREATE POLICY "Service role writes chat_messages" ON chat_messages FOR ALL
+  USING (auth.role() = 'service_role') WITH CHECK (auth.role() = 'service_role');

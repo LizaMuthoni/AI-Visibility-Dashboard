@@ -1,9 +1,11 @@
-// POST /api/context-manager — RAG chatbox backend. Retrieves the current
-// category's sessions/entities relevant to the user's question by simple
-// keyword matching, then asks an LLM to answer grounded in that context.
+// POST /api/context-manager - RAG chatbox backend. Retrieves the current
+// category's sessions/entities/metrics relevant to the user's question, then
+// asks an LLM to answer grounded in that context. Powers both the Context
+// Manager page and the Overview page's cross-section chatbox.
 import { NextRequest, NextResponse } from "next/server";
 import OpenAI from "openai";
-import { getCategory, getEntities, getSessionsForContext } from "@/lib/queries";
+import { getCategory, getEntities, getSessionsForContext, getFixes } from "@/lib/queries";
+import { getOverview, getAgents, getVisibility, getSources } from "@/lib/metrics";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -27,7 +29,7 @@ function keywordsOf(text: string): string[] {
   );
 }
 
-/** Naive keyword-overlap retrieval — scores each session by how many of the
+/** Naive keyword-overlap retrieval - scores each session by how many of the
  *  question's keywords appear in its prompt/answer/vendor names, no vector
  *  index required given the small per-category session counts. */
 function retrieveRelevantSessions(category: string, question: string, limit = 8) {
@@ -59,11 +61,13 @@ export async function POST(req: NextRequest) {
 
   let category = "cloudinary";
   let message = "";
+  let sessionId: string | null = null;
   let history: { role: "user" | "assistant"; content: string }[] = [];
   try {
     const body = await req.json();
     category = typeof body?.category === "string" && body.category.trim() ? body.category.trim() : category;
     message = typeof body?.message === "string" ? body.message.trim() : "";
+    sessionId = typeof body?.sessionId === "string" && body.sessionId.trim() ? body.sessionId.trim() : null;
     if (Array.isArray(body?.history)) {
       history = body.history
         .filter((m: unknown): m is { role: string; content: string } =>
@@ -90,12 +94,33 @@ export async function POST(req: NextRequest) {
 
   const entities = getEntities(category);
   const relevant = retrieveRelevantSessions(category, message);
+  const overview = getOverview(category);
+  const agentBreakdown = getAgents(category);
+  const visibility = getVisibility(category).slice(0, 8);
+  const topSources = getSources(category).slice(0, 8);
+  const fixes = getFixes(category).slice(0, 5);
 
   const contextBlock = [
     `Category: ${categoryRow.brand} (${categoryRow.brand_domain})`,
     `Tracked vendors: ${entities.map((e) => `${e.name}${e.role === "brand" ? " (your brand)" : ""}`).join(", ")}`,
     "",
-    "Relevant sessions from AI coding agents asked to plan a real build in this category:",
+    overview
+      ? `Overview: brand first-pick ${Math.round(overview.brand_first_pct * 100)}%, brand seen ${Math.round(overview.brand_seen_pct * 100)}%, ${overview.n_sessions} sessions across ${overview.n_questions} buyer questions, ${overview.n_sites_read} distinct sites read.`
+      : "",
+    agentBreakdown.length > 0
+      ? `Agents (Agents page): ${agentBreakdown.map((a) => `${a.agent}: ${a.count} sessions`).join(", ")}`
+      : "",
+    visibility.length > 0
+      ? `Competitors ranking (Competitors page, by share of voice): ${visibility.map((v) => `${v.name} (first ${Math.round(v.first_pct * 100)}%, seen ${Math.round(v.seen_pct * 100)}%)`).join(", ")}`
+      : "",
+    topSources.length > 0
+      ? `Top sources (Sources/Pages pages): ${topSources.map((s) => `${s.domain} (${Math.round(s.pct_sessions * 100)}% of sessions)`).join(", ")}`
+      : "",
+    fixes.length > 0
+      ? `Fix list (Fix list page): ${fixes.map((f) => `#${f.rank} ${f.title}`).join("; ")}`
+      : "",
+    "",
+    "Relevant sessions from AI coding agents asked to plan a real build in this category (Sessions/Prompts pages):",
     ...relevant.map((s, i) => {
       const vendorList = s.vendors
         .slice(0, 5)
@@ -103,9 +128,11 @@ export async function POST(req: NextRequest) {
         .join(", ");
       return `${i + 1}. [agent: ${s.agent}] Q: "${s.prompt.slice(0, 200)}"\n   Summary: ${s.answer_summary ?? "n/a"}\n   Vendors mentioned: ${vendorList || "none"}`;
     }),
-  ].join("\n");
+  ]
+    .filter(Boolean)
+    .join("\n");
 
-  const systemPrompt = `You are Context Manager, a retrieval-augmented assistant embedded in the GEO Radar dashboard. Answer the user's question about AI-coding-agent vendor recommendations using ONLY the context below. Cite specific sessions/agents/vendors by name when relevant. If the context doesn't contain enough information to answer, say so plainly instead of guessing.
+  const systemPrompt = `You are Context Manager, a retrieval-augmented assistant embedded in the GEO Radar dashboard. Answer the user's question using ONLY the context below, which spans the Overview, Agents, Prompts, Competitors, Sources, Pages, Fix list, and Sessions views for this category. Cite specific sessions/agents/vendors by name when relevant. If the context doesn't contain enough information to answer, say so plainly instead of guessing.
 
 CONTEXT:
 ${contextBlock}`;
@@ -123,11 +150,25 @@ ${contextBlock}`;
     });
 
     const answer = response.choices[0]?.message?.content ?? "";
-    return NextResponse.json({
-      ok: true,
-      answer,
-      sources: relevant.map((s) => ({ session_id: s.session_id, agent: s.agent })),
-    });
+    const sources = relevant.map((s) => ({ session_id: s.session_id, agent: s.agent }));
+
+    // Persist to Supabase (best-effort - chat still works if this fails).
+    let resolvedSessionId = sessionId;
+    try {
+      if (process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY) {
+        const supabaseModule = await import("@/lib/supabase");
+        if (!resolvedSessionId) {
+          resolvedSessionId = await supabaseModule.createChatSession(category, message.slice(0, 60));
+        }
+        await supabaseModule.appendChatMessage(resolvedSessionId, "user", message);
+        await supabaseModule.appendChatMessage(resolvedSessionId, "assistant", answer, sources);
+        await supabaseModule.touchChatSession(resolvedSessionId);
+      }
+    } catch {
+      // Non-fatal - the chat answer already succeeded.
+    }
+
+    return NextResponse.json({ ok: true, answer, sources, sessionId: resolvedSessionId });
   } catch (err) {
     return NextResponse.json(
       { ok: false, error: err instanceof Error ? err.message : String(err) },

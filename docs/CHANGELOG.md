@@ -3,19 +3,19 @@
 ## Schema & Database Changes
 
 ### SQLite Database (`db/schema.sql`)
-**Status**: No changes needed — existing schema is compatible
+**Status**: No changes needed - existing schema is compatible
 
 Current tables:
-- `categories` — brand, competitor entities
-- `entities` — vendors by category
-- `verticals` — buyer question categories
-- `questions` — buyer research questions
-- `sessions` — agent runs (new fields added via JSON)
-- `mentions` — vendor mentions/recommendations
-- `sources` — URLs fetched/searched
-- `domain_tags` — domain classification
-- `fixes` — priority fix recommendations
-- `metrics_cache` — precomputed metrics (local)
+- `categories` - brand, competitor entities
+- `entities` - vendors by category
+- `verticals` - buyer question categories
+- `questions` - buyer research questions
+- `sessions` - agent runs (new fields added via JSON)
+- `mentions` - vendor mentions/recommendations
+- `sources` - URLs fetched/searched
+- `domain_tags` - domain classification
+- `fixes` - priority fix recommendations
+- `metrics_cache` - precomputed metrics (local)
 
 ### Supabase PostgreSQL (`db/supabase-migration.sql`)
 **Status**: NEW TABLE CREATED
@@ -190,10 +190,10 @@ export async function syncAllMetricsToSupabase(
 - Manual trigger only (`workflow_dispatch`)
 
 **Inputs:**
-- `category` — which category to analyze
-- `runner` — claude, openai, or both
-- `questions` — optional specific questions
-- `phrasings` — a,b,c or subset
+- `category` - which category to analyze
+- `runner` - claude, openai, or both
+- `questions` - optional specific questions
+- `phrasings` - a,b,c or subset
 
 **Steps:**
 1. Check out code

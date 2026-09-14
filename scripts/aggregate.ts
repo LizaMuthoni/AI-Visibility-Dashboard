@@ -221,7 +221,7 @@ export async function aggregateCategory(slug: string) {
         await syncMetricToSupabase(slug, key, value);
       } catch (err) {
         console.error(`  ⚠️  Failed to sync ${key} to Supabase:`, (err as Error).message);
-        // Continue anyway — local database has the metrics
+        // Continue anyway - local database has the metrics
       }
     }
   };
@@ -330,7 +330,7 @@ export async function aggregateCategory(slug: string) {
   }
 
   // Domain tag derivation order (most to least specific):
-  //   1. entity match — a domain that equals or is a subdomain of a known
+  //   1. entity match - a domain that equals or is a subdomain of a known
   //      entity's domain. Brand -> "yours", competitor -> "rival",
   //      diy -> "diy". Other roles (e.g. "platform") don't produce a tag
   //      here and fall through to domain_hints.

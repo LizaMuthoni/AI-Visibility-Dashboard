@@ -3,7 +3,7 @@
 // Generates deterministic, clearly-labeled synthetic session data
 // (runner: "synthetic-demo") for every category except cloudinary (which has
 // real hand-curated sessions). This gives every category the same working
-// dashboard experience — visibility, sources, pages, sessions — without
+// dashboard experience - visibility, sources, pages, sessions - without
 // pretending it came from a real agent run.
 
 import fs from "node:fs";
@@ -131,7 +131,7 @@ function generateForCategory(slug: string) {
         ...mentionedEntities.map((e, i) => ({
           url: `https://${firstDomain(e)}/`,
           kind: "fetch" as const,
-          title: `${e.name} — official site`,
+          title: `${e.name} - official site`,
           used_for: e === winner ? `confirmed ${e.name}'s fit for ${vertical?.name ?? q.vertical}` : `checked ${e.name} as an alternative`,
           cited_in_answer: e === winner,
         })),

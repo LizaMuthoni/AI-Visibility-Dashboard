@@ -216,19 +216,19 @@ Aggregate script syncs to Supabase → Supabase emits event → RealtimeMetricsL
 ## 📝 Complete File List of Changes
 
 ### New Files (4)
-- ✅ `components/DateFilter.tsx` — Date range input
-- ✅ `components/RealtimeMetricsListener.tsx` — Live status
-- ✅ `docs/REALTIME-GUIDE.md` — Real-time & filtering guide
-- ✅ `.env` — Public Supabase keys
+- ✅ `components/DateFilter.tsx` - Date range input
+- ✅ `components/RealtimeMetricsListener.tsx` - Live status
+- ✅ `docs/REALTIME-GUIDE.md` - Real-time & filtering guide
+- ✅ `.env` - Public Supabase keys
 
 ### Modified Files (4)
-- ✅ `app/agents/page.tsx` — Added filters + real-time
-- ✅ `lib/queries.ts` — Date filtering support
-- ✅ `.env.example` — Updated with all env vars
-- ✅ `docs/INTEGRATION-SUMMARY.md` — Added progress notes
+- ✅ `app/agents/page.tsx` - Added filters + real-time
+- ✅ `lib/queries.ts` - Date filtering support
+- ✅ `.env.example` - Updated with all env vars
+- ✅ `docs/INTEGRATION-SUMMARY.md` - Added progress notes
 
 ### Documentation (1 new)
-- ✅ `docs/CHANGELOG.md` — All changes documented
+- ✅ `docs/CHANGELOG.md` - All changes documented
 
 ---
 
@@ -275,10 +275,10 @@ SUPABASE_SERVICE_ROLE_KEY ⚠️ Secret (never share)
 ## 📚 Documentation Reference
 
 New guides created:
-1. **[CHANGELOG.md](docs/CHANGELOG.md)** — Complete technical changelog
-2. **[REALTIME-GUIDE.md](docs/REALTIME-GUIDE.md)** — Detailed real-time + date filter guide
-3. **[QUICK-REFERENCE.md](docs/QUICK-REFERENCE.md)** — Command cheatsheet
-4. **[SETUP-GUIDE.md](docs/SETUP-GUIDE.md)** — Step-by-step setup
+1. **[CHANGELOG.md](docs/CHANGELOG.md)** - Complete technical changelog
+2. **[REALTIME-GUIDE.md](docs/REALTIME-GUIDE.md)** - Detailed real-time + date filter guide
+3. **[QUICK-REFERENCE.md](docs/QUICK-REFERENCE.md)** - Command cheatsheet
+4. **[SETUP-GUIDE.md](docs/SETUP-GUIDE.md)** - Step-by-step setup
 
 ---
 
@@ -309,12 +309,12 @@ getSessionsList("cloudinary", undefined, "2026-09-09T00:00", "2026-09-09T23:59")
 
 ## 🎯 What You Can Do Now
 
-✅ **Filter data by date** — See only today's runs
-✅ **See real-time updates** — Live indicator shows sync progress
-✅ **Track timestamps** — Know exactly when each session ran
-✅ **Compare runs** — Run at different times, filter each separately
-✅ **Verify sync** — "Live" indicator = data reaching Supabase
-✅ **Debug timing** — See exact times for correlation with logs
+✅ **Filter data by date** - See only today's runs
+✅ **See real-time updates** - Live indicator shows sync progress
+✅ **Track timestamps** - Know exactly when each session ran
+✅ **Compare runs** - Run at different times, filter each separately
+✅ **Verify sync** - "Live" indicator = data reaching Supabase
+✅ **Debug timing** - See exact times for correlation with logs
 
 ---
 

@@ -1,10 +1,12 @@
-// POST /api/refresh — re-runs ingest + aggregate for a category so the
+// POST /api/refresh - re-runs ingest + aggregate for a category so the
 // "Refresh data" button in the sidebar can pull in newly arrived session
-// files without leaving the browser. Body: { category?: string }.
+// files without leaving the browser, then mirrors the raw data to Supabase.
+// Body: { category?: string }.
 
 import { NextRequest, NextResponse } from "next/server";
 import { ingestCategory } from "@/scripts/ingest";
 import { aggregateCategory } from "@/scripts/aggregate";
+import { syncCategoryRawDataToSupabase } from "@/lib/syncRawData";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -23,12 +25,22 @@ export async function POST(req: NextRequest) {
 
   try {
     const ingestResult = ingestCategory(category);
-    aggregateCategory(category);
+    await aggregateCategory(category);
+
+    let supabaseSynced = false;
+    try {
+      const result = await syncCategoryRawDataToSupabase(category);
+      supabaseSynced = result.synced;
+    } catch {
+      // Non-fatal - the local ingest/aggregate already succeeded.
+    }
+
     return NextResponse.json({
       ok: true,
       category,
       n_sessions: ingestResult.ingested,
       n_skipped: ingestResult.skipped,
+      supabase_synced: supabaseSynced,
     });
   } catch (err) {
     return NextResponse.json(
@@ -37,3 +49,4 @@ export async function POST(req: NextRequest) {
     );
   }
 }
+

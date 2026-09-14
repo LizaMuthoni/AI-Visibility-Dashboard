@@ -62,3 +62,157 @@ export async function syncAllMetricsToSupabase(
     );
   }
 }
+
+// ---------------------------------------------------------------------------
+// Raw data mirror - categories/entities/sessions/mentions/sources. Called
+// from scripts/ingest.ts right after the local SQLite ingest completes, so
+// Supabase becomes a live mirror of every session, not just the aggregated
+// metrics_cache. Wipes and re-inserts per category (small volumes; simplest
+// way to stay consistent with re-ingests, which also re-derive everything).
+// ---------------------------------------------------------------------------
+
+export interface SupabaseCategoryRow {
+  slug: string;
+  brand: string;
+  brand_domain: string;
+  config_json: string;
+}
+export interface SupabaseEntityRow {
+  id: string;
+  category: string;
+  name: string;
+  role: string;
+  domains_json: string;
+  aliases_json: string;
+}
+export interface SupabaseSessionRow {
+  session_id: string;
+  category: string;
+  vertical: string;
+  question_id: string;
+  phrasing_id: string;
+  agent: string;
+  model: string;
+  prompt: string;
+  asked_at: string;
+  answer_summary: string | null;
+  plan_text: string | null;
+  runner: string;
+  raw_json: string;
+}
+export interface SupabaseMentionRow {
+  session_id: string;
+  category: string;
+  entity_id: string | null;
+  raw_name: string;
+  position: number;
+  framing: string;
+  reason: string | null;
+  install_snippet: string | null;
+}
+export interface SupabaseSourceRow {
+  session_id: string;
+  category: string;
+  seq: number;
+  kind: string;
+  url: string;
+  domain: string | null;
+  path: string | null;
+  query: string | null;
+  title: string | null;
+  used_for: string | null;
+  cited_in_answer: boolean;
+}
+
+export async function syncCategoryDataToSupabase(data: {
+  category: SupabaseCategoryRow;
+  entities: SupabaseEntityRow[];
+  sessions: SupabaseSessionRow[];
+  mentions: SupabaseMentionRow[];
+  sources: SupabaseSourceRow[];
+}): Promise<void> {
+  const { category, entities, sessions, mentions, sources } = data;
+
+  const { error: catErr } = await supabase.from("categories").upsert(category, { onConflict: "slug" });
+  if (catErr) throw new Error(`Failed to sync category ${category.slug}: ${catErr.message}`);
+
+  await supabase.from("mentions").delete().eq("category", category.slug);
+  await supabase.from("sources").delete().eq("category", category.slug);
+  await supabase.from("sessions").delete().eq("category", category.slug);
+  await supabase.from("entities").delete().eq("category", category.slug);
+
+  if (entities.length > 0) {
+    const { error } = await supabase.from("entities").insert(entities);
+    if (error) throw new Error(`Failed to sync entities for ${category.slug}: ${error.message}`);
+  }
+  if (sessions.length > 0) {
+    const { error } = await supabase.from("sessions").insert(sessions);
+    if (error) throw new Error(`Failed to sync sessions for ${category.slug}: ${error.message}`);
+  }
+  if (mentions.length > 0) {
+    const { error } = await supabase.from("mentions").insert(mentions);
+    if (error) throw new Error(`Failed to sync mentions for ${category.slug}: ${error.message}`);
+  }
+  if (sources.length > 0) {
+    const { error } = await supabase.from("sources").insert(sources);
+    if (error) throw new Error(`Failed to sync sources for ${category.slug}: ${error.message}`);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Context Manager chat history
+// ---------------------------------------------------------------------------
+
+export async function createChatSession(category: string, title: string): Promise<string> {
+  const { data, error } = await supabase
+    .from("chat_sessions")
+    .insert({ category, title })
+    .select("id")
+    .single();
+  if (error || !data) throw new Error(`Failed to create chat session: ${error?.message}`);
+  return data.id as string;
+}
+
+export async function touchChatSession(sessionId: string): Promise<void> {
+  await supabase.from("chat_sessions").update({ updated_at: new Date().toISOString() }).eq("id", sessionId);
+}
+
+export async function appendChatMessage(
+  sessionId: string,
+  role: "user" | "assistant",
+  content: string,
+  sources?: unknown
+): Promise<void> {
+  const { error } = await supabase.from("chat_messages").insert({
+    session_id: sessionId,
+    role,
+    content,
+    sources_json: sources ? JSON.stringify(sources) : null,
+  });
+  if (error) throw new Error(`Failed to save chat message: ${error.message}`);
+}
+
+export async function listChatSessions(category: string, limit = 20) {
+  const { data, error } = await supabase
+    .from("chat_sessions")
+    .select("id, title, created_at, updated_at")
+    .eq("category", category)
+    .order("updated_at", { ascending: false })
+    .limit(limit);
+  if (error) throw new Error(`Failed to list chat sessions: ${error.message}`);
+  return data ?? [];
+}
+
+export async function getChatMessages(sessionId: string) {
+  const { data, error } = await supabase
+    .from("chat_messages")
+    .select("role, content, sources_json, created_at")
+    .eq("session_id", sessionId)
+    .order("created_at", { ascending: true });
+  if (error) throw new Error(`Failed to load chat messages: ${error.message}`);
+  return (data ?? []).map((m) => ({
+    role: m.role as "user" | "assistant",
+    content: m.content as string,
+    sources: m.sources_json ? JSON.parse(m.sources_json as string) : undefined,
+  }));
+}

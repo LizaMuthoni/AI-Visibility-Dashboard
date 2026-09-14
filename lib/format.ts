@@ -3,7 +3,7 @@ export function pct(n: number): string {
 }
 
 export function fmtDate(iso: string | null | undefined): string {
-  if (!iso) return "—";
+  if (!iso) return " - ";
   try {
     return new Date(iso).toLocaleString("en-US", {
       year: "numeric",

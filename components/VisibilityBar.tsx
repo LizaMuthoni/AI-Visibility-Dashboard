@@ -5,8 +5,7 @@ function pct(n: number): string {
 }
 
 // Explicit hex/rgba colors (not Tailwind utility classes) so the bar always
-// renders regardless of how the theme's custom-color utilities compile —
-// see the Tailwind v4 @layer note in app/globals.css.
+// renders regardless of how the theme's custom-color utilities compile - // see the Tailwind v4 @layer note in app/globals.css.
 const TRACK_COLOR = "var(--k-bg)";
 const SEEN_COLOR = "#D9D7D1";
 const SEEN_COLOR_BRAND = "rgba(230, 51, 34, 0.18)"; // light red tint
@@ -22,9 +21,9 @@ interface VisibilityBarProps {
   href?: string;
   rank?: number;
   compact?: boolean;
-  /** Omit the name column — for reuse inside a table that already has its own name column. */
+  /** Omit the name column - for reuse inside a table that already has its own name column. */
   hideName?: boolean;
-  /** Omit the "N% first · N% seen" text label — for reuse where the numbers are shown elsewhere. */
+  /** Omit the "N% first · N% seen" text label - for reuse where the numbers are shown elsewhere. */
   hideLabel?: boolean;
 }
 

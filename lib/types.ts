@@ -1,6 +1,6 @@
 // Shared types for the Kordi data pipeline.
 //
-// `KordiSession` mirrors docs/session-schema.json exactly — that file is the
+// `KordiSession` mirrors docs/session-schema.json exactly - that file is the
 // contract; keep this in sync with it by hand (there's no codegen step yet).
 //
 // `CategoryConfig` is Kordi's own contract for categories/<slug>.json, the
@@ -78,13 +78,13 @@ export const REQUIRED_SESSION_KEYS: (keyof KordiSession)[] = [
 ];
 
 // ---------------------------------------------------------------------------
-// categories/<slug>.json — Kordi's seed-data contract
+// categories/<slug>.json - Kordi's seed-data contract
 // ---------------------------------------------------------------------------
 
 export type EntityRole = "brand" | "competitor";
 
 export interface CategoryEntity {
-  /** Optional — ingest derives a stable slug id from `name` when omitted. */
+  /** Optional - ingest derives a stable slug id from `name` when omitted. */
   id?: string;
   name: string;
   role: EntityRole;
@@ -101,7 +101,7 @@ export interface CategoryVertical {
 
 /**
  * Questions may spell out phrasings either as a flat phrasing_a/b/c triple,
- * or as a nested `{a, b, c}` object — ingest reads either shape.
+ * or as a nested `{a, b, c}` object - ingest reads either shape.
  */
 export interface CategoryQuestion {
   id: string;

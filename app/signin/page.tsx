@@ -6,7 +6,7 @@ export default function SignInPage() {
       <div className="mx-auto flex max-w-md flex-col items-center px-6 py-20">
         <h1 className="text-2xl font-semibold tracking-tight text-ink">Sign in</h1>
         <p className="mt-2 text-center text-sm text-muted">
-          Authentication isn&apos;t wired up yet — this is a placeholder page.
+          Authentication isn&apos;t wired up yet - this is a placeholder page.
         </p>
 
         <form className="mt-8 w-full space-y-4">

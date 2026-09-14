@@ -9,8 +9,32 @@ interface ChatMessage {
   sources?: { session_id: string; agent: string }[];
 }
 
-export default function ContextManagerChat({ category, brand }: { category: string; brand: string }) {
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
+interface ContextManagerChatProps {
+  category: string;
+  brand: string;
+  sessionId: string | null;
+  initialMessages?: ChatMessage[];
+  onSessionCreated?: (sessionId: string) => void;
+  /** Set by a parent (e.g. the Overview quick-topic chips) to auto-send a
+   *  canned question; cleared via onPrefillConsumed once sent. */
+  prefillMessage?: string | null;
+  onPrefillConsumed?: () => void;
+}
+
+/** Rendered with key={sessionId ?? "new"} by the parent harness so switching
+ *  between past chats (or starting a new one) always remounts with a clean,
+ *  correctly-seeded message list instead of carrying over stale state. */
+export default function ContextManagerChat({
+  category,
+  brand,
+  sessionId,
+  initialMessages = [],
+  onSessionCreated,
+  prefillMessage,
+  onPrefillConsumed,
+}: ContextManagerChatProps) {
+  const [messages, setMessages] = useState<ChatMessage[]>(initialMessages);
+  const [activeSessionId, setActiveSessionId] = useState<string | null>(sessionId);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -20,8 +44,17 @@ export default function ContextManagerChat({ category, brand }: { category: stri
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
   }, [messages, loading]);
 
-  async function handleSend() {
-    const text = input.trim();
+  useEffect(() => {
+    if (prefillMessage) {
+      handleSend(prefillMessage);
+      onPrefillConsumed?.();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [prefillMessage]);
+
+
+  async function handleSend(overrideText?: string) {
+    const text = (overrideText ?? input).trim();
     if (!text || loading) return;
 
     const nextMessages: ChatMessage[] = [...messages, { role: "user", content: text }];
@@ -37,6 +70,7 @@ export default function ContextManagerChat({ category, brand }: { category: stri
         body: JSON.stringify({
           category,
           message: text,
+          sessionId: activeSessionId,
           history: nextMessages.slice(0, -1).map((m) => ({ role: m.role, content: m.content })),
         }),
       });
@@ -45,6 +79,10 @@ export default function ContextManagerChat({ category, brand }: { category: stri
         setError(json?.error || "Something went wrong.");
       } else {
         setMessages((prev) => [...prev, { role: "assistant", content: json.answer, sources: json.sources }]);
+        if (json.sessionId && json.sessionId !== activeSessionId) {
+          setActiveSessionId(json.sessionId);
+          onSessionCreated?.(json.sessionId);
+        }
       }
     } catch (err) {
       setError((err as Error).message);
@@ -61,7 +99,7 @@ export default function ContextManagerChat({ category, brand }: { category: stri
   }
 
   return (
-    <div className="flex h-[calc(100vh-160px)] flex-col rounded-lg border border-border bg-surface">
+    <div className="flex h-full flex-col rounded-lg border border-border bg-surface">
       <div ref={scrollRef} className="flex-1 space-y-4 overflow-y-auto p-4">
         {messages.length === 0 && (
           <div className="flex h-full flex-col items-center justify-center gap-2 text-center text-muted">
@@ -121,7 +159,7 @@ export default function ContextManagerChat({ category, brand }: { category: stri
         />
         <button
           type="button"
-          onClick={handleSend}
+          onClick={() => handleSend()}
           disabled={loading || !input.trim()}
           className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent text-white transition hover:bg-accent/90 disabled:opacity-40"
         >

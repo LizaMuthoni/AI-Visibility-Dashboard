@@ -23,6 +23,17 @@ import {
   REQUIRED_SESSION_KEYS,
 } from "../lib/types";
 
+// Load .env.local if it exists (for Supabase credentials)
+if (fs.existsSync(path.join(process.cwd(), ".env.local"))) {
+  const envContent = fs.readFileSync(path.join(process.cwd(), ".env.local"), "utf-8");
+  envContent.split("\n").forEach((line) => {
+    const [key, ...rest] = line.split("=");
+    if (key && key.trim() && !key.startsWith("#")) {
+      process.env[key.trim()] = rest.join("=").trim();
+    }
+  });
+}
+
 /** Turns an entity name into a stable id ("Bunny.net" -> "bunny-net"). */
 function slugify(name: string): string {
   return name
@@ -71,7 +82,7 @@ function normalizeDomain(rawUrl: string, kind: string): string | null {
     const u = new URL(rawUrl);
     return u.hostname.replace(/^www\./i, "").toLowerCase();
   } catch {
-    // Not a real URL (e.g. "search: some query" without a URL shape) — best effort.
+    // Not a real URL (e.g. "search: some query" without a URL shape) - best effort.
     return null;
   }
 }
@@ -273,7 +284,7 @@ export function ingestCategory(slug: string): IngestResult {
   console.log(`  ${domainTags.length} domain tags`);
 
   // ---- fixes ---------------------------------------------------------------
-  // Optional data/fixes/<slug>.json — a prioritized action list authored by
+  // Optional data/fixes/<slug>.json - a prioritized action list authored by
   // hand (or generated) alongside the category. Re-loaded wholesale on every
   // ingest since fixes aren't derived from session data.
 
@@ -321,7 +332,7 @@ export function ingestCategory(slug: string): IngestResult {
 
   const sessionsDir = path.join(process.cwd(), "data", "sessions", slug);
   if (!fs.existsSync(sessionsDir)) {
-    console.log(`  no data/sessions/${slug}/ directory — 0 sessions ingested`);
+    console.log(`  no data/sessions/${slug}/ directory - 0 sessions ingested`);
     return { ingested: 0, skipped: 0 };
   }
 
@@ -446,6 +457,15 @@ function main() {
     process.exit(1);
   }
   ingestCategory(category);
+
+  import("../lib/syncRawData").then(({ syncCategoryRawDataToSupabase }) =>
+    syncCategoryRawDataToSupabase(category)
+      .then((r) => {
+        if (r.synced) console.log(`  synced raw data to Supabase`);
+        else console.warn(`  skipped Supabase sync: ${r.reason}`);
+      })
+      .catch((err) => console.warn(`  Supabase sync failed: ${(err as Error).message}`))
+  );
 }
 
 const isMainModule =

@@ -12,7 +12,7 @@
   }
 
   function fmtDate(iso) {
-    if (!iso) return "—";
+    if (!iso) return " - ";
     try {
       var d = new Date(iso);
       return d.toLocaleString("en-US", {
@@ -629,7 +629,7 @@
 
       qs.forEach(function (q) {
         var result = byQuestionMap[q.id];
-        html += "<tr><td class=\"font-mono text-xs text-muted\">" + esc(q.id) + "</td><td class=\"text-xs text-muted\">" + esc(q.intent || "—") + "</td>";
+        html += "<tr><td class=\"font-mono text-xs text-muted\">" + esc(q.id) + "</td><td class=\"text-xs text-muted\">" + esc(q.intent || " - ") + "</td>";
         PHRASING_KEYS.forEach(function (k) {
           var cell = result && result.phrasings[k];
           if (!cell) {
@@ -640,7 +640,7 @@
             '<td><a href="' +
             href("/sessions/" + cell.session_id) +
             '" style="display:block"><div class="truncate text-xs font-medium" style="margin-bottom:4px">' +
-            esc(cell.winner || "—") +
+            esc(cell.winner || " - ") +
             "</div>" +
             rankBadge(cell.brand_position) +
             "</a></td>";
@@ -779,7 +779,7 @@
       html += '<div class="table-container"><table><thead><tr><th>Question</th><th>Vertical</th><th>Intent</th><th>Phrasing</th><th></th></tr></thead><tbody>';
       wins.forEach(function (w) {
         html +=
-          "<tr><td class=\"font-mono text-xs text-muted\">" + esc(w.question_id) + "</td><td class=\"text-xs\">" + esc(w.vertical) + "</td><td class=\"text-xs text-muted\">" + esc(w.question_intent || "—") + "</td><td class=\"text-xs text-muted\" style=\"text-transform:uppercase\">" + esc(w.phrasing_id) + '</td><td><a class="link-out" href="' + href("/sessions/" + w.session_id) + '">view session</a></td></tr>';
+          "<tr><td class=\"font-mono text-xs text-muted\">" + esc(w.question_id) + "</td><td class=\"text-xs\">" + esc(w.vertical) + "</td><td class=\"text-xs text-muted\">" + esc(w.question_intent || " - ") + "</td><td class=\"text-xs text-muted\" style=\"text-transform:uppercase\">" + esc(w.phrasing_id) + '</td><td><a class="link-out" href="' + href("/sessions/" + w.session_id) + '">view session</a></td></tr>';
       });
       html += "</tbody></table></div>";
     }
@@ -872,7 +872,7 @@
           html += '<div class="truncate font-mono text-xs text-muted" title="' + esc(p.path) + '" style="max-width:210px">' + esc(p.path) + "</div>";
         });
         html += "</div></td>";
-        html += '<td class="truncate text-xs text-muted" style="max-width:96px">' + esc(s.entity_name || "—") + "</td></tr>";
+        html += '<td class="truncate text-xs text-muted" style="max-width:96px">' + esc(s.entity_name || " - ") + "</td></tr>";
       });
       html += "</tbody></table></div>";
     }
@@ -1034,7 +1034,7 @@
             '" target="_blank" rel="noreferrer noopener" class="font-mono" style="color:var(--accent)">' +
             esc(u.url) +
             "</a>" +
-            (u.note ? '<span class="text-muted"> — ' + esc(u.note) + "</span>" : "") +
+            (u.note ? '<span class="text-muted"> - ' + esc(u.note) + "</span>" : "") +
             "</li>";
         });
         html += "</ul></div>";
@@ -1088,7 +1088,7 @@
       html += '<td style="max-width:480px" class="text-xs">' + esc(truncate(s.prompt, 110)) + "</td>";
       html += '<td class="text-xs text-muted">' + esc(s.agent) + "</td>";
       html += '<td><span class="chip rank-mentioned">' + esc(s.runner) + "</span></td>";
-      html += '<td class="text-xs font-medium">' + esc((winner && winner.raw_name) || "—") + "</td>";
+      html += '<td class="text-xs font-medium">' + esc((winner && winner.raw_name) || " - ") + "</td>";
       html += "<td>" + rankBadge(brandMention ? brandMention.position : null) + "</td>";
       html += '<td class="text-right tabular-nums text-muted">' + s.sources.length + "</td></tr>";
     });
@@ -1129,7 +1129,7 @@
     html +=
       '<section style="margin-bottom:24px"><div class="terminal"><div class="terminal-bar"><span class="terminal-dot" style="background:#ff5f56"></span><span class="terminal-dot" style="background:#ffbd2e"></span><span class="terminal-dot" style="background:#27c93f"></span><span class="terminal-bar-label">' +
       esc(session.agent) +
-      ' — plan mode</span></div><pre class="terminal-body"><code>&gt; ' +
+      ' - plan mode</span></div><pre class="terminal-body"><code>&gt; ' +
       esc(session.prompt) +
       "</code></pre></div></section>";
 
@@ -1154,8 +1154,8 @@
         esc(m.raw_name) +
         "</a></td>";
       html += '<td><span class="chip ' + (FRAMING_CLASS[m.framing] || "rank-mentioned") + '">' + esc(m.framing) + "</span></td>";
-      html += '<td style="max-width:320px" class="text-xs text-muted">' + esc(m.reason || "—") + "</td>";
-      html += "<td style=\"max-width:320px\">" + (m.install_snippet ? '<code class="font-mono" style="border-radius:4px;background:var(--bg);padding:2px 6px;font-size:11px">' + esc(m.install_snippet) + "</code>" : '<span class="text-xs text-muted">—</span>') + "</td></tr>";
+      html += '<td style="max-width:320px" class="text-xs text-muted">' + esc(m.reason || " - ") + "</td>";
+      html += "<td style=\"max-width:320px\">" + (m.install_snippet ? '<code class="font-mono" style="border-radius:4px;background:var(--bg);padding:2px 6px;font-size:11px">' + esc(m.install_snippet) + "</code>" : '<span class="text-xs text-muted"> - </span>') + "</td></tr>";
     });
     html += "</tbody></table></div></section>";
 

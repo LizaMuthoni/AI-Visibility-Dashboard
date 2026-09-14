@@ -103,7 +103,7 @@ export default async function CompetitorDetailPage({
                 <TR key={w.session_id}>
                   <TD className="font-mono text-xs text-muted">{w.question_id}</TD>
                   <TD className="text-xs">{w.vertical}</TD>
-                  <TD className="text-xs text-muted">{w.intent ?? "—"}</TD>
+                  <TD className="text-xs text-muted">{w.intent ?? "-"}</TD>
                   <TD className="text-xs uppercase text-muted">{w.phrasing_id}</TD>
                   <TD>
                     <Link
