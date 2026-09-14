@@ -1,5 +1,7 @@
 -- Supabase SQL migration for GEO Radar
 -- Run this in the Supabase SQL editor to set up all remote tables.
+-- Safe to re-run: every CREATE TABLE/INDEX uses IF NOT EXISTS, and every
+-- policy is dropped first (Postgres has no "CREATE POLICY IF NOT EXISTS").
 
 -- ---------------------------------------------------------------------------
 -- metrics_cache - precomputed dashboard metrics (unchanged)
@@ -17,13 +19,16 @@ CREATE INDEX IF NOT EXISTS idx_metrics_cache_category ON metrics_cache(category)
 
 ALTER TABLE metrics_cache ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "Enable read access for all users" ON metrics_cache;
 CREATE POLICY "Enable read access for all users" ON metrics_cache
   FOR SELECT USING (true);
 
+DROP POLICY IF EXISTS "Enable insert/update for service role" ON metrics_cache;
 CREATE POLICY "Enable insert/update for service role" ON metrics_cache
   FOR INSERT
   WITH CHECK (auth.role() = 'service_role');
 
+DROP POLICY IF EXISTS "Enable update for service role" ON metrics_cache;
 CREATE POLICY "Enable update for service role" ON metrics_cache
   FOR UPDATE
   USING (auth.role() = 'service_role')
@@ -108,23 +113,33 @@ ALTER TABLE sessions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE mentions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE sources ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "Public read categories" ON categories;
 CREATE POLICY "Public read categories" ON categories FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Service role writes categories" ON categories;
 CREATE POLICY "Service role writes categories" ON categories FOR ALL
   USING (auth.role() = 'service_role') WITH CHECK (auth.role() = 'service_role');
 
+DROP POLICY IF EXISTS "Public read entities" ON entities;
 CREATE POLICY "Public read entities" ON entities FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Service role writes entities" ON entities;
 CREATE POLICY "Service role writes entities" ON entities FOR ALL
   USING (auth.role() = 'service_role') WITH CHECK (auth.role() = 'service_role');
 
+DROP POLICY IF EXISTS "Public read sessions" ON sessions;
 CREATE POLICY "Public read sessions" ON sessions FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Service role writes sessions" ON sessions;
 CREATE POLICY "Service role writes sessions" ON sessions FOR ALL
   USING (auth.role() = 'service_role') WITH CHECK (auth.role() = 'service_role');
 
+DROP POLICY IF EXISTS "Public read mentions" ON mentions;
 CREATE POLICY "Public read mentions" ON mentions FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Service role writes mentions" ON mentions;
 CREATE POLICY "Service role writes mentions" ON mentions FOR ALL
   USING (auth.role() = 'service_role') WITH CHECK (auth.role() = 'service_role');
 
+DROP POLICY IF EXISTS "Public read sources" ON sources;
 CREATE POLICY "Public read sources" ON sources FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Service role writes sources" ON sources;
 CREATE POLICY "Service role writes sources" ON sources FOR ALL
   USING (auth.role() = 'service_role') WITH CHECK (auth.role() = 'service_role');
 
@@ -158,10 +173,14 @@ CREATE INDEX IF NOT EXISTS idx_chat_messages_session ON chat_messages(session_id
 ALTER TABLE chat_sessions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE chat_messages ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "Public read chat_sessions" ON chat_sessions;
 CREATE POLICY "Public read chat_sessions" ON chat_sessions FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Service role writes chat_sessions" ON chat_sessions;
 CREATE POLICY "Service role writes chat_sessions" ON chat_sessions FOR ALL
   USING (auth.role() = 'service_role') WITH CHECK (auth.role() = 'service_role');
 
+DROP POLICY IF EXISTS "Public read chat_messages" ON chat_messages;
 CREATE POLICY "Public read chat_messages" ON chat_messages FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Service role writes chat_messages" ON chat_messages;
 CREATE POLICY "Service role writes chat_messages" ON chat_messages FOR ALL
   USING (auth.role() = 'service_role') WITH CHECK (auth.role() = 'service_role');

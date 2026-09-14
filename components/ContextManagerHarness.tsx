@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
-import { Folder, FileText, History, Plus } from "lucide-react";
+import { Folder, FileText, History, Plus, ListChecks } from "lucide-react";
 import ContextManagerChat from "./ContextManagerChat";
 
 interface ChatMessage {
@@ -124,6 +124,14 @@ export default function ContextManagerHarness({
               ))}
             </div>
           )}
+        </div>
+
+        <div>
+          <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted">
+            <ListChecks className="h-3.5 w-3.5" />
+            Sheets
+          </div>
+          <p className="px-2 text-xs text-muted">No sheets for {brand} yet.</p>
         </div>
 
         <div className="flex-1">
