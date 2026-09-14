@@ -215,6 +215,32 @@ export function getSessionsForContext(category: string): ContextSession[] {
   }));
 }
 
+/** Distinct source domains read across a set of sessions - backs the
+ *  Context Manager harness's "Documents" section, which only shows domains
+ *  that have actually been surfaced by a past chat answer. */
+export function getSourceDomainsForSessions(
+  sessionIds: string[]
+): { domain: string; url: string; session_id: string }[] {
+  if (sessionIds.length === 0) return [];
+  const placeholders = sessionIds.map(() => "?").join(",");
+  const rows = db
+    .prepare(
+      `SELECT DISTINCT domain, url, session_id FROM sources
+       WHERE session_id IN (${placeholders}) AND domain IS NOT NULL
+       ORDER BY session_id`
+    )
+    .all(...sessionIds) as { domain: string; url: string; session_id: string }[];
+
+  const seen = new Set<string>();
+  const out: { domain: string; url: string; session_id: string }[] = [];
+  for (const r of rows) {
+    if (seen.has(r.domain)) continue;
+    seen.add(r.domain);
+    out.push(r);
+  }
+  return out;
+}
+
 interface RawSessionRow {
   session_id: string;
   vertical: string;

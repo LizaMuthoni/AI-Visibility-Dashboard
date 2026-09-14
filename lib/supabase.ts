@@ -216,3 +216,101 @@ export async function getChatMessages(sessionId: string) {
     sources: m.sources_json ? JSON.parse(m.sources_json as string) : undefined,
   }));
 }
+
+/** All sources ever cited across a category's chat history, deduped by
+ *  session_id, for the harness's "Documents" section (starts empty until
+ *  a chat surfaces sources). */
+export async function listChatSourcedSessions(category: string): Promise<{ session_id: string; agent: string }[]> {
+  const sessions = await listChatSessions(category, 100);
+  if (sessions.length === 0) return [];
+  const { data, error } = await supabase
+    .from("chat_messages")
+    .select("sources_json")
+    .in(
+      "session_id",
+      sessions.map((s) => s.id)
+    )
+    .eq("role", "assistant")
+    .not("sources_json", "is", null);
+  if (error) throw new Error(`Failed to load chat sources: ${error.message}`);
+
+  const seen = new Map<string, { session_id: string; agent: string }>();
+  for (const row of data ?? []) {
+    try {
+      const parsed = JSON.parse(row.sources_json as string) as { session_id: string; agent: string }[];
+      for (const s of parsed) {
+        if (!seen.has(s.session_id)) seen.set(s.session_id, s);
+      }
+    } catch {
+      // skip malformed rows
+    }
+  }
+  return Array.from(seen.values());
+}
+
+// ---------------------------------------------------------------------------
+// Context Manager projects - user-created per-category projects
+// ---------------------------------------------------------------------------
+
+export async function createProject(category: string, name: string): Promise<{ id: string; name: string; created_at: string }> {
+  const { data, error } = await supabase
+    .from("projects")
+    .insert({ category, name })
+    .select("id, name, created_at")
+    .single();
+  if (error || !data) throw new Error(`Failed to create project: ${error?.message}`);
+  return data;
+}
+
+export async function listProjects(category: string) {
+  const { data, error } = await supabase
+    .from("projects")
+    .select("id, name, created_at")
+    .eq("category", category)
+    .order("created_at", { ascending: false });
+  if (error) throw new Error(`Failed to list projects: ${error.message}`);
+  return data ?? [];
+}
+
+// ---------------------------------------------------------------------------
+// Connect tools - real OAuth connections
+// ---------------------------------------------------------------------------
+
+export async function saveIntegration(
+  category: string,
+  provider: string,
+  accessToken: string,
+  refreshToken?: string,
+  accountLabel?: string
+): Promise<void> {
+  const { error } = await supabase.from("integrations").upsert(
+    {
+      category,
+      provider,
+      access_token: accessToken,
+      refresh_token: refreshToken ?? null,
+      account_label: accountLabel ?? null,
+      connected_at: new Date().toISOString(),
+    },
+    { onConflict: "category,provider" }
+  );
+  if (error) throw new Error(`Failed to save ${provider} connection: ${error.message}`);
+}
+
+export async function listConnectedProviders(category: string): Promise<Record<string, { account_label: string | null; connected_at: string }>> {
+  const { data, error } = await supabase
+    .from("integrations")
+    .select("provider, account_label, connected_at")
+    .eq("category", category);
+  if (error) throw new Error(`Failed to list integrations: ${error.message}`);
+  const out: Record<string, { account_label: string | null; connected_at: string }> = {};
+  for (const row of data ?? []) {
+    out[row.provider as string] = { account_label: row.account_label, connected_at: row.connected_at };
+  }
+  return out;
+}
+
+export async function deleteIntegration(category: string, provider: string): Promise<void> {
+  const { error } = await supabase.from("integrations").delete().eq("category", category).eq("provider", provider);
+  if (error) throw new Error(`Failed to disconnect ${provider}: ${error.message}`);
+}

@@ -27,10 +27,11 @@ export default function OverviewChatWidget({ category, brand }: { category: stri
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="fixed bottom-6 right-6 z-40 flex h-12 w-12 items-center justify-center rounded-full bg-accent text-white shadow-lg transition hover:bg-accent/90"
+        className="fixed bottom-6 right-6 z-40 flex items-center gap-2 rounded-full bg-accent px-4 py-3 text-sm font-medium text-white shadow-lg transition hover:bg-accent/90"
         aria-label="Ask about this dashboard"
       >
-        {open ? <X className="h-5 w-5" /> : <Sparkles className="h-5 w-5" />}
+        {open ? <X className="h-4 w-4" /> : <Sparkles className="h-4 w-4" />}
+        {open ? "Close" : "Ask about this dashboard"}
       </button>
 
       {open && (

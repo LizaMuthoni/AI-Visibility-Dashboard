@@ -2,7 +2,6 @@ import PageHeader from "@/components/PageHeader";
 import EmptyState from "@/components/EmptyState";
 import ContextManagerHarness from "@/components/ContextManagerHarness";
 import { getCategory } from "@/lib/queries";
-import { getSources, listCategories } from "@/lib/metrics";
 
 export default async function ContextManagerPage({
   searchParams,
@@ -11,8 +10,6 @@ export default async function ContextManagerPage({
 }) {
   const { category = "cloudinary" } = await searchParams;
   const categoryRow = getCategory(category);
-  const projects = listCategories();
-  const documents = getSources(category).map((s) => ({ domain: s.domain, tag: s.tag }));
 
   return (
     <div className="p-8">
@@ -24,7 +21,7 @@ export default async function ContextManagerPage({
       {!categoryRow ? (
         <EmptyState title="No data yet" message="Ingest sessions for this category first." />
       ) : (
-        <ContextManagerHarness category={category} brand={categoryRow.brand} projects={projects} documents={documents} />
+        <ContextManagerHarness category={category} brand={categoryRow.brand} />
       )}
     </div>
   );

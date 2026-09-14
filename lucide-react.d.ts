@@ -34,5 +34,7 @@ declare module "lucide-react" {
   export const Send: any;
   export const Folder: any;
   export const Plus: any;
+  export const Plug: any;
+  export const CheckCircle2: any;
   export default ReactComponent;
 }

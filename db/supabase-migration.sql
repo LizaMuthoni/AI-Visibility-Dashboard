@@ -184,3 +184,47 @@ CREATE POLICY "Public read chat_messages" ON chat_messages FOR SELECT USING (tru
 DROP POLICY IF EXISTS "Service role writes chat_messages" ON chat_messages;
 CREATE POLICY "Service role writes chat_messages" ON chat_messages FOR ALL
   USING (auth.role() = 'service_role') WITH CHECK (auth.role() = 'service_role');
+
+-- ---------------------------------------------------------------------------
+-- Context Manager projects - user-created per-category projects (the
+-- harness's "Projects" section). Empty until someone explicitly creates one.
+-- ---------------------------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS projects (
+  id            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  category      TEXT NOT NULL,
+  name          TEXT NOT NULL,
+  created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_projects_category ON projects(category, created_at DESC);
+
+ALTER TABLE projects ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Public read projects" ON projects;
+CREATE POLICY "Public read projects" ON projects FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Service role writes projects" ON projects;
+CREATE POLICY "Service role writes projects" ON projects FOR ALL
+  USING (auth.role() = 'service_role') WITH CHECK (auth.role() = 'service_role');
+
+-- ---------------------------------------------------------------------------
+-- Connect tools - real OAuth connections (Slack, Google Drive, Notion,
+-- Dropbox, Linear) per category. Tokens are only ever read/written by the
+-- server (service role) - never exposed to the browser.
+-- ---------------------------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS integrations (
+  category        TEXT NOT NULL,
+  provider        TEXT NOT NULL,
+  account_label   TEXT,
+  access_token    TEXT NOT NULL,
+  refresh_token   TEXT,
+  connected_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (category, provider)
+);
+
+ALTER TABLE integrations ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Service role only integrations" ON integrations;
+CREATE POLICY "Service role only integrations" ON integrations FOR ALL
+  USING (auth.role() = 'service_role') WITH CHECK (auth.role() = 'service_role');
