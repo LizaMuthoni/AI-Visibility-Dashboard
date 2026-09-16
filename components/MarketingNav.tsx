@@ -15,11 +15,11 @@ export default function MarketingNav() {
     <header className="sticky top-0 z-30 border-b border-border bg-surface/95 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 overflow-x-auto px-6">
         <Link href="/" className="flex shrink-0 items-center gap-2">
-          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded bg-accent text-sm font-bold text-white">
+          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded bg-accent text-sm font-bold text-accent-ink">
             G
           </div>
           <span className="whitespace-nowrap text-[15px] font-semibold tracking-tight text-ink">
-            GEO Radar
+            GEO Radarr
           </span>
         </Link>
 
@@ -45,7 +45,7 @@ export default function MarketingNav() {
           </Link>
           <Link
             href="/signin"
-            className="whitespace-nowrap rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white transition hover:bg-accent/90"
+            className="whitespace-nowrap rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-ink transition hover:bg-accent/90"
           >
             Get started
           </Link>

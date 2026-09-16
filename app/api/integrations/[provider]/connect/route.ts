@@ -1,7 +1,7 @@
 // GET /api/integrations/[provider]/connect?category=X - starts the real
 // OAuth flow by redirecting the browser to the provider's authorize page.
 import { NextRequest, NextResponse } from "next/server";
-import { isIntegrationProvider, isProviderConfigured, buildAuthorizeUrl } from "@/lib/integrations";
+import { isIntegrationProvider, isOAuthProvider, isProviderConfigured, buildAuthorizeUrl } from "@/lib/integrations";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -10,7 +10,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ prov
   const { provider } = await params;
   const category = req.nextUrl.searchParams.get("category") || "cloudinary";
 
-  if (!isIntegrationProvider(provider)) {
+  if (!isIntegrationProvider(provider) || !isOAuthProvider(provider)) {
     return NextResponse.json({ ok: false, error: `Unknown provider "${provider}"` }, { status: 404 });
   }
 

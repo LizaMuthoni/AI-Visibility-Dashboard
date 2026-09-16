@@ -1,4 +1,4 @@
-# GEO Radar: Complete Changelog
+# GEO Radarr: Complete Changelog
 
 ## Schema & Database Changes
 

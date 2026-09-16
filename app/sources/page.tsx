@@ -88,7 +88,7 @@ export default async function SourcesPage({
                         className="h-full rounded-sm"
                         style={{
                           width: `${Math.max(s.pct_sessions * 100, s.pct_sessions > 0 ? 3 : 0)}%`,
-                          backgroundColor: s.tag === "yours" ? "var(--k-accent)" : "#111111",
+                          backgroundColor: s.tag === "yours" ? "var(--k-accent)" : "var(--k-chart-neutral)",
                         }}
                       />
                     </div>

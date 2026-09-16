@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
-import { Folder, FileText, History, Plus, ListChecks, Bot } from "lucide-react";
+import Link from "next/link";
+import { Folder, FileText, History, Plus, ListChecks, Bot, BarChart3 } from "lucide-react";
 import ContextManagerChat from "./ContextManagerChat";
 import ConnectToolsPanel from "./ConnectToolsPanel";
 
@@ -126,11 +127,19 @@ export default function ContextManagerHarness({ category, brand }: { category: s
           <button
             type="button"
             onClick={handleNewChat}
-            className="flex items-center justify-center gap-2 rounded-lg bg-accent px-3 py-2 text-sm font-medium text-white transition hover:bg-accent/90"
+            className="flex items-center justify-center gap-2 rounded-lg bg-accent px-3 py-2 text-sm font-medium text-accent-ink transition hover:bg-accent/90"
           >
             <Plus className="h-4 w-4" />
             New chat
           </button>
+
+          <Link
+            href={`/analytics?category=${encodeURIComponent(category)}`}
+            className="flex items-center justify-center gap-2 rounded-lg border border-border bg-surface px-3 py-2 text-sm font-medium text-ink transition hover:border-accent hover:text-accent"
+          >
+            <BarChart3 className="h-4 w-4" />
+            Analytics
+          </Link>
 
           <div>
             <div className="mb-2 flex items-center justify-between gap-1.5">
@@ -160,7 +169,7 @@ export default function ContextManagerHarness({ category, brand }: { category: s
                 <button
                   type="button"
                   onClick={handleCreateProject}
-                  className="rounded bg-accent px-2 py-1 text-xs font-medium text-white hover:bg-accent/90"
+                  className="rounded bg-accent px-2 py-1 text-xs font-medium text-accent-ink hover:bg-accent/90"
                 >
                   Add
                 </button>

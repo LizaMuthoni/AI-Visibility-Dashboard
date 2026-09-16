@@ -131,7 +131,7 @@ export function DateFilter({ onDateChange }: DateFilterProps) {
 
       <button
         onClick={handleSearch}
-        className="flex items-center justify-center gap-2 rounded bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-accent/90 transition-colors"
+        className="flex items-center justify-center gap-2 rounded bg-accent px-4 py-2 text-sm font-medium text-accent-ink hover:bg-accent/90 transition-colors"
       >
         <Search className="h-4 w-4" />
         Search

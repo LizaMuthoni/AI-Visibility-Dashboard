@@ -18,7 +18,7 @@ export default function RankBadge({ position }: RankBadgeProps) {
     style = "bg-positive/15 text-positive border-positive/30";
   } else if (position <= 3) {
     text = `named #${position}`;
-    style = "bg-warning/20 text-[#7a5b06] border-warning/40";
+    style = "bg-warning/20 text-warning-ink border-warning/40";
   } else {
     text = `mentioned #${position}`;
     style = "bg-bg text-muted border-border";

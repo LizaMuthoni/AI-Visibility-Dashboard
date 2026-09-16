@@ -9,7 +9,7 @@ import { pct } from "@/lib/format";
 
 function heatCellStyle(firstPct: number, isBrand: boolean) {
   const alpha = firstPct > 0 ? Math.min(1, 0.12 + firstPct * 1.1) : 0;
-  const color = isBrand ? "230,51,34" : "17,17,17";
+  const color = isBrand ? "213,246,90" : "25,184,137";
   return { backgroundColor: `rgba(${color},${alpha})` };
 }
 

@@ -9,7 +9,7 @@ import { fmtDate } from "@/lib/format";
 
 const FRAMING_STYLE: Record<string, string> = {
   recommended: "bg-positive/15 text-positive border-positive/30",
-  alternative: "bg-warning/20 text-[#7a5b06] border-warning/40",
+  alternative: "bg-warning/20 text-warning-ink border-warning/40",
   mentioned: "bg-bg text-muted border-border",
   negative: "bg-accent/10 text-accent border-accent/30",
 };

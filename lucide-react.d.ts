@@ -36,5 +36,9 @@ declare module "lucide-react" {
   export const Plus: any;
   export const Plug: any;
   export const CheckCircle2: any;
+  export const Globe2: any;
+  export const MapPin: any;
+  export const Quote: any;
+  export const Radar: any;
   export default ReactComponent;
 }

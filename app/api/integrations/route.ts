@@ -1,5 +1,5 @@
-// GET /api/integrations?category=X - lists all 5 connect-tools providers
-// with their real configured/connected status for this category.
+// GET /api/integrations?category=X - lists all connect-tools providers with
+// their real configured/connected status for this category.
 import { NextRequest, NextResponse } from "next/server";
 import { INTEGRATIONS, isProviderConfigured } from "@/lib/integrations";
 
@@ -22,14 +22,20 @@ export async function GET(req: NextRequest) {
     }
   }
 
-  const providers = Object.values(INTEGRATIONS).map((cfg) => ({
-    id: cfg.id,
-    name: cfg.name,
-    description: cfg.description,
-    configured: isProviderConfigured(cfg.id),
-    connected: !!connected[cfg.id],
-    accountLabel: connected[cfg.id]?.account_label ?? null,
-  }));
+  const providers = Object.values(INTEGRATIONS).map((cfg) => {
+    const configured = isProviderConfigured(cfg.id);
+    return {
+      id: cfg.id,
+      name: cfg.name,
+      description: cfg.description,
+      kind: cfg.kind,
+      configured,
+      // "status" providers (Claude/Codex/MCP/VS Code) have no OAuth save
+      // step - their connection reflects the live server config directly.
+      connected: cfg.kind === "status" ? configured : !!connected[cfg.id],
+      accountLabel: connected[cfg.id]?.account_label ?? null,
+    };
+  });
 
   return NextResponse.json({ ok: true, providers });
 }

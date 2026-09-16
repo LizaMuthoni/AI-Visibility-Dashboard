@@ -29,7 +29,7 @@ export default async function FixesPage({
             <div key={f.id} className="rounded-lg border border-border bg-surface p-5">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="flex items-center gap-3">
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-semibold text-white">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-semibold text-accent-ink">
                     {f.rank}
                   </span>
                   <h2 className="text-base font-semibold text-ink">{f.title}</h2>

@@ -93,7 +93,7 @@ export default function FeaturesPage() {
           </div>
           <Link
             href="/overview?category=cloudinary"
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-medium text-white transition hover:bg-accent/90"
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-medium text-accent-ink transition hover:bg-accent/90"
           >
             Open dashboard <ArrowRight size={16} />
           </Link>

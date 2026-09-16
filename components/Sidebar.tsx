@@ -19,6 +19,7 @@ import {
 
 const NAV_ITEMS = [
   { label: "Overview", href: "/overview", icon: LayoutDashboard },
+  { label: "Context Manager", href: "/context-manager", icon: Sparkles },
   { label: "Agents", href: "/agents", icon: Bot },
   { label: "Prompts", href: "/prompts", icon: MessageSquareText },
   { label: "Competitors", href: "/competitors", icon: Swords },
@@ -26,7 +27,6 @@ const NAV_ITEMS = [
   { label: "Pages", href: "/pages", icon: FileText },
   { label: "Fix list", href: "/fixes", icon: Wrench },
   { label: "Sessions", href: "/sessions", icon: History },
-  { label: "Context Manager", href: "/context-manager", icon: Sparkles },
 ];
 
 export interface SidebarCategory {
@@ -80,10 +80,10 @@ export default function Sidebar({ categories }: { categories: SidebarCategory[] 
   return (
     <aside className="flex h-full w-60 shrink-0 flex-col border-r border-border bg-surface">
       <div className="flex items-center gap-2 border-b border-border px-5 py-5">
-        <div className="flex h-6 w-6 items-center justify-center rounded bg-accent text-sm font-bold text-white">
+        <div className="flex h-6 w-6 items-center justify-center rounded bg-accent text-sm font-bold text-accent-ink">
           G
         </div>
-        <span className="text-[15px] font-semibold tracking-tight text-ink">GEO Radar</span>
+        <span className="text-[15px] font-semibold tracking-tight text-ink">GEO Radarr</span>
       </div>
 
       <div className="relative mx-3 mt-4">

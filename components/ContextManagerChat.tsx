@@ -115,7 +115,7 @@ export default function ContextManagerChat({
           <div key={i} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
             <div
               className={`max-w-[80%] rounded-lg px-4 py-2.5 text-sm whitespace-pre-wrap ${
-                m.role === "user" ? "bg-accent text-white" : "bg-bg text-ink border border-border"
+                m.role === "user" ? "bg-accent text-accent-ink" : "bg-bg text-ink border border-border"
               }`}
             >
               {m.content}
@@ -161,7 +161,7 @@ export default function ContextManagerChat({
           type="button"
           onClick={() => handleSend()}
           disabled={loading || !input.trim()}
-          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent text-white transition hover:bg-accent/90 disabled:opacity-40"
+          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent text-accent-ink transition hover:bg-accent/90 disabled:opacity-40"
         >
           <Send className="h-4 w-4" />
         </button>

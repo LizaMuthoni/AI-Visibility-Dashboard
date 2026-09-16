@@ -1,9 +1,9 @@
 const TAG_STYLES: Record<string, string> = {
-  yours: "bg-accent text-white border-accent",
-  rival: "bg-ink text-white border-ink",
+  yours: "bg-accent text-accent-ink border-accent",
+  rival: "bg-ink text-bg border-ink",
   "publish-here": "bg-positive/15 text-positive border-positive/30",
-  "your-listing": "bg-[#2563eb]/10 text-[#2563eb] border-[#2563eb]/25",
-  "request-mention": "bg-warning/20 text-[#7a5b06] border-warning/40",
+  "your-listing": "bg-accent/10 text-accent border-accent/25",
+  "request-mention": "bg-warning/20 text-warning-ink border-warning/40",
   standard: "bg-bg text-muted border-border",
   news: "bg-bg text-muted border-border",
   diy: "bg-bg text-muted border-border",

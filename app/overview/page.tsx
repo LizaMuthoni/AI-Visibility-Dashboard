@@ -6,7 +6,7 @@ import VisibilityBar from "@/components/VisibilityBar";
 import TagChip from "@/components/TagChip";
 import EmptyState from "@/components/EmptyState";
 import Collapsible from "@/components/Collapsible";
-import OverviewChatWidget from "@/components/OverviewChatWidget";
+import OverviewRagPanel from "@/components/OverviewRagPanel";
 import {
   getOverview,
   getVisibility,
@@ -73,7 +73,11 @@ export default async function OverviewPage({
     <div className="p-8">
       <PageHeader title={`${overview.brand_name} · AI coding agent visibility`} meta={metaLine} />
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mt-4">
+        <OverviewRagPanel category={category} brand={overview.brand_name} />
+      </div>
+
+      <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatTile
           label="Brand first-pick"
           value={pct(overview.brand_first_pct)}
@@ -139,7 +143,7 @@ export default async function OverviewPage({
                 const badgeStyle = isTop
                   ? "bg-positive/15 text-positive border-positive/30"
                   : v.brand_rank
-                  ? "bg-warning/20 text-[#7a5b06] border-warning/40"
+                  ? "bg-warning/20 text-warning-ink border-warning/40"
                   : "bg-bg text-muted border-border";
                 return (
                   <div key={v.vertical} className="flex flex-col rounded-lg border border-border bg-surface p-4">
@@ -230,7 +234,7 @@ export default async function OverviewPage({
               {fixes.map((f) => (
                 <div key={f.id} className="rounded-lg border border-border bg-surface p-3">
                   <div className="flex items-center gap-2">
-                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent text-[11px] font-semibold text-white">
+                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent text-[11px] font-semibold text-accent-ink">
                       {f.rank}
                     </span>
                     <span className="text-sm font-medium text-ink">{f.title}</span>
@@ -242,8 +246,6 @@ export default async function OverviewPage({
           )}
         </Collapsible>
       </div>
-
-      <OverviewChatWidget category={category} brand={overview.brand_name} />
     </div>
   );
 }

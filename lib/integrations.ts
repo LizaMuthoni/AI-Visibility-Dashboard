@@ -1,27 +1,72 @@
-// Shared OAuth 2.0 config for the Context Manager harness's "Connect tools"
-// feature. Each provider needs a real app registered on that platform's
-// developer console (Client ID/Secret + this app's callback URL added as an
-// allowed redirect URI) - see docs/CONNECT-TOOLS-SETUP.md for exact steps.
-export type IntegrationProvider = "slack" | "google-drive" | "notion" | "dropbox" | "linear";
+// Shared config for the Context Manager harness's "Connect tools" feature.
+// Slack is a real OAuth 2.0 connection - it needs an app registered on
+// Slack's developer console (Client ID/Secret + this app's callback URL
+// added as an allowed redirect URI, see docs/CONNECT-TOOLS-SETUP.md).
+// Claude and Codex are the coding agents this dashboard already tracks, so
+// they show a live "connected" status based on whether their API key is
+// configured on the server (no OAuth redirect needed). MCP and VSCode don't
+// have a backend integration built yet, so they honestly show "Coming soon"
+// instead of faking a connection.
+export type IntegrationProvider = "claude" | "codex" | "mcp" | "vscode" | "slack";
 
-export interface IntegrationConfig {
+interface BaseIntegrationConfig {
   id: IntegrationProvider;
   name: string;
   description: string;
+}
+
+export interface OAuthIntegrationConfig extends BaseIntegrationConfig {
+  kind: "oauth";
   authorizeUrl: string;
   tokenUrl: string;
   scope?: string;
   clientIdEnv: string;
   clientSecretEnv: string;
   /** How the callback exchanges the code for a token: most use a POST body,
-   *  Notion requires HTTP Basic auth with client_id:client_secret instead. */
+   *  Notion-style providers require HTTP Basic auth instead. */
   tokenAuthStyle: "body" | "basic";
   extraAuthorizeParams?: Record<string, string>;
 }
 
+export interface StatusIntegrationConfig extends BaseIntegrationConfig {
+  kind: "status";
+  /** Env var whose presence means this tool is available; omitted for
+   *  providers with no backend concept yet (always shows "Coming soon"). */
+  statusEnv?: string;
+}
+
+export type IntegrationConfig = OAuthIntegrationConfig | StatusIntegrationConfig;
+
 export const INTEGRATIONS: Record<IntegrationProvider, IntegrationConfig> = {
+  claude: {
+    id: "claude",
+    kind: "status",
+    name: "Claude",
+    description: "The Claude Code sessions already tracked in this dashboard.",
+    statusEnv: "ANTHROPIC_API_KEY",
+  },
+  codex: {
+    id: "codex",
+    kind: "status",
+    name: "Codex",
+    description: "The OpenAI Codex sessions already tracked in this dashboard.",
+    statusEnv: "OPENAI_API_KEY",
+  },
+  mcp: {
+    id: "mcp",
+    kind: "status",
+    name: "MCP",
+    description: "Expose Context Manager as a Model Context Protocol server.",
+  },
+  vscode: {
+    id: "vscode",
+    kind: "status",
+    name: "VS Code",
+    description: "Bring visibility answers into VS Code via a companion extension.",
+  },
   slack: {
     id: "slack",
+    kind: "oauth",
     name: "Slack",
     description: "Post visibility alerts and share Context Manager answers to a channel.",
     authorizeUrl: "https://slack.com/oauth/v2/authorize",
@@ -31,60 +76,22 @@ export const INTEGRATIONS: Record<IntegrationProvider, IntegrationConfig> = {
     clientSecretEnv: "SLACK_CLIENT_SECRET",
     tokenAuthStyle: "body",
   },
-  "google-drive": {
-    id: "google-drive",
-    name: "Google Drive",
-    description: "Pull briefs and docs in as grounding context for the chatbox.",
-    authorizeUrl: "https://accounts.google.com/o/oauth2/v2/auth",
-    tokenUrl: "https://oauth2.googleapis.com/token",
-    scope: "https://www.googleapis.com/auth/drive.readonly",
-    clientIdEnv: "GOOGLE_CLIENT_ID",
-    clientSecretEnv: "GOOGLE_CLIENT_SECRET",
-    tokenAuthStyle: "body",
-    extraAuthorizeParams: { access_type: "offline", prompt: "consent" },
-  },
-  notion: {
-    id: "notion",
-    name: "Notion",
-    description: "Reference product/marketing docs stored in Notion.",
-    authorizeUrl: "https://api.notion.com/v1/oauth/authorize",
-    tokenUrl: "https://api.notion.com/v1/oauth/token",
-    clientIdEnv: "NOTION_CLIENT_ID",
-    clientSecretEnv: "NOTION_CLIENT_SECRET",
-    tokenAuthStyle: "basic",
-    extraAuthorizeParams: { owner: "user" },
-  },
-  dropbox: {
-    id: "dropbox",
-    name: "Dropbox",
-    description: "Bring in shared assets and reports for a category.",
-    authorizeUrl: "https://www.dropbox.com/oauth2/authorize",
-    tokenUrl: "https://api.dropboxapi.com/oauth2/token",
-    clientIdEnv: "DROPBOX_CLIENT_ID",
-    clientSecretEnv: "DROPBOX_CLIENT_SECRET",
-    tokenAuthStyle: "body",
-    extraAuthorizeParams: { token_access_type: "offline" },
-  },
-  linear: {
-    id: "linear",
-    name: "Linear",
-    description: "Turn a fix-list item into a tracked issue automatically.",
-    authorizeUrl: "https://linear.app/oauth/authorize",
-    tokenUrl: "https://api.linear.app/oauth/token",
-    scope: "read",
-    clientIdEnv: "LINEAR_CLIENT_ID",
-    clientSecretEnv: "LINEAR_CLIENT_SECRET",
-    tokenAuthStyle: "body",
-  },
 };
 
 export function isIntegrationProvider(value: string): value is IntegrationProvider {
   return value in INTEGRATIONS;
 }
 
+export function isOAuthProvider(provider: IntegrationProvider): boolean {
+  return INTEGRATIONS[provider].kind === "oauth";
+}
+
 export function isProviderConfigured(provider: IntegrationProvider): boolean {
   const cfg = INTEGRATIONS[provider];
-  return !!(process.env[cfg.clientIdEnv] && process.env[cfg.clientSecretEnv]);
+  if (cfg.kind === "oauth") {
+    return !!(process.env[cfg.clientIdEnv] && process.env[cfg.clientSecretEnv]);
+  }
+  return !!(cfg.statusEnv && process.env[cfg.statusEnv]);
 }
 
 /** Base URL used to build the OAuth redirect_uri - set APP_URL in
@@ -99,6 +106,9 @@ export function getRedirectUri(provider: IntegrationProvider): string {
 
 export function buildAuthorizeUrl(provider: IntegrationProvider, category: string): string {
   const cfg = INTEGRATIONS[provider];
+  if (cfg.kind !== "oauth") {
+    throw new Error(`${cfg.name} does not support OAuth connect.`);
+  }
   const clientId = process.env[cfg.clientIdEnv] ?? "";
   const url = new URL(cfg.authorizeUrl);
   url.searchParams.set("client_id", clientId);
@@ -123,6 +133,9 @@ export async function exchangeCodeForToken(
   code: string
 ): Promise<TokenResult> {
   const cfg = INTEGRATIONS[provider];
+  if (cfg.kind !== "oauth") {
+    throw new Error(`${cfg.name} does not support OAuth connect.`);
+  }
   const clientId = process.env[cfg.clientIdEnv] ?? "";
   const clientSecret = process.env[cfg.clientSecretEnv] ?? "";
   const redirectUri = getRedirectUri(provider);
@@ -157,3 +170,4 @@ export async function exchangeCodeForToken(
       undefined,
   };
 }
+

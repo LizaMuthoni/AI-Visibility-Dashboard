@@ -1,4 +1,4 @@
-# GEO Radar: Setup & Deployment Guide
+# GEO Radarr: Setup & Deployment Guide
 
 This document outlines the steps to complete the Supabase + GitHub Actions integration.
 

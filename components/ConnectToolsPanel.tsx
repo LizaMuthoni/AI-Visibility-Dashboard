@@ -8,16 +8,19 @@ interface Provider {
   id: string;
   name: string;
   description: string;
+  kind: "oauth" | "status";
   configured: boolean;
   connected: boolean;
   accountLabel: string | null;
 }
 
-/** Always-visible "Connect tools" banner + expandable panel. Clicking a
- *  tool starts a real OAuth flow (Slack, Google Drive, Notion, Dropbox,
- *  Linear) that redirects all the way through the provider and back,
- *  landing here with a success/error message. Never permanently hides
- *  itself, so it stays discoverable across every brand. */
+/** Always-visible "Connect tools" banner + expandable panel. Slack starts a
+ *  real OAuth flow that redirects all the way through Slack and back,
+ *  landing here with a success/error message. Claude/Codex show a live
+ *  status badge based on whether their API key is configured on the
+ *  server; MCP/VS Code are honest "Coming soon" placeholders with no
+ *  backend yet. Never permanently hides itself, so it stays discoverable
+ *  across every brand. */
 export default function ConnectToolsPanel({ category }: { category: string }) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -87,7 +90,7 @@ export default function ConnectToolsPanel({ category }: { category: string }) {
       <div className="flex items-center gap-3 px-4 py-2.5">
         <Plug className="h-4 w-4 shrink-0 text-accent" />
         <p className="flex-1 text-xs text-ink">
-          GEO Radar works better connected to all of your tools.{" "}
+          GEO Radarr works better connected to all of your tools.{" "}
           <span className="text-muted">{connectedCount}/{providers.length || 5} connected</span>
         </p>
         <button
@@ -122,7 +125,11 @@ export default function ConnectToolsPanel({ category }: { category: string }) {
                   {p.description}
                 </p>
                 <div className="mt-1.5">
-                  {p.connected ? (
+                  {p.kind === "status" ? (
+                    <span className="text-[11px] text-muted">
+                      {p.connected ? "Detected from server config" : "Coming soon"}
+                    </span>
+                  ) : p.connected ? (
                     <button
                       type="button"
                       onClick={() => handleDisconnect(p.id)}
@@ -133,7 +140,7 @@ export default function ConnectToolsPanel({ category }: { category: string }) {
                   ) : p.configured ? (
                     <a
                       href={`/api/integrations/${p.id}/connect?category=${encodeURIComponent(category)}`}
-                      className="inline-block rounded-full bg-accent px-2.5 py-1 text-[11px] font-medium text-white hover:bg-accent/90"
+                      className="inline-block rounded-full bg-accent px-2.5 py-1 text-[11px] font-medium text-accent-ink hover:bg-accent/90"
                     >
                       Connect
                     </a>

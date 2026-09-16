@@ -34,7 +34,7 @@ export default function SignInPage() {
           </div>
           <button
             type="button"
-            className="w-full rounded-lg bg-accent px-4 py-2.5 text-sm font-medium text-white transition hover:bg-accent/90"
+            className="w-full rounded-lg bg-accent px-4 py-2.5 text-sm font-medium text-accent-ink transition hover:bg-accent/90"
           >
             Continue
           </button>

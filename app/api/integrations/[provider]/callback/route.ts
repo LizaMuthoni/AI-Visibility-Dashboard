@@ -3,7 +3,7 @@
 // sends the browser back to Context Manager with a success/error flag so
 // the UI can show "Connected to X!".
 import { NextRequest, NextResponse } from "next/server";
-import { isIntegrationProvider, exchangeCodeForToken, INTEGRATIONS } from "@/lib/integrations";
+import { isIntegrationProvider, isOAuthProvider, exchangeCodeForToken, INTEGRATIONS } from "@/lib/integrations";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -18,7 +18,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ prov
   const redirectTo = new URL(`/context-manager`, req.nextUrl.origin);
   redirectTo.searchParams.set("category", category);
 
-  if (!isIntegrationProvider(provider)) {
+  if (!isIntegrationProvider(provider) || !isOAuthProvider(provider)) {
     redirectTo.searchParams.set("integration_error", `Unknown provider "${provider}"`);
     return NextResponse.redirect(redirectTo);
   }
