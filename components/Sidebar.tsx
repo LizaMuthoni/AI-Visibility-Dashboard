@@ -96,7 +96,7 @@ export default function Sidebar({ categories }: { categories: SidebarCategory[] 
           <ChevronDown size={16} className="shrink-0 text-muted" />
         </button>
         {pickerOpen && (
-          <div className="absolute left-0 right-0 top-full z-10 mt-1 rounded-md border border-border bg-surface py-1 shadow-md">
+          <div className="absolute left-0 right-0 top-full z-10 mt-1 rounded-md border border-border bg-popover py-1 shadow-md">
             {categories.map((c) => (
               <Link
                 key={c.slug}
