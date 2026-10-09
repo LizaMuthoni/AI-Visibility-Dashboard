@@ -15,11 +15,11 @@ export default async function PagesPage({
 }) {
   const { category = "cloudinary", tag, vertical } = await searchParams;
 
-  const allSources = getSources(category);
+  const allSources = await getSources(category);
   const tags = [...new Set(allSources.map((s) => s.tag))].sort();
-  const verticals = getVerticals(category);
+  const verticals = await getVerticals(category);
 
-  const pages = getPagesFiltered(category, { tag, vertical });
+  const pages = await getPagesFiltered(category, { tag, vertical });
 
   const tagChips = [
     { label: "All tags", href: `/pages?category=${category}${vertical ? `&vertical=${vertical}` : ""}`, active: !tag },

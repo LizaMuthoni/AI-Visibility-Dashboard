@@ -107,11 +107,62 @@ CREATE TABLE IF NOT EXISTS sources (
 
 CREATE INDEX IF NOT EXISTS idx_sources_session ON sources(session_id);
 
+CREATE TABLE IF NOT EXISTS verticals (
+  category          TEXT NOT NULL REFERENCES categories(slug) ON DELETE CASCADE,
+  slug              TEXT NOT NULL,
+  name              TEXT NOT NULL,
+  audience          TEXT,
+  headline_question TEXT,
+  PRIMARY KEY (category, slug)
+);
+
+CREATE TABLE IF NOT EXISTS questions (
+  id          TEXT NOT NULL,
+  category    TEXT NOT NULL REFERENCES categories(slug) ON DELETE CASCADE,
+  vertical    TEXT NOT NULL,
+  intent      TEXT,
+  phrasing_a  TEXT,
+  phrasing_b  TEXT,
+  phrasing_c  TEXT,
+  PRIMARY KEY (category, id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_questions_category ON questions(category);
+CREATE INDEX IF NOT EXISTS idx_questions_vertical ON questions(category, vertical);
+
+CREATE TABLE IF NOT EXISTS domain_tags (
+  category    TEXT NOT NULL REFERENCES categories(slug) ON DELETE CASCADE,
+  domain      TEXT NOT NULL,
+  tag         TEXT NOT NULL,
+  label       TEXT,
+  entity_id   TEXT,
+  PRIMARY KEY (category, domain)
+);
+
+CREATE TABLE IF NOT EXISTS fixes (
+  id                BIGSERIAL PRIMARY KEY,
+  category          TEXT NOT NULL REFERENCES categories(slug) ON DELETE CASCADE,
+  rank              INTEGER NOT NULL,
+  title             TEXT NOT NULL,
+  action            TEXT NOT NULL,
+  why               TEXT,
+  model_urls_json   TEXT NOT NULL DEFAULT '[]',
+  uplift_estimate   TEXT,
+  surface_tag       TEXT,
+  created_at        TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_fixes_category ON fixes(category);
+
 ALTER TABLE categories ENABLE ROW LEVEL SECURITY;
 ALTER TABLE entities ENABLE ROW LEVEL SECURITY;
 ALTER TABLE sessions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE mentions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE sources ENABLE ROW LEVEL SECURITY;
+ALTER TABLE verticals ENABLE ROW LEVEL SECURITY;
+ALTER TABLE questions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE domain_tags ENABLE ROW LEVEL SECURITY;
+ALTER TABLE fixes ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS "Public read categories" ON categories;
 CREATE POLICY "Public read categories" ON categories FOR SELECT USING (true);
@@ -141,6 +192,30 @@ DROP POLICY IF EXISTS "Public read sources" ON sources;
 CREATE POLICY "Public read sources" ON sources FOR SELECT USING (true);
 DROP POLICY IF EXISTS "Service role writes sources" ON sources;
 CREATE POLICY "Service role writes sources" ON sources FOR ALL
+  USING (auth.role() = 'service_role') WITH CHECK (auth.role() = 'service_role');
+
+DROP POLICY IF EXISTS "Public read verticals" ON verticals;
+CREATE POLICY "Public read verticals" ON verticals FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Service role writes verticals" ON verticals;
+CREATE POLICY "Service role writes verticals" ON verticals FOR ALL
+  USING (auth.role() = 'service_role') WITH CHECK (auth.role() = 'service_role');
+
+DROP POLICY IF EXISTS "Public read questions" ON questions;
+CREATE POLICY "Public read questions" ON questions FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Service role writes questions" ON questions;
+CREATE POLICY "Service role writes questions" ON questions FOR ALL
+  USING (auth.role() = 'service_role') WITH CHECK (auth.role() = 'service_role');
+
+DROP POLICY IF EXISTS "Public read domain_tags" ON domain_tags;
+CREATE POLICY "Public read domain_tags" ON domain_tags FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Service role writes domain_tags" ON domain_tags;
+CREATE POLICY "Service role writes domain_tags" ON domain_tags FOR ALL
+  USING (auth.role() = 'service_role') WITH CHECK (auth.role() = 'service_role');
+
+DROP POLICY IF EXISTS "Public read fixes" ON fixes;
+CREATE POLICY "Public read fixes" ON fixes FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Service role writes fixes" ON fixes;
+CREATE POLICY "Service role writes fixes" ON fixes FOR ALL
   USING (auth.role() = 'service_role') WITH CHECK (auth.role() = 'service_role');
 
 -- ---------------------------------------------------------------------------

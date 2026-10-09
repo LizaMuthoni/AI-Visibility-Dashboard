@@ -22,11 +22,11 @@ export default async function AnalyticsPage({
 }) {
   const { category = "cloudinary" } = await searchParams;
 
-  const overview = getOverview(category);
-  const visibility = getVisibility(category);
-  const agents = getAgents(category);
-  const sources = getSources(category);
-  const pages = getPages(category);
+  const overview = await getOverview(category);
+  const visibility = await getVisibility(category);
+  const agents = await getAgents(category);
+  const sources = await getSources(category);
+  const pages = await getPages(category);
 
   if (!overview) {
     return (

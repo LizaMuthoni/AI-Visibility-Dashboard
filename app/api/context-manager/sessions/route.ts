@@ -1,6 +1,7 @@
 // GET /api/context-manager/sessions?category=X - lists recent Context
 // Manager chat sessions for a category (the "Recent" section of the harness).
 import { NextRequest, NextResponse } from "next/server";
+import { getEnv } from "@/lib/env";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -11,7 +12,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ ok: false, error: "category is required" }, { status: 400 });
   }
 
-  if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
+  if (!getEnv("SUPABASE_URL") || !getEnv("SUPABASE_SERVICE_ROLE_KEY")) {
     return NextResponse.json({ ok: true, sessions: [] });
   }
 

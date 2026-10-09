@@ -67,6 +67,8 @@ export default function Sidebar({ categories }: { categories: SidebarCategory[] 
         const json = await res.json().catch(() => ({}));
         if (!res.ok || json?.ok === false) {
           setRefreshMsg(json?.error || "Refresh failed");
+        } else if (json?.queued) {
+          setRefreshMsg("Refresh queued - new sessions will appear in a few minutes");
         } else {
           setRefreshMsg(`Refreshed · ${json.n_sessions ?? "?"} sessions`);
           router.refresh();

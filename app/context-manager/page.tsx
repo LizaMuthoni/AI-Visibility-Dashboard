@@ -9,7 +9,7 @@ export default async function ContextManagerPage({
   searchParams: Promise<{ category?: string }>;
 }) {
   const { category = "cloudinary" } = await searchParams;
-  const categoryRow = getCategory(category);
+  const categoryRow = await getCategory(category);
 
   return (
     <div className="p-8">

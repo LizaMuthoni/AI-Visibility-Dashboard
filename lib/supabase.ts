@@ -1,16 +1,53 @@
 // Supabase client for syncing metrics_cache to remote database
-import { createClient } from "@supabase/supabase-js";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { getEnv } from "./env";
 
-const supabaseUrl = process.env.SUPABASE_URL;
-const supabaseServiceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+// Lazily created on first use (not at module load) - on Cloudflare Workers,
+// secrets/vars are only available once a request starts, not during
+// cold-start module evaluation, so reading process.env at the top level
+// here would throw "Missing SUPABASE_URL..." on every request.
+let client: SupabaseClient | null = null;
 
-if (!supabaseUrl || !supabaseServiceRoleKey) {
-  throw new Error(
-    "Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY in environment"
-  );
+function getClient(): SupabaseClient {
+  if (client) return client;
+  const supabaseUrl = getEnv("SUPABASE_URL");
+  const supabaseServiceRoleKey = getEnv("SUPABASE_SERVICE_ROLE_KEY");
+  if (!supabaseUrl || !supabaseServiceRoleKey) {
+    throw new Error("Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY in environment");
+  }
+  client = createClient(supabaseUrl, supabaseServiceRoleKey);
+  return client;
 }
 
-export const supabase = createClient(supabaseUrl, supabaseServiceRoleKey);
+export const supabase: SupabaseClient = new Proxy({} as SupabaseClient, {
+  get(_target, prop, _receiver) {
+    const real = getClient();
+    const value = Reflect.get(real as object, prop);
+    return typeof value === "function" ? value.bind(real) : value;
+  },
+});
+
+/** Supabase/PostgREST caps a single request at ~1000 rows by default.
+ *  Loops with .range() until a short page confirms everything's fetched -
+ *  needed for any table read that isn't bounded to a handful of rows
+ *  (mentions/sources especially, which can run into the thousands per
+ *  category). */
+export async function fetchAllRows<T>(
+  build: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: { message: string } | null }>
+): Promise<T[]> {
+  const pageSize = 1000;
+  let from = 0;
+  const all: T[] = [];
+  for (;;) {
+    const { data, error } = await build(from, from + pageSize - 1);
+    if (error) throw new Error(error.message);
+    const rows = data ?? [];
+    all.push(...rows);
+    if (rows.length < pageSize) break;
+    from += pageSize;
+  }
+  return all;
+}
 
 /**
  * Syncs a metrics_cache entry to Supabase.
@@ -123,6 +160,39 @@ export interface SupabaseSourceRow {
   used_for: string | null;
   cited_in_answer: boolean;
 }
+export interface SupabaseVerticalRow {
+  category: string;
+  slug: string;
+  name: string;
+  audience: string | null;
+  headline_question: string | null;
+}
+export interface SupabaseQuestionRow {
+  id: string;
+  category: string;
+  vertical: string;
+  intent: string | null;
+  phrasing_a: string | null;
+  phrasing_b: string | null;
+  phrasing_c: string | null;
+}
+export interface SupabaseDomainTagRow {
+  category: string;
+  domain: string;
+  tag: string;
+  label: string | null;
+  entity_id: string | null;
+}
+export interface SupabaseFixRow {
+  category: string;
+  rank: number;
+  title: string;
+  action: string;
+  why: string | null;
+  model_urls_json: string;
+  uplift_estimate: string | null;
+  surface_tag: string | null;
+}
 
 export async function syncCategoryDataToSupabase(data: {
   category: SupabaseCategoryRow;
@@ -130,8 +200,12 @@ export async function syncCategoryDataToSupabase(data: {
   sessions: SupabaseSessionRow[];
   mentions: SupabaseMentionRow[];
   sources: SupabaseSourceRow[];
+  verticals: SupabaseVerticalRow[];
+  questions: SupabaseQuestionRow[];
+  domainTags: SupabaseDomainTagRow[];
+  fixes: SupabaseFixRow[];
 }): Promise<void> {
-  const { category, entities, sessions, mentions, sources } = data;
+  const { category, entities, sessions, mentions, sources, verticals, questions, domainTags, fixes } = data;
 
   const { error: catErr } = await supabase.from("categories").upsert(category, { onConflict: "slug" });
   if (catErr) throw new Error(`Failed to sync category ${category.slug}: ${catErr.message}`);
@@ -140,6 +214,10 @@ export async function syncCategoryDataToSupabase(data: {
   await supabase.from("sources").delete().eq("category", category.slug);
   await supabase.from("sessions").delete().eq("category", category.slug);
   await supabase.from("entities").delete().eq("category", category.slug);
+  await supabase.from("verticals").delete().eq("category", category.slug);
+  await supabase.from("questions").delete().eq("category", category.slug);
+  await supabase.from("domain_tags").delete().eq("category", category.slug);
+  await supabase.from("fixes").delete().eq("category", category.slug);
 
   if (entities.length > 0) {
     const { error } = await supabase.from("entities").insert(entities);
@@ -156,6 +234,22 @@ export async function syncCategoryDataToSupabase(data: {
   if (sources.length > 0) {
     const { error } = await supabase.from("sources").insert(sources);
     if (error) throw new Error(`Failed to sync sources for ${category.slug}: ${error.message}`);
+  }
+  if (verticals.length > 0) {
+    const { error } = await supabase.from("verticals").insert(verticals);
+    if (error) throw new Error(`Failed to sync verticals for ${category.slug}: ${error.message}`);
+  }
+  if (questions.length > 0) {
+    const { error } = await supabase.from("questions").insert(questions);
+    if (error) throw new Error(`Failed to sync questions for ${category.slug}: ${error.message}`);
+  }
+  if (domainTags.length > 0) {
+    const { error } = await supabase.from("domain_tags").insert(domainTags);
+    if (error) throw new Error(`Failed to sync domain tags for ${category.slug}: ${error.message}`);
+  }
+  if (fixes.length > 0) {
+    const { error } = await supabase.from("fixes").insert(fixes);
+    if (error) throw new Error(`Failed to sync fixes for ${category.slug}: ${error.message}`);
   }
 }
 

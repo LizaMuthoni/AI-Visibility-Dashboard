@@ -16,7 +16,7 @@ export default async function AgentsPage({
 }) {
   const { category = "cloudinary", agent, from: fromDate, to: toDate } = await searchParams;
 
-  const agentCounts = getAgents(category);
+  const agentCounts = await getAgents(category);
   const countByAgent = new Map(agentCounts.map((a) => [a.agent, a.count]));
 
   const selectedId = agent || agentCounts[0]?.agent || AGENT_REGISTRY[0].id;
@@ -24,11 +24,11 @@ export default async function AgentsPage({
   const selectedCount = countByAgent.get(selectedId) ?? 0;
 
   // Get sessions with date filtering
-  const allSessions = selectedCount > 0 ? getSessionsList(category, undefined, fromDate, toDate) : [];
+  const allSessions = selectedCount > 0 ? await getSessionsList(category, undefined, fromDate, toDate) : [];
   const sessions = allSessions.filter((s) => s.agent === selectedId);
 
   // Get the timestamp of the last computed metrics
-  const lastComputed = getMetricsComputedAt(category);
+  const lastComputed = await getMetricsComputedAt(category);
 
   return (
     <div className="p-8">

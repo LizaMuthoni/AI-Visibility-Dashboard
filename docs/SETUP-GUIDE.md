@@ -124,13 +124,11 @@ jobs:
     secrets: inherit
 ```
 
-### Optional: Deploy Dashboard to Vercel
+### Deploy the Dashboard to Cloudflare Workers
 
-1. Push code to GitHub
-2. Sign up at vercel.com
-3. Import your repository
-4. Set environment variables (Supabase credentials)
-5. Deploy
+The dashboard is hosted on Cloudflare Workers (not Vercel) - see
+`docs/CLOUDFLARE-DEPLOY.md` for the full step-by-step (Supabase migration
+re-run, `wrangler` setup, secrets, `npm run deploy`).
 
 Once deployed, the dashboard will always show the latest metrics from Supabase.
 

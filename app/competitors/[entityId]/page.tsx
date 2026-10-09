@@ -23,9 +23,9 @@ export default async function CompetitorDetailPage({
   const { entityId } = await params;
   const { category = "cloudinary" } = await searchParams;
 
-  const entity = getEntity(category, entityId);
-  const overview = getOverview(category);
-  const visibility = getVisibility(category);
+  const entity = await getEntity(category, entityId);
+  const overview = await getOverview(category);
+  const visibility = await getVisibility(category);
   const stats = visibility.find((v) => v.entity_id === entityId);
 
   if (!entity) {
@@ -43,9 +43,9 @@ export default async function CompetitorDetailPage({
   }
 
   const isBrand = entityId === overview?.brand_entity_id;
-  const wins = getEntityWins(category, entityId);
-  const domains = getEntityWinDomains(category, entityId);
-  const snippets = getEntityInstallSnippets(category, entityId);
+  const wins = await getEntityWins(category, entityId);
+  const domains = await getEntityWinDomains(category, entityId);
+  const snippets = await getEntityInstallSnippets(category, entityId);
 
   return (
     <div className="p-8">

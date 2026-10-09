@@ -4,9 +4,7 @@
 // Body: { category?: string }.
 
 import { NextRequest, NextResponse } from "next/server";
-import { ingestCategory } from "@/scripts/ingest";
-import { aggregateCategory } from "@/scripts/aggregate";
-import { syncCategoryRawDataToSupabase } from "@/lib/syncRawData";
+import { canIngestLocally, dispatchRefreshWorkflow } from "@/lib/githubDispatch";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -23,12 +21,29 @@ export async function POST(req: NextRequest) {
     if (fromQuery) category = fromQuery;
   }
 
+  // On Cloudflare Workers there's no local data/sessions filesystem or
+  // better-sqlite3, so ingest/aggregate can't run in-process - dispatch the
+  // same GitHub Actions workflow the Agents page Search button uses instead.
+  // Dynamic imports below so better-sqlite3 (loaded transitively via
+  // scripts/ingest.ts -> lib/db.ts) is never even required on that path -
+  // its native binary can't load in a Workers isolate.
+  if (!canIngestLocally()) {
+    const result = await dispatchRefreshWorkflow(category);
+    if (!result.ok) {
+      return NextResponse.json({ ok: false, error: result.error }, { status: 500 });
+    }
+    return NextResponse.json({ ok: true, category, queued: true });
+  }
+
   try {
+    const { ingestCategory } = await import("@/scripts/ingest");
+    const { aggregateCategory } = await import("@/scripts/aggregate");
     const ingestResult = ingestCategory(category);
     await aggregateCategory(category);
 
     let supabaseSynced = false;
     try {
+      const { syncCategoryRawDataToSupabase } = await import("@/lib/syncRawData");
       const result = await syncCategoryRawDataToSupabase(category);
       supabaseSynced = result.synced;
     } catch {

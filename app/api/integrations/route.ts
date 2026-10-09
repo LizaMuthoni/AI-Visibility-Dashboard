@@ -2,6 +2,7 @@
 // their real configured/connected status for this category.
 import { NextRequest, NextResponse } from "next/server";
 import { INTEGRATIONS, isProviderConfigured } from "@/lib/integrations";
+import { getEnv } from "@/lib/env";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -13,7 +14,7 @@ export async function GET(req: NextRequest) {
   }
 
   let connected: Record<string, { account_label: string | null; connected_at: string }> = {};
-  if (process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY) {
+  if (getEnv("SUPABASE_URL") && getEnv("SUPABASE_SERVICE_ROLE_KEY")) {
     try {
       const { listConnectedProviders } = await import("@/lib/supabase");
       connected = await listConnectedProviders(category);

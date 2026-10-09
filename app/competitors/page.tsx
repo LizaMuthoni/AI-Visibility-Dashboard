@@ -20,10 +20,10 @@ export default async function CompetitorsPage({
 }) {
   const { category = "cloudinary" } = await searchParams;
 
-  const overview = getOverview(category);
-  const visibility = getVisibility(category);
-  const byVertical = getVisibilityByVertical(category);
-  const verticals = getVerticals(category);
+  const overview = await getOverview(category);
+  const visibility = await getVisibility(category);
+  const byVertical = await getVisibilityByVertical(category);
+  const verticals = await getVerticals(category);
 
   // entity_id -> vertical_slug -> first_pct
   const heatmap = new Map<string, Map<string, number>>();

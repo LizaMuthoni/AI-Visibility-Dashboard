@@ -17,13 +17,13 @@ export default async function PromptsPage({
 }) {
   const { category = "cloudinary", vertical } = await searchParams;
 
-  const overview = getOverview(category);
-  const verticals = getVerticals(category);
-  const byVertical = getVisibilityByVertical(category);
+  const overview = await getOverview(category);
+  const verticals = await getVerticals(category);
+  const byVertical = await getVisibilityByVertical(category);
   const byVerticalMap = new Map(byVertical.map((v) => [v.vertical, v]));
-  const byQuestion = getVisibilityByQuestion(category);
+  const byQuestion = await getVisibilityByQuestion(category);
   const byQuestionMap = new Map(byQuestion.map((q) => [q.question_id, q]));
-  const questions = getQuestions(category, vertical);
+  const questions = await getQuestions(category, vertical);
 
   const questionsByVertical = new Map<string, typeof questions>();
   for (const q of questions) {

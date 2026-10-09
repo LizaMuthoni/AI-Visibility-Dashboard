@@ -4,6 +4,7 @@
 // every ingest (CLI, build step, and the "Refresh data" / Search-triggered
 // paths) so Supabase stays the online system of record.
 import { db } from "./db";
+import { getEnv } from "./env";
 
 interface LocalCategoryRow {
   slug: string;
@@ -55,11 +56,40 @@ interface LocalSourceRow {
   used_for: string | null;
   cited_in_answer: number;
 }
+interface LocalVerticalRow {
+  slug: string;
+  name: string;
+  audience: string | null;
+  headline_question: string | null;
+}
+interface LocalQuestionRow {
+  id: string;
+  vertical: string;
+  intent: string | null;
+  phrasing_a: string | null;
+  phrasing_b: string | null;
+  phrasing_c: string | null;
+}
+interface LocalDomainTagRow {
+  domain: string;
+  tag: string;
+  label: string | null;
+  entity_id: string | null;
+}
+interface LocalFixRow {
+  rank: number;
+  title: string;
+  action: string;
+  why: string | null;
+  model_urls_json: string;
+  uplift_estimate: string | null;
+  surface_tag: string | null;
+}
 
 export async function syncCategoryRawDataToSupabase(
   category: string
 ): Promise<{ synced: boolean; reason?: string }> {
-  if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
+  if (!getEnv("SUPABASE_URL") || !getEnv("SUPABASE_SERVICE_ROLE_KEY")) {
     return { synced: false, reason: "Supabase not configured (SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY missing)" };
   }
 
@@ -102,7 +132,41 @@ export async function syncCategoryRawDataToSupabase(
     sources = rawSources.map((s) => ({ ...s, category, cited_in_answer: !!s.cited_in_answer }));
   }
 
+  const localVerticals = db
+    .prepare(`SELECT slug, name, audience, headline_question FROM verticals WHERE category = ?`)
+    .all(category) as LocalVerticalRow[];
+  const verticals = localVerticals.map((v) => ({ ...v, category }));
+
+  const localQuestions = db
+    .prepare(
+      `SELECT id, vertical, intent, phrasing_a, phrasing_b, phrasing_c FROM questions WHERE category = ?`
+    )
+    .all(category) as LocalQuestionRow[];
+  const questions = localQuestions.map((q) => ({ ...q, category }));
+
+  const localDomainTags = db
+    .prepare(`SELECT domain, tag, label, entity_id FROM domain_tags WHERE category = ?`)
+    .all(category) as LocalDomainTagRow[];
+  const domainTags = localDomainTags.map((d) => ({ ...d, category }));
+
+  const localFixes = db
+    .prepare(
+      `SELECT rank, title, action, why, model_urls_json, uplift_estimate, surface_tag FROM fixes WHERE category = ? ORDER BY rank ASC`
+    )
+    .all(category) as LocalFixRow[];
+  const fixes = localFixes.map((f) => ({ ...f, category }));
+
   const supabaseModule = await import("./supabase");
-  await supabaseModule.syncCategoryDataToSupabase({ category: categoryRow, entities, sessions, mentions, sources });
+  await supabaseModule.syncCategoryDataToSupabase({
+    category: categoryRow,
+    entities,
+    sessions,
+    mentions,
+    sources,
+    verticals,
+    questions,
+    domainTags,
+    fixes,
+  });
   return { synced: true };
 }

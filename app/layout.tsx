@@ -26,12 +26,12 @@ try {
 } catch (e) {}
 `;
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const categories = listCategories();
+  const categories = await listCategories();
   return (
     <html lang="en" className={inter.variable} suppressHydrationWarning>
       <body>

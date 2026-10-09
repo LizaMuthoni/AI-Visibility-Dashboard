@@ -1,6 +1,7 @@
 // GET/POST /api/context-manager/projects?category=X - the harness's
 // "Projects" section. Empty until the user explicitly creates one.
 import { NextRequest, NextResponse } from "next/server";
+import { getEnv } from "@/lib/env";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -10,7 +11,7 @@ export async function GET(req: NextRequest) {
   if (!category) {
     return NextResponse.json({ ok: false, error: "category is required" }, { status: 400 });
   }
-  if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
+  if (!getEnv("SUPABASE_URL") || !getEnv("SUPABASE_SERVICE_ROLE_KEY")) {
     return NextResponse.json({ ok: true, projects: [] });
   }
   try {
@@ -26,7 +27,7 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
+  if (!getEnv("SUPABASE_URL") || !getEnv("SUPABASE_SERVICE_ROLE_KEY")) {
     return NextResponse.json(
       { ok: false, error: "Supabase is not configured on the server." },
       { status: 500 }

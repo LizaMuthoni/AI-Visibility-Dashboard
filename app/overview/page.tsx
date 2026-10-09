@@ -23,13 +23,13 @@ export default async function OverviewPage({
 }) {
   const { category = "cloudinary" } = await searchParams;
 
-  const overview = getOverview(category);
-  const visibility = getVisibility(category);
-  const byVertical = getVisibilityByVertical(category);
-  const verticals = getVerticals(category);
-  const sources = getSources(category);
-  const fixes = getFixes(category).slice(0, 3);
-  const runDate = getMetricsComputedAt(category);
+  const overview = await getOverview(category);
+  const visibility = await getVisibility(category);
+  const byVertical = await getVisibilityByVertical(category);
+  const verticals = await getVerticals(category);
+  const sources = await getSources(category);
+  const fixes = (await getFixes(category)).slice(0, 3);
+  const runDate = await getMetricsComputedAt(category);
 
   if (!overview) {
     return (

@@ -24,7 +24,7 @@ export default async function SessionDetailPage({
   const { id } = await params;
   const { category = "cloudinary" } = await searchParams;
 
-  const session = getSessionDetail(id);
+  const session = await getSessionDetail(id);
 
   if (!session) {
     return (

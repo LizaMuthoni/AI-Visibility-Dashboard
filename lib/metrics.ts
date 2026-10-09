@@ -1,8 +1,11 @@
 // Typed getters over metrics_cache, the JSON blobs scripts/aggregate.ts
-// computes per category. The app reads these instead of recomputing metrics
-// on every request.
+// computes per category. Reads live from Supabase (the online system of
+// record - see lib/syncRawData.ts) so the app has no local-filesystem or
+// native-module dependency at runtime, which is required to run on
+// Cloudflare Workers. Local SQLite (lib/db.ts) is still used by the
+// ingest/aggregate/db-init scripts, which then push their output here.
 
-import { db } from "./db";
+import { supabase } from "./supabase";
 
 export interface OverviewMetrics {
   n_sessions: number;
@@ -82,52 +85,59 @@ export interface TagSummaryMetrics {
   pct_sessions: number;
 }
 
-function readCache<T>(category: string, key: string): T | null {
-  const row = db
-    .prepare(`SELECT value_json FROM metrics_cache WHERE category = ? AND key = ?`)
-    .get(category, key) as { value_json: string } | undefined;
-  if (!row) return null;
-  return JSON.parse(row.value_json) as T;
+async function readCache<T>(category: string, key: string): Promise<T | null> {
+  const { data, error } = await supabase
+    .from("metrics_cache")
+    .select("value_json")
+    .eq("category", category)
+    .eq("key", key)
+    .maybeSingle();
+  if (error) throw new Error(`Failed to read metrics_cache.${key} for ${category}: ${error.message}`);
+  if (!data) return null;
+  return JSON.parse(data.value_json as string) as T;
 }
 
-export function getOverview(category: string): OverviewMetrics | null {
+export async function getOverview(category: string): Promise<OverviewMetrics | null> {
   return readCache<OverviewMetrics>(category, "overview");
 }
 
-export function getVisibility(category: string): EntityVisibility[] {
-  return readCache<EntityVisibility[]>(category, "visibility") ?? [];
+export async function getVisibility(category: string): Promise<EntityVisibility[]> {
+  return (await readCache<EntityVisibility[]>(category, "visibility")) ?? [];
 }
 
-export function getVisibilityByVertical(category: string): VisibilityByVertical[] {
-  return readCache<VisibilityByVertical[]>(category, "visibility_by_vertical") ?? [];
+export async function getVisibilityByVertical(category: string): Promise<VisibilityByVertical[]> {
+  return (await readCache<VisibilityByVertical[]>(category, "visibility_by_vertical")) ?? [];
 }
 
-export function getVisibilityByQuestion(category: string): VisibilityByQuestion[] {
-  return readCache<VisibilityByQuestion[]>(category, "visibility_by_question") ?? [];
+export async function getVisibilityByQuestion(category: string): Promise<VisibilityByQuestion[]> {
+  return (await readCache<VisibilityByQuestion[]>(category, "visibility_by_question")) ?? [];
 }
 
-export function getSources(category: string): SourceDomainMetrics[] {
-  return readCache<SourceDomainMetrics[]>(category, "sources") ?? [];
+export async function getSources(category: string): Promise<SourceDomainMetrics[]> {
+  return (await readCache<SourceDomainMetrics[]>(category, "sources")) ?? [];
 }
 
-export function getPages(category: string): PageMetrics[] {
-  return readCache<PageMetrics[]>(category, "pages") ?? [];
+export async function getPages(category: string): Promise<PageMetrics[]> {
+  return (await readCache<PageMetrics[]>(category, "pages")) ?? [];
 }
 
-export function getSearches(category: string): SearchMetrics[] {
-  return readCache<SearchMetrics[]>(category, "searches") ?? [];
+export async function getSearches(category: string): Promise<SearchMetrics[]> {
+  return (await readCache<SearchMetrics[]>(category, "searches")) ?? [];
 }
 
-export function getAgents(category: string): AgentMetrics[] {
-  return readCache<AgentMetrics[]>(category, "agents") ?? [];
+export async function getAgents(category: string): Promise<AgentMetrics[]> {
+  return (await readCache<AgentMetrics[]>(category, "agents")) ?? [];
 }
 
-export function getTagSummary(category: string): TagSummaryMetrics[] {
-  return readCache<TagSummaryMetrics[]>(category, "tag_summary") ?? [];
+export async function getTagSummary(category: string): Promise<TagSummaryMetrics[]> {
+  return (await readCache<TagSummaryMetrics[]>(category, "tag_summary")) ?? [];
 }
 
-export function listCategories(): { slug: string; brand: string; brand_domain: string }[] {
-  return db
-    .prepare(`SELECT slug, brand, brand_domain FROM categories ORDER BY slug`)
-    .all() as { slug: string; brand: string; brand_domain: string }[];
+export async function listCategories(): Promise<{ slug: string; brand: string; brand_domain: string }[]> {
+  const { data, error } = await supabase
+    .from("categories")
+    .select("slug, brand, brand_domain")
+    .order("slug", { ascending: true });
+  if (error) throw new Error(`Failed to list categories: ${error.message}`);
+  return data ?? [];
 }

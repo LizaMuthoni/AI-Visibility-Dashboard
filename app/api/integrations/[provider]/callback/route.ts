@@ -4,6 +4,7 @@
 // the UI can show "Connected to X!".
 import { NextRequest, NextResponse } from "next/server";
 import { isIntegrationProvider, isOAuthProvider, exchangeCodeForToken, INTEGRATIONS } from "@/lib/integrations";
+import { getEnv } from "@/lib/env";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -30,7 +31,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ prov
 
   try {
     const token = await exchangeCodeForToken(provider, code);
-    if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    if (!getEnv("SUPABASE_URL") || !getEnv("SUPABASE_SERVICE_ROLE_KEY")) {
       throw new Error("Supabase is not configured on the server, cannot save the connection.");
     }
     const { saveIntegration } = await import("@/lib/supabase");

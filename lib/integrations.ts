@@ -7,6 +7,8 @@
 // configured on the server (no OAuth redirect needed). MCP and VSCode don't
 // have a backend integration built yet, so they honestly show "Coming soon"
 // instead of faking a connection.
+import { getEnv } from "./env";
+
 export type IntegrationProvider = "claude" | "codex" | "mcp" | "vscode" | "slack";
 
 interface BaseIntegrationConfig {
@@ -89,15 +91,15 @@ export function isOAuthProvider(provider: IntegrationProvider): boolean {
 export function isProviderConfigured(provider: IntegrationProvider): boolean {
   const cfg = INTEGRATIONS[provider];
   if (cfg.kind === "oauth") {
-    return !!(process.env[cfg.clientIdEnv] && process.env[cfg.clientSecretEnv]);
+    return !!(getEnv(cfg.clientIdEnv) && getEnv(cfg.clientSecretEnv));
   }
-  return !!(cfg.statusEnv && process.env[cfg.statusEnv]);
+  return !!(cfg.statusEnv && getEnv(cfg.statusEnv));
 }
 
 /** Base URL used to build the OAuth redirect_uri - set APP_URL in
  *  production (e.g. your Vercel URL); falls back to localhost for dev. */
 export function getAppUrl(): string {
-  return process.env.APP_URL || "http://localhost:3000";
+  return getEnv("APP_URL") || "http://localhost:3000";
 }
 
 export function getRedirectUri(provider: IntegrationProvider): string {
@@ -109,7 +111,7 @@ export function buildAuthorizeUrl(provider: IntegrationProvider, category: strin
   if (cfg.kind !== "oauth") {
     throw new Error(`${cfg.name} does not support OAuth connect.`);
   }
-  const clientId = process.env[cfg.clientIdEnv] ?? "";
+  const clientId = getEnv(cfg.clientIdEnv) ?? "";
   const url = new URL(cfg.authorizeUrl);
   url.searchParams.set("client_id", clientId);
   url.searchParams.set("redirect_uri", getRedirectUri(provider));
@@ -136,8 +138,8 @@ export async function exchangeCodeForToken(
   if (cfg.kind !== "oauth") {
     throw new Error(`${cfg.name} does not support OAuth connect.`);
   }
-  const clientId = process.env[cfg.clientIdEnv] ?? "";
-  const clientSecret = process.env[cfg.clientSecretEnv] ?? "";
+  const clientId = getEnv(cfg.clientIdEnv) ?? "";
+  const clientSecret = getEnv(cfg.clientSecretEnv) ?? "";
   const redirectUri = getRedirectUri(provider);
 
   const body = new URLSearchParams({

@@ -14,8 +14,8 @@ export default async function SessionsPage({
 }) {
   const { category = "cloudinary", vertical } = await searchParams;
 
-  const verticals = getVerticals(category);
-  const sessions = getSessionsList(category, vertical);
+  const verticals = await getVerticals(category);
+  const sessions = await getSessionsList(category, vertical);
 
   const chipItems = [
     { label: "All verticals", href: `/sessions?category=${category}`, active: !vertical },

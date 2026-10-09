@@ -1,0 +1,30 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "main": ".open-next/worker.js",
+  "name": "geo-radarr",
+  "compatibility_date": "2024-12-30",
+  "compatibility_flags": [
+    "nodejs_compat",
+    "global_fetch_strictly_public"
+  ],
+  "vars": {
+    "APP_URL": "https://georadarr.com",
+    "GH_REPO": "LizaMuthoni/AI-Visibility-Dashboard",
+    "CLOUDFLARE_WORKER": "true"
+  },
+  "workers_dev": true,
+  "routes": [
+    { "pattern": "georadarr.com/*", "zone_name": "georadarr.com" },
+    { "pattern": "www.georadarr.com/*", "zone_name": "georadarr.com" }
+  ],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "services": [
+    {
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "geo-radarr"
+    }
+  ]
+}

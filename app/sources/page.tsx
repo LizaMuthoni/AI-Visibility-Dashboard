@@ -13,10 +13,10 @@ export default async function SourcesPage({
 }) {
   const { category = "cloudinary", tag } = await searchParams;
 
-  const overview = getOverview(category);
-  const allSources = getSources(category);
-  const searches = getSearches(category).slice(0, 25);
-  const tagSummary = getTagSummary(category);
+  const overview = await getOverview(category);
+  const allSources = await getSources(category);
+  const searches = (await getSearches(category)).slice(0, 25);
+  const tagSummary = await getTagSummary(category);
 
   const tags = [...new Set(allSources.map((s) => s.tag))].sort();
   const sources = tag ? allSources.filter((s) => s.tag === tag) : allSources;

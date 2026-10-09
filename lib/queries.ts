@@ -1,9 +1,13 @@
-// Raw SQL query helpers over data/kordi.db that go beyond what's precomputed
-// in metrics_cache (lib/metrics.ts) - session lists/detail, entity drill-downs,
-// fixes, and filtered page/source joins. Kept separate from lib/metrics.ts so
-// that file stays a pure typed reader over the metrics_cache JSON blobs.
+// Query helpers that go beyond what's precomputed in metrics_cache
+// (lib/metrics.ts) - session lists/detail, entity drill-downs, fixes, and
+// filtered page/source joins. Reads live from Supabase (see lib/metrics.ts
+// for why: no local-filesystem/native-module dependency at runtime, so the
+// app can run on Cloudflare Workers). Supabase/PostgREST doesn't do the
+// multi-table joins the old raw SQL did, so each function fetches the
+// relevant tables and joins/aggregates them in memory instead - the same
+// shape of work, just client-side.
 
-import { db } from "./db";
+import { supabase, fetchAllRows } from "./supabase";
 import { findDomainMatch, roleToTag } from "./domains";
 
 // ---------------------------------------------------------------------------
@@ -16,19 +20,25 @@ export interface CategoryRow {
   brand_domain: string;
 }
 
-export function getMetricsComputedAt(category: string, key: string = "overview"): string | null {
-  const row = db
-    .prepare(`SELECT computed_at FROM metrics_cache WHERE category = ? AND key = ?`)
-    .get(category, key) as { computed_at: string } | undefined;
-  return row?.computed_at ?? null;
+export async function getMetricsComputedAt(category: string, key: string = "overview"): Promise<string | null> {
+  const { data, error } = await supabase
+    .from("metrics_cache")
+    .select("computed_at")
+    .eq("category", category)
+    .eq("key", key)
+    .maybeSingle();
+  if (error) throw new Error(`Failed to read computed_at for ${category}: ${error.message}`);
+  return (data?.computed_at as string) ?? null;
 }
 
-export function getCategory(category: string): CategoryRow | null {
-  return (
-    (db
-      .prepare(`SELECT slug, brand, brand_domain FROM categories WHERE slug = ?`)
-      .get(category) as CategoryRow | undefined) ?? null
-  );
+export async function getCategory(category: string): Promise<CategoryRow | null> {
+  const { data, error } = await supabase
+    .from("categories")
+    .select("slug, brand, brand_domain")
+    .eq("slug", category)
+    .maybeSingle();
+  if (error) throw new Error(`Failed to load category ${category}: ${error.message}`);
+  return data ?? null;
 }
 
 export interface EntityRow {
@@ -40,17 +50,22 @@ export interface EntityRow {
   aliases: string[];
 }
 
-export function getEntities(category: string): EntityRow[] {
-  const rows = db
-    .prepare(`SELECT * FROM entities WHERE category = ? ORDER BY name`)
-    .all(category) as {
+export async function getEntities(category: string): Promise<EntityRow[]> {
+  const rows = await fetchAllRows<{
     id: string;
     category: string;
     name: string;
     role: string;
     domains_json: string;
     aliases_json: string;
-  }[];
+  }>((from, to) =>
+    supabase
+      .from("entities")
+      .select("id, category, name, role, domains_json, aliases_json")
+      .eq("category", category)
+      .order("name", { ascending: true })
+      .range(from, to)
+  );
   return rows.map((r) => ({
     id: r.id,
     category: r.category,
@@ -61,15 +76,21 @@ export function getEntities(category: string): EntityRow[] {
   }));
 }
 
-export function getEntity(category: string, entityId: string): EntityRow | null {
-  return getEntities(category).find((e) => e.id === entityId) ?? null;
+export async function getEntity(category: string, entityId: string): Promise<EntityRow | null> {
+  const entities = await getEntities(category);
+  return entities.find((e) => e.id === entityId) ?? null;
 }
 
-export function getBrandEntityId(category: string): string | null {
-  const row = db
-    .prepare(`SELECT id FROM entities WHERE category = ? AND role = 'brand' LIMIT 1`)
-    .get(category) as { id: string } | undefined;
-  return row?.id ?? null;
+export async function getBrandEntityId(category: string): Promise<string | null> {
+  const { data, error } = await supabase
+    .from("entities")
+    .select("id")
+    .eq("category", category)
+    .eq("role", "brand")
+    .limit(1)
+    .maybeSingle();
+  if (error) throw new Error(`Failed to load brand entity for ${category}: ${error.message}`);
+  return data?.id ?? null;
 }
 
 export interface VerticalRow {
@@ -79,12 +100,14 @@ export interface VerticalRow {
   headline_question: string | null;
 }
 
-export function getVerticals(category: string): VerticalRow[] {
-  return db
-    .prepare(
-      `SELECT slug, name, audience, headline_question FROM verticals WHERE category = ? ORDER BY name`
-    )
-    .all(category) as VerticalRow[];
+export async function getVerticals(category: string): Promise<VerticalRow[]> {
+  const { data, error } = await supabase
+    .from("verticals")
+    .select("slug, name, audience, headline_question")
+    .eq("category", category)
+    .order("name", { ascending: true });
+  if (error) throw new Error(`Failed to load verticals for ${category}: ${error.message}`);
+  return data ?? [];
 }
 
 export interface QuestionRow {
@@ -96,21 +119,15 @@ export interface QuestionRow {
   phrasing_c: string | null;
 }
 
-export function getQuestions(category: string, vertical?: string): QuestionRow[] {
-  if (vertical) {
-    return db
-      .prepare(
-        `SELECT id, vertical, intent, phrasing_a, phrasing_b, phrasing_c
-         FROM questions WHERE category = ? AND vertical = ? ORDER BY id`
-      )
-      .all(category, vertical) as QuestionRow[];
-  }
-  return db
-    .prepare(
-      `SELECT id, vertical, intent, phrasing_a, phrasing_b, phrasing_c
-       FROM questions WHERE category = ? ORDER BY vertical, id`
-    )
-    .all(category) as QuestionRow[];
+export async function getQuestions(category: string, vertical?: string): Promise<QuestionRow[]> {
+  let q = supabase
+    .from("questions")
+    .select("id, vertical, intent, phrasing_a, phrasing_b, phrasing_c")
+    .eq("category", category);
+  if (vertical) q = q.eq("vertical", vertical);
+  const { data, error } = await q.order("vertical", { ascending: true }).order("id", { ascending: true });
+  if (error) throw new Error(`Failed to load questions for ${category}: ${error.message}`);
+  return data ?? [];
 }
 
 // ---------------------------------------------------------------------------
@@ -124,10 +141,14 @@ export interface DomainTagRow {
   entity_id: string | null;
 }
 
-export function getDomainTags(category: string): Map<string, DomainTagRow> {
-  const rows = db
-    .prepare(`SELECT domain, tag, label, entity_id FROM domain_tags WHERE category = ?`)
-    .all(category) as DomainTagRow[];
+export async function getDomainTags(category: string): Promise<Map<string, DomainTagRow>> {
+  const rows = await fetchAllRows<DomainTagRow>((from, to) =>
+    supabase
+      .from("domain_tags")
+      .select("domain, tag, label, entity_id")
+      .eq("category", category)
+      .range(from, to)
+  );
   return new Map(rows.map((r) => [r.domain, r]));
 }
 
@@ -137,10 +158,10 @@ export function getDomainTags(category: string): Map<string, DomainTagRow> {
  * competitor -> "rival", diy -> "diy") beats domain_hints (also
  * subdomain-aware) beats "unclassified".
  */
-export function buildDomainTagResolver(category: string): (domain: string | null) => string {
-  const domainTags = getDomainTags(category);
+export async function buildDomainTagResolver(category: string): Promise<(domain: string | null) => string> {
+  const [domainTags, entities] = await Promise.all([getDomainTags(category), getEntities(category)]);
   const entityByDomain = new Map<string, EntityRow>();
-  for (const e of getEntities(category)) {
+  for (const e of entities) {
     for (const d of e.domains) {
       entityByDomain.set(d.replace(/^www\./i, "").toLowerCase(), e);
     }
@@ -185,20 +206,25 @@ export interface ContextSession {
 
 /** All sessions for a category, with their answer summary and ranked vendor
  *  mentions, for the Context Manager chatbox to search over and cite. */
-export function getSessionsForContext(category: string): ContextSession[] {
-  const sessions = db
-    .prepare(`SELECT session_id, agent, prompt, answer_summary FROM sessions WHERE category = ?`)
-    .all(category) as { session_id: string; agent: string; prompt: string; answer_summary: string | null }[];
-
+export async function getSessionsForContext(category: string): Promise<ContextSession[]> {
+  const { data: sessionRows, error } = await supabase
+    .from("sessions")
+    .select("session_id, agent, prompt, answer_summary")
+    .eq("category", category);
+  if (error) throw new Error(`Failed to load sessions for ${category}: ${error.message}`);
+  const sessions = sessionRows ?? [];
   if (sessions.length === 0) return [];
+
   const sessionIds = sessions.map((s) => s.session_id);
-  const placeholders = sessionIds.map(() => "?").join(",");
-  const mentions = db
-    .prepare(
-      `SELECT session_id, raw_name, position, framing FROM mentions
-       WHERE session_id IN (${placeholders}) ORDER BY position`
-    )
-    .all(...sessionIds) as { session_id: string; raw_name: string; position: number; framing: string }[];
+  const mentions = await fetchAllRows<{ session_id: string; raw_name: string; position: number; framing: string }>(
+    (from, to) =>
+      supabase
+        .from("mentions")
+        .select("session_id, raw_name, position, framing")
+        .in("session_id", sessionIds)
+        .order("position", { ascending: true })
+        .range(from, to)
+  );
 
   const mentionsBySession = new Map<string, { name: string; position: number; framing: string }[]>();
   for (const m of mentions) {
@@ -218,18 +244,19 @@ export function getSessionsForContext(category: string): ContextSession[] {
 /** Distinct source domains read across a set of sessions - backs the
  *  Context Manager harness's "Documents" section, which only shows domains
  *  that have actually been surfaced by a past chat answer. */
-export function getSourceDomainsForSessions(
+export async function getSourceDomainsForSessions(
   sessionIds: string[]
-): { domain: string; url: string; session_id: string }[] {
+): Promise<{ domain: string; url: string; session_id: string }[]> {
   if (sessionIds.length === 0) return [];
-  const placeholders = sessionIds.map(() => "?").join(",");
-  const rows = db
-    .prepare(
-      `SELECT DISTINCT domain, url, session_id FROM sources
-       WHERE session_id IN (${placeholders}) AND domain IS NOT NULL
-       ORDER BY session_id`
-    )
-    .all(...sessionIds) as { domain: string; url: string; session_id: string }[];
+  const rows = await fetchAllRows<{ domain: string; url: string; session_id: string }>((from, to) =>
+    supabase
+      .from("sources")
+      .select("domain, url, session_id")
+      .in("session_id", sessionIds)
+      .not("domain", "is", null)
+      .order("session_id", { ascending: true })
+      .range(from, to)
+  );
 
   const seen = new Set<string>();
   const out: { domain: string; url: string; session_id: string }[] = [];
@@ -259,30 +286,21 @@ interface RawMentionRow {
   framing: string;
 }
 
-export function getSessionsList(
+export async function getSessionsList(
   category: string,
   vertical?: string,
   fromDate?: string,
   toDate?: string
-): SessionListRow[] {
-  const brandEntityId = getBrandEntityId(category);
+): Promise<SessionListRow[]> {
+  const brandEntityId = await getBrandEntityId(category);
 
-  // Build WHERE clause with date filtering
-  let whereClause = "WHERE category = ?";
-  const params: (string | undefined)[] = [category];
-
-  if (vertical) {
-    whereClause += " AND vertical = ?";
-    params.push(vertical);
-  }
-
-  if (fromDate) {
-    whereClause += " AND asked_at >= ?";
-    params.push(fromDate);
-  }
-
+  let q = supabase
+    .from("sessions")
+    .select("session_id, vertical, question_id, phrasing_id, prompt, agent, runner, asked_at")
+    .eq("category", category);
+  if (vertical) q = q.eq("vertical", vertical);
+  if (fromDate) q = q.gte("asked_at", fromDate);
   if (toDate) {
-    whereClause += " AND asked_at <= ?";
     // Ensure toDate includes the entire day by setting time to 23:59:59.999Z
     let adjustedToDate = toDate;
     if (adjustedToDate.includes("T") && !adjustedToDate.includes("Z")) {
@@ -293,38 +311,39 @@ export function getSessionsList(
       // Format: "2026-09-09" -> "2026-09-09T23:59:59.999Z"
       adjustedToDate = adjustedToDate + "T23:59:59.999Z";
     }
-    params.push(adjustedToDate);
+    q = q.lte("asked_at", adjustedToDate);
   }
 
-  const query = `SELECT session_id, vertical, question_id, phrasing_id, prompt, agent, runner, asked_at
-    FROM sessions
-    ${whereClause}
-    ORDER BY asked_at DESC, question_id, phrasing_id`;
-
-  const sessions = db.prepare(query).all(...params) as RawSessionRow[];
+  const { data: sessionRows, error } = await q
+    .order("asked_at", { ascending: false })
+    .order("question_id", { ascending: true })
+    .order("phrasing_id", { ascending: true });
+  if (error) throw new Error(`Failed to load sessions for ${category}: ${error.message}`);
+  const sessions = (sessionRows ?? []) as RawSessionRow[];
 
   if (sessions.length === 0) return [];
   const sessionIds = sessions.map((s) => s.session_id);
-  const placeholders = sessionIds.map(() => "?").join(",");
 
-  const mentions = db
-    .prepare(
-      `SELECT session_id, entity_id, raw_name, position, framing FROM mentions
-       WHERE session_id IN (${placeholders})`
-    )
-    .all(...sessionIds) as RawMentionRow[];
+  const mentions = await fetchAllRows<RawMentionRow>((from, to) =>
+    supabase
+      .from("mentions")
+      .select("session_id, entity_id, raw_name, position, framing")
+      .in("session_id", sessionIds)
+      .range(from, to)
+  );
   const mentionsBySession = new Map<string, RawMentionRow[]>();
   for (const m of mentions) {
     if (!mentionsBySession.has(m.session_id)) mentionsBySession.set(m.session_id, []);
     mentionsBySession.get(m.session_id)!.push(m);
   }
 
-  const sourceCounts = db
-    .prepare(
-      `SELECT session_id, COUNT(*) as n FROM sources WHERE session_id IN (${placeholders}) GROUP BY session_id`
-    )
-    .all(...sessionIds) as { session_id: string; n: number }[];
-  const sourceCountMap = new Map(sourceCounts.map((r) => [r.session_id, r.n]));
+  const sourceRows = await fetchAllRows<{ session_id: string }>((from, to) =>
+    supabase.from("sources").select("session_id").in("session_id", sessionIds).range(from, to)
+  );
+  const sourceCountMap = new Map<string, number>();
+  for (const r of sourceRows) {
+    sourceCountMap.set(r.session_id, (sourceCountMap.get(r.session_id) ?? 0) + 1);
+  }
 
   return sessions.map((s) => {
     const ms = mentionsBySession.get(s.session_id) ?? [];
@@ -383,8 +402,16 @@ export interface SessionDetail {
   question_intent: string | null;
 }
 
-export function getSessionDetail(sessionId: string): SessionDetail | null {
-  const session = db.prepare(`SELECT * FROM sessions WHERE session_id = ?`).get(sessionId) as
+export async function getSessionDetail(sessionId: string): Promise<SessionDetail | null> {
+  const { data: sessionRows, error: sessionErr } = await supabase
+    .from("sessions")
+    .select(
+      "session_id, category, vertical, question_id, phrasing_id, agent, model, prompt, asked_at, answer_summary, plan_text, runner"
+    )
+    .eq("session_id", sessionId)
+    .limit(1);
+  if (sessionErr) throw new Error(`Failed to load session ${sessionId}: ${sessionErr.message}`);
+  const session = sessionRows?.[0] as
     | {
         session_id: string;
         category: string;
@@ -402,43 +429,46 @@ export function getSessionDetail(sessionId: string): SessionDetail | null {
     | undefined;
   if (!session) return null;
 
-  const brandEntityId = getBrandEntityId(session.category);
-  const resolveTag = buildDomainTagResolver(session.category);
+  const [brandEntityId, resolveTag, mentionRows, sourceRows, questionRows] = await Promise.all([
+    getBrandEntityId(session.category),
+    buildDomainTagResolver(session.category),
+    fetchAllRows<{
+      entity_id: string | null;
+      raw_name: string;
+      position: number;
+      framing: string;
+      reason: string | null;
+      install_snippet: string | null;
+    }>((from, to) =>
+      supabase
+        .from("mentions")
+        .select("entity_id, raw_name, position, framing, reason, install_snippet")
+        .eq("session_id", sessionId)
+        .order("position", { ascending: true })
+        .range(from, to)
+    ),
+    fetchAllRows<{
+      seq: number;
+      kind: string;
+      url: string;
+      domain: string | null;
+      path: string | null;
+      query: string | null;
+      title: string | null;
+      used_for: string | null;
+      cited_in_answer: boolean;
+    }>((from, to) =>
+      supabase
+        .from("sources")
+        .select("seq, kind, url, domain, path, query, title, used_for, cited_in_answer")
+        .eq("session_id", sessionId)
+        .order("seq", { ascending: true })
+        .range(from, to)
+    ),
+    supabase.from("questions").select("intent").eq("category", session.category).eq("id", session.question_id).limit(1),
+  ]);
 
-  const mentionRows = db
-    .prepare(
-      `SELECT entity_id, raw_name, position, framing, reason, install_snippet
-       FROM mentions WHERE session_id = ? ORDER BY position ASC`
-    )
-    .all(sessionId) as {
-    entity_id: string | null;
-    raw_name: string;
-    position: number;
-    framing: string;
-    reason: string | null;
-    install_snippet: string | null;
-  }[];
-
-  const sourceRows = db
-    .prepare(
-      `SELECT seq, kind, url, domain, path, query, title, used_for, cited_in_answer
-       FROM sources WHERE session_id = ? ORDER BY seq ASC`
-    )
-    .all(sessionId) as {
-    seq: number;
-    kind: string;
-    url: string;
-    domain: string | null;
-    path: string | null;
-    query: string | null;
-    title: string | null;
-    used_for: string | null;
-    cited_in_answer: number;
-  }[];
-
-  const question = db
-    .prepare(`SELECT intent FROM questions WHERE id = ?`)
-    .get(session.question_id) as { intent: string | null } | undefined;
+  const question = questionRows.data?.[0] as { intent: string | null } | undefined;
 
   return {
     ...session,
@@ -473,33 +503,71 @@ export interface EntityDomainRow {
   tag: string;
 }
 
-export function getEntityWins(category: string, entityId: string): EntityWinRow[] {
-  return db
-    .prepare(
-      `SELECT m.session_id as session_id, s.question_id as question_id, s.vertical as vertical,
-              q.intent as intent, s.phrasing_id as phrasing_id
-       FROM mentions m
-       JOIN sessions s ON s.session_id = m.session_id
-       LEFT JOIN questions q ON q.id = s.question_id
-       WHERE s.category = ? AND m.entity_id = ? AND m.position = 1 AND m.framing = 'recommended'
-       ORDER BY s.question_id, s.phrasing_id`
-    )
-    .all(category, entityId) as EntityWinRow[];
+export async function getEntityWins(category: string, entityId: string): Promise<EntityWinRow[]> {
+  const winMentions = await fetchAllRows<{ session_id: string }>((from, to) =>
+    supabase
+      .from("mentions")
+      .select("session_id")
+      .eq("entity_id", entityId)
+      .eq("position", 1)
+      .eq("framing", "recommended")
+      .range(from, to)
+  );
+  if (winMentions.length === 0) return [];
+  const candidateSessionIds = [...new Set(winMentions.map((m) => m.session_id))];
+
+  const sessions = await fetchAllRows<{
+    session_id: string;
+    question_id: string;
+    vertical: string;
+    phrasing_id: string;
+  }>((from, to) =>
+    supabase
+      .from("sessions")
+      .select("session_id, question_id, vertical, phrasing_id")
+      .eq("category", category)
+      .in("session_id", candidateSessionIds)
+      .range(from, to)
+  );
+  if (sessions.length === 0) return [];
+
+  const questionIds = [...new Set(sessions.map((s) => s.question_id))];
+  const questions = await fetchAllRows<{ id: string; intent: string | null }>((from, to) =>
+    supabase
+      .from("questions")
+      .select("id, intent")
+      .eq("category", category)
+      .in("id", questionIds)
+      .range(from, to)
+  );
+  const intentById = new Map(questions.map((q) => [q.id, q.intent]));
+
+  return sessions
+    .map((s) => ({
+      session_id: s.session_id,
+      question_id: s.question_id,
+      vertical: s.vertical,
+      intent: intentById.get(s.question_id) ?? null,
+      phrasing_id: s.phrasing_id,
+    }))
+    .sort((a, b) => a.question_id.localeCompare(b.question_id) || a.phrasing_id.localeCompare(b.phrasing_id));
 }
 
-export function getEntityWinDomains(category: string, entityId: string): EntityDomainRow[] {
-  const wins = getEntityWins(category, entityId);
+export async function getEntityWinDomains(category: string, entityId: string): Promise<EntityDomainRow[]> {
+  const wins = await getEntityWins(category, entityId);
   if (wins.length === 0) return [];
   const sessionIds = wins.map((w) => w.session_id);
-  const placeholders = sessionIds.map(() => "?").join(",");
-  const resolveTag = buildDomainTagResolver(category);
+  const resolveTag = await buildDomainTagResolver(category);
 
-  const rows = db
-    .prepare(
-      `SELECT domain, session_id FROM sources
-       WHERE session_id IN (${placeholders}) AND kind = 'fetch' AND domain IS NOT NULL`
-    )
-    .all(...sessionIds) as { domain: string; session_id: string }[];
+  const rows = await fetchAllRows<{ domain: string; session_id: string }>((from, to) =>
+    supabase
+      .from("sources")
+      .select("domain, session_id")
+      .in("session_id", sessionIds)
+      .eq("kind", "fetch")
+      .not("domain", "is", null)
+      .range(from, to)
+  );
 
   const byDomain = new Map<string, Set<string>>();
   for (const r of rows) {
@@ -517,16 +585,25 @@ export function getEntityWinDomains(category: string, entityId: string): EntityD
     .slice(0, 20);
 }
 
-export function getEntityInstallSnippets(category: string, entityId: string): string[] {
-  const rows = db
-    .prepare(
-      `SELECT DISTINCT m.install_snippet as snippet FROM mentions m
-       JOIN sessions s ON s.session_id = m.session_id
-       WHERE s.category = ? AND m.entity_id = ?
-         AND m.install_snippet IS NOT NULL AND m.install_snippet != ''`
-    )
-    .all(category, entityId) as { snippet: string }[];
-  return rows.map((r) => r.snippet);
+export async function getEntityInstallSnippets(category: string, entityId: string): Promise<string[]> {
+  const mentions = await fetchAllRows<{ session_id: string; install_snippet: string }>((from, to) =>
+    supabase
+      .from("mentions")
+      .select("session_id, install_snippet")
+      .eq("entity_id", entityId)
+      .not("install_snippet", "is", null)
+      .neq("install_snippet", "")
+      .range(from, to)
+  );
+  if (mentions.length === 0) return [];
+
+  const sessionIds = [...new Set(mentions.map((m) => m.session_id))];
+  const sessions = await fetchAllRows<{ session_id: string }>((from, to) =>
+    supabase.from("sessions").select("session_id").eq("category", category).in("session_id", sessionIds).range(from, to)
+  );
+  const validSessionIds = new Set(sessions.map((s) => s.session_id));
+
+  return [...new Set(mentions.filter((m) => validSessionIds.has(m.session_id)).map((m) => m.install_snippet))];
 }
 
 // ---------------------------------------------------------------------------
@@ -544,13 +621,8 @@ export interface FixRow {
   surface_tag: string | null;
 }
 
-export function getFixes(category: string): FixRow[] {
-  const rows = db
-    .prepare(
-      `SELECT id, rank, title, action, why, model_urls_json, uplift_estimate, surface_tag
-       FROM fixes WHERE category = ? ORDER BY rank ASC`
-    )
-    .all(category) as {
+export async function getFixes(category: string): Promise<FixRow[]> {
+  const rows = await fetchAllRows<{
     id: number;
     rank: number;
     title: string;
@@ -559,7 +631,14 @@ export function getFixes(category: string): FixRow[] {
     model_urls_json: string;
     uplift_estimate: string | null;
     surface_tag: string | null;
-  }[];
+  }>((from, to) =>
+    supabase
+      .from("fixes")
+      .select("id, rank, title, action, why, model_urls_json, uplift_estimate, surface_tag")
+      .eq("category", category)
+      .order("rank", { ascending: true })
+      .range(from, to)
+  );
   return rows.map((r) => ({
     ...r,
     model_urls: JSON.parse(r.model_urls_json || "[]"),
@@ -579,37 +658,42 @@ export interface FilteredPageRow {
   winners: { name: string; count: number; is_brand: boolean }[];
 }
 
-export function getPagesFiltered(
+export async function getPagesFiltered(
   category: string,
   opts: { tag?: string; vertical?: string } = {}
-): FilteredPageRow[] {
-  const brandEntityId = getBrandEntityId(category);
-  const resolveTag = buildDomainTagResolver(category);
+): Promise<FilteredPageRow[]> {
+  const [brandEntityId, resolveTag] = await Promise.all([
+    getBrandEntityId(category),
+    buildDomainTagResolver(category),
+  ]);
 
-  let sql = `
-    SELECT src.url as url, src.domain as domain, src.session_id as session_id
-    FROM sources src
-    JOIN sessions s ON s.session_id = src.session_id
-    WHERE s.category = ? AND src.kind = 'fetch'
-  `;
-  const params: (string | number)[] = [category];
-  if (opts.vertical) {
-    sql += ` AND s.vertical = ?`;
-    params.push(opts.vertical);
-  }
+  let sessionsQuery = supabase.from("sessions").select("session_id").eq("category", category);
+  if (opts.vertical) sessionsQuery = sessionsQuery.eq("vertical", opts.vertical);
+  const categorySessions = await fetchAllRows<{ session_id: string }>((from, to) =>
+    sessionsQuery.range(from, to)
+  );
+  const categorySessionIds = categorySessions.map((s) => s.session_id);
+  if (categorySessionIds.length === 0) return [];
 
-  const rows = db.prepare(sql).all(...params) as { url: string; domain: string | null; session_id: string }[];
+  const rows = await fetchAllRows<{ url: string; domain: string | null; session_id: string }>((from, to) =>
+    supabase
+      .from("sources")
+      .select("url, domain, session_id")
+      .in("session_id", categorySessionIds)
+      .eq("kind", "fetch")
+      .range(from, to)
+  );
 
   const bySessionMentions = new Map<string, RawMentionRow[]>();
   const allSessionIds = [...new Set(rows.map((r) => r.session_id))];
   if (allSessionIds.length > 0) {
-    const placeholders = allSessionIds.map(() => "?").join(",");
-    const mentions = db
-      .prepare(
-        `SELECT session_id, entity_id, raw_name, position, framing FROM mentions
-         WHERE session_id IN (${placeholders})`
-      )
-      .all(...allSessionIds) as RawMentionRow[];
+    const mentions = await fetchAllRows<RawMentionRow>((from, to) =>
+      supabase
+        .from("mentions")
+        .select("session_id, entity_id, raw_name, position, framing")
+        .in("session_id", allSessionIds)
+        .range(from, to)
+    );
     for (const m of mentions) {
       if (!bySessionMentions.has(m.session_id)) bySessionMentions.set(m.session_id, []);
       bySessionMentions.get(m.session_id)!.push(m);

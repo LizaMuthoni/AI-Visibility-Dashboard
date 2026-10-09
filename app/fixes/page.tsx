@@ -9,7 +9,7 @@ export default async function FixesPage({
   searchParams: Promise<{ category?: string }>;
 }) {
   const { category = "cloudinary" } = await searchParams;
-  const fixes = getFixes(category);
+  const fixes = await getFixes(category);
 
   return (
     <div className="p-8">
