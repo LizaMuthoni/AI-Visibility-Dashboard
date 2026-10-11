@@ -19,6 +19,13 @@ interface ContextManagerChatProps {
    *  canned question; cleared via onPrefillConsumed once sent. */
   prefillMessage?: string | null;
   onPrefillConsumed?: () => void;
+  /** Suggestion chips shown in the empty state (used by the Overview/Context
+   *  Manager hero panels) in place of the generic "Ask about {brand}'s
+   *  visibility" copy - the headline itself now renders above the chatbox. */
+  suggestionChips?: { label: string; prompt: string }[];
+  /** When provided and the chat is empty/idle, the textarea placeholder
+   *  cycles through these strings instead of showing a static prompt. */
+  rotatingPlaceholders?: string[];
 }
 
 /** Rendered with key={sessionId ?? "new"} by the parent harness so switching
@@ -32,12 +39,15 @@ export default function ContextManagerChat({
   onSessionCreated,
   prefillMessage,
   onPrefillConsumed,
+  suggestionChips,
+  rotatingPlaceholders,
 }: ContextManagerChatProps) {
   const [messages, setMessages] = useState<ChatMessage[]>(initialMessages);
   const [activeSessionId, setActiveSessionId] = useState<string | null>(sessionId);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [placeholderIndex, setPlaceholderIndex] = useState(0);
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -51,6 +61,14 @@ export default function ContextManagerChat({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [prefillMessage]);
+
+  useEffect(() => {
+    if (!rotatingPlaceholders || rotatingPlaceholders.length < 2 || messages.length > 0 || input) return;
+    const timer = setInterval(() => {
+      setPlaceholderIndex((i) => (i + 1) % rotatingPlaceholders.length);
+    }, 3200);
+    return () => clearInterval(timer);
+  }, [rotatingPlaceholders, messages.length, input]);
 
 
   async function handleSend(overrideText?: string) {
@@ -102,12 +120,22 @@ export default function ContextManagerChat({
     <div className="flex h-full flex-col rounded-lg border border-border bg-surface">
       <div ref={scrollRef} className="flex-1 space-y-4 overflow-y-auto p-4">
         {messages.length === 0 && (
-          <div className="flex h-full flex-col items-center justify-center gap-2 text-center text-muted">
+          <div className="flex h-full flex-col items-center justify-center gap-3 text-center">
             <Sparkles className="h-6 w-6 text-accent" />
-            <p className="text-sm font-medium text-ink">Ask about {brand}&apos;s visibility</p>
-            <p className="max-w-sm text-xs">
-              Try &quot;which agents recommend {brand}?&quot; or &quot;what are the top alternatives mentioned?&quot;
-            </p>
+            {suggestionChips && suggestionChips.length > 0 && (
+              <div className="mt-1 flex max-w-lg flex-wrap justify-center gap-1.5">
+                {suggestionChips.map((c) => (
+                  <button
+                    key={c.label}
+                    type="button"
+                    onClick={() => handleSend(c.prompt)}
+                    className="rounded-full border border-border bg-bg px-2.5 py-1 text-[11px] text-muted transition hover:border-accent hover:text-accent"
+                  >
+                    {c.label}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         )}
 
@@ -154,7 +182,11 @@ export default function ContextManagerChat({
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={handleKeyDown}
           rows={1}
-          placeholder={`Ask about your visibility in ${brand}…`}
+          placeholder={
+            rotatingPlaceholders && rotatingPlaceholders.length > 0 && messages.length === 0
+              ? rotatingPlaceholders[placeholderIndex % rotatingPlaceholders.length]
+              : `Ask about your visibility in ${brand}…`
+          }
           className="max-h-32 flex-1 resize-none rounded-lg border border-border bg-bg px-3 py-2 text-sm text-ink placeholder-muted focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
         />
         <button

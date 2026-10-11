@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import Sidebar, { type SidebarCategory } from "@/components/Sidebar";
+import CommandPalette from "@/components/CommandPalette";
 
 /**
  * The dashboard's sidebar only applies to app routes; the marketing home
@@ -25,6 +26,7 @@ export default function AppShell({
     <div className="flex min-h-0 flex-1 overflow-hidden bg-bg text-ink">
       <Sidebar categories={categories} />
       <main className="min-w-0 flex-1 overflow-y-auto">{children}</main>
+      <CommandPalette categories={categories} />
     </div>
   );
 }

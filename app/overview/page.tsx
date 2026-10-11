@@ -7,6 +7,7 @@ import TagChip from "@/components/TagChip";
 import EmptyState from "@/components/EmptyState";
 import Collapsible from "@/components/Collapsible";
 import OverviewRagPanel from "@/components/OverviewRagPanel";
+import DataFreshness from "@/components/DataFreshness";
 import {
   getOverview,
   getVisibility,
@@ -14,7 +15,7 @@ import {
   getSources,
 } from "@/lib/metrics";
 import { getVerticals, getFixes, getMetricsComputedAt } from "@/lib/queries";
-import { pct, fmtDate } from "@/lib/format";
+import { pct } from "@/lib/format";
 
 export default async function OverviewPage({
   searchParams,
@@ -42,9 +43,7 @@ export default async function OverviewPage({
     );
   }
 
-  const metaLine = `${overview.n_sessions} sessions · ${overview.n_questions} buyer questions · ${overview.n_sites_read} sites read · run ${fmtDate(
-    runDate
-  )}`;
+  const metaLine = `${overview.n_sessions} sessions · ${overview.n_questions} buyer questions · ${overview.n_sites_read} sites read`;
 
   const verticalBySlug = new Map(verticals.map((v) => [v.slug, v]));
   const topEntities = visibility.slice(0, 14);
@@ -71,7 +70,11 @@ export default async function OverviewPage({
 
   return (
     <div className="p-8">
-      <PageHeader title={`${overview.brand_name} · AI coding agent visibility`} meta={metaLine} />
+      <PageHeader
+        title={`${overview.brand_name} · AI coding agent visibility`}
+        meta={metaLine}
+        right={<DataFreshness computedAt={runDate} />}
+      />
 
       <div className="mt-4">
         <OverviewRagPanel category={category} brand={overview.brand_name} />

@@ -1,7 +1,27 @@
 import PageHeader from "@/components/PageHeader";
-import TagChip from "@/components/TagChip";
 import EmptyState from "@/components/EmptyState";
-import { getFixes } from "@/lib/queries";
+import FixCard, { type FixChartData } from "@/components/FixCard";
+import DataFreshness from "@/components/DataFreshness";
+import { getFixes, getVerticals, getMetricsComputedAt, type FixRow, type VerticalRow } from "@/lib/queries";
+import { getOverview, getVisibilityByVertical } from "@/lib/metrics";
+
+/** Finds which vertical a fix is about by matching its own text against the
+ *  category's real vertical slugs/names - no guessing at numbers, just at
+ *  which already-computed vertical the fix is discussing. */
+function matchVertical(fix: FixRow, verticals: VerticalRow[]): VerticalRow | null {
+  const text = `${fix.title} ${fix.action} ${fix.why ?? ""} ${fix.uplift_estimate ?? ""}`.toLowerCase();
+  let best: VerticalRow | null = null;
+  let bestScore = 0;
+  for (const v of verticals) {
+    const tokens = [v.slug, v.slug.replace(/-/g, " "), v.name.toLowerCase()];
+    const score = tokens.reduce((n, t) => n + (t.length > 2 && text.includes(t) ? 1 : 0), 0);
+    if (score > bestScore) {
+      bestScore = score;
+      best = v;
+    }
+  }
+  return best;
+}
 
 export default async function FixesPage({
   searchParams,
@@ -9,13 +29,51 @@ export default async function FixesPage({
   searchParams: Promise<{ category?: string }>;
 }) {
   const { category = "cloudinary" } = await searchParams;
-  const fixes = await getFixes(category);
+  const [fixes, verticals, overview, byVertical, computedAt] = await Promise.all([
+    getFixes(category),
+    getVerticals(category),
+    getOverview(category),
+    getVisibilityByVertical(category),
+    getMetricsComputedAt(category),
+  ]);
+
+  const charts = new Map<number, FixChartData | null>();
+  for (const fix of fixes) {
+    const vertical = matchVertical(fix, verticals);
+    const vData = vertical ? byVertical.find((v) => v.vertical === vertical.slug) : undefined;
+    const brandEntity = vData?.entities.find((e) => e.role === "brand");
+    const topEntity = vData?.entities[0];
+
+    if (!vertical || !vData || !brandEntity || !topEntity) {
+      charts.set(fix.id, null);
+      continue;
+    }
+
+    if (brandEntity.entity_id === topEntity.entity_id) {
+      charts.set(fix.id, {
+        title: `${overview?.brand_name ?? "Brand"} already leads ${vertical.name} - this fix protects it`,
+        bars: [
+          { label: "First pick", value: Math.round(brandEntity.first_pct * 100), highlight: true },
+          { label: "Seen", value: Math.round(brandEntity.seen_pct * 100) },
+        ],
+      });
+    } else {
+      charts.set(fix.id, {
+        title: `Current gap to close in ${vertical.name}`,
+        bars: [
+          { label: overview?.brand_name ?? "Brand", value: Math.round(brandEntity.first_pct * 100), highlight: true },
+          { label: topEntity.name, value: Math.round(topEntity.first_pct * 100) },
+        ],
+      });
+    }
+  }
 
   return (
     <div className="p-8">
       <PageHeader
         title="Fix list"
-        meta="A prioritized list of what to change to improve visibility, ranked by expected impact."
+        meta="A prioritized list of what to change to improve visibility, ranked by expected impact. Expand a fix for the action plan, sources, a ready-to-use prompt, and the current vs. target gap."
+        right={<DataFreshness computedAt={computedAt} />}
       />
 
       {fixes.length === 0 ? (
@@ -26,59 +84,17 @@ export default async function FixesPage({
       ) : (
         <div className="space-y-4">
           {fixes.map((f) => (
-            <div key={f.id} className="rounded-lg border border-border bg-surface p-5">
-              <div className="flex flex-wrap items-start justify-between gap-2">
-                <div className="flex items-center gap-3">
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-semibold text-accent-ink">
-                    {f.rank}
-                  </span>
-                  <h2 className="text-base font-semibold text-ink">{f.title}</h2>
-                </div>
-                <div className="flex items-center gap-2">
-                  {f.surface_tag && <TagChip tag={f.surface_tag} />}
-                  {f.uplift_estimate && (
-                    <span className="rounded-full border border-positive/30 bg-positive/10 px-2 py-0.5 text-[11px] font-medium text-positive">
-                      {f.uplift_estimate}
-                    </span>
-                  )}
-                </div>
-              </div>
-
-              <p className="mt-3 pl-10 text-sm leading-relaxed text-ink">{f.action}</p>
-
-              {f.model_urls.length > 0 && (
-                <div className="mt-3 pl-10">
-                  <div className="text-xs font-medium uppercase tracking-wide text-muted">
-                    Model these
-                  </div>
-                  <ul className="mt-1.5 space-y-1">
-                    {f.model_urls.map((u, i) => (
-                      <li key={i} className="text-xs">
-                        <a
-                          href={u.url}
-                          target="_blank"
-                          rel="noreferrer noopener"
-                          className="font-mono text-accent hover:underline"
-                        >
-                          {u.url}
-                        </a>
-                        {u.note && <span className="text-muted"> - {u.note}</span>}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-              {f.why && (
-                <p className="mt-3 pl-10 text-xs leading-relaxed text-muted">
-                  <span className="font-medium text-ink">Why it matters: </span>
-                  {f.why}
-                </p>
-              )}
-            </div>
+            <FixCard
+              key={f.id}
+              fix={f}
+              brand={overview?.brand_name ?? category}
+              category={category}
+              chart={charts.get(f.id) ?? null}
+            />
           ))}
         </div>
       )}
     </div>
   );
 }
+

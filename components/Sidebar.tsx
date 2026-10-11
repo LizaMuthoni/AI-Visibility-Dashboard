@@ -15,9 +15,10 @@ import {
   ChevronDown,
   RefreshCw,
   Sparkles,
+  Search,
 } from "lucide-react";
 
-const NAV_ITEMS = [
+export const NAV_ITEMS = [
   { label: "Overview", href: "/overview", icon: LayoutDashboard },
   { label: "Context Manager", href: "/context-manager", icon: Sparkles },
   { label: "Agents", href: "/agents", icon: Bot },
@@ -116,6 +117,18 @@ export default function Sidebar({ categories }: { categories: SidebarCategory[] 
         )}
       </div>
 
+      <button
+        type="button"
+        onClick={() => window.dispatchEvent(new Event("open-command-palette"))}
+        className="mx-3 mt-2 flex items-center justify-between rounded-md border border-border bg-bg px-3 py-1.5 text-xs text-muted transition hover:border-accent hover:text-accent"
+      >
+        <span className="flex items-center gap-1.5">
+          <Search size={13} />
+          Search
+        </span>
+        <kbd className="rounded border border-border px-1 py-0.5 text-[10px]">⌘K</kbd>
+      </button>
+
       <nav className="mt-4 flex-1 space-y-0.5 px-3">
         {NAV_ITEMS.map(({ label, href, icon: Icon }) => (
           <Link
@@ -144,7 +157,6 @@ export default function Sidebar({ categories }: { categories: SidebarCategory[] 
           {refreshing ? "Refreshing…" : "Refresh data"}
         </button>
         {refreshMsg && <div className="mt-2 text-[11px] leading-snug text-muted">{refreshMsg}</div>}
-        <div className="mt-3 text-xs text-muted">Profound for coding agents</div>
       </div>
     </aside>
   );

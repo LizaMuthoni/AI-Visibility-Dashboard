@@ -294,7 +294,31 @@ export async function listChatSessions(category: string, limit = 20) {
     .order("updated_at", { ascending: false })
     .limit(limit);
   if (error) throw new Error(`Failed to list chat sessions: ${error.message}`);
-  return data ?? [];
+  const sessions = data ?? [];
+  if (sessions.length === 0) return [];
+
+  // One extra query (not N+1) to pull each thread's latest assistant reply
+  // as a free "what was this about" preview - no LLM call needed since the
+  // answer is already persisted.
+  const { data: lastMessages } = await supabase
+    .from("chat_messages")
+    .select("session_id, content, created_at")
+    .in(
+      "session_id",
+      sessions.map((s) => s.id)
+    )
+    .eq("role", "assistant")
+    .order("created_at", { ascending: false });
+
+  const previewBySession = new Map<string, string>();
+  for (const row of lastMessages ?? []) {
+    const sid = row.session_id as string;
+    if (!previewBySession.has(sid)) {
+      previewBySession.set(sid, (row.content as string).slice(0, 110));
+    }
+  }
+
+  return sessions.map((s) => ({ ...s, preview: previewBySession.get(s.id as string) ?? null }));
 }
 
 export async function getChatMessages(sessionId: string) {
@@ -407,4 +431,111 @@ export async function listConnectedProviders(category: string): Promise<Record<s
 export async function deleteIntegration(category: string, provider: string): Promise<void> {
   const { error } = await supabase.from("integrations").delete().eq("category", category).eq("provider", provider);
   if (error) throw new Error(`Failed to disconnect ${provider}: ${error.message}`);
+}
+
+// ---------------------------------------------------------------------------
+// Metrics snapshots - append-only history for trend charts
+// ---------------------------------------------------------------------------
+
+export interface MetricsSnapshot {
+  computed_at: string;
+  n_sessions: number;
+  brand_first_pct: number;
+  brand_seen_pct: number;
+  n_sites_read: number;
+}
+
+/** Appends one row - never upserts - so every aggregate run grows the
+ *  history instead of overwriting the previous point. */
+export async function insertMetricsSnapshot(category: string, snapshot: MetricsSnapshot): Promise<void> {
+  const { error } = await supabase.from("metrics_snapshots").insert({ category, ...snapshot });
+  if (error) throw new Error(`Failed to insert metrics snapshot for ${category}: ${error.message}`);
+}
+
+export async function getMetricsSnapshots(category: string, limit = 90): Promise<MetricsSnapshot[]> {
+  const { data, error } = await supabase
+    .from("metrics_snapshots")
+    .select("computed_at, n_sessions, brand_first_pct, brand_seen_pct, n_sites_read")
+    .eq("category", category)
+    .order("computed_at", { ascending: true })
+    .limit(limit);
+  if (error) throw new Error(`Failed to load metrics snapshots for ${category}: ${error.message}`);
+  return data ?? [];
+}
+
+// ---------------------------------------------------------------------------
+// Fix status - tracked separately from `fixes` (see db/supabase-migration.sql
+// for why), keyed by (category, fix_title).
+// ---------------------------------------------------------------------------
+
+export type FixStatus = "open" | "in_progress" | "done" | "ignored";
+
+export async function getFixStatuses(
+  category: string
+): Promise<Record<string, { status: FixStatus; status_changed_at: string; issue_url: string | null }>> {
+  const { data, error } = await supabase
+    .from("fix_status")
+    .select("fix_title, status, status_changed_at, issue_url")
+    .eq("category", category);
+  if (error) throw new Error(`Failed to load fix statuses for ${category}: ${error.message}`);
+  const out: Record<string, { status: FixStatus; status_changed_at: string; issue_url: string | null }> = {};
+  for (const row of data ?? []) {
+    out[row.fix_title as string] = {
+      status: row.status as FixStatus,
+      status_changed_at: row.status_changed_at as string,
+      issue_url: (row.issue_url as string) ?? null,
+    };
+  }
+  return out;
+}
+
+export async function setFixStatus(category: string, fixTitle: string, status: FixStatus): Promise<void> {
+  const { error } = await supabase.from("fix_status").upsert(
+    { category, fix_title: fixTitle, status, status_changed_at: new Date().toISOString() },
+    { onConflict: "category,fix_title" }
+  );
+  if (error) throw new Error(`Failed to set fix status: ${error.message}`);
+}
+
+export async function setFixIssueUrl(category: string, fixTitle: string, issueUrl: string): Promise<void> {
+  const { error } = await supabase.from("fix_status").upsert(
+    { category, fix_title: fixTitle, issue_url: issueUrl },
+    { onConflict: "category,fix_title", ignoreDuplicates: false }
+  );
+  if (error) throw new Error(`Failed to save issue link: ${error.message}`);
+}
+
+// ---------------------------------------------------------------------------
+// Dashboard pins - saved views for the Analytics "Dashboards" section
+// ---------------------------------------------------------------------------
+
+export interface DashboardPin {
+  id: string;
+  category: string;
+  label: string;
+  created_at: string;
+}
+
+export async function listDashboardPins(): Promise<DashboardPin[]> {
+  const { data, error } = await supabase
+    .from("dashboard_pins")
+    .select("id, category, label, created_at")
+    .order("created_at", { ascending: false });
+  if (error) throw new Error(`Failed to list dashboard pins: ${error.message}`);
+  return data ?? [];
+}
+
+export async function createDashboardPin(category: string, label: string): Promise<DashboardPin> {
+  const { data, error } = await supabase
+    .from("dashboard_pins")
+    .insert({ category, label })
+    .select("id, category, label, created_at")
+    .single();
+  if (error || !data) throw new Error(`Failed to pin dashboard: ${error?.message}`);
+  return data;
+}
+
+export async function deleteDashboardPin(id: string): Promise<void> {
+  const { error } = await supabase.from("dashboard_pins").delete().eq("id", id);
+  if (error) throw new Error(`Failed to remove dashboard pin: ${error.message}`);
 }

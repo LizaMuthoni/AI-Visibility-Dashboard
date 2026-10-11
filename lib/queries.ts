@@ -619,6 +619,9 @@ export interface FixRow {
   model_urls: { url: string; note?: string }[];
   uplift_estimate: string | null;
   surface_tag: string | null;
+  status: "open" | "in_progress" | "done" | "ignored";
+  status_changed_at: string | null;
+  issue_url: string | null;
 }
 
 export async function getFixes(category: string): Promise<FixRow[]> {
@@ -639,10 +642,26 @@ export async function getFixes(category: string): Promise<FixRow[]> {
       .order("rank", { ascending: true })
       .range(from, to)
   );
-  return rows.map((r) => ({
-    ...r,
-    model_urls: JSON.parse(r.model_urls_json || "[]"),
-  }));
+
+  let statuses: Record<string, { status: string; status_changed_at: string; issue_url: string | null }> = {};
+  try {
+    const { getFixStatuses } = await import("./supabase");
+    statuses = await getFixStatuses(category);
+  } catch {
+    // fix_status table may not exist yet (migration not applied) - degrade
+    // to "open" for everything rather than failing the whole page.
+  }
+
+  return rows.map((r) => {
+    const s = statuses[r.title];
+    return {
+      ...r,
+      model_urls: JSON.parse(r.model_urls_json || "[]"),
+      status: (s?.status as FixRow["status"]) ?? "open",
+      status_changed_at: s?.status_changed_at ?? null,
+      issue_url: s?.issue_url ?? null,
+    };
+  });
 }
 
 // ---------------------------------------------------------------------------

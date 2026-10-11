@@ -3,6 +3,7 @@ import PageHeader from "@/components/PageHeader";
 import EmptyState from "@/components/EmptyState";
 import { TableContainer, THead, TBody, TR, TH, TD } from "@/components/Table";
 import VisibilityBar from "@/components/VisibilityBar";
+import CompetitorsChart from "@/components/CompetitorsChart";
 import { getOverview, getVisibility, getVisibilityByVertical } from "@/lib/metrics";
 import { getVerticals } from "@/lib/queries";
 import { pct } from "@/lib/format";
@@ -24,6 +25,7 @@ export default async function CompetitorsPage({
   const visibility = await getVisibility(category);
   const byVertical = await getVisibilityByVertical(category);
   const verticals = await getVerticals(category);
+  const verticalLabel = new Map(verticals.map((v) => [v.slug, v.name]));
 
   // entity_id -> vertical_slug -> first_pct
   const heatmap = new Map<string, Map<string, number>>();
@@ -44,71 +46,130 @@ export default async function CompetitorsPage({
       {visibility.length === 0 ? (
         <EmptyState title="No competitor data yet" message="Ingest sessions for this category first." />
       ) : (
-        <TableContainer>
-          <THead>
-            <TR>
-              <TH className="w-44">Entity</TH>
-              <TH className="w-20">Role</TH>
-              <TH className="w-40">Visibility</TH>
-              <TH className="text-right">First %</TH>
-              <TH className="text-right">Seen %</TH>
-              <TH className="text-right">SOV %</TH>
-              <TH className="text-right">n first</TH>
-              <TH className="text-right">n seen</TH>
-              <TH>By vertical (first %)</TH>
-            </TR>
-          </THead>
-          <TBody>
-            {visibility.map((e) => {
-              const isBrand = e.entity_id === overview?.brand_entity_id;
-              const row = heatmap.get(e.entity_id);
-              return (
-                <TR key={e.entity_id} className={isBrand ? "bg-accent/[0.06]" : ""}>
-                  <TD>
-                    <Link
-                      href={`/competitors/${e.entity_id}?category=${category}`}
-                      className={`font-medium hover:underline ${isBrand ? "text-accent" : "text-ink"}`}
-                    >
-                      {e.name}
-                    </Link>
-                  </TD>
-                  <TD className="text-xs capitalize text-muted">{e.role}</TD>
-                  <TD>
-                    <VisibilityBar
-                      firstPct={e.first_pct}
-                      seenPct={e.seen_pct}
-                      highlight={isBrand}
-                      hideName
-                      hideLabel
-                      compact
-                    />
-                  </TD>
-                  <TD className="text-right tabular-nums">{pct(e.first_pct)}</TD>
-                  <TD className="text-right tabular-nums">{pct(e.seen_pct)}</TD>
-                  <TD className="text-right tabular-nums">{pct(e.sov_pct)}</TD>
-                  <TD className="text-right tabular-nums text-muted">{e.n_first}</TD>
-                  <TD className="text-right tabular-nums text-muted">{e.n_seen}</TD>
-                  <TD>
-                    <div className="flex gap-1">
-                      {verticals.map((v) => {
-                        const fp = row?.get(v.slug) ?? 0;
-                        return (
-                          <div
-                            key={v.slug}
-                            title={`${v.name}: ${pct(fp)} first`}
-                            className="h-5 w-6 shrink-0 rounded-sm border border-border/70"
-                            style={heatCellStyle(fp, isBrand)}
-                          />
-                        );
-                      })}
-                    </div>
-                  </TD>
-                </TR>
-              );
-            })}
-          </TBody>
-        </TableContainer>
+        <>
+          <div className="mb-6 rounded-lg border border-border bg-surface p-4">
+            <div className="mb-3 flex items-center justify-between gap-3">
+              <h2 className="text-sm font-semibold text-ink">Top entities by first pick</h2>
+              <div className="flex items-center gap-4 text-[11px] text-muted">
+                <span className="flex items-center gap-1.5">
+                  <span className="h-2 w-2 rounded-full" style={{ backgroundColor: "var(--k-accent)" }} />
+                  First pick
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <span className="h-2 w-2 rounded-full" style={{ backgroundColor: "var(--k-chart-seen)" }} />
+                  Seen
+                </span>
+              </div>
+            </div>
+            <CompetitorsChart
+              data={visibility.slice(0, 8).map((e) => ({
+                name: e.name,
+                first: Math.round(e.first_pct * 100),
+                seen: Math.round(e.seen_pct * 100),
+                isBrand: e.entity_id === overview?.brand_entity_id,
+              }))}
+            />
+          </div>
+
+          <TableContainer>
+            <THead>
+              <TR>
+                <TH className="w-44">Entity</TH>
+                <TH className="w-20">Role</TH>
+                <TH>Visibility</TH>
+                <TH className="w-20 text-right">SOV %</TH>
+                <TH className="w-20 text-right">n first</TH>
+                <TH className="w-20 text-right">n seen</TH>
+              </TR>
+            </THead>
+            <TBody>
+              {visibility.map((e) => {
+                const isBrand = e.entity_id === overview?.brand_entity_id;
+                return (
+                  <TR key={e.entity_id} className={isBrand ? "bg-accent/[0.06]" : ""}>
+                    <TD>
+                      <Link
+                        href={`/competitors/${e.entity_id}?category=${category}`}
+                        className={`font-medium hover:underline ${isBrand ? "text-accent" : "text-ink"}`}
+                      >
+                        {e.name}
+                      </Link>
+                    </TD>
+                    <TD className="text-xs capitalize text-muted">{e.role}</TD>
+                    <TD>
+                      <VisibilityBar firstPct={e.first_pct} seenPct={e.seen_pct} highlight={isBrand} hideName />
+                    </TD>
+                    <TD className="text-right tabular-nums">{pct(e.sov_pct)}</TD>
+                    <TD className="text-right tabular-nums text-muted">{e.n_first}</TD>
+                    <TD className="text-right tabular-nums text-muted">{e.n_seen}</TD>
+                  </TR>
+                );
+              })}
+            </TBody>
+          </TableContainer>
+
+          {verticals.length > 0 && (
+            <section className="mt-8">
+              <h2 className="mb-1 text-sm font-semibold text-ink">Visibility by vertical</h2>
+              <p className="mb-3 text-xs text-muted">
+                First-pick rate per entity, broken out by vertical/use case. Darker = recommended more often.
+              </p>
+              <div className="overflow-x-auto rounded-lg border border-border bg-surface">
+                <table className="w-full border-collapse text-sm">
+                  <thead>
+                    <tr className="border-b border-border">
+                      <th className="sticky left-0 z-10 min-w-[160px] bg-surface px-3 py-2 text-left text-xs font-semibold text-muted">
+                        Entity
+                      </th>
+                      {verticals.map((v) => (
+                        <th
+                          key={v.slug}
+                          title={v.headline_question ?? v.name}
+                          className="min-w-[88px] px-2 py-2 text-left text-[11px] font-medium text-muted"
+                        >
+                          {v.name}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {visibility.map((e) => {
+                      const isBrand = e.entity_id === overview?.brand_entity_id;
+                      const row = heatmap.get(e.entity_id);
+                      return (
+                        <tr key={e.entity_id} className="border-b border-border/60 last:border-0">
+                          <td
+                            className={`sticky left-0 z-10 bg-surface px-3 py-2 text-xs font-medium ${
+                              isBrand ? "text-accent" : "text-ink"
+                            }`}
+                          >
+                            {e.name}
+                          </td>
+                          {verticals.map((v) => {
+                            const fp = row?.get(v.slug) ?? 0;
+                            return (
+                              <td key={v.slug} className="px-2 py-2">
+                                <div
+                                  title={`${verticalLabel.get(v.slug) ?? v.slug}: ${pct(fp)} first`}
+                                  className="flex h-6 w-full items-center justify-center rounded-sm border border-border/70 text-[10px] tabular-nums text-ink/70"
+                                  style={heatCellStyle(fp, isBrand)}
+                                >
+                                  {fp > 0 ? pct(fp) : ""}
+                                </div>
+                              </td>
+                            );
+                          })}
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          )}
+        </>
       )}
     </div>
   );
 }
+

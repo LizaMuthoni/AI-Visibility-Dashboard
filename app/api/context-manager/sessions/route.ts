@@ -13,17 +13,26 @@ export async function GET(req: NextRequest) {
   }
 
   if (!getEnv("SUPABASE_URL") || !getEnv("SUPABASE_SERVICE_ROLE_KEY")) {
-    return NextResponse.json({ ok: true, sessions: [] });
+    return NextResponse.json({ ok: true, sessions: [], stats: { total: 0, thisWeek: 0, mostActive: null } });
   }
 
   try {
     const { listChatSessions } = await import("@/lib/supabase");
     const sessions = await listChatSessions(category);
-    return NextResponse.json({ ok: true, sessions });
+
+    const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+    const thisWeek = sessions.filter((s) => new Date(s.updated_at as string).getTime() >= weekAgo).length;
+    const stats = {
+      total: sessions.length,
+      thisWeek,
+      mostActive: sessions[0]?.title ?? null,
+    };
+
+    return NextResponse.json({ ok: true, sessions, stats });
   } catch (err) {
     // Most likely the chat_sessions table hasn't been created yet (see
     // db/supabase-migration.sql) - degrade to "no history" instead of a 500.
     console.warn("Failed to list chat sessions:", err instanceof Error ? err.message : err);
-    return NextResponse.json({ ok: true, sessions: [] });
+    return NextResponse.json({ ok: true, sessions: [], stats: { total: 0, thisWeek: 0, mostActive: null } });
   }
 }

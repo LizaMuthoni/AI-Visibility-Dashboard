@@ -28,6 +28,9 @@ if (fs.existsSync(path.join(process.cwd(), ".env.local"))) {
 
 // Lazy-load Supabase sync if available
 let syncMetricToSupabase: ((category: string, key: string, value: unknown) => Promise<void>) | null = null;
+let insertMetricsSnapshot:
+  | ((category: string, snapshot: { computed_at: string; n_sessions: number; brand_first_pct: number; brand_seen_pct: number; n_sites_read: number }) => Promise<void>)
+  | null = null;
 
 async function loadSupabaseIfAvailable() {
   if (syncMetricToSupabase) return; // Already loaded
@@ -38,6 +41,7 @@ async function loadSupabaseIfAvailable() {
     }
     const supabaseModule = await import("../lib/supabase");
     syncMetricToSupabase = supabaseModule.syncMetricToSupabase;
+    insertMetricsSnapshot = supabaseModule.insertMetricsSnapshot;
   } catch (err) {
     const error = err as Error;
     console.warn(`⚠️  Could not load Supabase (${error.message}); metrics will only be written to local database`);
@@ -152,6 +156,11 @@ function computeEntityVisibility(
 }
 
 export async function aggregateCategory(slug: string) {
+  // Idempotent - also called directly by callers that skip main() (API
+  // refresh route, build-db/transform scripts), so Supabase sync/snapshot
+  // works regardless of entry point.
+  await loadSupabaseIfAvailable();
+
   const categoryRow = db
     .prepare(`SELECT slug, brand, brand_domain FROM categories WHERE slug = ?`)
     .get(slug) as { slug: string; brand: string; brand_domain: string } | undefined;
@@ -256,6 +265,20 @@ export async function aggregateCategory(slug: string) {
     brand_name: categoryRow.brand,
   };
   await writeAndSync("overview", overview);
+
+  if (insertMetricsSnapshot) {
+    try {
+      await insertMetricsSnapshot(slug, {
+        computed_at: now,
+        n_sessions: overview.n_sessions,
+        brand_first_pct: overview.brand_first_pct,
+        brand_seen_pct: overview.brand_seen_pct,
+        n_sites_read: overview.n_sites_read,
+      });
+    } catch (err) {
+      console.error(`  ⚠️  Failed to insert metrics snapshot:`, (err as Error).message);
+    }
+  }
 
   // ---- visibility -----------------------------------------------------------
 

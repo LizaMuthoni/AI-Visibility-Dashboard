@@ -303,3 +303,76 @@ ALTER TABLE integrations ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "Service role only integrations" ON integrations;
 CREATE POLICY "Service role only integrations" ON integrations FOR ALL
   USING (auth.role() = 'service_role') WITH CHECK (auth.role() = 'service_role');
+
+-- ---------------------------------------------------------------------------
+-- Metrics snapshots - one append-only row per aggregate run, so Overview/
+-- Analytics can plot visibility over time instead of only ever showing the
+-- latest metrics_cache value (which gets overwritten on every run).
+-- ---------------------------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS metrics_snapshots (
+  id                BIGSERIAL PRIMARY KEY,
+  category          TEXT NOT NULL REFERENCES categories(slug) ON DELETE CASCADE,
+  computed_at       TIMESTAMPTZ NOT NULL,
+  n_sessions        INTEGER NOT NULL,
+  brand_first_pct   DOUBLE PRECISION NOT NULL,
+  brand_seen_pct    DOUBLE PRECISION NOT NULL,
+  n_sites_read      INTEGER NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_metrics_snapshots_category ON metrics_snapshots(category, computed_at);
+
+ALTER TABLE metrics_snapshots ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Public read metrics_snapshots" ON metrics_snapshots;
+CREATE POLICY "Public read metrics_snapshots" ON metrics_snapshots FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Service role writes metrics_snapshots" ON metrics_snapshots;
+CREATE POLICY "Service role writes metrics_snapshots" ON metrics_snapshots FOR ALL
+  USING (auth.role() = 'service_role') WITH CHECK (auth.role() = 'service_role');
+
+-- ---------------------------------------------------------------------------
+-- Fix status - a SEPARATE table from `fixes` on purpose: every ingest/sync
+-- deletes and reinserts all rows in `fixes` (regenerating their BIGSERIAL
+-- ids), so status can't be stored as a column there without being wiped on
+-- the next sync. Keyed by (category, fix_title) instead, which stays stable
+-- across re-syncs as long as the fix's title doesn't change.
+-- ---------------------------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS fix_status (
+  category            TEXT NOT NULL REFERENCES categories(slug) ON DELETE CASCADE,
+  fix_title            TEXT NOT NULL,
+  status               TEXT NOT NULL DEFAULT 'open',
+  status_changed_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
+  issue_url            TEXT,
+  PRIMARY KEY (category, fix_title)
+);
+
+ALTER TABLE fix_status ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Public read fix_status" ON fix_status;
+CREATE POLICY "Public read fix_status" ON fix_status FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Service role writes fix_status" ON fix_status;
+CREATE POLICY "Service role writes fix_status" ON fix_status FOR ALL
+  USING (auth.role() = 'service_role') WITH CHECK (auth.role() = 'service_role');
+
+-- ---------------------------------------------------------------------------
+-- Dashboard pins - saved views for the Analytics "Dashboards" section.
+-- ---------------------------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS dashboard_pins (
+  id            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  category      TEXT NOT NULL REFERENCES categories(slug) ON DELETE CASCADE,
+  label         TEXT NOT NULL,
+  created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_dashboard_pins_created ON dashboard_pins(created_at DESC);
+
+ALTER TABLE dashboard_pins ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Public read dashboard_pins" ON dashboard_pins;
+CREATE POLICY "Public read dashboard_pins" ON dashboard_pins FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Service role writes dashboard_pins" ON dashboard_pins;
+CREATE POLICY "Service role writes dashboard_pins" ON dashboard_pins FOR ALL
+  USING (auth.role() = 'service_role') WITH CHECK (auth.role() = 'service_role');
+

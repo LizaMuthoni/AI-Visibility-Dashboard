@@ -1,10 +1,32 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
-import Link from "next/link";
-import { Folder, FileText, History, Plus, ListChecks, Bot, BarChart3 } from "lucide-react";
+import { useEffect, useState, useCallback, type ComponentType } from "react";
+import {
+  Folder,
+  FileText,
+  History,
+  Plus,
+  ListChecks,
+  Bot,
+  BarChart3,
+  Layers,
+  Sparkles,
+  LayoutGrid,
+  ChevronDown,
+} from "lucide-react";
 import ContextManagerChat from "./ContextManagerChat";
 import ConnectToolsPanel from "./ConnectToolsPanel";
+import AnalyticsView from "./AnalyticsView";
+import { SkeletonLines } from "./Skeleton";
+
+const EXAMPLE_PROMPTS: { label: string; prompt: string }[] = [
+  { label: "Overall visibility", prompt: "Summarize this category's overall visibility and the key headline stats." },
+  { label: "Agent differences", prompt: "Which AI coding agents have sessions here, and how do their recommendations differ?" },
+  { label: "Losing questions", prompt: "What buyer questions are being asked, and which one is the brand losing?" },
+  { label: "Competitor gains", prompt: "Which competitors are gaining ground, and how do they compare to the brand?" },
+  { label: "Top cited sources", prompt: "What sources/domains do agents cite most often when answering?" },
+  { label: "Top fixes", prompt: "What are the top prioritized fixes to improve visibility here?" },
+];
 
 interface ChatMessage {
   role: "user" | "assistant";
@@ -16,6 +38,13 @@ interface RecentSession {
   id: string;
   title: string;
   updated_at: string;
+  preview?: string | null;
+}
+
+interface RecentStats {
+  total: number;
+  thisWeek: number;
+  mostActive: string | null;
 }
 
 interface ProjectItem {
@@ -30,10 +59,59 @@ interface DocumentItem {
   session_id: string;
 }
 
+interface TechStackItem {
+  vertical: string;
+  label: string;
+  vendor: string;
+  role: "brand" | "competitor";
+  first_pct: number;
+  n_sessions: number;
+}
+
+/** Collapsible sidebar section - keeps Projects/Sheets/Documents/Tech Stack/
+ *  Recent tidy instead of all permanently expanded. */
+function SidebarSection({
+  icon: Icon,
+  title,
+  action,
+  defaultOpen = true,
+  flex,
+  children,
+}: {
+  icon: ComponentType<{ className?: string }>;
+  title: string;
+  action?: React.ReactNode;
+  defaultOpen?: boolean;
+  flex?: boolean;
+  children: React.ReactNode;
+}) {
+  const [open, setOpen] = useState(defaultOpen);
+  return (
+    <div className={flex ? "flex min-h-0 flex-1 flex-col" : ""}>
+      <div className="mb-2 flex items-center justify-between gap-1.5">
+        <button
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted transition hover:text-ink"
+        >
+          <Icon className="h-3.5 w-3.5" />
+          {title}
+          <ChevronDown className={`h-3 w-3 transition-transform ${open ? "" : "-rotate-90"}`} />
+        </button>
+        {action}
+      </div>
+      {open && (flex ? <div className="min-h-0 flex-1 overflow-y-auto">{children}</div> : children)}
+    </div>
+  );
+}
+
 export default function ContextManagerHarness({ category, brand }: { category: string; brand: string }) {
+  const [view, setView] = useState<"workspace" | "analytics">("workspace");
   const [recent, setRecent] = useState<RecentSession[]>([]);
+  const [recentStats, setRecentStats] = useState<RecentStats>({ total: 0, thisWeek: 0, mostActive: null });
   const [projects, setProjects] = useState<ProjectItem[]>([]);
   const [documents, setDocuments] = useState<DocumentItem[]>([]);
+  const [techStack, setTechStack] = useState<TechStackItem[]>([]);
   const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
   const [initialMessages, setInitialMessages] = useState<ChatMessage[]>([]);
   const [loadingRecent, setLoadingRecent] = useState(true);
@@ -44,14 +122,28 @@ export default function ContextManagerHarness({ category, brand }: { category: s
   const [addingProject, setAddingProject] = useState(false);
   const [newProjectName, setNewProjectName] = useState("");
   const [buildAgentMsg, setBuildAgentMsg] = useState<string | null>(null);
+  const [pendingPrompt, setPendingPrompt] = useState<string | null>(null);
 
   const loadRecent = useCallback(() => {
     setLoadingRecent(true);
     fetch(`/api/context-manager/sessions?category=${encodeURIComponent(category)}`)
       .then((res) => res.json())
-      .then((json) => setRecent(json?.sessions ?? []))
-      .catch(() => setRecent([]))
+      .then((json) => {
+        setRecent(json?.sessions ?? []);
+        setRecentStats(json?.stats ?? { total: 0, thisWeek: 0, mostActive: null });
+      })
+      .catch(() => {
+        setRecent([]);
+        setRecentStats({ total: 0, thisWeek: 0, mostActive: null });
+      })
       .finally(() => setLoadingRecent(false));
+  }, [category]);
+
+  const loadTechStack = useCallback(() => {
+    fetch(`/api/context-manager/tech-stack?category=${encodeURIComponent(category)}`)
+      .then((res) => res.json())
+      .then((json) => setTechStack(json?.stacks ?? []))
+      .catch(() => setTechStack([]));
   }, [category]);
 
   const loadProjects = useCallback(() => {
@@ -75,15 +167,24 @@ export default function ContextManagerHarness({ category, brand }: { category: s
     loadRecent();
     loadProjects();
     loadDocuments();
-  }, [category, loadRecent, loadProjects, loadDocuments]);
+    loadTechStack();
+  }, [category, loadRecent, loadProjects, loadDocuments, loadTechStack]);
+
+  function handleProposeStack() {
+    setPendingPrompt(
+      "Propose a recommended tech stack for this category: for each vertical/use case, which vendor would you pick based on the visibility and session data, and why? Keep it concise."
+    );
+  }
 
   function handleNewChat() {
+    setView("workspace");
     setActiveSessionId(null);
     setInitialMessages([]);
     setChatKey((k) => k + 1);
   }
 
   async function handleOpenSession(id: string) {
+    setView("workspace");
     if (id === activeSessionId) return;
     const res = await fetch(`/api/context-manager/sessions/${id}`);
     const json = await res.json();
@@ -119,34 +220,48 @@ export default function ContextManagerHarness({ category, brand }: { category: s
   }
 
   return (
-    <div className="flex h-[calc(100vh-160px)] flex-col">
+    <div className="flex h-[calc(100vh-160px)] flex-col gap-3">
       <ConnectToolsPanel category={category} />
 
       <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 lg:grid-cols-[240px_1fr]">
         <aside className="flex flex-col gap-5 overflow-y-auto rounded-lg border border-border bg-surface p-4">
-          <button
-            type="button"
-            onClick={handleNewChat}
-            className="flex items-center justify-center gap-2 rounded-lg bg-accent px-3 py-2 text-sm font-medium text-accent-ink transition hover:bg-accent/90"
-          >
-            <Plus className="h-4 w-4" />
-            New chat
-          </button>
+          <div className="space-y-2">
+            <div className="flex items-center gap-1 rounded-lg border border-border bg-bg p-1">
+              <button
+                type="button"
+                onClick={() => setView("workspace")}
+                className={`flex flex-1 items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium transition ${
+                  view === "workspace" ? "bg-accent-soft text-accent" : "text-muted hover:text-ink"
+                }`}
+              >
+                <LayoutGrid className="h-3.5 w-3.5" />
+                Workspace
+              </button>
+              <button
+                type="button"
+                onClick={() => setView("analytics")}
+                className={`flex flex-1 items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium transition ${
+                  view === "analytics" ? "bg-accent-soft text-accent" : "text-muted hover:text-ink"
+                }`}
+              >
+                <BarChart3 className="h-3.5 w-3.5" />
+                Analytics
+              </button>
+            </div>
+            <button
+              type="button"
+              onClick={handleNewChat}
+              className="flex w-full items-center justify-center gap-2 rounded-lg bg-accent px-3 py-2 text-sm font-medium text-accent-ink transition hover:bg-accent/90"
+            >
+              <Plus className="h-4 w-4" />
+              New chat
+            </button>
+          </div>
 
-          <Link
-            href={`/analytics?category=${encodeURIComponent(category)}`}
-            className="flex items-center justify-center gap-2 rounded-lg border border-border bg-surface px-3 py-2 text-sm font-medium text-ink transition hover:border-accent hover:text-accent"
-          >
-            <BarChart3 className="h-4 w-4" />
-            Analytics
-          </Link>
-
-          <div>
-            <div className="mb-2 flex items-center justify-between gap-1.5">
-              <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted">
-                <Folder className="h-3.5 w-3.5" />
-                Projects
-              </div>
+          <SidebarSection
+            icon={Folder}
+            title="Projects"
+            action={
               <button
                 type="button"
                 onClick={() => setAddingProject((v) => !v)}
@@ -155,7 +270,8 @@ export default function ContextManagerHarness({ category, brand }: { category: s
               >
                 <Plus className="h-3.5 w-3.5" />
               </button>
-            </div>
+            }
+          >
             {addingProject && (
               <div className="mb-2 flex gap-1 px-2">
                 <input
@@ -186,21 +302,13 @@ export default function ContextManagerHarness({ category, brand }: { category: s
                 ))}
               </div>
             )}
-          </div>
+          </SidebarSection>
 
-          <div>
-            <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted">
-              <ListChecks className="h-3.5 w-3.5" />
-              Sheets
-            </div>
+          <SidebarSection icon={ListChecks} title="Sheets" defaultOpen={false}>
             <p className="px-2 text-xs text-muted">No sheets for {brand} yet.</p>
-          </div>
+          </SidebarSection>
 
-          <div>
-            <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted">
-              <FileText className="h-3.5 w-3.5" />
-              Documents
-            </div>
+          <SidebarSection icon={FileText} title="Documents">
             {documents.length === 0 ? (
               <p className="px-2 text-xs text-muted">No documents yet - ask a question to pull some in.</p>
             ) : (
@@ -212,15 +320,46 @@ export default function ContextManagerHarness({ category, brand }: { category: s
                 ))}
               </div>
             )}
-          </div>
+          </SidebarSection>
 
-          <div className="flex-1">
-            <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted">
-              <History className="h-3.5 w-3.5" />
-              Recent
-            </div>
+          <SidebarSection
+            icon={Layers}
+            title="Tech Stack"
+            action={
+              <button
+                type="button"
+                onClick={handleProposeStack}
+                className="flex items-center gap-1 text-muted transition hover:text-accent"
+                title="Ask AI to propose a stack"
+              >
+                <Sparkles className="h-3.5 w-3.5" />
+              </button>
+            }
+          >
+            {techStack.length === 0 ? (
+              <p className="px-2 text-xs text-muted">No vertical data yet for {brand}.</p>
+            ) : (
+              <div className="space-y-1">
+                {techStack.slice(0, 6).map((t) => (
+                  <div key={t.vertical} className="rounded px-2 py-1 text-xs" title={`${t.label}: ${t.vendor}`}>
+                    <div className="truncate text-muted">{t.label}</div>
+                    <div className={`truncate font-medium ${t.role === "brand" ? "text-accent" : "text-ink"}`}>
+                      {t.vendor} · {Math.round(t.first_pct * 100)}%
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </SidebarSection>
+
+          <SidebarSection icon={History} title="Recent" flex>
+            {!loadingRecent && recentStats.total > 0 && (
+              <p className="mb-2 px-2 text-[11px] text-muted">
+                {recentStats.total} thread{recentStats.total === 1 ? "" : "s"} · {recentStats.thisWeek} this week
+              </p>
+            )}
             {loadingRecent ? (
-              <p className="px-2 text-xs text-muted">Loading…</p>
+              <SkeletonLines count={4} className="px-2" />
             ) : recent.length === 0 ? (
               <p className="px-2 text-xs text-muted">No past chats for {brand} yet.</p>
             ) : (
@@ -231,50 +370,66 @@ export default function ContextManagerHarness({ category, brand }: { category: s
                     type="button"
                     onClick={() => handleOpenSession(r.id)}
                     className={`block w-full truncate rounded px-2 py-1.5 text-left text-sm transition-colors ${
-                      r.id === activeSessionId ? "bg-accent-soft font-medium text-accent" : "text-ink hover:bg-bg"
+                      r.id === activeSessionId && view === "workspace"
+                        ? "bg-accent-soft font-medium text-accent"
+                        : "text-ink hover:bg-bg"
                     }`}
                     title={r.title}
                   >
-                    {r.title}
+                    <div className="truncate">{r.title}</div>
+                    {r.preview && (
+                      <div className="mt-0.5 truncate text-[11px] font-normal text-muted">{r.preview}</div>
+                    )}
                   </button>
                 ))}
               </div>
             )}
-          </div>
+          </SidebarSection>
         </aside>
 
-        <div className="flex min-h-0 flex-col gap-2">
-          <div className="min-h-0 flex-1">
-            <ContextManagerChat
-              key={chatKey}
-              category={category}
-              brand={brand}
-              sessionId={activeSessionId}
-              initialMessages={initialMessages}
-              onSessionCreated={handleSessionCreated}
-            />
+        {view === "analytics" ? (
+          <div className="min-h-0 flex-1 overflow-y-auto rounded-lg border border-border bg-surface p-4">
+            <AnalyticsView category={category} />
           </div>
+        ) : (
+          <div className="flex min-h-0 flex-col gap-2">
+            <h2 className="text-lg font-semibold text-ink">What do you want to know?</h2>
+            <div className="min-h-0 flex-1">
+              <ContextManagerChat
+                key={chatKey}
+                category={category}
+                brand={brand}
+                sessionId={activeSessionId}
+                initialMessages={initialMessages}
+                onSessionCreated={handleSessionCreated}
+                prefillMessage={pendingPrompt}
+                onPrefillConsumed={() => setPendingPrompt(null)}
+                suggestionChips={EXAMPLE_PROMPTS}
+                rotatingPlaceholders={EXAMPLE_PROMPTS.map((p) => p.prompt)}
+              />
+            </div>
 
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setAddingProject(true)}
-              className="flex items-center gap-1.5 rounded-lg border border-border bg-surface px-3 py-2 text-xs font-medium text-ink transition hover:border-accent hover:text-accent"
-            >
-              <Folder className="h-3.5 w-3.5" />
-              Create Project
-            </button>
-            <button
-              type="button"
-              onClick={handleBuildAgent}
-              className="flex items-center gap-1.5 rounded-lg border border-border bg-surface px-3 py-2 text-xs font-medium text-ink transition hover:border-accent hover:text-accent"
-            >
-              <Bot className="h-3.5 w-3.5" />
-              Build Agent
-            </button>
-            {buildAgentMsg && <span className="text-xs text-muted">{buildAgentMsg}</span>}
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setAddingProject(true)}
+                className="flex items-center gap-1.5 rounded-lg border border-border bg-surface px-3 py-2 text-xs font-medium text-ink transition hover:border-accent hover:text-accent"
+              >
+                <Folder className="h-3.5 w-3.5" />
+                Create Project
+              </button>
+              <button
+                type="button"
+                onClick={handleBuildAgent}
+                className="flex items-center gap-1.5 rounded-lg border border-border bg-surface px-3 py-2 text-xs font-medium text-ink transition hover:border-accent hover:text-accent"
+              >
+                <Bot className="h-3.5 w-3.5" />
+                Build Agent
+              </button>
+              {buildAgentMsg && <span className="text-xs text-muted">{buildAgentMsg}</span>}
+            </div>
           </div>
-        </div>
+        )}
       </div>
     </div>
   );

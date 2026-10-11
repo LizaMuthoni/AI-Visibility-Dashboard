@@ -133,6 +133,42 @@ export async function getTagSummary(category: string): Promise<TagSummaryMetrics
   return (await readCache<TagSummaryMetrics[]>(category, "tag_summary")) ?? [];
 }
 
+export interface TechStackItem {
+  vertical: string;
+  label: string;
+  vendor: string;
+  entity_id: string;
+  role: "brand" | "competitor";
+  first_pct: number;
+  n_sessions: number;
+}
+
+/** Data-driven "recommended stack": for each vertical, the entity AI coding
+ *  agents picked first most often - same ranking Competitors/Overview use,
+ *  no LLM call involved. Shared by the Context Manager sidebar, the Sessions
+ *  page, and /api/context-manager/tech-stack. */
+export async function getTechStack(category: string): Promise<TechStackItem[]> {
+  const { getVerticals } = await import("./queries");
+  const [byVertical, verticals] = await Promise.all([getVisibilityByVertical(category), getVerticals(category)]);
+  const labelBySlug = new Map(verticals.map((v) => [v.slug, v.name]));
+
+  return byVertical
+    .filter((v) => v.n_sessions > 0 && v.entities.length > 0)
+    .map((v) => {
+      const top = v.entities[0];
+      return {
+        vertical: v.vertical,
+        label: labelBySlug.get(v.vertical) ?? v.vertical,
+        vendor: top.name,
+        entity_id: top.entity_id,
+        role: top.role,
+        first_pct: top.first_pct,
+        n_sessions: v.n_sessions,
+      };
+    })
+    .sort((a, b) => b.first_pct - a.first_pct);
+}
+
 export async function listCategories(): Promise<{ slug: string; brand: string; brand_domain: string }[]> {
   const { data, error } = await supabase
     .from("categories")

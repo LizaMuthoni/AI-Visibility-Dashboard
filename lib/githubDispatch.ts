@@ -43,3 +43,40 @@ export async function dispatchRefreshWorkflow(
 export function canIngestLocally(): boolean {
   return getEnv("CLOUDFLARE_WORKER") !== "true";
 }
+
+/** Creates a real GitHub issue (reuses the same GH_DISPATCH_TOKEN already
+ *  configured for workflow dispatch - a PAT with `repo` scope can also
+ *  create issues) so a fix can be pushed into a real tracker with one
+ *  click instead of only ever living in this dashboard. */
+export async function createGithubIssue(
+  title: string,
+  body: string,
+  labels?: string[]
+): Promise<{ ok: true; url: string } | { ok: false; error: string }> {
+  const token = getEnv("GH_DISPATCH_TOKEN");
+  const repo = getEnv("GH_REPO") || "LizaMuthoni/AI-Visibility-Dashboard";
+
+  if (!token) {
+    return { ok: false, error: "GH_DISPATCH_TOKEN is not configured on the server." };
+  }
+
+  try {
+    const res = await fetch(`https://api.github.com/repos/${repo}/issues`, {
+      method: "POST",
+      headers: {
+        Accept: "application/vnd.github+json",
+        Authorization: `Bearer ${token}`,
+        "X-GitHub-Api-Version": "2022-11-28",
+      },
+      body: JSON.stringify({ title, body, labels }),
+    });
+    if (!res.ok) {
+      const text = await res.text().catch(() => "");
+      return { ok: false, error: `GitHub API returned ${res.status}: ${text}` };
+    }
+    const json = (await res.json()) as { html_url: string };
+    return { ok: true, url: json.html_url };
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : String(err) };
+  }
+}

@@ -1,11 +1,13 @@
 import Link from "next/link";
+import { Layers } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
 import FilterChips from "@/components/FilterChips";
 import RankBadge from "@/components/RankBadge";
 import EmptyState from "@/components/EmptyState";
 import { TableContainer, THead, TBody, TR, TH, TD } from "@/components/Table";
 import { getSessionsList, getVerticals } from "@/lib/queries";
-import { truncate } from "@/lib/format";
+import { getTechStack } from "@/lib/metrics";
+import { truncate, pct } from "@/lib/format";
 
 export default async function SessionsPage({
   searchParams,
@@ -16,6 +18,7 @@ export default async function SessionsPage({
 
   const verticals = await getVerticals(category);
   const sessions = await getSessionsList(category, vertical);
+  const techStack = await getTechStack(category);
 
   const chipItems = [
     { label: "All verticals", href: `/sessions?category=${category}`, active: !vertical },
@@ -32,6 +35,30 @@ export default async function SessionsPage({
         title="Sessions"
         meta={`${sessions.length} recorded agent session${sessions.length === 1 ? "" : "s"}.`}
       />
+
+      {techStack.length > 0 && (
+        <section className="mb-6">
+          <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted">
+            <Layers className="h-3.5 w-3.5" />
+            Recommended stack by vertical
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {techStack.map((t) => (
+              <div
+                key={t.vertical}
+                title={`${t.label}: ${t.vendor} (${pct(t.first_pct)} first pick, ${t.n_sessions} sessions)`}
+                className="rounded-lg border border-border bg-surface px-3 py-2"
+              >
+                <div className="text-[11px] text-muted">{t.label}</div>
+                <div className={`text-sm font-medium ${t.role === "brand" ? "text-accent" : "text-ink"}`}>
+                  {t.vendor} · {pct(t.first_pct)}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
       <FilterChips items={chipItems} />
 
       {sessions.length === 0 ? (
