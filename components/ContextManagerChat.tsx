@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import { Sparkles, Send } from "lucide-react";
+import { Sparkles, Send, User } from "lucide-react";
 
 interface ChatMessage {
   role: "user" | "assistant";
@@ -117,20 +117,23 @@ export default function ContextManagerChat({
   }
 
   return (
-    <div className="flex h-full flex-col rounded-lg border border-border bg-surface">
-      <div ref={scrollRef} className="flex-1 space-y-4 overflow-y-auto p-4">
+    <div className="flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-[0_1px_3px_rgba(0,0,0,0.06),0_8px_24px_rgba(0,0,0,0.04)]">
+      <div ref={scrollRef} className="flex-1 space-y-5 overflow-y-auto p-5">
         {messages.length === 0 && (
-          <div className="flex h-full flex-col items-center justify-center gap-3 text-center">
-            <Sparkles className="h-6 w-6 text-accent" />
+          <div className="flex h-full flex-col items-center justify-center gap-5 text-center">
+            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-accent/25 to-accent/5">
+              <Sparkles className="h-6 w-6 text-accent" />
+            </div>
             {suggestionChips && suggestionChips.length > 0 && (
-              <div className="mt-1 flex max-w-lg flex-wrap justify-center gap-1.5">
+              <div className="grid w-full max-w-xl grid-cols-1 gap-2 sm:grid-cols-2">
                 {suggestionChips.map((c) => (
                   <button
                     key={c.label}
                     type="button"
                     onClick={() => handleSend(c.prompt)}
-                    className="rounded-full border border-border bg-bg px-2.5 py-1 text-[11px] text-muted transition hover:border-accent hover:text-accent"
+                    className="group flex items-center gap-2 rounded-xl border border-border bg-bg px-3.5 py-2.5 text-left text-xs font-medium text-ink transition hover:-translate-y-0.5 hover:border-accent/50 hover:bg-accent-soft hover:shadow-md"
                   >
+                    <Sparkles className="h-3.5 w-3.5 shrink-0 text-muted transition group-hover:text-accent" />
                     {c.label}
                   </button>
                 ))}
@@ -140,15 +143,24 @@ export default function ContextManagerChat({
         )}
 
         {messages.map((m, i) => (
-          <div key={i} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
+          <div key={i} className={`flex items-end gap-2.5 ${m.role === "user" ? "flex-row-reverse" : "flex-row"}`}>
             <div
-              className={`max-w-[80%] rounded-lg px-4 py-2.5 text-sm whitespace-pre-wrap ${
-                m.role === "user" ? "bg-accent text-accent-ink" : "bg-bg text-ink border border-border"
+              className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${
+                m.role === "user" ? "bg-accent text-accent-ink" : "bg-accent-soft text-accent"
+              }`}
+            >
+              {m.role === "user" ? <User className="h-3.5 w-3.5" /> : <Sparkles className="h-3.5 w-3.5" />}
+            </div>
+            <div
+              className={`max-w-[78%] whitespace-pre-wrap rounded-2xl px-4 py-2.5 text-sm leading-relaxed shadow-sm ${
+                m.role === "user"
+                  ? "rounded-br-sm bg-accent text-accent-ink"
+                  : "rounded-bl-sm border border-border bg-bg text-ink"
               }`}
             >
               {m.content}
               {m.sources && m.sources.length > 0 && (
-                <div className="mt-2 flex flex-wrap gap-1 border-t border-border/50 pt-2">
+                <div className="mt-2.5 flex flex-wrap gap-1 border-t border-border/50 pt-2">
                   {m.sources.map((s) => (
                     <span
                       key={s.session_id}
@@ -164,8 +176,15 @@ export default function ContextManagerChat({
         ))}
 
         {loading && (
-          <div className="flex justify-start">
-            <div className="rounded-lg border border-border bg-bg px-4 py-2.5 text-sm text-muted">Thinking…</div>
+          <div className="flex items-end gap-2.5">
+            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent">
+              <Sparkles className="h-3.5 w-3.5" />
+            </div>
+            <div className="flex items-center gap-1 rounded-2xl rounded-bl-sm border border-border bg-bg px-4 py-3">
+              <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-muted [animation-delay:-0.3s]" />
+              <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-muted [animation-delay:-0.15s]" />
+              <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-muted" />
+            </div>
           </div>
         )}
 
@@ -176,27 +195,29 @@ export default function ContextManagerChat({
         )}
       </div>
 
-      <div className="flex items-end gap-2 border-t border-border p-3">
-        <textarea
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          onKeyDown={handleKeyDown}
-          rows={1}
-          placeholder={
-            rotatingPlaceholders && rotatingPlaceholders.length > 0 && messages.length === 0
-              ? rotatingPlaceholders[placeholderIndex % rotatingPlaceholders.length]
-              : `Ask about your visibility in ${brand}…`
-          }
-          className="max-h-32 flex-1 resize-none rounded-lg border border-border bg-bg px-3 py-2 text-sm text-ink placeholder-muted focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
-        />
-        <button
-          type="button"
-          onClick={() => handleSend()}
-          disabled={loading || !input.trim()}
-          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent text-accent-ink transition hover:bg-accent/90 disabled:opacity-40"
-        >
-          <Send className="h-4 w-4" />
-        </button>
+      <div className="border-t border-border bg-bg/40 p-3">
+        <div className="flex items-end gap-2 rounded-2xl border border-border bg-surface p-1.5 pl-3 shadow-sm transition focus-within:border-accent/60 focus-within:ring-2 focus-within:ring-accent/15">
+          <textarea
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={handleKeyDown}
+            rows={1}
+            placeholder={
+              rotatingPlaceholders && rotatingPlaceholders.length > 0 && messages.length === 0
+                ? rotatingPlaceholders[placeholderIndex % rotatingPlaceholders.length]
+                : `Ask about your visibility in ${brand}…`
+            }
+            className="max-h-32 flex-1 resize-none bg-transparent py-2 text-sm text-ink placeholder-muted outline-none"
+          />
+          <button
+            type="button"
+            onClick={() => handleSend()}
+            disabled={loading || !input.trim()}
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent text-accent-ink transition hover:scale-105 hover:bg-accent/90 disabled:scale-100 disabled:opacity-40"
+          >
+            <Send className="h-4 w-4" />
+          </button>
+        </div>
       </div>
     </div>
   );

@@ -48,5 +48,8 @@ declare module "lucide-react" {
   export const MapPin: any;
   export const Quote: any;
   export const Radar: any;
+  export const TrendingUp: any;
+  export const ShoppingBag: any;
+  export const User: any;
   export default ReactComponent;
 }

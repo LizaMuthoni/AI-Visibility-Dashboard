@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Globe2, Quote, Radar, Pin, X } from "lucide-react";
+import { ArrowRight, Radar, Pin, X, Wrench, Layers } from "lucide-react";
 import {
   Bar,
   BarChart,
@@ -18,10 +18,10 @@ import {
 import Collapsible from "./Collapsible";
 import EmptyState from "./EmptyState";
 import StatTile from "./StatTile";
-import TagChip from "./TagChip";
 import TrendChart from "./TrendChart";
 import { Skeleton, SkeletonLines } from "./Skeleton";
-import type { OverviewMetrics, EntityVisibility, AgentMetrics, SourceDomainMetrics, PageMetrics } from "@/lib/metrics";
+import type { OverviewMetrics, EntityVisibility, AgentMetrics, SourceDomainMetrics, PageMetrics, VisibilityByVertical } from "@/lib/metrics";
+import type { VerticalRow } from "@/lib/queries";
 
 function pct(n: number): string {
   return `${Math.round(n * 100)}%`;
@@ -42,6 +42,13 @@ interface AnalyticsData {
   agents: AgentMetrics[];
   sources: SourceDomainMetrics[];
   pages: PageMetrics[];
+  byVertical: VisibilityByVertical[];
+  verticals: VerticalRow[];
+}
+
+interface FixSummary {
+  total: number;
+  byStatus: { open: number; in_progress: number; done: number; ignored: number };
 }
 
 interface MetricsSnapshot {
@@ -65,6 +72,7 @@ interface DashboardPin {
 export default function AnalyticsView({ category }: { category: string }) {
   const [data, setData] = useState<AnalyticsData | null>(null);
   const [snapshots, setSnapshots] = useState<MetricsSnapshot[]>([]);
+  const [fixSummary, setFixSummary] = useState<FixSummary | null>(null);
   const [pins, setPins] = useState<DashboardPin[]>([]);
   const [loading, setLoading] = useState(true);
   const [pinning, setPinning] = useState(false);
@@ -81,14 +89,17 @@ export default function AnalyticsView({ category }: { category: string }) {
     Promise.all([
       fetch(`/api/analytics?category=${encodeURIComponent(category)}`).then((res) => res.json()),
       fetch(`/api/metrics-history?category=${encodeURIComponent(category)}`).then((res) => res.json()),
+      fetch(`/api/fixes/summary?category=${encodeURIComponent(category)}`).then((res) => res.json()),
     ])
-      .then(([analyticsJson, historyJson]) => {
+      .then(([analyticsJson, historyJson, fixJson]) => {
         setData(analyticsJson);
         setSnapshots(historyJson?.snapshots ?? []);
+        setFixSummary(fixJson?.ok ? { total: fixJson.total, byStatus: fixJson.byStatus } : null);
       })
       .catch(() => {
         setData(null);
         setSnapshots([]);
+        setFixSummary(null);
       })
       .finally(() => setLoading(false));
     loadPins();
@@ -147,7 +158,7 @@ export default function AnalyticsView({ category }: { category: string }) {
     );
   }
 
-  const { overview, visibility, agents, sources, pages } = data;
+  const { overview, visibility, agents, pages, byVertical, verticals } = data;
   const topVisibility = visibility.slice(0, 6);
   const visibilityChartData = topVisibility.map((e) => ({
     name: e.name.length > 14 ? `${e.name.slice(0, 13)}…` : e.name,
@@ -156,8 +167,31 @@ export default function AnalyticsView({ category }: { category: string }) {
     isBrand: e.entity_id === overview.brand_entity_id,
   }));
   const agentChartData = agents.map((a) => ({ name: a.agent, value: a.count }));
-  const topCitations = [...sources].sort((a, b) => b.pct_cited - a.pct_cited).slice(0, 6);
   const topPages = pages.slice(0, 6);
+
+  const labelBySlug = new Map(verticals.map((v) => [v.slug, v.name]));
+  const verticalChartData = byVertical
+    .filter((v) => v.n_sessions > 0 && v.entities.length > 0)
+    .map((v) => {
+      const brandEntity = v.entities.find((e) => e.role === "brand");
+      const topEntity = v.entities[0];
+      const label = labelBySlug.get(v.vertical) ?? v.vertical;
+      return {
+        name: label.length > 16 ? `${label.slice(0, 15)}…` : label,
+        Brand: Math.round((brandEntity?.first_pct ?? 0) * 100),
+        "Top competitor": brandEntity?.entity_id === topEntity.entity_id ? 0 : Math.round(topEntity.first_pct * 100),
+        topName: topEntity.name,
+      };
+    });
+
+  const fixDonutData = fixSummary
+    ? [
+        { name: "Open", value: fixSummary.byStatus.open, color: "var(--k-accent)" },
+        { name: "In progress", value: fixSummary.byStatus.in_progress, color: "var(--k-warning)" },
+        { name: "Done", value: fixSummary.byStatus.done, color: "var(--k-positive)" },
+        { name: "Ignored", value: fixSummary.byStatus.ignored, color: "var(--k-chart-seen)" },
+      ].filter((d) => d.value > 0)
+    : [];
 
   return (
     <div>
@@ -186,29 +220,12 @@ export default function AnalyticsView({ category }: { category: string }) {
       </div>
 
       <div className="mt-6 space-y-4">
-        <Collapsible
-          title="Visibility over time"
-          defaultOpen
-          meta={<span className="text-xs text-muted">{snapshots.length} data point{snapshots.length === 1 ? "" : "s"}</span>}
-        >
-          {snapshots.length < 2 ? (
-            <EmptyState
-              title="Not enough history yet"
-              message="Each ingest + aggregate run adds one data point here - check back after the next run to see a trend."
-            />
-          ) : (
-            <TrendChart
-              points={snapshots.map((s) => ({ date: s.computed_at, firstPct: s.brand_first_pct, seenPct: s.brand_seen_pct }))}
-            />
-          )}
-        </Collapsible>
-
-        <Collapsible
-          title="Answer engine insights"
-          defaultOpen
-          meta={<span className="text-xs text-muted">Visibility · Platforms · Citation</span>}
-        >
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <div id="answer-engine-insights">
+          <Collapsible
+            title="Answer engine insights"
+            defaultOpen
+            meta={<span className="text-xs text-muted">Visibility by vendor</span>}
+          >
             <div className="rounded-lg border border-border bg-bg p-4">
               <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted">
                 <Radar className="h-3.5 w-3.5" />
@@ -248,121 +265,216 @@ export default function AnalyticsView({ category }: { category: string }) {
                 </div>
               )}
             </div>
+          </Collapsible>
+        </div>
 
-            <div className="rounded-lg border border-border bg-bg p-4">
-              <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted">
-                <Globe2 className="h-3.5 w-3.5" />
-                Platforms
-              </div>
-              <p className="mt-1 text-xs text-muted">Which coding agent ran each session, by share of total.</p>
-              {agentChartData.length === 0 ? (
-                <EmptyState title="No agent data yet" />
-              ) : (
-                <div className="mt-3 flex h-64 items-center rounded-lg border border-border bg-surface p-2">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <PieChart>
-                      <Pie
-                        data={agentChartData}
-                        dataKey="value"
-                        nameKey="name"
-                        innerRadius="45%"
-                        outerRadius="80%"
-                        paddingAngle={2}
-                      >
-                        {agentChartData.map((_, i) => (
-                          <Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} />
-                        ))}
-                      </Pie>
-                      <Tooltip
-                        contentStyle={{
-                          background: "var(--k-popover)",
-                          border: "1px solid var(--k-border)",
-                          borderRadius: 8,
-                          fontSize: 12,
-                        }}
+        <div id="agent-analytics">
+          <Collapsible
+            title="Agent analytics"
+            defaultOpen
+            meta={<span className="text-xs text-muted">Which coding agent ran each session</span>}
+          >
+            {agentChartData.length === 0 ? (
+              <EmptyState title="No agent data yet" />
+            ) : (
+              <div className="flex h-64 items-center rounded-lg border border-border bg-surface p-2">
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie
+                      data={agentChartData}
+                      dataKey="value"
+                      nameKey="name"
+                      innerRadius="45%"
+                      outerRadius="80%"
+                      paddingAngle={2}
+                    >
+                      {agentChartData.map((_, i) => (
+                        <Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} />
+                      ))}
+                    </Pie>
+                    <Tooltip
+                      contentStyle={{
+                        background: "var(--k-popover)",
+                        border: "1px solid var(--k-border)",
+                        borderRadius: 8,
+                        fontSize: 12,
+                      }}
+                    />
+                  </PieChart>
+                </ResponsiveContainer>
+                <div className="shrink-0 space-y-1.5 pr-2 text-xs">
+                  {agentChartData.map((a, i) => (
+                    <div key={a.name} className="flex items-center gap-1.5">
+                      <span
+                        className="h-2 w-2 shrink-0 rounded-full"
+                        style={{ backgroundColor: PIE_COLORS[i % PIE_COLORS.length] }}
                       />
-                    </PieChart>
-                  </ResponsiveContainer>
-                  <div className="shrink-0 space-y-1.5 pr-2 text-xs">
-                    {agentChartData.map((a, i) => (
-                      <div key={a.name} className="flex items-center gap-1.5">
-                        <span
-                          className="h-2 w-2 shrink-0 rounded-full"
-                          style={{ backgroundColor: PIE_COLORS[i % PIE_COLORS.length] }}
-                        />
-                        <span className="text-ink">{a.name}</span>
-                        <span className="text-muted">{a.value}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-
-            <div className="rounded-lg border border-border bg-bg p-4 lg:col-span-2">
-              <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted">
-                <Quote className="h-3.5 w-3.5" />
-                Citation
-              </div>
-              <p className="mt-1 text-xs text-muted">Sources agents cite most often when answering.</p>
-              {topCitations.length === 0 ? (
-                <EmptyState title="No sources read yet" />
-              ) : (
-                <div className="mt-3 divide-y divide-border rounded-lg border border-border bg-surface">
-                  {topCitations.map((s) => (
-                    <div key={s.domain} className="flex items-center justify-between gap-3 px-3 py-2">
-                      <div className="flex min-w-0 items-center gap-2">
-                        <span className="truncate text-xs text-ink">{s.domain}</span>
-                        <TagChip tag={s.tag} label={s.label} />
-                      </div>
-                      <span className="shrink-0 text-[11px] tabular-nums text-muted">{pct(s.pct_cited)} cited</span>
+                      <span className="text-ink">{a.name}</span>
+                      <span className="text-muted">{a.value}</span>
                     </div>
                   ))}
                 </div>
-              )}
-            </div>
-          </div>
-        </Collapsible>
+              </div>
+            )}
+          </Collapsible>
+        </div>
 
-        <Collapsible
-          title="Pages"
-          meta={
-            <Link
-              href={`/pages?category=${category}`}
-              className="flex items-center gap-1 text-xs font-medium text-accent hover:underline"
-            >
-              View all pages <ArrowRight size={12} />
-            </Link>
-          }
-        >
-          {topPages.length === 0 ? (
-            <EmptyState title="No pages read yet" />
-          ) : (
-            <div className="divide-y divide-border rounded-lg border border-border bg-surface">
-              {topPages.map((p) => (
-                <div key={p.url} className="flex items-center justify-between gap-3 px-4 py-2.5">
-                  <span className="truncate text-sm text-ink" title={p.url}>
-                    {p.url.replace(/^https?:\/\//, "")}
-                  </span>
-                  <span className="shrink-0 text-xs tabular-nums text-muted">{p.n_sessions} sessions</span>
+        <div id="visibility-trends">
+          <Collapsible
+            title="Visibility trends"
+            defaultOpen
+            meta={<span className="text-xs text-muted">{snapshots.length} data point{snapshots.length === 1 ? "" : "s"}</span>}
+          >
+            {snapshots.length < 2 ? (
+              <EmptyState
+                title="Not enough history yet"
+                message="Each ingest + aggregate run adds one data point here - check back after the next run to see a trend."
+              />
+            ) : (
+              <TrendChart
+                points={snapshots.map((s) => ({ date: s.computed_at, firstPct: s.brand_first_pct, seenPct: s.brand_seen_pct }))}
+              />
+            )}
+          </Collapsible>
+        </div>
+
+        <div id="pages-analytics">
+          <Collapsible
+            title="Pages"
+            meta={
+              <Link
+                href={`/pages?category=${category}`}
+                className="flex items-center gap-1 text-xs font-medium text-accent hover:underline"
+              >
+                View all pages <ArrowRight size={12} />
+              </Link>
+            }
+          >
+            {topPages.length === 0 ? (
+              <EmptyState title="No pages read yet" />
+            ) : (
+              <div className="divide-y divide-border rounded-lg border border-border bg-surface">
+                {topPages.map((p) => (
+                  <div key={p.url} className="flex items-center justify-between gap-3 px-4 py-2.5">
+                    <span className="truncate text-sm text-ink" title={p.url}>
+                      {p.url.replace(/^https?:\/\//, "")}
+                    </span>
+                    <span className="shrink-0 text-xs tabular-nums text-muted">{p.n_sessions} sessions</span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </Collapsible>
+        </div>
+
+        <div id="vertical-breakdown">
+          <Collapsible
+            title="Vertical breakdown"
+            meta={
+              <Link
+                href={`/competitors?category=${category}`}
+                className="flex items-center gap-1 text-xs font-medium text-accent hover:underline"
+              >
+                Full heatmap <ArrowRight size={12} />
+              </Link>
+            }
+          >
+            <p className="mb-2 flex items-center gap-1.5 text-xs text-muted">
+              <Layers className="h-3.5 w-3.5" />
+              Brand's first-pick rate vs. the current leader, per vertical/use case.
+            </p>
+            {verticalChartData.length === 0 ? (
+              <EmptyState title="No vertical data yet" />
+            ) : (
+              <div className="h-64 rounded-lg border border-border bg-surface p-2">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={verticalChartData} margin={{ left: 0, right: 16 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="var(--k-border)" />
+                    <XAxis dataKey="name" stroke="var(--k-muted)" fontSize={11} interval={0} angle={-20} textAnchor="end" height={50} />
+                    <YAxis domain={[0, 100]} tickFormatter={(v) => `${v}%`} stroke="var(--k-muted)" fontSize={11} width={36} />
+                    <Tooltip
+                      contentStyle={{
+                        background: "var(--k-popover)",
+                        border: "1px solid var(--k-border)",
+                        borderRadius: 8,
+                        fontSize: 12,
+                      }}
+                      formatter={(value) => `${value}%`}
+                    />
+                    <Bar dataKey="Brand" fill="var(--k-accent)" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="Top competitor" fill="var(--k-chart-neutral)" radius={[4, 4, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            )}
+          </Collapsible>
+        </div>
+
+        <div id="fix-progress">
+          <Collapsible
+            title="Fix progress"
+            meta={
+              <Link
+                href={`/fixes?category=${category}`}
+                className="flex items-center gap-1 text-xs font-medium text-accent hover:underline"
+              >
+                View fix list <ArrowRight size={12} />
+              </Link>
+            }
+          >
+            <p className="mb-2 flex items-center gap-1.5 text-xs text-muted">
+              <Wrench className="h-3.5 w-3.5" />
+              How many prioritized fixes are open, in progress, done, or ignored.
+            </p>
+            {!fixSummary || fixSummary.total === 0 ? (
+              <EmptyState title="No fixes generated yet" />
+            ) : (
+              <div className="flex h-48 items-center rounded-lg border border-border bg-surface p-2">
+                <ResponsiveContainer width="50%" height="100%">
+                  <PieChart>
+                    <Pie data={fixDonutData} dataKey="value" nameKey="name" innerRadius="50%" outerRadius="85%" paddingAngle={2}>
+                      {fixDonutData.map((d) => (
+                        <Cell key={d.name} fill={d.color} />
+                      ))}
+                    </Pie>
+                    <Tooltip
+                      contentStyle={{
+                        background: "var(--k-popover)",
+                        border: "1px solid var(--k-border)",
+                        borderRadius: 8,
+                        fontSize: 12,
+                      }}
+                    />
+                  </PieChart>
+                </ResponsiveContainer>
+                <div className="shrink-0 space-y-1.5 text-xs">
+                  {fixDonutData.map((d) => (
+                    <div key={d.name} className="flex items-center gap-1.5">
+                      <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: d.color }} />
+                      <span className="text-ink">{d.name}</span>
+                      <span className="text-muted">{d.value}</span>
+                    </div>
+                  ))}
+                  <div className="pt-1 text-muted">{fixSummary.total} total</div>
                 </div>
-              ))}
-            </div>
-          )}
-        </Collapsible>
+              </div>
+            )}
+          </Collapsible>
+        </div>
 
-        <Collapsible
-          title="Dashboards"
-          meta={
-            <button
-              type="button"
-              onClick={handlePin}
-              disabled={pinning}
-              className="flex items-center gap-1 text-xs font-medium text-accent hover:underline disabled:opacity-50"
-            >
-              <Pin size={12} />
-              Pin this view
-            </button>
+        <div id="dashboards-analytics">
+          <Collapsible
+            title="Dashboards"
+            meta={
+              <button
+                type="button"
+                onClick={handlePin}
+                disabled={pinning}
+                className="flex items-center gap-1 text-xs font-medium text-accent hover:underline disabled:opacity-50"
+              >
+                <Pin size={12} />
+                Pin this view
+              </button>
           }
         >
           {pins.length === 0 ? (
@@ -393,6 +505,7 @@ export default function AnalyticsView({ category }: { category: string }) {
             </div>
           )}
         </Collapsible>
+        </div>
       </div>
     </div>
   );

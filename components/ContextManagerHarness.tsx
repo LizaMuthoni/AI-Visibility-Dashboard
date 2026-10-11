@@ -13,11 +13,25 @@ import {
   Sparkles,
   LayoutGrid,
   ChevronDown,
+  Radar,
+  TrendingUp,
+  Wrench,
+  Pin,
 } from "lucide-react";
 import ContextManagerChat from "./ContextManagerChat";
 import ConnectToolsPanel from "./ConnectToolsPanel";
 import AnalyticsView from "./AnalyticsView";
 import { SkeletonLines } from "./Skeleton";
+
+const ANALYTICS_SECTIONS: { id: string; label: string; icon: ComponentType<{ className?: string }> }[] = [
+  { id: "answer-engine-insights", label: "Answer engine insights", icon: Radar },
+  { id: "agent-analytics", label: "Agent analytics", icon: Bot },
+  { id: "visibility-trends", label: "Visibility trends", icon: TrendingUp },
+  { id: "pages-analytics", label: "Pages", icon: FileText },
+  { id: "vertical-breakdown", label: "Vertical breakdown", icon: Layers },
+  { id: "fix-progress", label: "Fix progress", icon: Wrench },
+  { id: "dashboards-analytics", label: "Dashboards", icon: Pin },
+];
 
 const EXAMPLE_PROMPTS: { label: string; prompt: string }[] = [
   { label: "Overall visibility", prompt: "Summarize this category's overall visibility and the key headline stats." },
@@ -219,10 +233,12 @@ export default function ContextManagerHarness({ category, brand }: { category: s
     setTimeout(() => setBuildAgentMsg(null), 4000);
   }
 
+  function scrollToSection(id: string) {
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
   return (
     <div className="flex h-[calc(100vh-160px)] flex-col gap-3">
-      <ConnectToolsPanel category={category} />
-
       <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 lg:grid-cols-[240px_1fr]">
         <aside className="flex flex-col gap-5 overflow-y-auto rounded-lg border border-border bg-surface p-4">
           <div className="space-y-2">
@@ -258,20 +274,22 @@ export default function ContextManagerHarness({ category, brand }: { category: s
             </button>
           </div>
 
-          <SidebarSection
-            icon={Folder}
-            title="Projects"
-            action={
-              <button
-                type="button"
-                onClick={() => setAddingProject((v) => !v)}
-                className="text-muted transition hover:text-accent"
-                aria-label="New project"
+          {view === "workspace" ? (
+            <>
+              <SidebarSection
+                icon={Folder}
+                title="Projects"
+                action={
+                  <button
+                    type="button"
+                    onClick={() => setAddingProject((v) => !v)}
+                    className="text-muted transition hover:text-accent"
+                    aria-label="New project"
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                  </button>
+                }
               >
-                <Plus className="h-3.5 w-3.5" />
-              </button>
-            }
-          >
             {addingProject && (
               <div className="mb-2 flex gap-1 px-2">
                 <input
@@ -385,6 +403,22 @@ export default function ContextManagerHarness({ category, brand }: { category: s
               </div>
             )}
           </SidebarSection>
+            </>
+          ) : (
+            <nav className="space-y-0.5">
+              {ANALYTICS_SECTIONS.map(({ id, label, icon: Icon }) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => scrollToSection(id)}
+                  className="flex w-full items-center gap-2.5 rounded-md px-2 py-2 text-left text-sm text-ink transition hover:bg-bg"
+                >
+                  <Icon className="h-3.5 w-3.5 shrink-0 text-muted" />
+                  {label}
+                </button>
+              ))}
+            </nav>
+          )}
         </aside>
 
         {view === "analytics" ? (
@@ -393,7 +427,7 @@ export default function ContextManagerHarness({ category, brand }: { category: s
           </div>
         ) : (
           <div className="flex min-h-0 flex-col gap-2">
-            <h2 className="text-lg font-semibold text-ink">What do you want to know?</h2>
+            <h2 className="text-center text-3xl font-semibold tracking-tight text-ink">What do you want to know?</h2>
             <div className="min-h-0 flex-1">
               <ContextManagerChat
                 key={chatKey}
@@ -426,6 +460,7 @@ export default function ContextManagerHarness({ category, brand }: { category: s
                 <Bot className="h-3.5 w-3.5" />
                 Build Agent
               </button>
+              <ConnectToolsPanel category={category} />
               {buildAgentMsg && <span className="text-xs text-muted">{buildAgentMsg}</span>}
             </div>
           </div>

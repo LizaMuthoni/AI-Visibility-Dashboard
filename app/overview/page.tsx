@@ -71,12 +71,13 @@ export default async function OverviewPage({
   return (
     <div className="p-8">
       <PageHeader
+        compact
         title={`${overview.brand_name} · AI coding agent visibility`}
         meta={metaLine}
         right={<DataFreshness computedAt={runDate} />}
       />
 
-      <div className="mt-4">
+      <div className="mt-2">
         <OverviewRagPanel category={category} brand={overview.brand_name} />
       </div>
 

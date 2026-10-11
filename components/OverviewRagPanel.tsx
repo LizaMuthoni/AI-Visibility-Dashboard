@@ -22,9 +22,9 @@ export default function OverviewRagPanel({ category, brand }: { category: string
   const [pendingPrompt, setPendingPrompt] = useState<string | null>(null);
 
   return (
-    <div>
-      <h2 className="mb-2 text-lg font-semibold text-ink">What do you want to know?</h2>
-      <div className="h-[260px]">
+    <div className="mx-auto max-w-3xl py-4">
+      <h2 className="mb-4 text-center text-3xl font-semibold tracking-tight text-ink">What do you want to know?</h2>
+      <div className="h-[320px]">
         <ContextManagerChat
           category={category}
           brand={brand}

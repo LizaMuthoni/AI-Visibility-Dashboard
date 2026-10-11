@@ -14,13 +14,12 @@ interface Provider {
   accountLabel: string | null;
 }
 
-/** Always-visible "Connect tools" banner + expandable panel. Slack starts a
- *  real OAuth flow that redirects all the way through Slack and back,
- *  landing here with a success/error message. Claude/Codex show a live
- *  status badge based on whether their API key is configured on the
- *  server; MCP/VS Code are honest "Coming soon" placeholders with no
- *  backend yet. Never permanently hides itself, so it stays discoverable
- *  across every brand. */
+/** Compact "Connect tools" button + popover (sits beside Build Agent in the
+ *  Context Manager footer). Slack starts a real OAuth flow that redirects
+ *  all the way through Slack and back, landing here with a success/error
+ *  message. Claude/Codex show a live status badge based on whether their
+ *  API key is configured on the server; MCP/VS Code are honest "Coming
+ *  soon" placeholders with no backend yet. */
 export default function ConnectToolsPanel({ category }: { category: string }) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -72,85 +71,84 @@ export default function ConnectToolsPanel({ category }: { category: string }) {
   const connectedCount = providers.filter((p) => p.connected).length;
 
   return (
-    <div className="mb-3 rounded-lg border border-border bg-surface">
-      {flash && (
-        <div
-          className={`flex items-center gap-2 border-b border-border px-4 py-2 text-xs font-medium ${
-            flash.type === "success" ? "bg-positive/10 text-positive" : "bg-warning/10 text-warning"
-          }`}
-        >
-          {flash.type === "success" && <CheckCircle2 className="h-3.5 w-3.5" />}
-          {flash.message}
-          <button type="button" onClick={() => setFlash(null)} className="ml-auto">
-            <X className="h-3.5 w-3.5" />
-          </button>
-        </div>
-      )}
-
-      <div className="flex items-center gap-3 px-4 py-2.5">
-        <Plug className="h-4 w-4 shrink-0 text-accent" />
-        <p className="flex-1 text-xs text-ink">
-          GEO Radarr works better connected to all of your tools.{" "}
-          <span className="text-muted">{connectedCount}/{providers.length || 5} connected</span>
-        </p>
-        <button
-          type="button"
-          onClick={() => setExpanded((v) => !v)}
-          className="rounded-full border border-border px-3 py-1 text-xs font-medium text-ink transition hover:border-accent hover:text-accent"
-        >
-          {expanded ? "Hide tools" : "Connect tools"}
-        </button>
-      </div>
+    <div className="relative inline-block">
+      <button
+        type="button"
+        onClick={() => setExpanded((v) => !v)}
+        className="flex items-center gap-1.5 rounded-lg border border-border bg-surface px-3 py-2 text-xs font-medium text-ink transition hover:border-accent hover:text-accent"
+      >
+        <Plug className="h-3.5 w-3.5" />
+        Connect tools
+        <span className="text-muted">
+          {connectedCount}/{providers.length || 5}
+        </span>
+      </button>
 
       {expanded && (
-        <div className="grid grid-cols-1 gap-2 border-t border-border p-3 sm:grid-cols-2">
-          {providers.map((p) => (
-            <div key={p.id} className="flex items-start gap-2 rounded-lg border border-border bg-bg p-2.5">
-              <CheckCircle2
-                className={`mt-0.5 h-4 w-4 shrink-0 ${p.connected ? "text-positive" : "text-muted"}`}
-              />
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-1.5">
-                  <span className="text-xs font-medium text-ink">{p.name}</span>
-                  <span
-                    className={`rounded-full px-1.5 py-0.5 text-[10px] font-medium ${
-                      p.connected ? "bg-positive/15 text-positive" : "bg-border text-muted"
-                    }`}
-                  >
-                    {p.connected ? "Connected" : "Not connected"}
-                  </span>
-                </div>
-                <p className="mt-0.5 text-[11px] text-muted">
-                  {p.connected && p.accountLabel ? `${p.accountLabel} - ` : ""}
-                  {p.description}
-                </p>
-                <div className="mt-1.5">
-                  {p.kind === "status" ? (
-                    <span className="text-[11px] text-muted">
-                      {p.connected ? "Detected from server config" : "Coming soon"}
+        <div className="absolute bottom-full left-0 z-20 mb-2 w-[min(90vw,560px)] rounded-lg border border-border bg-popover shadow-xl">
+          {flash && (
+            <div
+              className={`flex items-center gap-2 border-b border-border px-4 py-2 text-xs font-medium ${
+                flash.type === "success" ? "bg-positive/10 text-positive" : "bg-warning/10 text-warning"
+              }`}
+            >
+              {flash.type === "success" && <CheckCircle2 className="h-3.5 w-3.5" />}
+              {flash.message}
+              <button type="button" onClick={() => setFlash(null)} className="ml-auto">
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 gap-2 p-3 sm:grid-cols-2">
+            {providers.map((p) => (
+              <div key={p.id} className="flex items-start gap-2 rounded-lg border border-border bg-bg p-2.5">
+                <CheckCircle2
+                  className={`mt-0.5 h-4 w-4 shrink-0 ${p.connected ? "text-positive" : "text-muted"}`}
+                />
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-xs font-medium text-ink">{p.name}</span>
+                    <span
+                      className={`rounded-full px-1.5 py-0.5 text-[10px] font-medium ${
+                        p.connected ? "bg-positive/15 text-positive" : "bg-border text-muted"
+                      }`}
+                    >
+                      {p.connected ? "Connected" : "Not connected"}
                     </span>
-                  ) : p.connected ? (
-                    <button
-                      type="button"
-                      onClick={() => handleDisconnect(p.id)}
-                      className="text-[11px] font-medium text-muted underline hover:text-ink"
-                    >
-                      Disconnect
-                    </button>
-                  ) : p.configured ? (
-                    <a
-                      href={`/api/integrations/${p.id}/connect?category=${encodeURIComponent(category)}`}
-                      className="inline-block rounded-full bg-accent px-2.5 py-1 text-[11px] font-medium text-accent-ink hover:bg-accent/90"
-                    >
-                      Connect
-                    </a>
-                  ) : (
-                    <span className="text-[11px] text-muted">Not configured yet</span>
-                  )}
+                  </div>
+                  <p className="mt-0.5 text-[11px] text-muted">
+                    {p.connected && p.accountLabel ? `${p.accountLabel} - ` : ""}
+                    {p.description}
+                  </p>
+                  <div className="mt-1.5">
+                    {p.kind === "status" ? (
+                      <span className="text-[11px] text-muted">
+                        {p.connected ? "Detected from server config" : "Coming soon"}
+                      </span>
+                    ) : p.connected ? (
+                      <button
+                        type="button"
+                        onClick={() => handleDisconnect(p.id)}
+                        className="text-[11px] font-medium text-muted underline hover:text-ink"
+                      >
+                        Disconnect
+                      </button>
+                    ) : p.configured ? (
+                      <a
+                        href={`/api/integrations/${p.id}/connect?category=${encodeURIComponent(category)}`}
+                        className="inline-block rounded-full bg-accent px-2.5 py-1 text-[11px] font-medium text-accent-ink hover:bg-accent/90"
+                      >
+                        Connect
+                      </a>
+                    ) : (
+                      <span className="text-[11px] text-muted">Not configured yet</span>
+                    )}
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       )}
     </div>

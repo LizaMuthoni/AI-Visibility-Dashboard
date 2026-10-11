@@ -14,6 +14,7 @@ export default async function ContextManagerPage({
   return (
     <div className="p-8">
       <PageHeader
+        compact
         title="Context Manager"
         meta="Ask questions about this category's AI-agent recommendation data - answers are grounded in the actual sessions ingested below."
       />
