@@ -16,10 +16,10 @@ export default function MarketingNav() {
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 overflow-x-auto px-6">
         <Link href="/" className="flex shrink-0 items-center gap-2">
           <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded bg-accent text-sm font-bold text-accent-ink">
-            G
+            A
           </div>
           <span className="whitespace-nowrap text-[15px] font-semibold tracking-tight text-ink">
-            GEO Radarr
+            Agent Squared
           </span>
         </Link>
 

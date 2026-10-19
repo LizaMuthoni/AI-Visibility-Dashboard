@@ -84,9 +84,9 @@ export default function Sidebar({ categories }: { categories: SidebarCategory[] 
     <aside className="flex h-full w-60 shrink-0 flex-col border-r border-border bg-surface">
       <div className="flex items-center gap-2 border-b border-border px-5 py-5">
         <div className="flex h-6 w-6 items-center justify-center rounded bg-accent text-sm font-bold text-accent-ink">
-          G
+          A
         </div>
-        <span className="text-[15px] font-semibold tracking-tight text-ink">GEO Radarr</span>
+        <span className="text-[15px] font-semibold tracking-tight text-ink">Agent Squared</span>
       </div>
 
       <div className="relative mx-3 mt-4">

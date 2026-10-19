@@ -109,13 +109,6 @@ export default function ContextManagerChat({
     }
   }
 
-  function handleKeyDown(e: React.KeyboardEvent<HTMLTextAreaElement>) {
-    if (e.key === "Enter" && !e.shiftKey) {
-      e.preventDefault();
-      handleSend();
-    }
-  }
-
   return (
     <div className="flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-[0_1px_3px_rgba(0,0,0,0.06),0_8px_24px_rgba(0,0,0,0.04)]">
       <div ref={scrollRef} className="flex-1 space-y-5 overflow-y-auto p-5">
@@ -196,28 +189,40 @@ export default function ContextManagerChat({
       </div>
 
       <div className="border-t border-border bg-bg/40 p-3">
-        <div className="flex items-end gap-2 rounded-2xl border border-border bg-surface p-1.5 pl-3 shadow-sm transition focus-within:border-accent/60 focus-within:ring-2 focus-within:ring-accent/15">
-          <textarea
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            handleSend();
+          }}
+          className="gr-sbar mx-auto w-full max-w-2xl"
+        >
+          <span className="gr-sico" aria-hidden="true">
+            <svg viewBox="0 0 48 48">
+              <circle className="gr-disc" cx="24" cy="24" r="22" />
+              <circle className="gr-ring" cx="24" cy="24" r="22" />
+              <circle className="gr-ring" cx="24" cy="24" r="14" />
+              <circle className="gr-ring" cx="24" cy="24" r="6" />
+              <path className="gr-mini-sweep" d="M24 24L24 2A22 22 0 0 1 43 13Z" fill="var(--k-radar-sweep)" />
+              <circle cx="24" cy="24" r="3" fill="var(--k-accent)" />
+            </svg>
+          </span>
+          <label className="sr-only" htmlFor="context-manager-ask-input">
+            Ask about {brand}&apos;s visibility
+          </label>
+          <input
+            id="context-manager-ask-input"
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            onKeyDown={handleKeyDown}
-            rows={1}
             placeholder={
               rotatingPlaceholders && rotatingPlaceholders.length > 0 && messages.length === 0
                 ? rotatingPlaceholders[placeholderIndex % rotatingPlaceholders.length]
                 : `Ask about your visibility in ${brand}…`
             }
-            className="max-h-32 flex-1 resize-none bg-transparent py-2 text-sm text-ink placeholder-muted outline-none"
           />
-          <button
-            type="button"
-            onClick={() => handleSend()}
-            disabled={loading || !input.trim()}
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent text-accent-ink transition hover:scale-105 hover:bg-accent/90 disabled:scale-100 disabled:opacity-40"
-          >
+          <button type="submit" className="gr-go" aria-label="Ask" disabled={loading || !input.trim()}>
             <Send className="h-4 w-4" />
           </button>
-        </div>
+        </form>
       </div>
     </div>
   );

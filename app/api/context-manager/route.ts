@@ -3,10 +3,10 @@
 // asks an LLM to answer grounded in that context. Powers both the Context
 // Manager page and the Overview page's cross-section chatbox.
 import { NextRequest, NextResponse } from "next/server";
-import OpenAI from "openai";
 import { getCategory, getEntities, getSessionsForContext, getFixes } from "@/lib/queries";
 import { getOverview, getAgents, getVisibility, getSources } from "@/lib/metrics";
 import { getEnv } from "@/lib/env";
+import { getOpenRouterClient, DEFAULT_OPENROUTER_MODEL } from "@/lib/openrouter";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -54,9 +54,9 @@ function retrieveRelevantSessions(category: string, question: string, limit = 8)
 }
 
 export async function POST(req: NextRequest) {
-  if (!getEnv("OPENAI_API_KEY")) {
+  if (!getEnv("OPENROUTER_API_KEY")) {
     return NextResponse.json(
-      { ok: false, error: "OPENAI_API_KEY is not configured on the server." },
+      { ok: false, error: "OPENROUTER_API_KEY is not configured on the server." },
       { status: 500 }
     );
   }
@@ -139,15 +139,15 @@ export async function POST(req: NextRequest) {
     .filter(Boolean)
     .join("\n");
 
-  const systemPrompt = `You are Context Manager, a retrieval-augmented assistant embedded in the GEO Radarr dashboard. Answer the user's question using ONLY the context below, which spans the Overview, Agents, Prompts, Competitors, Sources, Pages, Fix list, and Sessions views for this category. Cite specific sessions/agents/vendors by name when relevant. If the context doesn't contain enough information to answer, say so plainly instead of guessing.
+  const systemPrompt = `You are Context Manager, a retrieval-augmented assistant embedded in the Agent Squared dashboard. Answer the user's question using ONLY the context below, which spans the Overview, Agents, Prompts, Competitors, Sources, Pages, Fix list, and Sessions views for this category. Cite specific sessions/agents/vendors by name when relevant. If the context doesn't contain enough information to answer, say so plainly instead of guessing.
 
 CONTEXT:
 ${contextBlock}`;
 
   try {
-    const client = new OpenAI({ apiKey: getEnv("OPENAI_API_KEY") });
+    const client = getOpenRouterClient();
     const response = await client.chat.completions.create({
-      model: "gpt-4-turbo",
+      model: DEFAULT_OPENROUTER_MODEL,
       messages: [
         { role: "system", content: systemPrompt },
         ...history,

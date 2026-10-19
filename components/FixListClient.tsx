@@ -1,0 +1,104 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { Search } from "lucide-react";
+import FixListRow, { STATUS_LABELS } from "./FixListRow";
+import FixDetailPanel, { FIX_DETAIL_TABS, type FixDetailTab } from "./FixDetailPanel";
+import SidePanel from "./SidePanel";
+import MultiSelect from "./MultiSelect";
+import { TAG_LABELS } from "./TagChip";
+import type { FixRow } from "@/lib/queries";
+import type { FixChartData } from "./FixImpactChart";
+
+interface FixListClientProps {
+  fixes: FixRow[];
+  brand: string;
+  category: string;
+  charts: Record<number, FixChartData | null>;
+  verticalLabels: Record<number, string | null>;
+}
+
+export default function FixListClient({ fixes: initialFixes, brand, category, charts, verticalLabels }: FixListClientProps) {
+  const [fixes, setFixes] = useState(initialFixes);
+  const [query, setQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState<string[]>(["open", "in_progress", "done", "ignored"]);
+  const types = useMemo(() => [...new Set(fixes.map((f) => f.surface_tag).filter(Boolean) as string[])], [fixes]);
+  const [typeFilter, setTypeFilter] = useState<string[]>(types);
+  const [openFixId, setOpenFixId] = useState<number | null>(null);
+  const [tab, setTab] = useState<FixDetailTab>("todo");
+
+  const statusItems = (["open", "in_progress", "done", "ignored"] as const).map((s) => ({ id: s, name: STATUS_LABELS[s] }));
+  const typeItems = types.map((t) => ({ id: t, name: TAG_LABELS[t] ?? t }));
+
+  const filtered = fixes.filter((f) => {
+    if (!statusFilter.includes(f.status)) return false;
+    if (f.surface_tag && typeFilter.length > 0 && !typeFilter.includes(f.surface_tag)) return false;
+    if (query.trim()) {
+      const q = query.trim().toLowerCase();
+      if (!f.title.toLowerCase().includes(q) && !f.action.toLowerCase().includes(q)) return false;
+    }
+    return true;
+  });
+
+  const openFix = fixes.find((f) => f.id === openFixId) ?? null;
+
+  function handleStatusChange(id: number, status: FixRow["status"]) {
+    setFixes((prev) => prev.map((f) => (f.id === id ? { ...f, status } : f)));
+  }
+
+  return (
+    <div>
+      <div className="mb-3 flex flex-wrap items-center gap-2">
+        <label className="flex min-w-[200px] flex-1 items-center gap-2 rounded-md border border-border bg-surface px-2.5 py-1.5">
+          <Search className="h-3.5 w-3.5 shrink-0 text-muted" />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search fixes"
+            className="w-full bg-transparent text-xs text-ink outline-none placeholder-muted"
+          />
+        </label>
+        <MultiSelect label="Status" items={statusItems} selected={statusFilter} onChange={setStatusFilter} />
+        {typeItems.length > 0 && (
+          <MultiSelect label="Types" items={typeItems} selected={typeFilter} onChange={setTypeFilter} />
+        )}
+      </div>
+
+      <div className="overflow-hidden rounded-lg border border-border bg-surface">
+        {filtered.map((f) => (
+          <FixListRow
+            key={f.id}
+            fix={f}
+            verticalLabel={verticalLabels[f.id] ?? null}
+            onOpen={() => {
+              setOpenFixId(f.id);
+              setTab("todo");
+            }}
+          />
+        ))}
+        {filtered.length === 0 && <p className="px-4 py-6 text-center text-sm text-muted">No fixes match these filters.</p>}
+      </div>
+
+      <SidePanel
+        open={!!openFix}
+        onClose={() => setOpenFixId(null)}
+        label={openFix?.title ?? "Fix detail"}
+        tabs={FIX_DETAIL_TABS}
+        activeTab={tab}
+        onTabChange={(k) => setTab(k as FixDetailTab)}
+      >
+        {openFix && (
+          <FixDetailPanel
+            fix={openFix}
+            brand={brand}
+            category={category}
+            chart={charts[openFix.id] ?? null}
+            tab={tab}
+            onStatusChange={(status) => handleStatusChange(openFix.id, status)}
+          />
+        )}
+      </SidePanel>
+    </div>
+  );
+}

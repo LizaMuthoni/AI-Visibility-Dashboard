@@ -41,7 +41,7 @@ jobs:
 
       - name: Run OpenAI agent
         env:
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
         run: npx tsx runner/run-openai.ts --category "${{ github.event.client_payload.category }}" --concurrency 4 || echo "openai run failed, continuing"
 
       - name: Transform (ingest + aggregate + Supabase sync)

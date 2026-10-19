@@ -8,13 +8,14 @@ import EmptyState from "@/components/EmptyState";
 import Collapsible from "@/components/Collapsible";
 import OverviewRagPanel from "@/components/OverviewRagPanel";
 import DataFreshness from "@/components/DataFreshness";
+import VisibilityRadar from "@/components/VisibilityRadar";
 import {
   getOverview,
   getVisibility,
   getVisibilityByVertical,
   getSources,
 } from "@/lib/metrics";
-import { getVerticals, getFixes, getMetricsComputedAt } from "@/lib/queries";
+import { getVerticals, getFixes, getMetricsComputedAt, getEntities } from "@/lib/queries";
 import { pct } from "@/lib/format";
 
 export default async function OverviewPage({
@@ -31,6 +32,8 @@ export default async function OverviewPage({
   const sources = await getSources(category);
   const fixes = (await getFixes(category)).slice(0, 3);
   const runDate = await getMetricsComputedAt(category);
+  const entities = await getEntities(category);
+  const domainByName = new Map(entities.map((e) => [e.name, e.domains[0] ?? null]));
 
   if (!overview) {
     return (
@@ -119,19 +122,39 @@ export default async function OverviewPage({
           {topEntities.length === 0 ? (
             <EmptyState title="No visibility data yet" message="Ingest sessions for this category to see rankings." />
           ) : (
-            <div className="rounded-lg border border-border bg-surface p-2">
-              {topEntities.map((e, i) => (
-                <VisibilityBar
-                  key={e.entity_id}
-                  rank={i + 1}
-                  name={e.name}
-                  firstPct={e.first_pct}
-                  seenPct={e.seen_pct}
-                  sovPct={e.sov_pct}
-                  highlight={e.entity_id === overview.brand_entity_id}
-                  href={`/competitors/${e.entity_id}?category=${category}`}
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-[5fr_7fr] lg:items-center">
+              <div className="rounded-lg border border-border bg-surface p-3">
+                <VisibilityRadar
+                  rows={topEntities.map((e, i) => ({
+                    entityId: e.entity_id,
+                    name: e.name,
+                    domain: domainByName.get(e.name),
+                    rank: i + 1,
+                    first: e.first_pct * 100,
+                    seen: e.seen_pct * 100,
+                    sov: e.sov_pct * 100,
+                    isBrand: e.entity_id === overview.brand_entity_id,
+                  }))}
                 />
-              ))}
+                <p className="mt-2 text-center text-[11px] text-caption">
+                  Closer to the centre = named more often · bigger dot = recommended first more often
+                </p>
+              </div>
+              <div className="rounded-lg border border-border bg-surface p-2">
+                {topEntities.map((e, i) => (
+                  <VisibilityBar
+                    key={e.entity_id}
+                    rank={i + 1}
+                    name={e.name}
+                    domain={domainByName.get(e.name)}
+                    firstPct={e.first_pct}
+                    seenPct={e.seen_pct}
+                    sovPct={e.sov_pct}
+                    highlight={e.entity_id === overview.brand_entity_id}
+                    href={`/competitors/${e.entity_id}?category=${category}`}
+                  />
+                ))}
+              </div>
             </div>
           )}
         </Collapsible>

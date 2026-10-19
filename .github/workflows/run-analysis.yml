@@ -66,14 +66,14 @@ jobs:
       - name: Run OpenAI agent
         if: ${{ github.event.inputs.runner == 'openai' || github.event.inputs.runner == 'both' }}
         env:
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
         run: |
           npx tsx runner/run-openai.ts \
             --category "${{ github.event.inputs.category }}" \
             ${{ github.event.inputs.questions && format('--questions {0}', github.event.inputs.questions) || '' }} \
             --phrasings "${{ github.event.inputs.phrasings }}" \
             --concurrency 4 \
-            --model gpt-4-turbo
+            --model openai/gpt-5.4-mini
 
       - name: Ingest sessions
         run: npm run ingest -- --category "${{ github.event.inputs.category }}"

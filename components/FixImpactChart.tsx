@@ -2,6 +2,11 @@
 
 import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
+export interface FixChartData {
+  title: string;
+  bars: { label: string; value: number; highlight?: boolean }[];
+}
+
 interface FixImpactChartProps {
   bars: { label: string; value: number; highlight?: boolean }[];
 }

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import BrandLogo from "./BrandLogo";
 
 function pct(n: number): string {
   return `${Math.round(n * 100)}%`;
@@ -15,6 +16,7 @@ const FIRST_COLOR_BRAND = "var(--k-accent)";
 
 interface VisibilityBarProps {
   name?: string;
+  domain?: string | null;
   firstPct: number;
   seenPct: number;
   sovPct?: number;
@@ -35,6 +37,7 @@ interface VisibilityBarProps {
  */
 export default function VisibilityBar({
   name,
+  domain,
   firstPct,
   seenPct,
   sovPct,
@@ -50,12 +53,13 @@ export default function VisibilityBar({
 
   const nameEl = name ? (
     <div
-      className={`shrink-0 truncate text-sm ${compact ? "w-24 text-xs" : "w-36"} ${
+      className={`flex min-w-0 shrink-0 items-center gap-1.5 text-sm ${compact ? "w-24 text-xs" : "w-36"} ${
         highlight ? "font-semibold text-accent" : "text-ink"
       } ${href ? "hover:underline" : ""}`}
       title={name}
     >
-      {name}
+      <BrandLogo name={name} domain={domain} size={compact ? 14 : 16} />
+      <span className="truncate">{name}</span>
     </div>
   ) : null;
 

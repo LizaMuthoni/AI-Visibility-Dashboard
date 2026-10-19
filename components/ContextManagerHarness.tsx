@@ -238,7 +238,7 @@ export default function ContextManagerHarness({ category, brand }: { category: s
   }
 
   return (
-    <div className="flex h-[calc(100vh-160px)] flex-col gap-3">
+    <div className="flex h-full min-h-0 flex-col gap-3">
       <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 lg:grid-cols-[240px_1fr]">
         <aside className="flex flex-col gap-5 overflow-y-auto rounded-lg border border-border bg-surface p-4">
           <div className="space-y-2">

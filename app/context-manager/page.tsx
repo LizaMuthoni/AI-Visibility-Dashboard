@@ -12,7 +12,7 @@ export default async function ContextManagerPage({
   const categoryRow = await getCategory(category);
 
   return (
-    <div className="p-8">
+    <div className="flex h-full min-h-0 flex-col p-8">
       <PageHeader
         compact
         title="Context Manager"
@@ -22,7 +22,9 @@ export default async function ContextManagerPage({
       {!categoryRow ? (
         <EmptyState title="No data yet" message="Ingest sessions for this category first." />
       ) : (
-        <ContextManagerHarness category={category} brand={categoryRow.brand} />
+        <div className="min-h-0 flex-1">
+          <ContextManagerHarness category={category} brand={categoryRow.brand} />
+        </div>
       )}
     </div>
   );

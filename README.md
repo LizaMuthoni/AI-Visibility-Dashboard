@@ -1,17 +1,17 @@
-# GEO Radarr
+# Agent Squared
 
-GEO Radarr tracks how AI coding agents recommend vendors when developers ask
+Agent Squared tracks how AI coding agents recommend vendors when developers ask
 them to plan a build.
 
 When a coding agent - Claude Code first, others later - is asked to plan a
 real build ("what should I use to add video transcoding to my Node app?"),
-**which vendor does it recommend, and what did it read to get there?** GEO
-Radarr answers that for *developer* tooling the same way answer-engine
+**which vendor does it recommend, and what did it read to get there?** Agent
+Squared answers that for *developer* tooling the same way answer-engine
 tracking tools do for consumer search: by measuring whether and how often a
 brand gets named when an AI assistant is asked a buying question, and which
 sources it cited along the way.
 
-GEO Radarr replays a fixed set of buyer questions through coding agents running
+Agent Squared replays a fixed set of buyer questions through coding agents running
 in plan mode, logs every source the agent opened along the way and every
 vendor it named, and renders the result as a GEO/AEO-style dashboard:
 visibility by vertical, share of voice against competitors, which domains

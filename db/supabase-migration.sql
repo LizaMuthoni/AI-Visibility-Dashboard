@@ -1,4 +1,4 @@
--- Supabase SQL migration for GEO Radarr
+-- Supabase SQL migration for Agent Squared
 -- Run this in the Supabase SQL editor to set up all remote tables.
 -- Safe to re-run: every CREATE TABLE/INDEX uses IF NOT EXISTS, and every
 -- policy is dropped first (Postgres has no "CREATE POLICY IF NOT EXISTS").

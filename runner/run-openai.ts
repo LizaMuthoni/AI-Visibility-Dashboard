@@ -1,14 +1,14 @@
 #!/usr/bin/env tsx
 // Kordi's OpenAI runner.
 //
-//   OPENAI_API_KEY=sk-... tsx runner/run-openai.ts --category cloudinary \
+//   OPENROUTER_API_KEY=sk-or-... tsx runner/run-openai.ts --category cloudinary \
 //     [--questions image-api-01,image-api-02] \
 //     [--phrasings a,b,c] \
 //     [--concurrency 4] \
-//     [--model gpt-4]
+//     [--model openai/gpt-5.4-mini]
 //
-// Similar to runner/run.ts but uses OpenAI's API with function calling
-// to simulate plan-mode research (WebSearch + WebFetch).
+// Similar to runner/run.ts but calls OpenRouter's OpenAI-compatible API with
+// function calling to simulate plan-mode research (WebSearch + WebFetch).
 //
 // For every (question, phrasing) pair:
 //   1. Builds the plan-mode prompt
@@ -40,14 +40,14 @@ if (fs.existsSync(path.join(process.cwd(), ".env.local"))) {
   });
 }
 
-if (!process.env.OPENAI_API_KEY) {
-  console.error("Error: OPENAI_API_KEY not found in environment or .env.local");
+if (!process.env.OPENROUTER_API_KEY) {
+  console.error("Error: OPENROUTER_API_KEY not found in environment or .env.local");
   process.exit(1);
 }
 
-const client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+const client = new OpenAI({ apiKey: process.env.OPENROUTER_API_KEY, baseURL: "https://openrouter.ai/api/v1" });
 
-const DEFAULT_MODEL = "gpt-4-turbo";
+const DEFAULT_MODEL = "openai/gpt-5.4-mini";
 const PHRASING_KEYS = ["a", "b", "c"] as const;
 type PhrasingKey = (typeof PHRASING_KEYS)[number];
 
@@ -77,7 +77,7 @@ function parseArgs(argv: string[]): RunArgs {
 
   if (!raw.category) {
     console.error(
-      "Usage: tsx runner/run-openai.ts --category <slug> [--questions id1,id2] [--phrasings a,b,c] [--concurrency 4] [--model gpt-4]"
+      "Usage: tsx runner/run-openai.ts --category <slug> [--questions id1,id2] [--phrasings a,b,c] [--concurrency 4] [--model openai/gpt-5.4-mini]"
     );
     process.exit(1);
   }

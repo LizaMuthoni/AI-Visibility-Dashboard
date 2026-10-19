@@ -1,9 +1,10 @@
 import PageHeader from "@/components/PageHeader";
 import EmptyState from "@/components/EmptyState";
-import FixCard, { type FixChartData } from "@/components/FixCard";
+import FixListClient from "@/components/FixListClient";
 import DataFreshness from "@/components/DataFreshness";
 import { getFixes, getVerticals, getMetricsComputedAt, type FixRow, type VerticalRow } from "@/lib/queries";
 import { getOverview, getVisibilityByVertical } from "@/lib/metrics";
+import type { FixChartData } from "@/components/FixImpactChart";
 
 /** Finds which vertical a fix is about by matching its own text against the
  *  category's real vertical slugs/names - no guessing at numbers, just at
@@ -37,34 +38,36 @@ export default async function FixesPage({
     getMetricsComputedAt(category),
   ]);
 
-  const charts = new Map<number, FixChartData | null>();
+  const charts: Record<number, FixChartData | null> = {};
+  const verticalLabels: Record<number, string | null> = {};
   for (const fix of fixes) {
     const vertical = matchVertical(fix, verticals);
+    verticalLabels[fix.id] = vertical?.name ?? null;
     const vData = vertical ? byVertical.find((v) => v.vertical === vertical.slug) : undefined;
     const brandEntity = vData?.entities.find((e) => e.role === "brand");
     const topEntity = vData?.entities[0];
 
     if (!vertical || !vData || !brandEntity || !topEntity) {
-      charts.set(fix.id, null);
+      charts[fix.id] = null;
       continue;
     }
 
     if (brandEntity.entity_id === topEntity.entity_id) {
-      charts.set(fix.id, {
+      charts[fix.id] = {
         title: `${overview?.brand_name ?? "Brand"} already leads ${vertical.name} - this fix protects it`,
         bars: [
           { label: "First pick", value: Math.round(brandEntity.first_pct * 100), highlight: true },
           { label: "Seen", value: Math.round(brandEntity.seen_pct * 100) },
         ],
-      });
+      };
     } else {
-      charts.set(fix.id, {
+      charts[fix.id] = {
         title: `Current gap to close in ${vertical.name}`,
         bars: [
           { label: overview?.brand_name ?? "Brand", value: Math.round(brandEntity.first_pct * 100), highlight: true },
           { label: topEntity.name, value: Math.round(topEntity.first_pct * 100) },
         ],
-      });
+      };
     }
   }
 
@@ -72,7 +75,7 @@ export default async function FixesPage({
     <div className="p-8">
       <PageHeader
         title="Fix list"
-        meta="A prioritized list of what to change to improve visibility, ranked by expected impact. Expand a fix for the action plan, sources, a ready-to-use prompt, and the current vs. target gap."
+        meta="A prioritized list of what to change to improve visibility, ranked by expected impact. Click a fix for the action plan, sources, a ready-to-use prompt, and the current vs. target gap."
         right={<DataFreshness computedAt={computedAt} />}
       />
 
@@ -82,17 +85,13 @@ export default async function FixesPage({
           message="Once enough sessions have been analyzed for recurring gaps, ranked fixes with concrete pages to model will show up here."
         />
       ) : (
-        <div className="space-y-4">
-          {fixes.map((f) => (
-            <FixCard
-              key={f.id}
-              fix={f}
-              brand={overview?.brand_name ?? category}
-              category={category}
-              chart={charts.get(f.id) ?? null}
-            />
-          ))}
-        </div>
+        <FixListClient
+          fixes={fixes}
+          brand={overview?.brand_name ?? category}
+          category={category}
+          charts={charts}
+          verticalLabels={verticalLabels}
+        />
       )}
     </div>
   );

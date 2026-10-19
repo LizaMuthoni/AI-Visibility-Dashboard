@@ -19,6 +19,7 @@ import Collapsible from "./Collapsible";
 import EmptyState from "./EmptyState";
 import StatTile from "./StatTile";
 import TrendChart from "./TrendChart";
+import VerticalRadar, { type VerticalRadarPoint } from "./VerticalRadar";
 import { Skeleton, SkeletonLines } from "./Skeleton";
 import type { OverviewMetrics, EntityVisibility, AgentMetrics, SourceDomainMetrics, PageMetrics, VisibilityByVertical } from "@/lib/metrics";
 import type { VerticalRow } from "@/lib/queries";
@@ -170,17 +171,21 @@ export default function AnalyticsView({ category }: { category: string }) {
   const topPages = pages.slice(0, 6);
 
   const labelBySlug = new Map(verticals.map((v) => [v.slug, v.name]));
-  const verticalChartData = byVertical
+  const verticalRadarData: VerticalRadarPoint[] = byVertical
     .filter((v) => v.n_sessions > 0 && v.entities.length > 0)
     .map((v) => {
       const brandEntity = v.entities.find((e) => e.role === "brand");
       const topEntity = v.entities[0];
       const label = labelBySlug.get(v.vertical) ?? v.vertical;
+      const brandLeads = brandEntity?.entity_id === topEntity.entity_id;
       return {
-        name: label.length > 16 ? `${label.slice(0, 15)}…` : label,
-        Brand: Math.round((brandEntity?.first_pct ?? 0) * 100),
-        "Top competitor": brandEntity?.entity_id === topEntity.entity_id ? 0 : Math.round(topEntity.first_pct * 100),
-        topName: topEntity.name,
+        id: v.vertical,
+        name: label,
+        short: label.length > 14 ? `${label.slice(0, 13)}…` : label,
+        you: Math.round((brandEntity?.first_pct ?? 0) * 100),
+        rival: brandLeads ? 0 : Math.round(topEntity.first_pct * 100),
+        brand: overview.brand_name,
+        rivalName: brandLeads ? overview.brand_name : topEntity.name,
       };
     });
 
@@ -383,28 +388,21 @@ export default function AnalyticsView({ category }: { category: string }) {
               <Layers className="h-3.5 w-3.5" />
               Brand's first-pick rate vs. the current leader, per vertical/use case.
             </p>
-            {verticalChartData.length === 0 ? (
+            {verticalRadarData.length === 0 ? (
               <EmptyState title="No vertical data yet" />
             ) : (
-              <div className="h-64 rounded-lg border border-border bg-surface p-2">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={verticalChartData} margin={{ left: 0, right: 16 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="var(--k-border)" />
-                    <XAxis dataKey="name" stroke="var(--k-muted)" fontSize={11} interval={0} angle={-20} textAnchor="end" height={50} />
-                    <YAxis domain={[0, 100]} tickFormatter={(v) => `${v}%`} stroke="var(--k-muted)" fontSize={11} width={36} />
-                    <Tooltip
-                      contentStyle={{
-                        background: "var(--k-popover)",
-                        border: "1px solid var(--k-border)",
-                        borderRadius: 8,
-                        fontSize: 12,
-                      }}
-                      formatter={(value) => `${value}%`}
-                    />
-                    <Bar dataKey="Brand" fill="var(--k-accent)" radius={[4, 4, 0, 0]} />
-                    <Bar dataKey="Top competitor" fill="var(--k-chart-neutral)" radius={[4, 4, 0, 0]} />
-                  </BarChart>
-                </ResponsiveContainer>
+              <div className="rounded-lg border border-border bg-surface p-3">
+                <VerticalRadar verts={verticalRadarData} />
+                <div className="flex flex-wrap items-center justify-center gap-4 text-[11px] text-caption">
+                  <span className="flex items-center gap-1.5">
+                    <span className="h-2 w-2 rounded-full" style={{ backgroundColor: "var(--k-accent)" }} />
+                    {overview.brand_name}
+                  </span>
+                  <span className="flex items-center gap-1.5">
+                    <span className="h-2 w-2 rounded-full border border-dashed" style={{ borderColor: "var(--k-rival)" }} />
+                    Strongest rival
+                  </span>
+                </div>
               </div>
             )}
           </Collapsible>
@@ -466,15 +464,26 @@ export default function AnalyticsView({ category }: { category: string }) {
           <Collapsible
             title="Dashboards"
             meta={
-              <button
-                type="button"
-                onClick={handlePin}
-                disabled={pinning}
-                className="flex items-center gap-1 text-xs font-medium text-accent hover:underline disabled:opacity-50"
+              <span
+                role="button"
+                tabIndex={0}
+                aria-disabled={pinning}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  if (!pinning) handlePin();
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    if (!pinning) handlePin();
+                  }
+                }}
+                className="flex cursor-pointer items-center gap-1 text-xs font-medium text-accent hover:underline disabled:opacity-50"
               >
                 <Pin size={12} />
                 Pin this view
-              </button>
+              </span>
           }
         >
           {pins.length === 0 ? (

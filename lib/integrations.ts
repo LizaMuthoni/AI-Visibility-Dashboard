@@ -2,11 +2,12 @@
 // Slack is a real OAuth 2.0 connection - it needs an app registered on
 // Slack's developer console (Client ID/Secret + this app's callback URL
 // added as an allowed redirect URI, see docs/CONNECT-TOOLS-SETUP.md).
-// Claude and Codex are the coding agents this dashboard already tracks, so
-// they show a live "connected" status based on whether their API key is
-// configured on the server (no OAuth redirect needed). MCP and VSCode don't
-// have a backend integration built yet, so they honestly show "Coming soon"
-// instead of faking a connection.
+// Claude and Codex are model families this dashboard's chat/draft features
+// can call, both now routed through the single OPENROUTER_API_KEY (see
+// lib/openrouter.ts) instead of separate Anthropic/OpenAI keys, so they
+// show a live "connected" status based on whether that key is configured.
+// MCP and VSCode don't have a backend integration built yet, so they
+// honestly show "Coming soon" instead of faking a connection.
 import { getEnv } from "./env";
 
 export type IntegrationProvider = "claude" | "codex" | "mcp" | "vscode" | "slack";
@@ -44,15 +45,15 @@ export const INTEGRATIONS: Record<IntegrationProvider, IntegrationConfig> = {
     id: "claude",
     kind: "status",
     name: "Claude",
-    description: "The Claude Code sessions already tracked in this dashboard.",
-    statusEnv: "ANTHROPIC_API_KEY",
+    description: "Claude models, available via OpenRouter.",
+    statusEnv: "OPENROUTER_API_KEY",
   },
   codex: {
     id: "codex",
     kind: "status",
     name: "Codex",
-    description: "The OpenAI Codex sessions already tracked in this dashboard.",
-    statusEnv: "OPENAI_API_KEY",
+    description: "OpenAI/Codex models, available via OpenRouter.",
+    statusEnv: "OPENROUTER_API_KEY",
   },
   mcp: {
     id: "mcp",

@@ -3,14 +3,15 @@ import PageHeader from "@/components/PageHeader";
 import EmptyState from "@/components/EmptyState";
 import { TableContainer, THead, TBody, TR, TH, TD } from "@/components/Table";
 import VisibilityBar from "@/components/VisibilityBar";
+import BrandLogo from "@/components/BrandLogo";
 import CompetitorsChart from "@/components/CompetitorsChart";
 import { getOverview, getVisibility, getVisibilityByVertical } from "@/lib/metrics";
-import { getVerticals } from "@/lib/queries";
+import { getVerticals, getEntities } from "@/lib/queries";
 import { pct } from "@/lib/format";
 
 function heatCellStyle(firstPct: number, isBrand: boolean) {
   const alpha = firstPct > 0 ? Math.min(1, 0.12 + firstPct * 1.1) : 0;
-  const color = isBrand ? "213,246,90" : "25,184,137";
+  const color = isBrand ? "29,106,67" : "227,154,134";
   return { backgroundColor: `rgba(${color},${alpha})` };
 }
 
@@ -26,6 +27,8 @@ export default async function CompetitorsPage({
   const byVertical = await getVisibilityByVertical(category);
   const verticals = await getVerticals(category);
   const verticalLabel = new Map(verticals.map((v) => [v.slug, v.name]));
+  const entities = await getEntities(category);
+  const domainByName = new Map(entities.map((e) => [e.name, e.domains[0] ?? null]));
 
   // entity_id -> vertical_slug -> first_pct
   const heatmap = new Map<string, Map<string, number>>();
@@ -90,8 +93,9 @@ export default async function CompetitorsPage({
                     <TD>
                       <Link
                         href={`/competitors/${e.entity_id}?category=${category}`}
-                        className={`font-medium hover:underline ${isBrand ? "text-accent" : "text-ink"}`}
+                        className={`flex items-center gap-1.5 font-medium hover:underline ${isBrand ? "text-accent" : "text-ink"}`}
                       >
+                        <BrandLogo name={e.name} domain={domainByName.get(e.name)} size={16} />
                         {e.name}
                       </Link>
                     </TD>

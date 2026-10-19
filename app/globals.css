@@ -3,54 +3,110 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  /* Light theme: a soft, complementary mint/cream variant of the dark
-     emerald + lime palette below, kept light for readability. */
-  --k-bg: #f3faf1;
+  /* GEO Radar design system: pastels on sage/cream surfaces, dark brown
+     labels, GEO Radar green reserved for the brand in focus. See the
+     "geo-radar app frontend/geo-radar" reference folder for the full spec
+     (tokens/tokens.css, docs/design-principles.md). */
+  --k-bg: #f8f9f4;
   --k-surface: #ffffff;
-  --k-border: #d8eedd;
-  --k-ink: #0b2a22;
-  --k-muted: #557267;
-  --k-accent: #6e9a12;
+  --k-side: #e4ecda;
+  --k-cream: #f6efe4;
+  --k-border: #e6e8dd;
+  --k-border-2: #d8dccb;
+  --k-ink: #2a2620;
+  --k-label: #4a3122;
+  --k-muted: #5e574e;
+  --k-caption: #958b7e;
+  --k-accent: #1d6a43;
   --k-accent-ink: #ffffff;
-  --k-accent-soft: #eaf6d9;
-  --k-positive: #158f63;
-  --k-warning: #e4b94c;
-  --k-warning-ink: #7a5b06;
+  --k-accent-soft: #e3ebd8;
+  --k-accent-seen: #c9d9b8;
+  --k-positive: #8cc09c;
+  --k-positive-soft: #e3f1e6;
+  --k-positive-ink: #2f6b44;
+  --k-warning: #e9c463;
+  --k-warning-soft: #fdf4d6;
+  --k-warning-ink: #8a6512;
+  --k-rival: #e39a86;
+  --k-rival-soft: #fbeae4;
+  --k-rival-ink: #8e4532;
+  --k-info: #9ec0d6;
+  --k-info-soft: #e6eff5;
+  --k-info-ink: #2d5a78;
+  --k-lilac: #b3a2dc;
+  --k-lilac-soft: #efebf9;
+  --k-lilac-ink: #51457f;
+  --k-neutral: #cbbfae;
+  --k-neutral-soft: #f2ede5;
   /* Solid (non-translucent) background for floating menus/dropdowns that
      sit on top of other content - bg-surface is intentionally translucent
      for cards, which makes it unreadable for popovers. */
   --k-popover: #ffffff;
 
   /* Chart-specific colors used as inline styles (not Tailwind utilities). */
-  --k-chart-neutral: #111111;
-  --k-chart-seen: #d9d7d1;
-  --k-chart-brand-seen: rgba(110, 154, 18, 0.18);
+  --k-chart-neutral: #cbbfae;
+  --k-chart-seen: #d5e5ef;
+  --k-chart-brand-seen: #c9d9b8;
+
+  /* Radar motif (visibility/vertical radars, search radar). */
+  --k-radar-ring: #d3dec6;
+  --k-radar-fill: #f1f5ec;
+  --k-radar-sweep: rgba(29, 106, 67, 0.16);
+  --k-radar-sweep-end: rgba(29, 106, 67, 0.04);
+  --k-sweep-duration: 1.6s;
 
   --k-bg-gradient: none;
 
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
     "Helvetica Neue", Arial, sans-serif;
+  --font-heading: "Poppins", var(--font-sans);
 }
 
 .dark {
   /* Dark theme: atmospheric emerald + lime "GEO Radarr" palette. */
   --k-bg: #022e29;
   --k-surface: rgba(20, 130, 100, 0.22);
+  --k-side: #04231f;
+  --k-cream: rgba(213, 246, 90, 0.08);
   --k-border: rgba(190, 255, 150, 0.25);
+  --k-border-2: rgba(190, 255, 150, 0.35);
   --k-ink: #f5fff4;
+  --k-label: #f5fff4;
   --k-muted: #a8c9bd;
+  --k-caption: #a8c9bd;
   --k-accent: #d5f65a;
   --k-accent-ink: #04231f;
   --k-accent-soft: rgba(213, 246, 90, 0.12);
+  --k-accent-seen: rgba(213, 246, 90, 0.22);
   --k-positive: #19b889;
+  --k-positive-soft: rgba(25, 184, 137, 0.15);
+  --k-positive-ink: #19b889;
   --k-warning: #e3c567;
+  --k-warning-soft: rgba(227, 197, 103, 0.15);
   --k-warning-ink: #f5fff4;
+  --k-rival: #e39a86;
+  --k-rival-soft: rgba(227, 154, 134, 0.15);
+  --k-rival-ink: #e39a86;
+  --k-info: #9ec0d6;
+  --k-info-soft: rgba(158, 192, 214, 0.15);
+  --k-info-ink: #9ec0d6;
+  --k-lilac: #b3a2dc;
+  --k-lilac-soft: rgba(179, 162, 220, 0.15);
+  --k-lilac-ink: #b3a2dc;
+  --k-neutral: #a8c9bd;
+  --k-neutral-soft: rgba(168, 201, 189, 0.12);
   --k-popover: #0b3a33;
 
   /* Chart-specific colors used as inline styles (not Tailwind utilities). */
   --k-chart-neutral: #19b889;
   --k-chart-seen: rgba(245, 255, 244, 0.18);
   --k-chart-brand-seen: rgba(213, 246, 90, 0.22);
+
+  /* Radar motif (visibility/vertical radars, search radar). */
+  --k-radar-ring: rgba(190, 255, 150, 0.25);
+  --k-radar-fill: rgba(190, 255, 150, 0.04);
+  --k-radar-sweep: rgba(213, 246, 90, 0.18);
+  --k-radar-sweep-end: rgba(213, 246, 90, 0.02);
 
   --k-bg-gradient: radial-gradient(circle at 10% 20%, rgba(190, 245, 80, 0.2), transparent 35%),
     radial-gradient(circle at 90% 70%, rgba(20, 200, 150, 0.18), transparent 35%);
@@ -59,17 +115,37 @@
 @theme inline {
   --color-bg: var(--k-bg);
   --color-surface: var(--k-surface);
+  --color-side: var(--k-side);
+  --color-cream: var(--k-cream);
   --color-border: var(--k-border);
+  --color-border-2: var(--k-border-2);
   --color-ink: var(--k-ink);
+  --color-label: var(--k-label);
   --color-muted: var(--k-muted);
+  --color-caption: var(--k-caption);
   --color-accent: var(--k-accent);
   --color-accent-ink: var(--k-accent-ink);
   --color-accent-soft: var(--k-accent-soft);
   --color-positive: var(--k-positive);
+  --color-positive-soft: var(--k-positive-soft);
+  --color-positive-ink: var(--k-positive-ink);
   --color-warning: var(--k-warning);
+  --color-warning-soft: var(--k-warning-soft);
   --color-warning-ink: var(--k-warning-ink);
+  --color-rival: var(--k-rival);
+  --color-rival-soft: var(--k-rival-soft);
+  --color-rival-ink: var(--k-rival-ink);
+  --color-info: var(--k-info);
+  --color-info-soft: var(--k-info-soft);
+  --color-info-ink: var(--k-info-ink);
+  --color-lilac: var(--k-lilac);
+  --color-lilac-soft: var(--k-lilac-soft);
+  --color-lilac-ink: var(--k-lilac-ink);
+  --color-neutral: var(--k-neutral);
+  --color-neutral-soft: var(--k-neutral-soft);
   --color-popover: var(--k-popover);
   --font-sans: var(--font-sans);
+  --font-heading: var(--font-heading);
 }
 
 /* Wrapped in Tailwind's `base` layer (not left unlayered) so these defaults
@@ -91,6 +167,11 @@
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     transition: background-color 0.15s ease, color 0.15s ease;
+  }
+
+  h1, h2, h3 {
+    font-family: var(--font-heading);
+    color: var(--k-label);
   }
 
   a {
@@ -123,3 +204,161 @@
   }
 }
 
+/* GEO Radar motif: circular visibility radar + spider (vertical) radar.
+   Sweeps once on load; every blip is clickable/focusable. See
+   "geo-radar app frontend/geo-radar" reference for the original spec. */
+.gr-radar .gr-ring { fill: none; stroke: var(--k-radar-ring); stroke-width: 1; }
+.gr-radar .gr-disc { fill: var(--k-radar-fill); }
+.gr-radar .gr-rl { font: 500 11px var(--font-sans); fill: var(--k-caption); }
+.gr-radar .gr-sweep {
+  transform-origin: center;
+  animation: gr-sweep var(--k-sweep-duration) cubic-bezier(0.4, 0, 0.2, 1) 1 both;
+}
+@keyframes gr-sweep {
+  from { transform: rotate(-90deg); opacity: 1; }
+  to { transform: rotate(270deg); opacity: 0; }
+}
+.gr-radar .gr-blip {
+  cursor: pointer;
+  opacity: 0;
+  animation: gr-pop 0.35s ease-out forwards;
+  animation-delay: var(--d, 0s);
+}
+@keyframes gr-pop {
+  to { opacity: 1; }
+}
+.gr-radar .gr-blip circle.gr-b { stroke: var(--k-surface); stroke-width: 1.5; }
+.gr-radar .gr-blip .gr-hl { fill: none; stroke-width: 2; opacity: 0; }
+.gr-radar .gr-blip:hover .gr-hl,
+.gr-radar .gr-blip:focus-visible .gr-hl,
+.gr-radar .gr-blip.on .gr-hl { opacity: 0.6; }
+.gr-radar .gr-blip text {
+  font: 600 12px var(--font-sans);
+  fill: var(--k-label);
+  paint-order: stroke;
+  stroke: var(--k-surface);
+  stroke-width: 3px;
+  pointer-events: none;
+}
+.gr-radar .gr-blip.brand text { font-weight: 700; fill: var(--k-accent); }
+.gr-radar .gr-blip.lbl-hide text { opacity: 0; }
+.gr-radar .gr-blip:hover.lbl-hide text,
+.gr-radar .gr-blip.on.lbl-hide text { opacity: 1; }
+
+.gr-spider .gr-grid { fill: none; stroke: var(--k-radar-ring); stroke-width: 1; }
+.gr-spider .gr-spoke { stroke: var(--k-radar-ring); stroke-width: 1; stroke-dasharray: 2 4; }
+.gr-spider .gr-rl { font: 500 11px var(--font-sans); fill: var(--k-caption); }
+.gr-spider .gr-you { fill: var(--k-accent-soft); stroke: var(--k-accent); stroke-width: 2; }
+.gr-spider .gr-riv { fill: none; stroke: var(--k-rival); stroke-width: 2; stroke-dasharray: 5 4; }
+.gr-spider .gr-pt.y { fill: var(--k-accent); }
+.gr-spider .gr-pt.r { fill: var(--k-rival); }
+.gr-spider .gr-ax { font: 600 11px var(--font-sans); fill: var(--k-label); cursor: pointer; }
+.gr-spider .gr-axs { font: 500 10px var(--font-sans); fill: var(--k-caption); }
+
+@media (prefers-reduced-motion: reduce) {
+  .gr-radar .gr-sweep { animation: none; opacity: 0; }
+  .gr-radar .gr-blip { animation: none; opacity: 1; }
+}
+
+/* Search radar: the Ask bar sits at the origin of a half-circle radar.
+   A beam sweeps left to right; each suggestion is a blip, and a pop-up
+   bubble cycles through what the user can ask. */
+.gr-sradar { position: relative; max-width: 760px; margin: 32px auto 0; aspect-ratio: 760 / 300; }
+.gr-sradar > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gr-sradar .gr-disc { fill: var(--k-radar-fill); }
+.gr-sradar .gr-ring { fill: none; stroke: var(--k-radar-ring); stroke-width: 1; }
+.gr-sradar .gr-spoke { stroke: var(--k-radar-ring); stroke-width: 1; stroke-dasharray: 2 4; }
+.gr-sradar .gr-beam { transform-origin: var(--ox, 380px) var(--oy, 268px); animation: gr-beam-spin 16s linear infinite; }
+@keyframes gr-beam-spin { to { transform: rotate(360deg); } }
+.gr-sradar .gr-sb { fill: var(--k-accent-seen); transition: fill 0.3s, r 0.3s; }
+.gr-sradar .gr-sb.on { fill: var(--k-accent); }
+
+.gr-bub {
+  position: absolute;
+  transform: translate(-50%, calc(-100% - 12px)) scale(0.92);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s, transform 0.35s;
+  border: 1px solid var(--k-border-2);
+  background: var(--k-surface);
+  border-radius: 10px;
+  padding: 7px 12px;
+  box-shadow: 0 6px 18px rgba(42, 38, 32, 0.08);
+  text-align: left;
+  max-width: 230px;
+  z-index: 2;
+}
+.gr-bub::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  width: 10px;
+  height: 10px;
+  background: var(--k-surface);
+  border-right: 1px solid var(--k-border-2);
+  border-bottom: 1px solid var(--k-border-2);
+  transform: translateX(-50%) rotate(45deg);
+}
+.gr-bub span { display: block; font: 600 13px var(--font-sans); color: var(--k-accent); }
+.gr-bub small { display: block; font-size: 12px; color: var(--k-muted); line-height: 1.35; margin-top: 2px; }
+.gr-bub.on { opacity: 1; transform: translate(-50%, calc(-100% - 12px)); pointer-events: auto; }
+.gr-bub:hover, .gr-bub:focus-visible { border-color: var(--k-accent); opacity: 1; pointer-events: auto; }
+
+.gr-sbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--k-surface);
+  border: 1px solid var(--k-border-2);
+  border-radius: 14px;
+  padding: 6px 6px 6px 8px;
+  box-shadow: 0 8px 24px rgba(42, 38, 32, 0.08);
+}
+/* Used by SearchRadar to float the bar at the base of the half-circle; the
+   plain .gr-sbar above is also reused in-flow (e.g. Context Manager's chat
+   input) so it can't hardcode absolute positioning itself. */
+.gr-sbar--floating {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  width: min(92%, 580px);
+}
+.gr-sbar:focus-within { border-color: var(--k-accent); }
+.gr-sbar .gr-sico { width: 36px; height: 36px; flex: none; }
+.gr-sbar .gr-sico .gr-mini-sweep { transform-origin: 24px 24px; animation: gr-mini-spin 4s linear infinite; }
+@keyframes gr-mini-spin { to { transform: rotate(360deg); } }
+.gr-sbar input, .gr-sbar textarea { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; font-size: 15px; height: 40px; color: var(--k-ink); }
+.gr-sbar input::placeholder, .gr-sbar textarea::placeholder { color: var(--k-caption); }
+.gr-go {
+  width: 40px; height: 40px; border: 0; border-radius: 10px;
+  background: var(--k-accent); color: var(--k-accent-ink);
+  display: grid; place-items: center; flex: none;
+}
+.gr-go:disabled { opacity: 0.5; }
+
+.gr-answer {
+  max-width: 760px;
+  margin: 16px auto 0;
+  text-align: left;
+  background: var(--k-surface);
+  border: 1px solid var(--k-border);
+  border-radius: 12px;
+  padding: 16px 44px 16px 18px;
+  position: relative;
+}
+.gr-answer h3 { font-size: 15px; margin-bottom: 4px; color: var(--k-label); font-family: var(--font-heading); }
+.gr-answer.busy h3 { color: var(--k-caption); font-weight: 500; }
+.gr-answer p { margin: 0; color: var(--k-ink); white-space: pre-wrap; }
+.gr-answer .gr-src { font-size: 12px; color: var(--k-caption); margin-top: 8px; }
+.gr-answer .gr-x {
+  position: absolute; right: 10px; top: 10px; width: 28px; height: 28px;
+  border: 0; background: transparent; border-radius: 6px; color: var(--k-caption);
+}
+.gr-answer .gr-x:hover { background: var(--k-bg); }
+
+@media (prefers-reduced-motion: reduce) {
+  .gr-sradar .gr-beam { animation: none; }
+  .gr-sbar .gr-sico .gr-mini-sweep { animation: none; }
+}
