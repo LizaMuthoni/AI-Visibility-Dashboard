@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import Sidebar, { type SidebarCategory } from "@/components/Sidebar";
 import CommandPalette from "@/components/CommandPalette";
 import MarketingNav from "@/components/MarketingNav";
+import type { AuthSession } from "@/lib/auth/types";
 
 /**
  * The dashboard's sidebar only applies to app routes; the marketing home
@@ -11,9 +12,11 @@ import MarketingNav from "@/components/MarketingNav";
  */
 export default function AppShell({
   categories,
+  session,
   children,
 }: {
   categories: SidebarCategory[];
+  session: AuthSession | null;
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
@@ -30,9 +33,9 @@ export default function AppShell({
 
   return (
     <div className="flex min-h-0 flex-1 overflow-hidden bg-bg text-ink">
-      <Sidebar categories={categories} />
+      <Sidebar categories={categories} session={session} />
       <main className="min-w-0 flex-1 overflow-y-auto">{children}</main>
-      <CommandPalette categories={categories} />
+      <CommandPalette categories={categories} session={session} />
     </div>
   );
 }

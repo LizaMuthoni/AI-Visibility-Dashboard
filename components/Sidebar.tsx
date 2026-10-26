@@ -16,7 +16,10 @@ import {
   RefreshCw,
   Sparkles,
   Search,
+  LogOut,
+  UserCog,
 } from "lucide-react";
+import type { AuthSession } from "@/lib/auth/types";
 
 export const NAV_ITEMS = [
   { label: "Overview", href: "/overview", icon: LayoutDashboard },
@@ -35,13 +38,19 @@ export interface SidebarCategory {
   brand: string;
 }
 
-export default function Sidebar({ categories }: { categories: SidebarCategory[] }) {
+export default function Sidebar({ categories, session }: { categories: SidebarCategory[]; session: AuthSession | null }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const router = useRouter();
   const [pickerOpen, setPickerOpen] = useState(false);
   const [refreshing, startRefresh] = useTransition();
   const [refreshMsg, setRefreshMsg] = useState<string | null>(null);
+  const isClient = session?.role === "client";
+
+  async function handleSignOut() {
+    await fetch("/api/auth/logout", { method: "POST" });
+    window.location.href = "/signin";
+  }
 
   const category = searchParams.get("category") || categories[0]?.slug || "cloudinary";
   const currentCat = categories.find((c) => c.slug === category);
@@ -90,30 +99,38 @@ export default function Sidebar({ categories }: { categories: SidebarCategory[] 
       </div>
 
       <div className="relative mx-3 mt-4">
-        <button
-          type="button"
-          onClick={() => setPickerOpen((v) => !v)}
-          className="flex w-full items-center justify-between rounded-md border border-border bg-bg px-3 py-2 text-left text-sm text-ink"
-        >
-          <span className="truncate font-medium">{currentCat?.brand ?? "Select a category"}</span>
-          <ChevronDown size={16} className="shrink-0 text-muted" />
-        </button>
-        {pickerOpen && (
-          <div className="absolute left-0 right-0 top-full z-10 mt-1 rounded-md border border-border bg-popover py-1 shadow-md">
-            {categories.map((c) => (
-              <Link
-                key={c.slug}
-                href={`${pathname}?category=${encodeURIComponent(c.slug)}`}
-                replace
-                onClick={() => setPickerOpen(false)}
-                className={`block px-3 py-1.5 text-sm hover:bg-bg ${
-                  c.slug === category ? "font-semibold text-accent" : "text-ink"
-                }`}
-              >
-                {c.brand}
-              </Link>
-            ))}
+        {isClient ? (
+          <div className="flex w-full items-center rounded-md border border-border bg-bg px-3 py-2 text-left text-sm text-ink">
+            <span className="truncate font-medium">{currentCat?.brand ?? category}</span>
           </div>
+        ) : (
+          <>
+            <button
+              type="button"
+              onClick={() => setPickerOpen((v) => !v)}
+              className="flex w-full items-center justify-between rounded-md border border-border bg-bg px-3 py-2 text-left text-sm text-ink"
+            >
+              <span className="truncate font-medium">{currentCat?.brand ?? "Select a category"}</span>
+              <ChevronDown size={16} className="shrink-0 text-muted" />
+            </button>
+            {pickerOpen && (
+              <div className="absolute left-0 right-0 top-full z-10 mt-1 rounded-md border border-border bg-popover py-1 shadow-md">
+                {categories.map((c) => (
+                  <Link
+                    key={c.slug}
+                    href={`${pathname}?category=${encodeURIComponent(c.slug)}`}
+                    replace
+                    onClick={() => setPickerOpen(false)}
+                    className={`block px-3 py-1.5 text-sm hover:bg-bg ${
+                      c.slug === category ? "font-semibold text-accent" : "text-ink"
+                    }`}
+                  >
+                    {c.brand}
+                  </Link>
+                ))}
+              </div>
+            )}
+          </>
         )}
       </div>
 
@@ -157,6 +174,27 @@ export default function Sidebar({ categories }: { categories: SidebarCategory[] 
           {refreshing ? "Refreshing…" : "Refresh data"}
         </button>
         {refreshMsg && <div className="mt-2 text-[11px] leading-snug text-muted">{refreshMsg}</div>}
+
+        {session?.role === "admin" && (
+          <Link
+            href="/admin/clients"
+            className="mt-2 flex w-full items-center justify-center gap-2 rounded-md border border-border bg-bg px-3 py-2 text-xs font-medium text-ink transition-colors hover:bg-border/40"
+          >
+            <UserCog size={13} />
+            Clients
+          </Link>
+        )}
+
+        {session && (
+          <button
+            type="button"
+            onClick={handleSignOut}
+            className="mt-2 flex w-full items-center justify-center gap-2 rounded-md px-3 py-2 text-xs font-medium text-muted transition-colors hover:bg-border/40 hover:text-ink"
+          >
+            <LogOut size={13} />
+            Sign out
+          </button>
+        )}
       </div>
     </aside>
   );

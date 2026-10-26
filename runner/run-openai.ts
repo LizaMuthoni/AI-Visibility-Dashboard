@@ -1,18 +1,20 @@
 #!/usr/bin/env tsx
-// Kordi's OpenAI runner.
+// Kordi's OpenRouter runner.
 //
 //   OPENROUTER_API_KEY=sk-or-... tsx runner/run-openai.ts --category cloudinary \
+//     --agent gpt-5.4-mini \
 //     [--questions image-api-01,image-api-02] \
 //     [--phrasings a,b,c] \
-//     [--concurrency 4] \
-//     [--model openai/gpt-5.4-mini]
+//     [--concurrency 4]
 //
-// Similar to runner/run.ts but calls OpenRouter's OpenAI-compatible API with
-// function calling to simulate plan-mode research (WebSearch + WebFetch).
+// --agent must be one of lib/agents.ts's AGENT_REGISTRY ids - the model
+// actually called is looked up from lib/openrouter.ts's OPENROUTER_MODELS,
+// and every generated session is tagged with that same agent id, so the
+// Agents page shows real data for whichever OpenRouter model generated it.
 //
 // For every (question, phrasing) pair:
 //   1. Builds the plan-mode prompt
-//   2. Calls OpenAI with function_choice=auto, providing search and fetch functions
+//   2. Calls OpenRouter with function_choice=auto, providing search and fetch functions
 //   3. Collects tool calls into sources list
 //   4. Extracts vendors from the plan text
 //   5. Writes data/sessions/<category>/<session_id>.json
@@ -21,7 +23,10 @@ import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import OpenAI from "openai";
+import { OPENROUTER_MODELS } from "../lib/openrouter";
+import { AGENT_REGISTRY } from "../lib/agents";
 import type {
+  AgentName,
   CategoryConfig,
   CategoryQuestion,
   KordiSession,
@@ -47,7 +52,7 @@ if (!process.env.OPENROUTER_API_KEY) {
 
 const client = new OpenAI({ apiKey: process.env.OPENROUTER_API_KEY, baseURL: "https://openrouter.ai/api/v1" });
 
-const DEFAULT_MODEL = "openai/gpt-5.4-mini";
+const DEFAULT_AGENT = "gpt-5.4-mini";
 const PHRASING_KEYS = ["a", "b", "c"] as const;
 type PhrasingKey = (typeof PHRASING_KEYS)[number];
 
@@ -56,6 +61,7 @@ interface RunArgs {
   questions?: string[];
   phrasings: PhrasingKey[];
   concurrency: number;
+  agent: AgentName;
   model: string;
 }
 
@@ -77,7 +83,16 @@ function parseArgs(argv: string[]): RunArgs {
 
   if (!raw.category) {
     console.error(
-      "Usage: tsx runner/run-openai.ts --category <slug> [--questions id1,id2] [--phrasings a,b,c] [--concurrency 4] [--model openai/gpt-5.4-mini]"
+      "Usage: tsx runner/run-openai.ts --category <slug> --agent <id> [--questions id1,id2] [--phrasings a,b,c] [--concurrency 4]"
+    );
+    process.exit(1);
+  }
+
+  const agent = raw.agent ?? DEFAULT_AGENT;
+  const model = (OPENROUTER_MODELS as Record<string, string>)[agent];
+  if (!model) {
+    console.error(
+      `Unknown --agent "${agent}". Must be one of: ${AGENT_REGISTRY.map((a) => a.id).join(", ")}`
     );
     process.exit(1);
   }
@@ -91,7 +106,8 @@ function parseArgs(argv: string[]): RunArgs {
     questions: raw.questions ? raw.questions.split(",").map((q) => q.trim()) : undefined,
     phrasings: phrasings.length > 0 ? phrasings : [...PHRASING_KEYS],
     concurrency: raw.concurrency ? Math.max(1, parseInt(raw.concurrency, 10)) : 4,
-    model: raw.model ?? DEFAULT_MODEL,
+    agent: agent as AgentName,
+    model,
   };
 }
 
@@ -306,6 +322,7 @@ async function runOne(
   category: string,
   question: CategoryQuestion,
   phrasing: PhrasingKey,
+  agent: AgentName,
   model: string
 ): Promise<void> {
   const developerRequest = phrasingText(question, phrasing);
@@ -329,7 +346,7 @@ async function runOne(
     vertical: question.vertical,
     question_id: question.id,
     phrasing_id: phrasing,
-    agent: "codex",
+    agent,
     model,
     prompt,
     asked_at: askedAt,
@@ -378,11 +395,11 @@ async function main() {
   }
 
   console.log(
-    `Running ${jobs.length} sessions for category "${args.category}" (${questions.length} questions x ${args.phrasings.length} phrasings, concurrency ${args.concurrency}, model ${args.model})`
+    `Running ${jobs.length} sessions for category "${args.category}" (${questions.length} questions x ${args.phrasings.length} phrasings, concurrency ${args.concurrency}, agent ${args.agent} -> model ${args.model})`
   );
 
   await runWithConcurrency(jobs, args.concurrency, ({ question, phrasing }) =>
-    runOne(args.category, question, phrasing, args.model)
+    runOne(args.category, question, phrasing, args.agent, args.model)
   );
 
   console.log("Done. Run `npm run ingest -- --category " + args.category + "` then `npm run aggregate -- --category " + args.category + "` to load results.");

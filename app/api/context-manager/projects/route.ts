@@ -2,14 +2,18 @@
 // "Projects" section. Empty until the user explicitly creates one.
 import { NextRequest, NextResponse } from "next/server";
 import { getEnv } from "@/lib/env";
+import { requireCategory, authErrorResponse } from "@/lib/auth/session";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
-  const category = req.nextUrl.searchParams.get("category");
-  if (!category) {
-    return NextResponse.json({ ok: false, error: "category is required" }, { status: 400 });
+  let category: string;
+  try {
+    category = await requireCategory(req.nextUrl.searchParams.get("category"));
+  } catch (err) {
+    const auth = authErrorResponse(err);
+    return NextResponse.json(auth?.body ?? { ok: false, error: "Unexpected error" }, { status: auth?.status ?? 500 });
   }
   if (!getEnv("SUPABASE_URL") || !getEnv("SUPABASE_SERVICE_ROLE_KEY")) {
     return NextResponse.json({ ok: true, projects: [] });
@@ -34,18 +38,26 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  let category = "";
   let name = "";
+  let requestedCategory: string | null = null;
   try {
     const body = await req.json();
-    category = typeof body?.category === "string" ? body.category.trim() : "";
+    requestedCategory = typeof body?.category === "string" ? body.category.trim() : "";
     name = typeof body?.name === "string" ? body.name.trim() : "";
   } catch {
     return NextResponse.json({ ok: false, error: "Invalid request body" }, { status: 400 });
   }
 
-  if (!category || !name) {
-    return NextResponse.json({ ok: false, error: "category and name are required" }, { status: 400 });
+  let category: string;
+  try {
+    category = await requireCategory(requestedCategory);
+  } catch (err) {
+    const auth = authErrorResponse(err);
+    return NextResponse.json(auth?.body ?? { ok: false, error: "Unexpected error" }, { status: auth?.status ?? 500 });
+  }
+
+  if (!name) {
+    return NextResponse.json({ ok: false, error: "name is required" }, { status: 400 });
   }
 
   try {

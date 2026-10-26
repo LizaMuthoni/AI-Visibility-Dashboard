@@ -2,13 +2,21 @@
 // OAuth flow by redirecting the browser to the provider's authorize page.
 import { NextRequest, NextResponse } from "next/server";
 import { isIntegrationProvider, isOAuthProvider, isProviderConfigured, buildAuthorizeUrl } from "@/lib/integrations";
+import { requireCategory, authErrorResponse } from "@/lib/auth/session";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ provider: string }> }) {
   const { provider } = await params;
-  const category = req.nextUrl.searchParams.get("category") || "cloudinary";
+
+  let category: string;
+  try {
+    category = await requireCategory(req.nextUrl.searchParams.get("category"));
+  } catch (err) {
+    const auth = authErrorResponse(err);
+    return NextResponse.json(auth?.body ?? { ok: false, error: "Unexpected error" }, { status: auth?.status ?? 500 });
+  }
 
   if (!isIntegrationProvider(provider) || !isOAuthProvider(provider)) {
     return NextResponse.json({ ok: false, error: `Unknown provider "${provider}"` }, { status: 404 });

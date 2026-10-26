@@ -5,14 +5,18 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSourceDomainsForSessions } from "@/lib/queries";
 import { getEnv } from "@/lib/env";
+import { requireCategory, authErrorResponse } from "@/lib/auth/session";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
-  const category = req.nextUrl.searchParams.get("category");
-  if (!category) {
-    return NextResponse.json({ ok: false, error: "category is required" }, { status: 400 });
+  let category: string;
+  try {
+    category = await requireCategory(req.nextUrl.searchParams.get("category"));
+  } catch (err) {
+    const auth = authErrorResponse(err);
+    return NextResponse.json(auth?.body ?? { ok: false, error: "Unexpected error" }, { status: auth?.status ?? 500 });
   }
   if (!getEnv("SUPABASE_URL") || !getEnv("SUPABASE_SERVICE_ROLE_KEY")) {
     return NextResponse.json({ ok: true, documents: [] });

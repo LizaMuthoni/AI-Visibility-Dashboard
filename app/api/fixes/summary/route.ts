@@ -3,11 +3,18 @@
 // shows full per-fix detail rather than a rollup).
 import { NextRequest, NextResponse } from "next/server";
 import { getFixes } from "@/lib/queries";
+import { requireCategory, authErrorResponse } from "@/lib/auth/session";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
-  const category = req.nextUrl.searchParams.get("category")?.trim() || "cloudinary";
+  let category: string;
+  try {
+    category = await requireCategory(req.nextUrl.searchParams.get("category"));
+  } catch (err) {
+    const auth = authErrorResponse(err);
+    return NextResponse.json(auth?.body ?? { ok: false, error: "Unexpected error" }, { status: auth?.status ?? 500 });
+  }
   const fixes = await getFixes(category);
 
   const byStatus = { open: 0, in_progress: 0, done: 0, ignored: 0 };

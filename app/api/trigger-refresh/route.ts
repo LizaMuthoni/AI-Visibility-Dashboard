@@ -5,21 +5,26 @@
 // with the "repo" scope) and GH_REPO ("owner/name") in the environment.
 import { NextRequest, NextResponse } from "next/server";
 import { dispatchRefreshWorkflow } from "@/lib/githubDispatch";
+import { requireCategory, authErrorResponse } from "@/lib/auth/session";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function POST(req: NextRequest) {
-  let category = "";
+  let requestedCategory: string | null = null;
   try {
     const body = await req.json();
-    category = typeof body?.category === "string" ? body.category.trim() : "";
+    requestedCategory = typeof body?.category === "string" ? body.category.trim() : "";
   } catch {
-    category = req.nextUrl.searchParams.get("category") || "";
+    requestedCategory = req.nextUrl.searchParams.get("category");
   }
 
-  if (!category) {
-    return NextResponse.json({ ok: false, error: "category is required" }, { status: 400 });
+  let category: string;
+  try {
+    category = await requireCategory(requestedCategory);
+  } catch (err) {
+    const auth = authErrorResponse(err);
+    return NextResponse.json(auth?.body ?? { ok: false, error: "Unexpected error" }, { status: auth?.status ?? 500 });
   }
 
   const result = await dispatchRefreshWorkflow(category);

@@ -8,6 +8,7 @@ import { getAgents } from "@/lib/metrics";
 import { getSessionsList, getMetricsComputedAt } from "@/lib/queries";
 import { AGENT_REGISTRY, getAgentInfo } from "@/lib/agents";
 import { truncate } from "@/lib/format";
+import { getSession, resolveAllowedAgents } from "@/lib/auth/session";
 
 export default async function AgentsPage({
   searchParams,
@@ -16,10 +17,26 @@ export default async function AgentsPage({
 }) {
   const { category = "cloudinary", agent, from: fromDate, to: toDate } = await searchParams;
 
+  const session = await getSession();
+  const allowedIds = new Set(session ? resolveAllowedAgents(session) : AGENT_REGISTRY.map((a) => a.id));
+  const visibleAgents = AGENT_REGISTRY.filter((a) => allowedIds.has(a.id));
+
   const agentCounts = await getAgents(category);
   const countByAgent = new Map(agentCounts.map((a) => [a.agent, a.count]));
 
-  const selectedId = agent || agentCounts[0]?.agent || AGENT_REGISTRY[0].id;
+  if (visibleAgents.length === 0) {
+    return (
+      <div className="p-8">
+        <PageHeader title="Agents" meta="No agents have been granted to this account yet." />
+        <EmptyState
+          title="No agent access yet"
+          message="Ask your admin to grant access to one or more agents for your account."
+        />
+      </div>
+    );
+  }
+
+  const selectedId = (agent && allowedIds.has(agent) ? agent : undefined) || agentCounts.find((a) => allowedIds.has(a.agent))?.agent || visibleAgents[0].id;
   const selected = getAgentInfo(selectedId);
   const selectedCount = countByAgent.get(selectedId) ?? 0;
 
@@ -34,13 +51,13 @@ export default async function AgentsPage({
     <div className="p-8">
       <PageHeader
         title="Agents"
-        meta={`${agentCounts.length} of ${AGENT_REGISTRY.length} tracked coding agents have sessions for this category.`}
+        meta={`${agentCounts.length} of ${visibleAgents.length} available tracked agents have sessions for this category.`}
       />
 
       <div className="flex flex-col gap-6 lg:flex-row">
         <div className="w-full shrink-0 lg:w-72">
           <div className="divide-y divide-border rounded-lg border border-border bg-surface">
-            {AGENT_REGISTRY.map((a) => {
+            {visibleAgents.map((a) => {
               const count = countByAgent.get(a.id) ?? 0;
               const isActive = a.id === selectedId;
               return (

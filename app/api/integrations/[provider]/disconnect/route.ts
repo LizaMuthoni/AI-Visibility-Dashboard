@@ -2,6 +2,7 @@
 // so the harness can offer a "Disconnect" action for testing/rotation.
 import { NextRequest, NextResponse } from "next/server";
 import { isIntegrationProvider } from "@/lib/integrations";
+import { requireCategory, authErrorResponse } from "@/lib/auth/session";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -12,15 +13,20 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ pro
     return NextResponse.json({ ok: false, error: `Unknown provider "${provider}"` }, { status: 404 });
   }
 
-  let category = "";
+  let requestedCategory: string | null = null;
   try {
     const body = await req.json();
-    category = typeof body?.category === "string" ? body.category : "";
+    requestedCategory = typeof body?.category === "string" ? body.category : null;
   } catch {
-    category = req.nextUrl.searchParams.get("category") || "";
+    requestedCategory = req.nextUrl.searchParams.get("category");
   }
-  if (!category) {
-    return NextResponse.json({ ok: false, error: "category is required" }, { status: 400 });
+
+  let category: string;
+  try {
+    category = await requireCategory(requestedCategory);
+  } catch (err) {
+    const auth = authErrorResponse(err);
+    return NextResponse.json(auth?.body ?? { ok: false, error: "Unexpected error" }, { status: auth?.status ?? 500 });
   }
 
   try {

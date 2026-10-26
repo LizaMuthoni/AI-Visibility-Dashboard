@@ -3,6 +3,7 @@
 // resume that conversation instead of starting over.
 import { NextRequest, NextResponse } from "next/server";
 import { getEnv } from "@/lib/env";
+import { requireSession, authErrorResponse } from "@/lib/auth/session";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -10,12 +11,26 @@ export const dynamic = "force-dynamic";
 export async function GET(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
 
+  let session;
+  try {
+    session = await requireSession();
+  } catch (err) {
+    const auth = authErrorResponse(err);
+    return NextResponse.json(auth?.body ?? { ok: false, error: "Unexpected error" }, { status: auth?.status ?? 500 });
+  }
+
   if (!getEnv("SUPABASE_URL") || !getEnv("SUPABASE_SERVICE_ROLE_KEY")) {
     return NextResponse.json({ ok: true, messages: [] });
   }
 
   try {
-    const { getChatMessages } = await import("@/lib/supabase");
+    const { getChatSessionCategory, getChatMessages } = await import("@/lib/supabase");
+    if (session.role === "client") {
+      const owner = await getChatSessionCategory(id);
+      if (owner && owner !== session.category) {
+        return NextResponse.json({ ok: false, error: "Not found." }, { status: 404 });
+      }
+    }
     const messages = await getChatMessages(id);
     return NextResponse.json({ ok: true, messages });
   } catch (err) {

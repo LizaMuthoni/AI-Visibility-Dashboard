@@ -3,11 +3,18 @@
 // often (same ranking Competitors/Overview use), no LLM call involved.
 import { NextRequest, NextResponse } from "next/server";
 import { getTechStack } from "@/lib/metrics";
+import { requireCategory, authErrorResponse } from "@/lib/auth/session";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
-  const category = req.nextUrl.searchParams.get("category")?.trim() || "cloudinary";
+  let category: string;
+  try {
+    category = await requireCategory(req.nextUrl.searchParams.get("category"));
+  } catch (err) {
+    const auth = authErrorResponse(err);
+    return NextResponse.json(auth?.body ?? { ok: false, error: "Unexpected error" }, { status: auth?.status ?? 500 });
+  }
   const stacks = await getTechStack(category);
   return NextResponse.json({ ok: true, stacks });
 }

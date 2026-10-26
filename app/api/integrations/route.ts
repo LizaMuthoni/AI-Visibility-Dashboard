@@ -3,14 +3,18 @@
 import { NextRequest, NextResponse } from "next/server";
 import { INTEGRATIONS, isProviderConfigured } from "@/lib/integrations";
 import { getEnv } from "@/lib/env";
+import { requireCategory, authErrorResponse } from "@/lib/auth/session";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
-  const category = req.nextUrl.searchParams.get("category");
-  if (!category) {
-    return NextResponse.json({ ok: false, error: "category is required" }, { status: 400 });
+  let category: string;
+  try {
+    category = await requireCategory(req.nextUrl.searchParams.get("category"));
+  } catch (err) {
+    const auth = authErrorResponse(err);
+    return NextResponse.json(auth?.body ?? { ok: false, error: "Unexpected error" }, { status: auth?.status ?? 500 });
   }
 
   let connected: Record<string, { account_label: string | null; connected_at: string }> = {};

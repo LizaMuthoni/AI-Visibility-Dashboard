@@ -5,6 +5,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isIntegrationProvider, isOAuthProvider, exchangeCodeForToken, INTEGRATIONS } from "@/lib/integrations";
 import { getEnv } from "@/lib/env";
+import { requireSession, resolveCategory } from "@/lib/auth/session";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -15,7 +16,16 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ prov
   const state = req.nextUrl.searchParams.get("state");
   const oauthError = req.nextUrl.searchParams.get("error");
 
-  const category = state ? Buffer.from(state, "base64url").toString("utf-8") : "cloudinary";
+  const decodedCategory = state ? Buffer.from(state, "base64url").toString("utf-8") : "cloudinary";
+  let category = decodedCategory;
+  try {
+    const session = await requireSession();
+    category = resolveCategory(session, decodedCategory);
+  } catch {
+    const signInUrl = new URL("/signin", req.nextUrl.origin);
+    return NextResponse.redirect(signInUrl);
+  }
+
   const redirectTo = new URL(`/context-manager`, req.nextUrl.origin);
   redirectTo.searchParams.set("category", category);
 

@@ -335,6 +335,15 @@ export async function getChatMessages(sessionId: string) {
   }));
 }
 
+/** Which category a chat session belongs to - used to make sure a client
+ *  can't read another brand's chat transcript by guessing/reusing a
+ *  session id that isn't theirs. */
+export async function getChatSessionCategory(sessionId: string): Promise<string | null> {
+  const { data, error } = await supabase.from("chat_sessions").select("category").eq("id", sessionId).maybeSingle();
+  if (error) throw new Error(`Failed to look up chat session: ${error.message}`);
+  return (data?.category as string | undefined) ?? null;
+}
+
 /** All sources ever cited across a category's chat history, deduped by
  *  session_id, for the harness's "Documents" section (starts empty until
  *  a chat surfaces sources). */
@@ -516,11 +525,10 @@ export interface DashboardPin {
   created_at: string;
 }
 
-export async function listDashboardPins(): Promise<DashboardPin[]> {
-  const { data, error } = await supabase
-    .from("dashboard_pins")
-    .select("id, category, label, created_at")
-    .order("created_at", { ascending: false });
+export async function listDashboardPins(category?: string): Promise<DashboardPin[]> {
+  let query = supabase.from("dashboard_pins").select("id, category, label, created_at").order("created_at", { ascending: false });
+  if (category) query = query.eq("category", category);
+  const { data, error } = await query;
   if (error) throw new Error(`Failed to list dashboard pins: ${error.message}`);
   return data ?? [];
 }
@@ -538,4 +546,10 @@ export async function createDashboardPin(category: string, label: string): Promi
 export async function deleteDashboardPin(id: string): Promise<void> {
   const { error } = await supabase.from("dashboard_pins").delete().eq("id", id);
   if (error) throw new Error(`Failed to remove dashboard pin: ${error.message}`);
+}
+
+export async function getDashboardPinCategory(id: string): Promise<string | null> {
+  const { data, error } = await supabase.from("dashboard_pins").select("category").eq("id", id).maybeSingle();
+  if (error) throw new Error(`Failed to look up dashboard pin: ${error.message}`);
+  return (data?.category as string | undefined) ?? null;
 }

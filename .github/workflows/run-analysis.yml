@@ -9,14 +9,21 @@ on:
         type: string
         default: 'cloudinary'
       runner:
-        description: 'Which runner to use'
+        description: 'Which agent(s) to run'
         required: true
         type: choice
         options:
-          - claude
-          - openai
-          - both
-        default: 'both'
+          - all
+          - deepseek-v4-flash
+          - gpt-5.4-nano
+          - gpt-5.4-mini
+          - gpt-5.6-luna
+          - sonar
+          - gpt-5.6-terra
+          - claude-haiku-4.5
+          - grok-4.3
+          - claude-agent-sdk
+        default: 'all'
       questions:
         description: 'Specific questions to run (comma-separated, or empty for all)'
         required: false
@@ -51,8 +58,8 @@ jobs:
       - name: Initialize database
         run: npm run db:init
 
-      - name: Run Claude agent
-        if: ${{ github.event.inputs.runner == 'claude' || github.event.inputs.runner == 'both' }}
+      - name: Run Claude Agent SDK
+        if: ${{ github.event.inputs.runner == 'claude-agent-sdk' }}
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: |
@@ -63,17 +70,25 @@ jobs:
             --concurrency 4 \
             --model claude-sonnet-4-5
 
-      - name: Run OpenAI agent
-        if: ${{ github.event.inputs.runner == 'openai' || github.event.inputs.runner == 'both' }}
+      - name: Run OpenRouter agent(s)
+        if: ${{ github.event.inputs.runner != 'claude-agent-sdk' }}
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
         run: |
-          npx tsx runner/run-openai.ts \
-            --category "${{ github.event.inputs.category }}" \
-            ${{ github.event.inputs.questions && format('--questions {0}', github.event.inputs.questions) || '' }} \
-            --phrasings "${{ github.event.inputs.phrasings }}" \
-            --concurrency 4 \
-            --model openai/gpt-5.4-mini
+          if [ "${{ github.event.inputs.runner }}" = "all" ]; then
+            AGENTS="deepseek-v4-flash gpt-5.4-nano gpt-5.4-mini gpt-5.6-luna sonar gpt-5.6-terra claude-haiku-4.5 grok-4.3"
+          else
+            AGENTS="${{ github.event.inputs.runner }}"
+          fi
+          for agent in $AGENTS; do
+            echo "=== agent: $agent ==="
+            npx tsx runner/run-openai.ts \
+              --category "${{ github.event.inputs.category }}" \
+              --agent "$agent" \
+              ${{ github.event.inputs.questions && format('--questions {0}', github.event.inputs.questions) || '' }} \
+              --phrasings "${{ github.event.inputs.phrasings }}" \
+              --concurrency 4 || echo "agent $agent failed, continuing"
+          done
 
       - name: Ingest sessions
         run: npm run ingest -- --category "${{ github.event.inputs.category }}"

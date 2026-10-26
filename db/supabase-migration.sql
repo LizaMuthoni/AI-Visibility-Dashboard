@@ -376,3 +376,28 @@ DROP POLICY IF EXISTS "Service role writes dashboard_pins" ON dashboard_pins;
 CREATE POLICY "Service role writes dashboard_pins" ON dashboard_pins FOR ALL
   USING (auth.role() = 'service_role') WITH CHECK (auth.role() = 'service_role');
 
+-- ---------------------------------------------------------------------------
+-- Client accounts - bookkeeping for which category has a provisioned login
+-- and which Supabase Auth user it maps to. The actual password/session is
+-- all handled by Supabase Auth itself (auth.users); this table only exists
+-- so the admin UI can list provisioning status without calling the Admin
+-- API. Authorization decisions (role/category) are read from the signed-in
+-- user's JWT app_metadata, not from this table, at request time.
+-- ---------------------------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS client_accounts (
+  category      TEXT PRIMARY KEY REFERENCES categories(slug) ON DELETE CASCADE,
+  client_id     TEXT NOT NULL UNIQUE,
+  auth_user_id  UUID NOT NULL UNIQUE,
+  allowed_agents TEXT[] NOT NULL DEFAULT '{}',
+  created_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at    TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- Re-running this file after upgrading from an earlier version (before
+-- allowed_agents existed) adds the column without losing existing rows.
+ALTER TABLE client_accounts ADD COLUMN IF NOT EXISTS allowed_agents TEXT[] NOT NULL DEFAULT '{}';
+
+ALTER TABLE client_accounts ENABLE ROW LEVEL SECURITY;
+-- No policies: only the service-role key (used server-side by the admin
+-- API routes) can read or write this table; it bypasses RLS entirely.

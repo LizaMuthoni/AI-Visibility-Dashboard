@@ -4,10 +4,11 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { Search } from "lucide-react";
 import { NAV_ITEMS, type SidebarCategory } from "./Sidebar";
+import type { AuthSession } from "@/lib/auth/types";
 
 /** Global Cmd+K / Ctrl+K palette for quick category switch + page jump -
  *  useful once there are 10 categories x 9 nav pages to get around. */
-export default function CommandPalette({ categories }: { categories: SidebarCategory[] }) {
+export default function CommandPalette({ categories, session }: { categories: SidebarCategory[]; session: AuthSession | null }) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -45,8 +46,8 @@ export default function CommandPalette({ categories }: { categories: SidebarCate
     [query]
   );
   const categoryMatches = useMemo(
-    () => categories.filter((c) => c.brand.toLowerCase().includes(query.toLowerCase())),
-    [categories, query]
+    () => (session?.role === "client" ? [] : categories.filter((c) => c.brand.toLowerCase().includes(query.toLowerCase()))),
+    [categories, query, session]
   );
 
   if (!open) return null;

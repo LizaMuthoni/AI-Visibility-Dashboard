@@ -51,5 +51,10 @@ declare module "lucide-react" {
   export const TrendingUp: any;
   export const ShoppingBag: any;
   export const User: any;
+  export const KeyRound: any;
+  export const Trash2: any;
+  export const UserPlus: any;
+  export const LogOut: any;
+  export const UserCog: any;
   export default ReactComponent;
 }

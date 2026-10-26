@@ -5,20 +5,28 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { canIngestLocally, dispatchRefreshWorkflow } from "@/lib/githubDispatch";
+import { requireCategory, authErrorResponse } from "@/lib/auth/session";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function POST(req: NextRequest) {
-  let category = "cloudinary";
+  let requestedCategory: string | null = null;
   try {
     const body = await req.json();
     if (body && typeof body.category === "string" && body.category.trim()) {
-      category = body.category.trim();
+      requestedCategory = body.category.trim();
     }
   } catch {
-    const fromQuery = req.nextUrl.searchParams.get("category");
-    if (fromQuery) category = fromQuery;
+    requestedCategory = req.nextUrl.searchParams.get("category");
+  }
+
+  let category: string;
+  try {
+    category = await requireCategory(requestedCategory);
+  } catch (err) {
+    const auth = authErrorResponse(err);
+    return NextResponse.json(auth?.body ?? { ok: false, error: "Unexpected error" }, { status: auth?.status ?? 500 });
   }
 
   // On Cloudflare Workers there's no local data/sessions filesystem or

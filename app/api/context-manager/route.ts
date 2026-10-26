@@ -7,6 +7,7 @@ import { getCategory, getEntities, getSessionsForContext, getFixes } from "@/lib
 import { getOverview, getAgents, getVisibility, getSources } from "@/lib/metrics";
 import { getEnv } from "@/lib/env";
 import { getOpenRouterClient, DEFAULT_OPENROUTER_MODEL } from "@/lib/openrouter";
+import { requireCategory, authErrorResponse } from "@/lib/auth/session";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -61,13 +62,13 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  let category = "cloudinary";
+  let requestedCategory = "cloudinary";
   let message = "";
   let sessionId: string | null = null;
   let history: { role: "user" | "assistant"; content: string }[] = [];
   try {
     const body = await req.json();
-    category = typeof body?.category === "string" && body.category.trim() ? body.category.trim() : category;
+    requestedCategory = typeof body?.category === "string" && body.category.trim() ? body.category.trim() : requestedCategory;
     message = typeof body?.message === "string" ? body.message.trim() : "";
     sessionId = typeof body?.sessionId === "string" && body.sessionId.trim() ? body.sessionId.trim() : null;
     if (Array.isArray(body?.history)) {
@@ -87,6 +88,14 @@ export async function POST(req: NextRequest) {
 
   if (!message) {
     return NextResponse.json({ ok: false, error: "message is required" }, { status: 400 });
+  }
+
+  let category: string;
+  try {
+    category = await requireCategory(requestedCategory);
+  } catch (err) {
+    const auth = authErrorResponse(err);
+    return NextResponse.json(auth?.body ?? { ok: false, error: "Unexpected error" }, { status: auth?.status ?? 500 });
   }
 
   const categoryRow = await getCategory(category);
