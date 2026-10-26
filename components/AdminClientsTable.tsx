@@ -227,22 +227,22 @@ export default function AdminClientsTable() {
         <table className="w-full border-collapse text-sm">
           <THead>
             <TR>
-              <TH>Category</TH>
-              <TH>Client ID</TH>
-              <TH>Status</TH>
-              <TH>Agents</TH>
-              <TH>Created</TH>
-              <TH className="text-right">Actions</TH>
+              <TH className="!px-2">Category</TH>
+              <TH className="!px-2">Client ID</TH>
+              <TH className="!px-2">Status</TH>
+              <TH className="!px-2">Agents</TH>
+              <TH className="!px-2">Created</TH>
+              <TH className="!px-2 text-right">Actions</TH>
             </TR>
           </THead>
           <TBody>
             {clients.map((c) => (
               <TR key={c.category}>
-                <TD className="font-medium">{c.brand}</TD>
-                <TD className="max-w-[160px] truncate text-muted" title={c.clientId ?? undefined}>
+                <TD className="!px-2 font-medium">{c.brand}</TD>
+                <TD className="!px-2 max-w-[110px] truncate text-muted" title={c.clientId ?? undefined}>
                   {c.clientId ?? "—"}
                 </TD>
-                <TD>
+                <TD className="!px-2">
                   {c.provisioned ? (
                     <span className="rounded-full bg-positive-soft px-2 py-0.5 text-xs font-medium text-positive-ink">
                       Provisioned
@@ -253,7 +253,7 @@ export default function AdminClientsTable() {
                     </span>
                   )}
                 </TD>
-                <TD>
+                <TD className="!px-2">
                   {!c.provisioned ? (
                     <span className="text-muted">—</span>
                   ) : agentsFormOpenFor === c.category ? (
@@ -274,9 +274,9 @@ export default function AdminClientsTable() {
                     </button>
                   )}
                 </TD>
-                <TD className="text-muted">{c.createdAt ? new Date(c.createdAt).toLocaleDateString() : "—"}</TD>
-                <TD>
-                  <div className="flex items-center justify-end gap-3">
+                <TD className="!px-2 text-muted">{c.createdAt ? new Date(c.createdAt).toLocaleDateString() : "—"}</TD>
+                <TD className="!px-2">
+                  <div className="flex items-center justify-end gap-2">
                     {formOpenFor === c.category ? (
                       <PasswordForm
                         busy={busy}
