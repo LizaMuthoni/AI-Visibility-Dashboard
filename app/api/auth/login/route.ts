@@ -6,6 +6,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAuthClient } from "@/lib/auth/supabaseAuth";
 import { sessionFromUser, setSessionCookies } from "@/lib/auth/session";
 import { clientIdToEmail } from "@/lib/auth/provisioning";
+import { logAuthEvent } from "@/lib/auth/auditLog";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -33,5 +34,9 @@ export async function POST(req: NextRequest) {
 
   const res = NextResponse.json({ ok: true, role: session.role, category: session.category });
   setSessionCookies(res, data.session.access_token, data.session.refresh_token, data.session.expires_in ?? 3600);
+  await logAuthEvent("login", session, {
+    ip: req.headers.get("cf-connecting-ip") ?? req.headers.get("x-forwarded-for"),
+    userAgent: req.headers.get("user-agent"),
+  });
   return res;
 }

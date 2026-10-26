@@ -1,9 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { KeyRound, Trash2, UserPlus, Bot } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { KeyRound, Trash2, UserPlus, Bot, Search, Copy, Check, Users, ShieldCheck, Clock3 } from "lucide-react";
 import { THead, TBody, TR, TH, TD } from "./Table";
 import { SkeletonLines } from "./Skeleton";
+import StatTile from "./StatTile";
+import RoleBadge from "./RoleBadge";
 import { AGENT_REGISTRY } from "@/lib/agents";
 
 interface ClientRow {
@@ -44,7 +46,7 @@ function PasswordForm({
         value={password}
         onChange={(e) => setPassword(e.target.value)}
         placeholder="New password (min 8 chars)"
-        className="w-48 rounded border border-border bg-bg px-2 py-1 text-xs text-ink placeholder-muted outline-none focus:border-accent"
+        className="w-40 rounded border border-border bg-bg px-2 py-1 text-xs text-ink placeholder-muted outline-none focus:border-accent"
       />
       <button
         type="submit"
@@ -57,6 +59,35 @@ function PasswordForm({
         Cancel
       </button>
     </form>
+  );
+}
+
+/** Shown right after a password is created/reset - this is the ONLY moment
+ *  the plaintext password is ever available (Supabase Auth only stores a
+ *  hash), so it's surfaced here with a copy button and a clear warning. */
+function PasswordReveal({ password, onDismiss }: { password: string; onDismiss: () => void }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <div className="flex items-center gap-1.5">
+      <code className="rounded border border-warning/40 bg-warning-soft px-2 py-1 text-xs font-medium text-warning-ink">
+        {password}
+      </code>
+      <button
+        type="button"
+        onClick={async () => {
+          await navigator.clipboard.writeText(password);
+          setCopied(true);
+          setTimeout(() => setCopied(false), 1500);
+        }}
+        title="Copy password"
+        className="rounded border border-border p-1 text-muted transition hover:border-accent hover:text-accent"
+      >
+        {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+      </button>
+      <button type="button" onClick={onDismiss} className="text-xs text-muted hover:text-ink">
+        Done
+      </button>
+    </div>
   );
 }
 
@@ -85,7 +116,7 @@ function AgentsForm({
   }
 
   return (
-    <div className="w-56 rounded-md border border-border bg-bg p-2">
+    <div className="w-56 rounded-md border border-border bg-popover p-2 shadow-md">
       <div className="space-y-1">
         {AGENT_REGISTRY.map((a) => (
           <label key={a.id} className="flex items-center gap-2 text-xs text-ink">
@@ -118,6 +149,8 @@ export default function AdminClientsTable() {
   const [agentsFormOpenFor, setAgentsFormOpenFor] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const [revealedPasswords, setRevealedPasswords] = useState<Record<string, string>>({});
+  const [query, setQuery] = useState("");
 
   async function load() {
     const res = await fetch("/api/admin/clients");
@@ -144,7 +177,7 @@ export default function AdminClientsTable() {
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok || json?.ok === false) throw new Error(json?.error || "Failed to create the account.");
-      setMessage(`Created a login for "${category}".`);
+      setRevealedPasswords((prev) => ({ ...prev, [category]: password }));
       setFormOpenFor(null);
       await load();
     } catch (err) {
@@ -165,7 +198,7 @@ export default function AdminClientsTable() {
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok || json?.ok === false) throw new Error(json?.error || "Failed to reset the password.");
-      setMessage(`Password reset for "${category}".`);
+      setRevealedPasswords((prev) => ({ ...prev, [category]: password }));
       setFormOpenFor(null);
     } catch (err) {
       setMessage((err as Error).message);
@@ -183,6 +216,11 @@ export default function AdminClientsTable() {
       const json = await res.json().catch(() => ({}));
       if (!res.ok || json?.ok === false) throw new Error(json?.error || "Failed to remove the account.");
       setMessage(`Removed the login for "${category}".`);
+      setRevealedPasswords((prev) => {
+        const next = { ...prev };
+        delete next[category];
+        return next;
+      });
       await load();
     } catch (err) {
       setMessage((err as Error).message);
@@ -212,48 +250,150 @@ export default function AdminClientsTable() {
     }
   }
 
+  const stats = useMemo(() => {
+    if (!clients) return null;
+    const provisioned = clients.filter((c) => c.provisioned).length;
+    const agentsGranted = clients.reduce((sum, c) => sum + c.allowedAgents.length, 0);
+    return { total: clients.length, provisioned, pending: clients.length - provisioned, agentsGranted };
+  }, [clients]);
+
+  const filtered = useMemo(() => {
+    if (!clients) return null;
+    const q = query.trim().toLowerCase();
+    if (!q) return clients;
+    return clients.filter((c) => c.brand.toLowerCase().includes(q) || (c.clientId ?? "").toLowerCase().includes(q));
+  }, [clients, query]);
+
   if (error) {
     return <p className="text-sm text-warning">{error}</p>;
   }
 
-  if (!clients) {
+  if (!clients || !filtered || !stats) {
     return <SkeletonLines count={5} />;
   }
 
   return (
-    <div className="space-y-3">
-      {message && <p className="text-xs text-muted">{message}</p>}
-      <div className="overflow-x-auto rounded-lg border border-border bg-surface">
+    <div className="space-y-4">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <StatTile label="Categories" value={String(stats.total)} />
+        <StatTile label="Provisioned" value={String(stats.provisioned)} accent />
+        <StatTile label="Pending setup" value={String(stats.pending)} />
+        <StatTile label="Agents granted" value={String(stats.agentsGranted)} />
+      </div>
+
+      <div className="flex items-center justify-between gap-3">
+        <div className="relative w-64">
+          <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted" />
+          <input
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search category or client ID…"
+            className="w-full rounded-md border border-border bg-surface py-1.5 pl-8 pr-3 text-xs text-ink placeholder-muted outline-none focus:border-accent"
+          />
+        </div>
+        {message && <p className="text-xs text-muted">{message}</p>}
+      </div>
+
+      <div className="overflow-x-auto rounded-xl border border-border bg-surface shadow-sm">
         <table className="w-full border-collapse text-sm">
           <THead>
             <TR>
-              <TH className="!px-2">Category</TH>
-              <TH className="!px-2">Client ID</TH>
-              <TH className="!px-2">Status</TH>
-              <TH className="!px-2">Agents</TH>
-              <TH className="!px-2">Created</TH>
-              <TH className="!px-2 text-right">Actions</TH>
+              <TH className="!px-3">Category</TH>
+              <TH className="!px-3">Client ID</TH>
+              <TH className="!px-3">Password</TH>
+              <TH className="!px-3">Status</TH>
+              <TH className="!px-3">Agents</TH>
+              <TH className="!px-3">Created</TH>
+              <TH className="!px-3 text-right">Actions</TH>
             </TR>
           </THead>
           <TBody>
-            {clients.map((c) => (
-              <TR key={c.category}>
-                <TD className="!px-2 font-medium">{c.brand}</TD>
-                <TD className="!px-2 max-w-[110px] truncate text-muted" title={c.clientId ?? undefined}>
+            {filtered.map((c) => (
+              <TR key={c.category} className="transition-colors hover:bg-bg/60">
+                <TD className="!px-3">
+                  <div className="flex items-center gap-2.5">
+                    <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent/10 text-xs font-semibold text-accent">
+                      {c.brand.slice(0, 1).toUpperCase()}
+                    </div>
+                    <div>
+                      <div className="flex items-center gap-1.5">
+                        <span className="font-medium text-ink">{c.brand}</span>
+                        {c.provisioned && <RoleBadge role="client" />}
+                      </div>
+                      <div className="text-[11px] text-muted">{c.category}</div>
+                    </div>
+                  </div>
+                </TD>
+                <TD className="!px-3 max-w-[140px] truncate text-muted" title={c.clientId ?? undefined}>
                   {c.clientId ?? "—"}
                 </TD>
-                <TD className="!px-2">
+                <TD className="!px-3">
+                  {!c.provisioned ? (
+                    formOpenFor === c.category ? (
+                      <PasswordForm
+                        busy={busy}
+                        confirmLabel="Create"
+                        onCancel={() => setFormOpenFor(null)}
+                        onSubmit={(password) => handleCreate(c.category, password)}
+                      />
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setFormOpenFor(c.category)}
+                        className="flex items-center gap-1 text-xs font-medium text-accent hover:underline"
+                      >
+                        <UserPlus className="h-3.5 w-3.5" />
+                        Create login
+                      </button>
+                    )
+                  ) : revealedPasswords[c.category] ? (
+                    <PasswordReveal
+                      password={revealedPasswords[c.category]}
+                      onDismiss={() =>
+                        setRevealedPasswords((prev) => {
+                          const next = { ...prev };
+                          delete next[c.category];
+                          return next;
+                        })
+                      }
+                    />
+                  ) : formOpenFor === c.category ? (
+                    <PasswordForm
+                      busy={busy}
+                      confirmLabel="Save"
+                      onCancel={() => setFormOpenFor(null)}
+                      onSubmit={(password) => handleReset(c.category, password)}
+                    />
+                  ) : (
+                    <div className="flex items-center gap-2">
+                      <span className="tracking-widest text-muted">••••••••</span>
+                      <button
+                        type="button"
+                        onClick={() => setFormOpenFor(c.category)}
+                        title="Reset password"
+                        className="flex items-center gap-1 text-xs font-medium text-accent hover:underline"
+                      >
+                        <KeyRound className="h-3.5 w-3.5" />
+                        Reset
+                      </button>
+                    </div>
+                  )}
+                </TD>
+                <TD className="!px-3">
                   {c.provisioned ? (
-                    <span className="rounded-full bg-positive-soft px-2 py-0.5 text-xs font-medium text-positive-ink">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-positive-soft px-2 py-0.5 text-xs font-medium text-positive-ink">
+                      <ShieldCheck className="h-3 w-3" />
                       Provisioned
                     </span>
                   ) : (
-                    <span className="rounded-full bg-neutral-soft px-2 py-0.5 text-xs font-medium text-muted">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-neutral-soft px-2 py-0.5 text-xs font-medium text-muted">
+                      <Clock3 className="h-3 w-3" />
                       Not set up
                     </span>
                   )}
                 </TD>
-                <TD className="!px-2">
+                <TD className="!px-3">
                   {!c.provisioned ? (
                     <span className="text-muted">—</span>
                   ) : agentsFormOpenFor === c.category ? (
@@ -274,39 +414,18 @@ export default function AdminClientsTable() {
                     </button>
                   )}
                 </TD>
-                <TD className="!px-2 text-muted">{c.createdAt ? new Date(c.createdAt).toLocaleDateString() : "—"}</TD>
-                <TD className="!px-2">
+                <TD className="!px-3 text-muted">{c.createdAt ? new Date(c.createdAt).toLocaleDateString() : "—"}</TD>
+                <TD className="!px-3">
                   <div className="flex items-center justify-end gap-2">
-                    {formOpenFor === c.category ? (
-                      <PasswordForm
-                        busy={busy}
-                        confirmLabel={c.provisioned ? "Save" : "Create"}
-                        onCancel={() => setFormOpenFor(null)}
-                        onSubmit={(password) =>
-                          c.provisioned ? handleReset(c.category, password) : handleCreate(c.category, password)
-                        }
-                      />
-                    ) : (
-                      <>
-                        <button
-                          type="button"
-                          onClick={() => setFormOpenFor(c.category)}
-                          className="flex items-center gap-1 text-xs font-medium text-accent hover:underline"
-                        >
-                          {c.provisioned ? <KeyRound className="h-3.5 w-3.5" /> : <UserPlus className="h-3.5 w-3.5" />}
-                          {c.provisioned ? "Reset password" : "Create login"}
-                        </button>
-                        {c.provisioned && (
-                          <button
-                            type="button"
-                            onClick={() => handleRemove(c.category)}
-                            className="flex items-center gap-1 text-xs text-muted transition hover:text-warning"
-                          >
-                            <Trash2 className="h-3.5 w-3.5" />
-                            Remove
-                          </button>
-                        )}
-                      </>
+                    {c.provisioned && (
+                      <button
+                        type="button"
+                        onClick={() => handleRemove(c.category)}
+                        className="flex items-center gap-1 text-xs text-muted transition hover:text-warning"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                        Remove
+                      </button>
                     )}
                   </div>
                 </TD>
@@ -314,6 +433,12 @@ export default function AdminClientsTable() {
             ))}
           </TBody>
         </table>
+        {filtered.length === 0 && (
+          <div className="flex flex-col items-center gap-2 py-10 text-center">
+            <Users className="h-6 w-6 text-muted" />
+            <p className="text-sm text-muted">No categories match "{query}".</p>
+          </div>
+        )}
       </div>
     </div>
   );

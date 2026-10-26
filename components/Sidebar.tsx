@@ -18,6 +18,8 @@ import {
   Search,
   LogOut,
   UserCog,
+  Users2,
+  Activity,
 } from "lucide-react";
 import type { AuthSession } from "@/lib/auth/types";
 
@@ -176,13 +178,30 @@ export default function Sidebar({ categories, session }: { categories: SidebarCa
         {refreshMsg && <div className="mt-2 text-[11px] leading-snug text-muted">{refreshMsg}</div>}
 
         {session?.role === "admin" && (
-          <Link
-            href="/admin/clients"
-            className="mt-2 flex w-full items-center justify-center gap-2 rounded-md border border-border bg-bg px-3 py-2 text-xs font-medium text-ink transition-colors hover:bg-border/40"
-          >
-            <UserCog size={13} />
-            Clients
-          </Link>
+          <div className="mt-2 space-y-1.5">
+            <div className="px-1 text-[10px] font-semibold uppercase tracking-wide text-muted">Admin</div>
+            <Link
+              href="/admin/clients"
+              className="flex w-full items-center justify-center gap-2 rounded-md border border-border bg-bg px-3 py-2 text-xs font-medium text-ink transition-colors hover:bg-border/40"
+            >
+              <UserCog size={13} />
+              Clients
+            </Link>
+            <Link
+              href="/admin/team"
+              className="flex w-full items-center justify-center gap-2 rounded-md border border-border bg-bg px-3 py-2 text-xs font-medium text-ink transition-colors hover:bg-border/40"
+            >
+              <Users2 size={13} />
+              Management
+            </Link>
+            <Link
+              href="/admin/monitoring"
+              className="flex w-full items-center justify-center gap-2 rounded-md border border-border bg-bg px-3 py-2 text-xs font-medium text-ink transition-colors hover:bg-border/40"
+            >
+              <Activity size={13} />
+              Monitoring
+            </Link>
+          </div>
         )}
 
         {session && (

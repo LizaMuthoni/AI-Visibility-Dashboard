@@ -401,3 +401,46 @@ ALTER TABLE client_accounts ADD COLUMN IF NOT EXISTS allowed_agents TEXT[] NOT N
 ALTER TABLE client_accounts ENABLE ROW LEVEL SECURITY;
 -- No policies: only the service-role key (used server-side by the admin
 -- API routes) can read or write this table; it bypasses RLS entirely.
+
+-- ---------------------------------------------------------------------------
+-- Team members - internal roster of agency staff shown on the admin
+-- "Management" page. Separate from client_accounts/auth.users on purpose:
+-- this is a directory of people, not a login system - team members don't
+-- sign in through this table, admins just track who's on the team.
+-- ---------------------------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS team_members (
+  id            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  name          TEXT NOT NULL,
+  email         TEXT NOT NULL UNIQUE,
+  role_title    TEXT NOT NULL DEFAULT 'Member',
+  status        TEXT NOT NULL DEFAULT 'active',
+  created_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at    TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+ALTER TABLE team_members ENABLE ROW LEVEL SECURITY;
+-- No policies: service-role only, same reasoning as client_accounts above.
+
+-- ---------------------------------------------------------------------------
+-- Auth events - append-only sign-in/sign-out trail for the admin
+-- "Monitoring" page. One row per event (not one row updated in place) so
+-- a user who never signs out still leaves a clean, simple history.
+-- ---------------------------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS auth_events (
+  id            BIGSERIAL PRIMARY KEY,
+  user_id       UUID,
+  email         TEXT NOT NULL,
+  role          TEXT NOT NULL,
+  category      TEXT,
+  event_type    TEXT NOT NULL,
+  occurred_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+  ip            TEXT,
+  user_agent    TEXT
+);
+
+CREATE INDEX IF NOT EXISTS idx_auth_events_occurred ON auth_events(occurred_at DESC);
+
+ALTER TABLE auth_events ENABLE ROW LEVEL SECURITY;
+-- No policies: service-role only, same reasoning as client_accounts above.
