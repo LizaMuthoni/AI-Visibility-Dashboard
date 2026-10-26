@@ -90,7 +90,7 @@ export default function Sidebar({ categories, session }: { categories: SidebarCa
   }
 
   return (
-    <aside className="flex h-full w-60 shrink-0 flex-col border-r border-border bg-surface">
+    <aside className="flex h-full w-60 shrink-0 flex-col overflow-y-auto border-r border-border bg-surface">
       <div className="flex items-center gap-2 border-b border-border px-5 py-5">
         <div className="flex h-6 w-6 items-center justify-center rounded bg-accent text-sm font-bold text-accent-ink">
           A
