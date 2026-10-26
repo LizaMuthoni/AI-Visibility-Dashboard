@@ -12,7 +12,7 @@ export const OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1";
 /** Allowed OpenRouter models for this app, keyed by the slug sent to the
  *  API. Keep in sync with lib/agents.ts's AGENT_REGISTRY. */
 export const OPENROUTER_MODELS = {
-  "deepseek-v4-flash": "deepseek/deepseek-v4-flash-0423",
+  "deepseek-v4-flash": "deepseek/deepseek-v4-flash",
   "gpt-5.4-nano": "openai/gpt-5.4-nano",
   "gpt-5.4-mini": "openai/gpt-5.4-mini",
   "gpt-5.6-luna": "openai/gpt-5.6-luna",

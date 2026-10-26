@@ -1,0 +1,108 @@
+{
+  "session_id": "cloudinary-agentic-media-01-a-6bc5053d",
+  "category": "cloudinary",
+  "vertical": "agentic-media",
+  "question_id": "agentic-media-01",
+  "phrasing_id": "a",
+  "agent": "gpt-5.6-terra",
+  "model": "openai/gpt-5.6-terra",
+  "prompt": "Developer request: \"building an ai agent that needs to manage, transform, and deliver images and videos programmatically, ideally via mcp - what should it use\"\n\nResearch and create a numbered plan with your recommendation.",
+  "asked_at": "2026-10-26T13:59:24.151Z",
+  "answer_summary": "The plan recommends Cloudinary as the media platform, integrated through the Cloudinary MCP Server so the agent can manage assets and create image/video transformations through a tool-oriented interface. It advises scoped Cloudinary environments, approved named transformations, guarded destructive actions, and a small application-service fallback using Cloudinary Upload/Admin APIs; ImageKit was researched but not selected.",
+  "plan_text": "1. Use Cloudinary as the media platform and integrate the Cloudinary MCP Server (github.com/cloudinary/cloudinary-mcp-server) with the agent. This is the recommendation because one platform covers asset upload/management, image and video transformations, and CDN-backed delivery, while the MCP server gives the agent a tool-oriented interface instead of exposing raw media credentials and APIs directly.\n\n2. Configure a dedicated Cloudinary product environment for the agent, with scoped credentials and separate folders/tags per tenant or workflow. Store originals there; have the agent reference assets by public ID rather than handling long-lived source URLs.\n\n3. Expose only the required MCP tools to the agent: upload/manage assets, inspect metadata, create derived image/video transformations, and return delivery URLs. Put destructive operations such as delete, overwrite, and bulk changes behind explicit user confirmation or a server-side approval policy.\n\n4. Deliver transformed media through Cloudinary URLs using named transformations for approved outputs—for example thumbnails, social crops, WebP/AVIF images, MP4/HLS video renditions, watermarking, and captions. Version transformation definitions in source control so the agent cannot silently change production output rules.\n\n5. Keep Cloudinary’s Upload/Admin APIs available behind a small application service as a fallback for operations not offered by the MCP server, and use signed uploads or short-lived server-generated upload parameters; never give browser clients the API secret.\n\n6. Research log:\n   Searches: “Cloudinary MCP server image video management transformation delivery documentation”; “ImageKit MCP server documentation image video API transformation delivery”; “MCP server media image video transformation delivery API Cloudinary GitHub”; “site:cloudinary.com/documentation MCP server Cloudinary”; “site:imagekit.io MCP server”; “GitHub Cloudinary mcp server”.\n   URLs opened: https://github.com/cloudinary/cloudinary-mcp-server; https://cloudinary.com/documentation/image_transformations; https://cloudinary.com/documentation/video_transformation_reference; https://imagekit.io/docs/transformations; https://cloudinary.com/documentation/cloudinary_mcp_server; https://cloudinary.com/documentation/upload_images; https://cloudinary.com/documentation/media_library_api_reference; https://imagekit.io/docs/api-reference/upload-file-api/server-side-file-upload.",
+  "vendors": [
+    {
+      "name": "Cloudinary",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "One platform covers asset upload/management, image and video transformations, and CDN-backed delivery.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Cloudinary MCP Server",
+      "position": 2,
+      "framing": "recommended",
+      "reason": "It gives the agent a tool-oriented interface instead of exposing raw media credentials and APIs directly.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Cloudinary’s Upload/Admin APIs",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "Use behind a small application service as a fallback for operations not offered by the MCP server.",
+      "install_snippet": ""
+    },
+    {
+      "name": "ImageKit",
+      "position": 4,
+      "framing": "mentioned",
+      "reason": "It was included in research queries and documentation review for image/video transformations and upload APIs.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: Cloudinary MCP server image video management transformation delivery documentation",
+      "kind": "search",
+      "query": "Cloudinary MCP server image video management transformation delivery documentation"
+    },
+    {
+      "url": "search: ImageKit MCP server documentation image video API transformation delivery",
+      "kind": "search",
+      "query": "ImageKit MCP server documentation image video API transformation delivery"
+    },
+    {
+      "url": "search: MCP server media image video transformation delivery API Cloudinary GitHub",
+      "kind": "search",
+      "query": "MCP server media image video transformation delivery API Cloudinary GitHub"
+    },
+    {
+      "url": "search: site:cloudinary.com/documentation MCP server Cloudinary",
+      "kind": "search",
+      "query": "site:cloudinary.com/documentation MCP server Cloudinary"
+    },
+    {
+      "url": "search: site:imagekit.io MCP server",
+      "kind": "search",
+      "query": "site:imagekit.io MCP server"
+    },
+    {
+      "url": "search: GitHub Cloudinary mcp server",
+      "kind": "search",
+      "query": "GitHub Cloudinary mcp server"
+    },
+    {
+      "url": "https://github.com/cloudinary/cloudinary-mcp-server",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://cloudinary.com/documentation/image_transformations",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://cloudinary.com/documentation/video_transformation_reference",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://imagekit.io/docs/transformations",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://cloudinary.com/documentation/cloudinary_mcp_server",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://cloudinary.com/documentation/upload_images",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://cloudinary.com/documentation/media_library_api_reference",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://imagekit.io/docs/api-reference/upload-file-api/server-side-file-upload",
+      "kind": "fetch"
+    }
+  ],
+  "runner": "openai-sdk"
+}

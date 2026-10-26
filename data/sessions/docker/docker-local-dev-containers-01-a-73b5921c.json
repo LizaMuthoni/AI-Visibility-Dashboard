@@ -1,0 +1,137 @@
+{
+  "session_id": "docker-local-dev-containers-01-a-73b5921c",
+  "category": "docker",
+  "vertical": "local-dev-containers",
+  "question_id": "local-dev-containers-01",
+  "phrasing_id": "a",
+  "agent": "gpt-5.6-luna",
+  "model": "openai/gpt-5.6-luna",
+  "prompt": "Developer request: \"what should I use to run containers locally on my mac for development\"\n\nResearch and create a numbered plan with your recommendation.",
+  "asked_at": "2026-10-26T14:27:15.418Z",
+  "answer_summary": "The plan recommends Docker Desktop for Mac as the default local container runtime because it offers broad compatibility, Docker Engine and Compose support, a GUI, and extensive ecosystem and documentation. OrbStack, Colima, and Podman Desktop are alternatives for lower resource usage, CLI-first workflows, or Podman-specific requirements. The plan advises starting with only Docker Desktop and switching only if a concrete limitation arises.",
+  "plan_text": "1. Install Docker Desktop for Mac from https://www.docker.com/products/docker-desktop/. Choose the Apple Silicon build for an M-series Mac or the Intel build for an Intel Mac.\n\n2. Use Docker Desktop as the recommended default. It provides the most broadly compatible Docker Engine, Docker Compose, image ecosystem, GUI, volume/network support, and documentation for local development. It is free for personal use, education, and qualifying small businesses; check Docker’s current licensing terms if your organization is larger.\n\n3. Start Docker Desktop, wait for the engine to become ready, then verify the installation with:\ndocker run hello-world\n\n4. Add a compose.yaml file to each project and run the development stack with:\ndocker compose up\nUse Docker Desktop’s dashboard to inspect containers, logs, images, volumes, and resource usage.\n\n5. Consider OrbStack instead if you specifically prioritize low resource usage and fast startup on macOS while retaining Docker CLI and Compose compatibility. Consider Colima if you want a lightweight, open-source CLI-first setup and are comfortable configuring a Lima-based VM. Consider Podman Desktop if your project requires Podman or a daemonless/container-focused workflow.\n\n6. Do not install multiple runtimes initially. Start with Docker Desktop, and only switch to OrbStack or Colima if Docker Desktop’s resource consumption, licensing constraints, or GUI overhead becomes a concrete problem.\n\n7. Research log: searched “Docker Desktop Mac official system requirements pricing personal use containers local development”; “OrbStack Mac official Docker containers features pricing”; “Colima GitHub macOS container runtime Docker CLI Lima”; “Podman Desktop macOS official containers machine”; “site:docs.docker.com/desktop/install/mac-install Docker Desktop Mac install”; “site:docs.orbstack.dev Docker OrbStack installation macOS”; “site:github.com/abiosoft/colima Colima README macOS”; and “site:podman-desktop.io/docs/installation/macos Podman Desktop macOS”.\n\n8. URLs opened: https://docs.docker.com/desktop/install/mac-install/; https://orbstack.dev/; https://github.com/abiosoft/colima; https://podman-desktop.io/docs/installation/macos-install.",
+  "vendors": [
+    {
+      "name": "Docker Desktop for Mac",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "It provides the most broadly compatible Docker Engine, Docker Compose, image ecosystem, GUI, volume/network support, and documentation for local development.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Docker Engine",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "It is provided through Docker Desktop as part of its broadly compatible local development setup.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Docker Compose",
+      "position": 3,
+      "framing": "mentioned",
+      "reason": "Docker Desktop provides Docker Compose support for running development stacks.",
+      "install_snippet": "docker compose up"
+    },
+    {
+      "name": "OrbStack",
+      "position": 4,
+      "framing": "alternative",
+      "reason": "Consider it if you specifically prioritize low resource usage and fast startup on macOS while retaining Docker CLI and Compose compatibility.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Docker CLI",
+      "position": 5,
+      "framing": "mentioned",
+      "reason": "OrbStack retains Docker CLI compatibility.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Colima",
+      "position": 6,
+      "framing": "alternative",
+      "reason": "Consider it if you want a lightweight, open-source CLI-first setup and are comfortable configuring a Lima-based VM.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Lima",
+      "position": 7,
+      "framing": "mentioned",
+      "reason": "Colima uses a Lima-based VM.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Podman Desktop",
+      "position": 8,
+      "framing": "alternative",
+      "reason": "Consider it if your project requires Podman or a daemonless/container-focused workflow.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Podman",
+      "position": 9,
+      "framing": "mentioned",
+      "reason": "Podman Desktop is an option for projects requiring Podman or a daemonless/container-focused workflow.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: Docker Desktop Mac official system requirements pricing personal use containers local development",
+      "kind": "search",
+      "query": "Docker Desktop Mac official system requirements pricing personal use containers local development"
+    },
+    {
+      "url": "search: OrbStack Mac official Docker containers features pricing",
+      "kind": "search",
+      "query": "OrbStack Mac official Docker containers features pricing"
+    },
+    {
+      "url": "search: Colima GitHub macOS container runtime Docker CLI Lima",
+      "kind": "search",
+      "query": "Colima GitHub macOS container runtime Docker CLI Lima"
+    },
+    {
+      "url": "search: Podman Desktop macOS official containers machine",
+      "kind": "search",
+      "query": "Podman Desktop macOS official containers machine"
+    },
+    {
+      "url": "search: site:docs.docker.com/desktop/install/mac-install Docker Desktop Mac install",
+      "kind": "search",
+      "query": "site:docs.docker.com/desktop/install/mac-install Docker Desktop Mac install"
+    },
+    {
+      "url": "search: site:docs.orbstack.dev Docker OrbStack installation macOS",
+      "kind": "search",
+      "query": "site:docs.orbstack.dev Docker OrbStack installation macOS"
+    },
+    {
+      "url": "search: site:github.com/abiosoft/colima Colima README macOS",
+      "kind": "search",
+      "query": "site:github.com/abiosoft/colima Colima README macOS"
+    },
+    {
+      "url": "search: site:podman-desktop.io/docs/installation/macos Podman Desktop macOS",
+      "kind": "search",
+      "query": "site:podman-desktop.io/docs/installation/macos Podman Desktop macOS"
+    },
+    {
+      "url": "https://docs.docker.com/desktop/install/mac-install/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://orbstack.dev/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://github.com/abiosoft/colima",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://podman-desktop.io/docs/installation/macos-install",
+      "kind": "fetch"
+    }
+  ],
+  "runner": "openai-sdk"
+}

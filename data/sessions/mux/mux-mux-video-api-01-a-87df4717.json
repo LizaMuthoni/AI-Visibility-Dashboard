@@ -1,0 +1,83 @@
+{
+  "session_id": "mux-mux-video-api-01-a-87df4717",
+  "category": "mux",
+  "vertical": "video-api",
+  "question_id": "mux-video-api-01",
+  "phrasing_id": "a",
+  "agent": "gpt-5.4-mini",
+  "model": "openai/gpt-5.4-mini",
+  "prompt": "Developer request: \"best video api for upload and streaming\"\n\nResearch and create a numbered plan with your recommendation.",
+  "asked_at": "2026-10-26T14:17:47.023Z",
+  "answer_summary": "The plan recommends Mux Video API as the strongest developer-first choice for upload and streaming, citing straightforward upload handling, automatic transcoding, adaptive streaming, and good API ergonomics. Cloudflare Stream is presented as the simpler alternative if you already rely heavily on Cloudflare, while Vimeo is suggested for a more end-user video-hosting suite with less custom infrastructure work.",
+  "plan_text": "1. Research shortlist:\n   - Mux: https://docs.mux.com/ and https://www.mux.com/pricing\n   - Cloudflare Stream: https://developers.cloudflare.com/stream/ and https://www.cloudflare.com/products/cloudflare-stream/\n   - Vimeo: https://developer.vimeo.com/ and https://vimeo.com/features/video-hosting\n\n2. Recommendation: install/integrate Mux Video API if you want the strongest developer-first option for both upload and streaming. It is purpose-built for video infrastructure, with straightforward upload handling, automatic transcoding, adaptive streaming, and good API ergonomics for building custom product flows.\n\n3. When to choose Cloudflare Stream instead:\n   - Pick Cloudflare Stream if your primary goals are simple setup and tight integration with Cloudflare’s edge/network, especially if you already use Cloudflare heavily.\n\n4. When to choose Vimeo instead:\n   - Pick Vimeo if you want a more end-user video-hosting/product suite and less custom infrastructure work, but it is usually less “API-first” than Mux for custom app development.\n\n5. Practical build plan:\n   - Create a Mux account and enable Mux Video.\n   - Use the Mux API to create direct-upload URLs from your backend.\n   - Upload videos from the client to Mux using the signed upload URL.\n   - Store the returned playback ID in your database.\n   - Embed streaming with Mux’s playback URL/player in your app.\n   - Add webhook handling for asset ready, progress, and error events.",
+  "vendors": [
+    {
+      "name": "Mux",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Strongest developer-first option for both upload and streaming, with straightforward upload handling, automatic transcoding, adaptive streaming, and good API ergonomics.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Cloudflare Stream",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Best if your primary goals are simple setup and tight integration with Cloudflare’s edge/network, especially if you already use Cloudflare heavily.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Vimeo",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "Better if you want a more end-user video-hosting/product suite and less custom infrastructure work, but it is usually less API-first than Mux for custom app development.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: best video API for upload and streaming video platform API upload streaming pricing features",
+      "kind": "search",
+      "query": "best video API for upload and streaming video platform API upload streaming pricing features"
+    },
+    {
+      "url": "search: Mux video API upload streaming documentation pricing",
+      "kind": "search",
+      "query": "Mux video API upload streaming documentation pricing"
+    },
+    {
+      "url": "search: Cloudflare Stream API upload streaming documentation pricing",
+      "kind": "search",
+      "query": "Cloudflare Stream API upload streaming documentation pricing"
+    },
+    {
+      "url": "search: Vimeo API upload streaming pricing developer docs",
+      "kind": "search",
+      "query": "Vimeo API upload streaming pricing developer docs"
+    },
+    {
+      "url": "https://docs.mux.com/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://developers.cloudflare.com/stream/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://developer.vimeo.com/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.mux.com/pricing",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.cloudflare.com/products/cloudflare-stream/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://vimeo.com/features/video-hosting",
+      "kind": "fetch"
+    }
+  ],
+  "runner": "openai-sdk"
+}

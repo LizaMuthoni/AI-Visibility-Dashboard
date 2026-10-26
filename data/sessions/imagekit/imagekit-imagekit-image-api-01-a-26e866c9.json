@@ -1,0 +1,84 @@
+{
+  "session_id": "imagekit-imagekit-image-api-01-a-26e866c9",
+  "category": "imagekit",
+  "vertical": "image-api",
+  "question_id": "imagekit-image-api-01",
+  "phrasing_id": "a",
+  "agent": "gpt-5.6-terra",
+  "model": "openai/gpt-5.6-terra",
+  "prompt": "Developer request: \"best image optimization and transformation service for a web app\"\n\nResearch and create a numbered plan with your recommendation.",
+  "asked_at": "2026-10-26T14:05:34.302Z",
+  "answer_summary": "The plan recommends ImageKit as the default image optimization and transformation service for the web app, using its CDN-backed URL API and SDK integration. It advises serving images through ImageKit with responsive transformations, signed access for private media, and retained original files in existing storage. Cloudinary and imgix should only be considered when their specialized capabilities are needed.",
+  "plan_text": "1. Research log: searched “Cloudinary image transformations optimization official documentation pricing,” “imgix image optimization transformation official documentation pricing,” and “ImageKit image optimization transformation official documentation pricing.” Opened: https://cloudinary.com/documentation/image_transformations, https://www.imgix.com/pricing, https://imagekit.io/docs/image-optimization, and https://imagekit.io/pricing.\n\n2. Choose ImageKit as the image optimization and transformation service. It provides a CDN-backed image URL API for resizing, cropping, format conversion, quality optimization, responsive delivery, and modern formats, with a straightforward media library/origin setup. It is the best default for a web app because it combines the core transformation features with simpler implementation and pricing than a broader digital-asset-management platform.\n\n3. Integrate the ImageKit JavaScript SDK (or its framework-specific SDK, such as imagekitio-next for Next.js). Configure ImageKit to use the existing object storage bucket or application image origin, then serve all user-facing images through ImageKit URLs.\n\n4. Define a small transformation policy: request exact rendered dimensions, use automatic format and quality selection, crop only for fixed-ratio UI components, and generate responsive `srcset` widths. Keep originals in the existing storage system; do not create and store every derivative yourself.\n\n5. Add signed URLs or ImageKit authentication for private originals and user-upload workflows. Restrict upload credentials to server-side endpoints, validate file type and size before upload, and set cache-control/versioned URLs so changed images invalidate reliably.\n\n6. Run a production comparison against Cloudinary and imgix only if the app needs their differentiators: choose Cloudinary for extensive DAM, AI media workflows, or video processing; choose imgix for teams wanting a highly focused real-time image-rendering CDN. For this web-app request, install and integrate ImageKit.",
+  "vendors": [
+    {
+      "name": "ImageKit",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "It combines core image transformation features with simpler implementation and pricing than a broader digital-asset-management platform.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Cloudinary",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Choose it for extensive DAM, AI media workflows, or video processing.",
+      "install_snippet": ""
+    },
+    {
+      "name": "imgix",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "Choose it for teams wanting a highly focused real-time image-rendering CDN.",
+      "install_snippet": ""
+    },
+    {
+      "name": "ImageKit JavaScript SDK",
+      "position": 4,
+      "framing": "mentioned",
+      "reason": "Use it to integrate ImageKit image delivery and transformations in the application.",
+      "install_snippet": ""
+    },
+    {
+      "name": "imagekitio-next",
+      "position": 5,
+      "framing": "mentioned",
+      "reason": "It is the framework-specific ImageKit SDK option mentioned for Next.js.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: Cloudinary image transformations optimization official documentation pricing",
+      "kind": "search",
+      "query": "Cloudinary image transformations optimization official documentation pricing"
+    },
+    {
+      "url": "search: imgix image optimization transformation official documentation pricing",
+      "kind": "search",
+      "query": "imgix image optimization transformation official documentation pricing"
+    },
+    {
+      "url": "search: ImageKit image optimization transformation official documentation pricing",
+      "kind": "search",
+      "query": "ImageKit image optimization transformation official documentation pricing"
+    },
+    {
+      "url": "https://cloudinary.com/documentation/image_transformations",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.imgix.com/pricing",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://imagekit.io/docs/image-optimization",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://imagekit.io/pricing",
+      "kind": "fetch"
+    }
+  ],
+  "runner": "openai-sdk"
+}

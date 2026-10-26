@@ -1,0 +1,119 @@
+{
+  "session_id": "aws-aws-moderation-tagging-01-a-71000563",
+  "category": "aws",
+  "vertical": "moderation-tagging",
+  "question_id": "aws-moderation-tagging-01",
+  "phrasing_id": "a",
+  "agent": "gpt-5.4-nano",
+  "model": "openai/gpt-5.4-nano",
+  "prompt": "Developer request: \"best content moderation service for user uploads\"\n\nResearch and create a numbered plan with your recommendation.",
+  "asked_at": "2026-10-26T13:43:32.096Z",
+  "answer_summary": "The plan recommends integrating the OpenAI Moderation API as the primary moderation service for user uploads that include text, using it as the central classification step in an asynchronous upload pipeline. It also advises mapping moderation results to app actions (allow/warn/queue/block) and maintaining a review queue for borderline cases. For non-text uploads, it recommends pairing OpenAI with AWS Rekognition to moderate image/video content.",
+  "plan_text": "1. Install/integrate OpenAI Moderation API (https://platform.openai.com/docs/guides/moderation) for fast text (and optionally multimodal workflows depending on your content types), because it’s purpose-built for moderation classification behind a straightforward API and is easy to wire into upload pipelines.\n2. Add OpenAI-side rules/thresholds and map moderation results to your app actions (allow / warn / queue for review / block) using your policy categories; keep a review queue for borderline scores.\n3. For non-text uploads (images/video), integrate AWS Rekognition (DetectModerationLabels / StartContentModeration) (https://docs.aws.amazon.com/rekognition/latest/APIReference/API_DetectModerationLabels.html and https://docs.aws.amazon.com/rekognition/latest/APIReference/API_StartContentModeration.html) to cover image/video content moderation on user uploads.\n4. Implement an “upload pipeline” that calls moderation services asynchronously: accept upload → run moderation → update moderation status → enforce gating (block immediately only for highest-risk categories).\n5. Log moderation outcomes with evidence IDs (file hash + service response) and support appeals/audits by storing the moderation labels/scores and the policy version used at decision time.\n\nRecommendation: Use OpenAI Moderation API as the primary moderation service for user uploads that include text (and as the central classification step in your pipeline), because its dedicated moderation endpoint is designed specifically for content moderation and is straightforward to integrate, then pair it with AWS Rekognition for image/video coverage.",
+  "vendors": [
+    {
+      "name": "OpenAI Moderation API",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "its dedicated moderation endpoint is designed specifically for content moderation and is straightforward to integrate",
+      "install_snippet": ""
+    },
+    {
+      "name": "AWS Rekognition",
+      "position": 2,
+      "framing": "recommended",
+      "reason": "to cover image/video content moderation on user uploads",
+      "install_snippet": ""
+    },
+    {
+      "name": "DetectModerationLabels",
+      "position": 3,
+      "framing": "mentioned",
+      "reason": "",
+      "install_snippet": ""
+    },
+    {
+      "name": "StartContentModeration",
+      "position": 4,
+      "framing": "mentioned",
+      "reason": "",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: content moderation service for user uploads API image video text Google Perspective AWS Rekognition moderation vendors",
+      "kind": "search",
+      "query": "content moderation service for user uploads API image video text Google Perspective AWS Rekognition moderation vendors"
+    },
+    {
+      "url": "search: moderation platform user generated content API commercial options AWS Rekognition Rekognition moderation labels Google Cloud Content Moderation Hive AI Jigsaw",
+      "kind": "search",
+      "query": "moderation platform user generated content API commercial options AWS Rekognition Rekognition moderation labels Google Cloud Content Moderation Hive AI Jigsaw"
+    },
+    {
+      "url": "search: OpenAI Moderation API documentation safety endpoint text moderation",
+      "kind": "search",
+      "query": "OpenAI Moderation API documentation safety endpoint text moderation"
+    },
+    {
+      "url": "search: Microsoft Azure Content Safety API image video text moderation documentation",
+      "kind": "search",
+      "query": "Microsoft Azure Content Safety API image video text moderation documentation"
+    },
+    {
+      "url": "search: Hive Moderation API user-generated content image video text",
+      "kind": "search",
+      "query": "Hive Moderation API user-generated content image video text"
+    },
+    {
+      "url": "search: AWS Rekognition moderation face profanity hate policy",
+      "kind": "search",
+      "query": "AWS Rekognition moderation face profanity hate policy"
+    },
+    {
+      "url": "search: Google Cloud Content Safety API documentation image text",
+      "kind": "search",
+      "query": "Google Cloud Content Safety API documentation image text"
+    },
+    {
+      "url": "search: AWS Content Moderation Rekognition use case video image moderation API",
+      "kind": "search",
+      "query": "AWS Content Moderation Rekognition use case video image moderation API"
+    },
+    {
+      "url": "search: moderation service for user uploads 'C2PA' 'content safety' platform",
+      "kind": "search",
+      "query": "moderation service for user uploads 'C2PA' 'content safety' platform"
+    },
+    {
+      "url": "https://platform.openai.com/docs/guides/moderation",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://docs.aws.amazon.com/rekognition/latest/dg/moderation.html",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://cloud.google.com/content-moderation/docs",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://azure.microsoft.com/en-us/products/ai-services/content-safety/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-safety/overview",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://docs.aws.amazon.com/rekognition/latest/APIReference/API_DetectModerationLabels.html",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://docs.aws.amazon.com/rekognition/latest/APIReference/API_StartContentModeration.html",
+      "kind": "fetch"
+    }
+  ],
+  "runner": "openai-sdk"
+}

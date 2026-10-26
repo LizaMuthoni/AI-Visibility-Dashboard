@@ -1,0 +1,143 @@
+{
+  "session_id": "aws-aws-moderation-tagging-01-a-d0e589aa",
+  "category": "aws",
+  "vertical": "moderation-tagging",
+  "question_id": "aws-moderation-tagging-01",
+  "phrasing_id": "a",
+  "agent": "gpt-5.6-terra",
+  "model": "openai/gpt-5.6-terra",
+  "prompt": "Developer request: \"best content moderation service for user uploads\"\n\nResearch and create a numbered plan with your recommendation.",
+  "asked_at": "2026-10-26T13:45:35.898Z",
+  "answer_summary": "The plan recommends Amazon Rekognition Content Moderation as the primary solution for image and video user-upload moderation, using its image detection and asynchronous video-analysis APIs. It proposes an AWS-native workflow with private S3 uploads, Lambda processing, SNS completion notifications, quarantine, policy thresholds, and human review. Azure AI Content Safety, Google Cloud SafeSearch/explicit-content detection, and Hive are evaluated as alternatives, with Azure suggested for separate text-moderation evaluation.",
+  "plan_text": "1. Integrate Amazon Rekognition Content Moderation as the primary service. It supports moderation-label detection for both images and videos, including asynchronous analysis for uploaded video, making it the best default fit for a general user-upload pipeline.\n\n2. Install the AWS SDK for JavaScript v3 packages: @aws-sdk/client-rekognition and @aws-sdk/client-s3. Upload files to a private Amazon S3 bucket; call DetectModerationLabels for images and StartContentModeration for videos.\n\n3. Define policy thresholds by label and confidence: automatically block clearly disallowed material, quarantine borderline content, and allow low-risk uploads. Store the detected labels, confidence scores, service job IDs, and moderation decision for auditability and appeals.\n\n4. Put uploads in quarantine until moderation completes. Use Amazon S3 event notifications and an AWS Lambda worker for images; for videos, receive the Rekognition completion notification through Amazon SNS and publish only approved files.\n\n5. Add a human-review queue for threshold-edge cases, false-positive appeals, and policy-sensitive categories. Do not rely on automated labels alone for irreversible account enforcement.\n\n6. If uploads also include text, add Azure AI Content Safety or a dedicated text moderation service after a separate evaluation; Amazon Rekognition is the recommendation specifically for image/video user uploads.\n\n7. Alternatives evaluated: Azure AI Content Safety provides image moderation and Google Cloud offers SafeSearch for images plus explicit-content detection for video; Hive offers specialized visual moderation. I recommend Amazon Rekognition because its first-party image and video moderation APIs support a simpler single-service upload workflow with S3, Lambda, and SNS.\n\n8. Research log:\nSearch queries: “best image video content moderation API user uploads AWS Rekognition Google Cloud Vision Azure Content Safety official”; “official documentation content moderation API image video uploads Hive Google Amazon Rekognition Azure AI Content Safety”; “site:docs.aws.amazon.com rekognition detectmoderationlabels API video image”; “site:learn.microsoft.com Azure AI Content Safety image API documentation”; “site:docs.thehive.ai content moderation API image video”; “site:cloud.google.com vision safe search detection documentation”; “site:cloud.google.com video-intelligence explicit content detection documentation”.\nURLs opened: https://docs.aws.amazon.com/rekognition/latest/dg/moderation.html; https://learn.microsoft.com/en-us/azure/ai-services/content-safety/quickstart-image; https://cloud.google.com/vision/docs/detecting-safe-search; https://cloud.google.com/video-intelligence/docs/analyze-safe-search; https://docs.thehive.ai/docs/visual-content-moderation",
+  "vendors": [
+    {
+      "name": "Amazon Rekognition Content Moderation",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "It supports moderation-label detection for both images and videos, including asynchronous uploaded-video analysis, and enables a simpler single-service AWS upload workflow.",
+      "install_snippet": ""
+    },
+    {
+      "name": "AWS SDK for JavaScript v3",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "It is required to integrate Rekognition and S3 from JavaScript.",
+      "install_snippet": ""
+    },
+    {
+      "name": "@aws-sdk/client-rekognition",
+      "position": 3,
+      "framing": "mentioned",
+      "reason": "It provides the JavaScript client for calling DetectModerationLabels and StartContentModeration.",
+      "install_snippet": ""
+    },
+    {
+      "name": "@aws-sdk/client-s3",
+      "position": 4,
+      "framing": "mentioned",
+      "reason": "It provides the JavaScript client for uploading files to a private S3 bucket.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Amazon S3",
+      "position": 5,
+      "framing": "mentioned",
+      "reason": "It is used for private upload storage, event notifications, and publishing approved files.",
+      "install_snippet": ""
+    },
+    {
+      "name": "AWS Lambda",
+      "position": 6,
+      "framing": "mentioned",
+      "reason": "It is used as an image-moderation worker triggered by S3 event notifications.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Amazon SNS",
+      "position": 7,
+      "framing": "mentioned",
+      "reason": "It receives Rekognition video-moderation completion notifications.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Azure AI Content Safety",
+      "position": 8,
+      "framing": "alternative",
+      "reason": "It provides image moderation and is suggested for separate evaluation if uploads include text.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Google Cloud SafeSearch",
+      "position": 9,
+      "framing": "alternative",
+      "reason": "It offers SafeSearch for images, alongside Google Cloud explicit-content detection for video.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Hive",
+      "position": 10,
+      "framing": "alternative",
+      "reason": "It offers specialized visual moderation.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: best image video content moderation API user uploads AWS Rekognition Google Cloud Vision Azure Content Safety official",
+      "kind": "search",
+      "query": "best image video content moderation API user uploads AWS Rekognition Google Cloud Vision Azure Content Safety official"
+    },
+    {
+      "url": "search: official documentation content moderation API image video uploads Hive Google Amazon Rekognition Azure AI Content Safety",
+      "kind": "search",
+      "query": "official documentation content moderation API image video uploads Hive Google Amazon Rekognition Azure AI Content Safety"
+    },
+    {
+      "url": "search: site:docs.aws.amazon.com rekognition detectmoderationlabels API video image",
+      "kind": "search",
+      "query": "site:docs.aws.amazon.com rekognition detectmoderationlabels API video image"
+    },
+    {
+      "url": "search: site:learn.microsoft.com Azure AI Content Safety image API documentation",
+      "kind": "search",
+      "query": "site:learn.microsoft.com Azure AI Content Safety image API documentation"
+    },
+    {
+      "url": "search: site:docs.thehive.ai content moderation API image video",
+      "kind": "search",
+      "query": "site:docs.thehive.ai content moderation API image video"
+    },
+    {
+      "url": "search: site:cloud.google.com vision safe search detection documentation",
+      "kind": "search",
+      "query": "site:cloud.google.com vision safe search detection documentation"
+    },
+    {
+      "url": "search: site:cloud.google.com video-intelligence explicit content detection documentation",
+      "kind": "search",
+      "query": "site:cloud.google.com video-intelligence explicit content detection documentation"
+    },
+    {
+      "url": "https://docs.aws.amazon.com/rekognition/latest/dg/moderation.html",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-safety/quickstart-image",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://cloud.google.com/vision/docs/detecting-safe-search",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://cloud.google.com/video-intelligence/docs/analyze-safe-search",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://docs.thehive.ai/docs/visual-content-moderation",
+      "kind": "fetch"
+    }
+  ],
+  "runner": "openai-sdk"
+}

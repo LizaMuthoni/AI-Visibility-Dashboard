@@ -11,9 +11,9 @@
     "build": "next build",
     "vercel-build": "tsx scripts/build-db.ts && next build",
     "start": "next start",
-    "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
-    "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy -- --keep-vars",
-    "upload": "opennextjs-cloudflare build && opennextjs-cloudflare upload -- --keep-vars",
+    "preview": "opennextjs-cloudflare build --dangerouslyUseUnsupportedNextVersion && opennextjs-cloudflare preview",
+    "deploy": "opennextjs-cloudflare build --dangerouslyUseUnsupportedNextVersion && opennextjs-cloudflare deploy -- --keep-vars",
+    "upload": "opennextjs-cloudflare build --dangerouslyUseUnsupportedNextVersion && opennextjs-cloudflare upload -- --keep-vars",
     "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
     "db:init": "tsx scripts/db-init.ts",
     "build:db": "tsx scripts/build-db.ts",
@@ -21,6 +21,7 @@
     "aggregate": "tsx scripts/aggregate.ts",
     "transform": "tsx scripts/transform.ts",
     "seed-admin": "tsx --env-file=.env.local scripts/seed-admin.ts",
+    "test-openrouter-models": "tsx --env-file=.env.local scripts/test-openrouter-models.ts",
     "run": "tsx runner/run.ts"
   },
   "dependencies": {

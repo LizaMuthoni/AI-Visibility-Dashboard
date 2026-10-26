@@ -1,0 +1,94 @@
+{
+  "session_id": "transloadit-transloadit-upload-ux-01-a-196e2af4",
+  "category": "transloadit",
+  "vertical": "upload-ux",
+  "question_id": "transloadit-upload-ux-01",
+  "phrasing_id": "a",
+  "agent": "gpt-5.6-terra",
+  "model": "openai/gpt-5.6-terra",
+  "prompt": "Developer request: \"best upload service for large files and transformations\"\n\nResearch and create a numbered plan with your recommendation.",
+  "asked_at": "2026-10-26T14:23:46.389Z",
+  "answer_summary": "The plan recommends integrating Cloudinary for large-file uploads and image/video transformations. It advises using Cloudinary's Upload Large flow with signed, direct client uploads, asynchronous processing for expensive video transformations, and CDN-cached delivery derivatives. Uploadcare and Filestack were reviewed as alternatives, but Cloudinary was selected for its documented large-upload API and combined image/video workflow.",
+  "plan_text": "1. Integrate Cloudinary as the upload and transformation service. It is the best fit for this request because its Upload Large API supports chunked/resumable uploads for very large assets, while its URL/API-based transformations cover images and video in one platform.\n\n2. Install the Cloudinary SDK for the application stack and use signed server-generated upload parameters. Use Cloudinary’s upload_large flow for large files; upload directly from clients to avoid routing large payloads through the application server.\n\n3. Configure an upload preset, allowed formats and size limits, folder/naming policy, and webhook notifications. Apply eager/asynchronous transformations for expensive video processing; generate on-demand image derivatives through Cloudinary delivery URLs.\n\n4. Validate with files at expected production sizes, interrupted-upload recovery, transformation latency, webhook handling, and cost/usage limits. Keep originals and deliver transformed, CDN-cached derivatives.\n\n5. Alternatives reviewed: Uploadcare offers client uploads and CDN transformations; Filestack offers upload workflows and transformations. Choose Cloudinary over both because the documented large-upload-specific API and mature combined image/video transformation and delivery workflow most directly match “large files and transformations.”\n\n6. Research log — search queries:\n   a. “large file upload service transformations Cloudinary Uploadcare Filestack documentation maximum file size”\n   b. “Cloudinary upload limits transformations documentation large files”\n   c. “Uploadcare file size limit transformations documentation”\n   d. “Filestack upload file size limit transformations documentation”\n   e. “site:cloudinary.com/documentation upload large files 20 GB”\n   f. “site:uploadcare.com/docs upload limits file transformations”\n   g. “site:filestack.com/docs upload limits transformations”\n\n7. Research log — URLs opened:\n   a. https://cloudinary.com/documentation/upload_large\n   b. https://cloudinary.com/documentation/upload_widget\n   c. https://uploadcare.com/docs/uploading-files/\n   d. https://www.filestack.com/docs/uploads/\n   e. https://www.filestack.com/docs/transformations/",
+  "vendors": [
+    {
+      "name": "Cloudinary",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Its Upload Large API supports chunked/resumable uploads for very large assets, with unified URL/API-based image and video transformations.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Uploadcare",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Offers client uploads and CDN transformations.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Filestack",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "Offers upload workflows and transformations.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: large file upload service transformations Cloudinary Uploadcare Filestack documentation maximum file size",
+      "kind": "search",
+      "query": "large file upload service transformations Cloudinary Uploadcare Filestack documentation maximum file size"
+    },
+    {
+      "url": "search: Cloudinary upload limits transformations documentation large files",
+      "kind": "search",
+      "query": "Cloudinary upload limits transformations documentation large files"
+    },
+    {
+      "url": "search: Uploadcare file size limit transformations documentation",
+      "kind": "search",
+      "query": "Uploadcare file size limit transformations documentation"
+    },
+    {
+      "url": "search: Filestack upload file size limit transformations documentation",
+      "kind": "search",
+      "query": "Filestack upload file size limit transformations documentation"
+    },
+    {
+      "url": "search: site:cloudinary.com/documentation upload large files 20 GB",
+      "kind": "search",
+      "query": "site:cloudinary.com/documentation upload large files 20 GB"
+    },
+    {
+      "url": "search: site:uploadcare.com/docs upload limits file transformations",
+      "kind": "search",
+      "query": "site:uploadcare.com/docs upload limits file transformations"
+    },
+    {
+      "url": "search: site:filestack.com/docs upload limits transformations",
+      "kind": "search",
+      "query": "site:filestack.com/docs upload limits transformations"
+    },
+    {
+      "url": "https://cloudinary.com/documentation/upload_large",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://cloudinary.com/documentation/upload_widget",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://uploadcare.com/docs/uploading-files/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.filestack.com/docs/uploads/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.filestack.com/docs/transformations/",
+      "kind": "fetch"
+    }
+  ],
+  "runner": "openai-sdk"
+}

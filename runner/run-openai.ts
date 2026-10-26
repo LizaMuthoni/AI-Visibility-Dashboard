@@ -198,17 +198,31 @@ async function runAgentPass(prompt: string, model: string): Promise<AgentPassRes
   let isRunning = true;
   let turnCount = 0;
   const maxTurns = 25;
+  // Search-grounded models (e.g. Perplexity's Sonar) do their own web
+  // research natively and don't support OpenAI-style function calling at
+  // all - retry once without tools instead of failing the whole session.
+  let supportsTools = true;
 
   while (isRunning && turnCount < maxTurns) {
     turnCount++;
 
-    const response = await client.chat.completions.create({
-      model,
-      max_tokens: 4096,
-      tools,
-      tool_choice: "auto",
-      messages,
-    });
+    let response;
+    try {
+      response = await client.chat.completions.create({
+        model,
+        max_tokens: 6000,
+        ...(supportsTools ? { tools, tool_choice: "auto" as const } : {}),
+        messages,
+      });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      if (supportsTools && /tool use|tool_choice|tools/i.test(message)) {
+        supportsTools = false;
+        turnCount--;
+        continue;
+      }
+      throw err;
+    }
 
     const message = response.choices[0].message;
 
@@ -302,20 +316,29 @@ async function extractVendors(
 ): Promise<{ answer_summary: string; vendors: SessionVendor[] }> {
   const prompt = EXTRACTION_INSTRUCTIONS.replace("{{plan}}", planText);
 
-  const response = await client.chat.completions.create({
-    model,
-    max_tokens: 2048,
-    messages: [{ role: "user", content: prompt }],
-  });
+  // Reasoning models (e.g. deepseek-v4-flash) can spend most/all of a small
+  // token budget on hidden reasoning before emitting any visible content -
+  // retry once with a much bigger budget rather than failing outright.
+  for (const maxTokens of [4096, 12000]) {
+    const response = await client.chat.completions.create({
+      model,
+      max_tokens: maxTokens,
+      messages: [{ role: "user", content: prompt }],
+    });
 
-  let text = response.choices[0].message.content || "";
+    const text = response.choices[0].message.content || "";
+    const start = text.indexOf("{");
+    const end = text.lastIndexOf("}");
+    if (start === -1 || end === -1) continue;
 
-  const jsonText = text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1);
-  const parsed = JSON.parse(jsonText) as {
-    answer_summary: string;
-    vendors: SessionVendor[];
-  };
-  return parsed;
+    try {
+      return JSON.parse(text.slice(start, end + 1)) as { answer_summary: string; vendors: SessionVendor[] };
+    } catch {
+      continue;
+    }
+  }
+
+  throw new Error("Model never returned parseable JSON for vendor extraction (likely ran out of reasoning budget).");
 }
 
 async function runOne(
@@ -371,7 +394,11 @@ async function runWithConcurrency<T>(
   const workers = Array.from({ length: Math.min(concurrency, items.length) }, async () => {
     while (next < items.length) {
       const idx = next++;
-      await fn(items[idx]);
+      try {
+        await fn(items[idx]);
+      } catch (err) {
+        console.warn(`  [failed, continuing] ${err instanceof Error ? err.message : String(err)}`);
+      }
     }
   });
   await Promise.all(workers);

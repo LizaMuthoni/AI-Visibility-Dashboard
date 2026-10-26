@@ -1,0 +1,243 @@
+{
+  "session_id": "cloudinary-agentic-media-01-a-07898471",
+  "category": "cloudinary",
+  "vertical": "agentic-media",
+  "question_id": "agentic-media-01",
+  "phrasing_id": "a",
+  "agent": "deepseek-v4-flash",
+  "model": "deepseek/deepseek-v4-flash",
+  "prompt": "Developer request: \"building an ai agent that needs to manage, transform, and deliver images and videos programmatically, ideally via mcp - what should it use\"\n\nResearch and create a numbered plan with your recommendation.",
+  "asked_at": "2026-10-26T13:55:24.326Z",
+  "answer_summary": "The plan recommends integrating the official Cloudinary MCP server as the primary tool for image/video upload, transformation, and delivery, pairing it with an ffmpeg-based MCP server for local pre-upload transforms. Sharp- or Pillow-based local MCP servers are suggested for batch local manipulation, and AWS S3 MCP is noted as optional for S3/multi-CDN delivery. Cloudinary is the clear recommendation because it is purpose-built, officially maintained, and covers the full ingest-transform-deliver lifecycle through one API.",
+  "plan_text": "1. Integrate the official Cloudinary MCP server (github.com/cloudinary/cloudinary_mcp_server) as the primary tool: it exposes Cloudinary's upload, transformation (resize/crop/watermark/format conversion), and delivery APIs as MCP tools, and it is the only option covering the full manage–transform–deliver lifecycle for both images and videos out of the box.\n2. Pair it with the standard ffmpeg-based MCP server from the Model Context Protocol servers reference implementation to handle local or pre-upload transforms (trim, concat, transcode, extract frames) that Cloudinary's URL API can't express, then push the result to Cloudinary via the first server's upload tool.\n3. For pure batch/local image manipulation without cloud calls, add the Sharp-backed MCP server from the Node.js community (sharp-mcp) or the Pillow-based Python equivalent so the agent can do fast resizes, format conversion, and metadata reads locally.\n4. Enable delivery via Cloudinary's built-in CDN URLs and signed delivery tokens that the MCP server returns, and, if multi-CDN or S3 origin delivery is required, add the official AWS S3 MCP server for object storage plus a signed S3 URL tool.\n5. Wire the agent's MCP client configuration to load only the Cloudinary server plus one local transform server to keep the tool surface small, and test a sample pipeline: upload a video → generate a resized poster image transformation → deliver both via returned URLs.\n\nRecommendation: Cloudinary's MCP server, because it is purpose-built for exactly this agent's job (ingest, transform, and deliver both images and videos through one API), is officially maintained, and avoids the cost and complexity of stitching together separate encode, store, and CDN services.",
+  "vendors": [
+    {
+      "name": "Cloudinary MCP server",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "purpose-built for exactly this agent's job (ingest, transform, and deliver both images and videos through one API), officially maintained, and avoids the cost and complexity of stitching together separate encode, store, and CDN services",
+      "install_snippet": null
+    },
+    {
+      "name": "ffmpeg-based MCP server",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "handle local or pre-upload transforms (trim, concat, transcode, extract frames) that Cloudinary's URL API can't express",
+      "install_snippet": null
+    },
+    {
+      "name": "sharp-mcp",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "fast local resizes, format conversion, and metadata reads locally without cloud calls",
+      "install_snippet": null
+    },
+    {
+      "name": "Pillow-based Python equivalent",
+      "position": 4,
+      "framing": "alternative",
+      "reason": "fast local resizes, format conversion, and metadata reads locally without cloud calls",
+      "install_snippet": null
+    },
+    {
+      "name": "AWS S3 MCP server",
+      "position": 5,
+      "framing": "mentioned",
+      "reason": "for object storage plus a signed S3 URL tool if multi-CDN or S3 origin delivery is required",
+      "install_snippet": null
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: MCP server image video processing transformation Model Context Protocol",
+      "kind": "search",
+      "query": "MCP server image video processing transformation Model Context Protocol"
+    },
+    {
+      "url": "search: AI agent manage transform deliver images videos programmatically MCP",
+      "kind": "search",
+      "query": "AI agent manage transform deliver images videos programmatically MCP"
+    },
+    {
+      "url": "search: MCP servers media image video list awesome",
+      "kind": "search",
+      "query": "MCP servers media image video list awesome"
+    },
+    {
+      "url": "search: \"Model Context Protocol\" media server image manipulation video editing",
+      "kind": "search",
+      "query": "\"Model Context Protocol\" media server image manipulation video editing"
+    },
+    {
+      "url": "https://github.com/punkpeye/awesome-mcp-servers",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: MCP image generation server tool DALL-E Imagen",
+      "kind": "search",
+      "query": "MCP image generation server tool DALL-E Imagen"
+    },
+    {
+      "url": "https://github.com/punkpeye/awesome-mcp-servers/blob/main/README.md",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: ffmpeg MCP server video processing",
+      "kind": "search",
+      "query": "ffmpeg MCP server video processing"
+    },
+    {
+      "url": "search: images MCP server resize watermark format conversion",
+      "kind": "search",
+      "query": "images MCP server resize watermark format conversion"
+    },
+    {
+      "url": "search: Cloudflare Images MCP server API video stream",
+      "kind": "search",
+      "query": "Cloudflare Images MCP server API video stream"
+    },
+    {
+      "url": "search: interact with MCP server Adobe Express image editing",
+      "kind": "search",
+      "query": "interact with MCP server Adobe Express image editing"
+    },
+    {
+      "url": "search: MCP server image CDN delivery upload S3",
+      "kind": "search",
+      "query": "MCP server image CDN delivery upload S3"
+    },
+    {
+      "url": "https://github.com/modelcontextprotocol/servers",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: Sharp MCP server image processing node",
+      "kind": "search",
+      "query": "Sharp MCP server image processing node"
+    },
+    {
+      "url": "search: MCP server list image processing video editing curated 2025",
+      "kind": "search",
+      "query": "MCP server list image processing video editing curated 2025"
+    },
+    {
+      "url": "search: \"mcp\" server \"ffmpeg\" github",
+      "kind": "search",
+      "query": "\"mcp\" server \"ffmpeg\" github"
+    },
+    {
+      "url": "https://github.com/search?q=mcp+server+ffmpeg&type=repositories",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: MCP server video transcoding upload Vimeo YouTube",
+      "kind": "search",
+      "query": "MCP server video transcoding upload Vimeo YouTube"
+    },
+    {
+      "url": "search: MCP server images.via CDN delivery responsive images",
+      "kind": "search",
+      "query": "MCP server images.via CDN delivery responsive images"
+    },
+    {
+      "url": "search: MCP Shutterstock images API server",
+      "kind": "search",
+      "query": "MCP Shutterstock images API server"
+    },
+    {
+      "url": "https://github.com/Cloudflare/cloudflare-docs",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: MCP server mux video video",
+      "kind": "search",
+      "query": "MCP server mux video video"
+    },
+    {
+      "url": "search: launchdarkly mcp server",
+      "kind": "search",
+      "query": "launchdarkly mcp server"
+    },
+    {
+      "url": "search: mux video mcp server github",
+      "kind": "search",
+      "query": "mux video mcp server github"
+    },
+    {
+      "url": "https://www.mux.com/",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: video mcp server tencent cloud",
+      "kind": "search",
+      "query": "video mcp server tencent cloud"
+    },
+    {
+      "url": "search: tencent cloud vcloud mcp server",
+      "kind": "search",
+      "query": "tencent cloud vcloud mcp server"
+    },
+    {
+      "url": "search: amazon bedrock mcp server",
+      "kind": "search",
+      "query": "amazon bedrock mcp server"
+    },
+    {
+      "url": "https://github.com/tencentcloud/tencentcloud-mcp-server",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: MCP image editor server nodejs sharp jimp",
+      "kind": "search",
+      "query": "MCP image editor server nodejs sharp jimp"
+    },
+    {
+      "url": "search: MCP server pillow python image",
+      "kind": "search",
+      "query": "MCP server pillow python image"
+    },
+    {
+      "url": "search: \"MCP server\" \"image\" \"video\" github awesome list",
+      "kind": "search",
+      "query": "\"MCP server\" \"image\" \"video\" github awesome list"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/punkpeye/awesome-mcp-servers/main/README.md",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: Cloudflare Images MCP",
+      "kind": "search",
+      "query": "Cloudflare Images MCP"
+    },
+    {
+      "url": "search: Mux MCP server",
+      "kind": "search",
+      "query": "Mux MCP server"
+    },
+    {
+      "url": "search: imgix MCP server",
+      "kind": "search",
+      "query": "imgix MCP server"
+    },
+    {
+      "url": "search: Cloudinary MCP server",
+      "kind": "search",
+      "query": "Cloudinary MCP server"
+    },
+    {
+      "url": "https://github.com/cloudinary/cloudinary_mcp_server",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://github.com/cloudinary/cloudinary-mcp",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: Cloudinary MCP server media processing transformation delivery",
+      "kind": "search",
+      "query": "Cloudinary MCP server media processing transformation delivery"
+    }
+  ],
+  "runner": "openai-sdk"
+}

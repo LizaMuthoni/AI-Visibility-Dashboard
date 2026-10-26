@@ -11,7 +11,7 @@ export interface AgentInfo {
 }
 
 export const AGENT_REGISTRY: AgentInfo[] = [
-  { id: "deepseek-v4-flash", label: "Deepseek V4 Flash 0423", vendor: "DeepSeek" },
+  { id: "deepseek-v4-flash", label: "Deepseek V4 Flash", vendor: "DeepSeek" },
   { id: "gpt-5.4-nano", label: "GPT-5.4 Nano", vendor: "OpenAI" },
   { id: "gpt-5.4-mini", label: "GPT-5.4 Mini", vendor: "OpenAI" },
   { id: "gpt-5.6-luna", label: "GPT-5.6 Luna", vendor: "OpenAI" },

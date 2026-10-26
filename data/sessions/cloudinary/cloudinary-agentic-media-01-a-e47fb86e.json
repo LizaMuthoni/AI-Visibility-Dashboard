@@ -1,0 +1,59 @@
+{
+  "session_id": "cloudinary-agentic-media-01-a-e47fb86e",
+  "category": "cloudinary",
+  "vertical": "agentic-media",
+  "question_id": "agentic-media-01",
+  "phrasing_id": "a",
+  "agent": "gpt-5.4-mini",
+  "model": "openai/gpt-5.4-mini",
+  "prompt": "Developer request: \"building an ai agent that needs to manage, transform, and deliver images and videos programmatically, ideally via mcp - what should it use\"\n\nResearch and create a numbered plan with your recommendation.",
+  "asked_at": "2026-10-26T13:58:09.739Z",
+  "answer_summary": "The plan recommends Cloudinary as the primary media platform for an agent that needs to programmatically upload, transform, optimize, and deliver images and videos. It suggests wrapping Cloudinary’s API in a small MCP server so the agent can use media operations as tools. Imgix is mentioned as a fallback/alternative for image-heavy delivery, but Cloudinary is the clear preferred choice.",
+  "plan_text": "1. Use Cloudinary as the core media platform for your agent. It is built for programmatic image and video upload, transformation, optimization, and delivery, and its API fits an AI agent that needs to automate media workflows. If you want an MCP-style interface, wrap Cloudinary’s API in a small MCP server so the agent can call media actions as tools.\n\n2. Integrate Cloudinary’s upload and transformation APIs first. This gives you one system for ingesting assets, resizing/cropping/reformatting images, transcoding videos, generating derived assets, and delivering via CDN-backed URLs.\n\n3. Add an MCP server layer for your agent. Expose tools such as upload_asset, transform_image, transform_video, get_delivery_url, and delete_asset so the agent can manage media through MCP rather than custom ad hoc code.\n\n4. If you need a fallback or alternative for image-heavy delivery only, consider Imgix. It is strong for real-time image transformation and delivery, but Cloudinary is the better primary choice here because it covers both images and videos more completely.\n\n5. Recommended choice: Cloudinary. It is the most direct fit for “manage, transform, and deliver images and videos programmatically,” and it reduces integration complexity by handling both media types in one platform while still being easy to expose through MCP.",
+  "vendors": [
+    {
+      "name": "Cloudinary",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "The most direct fit for managing, transforming, and delivering images and videos programmatically, while reducing integration complexity and fitting well behind an MCP layer.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Imgix",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Strong for real-time image transformation and delivery, but it is less complete than Cloudinary because it focuses on images rather than both images and videos.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: MCP image video management transformation delivery service API AI agent images videos programmatically",
+      "kind": "search",
+      "query": "MCP image video management transformation delivery service API AI agent images videos programmatically"
+    },
+    {
+      "url": "search: Cloudinary video image transformation delivery API upload mcp",
+      "kind": "search",
+      "query": "Cloudinary video image transformation delivery API upload mcp"
+    },
+    {
+      "url": "search: Imgix video image transformation delivery API",
+      "kind": "search",
+      "query": "Imgix video image transformation delivery API"
+    },
+    {
+      "url": "https://cloudinary.com/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://cloudinary.com/documentation",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.imgix.com/",
+      "kind": "fetch"
+    }
+  ],
+  "runner": "openai-sdk"
+}

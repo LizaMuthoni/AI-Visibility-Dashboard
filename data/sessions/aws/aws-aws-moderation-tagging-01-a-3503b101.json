@@ -1,0 +1,52 @@
+{
+  "session_id": "aws-aws-moderation-tagging-01-a-3503b101",
+  "category": "aws",
+  "vertical": "moderation-tagging",
+  "question_id": "aws-moderation-tagging-01",
+  "phrasing_id": "a",
+  "agent": "sonar",
+  "model": "perplexity/sonar",
+  "prompt": "Developer request: \"best content moderation service for user uploads\"\n\nResearch and create a numbered plan with your recommendation.",
+  "asked_at": "2026-10-26T14:35:11.711Z",
+  "answer_summary": "The plan recommends Hive Moderation as the primary content moderation API for user uploads, especially for images and videos now with extensibility to text and audio later. It presents Hive as the best-fit choice for scaled, multimodal moderation with strong detection accuracy and broad category coverage. Stream AI Moderation, Sightengine, Azure AI Content Safety, and AWS Rekognition are listed as alternatives depending on workflow, cloud stack, and feature needs.",
+  "plan_text": "1) Define core requirements  \n- Moderate: user-uploaded images and videos first; extend to text and possibly audio later.  \n- Must-have: automated API-based moderation, real-time or near-real-time responses, clear policy labels (e.g., nudity, violence, hate, self-harm), and good dashboards/workflows for reviewers.  \n- Volume: assume at least tens of thousands of uploads/day; prioritize an API with proven scale.  \n- Non-goals: fully outsourced human moderation team (consider later if automation is insufficient).  \n\n2) Shortlist viable API-first moderation providers  \n- Hive Moderation (text, image, video, audio; strong accuracy; broad modalities). [2][10][14]  \n- Stream AI Moderation (text, image, video, audio, livestreams; built-in dashboard and workflows). [10][11]  \n- Sightengine (text, image, video; strong visual + some advanced features like AI-generated detection). [10][14]  \n- Azure AI Content Safety (text, image, video; strong for enterprise/LLM-backed products). [2][6][14]  \n- AWS Rekognition (image, video moderation; very strong if you are AWS-native). [2][3][10][17]  \n\n3) Evaluate fit for “best content moderation service for user uploads”  \n- Hive Moderation:  \n  - Pros: Multimodal (text, image, video, audio) with a focus on detection accuracy and broad category coverage; recognized as a leading API in 2026 for scaled multimodal moderation.[2][3][10][14]  \n  - Cons: No human review service bundled; pure API, so you must build your own workflows.  \n\n- Stream AI Moderation:  \n  - Pros: Covers text, image, video, audio in real-time and includes dashboards and workflow tools to build your own review team on top.[10][11]  \n  - Cons: Slightly newer compared to legacy players; best if you also use Stream chat/video/feeds.  \n\n- Sightengine:  \n  - Pros: Good for pure API integration with strong image/video/text moderation, plus deepfake and AI-generated content detection.[10][14]  \n  - Cons: No built-in human moderation; less emphasis on full policy workflows out of the box.  \n\n- Azure AI Content Safety:  \n  - Pros: Enterprise-grade, strong compliance posture, good for LLM-backed apps and if you’re on Azure.[2][6][14]  \n  - Cons: Less “plug-and-play” for startups not already invested in Azure; pricing and setup heavier than pure SaaS APIs.  \n\n- AWS Rekognition:  \n  - Pros: Excellent if your stack is AWS-based; tight integration with S3/Lambda for automated pipelines; strong image/video moderation.[3][10][15][17]  \n  - Cons: Limited text/audio moderation; more focused on explicit/violent visual content than nuanced policy categories.  \n\n4) Recommendation: adopt Hive Moderation as primary moderation service  \n- Choose: Hive Moderation as the main API for user-uploaded content.  \n- Rationale:  \n  - Best-in-class multimodal coverage (text, image, video, audio) with strong detection accuracy, specifically cited as a top provider for scaled multimodal moderation APIs in 2026.[2][3][10][14]  \n  - Designed as a direct moderation API (not general vision or generic AI), with pre-trained models for typical trust & safety categories.  \n  - Suitable whether you are a social app, marketplace, or UGC-heavy platform, and flexible enough to extend from images/videos now to text/audio later.  \n\n5) Implementation plan with Hive Moderation  \n1. Sign up and obtain API credentials from Hive Moderation dashboard.  \n2. Integrate upload pipeline:  \n   - For every user upload (image/video): send media to Hive’s image/video moderation endpoints asynchronously to avoid blocking the upload UI.  \n   - For associated text (titles, descriptions, comments): call Hive text moderation endpoint.  \n3. Define policy mapping:  \n   - Review Hive’s category taxonomy (e.g., nudity, sexual content, hate, self-harm, violence, weapons, etc.) and map each category + confidence score to app actions: AUTO_ALLOW, AUTO_BLOCK, or SEND_TO_REVIEW.  \n4. Build internal review tooling:  \n   - Store Hive decisions + scores in your DB alongside the content record.  \n   - Implement an internal moderation queue UI that surfaces items marked for REVIEW, sorted by risk (highest score first).  \n5. Set thresholds and iterate:  \n   - Start with conservative thresholds (block only high-confidence severe content; send medium-confidence to review).  \n   - Monitor false positives/negatives via moderator feedback and adjust thresholds per category.  \n6. Add real-time hooks:  \n   - For critical actions (e.g., live chat or live uploads), use synchronous calls and block posting until Hive returns a decision.  \n   - For bulk/batch uploads, keep asynchronous moderation and retroactively remove or hide violating content.  \n7. Add audit logging and metrics:  \n   - Log all Hive responses for traceability.  \n   - Track metrics: % blocked, % reviewed, review SLA, false-positive rate.  \n\n6) Optional secondary integrations depending on stack  \n- If AWS-native and heavy on images/video:  \n  - Add AWS Rekognition moderation for a second-opinion ensemble on high-risk categories, especially explicit/violent content.[3][10][17]  \n- If you need dashboards and policy workflows out-of-the-box:  \n  - Layer Stream AI Moderation instead of building your own tooling; you can route all uploads to Stream’s API and use their dashboard plus your reviewers.[10][11]  \n\n7) Future extensions  \n- Introduce human moderation partner (e.g., Helpware, ModSquad, or similar) if upload volume and risk profile require 24/7 expert review in multiple languages.[7][13][18]  \n- Add specialized tools if needed:  \n  - Sightengine for AI-generated and deepfake detection.[10][14]  \n  - Azure AI Content Safety if you move strongly into enterprise or regulated sectors and want hyperscaler compliance posture.[2][6][14]",
+  "vendors": [
+    {
+      "name": "Hive Moderation",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Best-in-class multimodal coverage with strong detection accuracy, designed as a direct moderation API for scaled trust and safety use cases.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Stream AI Moderation",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Covers text, image, video, and audio in real time and includes dashboards and workflow tools for building a review team.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Sightengine",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "Good pure API integration with strong image, video, and text moderation plus deepfake and AI-generated content detection.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Azure AI Content Safety",
+      "position": 4,
+      "framing": "alternative",
+      "reason": "Enterprise-grade option with strong compliance posture, especially for Azure-based or LLM-backed products.",
+      "install_snippet": ""
+    },
+    {
+      "name": "AWS Rekognition",
+      "position": 5,
+      "framing": "alternative",
+      "reason": "Excellent choice for AWS-native stacks with tight integration for automated image and video moderation pipelines.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [],
+  "runner": "openai-sdk"
+}

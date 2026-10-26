@@ -1,0 +1,71 @@
+{
+  "session_id": "uploadcare-uploadcare-upload-ux-01-a-0542af17",
+  "category": "uploadcare",
+  "vertical": "upload-ux",
+  "question_id": "uploadcare-upload-ux-01",
+  "phrasing_id": "a",
+  "agent": "gpt-5.6-terra",
+  "model": "openai/gpt-5.6-terra",
+  "prompt": "Developer request: \"best upload service for image uploads in a web app\"\n\nResearch and create a numbered plan with your recommendation.",
+  "asked_at": "2026-10-26T13:53:10.979Z",
+  "answer_summary": "The plan recommends Cloudinary as the default image-upload and delivery platform for a web app, using signed uploads, its Upload API, transformation URLs, and CDN-backed delivery. It advises storing Cloudinary asset references rather than image binaries and configuring upload restrictions, moderation, and deletion workflows. Uploadcare and ImageKit are presented as alternatives for specialized uploader/ingestion and image-CDN optimization priorities.",
+  "plan_text": "1. Choose Cloudinary as the image-upload service. It provides direct browser/server upload APIs, signed uploads, transformation URLs, automatic format/quality optimization, responsive delivery, and CDN-backed asset delivery in one service. It is the strongest default for a web app that needs uploads plus reliable image processing and serving.\n\n2. Install Cloudinary’s server SDK for the app’s backend runtime and use its Upload API. Keep the API secret exclusively on the server; generate short-lived signed upload parameters for authenticated users.\n\n3. Integrate Cloudinary’s Upload Widget or build a custom file picker that uploads directly to Cloudinary using the signed parameters. Enforce allowed image formats, maximum file size, and per-user authorization before issuing a signature.\n\n4. Store only Cloudinary’s returned public ID, secure URL, owner ID, and metadata in the application database—not the original image binary. Treat the public ID as the canonical asset reference.\n\n5. Deliver images through Cloudinary transformation URLs, using automatic format and quality settings plus explicit width/crop variants for thumbnails, cards, and full-size views. This avoids generating and storing separate image derivatives in the app.\n\n6. Configure an upload preset with folder conventions, file-type/size restrictions, moderation or malware-scanning requirements where applicable, and lifecycle/deletion behavior. Add backend deletion calls when users remove an image.\n\n7. Alternatives considered: Uploadcare is a good choice when a polished drop-in uploader and ingestion from external sources are the main priorities; ImageKit is a strong image-CDN and optimization alternative. Recommend Cloudinary because its upload security, transformation ecosystem, and asset-management workflow are most complete for a general web-app image pipeline.\n\n8. Research log:\nSearch queries: “best image upload service web app Cloudinary Uploadcare ImageKit official pricing features”; “Cloudinary official image upload API transformations documentation”; “Uploadcare official file uploader image processing documentation”; “ImageKit official image upload API optimization transformations documentation”.\nURLs opened: https://cloudinary.com/documentation/image_upload_api_reference; https://uploadcare.com/docs/uploads/; https://imagekit.io/docs/uploading-files",
+  "vendors": [
+    {
+      "name": "Cloudinary",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Its upload security, transformation ecosystem, and asset-management workflow are most complete for a general web-app image pipeline.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Uploadcare",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "It is a good choice when a polished drop-in uploader and ingestion from external sources are the main priorities.",
+      "install_snippet": ""
+    },
+    {
+      "name": "ImageKit",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "It is a strong image-CDN and optimization alternative.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: best image upload service web app Cloudinary Uploadcare ImageKit official pricing features",
+      "kind": "search",
+      "query": "best image upload service web app Cloudinary Uploadcare ImageKit official pricing features"
+    },
+    {
+      "url": "search: Cloudinary official image upload API transformations documentation",
+      "kind": "search",
+      "query": "Cloudinary official image upload API transformations documentation"
+    },
+    {
+      "url": "search: Uploadcare official file uploader image processing documentation",
+      "kind": "search",
+      "query": "Uploadcare official file uploader image processing documentation"
+    },
+    {
+      "url": "search: ImageKit official image upload API optimization transformations documentation",
+      "kind": "search",
+      "query": "ImageKit official image upload API optimization transformations documentation"
+    },
+    {
+      "url": "https://cloudinary.com/documentation/image_upload_api_reference",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://uploadcare.com/docs/uploads/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://imagekit.io/docs/uploading-files",
+      "kind": "fetch"
+    }
+  ],
+  "runner": "openai-sdk"
+}

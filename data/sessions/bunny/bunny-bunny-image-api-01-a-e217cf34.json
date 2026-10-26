@@ -1,0 +1,120 @@
+{
+  "session_id": "bunny-bunny-image-api-01-a-e217cf34",
+  "category": "bunny",
+  "vertical": "image-api",
+  "question_id": "bunny-image-api-01",
+  "phrasing_id": "a",
+  "agent": "gpt-5.6-luna",
+  "model": "openai/gpt-5.6-luna",
+  "prompt": "Developer request: \"best global image delivery service for a web app\"\n\nResearch and create a numbered plan with your recommendation.",
+  "asked_at": "2026-10-26T14:31:35.724Z",
+  "answer_summary": "The plan recommends Cloudinary as the default image delivery service because it combines global CDN delivery, storage, responsive transformations, automatic format and quality optimization, and asset-management workflows. Cloudflare Images, imgix, and ImageKit are presented as alternatives for specific existing infrastructure or simplicity preferences, while the implementation should use authenticated uploads, URL-based transformations, responsive HTML delivery, caching, signed URLs, and production monitoring.",
+  "plan_text": "1. Choose Cloudinary as the image delivery service. It combines a global CDN, origin storage, responsive image transformations, automatic WebP/AVIF negotiation, quality optimization, cropping, resizing, and mature upload/asset-management APIs in one integration.\n\n2. Create a Cloudinary product environment and configure an authenticated upload flow from the backend. Store only the returned public_id and metadata in the application database; keep Cloudinary URLs out of manually assembled frontend strings.\n\n3. Integrate Cloudinary’s URL-based transformation API through the official SDK for the application’s language. Generate responsive variants using width-based breakpoints, `f_auto`, and `q_auto`, for example: `/f_auto,q_auto,w_1200/...`.\n\n4. Add responsive delivery with HTML `srcset`/`sizes`, lazy loading, explicit width and height, and placeholder or low-quality previews. Set cache-friendly immutable URLs and use signed URLs for private images.\n\n5. Measure LCP, image transfer size, cache-hit rate, transformation usage, and error rate in production. Set Cloudinary usage alerts and review the generated breakpoints after observing real device and viewport traffic.\n\n6. Do not select Cloudflare Images unless the app already relies heavily on Cloudflare and wants the simplest CDN-integrated setup; consider imgix when an existing image origin needs sophisticated URL transformations, and ImageKit when a lower-complexity managed media CDN is preferred. Cloudinary is the recommended default because it offers the strongest combination of global delivery, optimization, transformations, storage, and asset workflows without requiring multiple services.\n\n7. Research log — searches: “best global image delivery service web app Cloudinary imgix Cloudflare Images ImageKit comparison official docs”; “Cloudflare Images transformations delivery CDN official docs pricing”; “Cloudinary image delivery optimization CDN transformations official docs pricing”; “imgix image CDN transformations official docs pricing”; “ImageKit image CDN transformations official docs pricing”; “site:developers.cloudflare.com/images Cloudflare Images transformations formats WebP AVIF Polish official”; “site:cloudinary.com/pricing Cloudinary pricing image transformations delivery official”; “site:imgix.com/pricing imgix pricing official image API CDN”; “site:imagekit.io/pricing ImageKit pricing CDN transformations official”; “site:developers.cloudflare.com/images Image Transformations pricing image delivery official”. URLs opened: https://developers.cloudflare.com/images/transform-images/; https://developers.cloudflare.com/images/transform-images/bindings/; https://cloudinary.com/documentation/image_transformations; https://docs.imgix.com/en-US/getting-started/concepts; https://imagekit.io/docs/image-transformation; https://www.cloudflare.com/plans/developer-platform-pricing/.",
+  "vendors": [
+    {
+      "name": "Cloudinary",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "It offers the strongest combination of global delivery, optimization, transformations, storage, and asset workflows without requiring multiple services.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Cloudflare Images",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Select it only if the app already relies heavily on Cloudflare and wants the simplest CDN-integrated setup.",
+      "install_snippet": ""
+    },
+    {
+      "name": "imgix",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "Consider it when an existing image origin needs sophisticated URL transformations.",
+      "install_snippet": ""
+    },
+    {
+      "name": "ImageKit",
+      "position": 4,
+      "framing": "alternative",
+      "reason": "Consider it when a lower-complexity managed media CDN is preferred.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: best global image delivery service web app Cloudinary imgix Cloudflare Images ImageKit comparison official docs",
+      "kind": "search",
+      "query": "best global image delivery service web app Cloudinary imgix Cloudflare Images ImageKit comparison official docs"
+    },
+    {
+      "url": "search: Cloudflare Images transformations delivery CDN official docs pricing",
+      "kind": "search",
+      "query": "Cloudflare Images transformations delivery CDN official docs pricing"
+    },
+    {
+      "url": "search: Cloudinary image delivery optimization CDN transformations official docs pricing",
+      "kind": "search",
+      "query": "Cloudinary image delivery optimization CDN transformations official docs pricing"
+    },
+    {
+      "url": "search: imgix image CDN transformations official docs pricing",
+      "kind": "search",
+      "query": "imgix image CDN transformations official docs pricing"
+    },
+    {
+      "url": "search: ImageKit image CDN transformations official docs pricing",
+      "kind": "search",
+      "query": "ImageKit image CDN transformations official docs pricing"
+    },
+    {
+      "url": "https://developers.cloudflare.com/images/transform-images/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://developers.cloudflare.com/images/transform-images/bindings/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://cloudinary.com/documentation/image_transformations",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://docs.imgix.com/en-US/getting-started/concepts",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://imagekit.io/docs/image-transformation",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.cloudflare.com/plans/developer-platform-pricing/",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: site:developers.cloudflare.com/images Cloudflare Images transformations formats WebP AVIF Polish official",
+      "kind": "search",
+      "query": "site:developers.cloudflare.com/images Cloudflare Images transformations formats WebP AVIF Polish official"
+    },
+    {
+      "url": "search: site:cloudinary.com/pricing Cloudinary pricing image transformations delivery official",
+      "kind": "search",
+      "query": "site:cloudinary.com/pricing Cloudinary pricing image transformations delivery official"
+    },
+    {
+      "url": "search: site:imgix.com/pricing imgix pricing official image API CDN",
+      "kind": "search",
+      "query": "site:imgix.com/pricing imgix pricing official image API CDN"
+    },
+    {
+      "url": "search: site:imagekit.io/pricing ImageKit pricing CDN transformations official",
+      "kind": "search",
+      "query": "site:imagekit.io/pricing ImageKit pricing CDN transformations official"
+    },
+    {
+      "url": "search: site:developers.cloudflare.com/images Image Transformations pricing image delivery official",
+      "kind": "search",
+      "query": "site:developers.cloudflare.com/images Image Transformations pricing image delivery official"
+    }
+  ],
+  "runner": "openai-sdk"
+}

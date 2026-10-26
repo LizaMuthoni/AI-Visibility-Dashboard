@@ -1,0 +1,107 @@
+{
+  "session_id": "uploadcare-uploadcare-upload-ux-01-a-2a3bac2c",
+  "category": "uploadcare",
+  "vertical": "upload-ux",
+  "question_id": "uploadcare-upload-ux-01",
+  "phrasing_id": "a",
+  "agent": "gpt-5.4-nano",
+  "model": "openai/gpt-5.4-nano",
+  "prompt": "Developer request: \"best upload service for image uploads in a web app\"\n\nResearch and create a numbered plan with your recommendation.",
+  "asked_at": "2026-10-26T13:50:27.347Z",
+  "answer_summary": "The plan recommends integrating Cloudinary for client-side direct image uploads using an unsigned upload preset, then optimizing and delivering images via Cloudinary transformations and CDN. It advises storing only the Cloudinary URL/public_id in the database and optionally using webhooks for post-upload processing. Cloudinary is chosen as the most complete developer-friendly pipeline for upload-to-delivery compared with raw storage alternatives.",
+  "plan_text": "1) Install/Integrate: Cloudinary (Media / Upload + Image transformations) and use their “unsigned upload preset” flow for client-side direct uploads.\n2) Configure Cloudinary uploads: create an upload preset in Cloudinary to control folders, allowed formats, and automatic transformations (resize/quality) so uploaded images are instantly optimized for your app.\n3) Frontend integration: upload directly from the browser using Cloudinary’s unsigned upload mechanism (avoid routing raw image bytes through your backend).\n4) Backend integration: store only the returned Cloudinary URL/public_id in your database; optionally use Cloudinary webhooks for post-upload processing/status.\n5) Delivery optimization: rely on Cloudinary’s built-in CDN and on-the-fly transformations so you can serve responsive images (e.g., thumbnails and different widths) without storing multiple resized copies yourself.\n6) Recommendation (decisive): Choose Cloudinary because it provides a complete, developer-friendly upload-to-optimized-delivery pipeline (direct uploads + presets + transformations + CDN) rather than only raw storage, which typically reduces time-to-production for image-heavy web apps.\n\nResearch log (complete):\n- Search queries:\n  - “best image upload service for web app Cloudinary vs ImgBB vs Uploadcare vs Cloudflare Images 2026”\n  - “Uploadcare image uploads API documentation pricing”\n  - “Cloudinary media upload API documentation unsigned upload preset”\n  - “Cloudflare Images upload API documentation”\n  - “ImgBB image hosting API documentation pricing”\n  - “AWS S3 presigned upload best practice image upload web app”\n- URLs opened:\n  - https://cloudinary.com/documentation/upload_images\n  - https://uploadcare.com/docs\n  - https://www.cloudflare.com/products/images/\n  - https://www.cloudflare.com/products/images/\n  - https://imgbb.com/api\n  - https://docs.aws.amazon.com/AmazonS3/latest/userguide/PresignedUrlUploadObject.html",
+  "vendors": [
+    {
+      "name": "Cloudinary",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Cloudinary because it provides a complete, developer-friendly upload-to-optimized-delivery pipeline (direct uploads + presets + transformations + CDN) rather than only raw storage, which typically reduces time-to-production for image-heavy web apps.",
+      "install_snippet": ""
+    },
+    {
+      "name": "ImgBB",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "",
+      "install_snippet": ""
+    },
+    {
+      "name": "Uploadcare",
+      "position": 3,
+      "framing": "mentioned",
+      "reason": "",
+      "install_snippet": ""
+    },
+    {
+      "name": "Cloudflare Images",
+      "position": 4,
+      "framing": "mentioned",
+      "reason": "",
+      "install_snippet": ""
+    },
+    {
+      "name": "AWS S3",
+      "position": 5,
+      "framing": "mentioned",
+      "reason": "",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: best image upload service for web app Cloudinary vs ImgBB vs Uploadcare vs Cloudflare Images 2026",
+      "kind": "search",
+      "query": "best image upload service for web app Cloudinary vs ImgBB vs Uploadcare vs Cloudflare Images 2026"
+    },
+    {
+      "url": "search: Uploadcare image uploads API documentation pricing",
+      "kind": "search",
+      "query": "Uploadcare image uploads API documentation pricing"
+    },
+    {
+      "url": "search: Cloudinary media upload API documentation unsigned upload preset",
+      "kind": "search",
+      "query": "Cloudinary media upload API documentation unsigned upload preset"
+    },
+    {
+      "url": "search: Cloudflare Images upload API documentation",
+      "kind": "search",
+      "query": "Cloudflare Images upload API documentation"
+    },
+    {
+      "url": "search: ImgBB image hosting API documentation pricing",
+      "kind": "search",
+      "query": "ImgBB image hosting API documentation pricing"
+    },
+    {
+      "url": "search: AWS S3 presigned upload best practice image upload web app",
+      "kind": "search",
+      "query": "AWS S3 presigned upload best practice image upload web app"
+    },
+    {
+      "url": "https://cloudinary.com/documentation/upload_images",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://uploadcare.com/docs",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.cloudflare.com/products/images/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.cloudflare.com/products/images/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://imgbb.com/api",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/PresignedUrlUploadObject.html",
+      "kind": "fetch"
+    }
+  ],
+  "runner": "openai-sdk"
+}

@@ -1,0 +1,75 @@
+{
+  "session_id": "bunny-bunny-image-api-01-a-050090e8",
+  "category": "bunny",
+  "vertical": "image-api",
+  "question_id": "bunny-image-api-01",
+  "phrasing_id": "a",
+  "agent": "gpt-5.4-nano",
+  "model": "openai/gpt-5.4-nano",
+  "prompt": "Developer request: \"best global image delivery service for a web app\"\n\nResearch and create a numbered plan with your recommendation.",
+  "asked_at": "2026-10-26T14:31:00.974Z",
+  "answer_summary": "The plan recommends integrating Cloudinary as an image delivery and transformation layer for the web app. It advises hosting original images in Cloudinary, updating frontend URLs to use transformation parameters, and enabling responsive delivery with modern formats to reduce bandwidth and improve LCP. It also suggests using a stable caching/URL strategy and operationalizing via environment variables, graceful fallbacks, and monitoring through Cloudinary analytics.",
+  "plan_text": "1. Install/integrate Cloudinary (Cloudinary Media Delivery / Image CDN). Use their hosted image delivery + on-the-fly transformations so your web app can request resized/cropped/formatted images (e.g., responsive sizes) directly from a global CDN.\n2. Upload/host originals in Cloudinary and switch your frontend image URLs to Cloudinary URLs with transformation parameters (or signed delivery if you want access control).\n3. Enable automatic responsive delivery and modern formats via Cloudinary’s transformation options (serve appropriately sized images per request to reduce bandwidth and improve LCP).\n4. Add a caching/URL strategy: keep transformation parameters stable (e.g., width/quality presets) so CDN caching is efficient; optionally set “delivery type”/cache headers according to your app needs.\n5. Operationalize: set up environment variables for your Cloudinary credentials, implement graceful fallback (show a placeholder if transformation fails), and monitor delivery latency/error rates via Cloudinary analytics.\n\nRecommendation: Cloudinary. It combines global image delivery with built-in transformation/orchestration (so you don’t need to build a separate resizing/formatting pipeline), which typically yields the fastest path to “best global image delivery” for a web app while keeping implementation complexity low.",
+  "vendors": [
+    {
+      "name": "Cloudinary",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "It combines global image delivery with built-in transformation/orchestration (so you don’t need to build a separate resizing/formatting pipeline), which typically yields the fastest path to “best global image delivery” for a web app while keeping implementation complexity low.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: global image delivery service CDN image optimization resize format webp avif review Cloudinary Imgix Fastly Cloudflare Images",
+      "kind": "search",
+      "query": "global image delivery service CDN image optimization resize format webp avif review Cloudinary Imgix Fastly Cloudflare Images"
+    },
+    {
+      "url": "search: Cloudinary Image CDN features automatic image transformations responsive resizing secure delivery",
+      "kind": "search",
+      "query": "Cloudinary Image CDN features automatic image transformations responsive resizing secure delivery"
+    },
+    {
+      "url": "search: Imgix image transformation API features global CDN",
+      "kind": "search",
+      "query": "Imgix image transformation API features global CDN"
+    },
+    {
+      "url": "search: Cloudflare Image Resizing or Image Optimization product features",
+      "kind": "search",
+      "query": "Cloudflare Image Resizing or Image Optimization product features"
+    },
+    {
+      "url": "search: Fastly Image Optimization API features",
+      "kind": "search",
+      "query": "Fastly Image Optimization API features"
+    },
+    {
+      "url": "search: Shopify CDN image optimization service 'Lemon' or 'Image CDN' service",
+      "kind": "search",
+      "query": "Shopify CDN image optimization service 'Lemon' or 'Image CDN' service"
+    },
+    {
+      "url": "https://cloudinary.com/documentation",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://docs.imgix.com/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.cloudflare.com/products/images/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.fastly.com/products/image-optimization",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.fastly.com/blog/image-optimization-api/",
+      "kind": "fetch"
+    }
+  ],
+  "runner": "openai-sdk"
+}

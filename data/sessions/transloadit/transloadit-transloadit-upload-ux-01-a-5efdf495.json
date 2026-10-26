@@ -1,0 +1,160 @@
+{
+  "session_id": "transloadit-transloadit-upload-ux-01-a-5efdf495",
+  "category": "transloadit",
+  "vertical": "upload-ux",
+  "question_id": "transloadit-upload-ux-01",
+  "phrasing_id": "a",
+  "agent": "deepseek-v4-flash",
+  "model": "deepseek/deepseek-v4-flash",
+  "prompt": "Developer request: \"best upload service for large files and transformations\"\n\nResearch and create a numbered plan with your recommendation.",
+  "asked_at": "2026-10-26T14:20:41.580Z",
+  "answer_summary": "The plan recommends Transloadit as the primary service for handling large file uploads and media transformations, highlighting its Tus protocol support for resumable uploads up to 10GB+. It suggests integrating via the Uppy client library and Transloadit SDKs, with alternatives like Uploadcare, Filestack, and Cloudinary noted as less optimal for large-file uploads.",
+  "plan_text": "Based on my research, here is the numbered plan with recommendation:\n\n1. **Install and integrate Transloadit** (https://transloadit.com) — This is the recommended service. Transloadit created the Tus resumable upload protocol, which is purpose-built for large file uploads over unreliable networks. They support files up to 10GB+ with built-in chunking and resume capability.\n\n2. **Add the Tus client library** — Use `@transloadit/uppy` with the Tus plugin for client-side uploads. Uppy is a battle-tested, open-source file uploader that integrates tightly with Transloadit's backend and handles chunking, pause/resume, and progress events.\n\n3. **Configure Transformation \"Templates\"** — In the Transloadit dashboard, create Assembly Instructions (templates) for your desired transformations: image resizing/format conversion via `/image/resize`, video transcoding via `/video/encode`, and audio processing via `/audio/encode`. Transloadit supports 100+ robots for encoding, resizing, watermarking, OCR, and more.\n\n4. **Set up the backend Assembly endpoint** — Use the Transloadit Node.js/Python/Ruby SDK to generate signatures and authentication for uploads, ensuring secure handling of large files before they reach your servers.\n\n5. **Why Transloadit over alternatives**: Uploadcare and Filestack focus more on file uploading with basic transforms, but their large-file support is secondary. Cloudinary is excellent for transformations but less optimized for the upload pipeline itself (no Tus, smaller default limits). Transloadit is the only service that both pioneered large-file resumable uploads and offers deep media transformation across images, video, and audio in a single pipeline.",
+  "vendors": [
+    {
+      "name": "Transloadit",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Created the Tus resumable upload protocol, supports files up to 10GB+ with built-in chunking and resume capability, and offers deep media transformation across images, video, and audio in a single pipeline.",
+      "install_snippet": ""
+    },
+    {
+      "name": "@transloadit/uppy",
+      "position": 2,
+      "framing": "recommended",
+      "reason": "Battle-tested, open-source file uploader that integrates tightly with Transloadit's backend and handles chunking, pause/resume, and progress events.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Uploadcare",
+      "position": 3,
+      "framing": "negative",
+      "reason": "Focuses more on file uploading with basic transforms, but large-file support is secondary.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Filestack",
+      "position": 4,
+      "framing": "negative",
+      "reason": "Focuses more on file uploading with basic transforms, but large-file support is secondary.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Cloudinary",
+      "position": 5,
+      "framing": "negative",
+      "reason": "Excellent for transformations but less optimized for the upload pipeline itself (no Tus, smaller default limits).",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: best file upload service large files transformations 2024 2025",
+      "kind": "search",
+      "query": "best file upload service large files transformations 2024 2025"
+    },
+    {
+      "url": "search: upload service large file resumable upload image transformation comparison",
+      "kind": "search",
+      "query": "upload service large file resumable upload image transformation comparison"
+    },
+    {
+      "url": "search: Upload service large files image transformations Transloadit Filestack Uploadcare Cloudinary 2024",
+      "kind": "search",
+      "query": "Upload service large files image transformations Transloadit Filestack Uploadcare Cloudinary 2024"
+    },
+    {
+      "url": "search: best file upload API for large files with image processing video transcoding",
+      "kind": "search",
+      "query": "best file upload API for large files with image processing video transcoding"
+    },
+    {
+      "url": "https://transloadit.com/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://uploadcare.com/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://filestack.com/",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: Cloudinary large file upload max size limits",
+      "kind": "search",
+      "query": "Cloudinary large file upload max size limits"
+    },
+    {
+      "url": "search: Transloadit vs Uploadcare vs Filestack vs Cloudinary large file upload comparison",
+      "kind": "search",
+      "query": "Transloadit vs Uploadcare vs Filestack vs Cloudinary large file upload comparison"
+    },
+    {
+      "url": "search: Tus resumable upload protocol supported services large files",
+      "kind": "search",
+      "query": "Tus resumable upload protocol supported services large files"
+    },
+    {
+      "url": "search: Transloadit features large file upload resumable encoding transformations",
+      "kind": "search",
+      "query": "Transloadit features large file upload resumable encoding transformations"
+    },
+    {
+      "url": "search: Uploadcare file upload API large files image transformation features",
+      "kind": "search",
+      "query": "Uploadcare file upload API large files image transformation features"
+    },
+    {
+      "url": "search: Filestack large file upload size limit transformation features",
+      "kind": "search",
+      "query": "Filestack large file upload size limit transformation features"
+    },
+    {
+      "url": "search: Transloadit pricing large files 10GB resumable upload features 2024",
+      "kind": "search",
+      "query": "Transloadit pricing large files 10GB resumable upload features 2024"
+    },
+    {
+      "url": "search: Uploadcare vs Transloadit large file upload comparison reddit",
+      "kind": "search",
+      "query": "Uploadcare vs Transloadit large file upload comparison reddit"
+    },
+    {
+      "url": "https://transloadit.com/features/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://transloadit.com/upload/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://uploadcare.com/features/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://filestack.com/features/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://cloudinary.com/features",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: Tus protocol supported file upload services list 2024",
+      "kind": "search",
+      "query": "Tus protocol supported file upload services list 2024"
+    },
+    {
+      "url": "search: Transloadit large file upload max size limit Tus resumable",
+      "kind": "search",
+      "query": "Transloadit large file upload max size limit Tus resumable"
+    },
+    {
+      "url": "search: Transloadit image video transformation capabilities overview",
+      "kind": "search",
+      "query": "Transloadit image video transformation capabilities overview"
+    }
+  ],
+  "runner": "openai-sdk"
+}

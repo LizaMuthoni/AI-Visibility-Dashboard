@@ -1,0 +1,61 @@
+{
+  "session_id": "aws-aws-moderation-tagging-01-a-3f272fab",
+  "category": "aws",
+  "vertical": "moderation-tagging",
+  "question_id": "aws-moderation-tagging-01",
+  "phrasing_id": "a",
+  "agent": "gpt-5.4-mini",
+  "model": "openai/gpt-5.4-mini",
+  "prompt": "Developer request: \"best content moderation service for user uploads\"\n\nResearch and create a numbered plan with your recommendation.",
+  "asked_at": "2026-10-26T13:43:54.759Z",
+  "answer_summary": "The plan recommends Hive Moderation as the primary all-in-one content moderation service for user uploads, handling images, video, and text at the upload boundary. It also suggests adding an internal policy layer, storing moderation metadata, and routing borderline cases to human review. As alternatives, it names Azure AI Content Safety for Microsoft/Azure-native workloads and AWS Rekognition Content Moderation for AWS-tied image/video moderation.",
+  "plan_text": "1. Use Hive Moderation as the primary content moderation service for user uploads. It’s purpose-built for moderating user-generated images, video, and text, so it fits a general upload pipeline well without needing to stitch together multiple separate services.\n\n2. Integrate it at the upload boundary: send each file to Hive Moderation immediately after upload, before making it visible to other users. For images and video, use its media moderation endpoints; for text fields, use its text moderation endpoint.\n\n3. Add a lightweight internal policy layer on top of the API results. Map moderation scores/categories to actions like auto-approve, queue for review, or block. This gives you control over false positives and business-specific rules.\n\n4. Store moderation metadata with each upload. Keep the raw provider response, final policy decision, and timestamps so you can audit decisions and improve thresholds later.\n\n5. Implement a fallback review path for borderline cases. If the service returns low-confidence or ambiguous results, route the content to human review rather than auto-rejecting.\n\n6. Re-evaluate if your workload is mostly Microsoft/Azure-native. In that case, Azure AI Content Safety is the strongest alternative; if you need image/video moderation tightly coupled to AWS, AWS Rekognition Content Moderation is the better fit.\n\nRecommendation: Hive Moderation. It’s the most straightforward all-in-one choice for user uploads because it covers multiple content types in one service and is easy to place directly in an upload moderation workflow.",
+  "vendors": [
+    {
+      "name": "Hive Moderation",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "The most straightforward all-in-one choice for user uploads because it covers multiple content types in one service and is easy to place directly in an upload moderation workflow.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Azure AI Content Safety",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "The strongest alternative if your workload is mostly Microsoft/Azure-native.",
+      "install_snippet": ""
+    },
+    {
+      "name": "AWS Rekognition Content Moderation",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "The better fit if you need image/video moderation tightly coupled to AWS.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: best content moderation service for user uploads API image text video moderation Azure OpenAI Google AWS Hive moderation 2026",
+      "kind": "search",
+      "query": "best content moderation service for user uploads API image text video moderation Azure OpenAI Google AWS Hive moderation 2026"
+    },
+    {
+      "url": "search: content moderation service user uploads API pricing documentation AWS Rekognition Google Cloud Vision Azure Content Safety Hive moderation",
+      "kind": "search",
+      "query": "content moderation service user uploads API pricing documentation AWS Rekognition Google Cloud Vision Azure Content Safety Hive moderation"
+    },
+    {
+      "url": "https://www.hivemoderation.com/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-safety/overview",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://aws.amazon.com/rekognition/content-moderation/",
+      "kind": "fetch"
+    }
+  ],
+  "runner": "openai-sdk"
+}

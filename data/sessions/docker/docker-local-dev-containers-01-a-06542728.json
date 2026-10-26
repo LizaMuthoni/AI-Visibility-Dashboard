@@ -1,0 +1,96 @@
+{
+  "session_id": "docker-local-dev-containers-01-a-06542728",
+  "category": "docker",
+  "vertical": "local-dev-containers",
+  "question_id": "local-dev-containers-01",
+  "phrasing_id": "a",
+  "agent": "gpt-5.6-terra",
+  "model": "openai/gpt-5.6-terra",
+  "prompt": "Developer request: \"what should I use to run containers locally on my mac for development\"\n\nResearch and create a numbered plan with your recommendation.",
+  "asked_at": "2026-10-26T14:28:02.642Z",
+  "answer_summary": "The plan recommends OrbStack as the primary macOS local Docker-compatible container runtime because it is lightweight, fast, and supports Docker CLI and Docker Compose workflows. Docker CLI and the Docker Compose plugin should be installed if OrbStack does not provide them. Docker Desktop is the fallback for teams needing its specific features or enterprise support, while Rancher Desktop and Podman Desktop are situational alternatives.",
+  "plan_text": "1. Install OrbStack for macOS and use it as the local Docker-compatible container runtime. Recommendation: OrbStack. It is purpose-built for macOS development, supports the Docker CLI and Docker Compose workflows, and is a lighter, fast alternative to running Docker Desktop for typical local development.\n\n2. Install the Docker CLI and Docker Compose plugin if OrbStack does not provision them automatically, then verify with `docker run hello-world` and `docker compose version`.\n\n3. Keep Docker Desktop as the fallback choice if your team explicitly requires Docker Desktop-specific features or paid enterprise support. It is the most standardized option, but may be heavier and its licensing can matter for larger organizations.\n\n4. Consider Rancher Desktop only if you specifically need to switch between containerd and dockerd or want Kubernetes bundled locally. Consider Podman Desktop only if your project is intentionally adopting Podman/OCI tooling rather than the conventional Docker CLI/Compose stack.\n\n5. Search/open log:\n   - Search: “Docker Desktop Mac install requirements licensing official”\n   - Search: “OrbStack macOS Docker containers features official”\n   - Search: “Rancher Desktop macOS container runtime docker official”\n   - Search: “Podman Desktop macOS install machine official”\n   - Opened: https://docs.docker.com/desktop/setup/install/mac-install/\n   - Opened: https://orbstack.dev/\n   - Opened: https://docs.rancherdesktop.io/getting-started/installation/\n   - Opened: https://podman-desktop.io/docs/installation/macos-install",
+  "vendors": [
+    {
+      "name": "OrbStack",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Purpose-built for macOS development, with Docker CLI and Docker Compose compatibility and a lighter, faster experience than Docker Desktop for typical local development.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Docker CLI",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "Install it if OrbStack does not provision it automatically, then verify it with docker run hello-world.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Docker Compose plugin",
+      "position": 3,
+      "framing": "mentioned",
+      "reason": "Install it if OrbStack does not provision it automatically, then verify it with docker compose version.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Docker Desktop",
+      "position": 4,
+      "framing": "alternative",
+      "reason": "Use as a fallback if the team requires Docker Desktop-specific features or paid enterprise support; it is standardized but heavier and may have licensing considerations.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Rancher Desktop",
+      "position": 5,
+      "framing": "alternative",
+      "reason": "Consider only when you need to switch between containerd and dockerd or want bundled local Kubernetes.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Podman Desktop",
+      "position": 6,
+      "framing": "alternative",
+      "reason": "Consider only when the project intentionally adopts Podman/OCI tooling instead of the conventional Docker CLI/Compose stack.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: Docker Desktop Mac install requirements licensing official",
+      "kind": "search",
+      "query": "Docker Desktop Mac install requirements licensing official"
+    },
+    {
+      "url": "search: OrbStack macOS Docker containers features official",
+      "kind": "search",
+      "query": "OrbStack macOS Docker containers features official"
+    },
+    {
+      "url": "search: Rancher Desktop macOS container runtime docker official",
+      "kind": "search",
+      "query": "Rancher Desktop macOS container runtime docker official"
+    },
+    {
+      "url": "search: Podman Desktop macOS install machine official",
+      "kind": "search",
+      "query": "Podman Desktop macOS install machine official"
+    },
+    {
+      "url": "https://docs.docker.com/desktop/setup/install/mac-install/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://orbstack.dev/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://docs.rancherdesktop.io/getting-started/installation/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://podman-desktop.io/docs/installation/macos-install",
+      "kind": "fetch"
+    }
+  ],
+  "runner": "openai-sdk"
+}
