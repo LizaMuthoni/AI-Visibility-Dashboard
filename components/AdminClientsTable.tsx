@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { KeyRound, Trash2, UserPlus, Bot } from "lucide-react";
-import { TableContainer, THead, TBody, TR, TH, TD } from "./Table";
+import { THead, TBody, TR, TH, TD } from "./Table";
 import { SkeletonLines } from "./Skeleton";
 import { AGENT_REGISTRY } from "@/lib/agents";
 
@@ -223,94 +223,98 @@ export default function AdminClientsTable() {
   return (
     <div className="space-y-3">
       {message && <p className="text-xs text-muted">{message}</p>}
-      <TableContainer>
-        <THead>
-          <TR>
-            <TH>Category</TH>
-            <TH>Client ID</TH>
-            <TH>Status</TH>
-            <TH>Agents</TH>
-            <TH>Created</TH>
-            <TH className="text-right">Actions</TH>
-          </TR>
-        </THead>
-        <TBody>
-          {clients.map((c) => (
-            <TR key={c.category}>
-              <TD className="font-medium">{c.brand}</TD>
-              <TD className="text-muted">{c.clientId ?? "—"}</TD>
-              <TD>
-                {c.provisioned ? (
-                  <span className="rounded-full bg-positive-soft px-2 py-0.5 text-xs font-medium text-positive-ink">
-                    Provisioned
-                  </span>
-                ) : (
-                  <span className="rounded-full bg-neutral-soft px-2 py-0.5 text-xs font-medium text-muted">
-                    Not set up
-                  </span>
-                )}
-              </TD>
-              <TD>
-                {!c.provisioned ? (
-                  <span className="text-muted">—</span>
-                ) : agentsFormOpenFor === c.category ? (
-                  <AgentsForm
-                    initial={c.allowedAgents}
-                    busy={busy}
-                    onCancel={() => setAgentsFormOpenFor(null)}
-                    onSubmit={(allowedAgents) => handleUpdateAgents(c.category, allowedAgents)}
-                  />
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => setAgentsFormOpenFor(c.category)}
-                    className="flex items-center gap-1 text-xs font-medium text-accent hover:underline"
-                  >
-                    <Bot className="h-3.5 w-3.5" />
-                    {c.allowedAgents.length === 0 ? "No agents granted" : `${c.allowedAgents.length} agent${c.allowedAgents.length === 1 ? "" : "s"}`}
-                  </button>
-                )}
-              </TD>
-              <TD className="text-muted">{c.createdAt ? new Date(c.createdAt).toLocaleDateString() : "—"}</TD>
-              <TD>
-                <div className="flex items-center justify-end gap-3">
-                  {formOpenFor === c.category ? (
-                    <PasswordForm
+      <div className="overflow-x-auto rounded-lg border border-border bg-surface">
+        <table className="w-full border-collapse text-sm">
+          <THead>
+            <TR>
+              <TH>Category</TH>
+              <TH>Client ID</TH>
+              <TH>Status</TH>
+              <TH>Agents</TH>
+              <TH>Created</TH>
+              <TH className="text-right">Actions</TH>
+            </TR>
+          </THead>
+          <TBody>
+            {clients.map((c) => (
+              <TR key={c.category}>
+                <TD className="font-medium">{c.brand}</TD>
+                <TD className="max-w-[160px] truncate text-muted" title={c.clientId ?? undefined}>
+                  {c.clientId ?? "—"}
+                </TD>
+                <TD>
+                  {c.provisioned ? (
+                    <span className="rounded-full bg-positive-soft px-2 py-0.5 text-xs font-medium text-positive-ink">
+                      Provisioned
+                    </span>
+                  ) : (
+                    <span className="rounded-full bg-neutral-soft px-2 py-0.5 text-xs font-medium text-muted">
+                      Not set up
+                    </span>
+                  )}
+                </TD>
+                <TD>
+                  {!c.provisioned ? (
+                    <span className="text-muted">—</span>
+                  ) : agentsFormOpenFor === c.category ? (
+                    <AgentsForm
+                      initial={c.allowedAgents}
                       busy={busy}
-                      confirmLabel={c.provisioned ? "Save" : "Create"}
-                      onCancel={() => setFormOpenFor(null)}
-                      onSubmit={(password) =>
-                        c.provisioned ? handleReset(c.category, password) : handleCreate(c.category, password)
-                      }
+                      onCancel={() => setAgentsFormOpenFor(null)}
+                      onSubmit={(allowedAgents) => handleUpdateAgents(c.category, allowedAgents)}
                     />
                   ) : (
-                    <>
-                      <button
-                        type="button"
-                        onClick={() => setFormOpenFor(c.category)}
-                        className="flex items-center gap-1 text-xs font-medium text-accent hover:underline"
-                      >
-                        {c.provisioned ? <KeyRound className="h-3.5 w-3.5" /> : <UserPlus className="h-3.5 w-3.5" />}
-                        {c.provisioned ? "Reset password" : "Create login"}
-                      </button>
-                      {c.provisioned && (
+                    <button
+                      type="button"
+                      onClick={() => setAgentsFormOpenFor(c.category)}
+                      className="flex items-center gap-1 text-xs font-medium text-accent hover:underline"
+                    >
+                      <Bot className="h-3.5 w-3.5" />
+                      {c.allowedAgents.length === 0 ? "No agents granted" : `${c.allowedAgents.length} agent${c.allowedAgents.length === 1 ? "" : "s"}`}
+                    </button>
+                  )}
+                </TD>
+                <TD className="text-muted">{c.createdAt ? new Date(c.createdAt).toLocaleDateString() : "—"}</TD>
+                <TD>
+                  <div className="flex items-center justify-end gap-3">
+                    {formOpenFor === c.category ? (
+                      <PasswordForm
+                        busy={busy}
+                        confirmLabel={c.provisioned ? "Save" : "Create"}
+                        onCancel={() => setFormOpenFor(null)}
+                        onSubmit={(password) =>
+                          c.provisioned ? handleReset(c.category, password) : handleCreate(c.category, password)
+                        }
+                      />
+                    ) : (
+                      <>
                         <button
                           type="button"
-                          onClick={() => handleRemove(c.category)}
-                          className="flex items-center gap-1 text-xs text-muted transition hover:text-warning"
+                          onClick={() => setFormOpenFor(c.category)}
+                          className="flex items-center gap-1 text-xs font-medium text-accent hover:underline"
                         >
-                          <Trash2 className="h-3.5 w-3.5" />
-                          Remove
+                          {c.provisioned ? <KeyRound className="h-3.5 w-3.5" /> : <UserPlus className="h-3.5 w-3.5" />}
+                          {c.provisioned ? "Reset password" : "Create login"}
                         </button>
-                      )}
-                    </>
-                  )}
-                </div>
-              </TD>
-            </TR>
-          ))}
-        </TBody>
-      </TableContainer>
+                        {c.provisioned && (
+                          <button
+                            type="button"
+                            onClick={() => handleRemove(c.category)}
+                            className="flex items-center gap-1 text-xs text-muted transition hover:text-warning"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                            Remove
+                          </button>
+                        )}
+                      </>
+                    )}
+                  </div>
+                </TD>
+              </TR>
+            ))}
+          </TBody>
+        </table>
+      </div>
     </div>
   );
 }
