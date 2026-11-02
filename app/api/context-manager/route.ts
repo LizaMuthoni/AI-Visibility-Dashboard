@@ -108,10 +108,9 @@ export async function POST(req: NextRequest) {
   // action (not a question to answer), and keeping it LLM-free means it
   // keeps working even if the OpenRouter key is rate/cost-limited.
   const lowerMessage0 = message.toLowerCase();
-  const sheetsIntent = /\b(sheets?|spreadsheet)\b/.test(lowerMessage0) && /\b(export|download|send me|give me|connect)\b/.test(lowerMessage0);
-  const exportIntent =
-    !sheetsIntent &&
-    (/\b(export|download|send me|give me)\b.*\breport\b|\breport\b.*\b(export|download)\b/.test(lowerMessage0));
+  const actionVerb = /\b(export|download|send me|give me|get me|can i get|i need|i want|generate|create|pull)\b/;
+  const sheetsIntent = /\b(sheets?|spreadsheet)\b/.test(lowerMessage0) && (actionVerb.test(lowerMessage0) || /\bconnect\b/.test(lowerMessage0));
+  const exportIntent = !sheetsIntent && /\breport\b/.test(lowerMessage0) && actionVerb.test(lowerMessage0);
 
   async function saveExportTurn(replyText: string) {
     let resolvedSessionId = sessionId;
