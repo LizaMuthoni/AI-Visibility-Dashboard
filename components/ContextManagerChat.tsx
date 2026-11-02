@@ -10,6 +10,7 @@ interface ChatMessage {
   sources?: { session_id: string; agent: string }[];
   chart?: { title: string; bars: { label: string; value: number; highlight?: boolean }[] } | null;
   fixAction?: { title: string; draft: string } | null;
+  report?: { url: string; label: string } | null;
 }
 
 interface ContextManagerChatProps {
@@ -101,7 +102,14 @@ export default function ContextManagerChat({
       } else {
         setMessages((prev) => [
           ...prev,
-          { role: "assistant", content: json.answer, sources: json.sources, chart: json.chart, fixAction: json.fixAction },
+          {
+            role: "assistant",
+            content: json.answer,
+            sources: json.sources,
+            chart: json.chart,
+            fixAction: json.fixAction,
+            report: json.report,
+          },
         ]);
         if (json.sessionId && json.sessionId !== activeSessionId) {
           setActiveSessionId(json.sessionId);
@@ -179,6 +187,14 @@ export default function ContextManagerChat({
                 </div>
               )}
               {m.fixAction && <FixActionCard title={m.fixAction.title} draft={m.fixAction.draft} />}
+              {m.report && (
+                <a
+                  href={m.report.url}
+                  className="mt-2.5 flex w-fit items-center gap-1.5 rounded-lg border border-accent/30 bg-accent/10 px-3 py-1.5 text-xs font-medium text-accent transition hover:bg-accent/20"
+                >
+                  <Download className="h-3.5 w-3.5" /> {m.report.label}
+                </a>
+              )}
             </div>
           </div>
         ))}

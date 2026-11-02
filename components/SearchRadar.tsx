@@ -15,6 +15,7 @@ interface AnswerState {
   answer: string | null;
   sources: { session_id: string; agent: string }[];
   error: string | null;
+  report?: { url: string; label: string } | null;
 }
 
 const W = 760;
@@ -81,7 +82,7 @@ export default function SearchRadar({
       if (!res.ok || json?.ok === false) {
         setState({ question: q, loading: false, answer: null, sources: [], error: json?.error || "Something went wrong." });
       } else {
-        setState({ question: q, loading: false, answer: json.answer, sources: json.sources ?? [], error: null });
+        setState({ question: q, loading: false, answer: json.answer, sources: json.sources ?? [], error: null, report: json.report ?? null });
       }
     } catch (err) {
       setState({ question: q, loading: false, answer: null, sources: [], error: (err as Error).message });
@@ -240,6 +241,11 @@ function renderAnswer(
             <div className="gr-src">
               {state.sources.map((s) => `${s.agent} · ${s.session_id}`).join("  ·  ")}
             </div>
+          )}
+          {state.report && (
+            <a href={state.report.url} className="gr-report-link">
+              {state.report.label}
+            </a>
           )}
         </>
       )}

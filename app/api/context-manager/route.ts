@@ -103,6 +103,37 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: false, error: `Unknown category "${category}"` }, { status: 404 });
   }
 
+  // "Export a report" is handled before any LLM call - it's a deterministic
+  // action (not a question to answer), and keeping it LLM-free means it
+  // keeps working even if the OpenRouter key is rate/cost-limited.
+  const exportIntent = /\b(export|download|send me|give me)\b.*\breport\b|\breport\b.*\b(export|download)\b/.test(
+    message.toLowerCase()
+  );
+  if (exportIntent) {
+    const reportUrl = `/api/export/report?category=${encodeURIComponent(category)}&format=csv`;
+    let resolvedSessionId = sessionId;
+    try {
+      if (getEnv("SUPABASE_URL") && getEnv("SUPABASE_SERVICE_ROLE_KEY")) {
+        const supabaseModule = await import("@/lib/supabase");
+        if (!resolvedSessionId) {
+          resolvedSessionId = await supabaseModule.createChatSession(category, message.slice(0, 60));
+        }
+        await supabaseModule.appendChatMessage(resolvedSessionId, "user", message);
+        await supabaseModule.appendChatMessage(resolvedSessionId, "assistant", "Here's your report, ready to download.");
+        await supabaseModule.touchChatSession(resolvedSessionId);
+      }
+    } catch {
+      // Non-fatal - the report link still works without chat history saved.
+    }
+    return NextResponse.json({
+      ok: true,
+      answer: "Here's your report, ready to download - it covers the overview, vendor visibility, top sources, and fix list.",
+      sources: [],
+      sessionId: resolvedSessionId,
+      report: { url: reportUrl, label: "Download report (CSV)" },
+    });
+  }
+
   const [entities, relevant, overview, agentBreakdown, visibilityFull, sourcesFull, fixesFull] = await Promise.all([
     getEntities(category),
     retrieveRelevantSessions(category, message),
