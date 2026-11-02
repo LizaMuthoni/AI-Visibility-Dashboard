@@ -3,8 +3,9 @@ interface RankBadgeProps {
 }
 
 /**
- * Brand-position badge: 1 = green "first", 2-3 = amber "named",
- * >3 = grey "mentioned", null = red "not seen".
+ * Brand-position badge: 1 = green "installed" (the agent's position-1/
+ * recommended pick), 2-3 = amber "named", >3 = grey "mentioned", null = red
+ * "not seen".
  */
 export default function RankBadge({ position }: RankBadgeProps) {
   let text: string;
@@ -14,7 +15,7 @@ export default function RankBadge({ position }: RankBadgeProps) {
     text = "not seen";
     style = "bg-accent/10 text-accent border-accent/30";
   } else if (position === 1) {
-    text = "first";
+    text = "installed";
     style = "bg-positive/15 text-positive border-positive/30";
   } else if (position <= 3) {
     text = `named #${position}`;

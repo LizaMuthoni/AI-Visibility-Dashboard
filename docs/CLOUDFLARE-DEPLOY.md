@@ -85,6 +85,12 @@ npx wrangler secret put GH_DISPATCH_TOKEN
 # Only needed if you re-enable real OAuth for Slack:
 npx wrangler secret put SLACK_CLIENT_ID
 npx wrangler secret put SLACK_CLIENT_SECRET
+# Only needed for the "Export to Google Sheets" command-center feature -
+# create an OAuth 2.0 Client ID (type "Web application") in Google Cloud
+# Console, add https://<your-domain>/api/integrations/google_sheets/callback
+# as an authorized redirect URI, then:
+npx wrangler secret put GOOGLE_CLIENT_ID
+npx wrangler secret put GOOGLE_CLIENT_SECRET
 ```
 
 Then add non-secret vars to `wrangler.jsonc` under a `"vars"` key (or via

@@ -264,7 +264,7 @@
    A beam sweeps left to right; each suggestion is a blip, and a pop-up
    bubble cycles through what the user can ask. */
 .gr-sradar { position: relative; max-width: 760px; margin: 32px auto 0; aspect-ratio: 760 / 300; }
-.gr-sradar > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gr-sradar > svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .gr-sradar .gr-disc { fill: var(--k-radar-fill); }
 .gr-sradar .gr-ring { fill: none; stroke: var(--k-radar-ring); stroke-width: 1; }
 .gr-sradar .gr-spoke { stroke: var(--k-radar-ring); stroke-width: 1; stroke-dasharray: 2 4; }
@@ -277,7 +277,10 @@
   position: absolute;
   transform: translate(-50%, calc(-100% - 12px)) scale(0.92);
   opacity: 0;
-  pointer-events: none;
+  /* Always clickable, even before the auto-rotation makes a bubble visible -
+     otherwise 5 of 6 suggestions are only clickable during their brief
+     "on" window, which made the radar's suggestions feel broken/unusable. */
+  pointer-events: auto;
   transition: opacity 0.35s, transform 0.35s;
   border: 1px solid var(--k-border-2);
   background: var(--k-surface);

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { KeyRound, Trash2, UserPlus, Bot, Search, Copy, Check, Users, ShieldCheck, Clock3 } from "lucide-react";
+import { KeyRound, Trash2, UserPlus, Bot, Search, Copy, Check, Users, Clock3 } from "lucide-react";
 import { THead, TBody, TR, TH, TD } from "./Table";
 import { SkeletonLines } from "./Skeleton";
 import StatTile from "./StatTile";
@@ -14,8 +14,15 @@ interface ClientRow {
   provisioned: boolean;
   clientId: string | null;
   allowedAgents: string[];
+  status: "active" | "suspended" | "canceled";
   createdAt: string | null;
 }
+
+const STATUS_STYLES: Record<ClientRow["status"], string> = {
+  active: "bg-positive-soft text-positive-ink",
+  suspended: "bg-warning-soft text-warning-ink",
+  canceled: "bg-neutral-soft text-muted",
+};
 
 /** Inline password entry used for both "create" and "reset password" - kept
  *  as one small component since the two actions only differ in the submit
@@ -250,6 +257,25 @@ export default function AdminClientsTable() {
     }
   }
 
+  async function handleStatusChange(category: string, status: ClientRow["status"]) {
+    setBusy(true);
+    setMessage(null);
+    try {
+      const res = await fetch(`/api/admin/clients/${encodeURIComponent(category)}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || json?.ok === false) throw new Error(json?.error || "Failed to update status.");
+      await load();
+    } catch (err) {
+      setMessage((err as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   const stats = useMemo(() => {
     if (!clients) return null;
     const provisioned = clients.filter((c) => c.provisioned).length;
@@ -382,10 +408,16 @@ export default function AdminClientsTable() {
                 </TD>
                 <TD className="!px-3">
                   {c.provisioned ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-positive-soft px-2 py-0.5 text-xs font-medium text-positive-ink">
-                      <ShieldCheck className="h-3 w-3" />
-                      Provisioned
-                    </span>
+                    <select
+                      value={c.status}
+                      onChange={(e) => handleStatusChange(c.category, e.target.value as ClientRow["status"])}
+                      disabled={busy}
+                      className={`rounded-full border-0 px-2 py-0.5 text-xs font-medium outline-none ${STATUS_STYLES[c.status]}`}
+                    >
+                      <option value="active">Active</option>
+                      <option value="suspended">Suspended</option>
+                      <option value="canceled">Canceled</option>
+                    </select>
                   ) : (
                     <span className="inline-flex items-center gap-1 rounded-full bg-neutral-soft px-2 py-0.5 text-xs font-medium text-muted">
                       <Clock3 className="h-3 w-3" />

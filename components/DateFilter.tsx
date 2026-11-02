@@ -1,7 +1,7 @@
 // Date range filter component for filtering metrics by date
 "use client";
 
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { CalendarIcon, X, Search } from "lucide-react";
 import { useState } from "react";
 
@@ -10,7 +10,6 @@ interface DateFilterProps {
 }
 
 export function DateFilter({ onDateChange }: DateFilterProps) {
-  const router = useRouter();
   const searchParams = useSearchParams();
 
   const fromDate = searchParams.get("from") || "";
@@ -71,8 +70,12 @@ export function DateFilter({ onDateChange }: DateFilterProps) {
     else params.delete("to");
 
     const newUrl = `${window.location.pathname}?${params.toString()}`;
-    router.push(newUrl);
-    
+    // A full navigation, not router.push(): the RSC soft-navigation for this
+    // route was consistently failing (500/aborted) on Cloudflare Workers,
+    // leaving the table showing stale data while only this component's own
+    // searchParams-derived text updated.
+    window.location.href = newUrl;
+
     if (onDateChange) {
       onDateChange(from, to);
     }
@@ -84,7 +87,7 @@ export function DateFilter({ onDateChange }: DateFilterProps) {
     const params = new URLSearchParams(searchParams);
     params.delete("from");
     params.delete("to");
-    router.push(`${window.location.pathname}?${params.toString()}`);
+    window.location.href = `${window.location.pathname}?${params.toString()}`;
   };
 
   return (

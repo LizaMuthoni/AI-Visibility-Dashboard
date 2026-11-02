@@ -1,11 +1,16 @@
 import PageHeader from "@/components/PageHeader";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import FilterChips from "@/components/FilterChips";
 import TagChip, { TAG_LABELS } from "@/components/TagChip";
 import EmptyState from "@/components/EmptyState";
 import Collapsible from "@/components/Collapsible";
 import SourcesTagChart from "@/components/SourcesTagChart";
+import InlineFixCard from "@/components/InlineFixCard";
 import { TableContainer, THead, TBody, TR, TH, TD } from "@/components/Table";
 import { getOverview, getSources, getSearches, getTagSummary } from "@/lib/metrics";
+import { getFixes } from "@/lib/queries";
+import { pickRelevantFixes } from "@/lib/fixMatching";
 import { pct } from "@/lib/format";
 
 function SourcesTable({ sources }: { sources: Awaited<ReturnType<typeof getSources>> }) {
@@ -69,6 +74,8 @@ export default async function SourcesPage({
   const allSources = await getSources(category);
   const searches = (await getSearches(category)).slice(0, 25);
   const tagSummary = await getTagSummary(category);
+  const fixes = await getFixes(category);
+  const relevantFixes = pickRelevantFixes(fixes, ["source", "citation", "domain", "cite", "backlink", "mention"]);
 
   const tags = [...new Set(allSources.map((s) => s.tag))].sort();
   const sources = tag ? allSources.filter((s) => s.tag === tag) : allSources;
@@ -141,6 +148,26 @@ export default async function SourcesPage({
             </div>
           )}
         </>
+      )}
+
+      {relevantFixes.length > 0 && (
+        <Collapsible
+          title="Relevant fixes"
+          meta={
+            <Link
+              href={`/fixes?category=${category}`}
+              className="flex items-center gap-1 text-xs font-medium text-accent hover:underline"
+            >
+              View fix list <ArrowRight size={12} />
+            </Link>
+          }
+        >
+          <div className="space-y-2">
+            {relevantFixes.map((f) => (
+              <InlineFixCard key={f.id} fix={f} brand={overview?.brand_name ?? category} category={category} />
+            ))}
+          </div>
+        </Collapsible>
       )}
 
       <Collapsible title="Searches agents ran" defaultOpen meta={<span className="text-xs text-muted">{searches.length} queries</span>}>

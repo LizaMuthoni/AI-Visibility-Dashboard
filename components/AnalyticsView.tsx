@@ -163,7 +163,7 @@ export default function AnalyticsView({ category }: { category: string }) {
   const topVisibility = visibility.slice(0, 6);
   const visibilityChartData = topVisibility.map((e) => ({
     name: e.name.length > 14 ? `${e.name.slice(0, 13)}…` : e.name,
-    First: Math.round(e.first_pct * 100),
+    Installed: Math.round(e.first_pct * 100),
     Seen: Math.round(e.seen_pct * 100),
     isBrand: e.entity_id === overview.brand_entity_id,
   }));
@@ -264,7 +264,7 @@ export default function AnalyticsView({ category }: { category: string }) {
                         formatter={(value) => `${value}%`}
                       />
                       <Bar dataKey="Seen" fill="var(--k-chart-seen)" radius={[0, 4, 4, 0]} />
-                      <Bar dataKey="First" fill="var(--k-accent)" radius={[0, 4, 4, 0]} />
+                      <Bar dataKey="Installed" fill="var(--k-accent)" radius={[0, 4, 4, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>

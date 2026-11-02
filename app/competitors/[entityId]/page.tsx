@@ -70,7 +70,7 @@ export default async function CompetitorDetailPage({
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div className="rounded-lg border border-border bg-surface p-4">
-          <div className="text-xs font-medium uppercase tracking-wide text-muted">First %</div>
+          <div className="text-xs font-medium uppercase tracking-wide text-muted">Installed %</div>
           <div className="mt-2 text-2xl font-semibold text-ink">{pct(stats?.first_pct ?? 0)}</div>
         </div>
         <div className="rounded-lg border border-border bg-surface p-4">

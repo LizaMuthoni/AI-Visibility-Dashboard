@@ -9,9 +9,12 @@ export interface ClientAccountInfo {
   clientId: string;
   authUserId: string;
   allowedAgents: string[];
+  status: ClientAccountStatus;
   createdAt: string;
   updatedAt: string;
 }
+
+export type ClientAccountStatus = "active" | "suspended" | "canceled";
 
 /** Client ID == `<category>@agentsquared.com` by design - it IS the
  *  Supabase Auth email, not a separate synthetic address. Exported so the
@@ -24,7 +27,7 @@ export function clientIdToEmail(clientId: string): string {
 export async function listClientAccounts(): Promise<ClientAccountInfo[]> {
   const { data, error } = await supabase
     .from("client_accounts")
-    .select("category, client_id, auth_user_id, allowed_agents, created_at, updated_at")
+    .select("category, client_id, auth_user_id, allowed_agents, status, created_at, updated_at")
     .order("category", { ascending: true });
   if (error) throw new Error(error.message);
   return (data ?? []).map((r) => ({
@@ -32,6 +35,7 @@ export async function listClientAccounts(): Promise<ClientAccountInfo[]> {
     clientId: r.client_id as string,
     authUserId: r.auth_user_id as string,
     allowedAgents: (r.allowed_agents as string[] | null) ?? [],
+    status: (r.status as ClientAccountStatus | null) ?? "active",
     createdAt: r.created_at as string,
     updatedAt: r.updated_at as string,
   }));
@@ -56,7 +60,7 @@ export async function createClientAccount(category: string, password: string): P
     .upsert({ category, client_id: clientId, auth_user_id: data.user.id, allowed_agents: [], created_at: now, updated_at: now });
   if (upsertError) throw new Error(upsertError.message);
 
-  return { category, clientId, authUserId: data.user.id, allowedAgents: [], createdAt: now, updatedAt: now };
+  return { category, clientId, authUserId: data.user.id, allowedAgents: [], status: "active" as ClientAccountStatus, createdAt: now, updatedAt: now };
 }
 
 export async function resetClientPassword(category: string, password: string): Promise<void> {
@@ -109,5 +113,26 @@ export async function removeClientAccount(category: string): Promise<void> {
 
   await supabase.auth.admin.deleteUser(row.auth_user_id as string);
   await supabase.from("client_accounts").delete().eq("category", category);
+}
+
+/** Used by the login route to block sign-in for a suspended/canceled
+ *  account before even checking the password, so a disabled client can't
+ *  slip in on a still-valid Supabase Auth session. */
+export async function getClientStatus(category: string): Promise<ClientAccountStatus | null> {
+  const { data, error } = await supabase
+    .from("client_accounts")
+    .select("status")
+    .eq("category", category)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  return (data?.status as ClientAccountStatus | undefined) ?? null;
+}
+
+export async function updateClientStatus(category: string, status: ClientAccountStatus): Promise<void> {
+  const { error } = await supabase
+    .from("client_accounts")
+    .update({ status, updated_at: new Date().toISOString() })
+    .eq("category", category);
+  if (error) throw new Error(error.message);
 }
 

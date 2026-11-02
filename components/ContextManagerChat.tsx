@@ -1,12 +1,15 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import { Sparkles, Send, User } from "lucide-react";
+import { Sparkles, Send, User, Download, FileSpreadsheet, Bot, Copy, Check } from "lucide-react";
+import FixImpactChart from "./FixImpactChart";
 
 interface ChatMessage {
   role: "user" | "assistant";
   content: string;
   sources?: { session_id: string; agent: string }[];
+  chart?: { title: string; bars: { label: string; value: number; highlight?: boolean }[] } | null;
+  fixAction?: { title: string; draft: string } | null;
 }
 
 interface ContextManagerChatProps {
@@ -96,7 +99,10 @@ export default function ContextManagerChat({
       if (!res.ok || json?.ok === false) {
         setError(json?.error || "Something went wrong.");
       } else {
-        setMessages((prev) => [...prev, { role: "assistant", content: json.answer, sources: json.sources }]);
+        setMessages((prev) => [
+          ...prev,
+          { role: "assistant", content: json.answer, sources: json.sources, chart: json.chart, fixAction: json.fixAction },
+        ]);
         if (json.sessionId && json.sessionId !== activeSessionId) {
           setActiveSessionId(json.sessionId);
           onSessionCreated?.(json.sessionId);
@@ -164,6 +170,15 @@ export default function ContextManagerChat({
                   ))}
                 </div>
               )}
+              {m.chart && m.chart.bars.length > 0 && (
+                <div className="mt-2.5 rounded-lg border border-border/60 bg-surface p-2.5">
+                  <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted">
+                    {m.chart.title}
+                  </div>
+                  <FixImpactChart bars={m.chart.bars} />
+                </div>
+              )}
+              {m.fixAction && <FixActionCard title={m.fixAction.title} draft={m.fixAction.draft} />}
             </div>
           </div>
         ))}
@@ -189,6 +204,15 @@ export default function ContextManagerChat({
       </div>
 
       <div className="border-t border-border bg-bg/40 p-3">
+        <div className="mx-auto mb-2 flex w-full max-w-2xl flex-wrap justify-end gap-1.5">
+          <a
+            href={`/api/export/report?category=${category}&format=csv`}
+            className="flex items-center gap-1 rounded-full border border-border bg-surface px-2.5 py-1 text-[11px] font-medium text-muted transition hover:border-accent hover:text-accent"
+          >
+            <Download className="h-3 w-3" /> Export CSV
+          </a>
+          <ExportToSheetsButton category={category} />
+        </div>
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -224,6 +248,94 @@ export default function ContextManagerChat({
           </button>
         </form>
       </div>
+    </div>
+  );
+}
+
+/** Shown inline when the chat ran a fix for the user ("run the fix list
+ *  item X") instead of only answering a question. */
+function FixActionCard({ title, draft }: { title: string; draft: string }) {
+  const [copied, setCopied] = useState(false);
+
+  async function handleCopy() {
+    try {
+      await navigator.clipboard.writeText(draft);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // no-op
+    }
+  }
+
+  return (
+    <div className="mt-2.5 rounded-lg border border-accent/30 bg-accent/5 p-2.5">
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-1.5 text-[11px] font-semibold text-accent">
+          <Bot className="h-3.5 w-3.5" /> Ran fix: {title}
+        </div>
+        <button
+          type="button"
+          onClick={handleCopy}
+          className="flex items-center gap-1 text-[11px] text-muted transition hover:text-accent"
+        >
+          {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
+          {copied ? "Copied" : "Copy"}
+        </button>
+      </div>
+      <pre className="mt-1.5 max-h-48 overflow-auto whitespace-pre-wrap rounded-md border border-border bg-bg p-2 font-mono text-[11px] leading-relaxed text-ink">
+        {draft}
+      </pre>
+    </div>
+  );
+}
+
+/** "Export to Google Sheets" - shows a connect prompt if this category
+ *  hasn't connected Google Sheets yet (see lib/integrations.ts's
+ *  "google_sheets" provider), otherwise creates/updates a sheet with the
+ *  current report and opens it. */
+function ExportToSheetsButton({ category }: { category: string }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function handleClick() {
+    if (busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/export/sheets", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ category }),
+      });
+      const json = await res.json();
+      if (!res.ok || !json.ok) {
+        if (json?.connectUrl) {
+          window.location.href = json.connectUrl;
+          return;
+        }
+        setError(json?.error || "Failed to export");
+        return;
+      }
+      window.open(json.url, "_blank", "noreferrer");
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="relative">
+      <button
+        type="button"
+        onClick={handleClick}
+        disabled={busy}
+        className="flex items-center gap-1 rounded-full border border-border bg-surface px-2.5 py-1 text-[11px] font-medium text-muted transition hover:border-accent hover:text-accent disabled:opacity-50"
+      >
+        <FileSpreadsheet className="h-3 w-3" />
+        {busy ? "Exporting…" : "Export to Sheets"}
+      </button>
+      {error && <p className="absolute right-0 top-full mt-1 w-56 text-[10px] text-warning">{error}</p>}
     </div>
   );
 }

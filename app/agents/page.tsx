@@ -4,8 +4,11 @@ import EmptyState from "@/components/EmptyState";
 import { TableContainer, THead, TBody, TR, TH, TD } from "@/components/Table";
 import { DateFilter } from "@/components/DateFilter";
 import { RealtimeMetricsListener } from "@/components/RealtimeMetricsListener";
-import { getAgents } from "@/lib/metrics";
-import { getSessionsList, getMetricsComputedAt } from "@/lib/queries";
+import Collapsible from "@/components/Collapsible";
+import InlineFixCard from "@/components/InlineFixCard";
+import { getAgents, getOverview } from "@/lib/metrics";
+import { getSessionsList, getMetricsComputedAt, getFixes } from "@/lib/queries";
+import { pickRelevantFixes } from "@/lib/fixMatching";
 import { AGENT_REGISTRY, getAgentInfo } from "@/lib/agents";
 import { truncate } from "@/lib/format";
 import { getSession, resolveAllowedAgents } from "@/lib/auth/session";
@@ -46,6 +49,9 @@ export default async function AgentsPage({
 
   // Get the timestamp of the last computed metrics
   const lastComputed = await getMetricsComputedAt(category);
+  const overview = await getOverview(category);
+  const fixes = await getFixes(category);
+  const relevantFixes = pickRelevantFixes(fixes, ["agent", "model", "mcp", "coding agent", "llm"]);
 
   return (
     <div className="p-8">
@@ -117,7 +123,7 @@ export default async function AgentsPage({
                   <TH className="w-28">Vertical</TH>
                   <TH>Prompt</TH>
                   <TH className="w-32">Asked At</TH>
-                  <TH className="w-36">First pick</TH>
+                  <TH className="w-36">Installed first</TH>
                   <TH className="w-20 text-right">Sources</TH>
                 </TR>
               </THead>
@@ -143,6 +149,28 @@ export default async function AgentsPage({
                 ))}
               </TBody>
             </TableContainer>
+          )}
+
+          {relevantFixes.length > 0 && (
+            <div className="mt-6">
+              <Collapsible
+                title="Relevant fixes"
+                meta={
+                  <Link
+                    href={`/fixes?category=${category}`}
+                    className="flex items-center gap-1 text-xs font-medium text-accent hover:underline"
+                  >
+                    View fix list
+                  </Link>
+                }
+              >
+                <div className="space-y-2">
+                  {relevantFixes.map((f) => (
+                    <InlineFixCard key={f.id} fix={f} brand={overview?.brand_name ?? category} category={category} />
+                  ))}
+                </div>
+              </Collapsible>
+            </div>
           )}
         </div>
       </div>

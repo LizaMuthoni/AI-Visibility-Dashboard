@@ -398,6 +398,10 @@ CREATE TABLE IF NOT EXISTS client_accounts (
 -- allowed_agents existed) adds the column without losing existing rows.
 ALTER TABLE client_accounts ADD COLUMN IF NOT EXISTS allowed_agents TEXT[] NOT NULL DEFAULT '{}';
 
+-- Account standing, independent of whether a login is provisioned - a
+-- suspended/canceled client is blocked at sign-in (see app/api/auth/login).
+ALTER TABLE client_accounts ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'active';
+
 ALTER TABLE client_accounts ENABLE ROW LEVEL SECURITY;
 -- No policies: only the service-role key (used server-side by the admin
 -- API routes) can read or write this table; it bypasses RLS entirely.

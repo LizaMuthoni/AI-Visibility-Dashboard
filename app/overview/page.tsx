@@ -9,6 +9,7 @@ import Collapsible from "@/components/Collapsible";
 import OverviewRagPanel from "@/components/OverviewRagPanel";
 import DataFreshness from "@/components/DataFreshness";
 import VisibilityRadar from "@/components/VisibilityRadar";
+import InlineFixCard from "@/components/InlineFixCard";
 import {
   getOverview,
   getVisibility,
@@ -64,9 +65,9 @@ export default async function OverviewPage({
         ? `Your overall visibility is strong, but you are losing ${losingVerticals.length} competition${
             losingVerticals.length === 1 ? "" : "s"
           }: ${losingVerticals.join(", ")}.`
-        : `Your overall visibility is strong, and you're the top pick across every vertical tracked.`;
+        : `Your overall visibility is strong, and you're installed first across every vertical tracked.`;
   } else {
-    headline = `When developers ask coding agents which vendor to use, ${overview.brand_name} is named first in ${pct(
+    headline = `When developers ask coding agents which vendor to use, ${overview.brand_name} is installed first in ${pct(
       overview.brand_first_pct
     )} of sessions.`;
   }
@@ -86,10 +87,10 @@ export default async function OverviewPage({
 
       <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatTile
-          label="Brand first-pick"
+          label="Brand installed first"
           value={pct(overview.brand_first_pct)}
           accent
-          caption="How often the brand is the recommended, position-1 vendor across all sessions."
+          caption="How often the brand is the one installed - the recommended, position-1 vendor - across all sessions."
         />
         <StatTile
           label="Brand seen"
@@ -259,15 +260,7 @@ export default async function OverviewPage({
           ) : (
             <div className="space-y-2">
               {fixes.map((f) => (
-                <div key={f.id} className="rounded-lg border border-border bg-surface p-3">
-                  <div className="flex items-center gap-2">
-                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent text-[11px] font-semibold text-accent-ink">
-                      {f.rank}
-                    </span>
-                    <span className="text-sm font-medium text-ink">{f.title}</span>
-                  </div>
-                  <p className="mt-1.5 pl-7 text-xs text-muted">{f.action}</p>
-                </div>
+                <InlineFixCard key={f.id} fix={f} brand={overview.brand_name} category={category} />
               ))}
             </div>
           )}

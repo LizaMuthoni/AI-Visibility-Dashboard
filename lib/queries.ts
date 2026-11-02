@@ -299,7 +299,19 @@ export async function getSessionsList(
     .select("session_id, vertical, question_id, phrasing_id, prompt, agent, runner, asked_at")
     .eq("category", category);
   if (vertical) q = q.eq("vertical", vertical);
-  if (fromDate) q = q.gte("asked_at", fromDate);
+  if (fromDate) {
+    // Normalize the same way toDate is below (datetime-local inputs arrive
+    // as e.g. "2026-10-25T00:00" - no seconds/ms/timezone - which Postgres
+    // can parse inconsistently); always compare against a full ISO string.
+    let adjustedFromDate = fromDate;
+    if (adjustedFromDate.includes("T") && !adjustedFromDate.includes("Z")) {
+      const dateOnly = adjustedFromDate.split("T")[0];
+      adjustedFromDate = dateOnly + "T00:00:00.000Z";
+    } else if (!adjustedFromDate.includes("T")) {
+      adjustedFromDate = adjustedFromDate + "T00:00:00.000Z";
+    }
+    q = q.gte("asked_at", adjustedFromDate);
+  }
   if (toDate) {
     // Ensure toDate includes the entire day by setting time to 23:59:59.999Z
     let adjustedToDate = toDate;
@@ -400,6 +412,7 @@ export interface SessionDetail {
     tag: string | null;
   }[];
   question_intent: string | null;
+  siblings: { session_id: string; phrasing_id: string; agent: string }[];
 }
 
 export async function getSessionDetail(sessionId: string): Promise<SessionDetail | null> {
@@ -429,7 +442,7 @@ export async function getSessionDetail(sessionId: string): Promise<SessionDetail
     | undefined;
   if (!session) return null;
 
-  const [brandEntityId, resolveTag, mentionRows, sourceRows, questionRows] = await Promise.all([
+  const [brandEntityId, resolveTag, mentionRows, sourceRows, questionRows, siblingRows] = await Promise.all([
     getBrandEntityId(session.category),
     buildDomainTagResolver(session.category),
     fetchAllRows<{
@@ -466,6 +479,16 @@ export async function getSessionDetail(sessionId: string): Promise<SessionDetail
         .range(from, to)
     ),
     supabase.from("questions").select("intent").eq("category", session.category).eq("id", session.question_id).limit(1),
+    // Other recorded runs of this exact buyer question - different phrasing
+    // and/or agent - so the session page can explain how this test differs
+    // from its siblings instead of leaving "phrasing B" unexplained.
+    supabase
+      .from("sessions")
+      .select("session_id, phrasing_id, agent")
+      .eq("category", session.category)
+      .eq("question_id", session.question_id)
+      .neq("session_id", sessionId)
+      .order("phrasing_id", { ascending: true }),
   ]);
 
   const question = questionRows.data?.[0] as { intent: string | null } | undefined;
@@ -482,6 +505,7 @@ export async function getSessionDetail(sessionId: string): Promise<SessionDetail
       tag: s.domain ? resolveTag(s.domain) : null,
     })),
     question_intent: question?.intent ?? null,
+    siblings: (siblingRows.data ?? []) as { session_id: string; phrasing_id: string; agent: string }[],
   };
 }
 

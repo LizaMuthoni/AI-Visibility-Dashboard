@@ -22,6 +22,7 @@ export async function GET() {
         provisioned: !!account,
         clientId: account?.clientId ?? null,
         allowedAgents: account?.allowedAgents ?? [],
+        status: account?.status ?? "active",
         createdAt: account?.createdAt ?? null,
       };
     });

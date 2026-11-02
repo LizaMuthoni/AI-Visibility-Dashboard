@@ -4,7 +4,8 @@ import PageHeader from "@/components/PageHeader";
 import EmptyState from "@/components/EmptyState";
 import TagChip from "@/components/TagChip";
 import RankBadge from "@/components/RankBadge";
-import { getSessionDetail } from "@/lib/queries";
+import { getSessionDetail, SessionDetail } from "@/lib/queries";
+import { getAgentInfo } from "@/lib/agents";
 import { fmtDate } from "@/lib/format";
 
 const FRAMING_STYLE: Record<string, string> = {
@@ -13,6 +14,74 @@ const FRAMING_STYLE: Record<string, string> = {
   mentioned: "bg-bg text-muted border-border",
   negative: "bg-accent/10 text-accent border-accent/30",
 };
+
+/** Answers the client feedback "what was this test, how does it differ from
+ *  the others, what was the outcome" in plain language, instead of leaving
+ *  phrasing/question IDs unexplained. */
+function AboutThisTest({ session }: { session: SessionDetail }) {
+  const agentInfo = getAgentInfo(session.agent);
+  const brandMention = session.mentions.find((m) => m.is_brand);
+  const winnerMention = session.mentions.find((m) => m.position === 1);
+
+  let outcome: string;
+  if (!winnerMention) {
+    outcome = "No vendor was clearly installed first in this session.";
+  } else if (brandMention && brandMention.position === 1) {
+    outcome = `Your brand (${brandMention.raw_name}) was installed first.`;
+  } else if (brandMention) {
+    outcome = `${winnerMention.raw_name} was installed first; your brand (${brandMention.raw_name}) was named #${brandMention.position}.`;
+  } else {
+    outcome = `${winnerMention.raw_name} was installed first; your brand was not mentioned in this session.`;
+  }
+
+  return (
+    <section className="mb-6 rounded-lg border border-border bg-surface p-4">
+      <h2 className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted">About this test</h2>
+      <dl className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div>
+          <dt className="text-[11px] font-medium uppercase tracking-wide text-muted">What it was</dt>
+          <dd className="mt-1 text-sm text-ink">
+            {agentInfo.label} ({agentInfo.vendor}) was asked a {session.vertical} buyer question
+            {session.question_intent ? ` - ${session.question_intent}` : ""}, phrased as variant{" "}
+            {session.phrasing_id.toUpperCase()}.
+          </dd>
+        </div>
+        <div>
+          <dt className="text-[11px] font-medium uppercase tracking-wide text-muted">How it differs</dt>
+          <dd className="mt-1 text-sm text-ink">
+            {session.siblings.length === 0 ? (
+              "This is the only recorded run of this exact question so far."
+            ) : (
+              <>
+                Same question, run {session.siblings.length} other way
+                {session.siblings.length === 1 ? "" : "s"} - different wording and/or agent:
+                <div className="mt-1.5 flex flex-wrap gap-1.5">
+                  {session.siblings.map((sib) => {
+                    const sibAgent = getAgentInfo(sib.agent);
+                    return (
+                      <Link
+                        key={sib.session_id}
+                        href={`/sessions/${sib.session_id}?category=${session.category}`}
+                        className="rounded-full border border-border bg-bg px-2 py-0.5 text-[11px] text-muted transition hover:border-accent hover:text-accent"
+                      >
+                        Phrasing {sib.phrasing_id.toUpperCase()} · {sibAgent.label}
+                      </Link>
+                    );
+                  })}
+                </div>
+              </>
+            )}
+          </dd>
+        </div>
+        <div>
+          <dt className="text-[11px] font-medium uppercase tracking-wide text-muted">What the outcome was</dt>
+          <dd className="mt-1 text-sm text-ink">{outcome}</dd>
+        </div>
+      </dl>
+    </section>
+  );
+}
+
 
 export default async function SessionDetailPage({
   params,
@@ -55,6 +124,8 @@ export default async function SessionDetailPage({
           session.asked_at
         )} · runner: ${session.runner}`}
       />
+
+      <AboutThisTest session={session} />
 
       <section className="mb-6">
         <div className="overflow-hidden rounded-lg border border-border bg-ink">

@@ -442,6 +442,39 @@ export async function deleteIntegration(category: string, provider: string): Pro
   if (error) throw new Error(`Failed to disconnect ${provider}: ${error.message}`);
 }
 
+/** Reads a single provider's raw token for server-side use only (e.g. the
+ *  "own_llm" OpenRouter key for "Put an agent on it" -> "Connect your own
+ *  LLM") - null if never connected. Never exposed back to the browser. */
+export async function getIntegrationAccessToken(category: string, provider: string): Promise<string | null> {
+  const { data, error } = await supabase
+    .from("integrations")
+    .select("access_token")
+    .eq("category", category)
+    .eq("provider", provider)
+    .limit(1);
+  if (error) throw new Error(`Failed to read ${provider} connection: ${error.message}`);
+  return (data?.[0]?.access_token as string | undefined) ?? null;
+}
+
+/** Same as getIntegrationAccessToken but also returns the refresh token -
+ *  needed by OAuth providers (e.g. "google_sheets") whose access token
+ *  expires and must be refreshed server-side before each use. */
+export async function getIntegrationTokens(
+  category: string,
+  provider: string
+): Promise<{ access_token: string; refresh_token: string | null } | null> {
+  const { data, error } = await supabase
+    .from("integrations")
+    .select("access_token, refresh_token")
+    .eq("category", category)
+    .eq("provider", provider)
+    .limit(1);
+  if (error) throw new Error(`Failed to read ${provider} connection: ${error.message}`);
+  const row = data?.[0];
+  if (!row) return null;
+  return { access_token: row.access_token as string, refresh_token: (row.refresh_token as string | null) ?? null };
+}
+
 // ---------------------------------------------------------------------------
 // Metrics snapshots - append-only history for trend charts
 // ---------------------------------------------------------------------------

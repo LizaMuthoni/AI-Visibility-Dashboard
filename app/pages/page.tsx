@@ -1,12 +1,15 @@
 import { ExternalLink } from "lucide-react";
+import Link from "next/link";
 import PageHeader from "@/components/PageHeader";
 import FilterChips from "@/components/FilterChips";
 import TagChip, { TAG_LABELS } from "@/components/TagChip";
 import EmptyState from "@/components/EmptyState";
 import Collapsible from "@/components/Collapsible";
+import InlineFixCard from "@/components/InlineFixCard";
 import { TableContainer, THead, TBody, TR, TH, TD } from "@/components/Table";
-import { getSources } from "@/lib/metrics";
-import { getPagesFiltered, getVerticals, type FilteredPageRow } from "@/lib/queries";
+import { getSources, getOverview } from "@/lib/metrics";
+import { getPagesFiltered, getVerticals, getFixes, type FilteredPageRow } from "@/lib/queries";
+import { pickRelevantFixes } from "@/lib/fixMatching";
 import { truncate } from "@/lib/format";
 
 function PagesTable({ pages }: { pages: FilteredPageRow[] }) {
@@ -68,6 +71,9 @@ export default async function PagesPage({
   const allSources = await getSources(category);
   const tags = [...new Set(allSources.map((s) => s.tag))].sort();
   const verticals = await getVerticals(category);
+  const overview = await getOverview(category);
+  const fixes = await getFixes(category);
+  const relevantFixes = pickRelevantFixes(fixes, ["page", "docs", "documentation", "content", "landing"]);
 
   const pages = await getPagesFiltered(category, { tag, vertical });
 
@@ -124,6 +130,28 @@ export default async function PagesPage({
               </Collapsible>
             );
           })}
+        </div>
+      )}
+
+      {relevantFixes.length > 0 && (
+        <div className="mt-6">
+          <Collapsible
+            title="Relevant fixes"
+            meta={
+              <Link
+                href={`/fixes?category=${category}`}
+                className="flex items-center gap-1 text-xs font-medium text-accent hover:underline"
+              >
+                View fix list
+              </Link>
+            }
+          >
+            <div className="space-y-2">
+              {relevantFixes.map((f) => (
+                <InlineFixCard key={f.id} fix={f} brand={overview?.brand_name ?? category} category={category} />
+              ))}
+            </div>
+          </Collapsible>
         </div>
       )}
     </div>

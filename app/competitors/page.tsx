@@ -1,12 +1,15 @@
 import Link from "next/link";
 import PageHeader from "@/components/PageHeader";
 import EmptyState from "@/components/EmptyState";
+import Collapsible from "@/components/Collapsible";
+import InlineFixCard from "@/components/InlineFixCard";
 import { TableContainer, THead, TBody, TR, TH, TD } from "@/components/Table";
 import VisibilityBar from "@/components/VisibilityBar";
 import BrandLogo from "@/components/BrandLogo";
 import CompetitorsChart from "@/components/CompetitorsChart";
 import { getOverview, getVisibility, getVisibilityByVertical } from "@/lib/metrics";
-import { getVerticals, getEntities } from "@/lib/queries";
+import { getVerticals, getEntities, getFixes } from "@/lib/queries";
+import { pickRelevantFixes } from "@/lib/fixMatching";
 import { pct } from "@/lib/format";
 
 function heatCellStyle(firstPct: number, isBrand: boolean) {
@@ -29,6 +32,8 @@ export default async function CompetitorsPage({
   const verticalLabel = new Map(verticals.map((v) => [v.slug, v.name]));
   const entities = await getEntities(category);
   const domainByName = new Map(entities.map((e) => [e.name, e.domains[0] ?? null]));
+  const fixes = await getFixes(category);
+  const relevantFixes = pickRelevantFixes(fixes, ["competitor", "comparison", "versus", "rival", "vs "]);
 
   // entity_id -> vertical_slug -> first_pct
   const heatmap = new Map<string, Map<string, number>>();
@@ -43,7 +48,7 @@ export default async function CompetitorsPage({
     <div className="p-8">
       <PageHeader
         title="Competitors"
-        meta="Every entity that shows up in an answer, ranked by how often it's the first pick."
+        meta="Every entity that shows up in an answer, ranked by how often it's installed first."
       />
 
       {visibility.length === 0 ? (
@@ -52,11 +57,11 @@ export default async function CompetitorsPage({
         <>
           <div className="mb-6 rounded-lg border border-border bg-surface p-4">
             <div className="mb-3 flex items-center justify-between gap-3">
-              <h2 className="text-sm font-semibold text-ink">Top entities by first pick</h2>
+              <h2 className="text-sm font-semibold text-ink">Top entities by install rate</h2>
               <div className="flex items-center gap-4 text-[11px] text-muted">
                 <span className="flex items-center gap-1.5">
                   <span className="h-2 w-2 rounded-full" style={{ backgroundColor: "var(--k-accent)" }} />
-                  First pick
+                  Installed first
                 </span>
                 <span className="flex items-center gap-1.5">
                   <span className="h-2 w-2 rounded-full" style={{ backgroundColor: "var(--k-chart-seen)" }} />
@@ -116,7 +121,7 @@ export default async function CompetitorsPage({
             <section className="mt-8">
               <h2 className="mb-1 text-sm font-semibold text-ink">Visibility by vertical</h2>
               <p className="mb-3 text-xs text-muted">
-                First-pick rate per entity, broken out by vertical/use case. Darker = recommended more often.
+                Install rate per entity, broken out by vertical/use case. Darker = installed more often.
               </p>
               <div className="overflow-x-auto rounded-lg border border-border bg-surface">
                 <table className="w-full border-collapse text-sm">
@@ -154,7 +159,7 @@ export default async function CompetitorsPage({
                             return (
                               <td key={v.slug} className="px-2 py-2">
                                 <div
-                                  title={`${verticalLabel.get(v.slug) ?? v.slug}: ${pct(fp)} first`}
+                                  title={`${verticalLabel.get(v.slug) ?? v.slug}: ${pct(fp)} installed`}
                                   className="flex h-6 w-full items-center justify-center rounded-sm border border-border/70 text-[10px] tabular-nums text-ink/70"
                                   style={heatCellStyle(fp, isBrand)}
                                 >
@@ -170,6 +175,28 @@ export default async function CompetitorsPage({
                 </table>
               </div>
             </section>
+          )}
+
+          {relevantFixes.length > 0 && (
+            <div className="mt-6">
+              <Collapsible
+                title="Relevant fixes"
+                meta={
+                  <Link
+                    href={`/fixes?category=${category}`}
+                    className="flex items-center gap-1 text-xs font-medium text-accent hover:underline"
+                  >
+                    View fix list
+                  </Link>
+                }
+              >
+                <div className="space-y-2">
+                  {relevantFixes.map((f) => (
+                    <InlineFixCard key={f.id} fix={f} brand={overview?.brand_name ?? category} category={category} />
+                  ))}
+                </div>
+              </Collapsible>
+            </div>
           )}
         </>
       )}

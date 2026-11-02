@@ -10,7 +10,7 @@
 // honestly show "Coming soon" instead of faking a connection.
 import { getEnv } from "./env";
 
-export type IntegrationProvider = "claude" | "codex" | "mcp" | "vscode" | "slack";
+export type IntegrationProvider = "claude" | "codex" | "mcp" | "vscode" | "slack" | "google_sheets";
 
 interface BaseIntegrationConfig {
   id: IntegrationProvider;
@@ -78,6 +78,20 @@ export const INTEGRATIONS: Record<IntegrationProvider, IntegrationConfig> = {
     clientIdEnv: "SLACK_CLIENT_ID",
     clientSecretEnv: "SLACK_CLIENT_SECRET",
     tokenAuthStyle: "body",
+  },
+  google_sheets: {
+    id: "google_sheets",
+    kind: "oauth",
+    name: "Google Sheets",
+    description: "Export reports straight to a Google Sheet so more people can see the detail.",
+    authorizeUrl: "https://accounts.google.com/o/oauth2/v2/auth",
+    tokenUrl: "https://oauth2.googleapis.com/token",
+    scope: "https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/drive.file",
+    clientIdEnv: "GOOGLE_CLIENT_ID",
+    clientSecretEnv: "GOOGLE_CLIENT_SECRET",
+    tokenAuthStyle: "body",
+    // Needed to get a refresh_token back from Google on the first consent.
+    extraAuthorizeParams: { access_type: "offline", prompt: "consent" },
   },
 };
 

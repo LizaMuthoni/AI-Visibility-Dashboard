@@ -61,5 +61,9 @@ declare module "lucide-react" {
   export const Users2: any;
   export const Activity: any;
   export const Clock3: any;
+  export const Cloud: any;
+  export const Laptop: any;
+  export const Download: any;
+  export const FileSpreadsheet: any;
   export default ReactComponent;
 }

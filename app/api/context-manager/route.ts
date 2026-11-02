@@ -6,7 +6,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getCategory, getEntities, getSessionsForContext, getFixes } from "@/lib/queries";
 import { getOverview, getAgents, getVisibility, getSources } from "@/lib/metrics";
 import { getEnv } from "@/lib/env";
-import { getOpenRouterClient, DEFAULT_OPENROUTER_MODEL } from "@/lib/openrouter";
+import { getOpenRouterClientForCategory, DEFAULT_OPENROUTER_MODEL } from "@/lib/openrouter";
 import { requireCategory, authErrorResponse } from "@/lib/auth/session";
 
 export const runtime = "nodejs";
@@ -121,7 +121,7 @@ export async function POST(req: NextRequest) {
     `Tracked vendors: ${entities.map((e) => `${e.name}${e.role === "brand" ? " (your brand)" : ""}`).join(", ")}`,
     "",
     overview
-      ? `Overview: brand first-pick ${Math.round(overview.brand_first_pct * 100)}%, brand seen ${Math.round(overview.brand_seen_pct * 100)}%, ${overview.n_sessions} sessions across ${overview.n_questions} buyer questions, ${overview.n_sites_read} distinct sites read.`
+      ? `Overview: brand installed first ${Math.round(overview.brand_first_pct * 100)}%, brand seen ${Math.round(overview.brand_seen_pct * 100)}%, ${overview.n_sessions} sessions across ${overview.n_questions} buyer questions, ${overview.n_sites_read} distinct sites read.`
       : "",
     agentBreakdown.length > 0
       ? `Agents (Agents page): ${agentBreakdown.map((a) => `${a.agent}: ${a.count} sessions`).join(", ")}`
@@ -153,8 +153,40 @@ export async function POST(req: NextRequest) {
 CONTEXT:
 ${contextBlock}`;
 
+  // "Command center": a chat message can also trigger running a fix or
+  // pulling up a chart, not just asking a question - see client feedback
+  // item 2 ("run the fixes from the chat; bring up the graphs").
+  const lowerMessage = message.toLowerCase();
+  const chartIntent = /\b(visibility|competitor|vendor|chart|graph|rank|compare|installed)\b/.test(lowerMessage);
+  const chart =
+    chartIntent && visibilityFull.length > 0
+      ? {
+          title: "Installed-first rate by vendor",
+          bars: visibilityFull.slice(0, 6).map((v) => ({
+            label: v.name,
+            value: Math.round(v.first_pct * 100),
+            highlight: v.entity_id === overview?.brand_entity_id,
+          })),
+        }
+      : null;
+
+  const actionIntent = /\b(run|apply|draft|work on|put (an )?agent on)\b/.test(lowerMessage);
+  let matchedFix: (typeof fixesFull)[number] | null = null;
+  if (actionIntent && fixesFull.length > 0) {
+    const kws = keywordsOf(message);
+    let bestScore = 0;
+    for (const f of fixesFull) {
+      const text = `${f.title} ${f.action} ${f.why ?? ""}`.toLowerCase();
+      const score = kws.reduce((n, k) => n + (text.includes(k) ? 1 : 0), 0);
+      if (score > bestScore) {
+        bestScore = score;
+        matchedFix = f;
+      }
+    }
+  }
+
   try {
-    const client = getOpenRouterClient();
+    const client = await getOpenRouterClientForCategory(category);
     const response = await client.chat.completions.create({
       model: DEFAULT_OPENROUTER_MODEL,
       messages: [
@@ -167,6 +199,32 @@ ${contextBlock}`;
 
     const answer = response.choices[0]?.message?.content ?? "";
     const sources = relevant.map((s) => ({ session_id: s.session_id, agent: s.agent }));
+
+    let fixAction: { title: string; draft: string } | null = null;
+    if (matchedFix) {
+      try {
+        const sourceList = matchedFix.model_urls
+          .slice(0, 4)
+          .map((u) => `- ${u.url}${u.note ? ` — ${u.note}` : ""}`)
+          .join("\n");
+        const draftPrompt = `You are a content/growth engineer drafting the actual replacement copy for a fix on ${categoryRow.brand}'s website.
+
+Fix: ${matchedFix.title}
+What to do: ${matchedFix.action}
+${matchedFix.why ? `Why it matters: ${matchedFix.why}` : ""}
+${sourceList ? `Sources to reference:\n${sourceList}` : ""}
+
+Write the ready-to-paste content: a short headline, 2-4 sentences of body copy implementing the change, and (if relevant) a brief comparison table in markdown naming the specific competitors mentioned above. Be concrete and specific to this fix, not generic advice.`;
+        const draftResponse = await client.chat.completions.create({
+          model: DEFAULT_OPENROUTER_MODEL,
+          messages: [{ role: "user", content: draftPrompt }],
+          max_tokens: 700,
+        });
+        fixAction = { title: matchedFix.title, draft: draftResponse.choices[0]?.message?.content ?? "" };
+      } catch {
+        // Non-fatal - the main chat answer still succeeded without the fix draft.
+      }
+    }
 
     // Persist to Supabase (best-effort - chat still works if this fails).
     let resolvedSessionId = sessionId;
@@ -184,7 +242,7 @@ ${contextBlock}`;
       // Non-fatal - the chat answer already succeeded.
     }
 
-    return NextResponse.json({ ok: true, answer, sources, sessionId: resolvedSessionId });
+    return NextResponse.json({ ok: true, answer, sources, sessionId: resolvedSessionId, chart, fixAction });
   } catch (err) {
     return NextResponse.json(
       { ok: false, error: err instanceof Error ? err.message : String(err) },

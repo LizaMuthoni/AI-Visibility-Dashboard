@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Copy, Check, GitBranch, Loader2, Bot } from "lucide-react";
+import { Copy, Check, GitBranch, Loader2 } from "lucide-react";
 import FixImpactChart, { type FixChartData } from "./FixImpactChart";
+import PutAgentOnItButton from "./PutAgentOnItButton";
 import type { FixRow } from "@/lib/queries";
 
 const STATUS_OPTIONS: { value: FixRow["status"]; label: string }[] = [
@@ -69,7 +70,14 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, onSta
       const res = await fetch("/api/fixes/draft", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ brand, title: fix.title, action: fix.action, why: fix.why, sources: fix.model_urls }),
+        body: JSON.stringify({
+          category,
+          brand,
+          title: fix.title,
+          action: fix.action,
+          why: fix.why,
+          sources: fix.model_urls,
+        }),
       });
       const json = await res.json();
       if (!res.ok || !json.ok) {
@@ -233,15 +241,14 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, onSta
             Has an agent write the actual replacement copy for this fix - ready to paste, grounded in the sources above.
           </p>
           {!draft && (
-            <button
-              type="button"
-              onClick={handleDraft}
-              disabled={draftingAgent}
-              className="mt-2 flex items-center gap-1.5 rounded-md border border-border bg-bg px-2.5 py-1.5 text-xs font-medium text-ink transition hover:border-accent hover:text-accent disabled:opacity-50"
-            >
-              {draftingAgent ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Bot className="h-3.5 w-3.5" />}
-              {draftingAgent ? "Agent is drafting…" : "Have agent draft this"}
-            </button>
+            <div className="mt-2">
+              <PutAgentOnItButton category={category} localPrompt={prompt} onRunPlatform={handleDraft} />
+              {draftingAgent && (
+                <p className="mt-1.5 flex items-center gap-1.5 text-[11px] text-muted">
+                  <Loader2 className="h-3 w-3 animate-spin" /> Agent is drafting…
+                </p>
+              )}
+            </div>
           )}
           {draftError && <p className="mt-1 text-[11px] text-warning">{draftError}</p>}
           {draft && (

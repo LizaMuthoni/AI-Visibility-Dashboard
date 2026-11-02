@@ -46,7 +46,7 @@ export default async function SessionsPage({
             {techStack.map((t) => (
               <div
                 key={t.vertical}
-                title={`${t.label}: ${t.vendor} (${pct(t.first_pct)} first pick, ${t.n_sessions} sessions)`}
+                title={`${t.label}: ${t.vendor} (${pct(t.first_pct)} installed first, ${t.n_sessions} sessions)`}
                 className="rounded-lg border border-border bg-surface px-3 py-2"
               >
                 <div className="text-[11px] text-muted">{t.label}</div>
@@ -73,7 +73,7 @@ export default async function SessionsPage({
               <TH>Prompt</TH>
               <TH className="w-28">Agent</TH>
               <TH className="w-32">Runner</TH>
-              <TH className="w-36">First pick</TH>
+              <TH className="w-36">Installed first</TH>
               <TH className="w-28">Brand position</TH>
               <TH className="w-20 text-right">Sources</TH>
             </TR>

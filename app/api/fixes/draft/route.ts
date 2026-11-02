@@ -2,18 +2,23 @@
 // for a fix (copy, comparison table, etc.) so "get the agent working on it"
 // produces something concrete to paste, not just a vague dispatch.
 import { NextRequest, NextResponse } from "next/server";
-import { getEnv } from "@/lib/env";
-import { getOpenRouterClient, DEFAULT_OPENROUTER_MODEL } from "@/lib/openrouter";
+import { getOpenRouterClientForCategory, DEFAULT_OPENROUTER_MODEL } from "@/lib/openrouter";
+import { requireCategory, authErrorResponse } from "@/lib/auth/session";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function POST(req: NextRequest) {
-  if (!getEnv("OPENROUTER_API_KEY")) {
-    return NextResponse.json({ ok: false, error: "OPENROUTER_API_KEY is not configured on the server." }, { status: 500 });
+  const body = await req.json().catch(() => null);
+
+  let category: string;
+  try {
+    category = await requireCategory(typeof body?.category === "string" ? body.category : null);
+  } catch (err) {
+    const auth = authErrorResponse(err);
+    return NextResponse.json(auth?.body ?? { ok: false, error: "Unexpected error" }, { status: auth?.status ?? 500 });
   }
 
-  const body = await req.json().catch(() => null);
   const brand = typeof body?.brand === "string" ? body.brand : "the brand";
   const title = typeof body?.title === "string" ? body.title.trim() : "";
   const action = typeof body?.action === "string" ? body.action.trim() : "";
@@ -39,7 +44,7 @@ ${sourceList ? `Sources to reference:\n${sourceList}` : ""}
 Write the ready-to-paste content: a short headline, 2-4 sentences of body copy implementing the change, and (if relevant) a brief comparison table in markdown naming the specific competitors mentioned above. Be concrete and specific to this fix, not generic advice.`;
 
   try {
-    const client = getOpenRouterClient();
+    const client = await getOpenRouterClientForCategory(category);
     const response = await client.chat.completions.create({
       model: DEFAULT_OPENROUTER_MODEL,
       messages: [{ role: "user", content: prompt }],

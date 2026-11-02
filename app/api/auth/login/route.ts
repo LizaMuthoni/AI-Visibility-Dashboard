@@ -5,7 +5,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAuthClient } from "@/lib/auth/supabaseAuth";
 import { sessionFromUser, setSessionCookies } from "@/lib/auth/session";
-import { clientIdToEmail } from "@/lib/auth/provisioning";
+import { clientIdToEmail, getClientStatus } from "@/lib/auth/provisioning";
 import { logAuthEvent } from "@/lib/auth/auditLog";
 
 export const runtime = "nodejs";
@@ -30,6 +30,16 @@ export async function POST(req: NextRequest) {
   const session = sessionFromUser(data.user);
   if (!session) {
     return NextResponse.json({ ok: false, error: "This account isn't set up correctly. Contact your admin." }, { status: 403 });
+  }
+
+  if (session.role === "client" && session.category) {
+    const status = await getClientStatus(session.category);
+    if (status === "suspended" || status === "canceled") {
+      return NextResponse.json(
+        { ok: false, error: "This account is no longer active. Contact your admin." },
+        { status: 403 }
+      );
+    }
   }
 
   const res = NextResponse.json({ ok: true, role: session.role, category: session.category });

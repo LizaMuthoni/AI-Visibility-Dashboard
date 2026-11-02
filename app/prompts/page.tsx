@@ -3,9 +3,12 @@ import PageHeader from "@/components/PageHeader";
 import FilterChips from "@/components/FilterChips";
 import RankBadge from "@/components/RankBadge";
 import EmptyState from "@/components/EmptyState";
+import Collapsible from "@/components/Collapsible";
+import InlineFixCard from "@/components/InlineFixCard";
 import { TableContainer, THead, TBody, TR, TH, TD } from "@/components/Table";
 import { getOverview, getVisibilityByVertical, getVisibilityByQuestion } from "@/lib/metrics";
-import { getVerticals, getQuestions } from "@/lib/queries";
+import { getVerticals, getQuestions, getFixes } from "@/lib/queries";
+import { pickRelevantFixes } from "@/lib/fixMatching";
 import { pct } from "@/lib/format";
 
 const PHRASING_KEYS = ["a", "b", "c"] as const;
@@ -30,6 +33,9 @@ export default async function PromptsPage({
     if (!questionsByVertical.has(q.vertical)) questionsByVertical.set(q.vertical, []);
     questionsByVertical.get(q.vertical)!.push(q);
   }
+
+  const fixes = await getFixes(category);
+  const relevantFixes = pickRelevantFixes(fixes, ["question", "buyer", "prompt", "phrasing", "intent"]);
 
   const chipItems = [
     { label: "All verticals", href: `/prompts?category=${category}`, active: !vertical },
@@ -67,7 +73,7 @@ export default async function PromptsPage({
                   <h2 className="text-sm font-semibold text-ink">{meta?.name ?? slug}</h2>
                   {brand && (
                     <span className="text-xs text-muted">
-                      brand: {pct(brand.first_pct)} first · {pct(brand.seen_pct)} seen
+                      brand: {pct(brand.first_pct)} installed · {pct(brand.seen_pct)} seen
                     </span>
                   )}
                 </div>
@@ -119,6 +125,28 @@ export default async function PromptsPage({
               </section>
             );
           })}
+        </div>
+      )}
+
+      {relevantFixes.length > 0 && (
+        <div className="mt-6">
+          <Collapsible
+            title="Relevant fixes"
+            meta={
+              <Link
+                href={`/fixes?category=${category}`}
+                className="flex items-center gap-1 text-xs font-medium text-accent hover:underline"
+              >
+                View fix list
+              </Link>
+            }
+          >
+            <div className="space-y-2">
+              {relevantFixes.map((f) => (
+                <InlineFixCard key={f.id} fix={f} brand={overview?.brand_name ?? category} category={category} />
+              ))}
+            </div>
+          </Collapsible>
         </div>
       )}
     </div>
