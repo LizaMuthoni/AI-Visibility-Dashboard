@@ -22,6 +22,28 @@ export const AGENT_REGISTRY: AgentInfo[] = [
 ];
 
 export function getAgentInfo(id: string): AgentInfo {
-  return AGENT_REGISTRY.find((a) => a.id === id) ?? { id, label: id, vendor: "" };
+  return AGENT_REGISTRY.find((a) => a.id === id) ?? KNOWN_NON_TRACKED_AGENTS[id] ?? { id, label: id, vendor: "" };
+}
+
+/** Real (non-synthetic) coding agents that generated some of the earliest
+ *  session data via runner/run.ts's Claude Agent SDK, or were the hardcoded
+ *  default before run-openai.ts took an explicit --agent flag (see repo
+ *  notes) - not part of the 8-model AGENT_REGISTRY comparison set, but
+ *  still shown with a proper name instead of a raw id wherever sessions
+ *  reference them (Sessions/Prompts pages, "About this test"). */
+const KNOWN_NON_TRACKED_AGENTS: Record<string, AgentInfo> = {
+  "claude-code": { id: "claude-code", label: "Claude Code", vendor: "Anthropic" },
+  codex: { id: "codex", label: "Codex", vendor: "OpenAI" },
+};
+
+/** Friendly label for the harness/tool that actually executed a session
+ *  (session.runner) - distinct from the agent/model identity itself. */
+export function getRunnerLabel(runner: string): string {
+  const known: Record<string, string> = {
+    "claude-code": "Claude Code (Claude Agent SDK)",
+    "openai-sdk": "OpenAI SDK (OpenRouter)",
+    codex: "Codex CLI",
+  };
+  return known[runner] ?? runner;
 }
 

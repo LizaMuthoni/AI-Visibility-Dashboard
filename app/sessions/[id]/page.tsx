@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { ArrowLeft, Search, Check, CircleDot } from "lucide-react";
+import { ArrowLeft, Search, Check, CircleDot, Sparkles } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
 import EmptyState from "@/components/EmptyState";
 import TagChip from "@/components/TagChip";
 import RankBadge from "@/components/RankBadge";
 import { getSessionDetail, SessionDetail } from "@/lib/queries";
-import { getAgentInfo } from "@/lib/agents";
+import { getAgentInfo, getRunnerLabel } from "@/lib/agents";
 import { fmtDate } from "@/lib/format";
 
 const FRAMING_STYLE: Record<string, string> = {
@@ -17,11 +17,14 @@ const FRAMING_STYLE: Record<string, string> = {
 
 /** Answers the client feedback "what was this test, how does it differ from
  *  the others, what was the outcome" in plain language, instead of leaving
- *  phrasing/question IDs unexplained. */
+ *  phrasing/question IDs unexplained. Someone new to the platform should be
+ *  able to open any test and understand it without further explanation. */
 function AboutThisTest({ session }: { session: SessionDetail }) {
   const agentInfo = getAgentInfo(session.agent);
+  const runnerLabel = getRunnerLabel(session.runner);
   const brandMention = session.mentions.find((m) => m.is_brand);
   const winnerMention = session.mentions.find((m) => m.position === 1);
+  const rivals = session.mentions.filter((m) => m !== winnerMention && !m.is_brand).slice(0, 5);
 
   let outcome: string;
   if (!winnerMention) {
@@ -36,14 +39,31 @@ function AboutThisTest({ session }: { session: SessionDetail }) {
 
   return (
     <section className="mb-6 rounded-lg border border-border bg-surface p-4">
-      <h2 className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted">About this test</h2>
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-xs font-semibold uppercase tracking-wide text-muted">About this test</h2>
+        <span
+          className="flex items-center gap-1 rounded-full border border-border bg-bg px-2 py-0.5 text-[10px] font-medium text-muted"
+          title="Every test starts a brand-new session with no memory of any other test - nothing it saw before could bias this answer."
+        >
+          <Sparkles className="h-3 w-3 text-accent" /> Clean session - no memory from other tests
+        </span>
+      </div>
       <dl className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div>
           <dt className="text-[11px] font-medium uppercase tracking-wide text-muted">What it was</dt>
-          <dd className="mt-1 text-sm text-ink">
-            {agentInfo.label} ({agentInfo.vendor}) was asked a {session.vertical} buyer question
-            {session.question_intent ? ` - ${session.question_intent}` : ""}, phrased as variant{" "}
-            {session.phrasing_id.toUpperCase()}.
+          <dd className="mt-1 space-y-1 text-sm text-ink">
+            <p>
+              Coding agent: <span className="font-medium">{agentInfo.label}</span>
+              {agentInfo.vendor ? ` (${agentInfo.vendor})` : ""}
+            </p>
+            <p className="text-xs text-muted">
+              Model: <span className="font-mono">{session.model}</span> · Run via {runnerLabel}
+            </p>
+            <p>
+              Use case: {session.vertical} buyer question
+              {session.question_intent ? ` - ${session.question_intent}` : ""}, phrased as variant{" "}
+              {session.phrasing_id.toUpperCase()}.
+            </p>
           </dd>
         </div>
         <div>
@@ -54,7 +74,7 @@ function AboutThisTest({ session }: { session: SessionDetail }) {
             ) : (
               <>
                 Same question, run {session.siblings.length} other way
-                {session.siblings.length === 1 ? "" : "s"} - different wording and/or agent:
+                {session.siblings.length === 1 ? "" : "s"} - different wording and/or coding agent:
                 <div className="mt-1.5 flex flex-wrap gap-1.5">
                   {session.siblings.map((sib) => {
                     const sibAgent = getAgentInfo(sib.agent);
@@ -75,7 +95,17 @@ function AboutThisTest({ session }: { session: SessionDetail }) {
         </div>
         <div>
           <dt className="text-[11px] font-medium uppercase tracking-wide text-muted">What the outcome was</dt>
-          <dd className="mt-1 text-sm text-ink">{outcome}</dd>
+          <dd className="mt-1 space-y-1.5 text-sm text-ink">
+            <p>{outcome}</p>
+            <p className="text-xs text-muted">
+              {session.sources.length} source{session.sources.length === 1 ? "" : "s"} read.
+            </p>
+            {rivals.length > 0 && (
+              <p className="text-xs text-muted">
+                Rivals also named: {rivals.map((r) => `${r.raw_name} (${r.framing})`).join(", ")}
+              </p>
+            )}
+          </dd>
         </div>
       </dl>
     </section>

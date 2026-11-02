@@ -7,6 +7,7 @@ import EmptyState from "@/components/EmptyState";
 import { TableContainer, THead, TBody, TR, TH, TD } from "@/components/Table";
 import { getSessionsList, getVerticals } from "@/lib/queries";
 import { getTechStack } from "@/lib/metrics";
+import { getAgentInfo, getRunnerLabel } from "@/lib/agents";
 import { truncate, pct } from "@/lib/format";
 
 export default async function SessionsPage({
@@ -92,10 +93,10 @@ export default async function SessionsPage({
                 <TD className="text-xs text-muted">{s.vertical}</TD>
                 <TD className="text-xs uppercase text-muted">{s.phrasing_id}</TD>
                 <TD className="max-w-md text-xs text-ink">{truncate(s.prompt, 110)}</TD>
-                <TD className="text-xs text-muted">{s.agent}</TD>
+                <TD className="text-xs text-muted">{getAgentInfo(s.agent).label}</TD>
                 <TD>
                   <span className="inline-flex shrink-0 items-center rounded-full border border-border bg-bg px-2 py-0.5 text-[11px] font-medium leading-4 text-muted">
-                    {s.runner}
+                    {getRunnerLabel(s.runner)}
                   </span>
                 </TD>
                 <TD className="text-xs font-medium text-ink">{s.winner ?? "-"}</TD>
