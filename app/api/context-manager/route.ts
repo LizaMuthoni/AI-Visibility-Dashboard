@@ -8,6 +8,7 @@ import { getOverview, getAgents, getVisibility, getSources } from "@/lib/metrics
 import { getEnv } from "@/lib/env";
 import { getOpenRouterClientForCategory, DEFAULT_OPENROUTER_MODEL } from "@/lib/openrouter";
 import { requireCategory, authErrorResponse } from "@/lib/auth/session";
+import { exportReportToGoogleSheets } from "@/lib/reportExport";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -106,11 +107,13 @@ export async function POST(req: NextRequest) {
   // "Export a report" is handled before any LLM call - it's a deterministic
   // action (not a question to answer), and keeping it LLM-free means it
   // keeps working even if the OpenRouter key is rate/cost-limited.
-  const exportIntent = /\b(export|download|send me|give me)\b.*\breport\b|\breport\b.*\b(export|download)\b/.test(
-    message.toLowerCase()
-  );
-  if (exportIntent) {
-    const reportUrl = `/api/export/report?category=${encodeURIComponent(category)}&format=csv`;
+  const lowerMessage0 = message.toLowerCase();
+  const sheetsIntent = /\b(sheets?|spreadsheet)\b/.test(lowerMessage0) && /\b(export|download|send me|give me|connect)\b/.test(lowerMessage0);
+  const exportIntent =
+    !sheetsIntent &&
+    (/\b(export|download|send me|give me)\b.*\breport\b|\breport\b.*\b(export|download)\b/.test(lowerMessage0));
+
+  async function saveExportTurn(replyText: string) {
     let resolvedSessionId = sessionId;
     try {
       if (getEnv("SUPABASE_URL") && getEnv("SUPABASE_SERVICE_ROLE_KEY")) {
@@ -119,18 +122,50 @@ export async function POST(req: NextRequest) {
           resolvedSessionId = await supabaseModule.createChatSession(category, message.slice(0, 60));
         }
         await supabaseModule.appendChatMessage(resolvedSessionId, "user", message);
-        await supabaseModule.appendChatMessage(resolvedSessionId, "assistant", "Here's your report, ready to download.");
+        await supabaseModule.appendChatMessage(resolvedSessionId, "assistant", replyText);
         await supabaseModule.touchChatSession(resolvedSessionId);
       }
     } catch {
-      // Non-fatal - the report link still works without chat history saved.
+      // Non-fatal - the result still works without chat history saved.
     }
+    return resolvedSessionId;
+  }
+
+  if (sheetsIntent) {
+    const result = await exportReportToGoogleSheets(category);
+    if (result.ok) {
+      const resolvedSessionId = await saveExportTurn("Your report is in Google Sheets now.");
+      return NextResponse.json({
+        ok: true,
+        answer: "Your report is ready in Google Sheets - open it below.",
+        sources: [],
+        sessionId: resolvedSessionId,
+        report: { url: result.url, label: "Open Google Sheet" },
+      });
+    }
+    if (result.connectUrl) {
+      const resolvedSessionId = await saveExportTurn("Google Sheets isn't connected yet for this category.");
+      return NextResponse.json({
+        ok: true,
+        answer: "This category hasn't connected Google Sheets yet - connect it below, then ask again.",
+        sources: [],
+        sessionId: resolvedSessionId,
+        report: { url: result.connectUrl, label: "Connect Google Sheets" },
+      });
+    }
+    return NextResponse.json({ ok: false, error: result.error || "Failed to export to Google Sheets" }, { status: 500 });
+  }
+
+  if (exportIntent) {
+    const format = /\bpdf\b/.test(lowerMessage0) ? "pdf" : "csv";
+    const reportUrl = `/api/export/report?category=${encodeURIComponent(category)}&format=${format}`;
+    const resolvedSessionId = await saveExportTurn("Here's your report, ready to download.");
     return NextResponse.json({
       ok: true,
-      answer: "Here's your report, ready to download - it covers the overview, vendor visibility, top sources, and fix list.",
+      answer: `Here's your report, ready to download - it covers the overview, vendor visibility, top sources, fix list, and test results.`,
       sources: [],
       sessionId: resolvedSessionId,
-      report: { url: reportUrl, label: "Download report (CSV)" },
+      report: { url: reportUrl, label: format === "pdf" ? "Download report (PDF)" : "Download report (CSV)" },
     });
   }
 

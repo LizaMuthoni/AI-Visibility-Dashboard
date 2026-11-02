@@ -227,6 +227,12 @@ export default function ContextManagerChat({
           >
             <Download className="h-3 w-3" /> Export CSV
           </a>
+          <a
+            href={`/api/export/report?category=${category}&format=pdf`}
+            className="flex items-center gap-1 rounded-full border border-border bg-surface px-2.5 py-1 text-[11px] font-medium text-muted transition hover:border-accent hover:text-accent"
+          >
+            <Download className="h-3 w-3" /> Export PDF
+          </a>
           <ExportToSheetsButton category={category} />
         </div>
         <form
