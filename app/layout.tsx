@@ -23,6 +23,14 @@ const poppins = Poppins({
 export const metadata: Metadata = {
   title: "Agent Squared",
   description: "Track how AI coding agents recommend vendors, what they read, and where your visibility is strongest or weakest.",
+  icons: {
+    icon: [
+      { url: "/icons/favicon.svg", type: "image/svg+xml" },
+      { url: "/icons/favicon.ico", sizes: "any" },
+    ],
+    apple: "/icons/apple-touch-icon.png",
+  },
+  manifest: "/icons/site.webmanifest",
 };
 
 const THEME_INIT_SCRIPT = `

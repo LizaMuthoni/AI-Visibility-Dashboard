@@ -15,9 +15,7 @@ export default function MarketingNav() {
     <header className="sticky top-0 z-30 border-b border-border bg-surface/95 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 overflow-x-auto px-6">
         <Link href="/" className="flex shrink-0 items-center gap-2">
-          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded bg-accent text-sm font-bold text-accent-ink">
-            A
-          </div>
+          <img src="/brand/agent2-app-dark.svg" alt="" className="h-7 w-7 shrink-0 rounded" />
           <span className="whitespace-nowrap text-[15px] font-semibold tracking-tight text-ink">
             Agent Squared
           </span>

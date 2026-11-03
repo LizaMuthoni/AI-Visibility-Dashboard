@@ -94,9 +94,7 @@ export default function Sidebar({ categories, session }: { categories: SidebarCa
   return (
     <aside className="flex h-full w-60 shrink-0 flex-col overflow-y-auto border-r border-border bg-surface">
       <div className="flex items-center gap-2 border-b border-border px-5 py-5">
-        <div className="flex h-6 w-6 items-center justify-center rounded bg-accent text-sm font-bold text-accent-ink">
-          A
-        </div>
+        <img src="/brand/agent2-app-dark.svg" alt="" className="h-6 w-6 shrink-0 rounded" />
         <span className="text-[15px] font-semibold tracking-tight text-ink">Agent Squared</span>
       </div>
 

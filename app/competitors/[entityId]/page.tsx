@@ -10,6 +10,7 @@ import {
   getEntityWins,
   getEntityWinDomains,
   getEntityInstallSnippets,
+  getEntityInstallReasons,
 } from "@/lib/queries";
 import { pct } from "@/lib/format";
 
@@ -46,6 +47,7 @@ export default async function CompetitorDetailPage({
   const wins = await getEntityWins(category, entityId);
   const domains = await getEntityWinDomains(category, entityId);
   const snippets = await getEntityInstallSnippets(category, entityId);
+  const installReasons = await getEntityInstallReasons(category, entityId);
 
   return (
     <div className="p-8">
@@ -117,6 +119,47 @@ export default async function CompetitorDetailPage({
               ))}
             </TBody>
           </TableContainer>
+        )}
+      </section>
+
+      <section className="mt-8">
+        <h2 className="mb-1 text-sm font-semibold text-ink">Why {entity.name} gets installed</h2>
+        <p className="mb-3 text-xs text-muted">
+          The agent's own stated reason each time it installed {entity.name}, plus the pages it read first (docs,
+          GitHub, Medium, etc) in that same session.
+        </p>
+        {installReasons.length === 0 ? (
+          <EmptyState title="No install reasons recorded" message={`${entity.name} hasn't been installed with a recorded reason yet.`} />
+        ) : (
+          <div className="space-y-3">
+            {installReasons.map((r) => (
+              <div key={r.session_id} className="rounded-lg border border-border bg-surface p-4">
+                <p className="text-sm leading-relaxed text-ink">{r.reason}</p>
+                {r.sources.length > 0 && (
+                  <div className="mt-2.5 flex flex-wrap gap-1.5 border-t border-border/60 pt-2.5">
+                    {r.sources.map((s, i) => (
+                      <a
+                        key={i}
+                        href={s.url}
+                        target="_blank"
+                        rel="noreferrer noopener"
+                        className="max-w-xs truncate rounded-full border border-border bg-bg px-2.5 py-1 text-[11px] text-muted transition hover:border-accent hover:text-accent"
+                        title={s.url}
+                      >
+                        {s.title || s.domain || s.url}
+                      </a>
+                    ))}
+                  </div>
+                )}
+                <Link
+                  href={`/sessions/${r.session_id}?category=${category}`}
+                  className="mt-2 inline-block text-[11px] font-medium text-accent hover:underline"
+                >
+                  view full session
+                </Link>
+              </div>
+            ))}
+          </div>
         )}
       </section>
 

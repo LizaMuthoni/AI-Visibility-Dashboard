@@ -630,6 +630,64 @@ export async function getEntityInstallSnippets(category: string, entityId: strin
   return [...new Set(mentions.filter((m) => validSessionIds.has(m.session_id)).map((m) => m.install_snippet))];
 }
 
+export interface EntityInstallReasonRow {
+  session_id: string;
+  reason: string;
+  sources: { domain: string | null; url: string; title: string | null }[];
+}
+
+/** The "why" behind each install - client feedback: "The competitor view
+ *  shows who wins, but not why the agent installed that product." One row
+ *  per session where this entity was actually installed (position 1,
+ *  framing "recommended"), with the agent's stated reason and the top
+ *  pages it read in that same session (docs/GitHub/Medium, etc). */
+export async function getEntityInstallReasons(category: string, entityId: string): Promise<EntityInstallReasonRow[]> {
+  const mentions = await fetchAllRows<{ session_id: string; reason: string | null }>((from, to) =>
+    supabase
+      .from("mentions")
+      .select("session_id, reason")
+      .eq("category", category)
+      .eq("entity_id", entityId)
+      .eq("position", 1)
+      .eq("framing", "recommended")
+      .not("reason", "is", null)
+      .neq("reason", "")
+      .range(from, to)
+  );
+  if (mentions.length === 0) return [];
+
+  const sessionIds = [...new Set(mentions.map((m) => m.session_id))];
+  const sourceRows = await fetchAllRows<{
+    session_id: string;
+    domain: string | null;
+    url: string;
+    title: string | null;
+    seq: number;
+    cited_in_answer: boolean;
+  }>((from, to) =>
+    supabase
+      .from("sources")
+      .select("session_id, domain, url, title, seq, cited_in_answer")
+      .in("session_id", sessionIds)
+      .eq("kind", "fetch")
+      .range(from, to)
+  );
+
+  const sourcesBySession = new Map<string, typeof sourceRows>();
+  for (const s of sourceRows) {
+    if (!sourcesBySession.has(s.session_id)) sourcesBySession.set(s.session_id, []);
+    sourcesBySession.get(s.session_id)!.push(s);
+  }
+
+  return mentions.map((m) => {
+    const sessionSources = (sourcesBySession.get(m.session_id) ?? [])
+      .sort((a, b) => (b.cited_in_answer === a.cited_in_answer ? a.seq - b.seq : b.cited_in_answer ? 1 : -1))
+      .slice(0, 3)
+      .map((s) => ({ domain: s.domain, url: s.url, title: s.title }));
+    return { session_id: m.session_id, reason: m.reason as string, sources: sessionSources };
+  });
+}
+
 // ---------------------------------------------------------------------------
 // fixes
 // ---------------------------------------------------------------------------
