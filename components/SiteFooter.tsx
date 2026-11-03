@@ -30,7 +30,7 @@ export default function SiteFooter() {
                 </Link>
               </li>
               <li>
-                <Link href="/signin" className="text-muted transition hover:text-ink">
+                <Link href="/study" className="text-muted transition hover:text-ink">
                   Get your category study
                 </Link>
               </li>

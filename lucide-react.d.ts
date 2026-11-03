@@ -65,5 +65,6 @@ declare module "lucide-react" {
   export const Laptop: any;
   export const Download: any;
   export const FileSpreadsheet: any;
+  export const Mail: any;
   export default ReactComponent;
 }

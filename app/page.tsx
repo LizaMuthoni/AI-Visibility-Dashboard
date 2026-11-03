@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import VisibilityRadar from "@/components/VisibilityRadar";
 import SiteFooter from "@/components/SiteFooter";
+import FaqAccordion from "@/components/FaqAccordion";
 
 const HOW_IT_WORKS = [
   {
@@ -177,7 +178,7 @@ export default function HomePage() {
 
           <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Link
-              href="/signin"
+              href="/study"
               className="inline-flex items-center justify-center rounded-lg bg-accent px-5 py-2.5 text-sm font-medium text-accent-ink transition hover:bg-accent/90"
             >
               Get your category study
@@ -426,14 +427,7 @@ export default function HomePage() {
             <p className="text-xs font-medium uppercase tracking-[0.14em] text-accent">Questions</p>
             <h2 className="mt-2 text-2xl font-semibold tracking-tight text-label md:text-3xl">The short answers</h2>
           </div>
-          <div className="mx-auto mt-8 max-w-2xl divide-y divide-border rounded-xl border border-border bg-surface">
-            {FAQS.map((f) => (
-              <div key={f.q} className="p-5">
-                <h3 className="text-sm font-semibold text-label">{f.q}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted">{f.a}</p>
-              </div>
-            ))}
-          </div>
+          <FaqAccordion items={FAQS} />
         </section>
 
         <section className="mt-20 flex flex-col items-center justify-between gap-6 rounded-2xl border border-border bg-surface p-8 text-center md:flex-row md:text-left">
@@ -446,7 +440,7 @@ export default function HomePage() {
           </div>
           <div className="flex shrink-0 flex-col items-center gap-3 sm:flex-row">
             <Link
-              href="/signin"
+              href="/study"
               className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-medium text-accent-ink transition hover:bg-accent/90"
             >
               Get your category study <ArrowRight size={16} />

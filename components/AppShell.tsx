@@ -20,7 +20,7 @@ export default function AppShell({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const isHome = pathname === "/" || pathname === "/signin" || pathname === "/features";
+  const isHome = pathname === "/" || pathname === "/signin" || pathname === "/features" || pathname === "/study";
 
   if (isHome) {
     return (

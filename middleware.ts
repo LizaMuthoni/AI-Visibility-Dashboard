@@ -7,7 +7,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getSessionFromRequest } from "@/lib/auth/session";
 
-const PUBLIC_PAGES = new Set(["/", "/features", "/signin"]);
+const PUBLIC_PAGES = new Set(["/", "/features", "/signin", "/study"]);
 const PUBLIC_API_PREFIXES = ["/api/auth/"];
 
 function isPublicPath(pathname: string): boolean {
