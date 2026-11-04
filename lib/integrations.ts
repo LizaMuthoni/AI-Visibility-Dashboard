@@ -1,13 +1,14 @@
 // Shared config for the Context Manager harness's "Connect tools" feature.
 // Slack is a real OAuth 2.0 connection - it needs an app registered on
 // Slack's developer console (Client ID/Secret + this app's callback URL
-// added as an allowed redirect URI, see docs/CONNECT-TOOLS-SETUP.md).
+// added as an allowed redirect URI).
 // Claude and Codex are model families this dashboard's chat/draft features
 // can call, both now routed through the single OPENROUTER_API_KEY (see
 // lib/openrouter.ts) instead of separate Anthropic/OpenAI keys, so they
 // show a live "connected" status based on whether that key is configured.
-// MCP and VSCode don't have a backend integration built yet, so they
-// honestly show "Coming soon" instead of faking a connection.
+// VS Code is token-based (see TokenIntegrationConfig below) - no external
+// app registration needed. MCP has no backend integration built yet, so it
+// honestly shows "Coming soon" instead of faking a connection.
 import { getEnv } from "./env";
 
 export type IntegrationProvider = "claude" | "codex" | "mcp" | "vscode" | "slack" | "google_sheets" | "own_llm" | "airtable";
@@ -38,6 +39,15 @@ export interface StatusIntegrationConfig extends BaseIntegrationConfig {
   statusEnv?: string;
 }
 
+/** A provider the dashboard authenticates FOR the user, instead of the user
+ *  pasting a secret - "vscode" generates a personal access token the
+ *  client pastes into a VS Code REST client (or any HTTP tool) to call
+ *  /api/context-manager with `Authorization: Bearer <token>`, scoped to
+ *  this category. No external app registration needed, unlike OAuth. */
+export interface TokenIntegrationConfig extends BaseIntegrationConfig {
+  kind: "token";
+}
+
 /** A provider connected by pasting a secret (not OAuth, not a server-config
  *  status check) - "own_llm" (a client's own OpenRouter key) and "airtable"
  *  (a Personal Access Token, optionally with a second field like a base
@@ -51,7 +61,7 @@ export interface ApiKeyIntegrationConfig extends BaseIntegrationConfig {
   extraField?: { label: string; placeholder: string };
 }
 
-export type IntegrationConfig = OAuthIntegrationConfig | StatusIntegrationConfig | ApiKeyIntegrationConfig;
+export type IntegrationConfig = OAuthIntegrationConfig | StatusIntegrationConfig | ApiKeyIntegrationConfig | TokenIntegrationConfig;
 
 export const INTEGRATIONS: Record<IntegrationProvider, IntegrationConfig> = {
   claude: {
@@ -76,9 +86,9 @@ export const INTEGRATIONS: Record<IntegrationProvider, IntegrationConfig> = {
   },
   vscode: {
     id: "vscode",
-    kind: "status",
+    kind: "token",
     name: "VS Code",
-    description: "Bring visibility answers into VS Code via a companion extension.",
+    description: "Generate a personal access token to query Context Manager from VS Code (or any HTTP client).",
   },
   slack: {
     id: "slack",
@@ -110,7 +120,7 @@ export const INTEGRATIONS: Record<IntegrationProvider, IntegrationConfig> = {
     id: "own_llm",
     kind: "apikey",
     name: "Your own LLM",
-    description: "Run chat and fixes on your own OpenRouter key instead of the shared platform key - unlimited by our usage caps.",
+    description: "Use your own OpenRouter API key for chat and fixes.",
     placeholder: "sk-or-v1-…",
   },
   airtable: {
@@ -136,8 +146,8 @@ export function isProviderConfigured(provider: IntegrationProvider): boolean {
   if (cfg.kind === "oauth") {
     return !!(getEnv(cfg.clientIdEnv) && getEnv(cfg.clientSecretEnv));
   }
-  if (cfg.kind === "apikey") {
-    // No server-side prerequisite - a client can always paste their own key.
+  if (cfg.kind === "apikey" || cfg.kind === "token") {
+    // No server-side prerequisite - always available to connect/generate.
     return true;
   }
   return !!(cfg.statusEnv && getEnv(cfg.statusEnv));

@@ -458,6 +458,21 @@ export async function deleteIntegration(category: string, provider: string): Pro
   if (error) throw new Error(`Failed to disconnect ${provider}: ${error.message}`);
 }
 
+/** Resolves which category a "vscode" personal access token belongs to -
+ *  lets /api/context-manager authenticate external callers (VS Code, curl)
+ *  via `Authorization: Bearer <token>` instead of a browser session cookie.
+ *  Null if the token is unknown/revoked. */
+export async function getCategoryByVscodeToken(token: string): Promise<string | null> {
+  const { data, error } = await supabase
+    .from("integrations")
+    .select("category")
+    .eq("provider", "vscode")
+    .eq("access_token", token)
+    .limit(1);
+  if (error) return null;
+  return (data?.[0]?.category as string | undefined) ?? null;
+}
+
 /** Reads a single provider's raw token for server-side use only (e.g. the
  *  "own_llm" OpenRouter key for "Put an agent on it" -> "Connect your own
  *  LLM") - null if never connected. Never exposed back to the browser. */

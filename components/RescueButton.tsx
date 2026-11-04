@@ -3,13 +3,30 @@
 import { useState } from "react";
 import { LifeBuoy, Loader2, X } from "lucide-react";
 
-/** Fun floating "Call in the cavalry" button on the Fix list - for when a
- *  client needs help outside their own org, this fires a help request
- *  straight to the Agent Squared team (see /api/fixes/request-help)
- *  instead of them having to dig up a support email. */
-export default function RescueButton({ category, fixTitle }: { category: string; fixTitle?: string | null }) {
+const URGENCY_OPTIONS = [
+  { value: "low", label: "Whenever", emoji: "🌤️" },
+  { value: "medium", label: "This week", emoji: "⏱️" },
+  { value: "high", label: "On fire", emoji: "🔥" },
+] as const;
+
+/** Fun "Call in the cavalry" button for when a client needs help outside
+ *  their own org - fires a help request straight to the Agent Squared team
+ *  (see /api/fixes/request-help). Rendered two ways: a floating button on
+ *  the Fix list page, and inline inside a single fix's Track tab (already
+ *  scoped to that fix, so it feels contextual instead of generic). */
+export default function RescueButton({
+  category,
+  fixTitle,
+  variant = "floating",
+}: {
+  category: string;
+  fixTitle?: string | null;
+  variant?: "floating" | "inline";
+}) {
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState("");
+  const [urgency, setUrgency] = useState<(typeof URGENCY_OPTIONS)[number]["value"]>("medium");
+  const [contact, setContact] = useState("");
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -21,7 +38,7 @@ export default function RescueButton({ category, fixTitle }: { category: string;
       const res = await fetch("/api/fixes/request-help", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ category, fixTitle: fixTitle ?? undefined, message }),
+        body: JSON.stringify({ category, fixTitle: fixTitle ?? undefined, message, urgency, contact }),
       });
       const json = await res.json();
       if (!res.ok || !json.ok) {
@@ -30,6 +47,7 @@ export default function RescueButton({ category, fixTitle }: { category: string;
       }
       setSent(true);
       setMessage("");
+      setContact("");
       setTimeout(() => {
         setOpen(false);
         setSent(false);
@@ -43,14 +61,25 @@ export default function RescueButton({ category, fixTitle }: { category: string;
 
   return (
     <>
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className="fixed bottom-6 right-6 z-30 flex items-center gap-2 rounded-full bg-accent px-4 py-2.5 text-sm font-medium text-accent-ink shadow-lg transition hover:scale-105 hover:bg-accent/90"
-      >
-        <LifeBuoy className="h-4 w-4" />
-        Call in the cavalry
-      </button>
+      {variant === "floating" ? (
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          className="fixed bottom-6 right-6 z-30 flex items-center gap-2 rounded-full bg-accent px-4 py-2.5 text-sm font-medium text-accent-ink shadow-lg transition hover:scale-105 hover:bg-accent/90"
+        >
+          <LifeBuoy className="h-4 w-4" />
+          Call in the cavalry
+        </button>
+      ) : (
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          className="flex items-center gap-1.5 rounded-md border border-border bg-bg px-2.5 py-1.5 text-xs font-medium text-ink transition hover:border-accent hover:text-accent"
+        >
+          <LifeBuoy className="h-3.5 w-3.5" />
+          Call in the cavalry
+        </button>
+      )}
 
       {open && (
         <>
@@ -83,13 +112,42 @@ export default function RescueButton({ category, fixTitle }: { category: string;
                   in.
                 </p>
                 {fixTitle && <p className="mb-2 text-[11px] text-muted">Re: {fixTitle}</p>}
+
+                <div className="mb-2">
+                  <label className="mb-1 block text-[11px] font-medium text-ink">How urgent is this?</label>
+                  <div className="flex gap-1.5">
+                    {URGENCY_OPTIONS.map((o) => (
+                      <button
+                        key={o.value}
+                        type="button"
+                        onClick={() => setUrgency(o.value)}
+                        className={`flex-1 rounded-md border px-2 py-1.5 text-[11px] font-medium transition ${
+                          urgency === o.value
+                            ? "border-accent bg-accent-soft text-accent"
+                            : "border-border bg-bg text-muted hover:text-ink"
+                        }`}
+                      >
+                        {o.emoji} {o.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
                 <textarea
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
-                  rows={4}
+                  rows={3}
                   placeholder="What do you need help with?"
                   className="w-full resize-none rounded-md border border-border bg-bg px-2.5 py-1.5 text-sm text-ink placeholder-muted outline-none focus:border-accent"
                 />
+
+                <input
+                  value={contact}
+                  onChange={(e) => setContact(e.target.value)}
+                  placeholder="Best way to reach you (email, Slack handle...) - optional"
+                  className="mt-2 w-full rounded-md border border-border bg-bg px-2.5 py-1.5 text-xs text-ink placeholder-muted outline-none focus:border-accent"
+                />
+
                 {error && <p className="mt-1 text-[11px] text-warning">{error}</p>}
                 <div className="mt-3 flex justify-end gap-1.5">
                   <button

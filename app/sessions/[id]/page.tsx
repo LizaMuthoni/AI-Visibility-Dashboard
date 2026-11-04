@@ -4,6 +4,7 @@ import PageHeader from "@/components/PageHeader";
 import EmptyState from "@/components/EmptyState";
 import TagChip from "@/components/TagChip";
 import RankBadge from "@/components/RankBadge";
+import OpenInOwnLlmPanel from "@/components/OpenInOwnLlmPanel";
 import { getSessionDetail, SessionDetail } from "@/lib/queries";
 import { getAgentInfo, getRunnerLabel } from "@/lib/agents";
 import { fmtDate } from "@/lib/format";
@@ -172,6 +173,8 @@ export default async function SessionDetailPage({
           </pre>
         </div>
       </section>
+
+      <OpenInOwnLlmPanel prompt={session.prompt} />
 
       {session.answer_summary && (
         <section className="mb-6 rounded-lg border border-border bg-surface p-4">

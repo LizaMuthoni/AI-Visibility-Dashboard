@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Copy, Check, GitBranch, Loader2 } from "lucide-react";
 import FixImpactChart, { type FixChartData } from "./FixImpactChart";
 import PutAgentOnItButton from "./PutAgentOnItButton";
+import RescueButton from "./RescueButton";
 import type { FixRow } from "@/lib/queries";
 
 const STATUS_OPTIONS: { value: FixRow["status"]; label: string }[] = [
@@ -310,6 +311,14 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, onSta
                 {issueError} Couldn't push to GitHub - use the Status buttons above to track this fix manually instead.
               </p>
             )}
+          </div>
+
+          <div>
+            <div className="text-xs font-medium uppercase tracking-wide text-muted">Stuck?</div>
+            <p className="mt-1 text-xs text-muted">No one in-house to ship this one? Loop in the Agent Squared team.</p>
+            <div className="mt-1.5">
+              <RescueButton category={category} fixTitle={fix.title} variant="inline" />
+            </div>
           </div>
         </div>
       )}

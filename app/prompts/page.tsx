@@ -81,7 +81,7 @@ export default async function PromptsPage({
                   <THead>
                     <TR>
                       <TH className="w-40">Question</TH>
-                      <TH>Intent</TH>
+                      <TH>Prompt</TH>
                       <TH className="w-52">Phrasing A</TH>
                       <TH className="w-52">Phrasing B</TH>
                       <TH className="w-52">Phrasing C</TH>
@@ -93,7 +93,9 @@ export default async function PromptsPage({
                       return (
                         <TR key={q.id}>
                           <TD className="font-mono text-xs text-muted">{q.id}</TD>
-                          <TD className="text-xs text-muted">{q.intent ?? "-"}</TD>
+                          <TD className="max-w-xs text-xs text-ink" title={q.phrasing_a ?? undefined}>
+                            <span className="line-clamp-2">{q.phrasing_a ?? "-"}</span>
+                          </TD>
                           {PHRASING_KEYS.map((k) => {
                             const cell = result?.phrasings[k];
                             if (!cell) {

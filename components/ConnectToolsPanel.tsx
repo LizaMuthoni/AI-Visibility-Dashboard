@@ -8,7 +8,7 @@ interface Provider {
   id: string;
   name: string;
   description: string;
-  kind: "oauth" | "status" | "apikey";
+  kind: "oauth" | "status" | "apikey" | "token";
   configured: boolean;
   connected: boolean;
   accountLabel: string | null;
@@ -25,8 +25,9 @@ const APIKEY_SAVE_ENDPOINT: Record<string, string> = {
  *  Context Manager footer). Slack starts a real OAuth flow that redirects
  *  all the way through Slack and back, landing here with a success/error
  *  message. Claude/Codex show a live status badge based on whether their
- *  API key is configured on the server; MCP/VS Code are honest "Coming
- *  soon" placeholders with no backend yet. */
+ *  API key is configured on the server. VS Code generates a personal
+ *  access token (no OAuth app needed); MCP is still an honest "Coming
+ *  soon" placeholder with no backend yet. */
 export default function ConnectToolsPanel({ category }: { category: string }) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -38,6 +39,8 @@ export default function ConnectToolsPanel({ category }: { category: string }) {
   const [apiKeyExtraValue, setApiKeyExtraValue] = useState("");
   const [savingApiKey, setSavingApiKey] = useState(false);
   const [apiKeyError, setApiKeyError] = useState<string | null>(null);
+  const [generatingToken, setGeneratingToken] = useState<string | null>(null);
+  const [revealedToken, setRevealedToken] = useState<{ providerId: string; token: string } | null>(null);
 
   function loadProviders() {
     fetch(`/api/integrations?category=${encodeURIComponent(category)}`)
@@ -111,6 +114,26 @@ export default function ConnectToolsPanel({ category }: { category: string }) {
     }
   }
 
+  async function handleGenerateToken(providerId: string) {
+    setGeneratingToken(providerId);
+    try {
+      const res = await fetch("/api/integrations/vscode/token", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ category }),
+      });
+      const json = await res.json();
+      if (!res.ok || !json.ok) {
+        setFlash({ type: "error", message: json?.error || "Failed to generate token" });
+        return;
+      }
+      setRevealedToken({ providerId, token: json.token });
+      loadProviders();
+    } finally {
+      setGeneratingToken(null);
+    }
+  }
+
   const connectedCount = providers.filter((p) => p.connected).length;
 
   return (
@@ -169,6 +192,24 @@ export default function ConnectToolsPanel({ category }: { category: string }) {
                       <span className="text-[11px] text-muted">
                         {p.connected ? "Detected from server config" : "Coming soon"}
                       </span>
+                    ) : revealedToken?.providerId === p.id ? (
+                      <div className="space-y-1">
+                        <code className="block break-all rounded border border-warning/40 bg-warning-soft px-2 py-1 text-[10px] font-medium text-warning-ink">
+                          {revealedToken.token}
+                        </code>
+                        <p className="text-[10px] text-muted">
+                          Copy this now - it won't be shown again. In VS Code, call{" "}
+                          <code className="text-[10px]">POST /api/context-manager</code> with header{" "}
+                          <code className="text-[10px]">Authorization: Bearer &lt;token&gt;</code>.
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => setRevealedToken(null)}
+                          className="rounded-full border border-border px-2.5 py-1 text-[11px] text-muted hover:text-ink"
+                        >
+                          Done
+                        </button>
+                      </div>
                     ) : p.connected ? (
                       <button
                         type="button"
@@ -234,6 +275,16 @@ export default function ConnectToolsPanel({ category }: { category: string }) {
                           Connect
                         </button>
                       )
+                    ) : p.kind === "token" ? (
+                      <button
+                        type="button"
+                        onClick={() => handleGenerateToken(p.id)}
+                        disabled={generatingToken === p.id}
+                        className="flex items-center gap-1 rounded-full bg-accent px-2.5 py-1 text-[11px] font-medium text-accent-ink hover:bg-accent/90 disabled:opacity-50"
+                      >
+                        {generatingToken === p.id && <Loader2 className="h-3 w-3 animate-spin" />}
+                        Generate token
+                      </button>
                     ) : p.configured ? (
                       <a
                         href={`/api/integrations/${p.id}/connect?category=${encodeURIComponent(category)}`}

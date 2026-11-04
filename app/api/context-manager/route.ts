@@ -106,11 +106,24 @@ export async function POST(req: NextRequest) {
   }
 
   let category: string;
-  try {
-    category = await requireCategory(requestedCategory);
-  } catch (err) {
-    const auth = authErrorResponse(err);
-    return NextResponse.json(auth?.body ?? { ok: false, error: "Unexpected error" }, { status: auth?.status ?? 500 });
+  const bearer = req.headers.get("authorization")?.match(/^Bearer\s+(.+)$/i)?.[1];
+  if (bearer) {
+    // VS Code (or any HTTP client) authenticating with a personal access
+    // token generated via Connect Tools -> VS Code, instead of a browser
+    // session cookie - see /api/integrations/vscode/token.
+    const { getCategoryByVscodeToken } = await import("@/lib/supabase");
+    const tokenCategory = await getCategoryByVscodeToken(bearer);
+    if (!tokenCategory) {
+      return NextResponse.json({ ok: false, error: "Invalid or revoked token" }, { status: 401 });
+    }
+    category = tokenCategory;
+  } else {
+    try {
+      category = await requireCategory(requestedCategory);
+    } catch (err) {
+      const auth = authErrorResponse(err);
+      return NextResponse.json(auth?.body ?? { ok: false, error: "Unexpected error" }, { status: auth?.status ?? 500 });
+    }
   }
 
   const categoryRow = await getCategory(category);

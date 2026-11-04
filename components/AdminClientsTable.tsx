@@ -350,13 +350,11 @@ export default function AdminClientsTable() {
                       <div className="flex items-center gap-1.5">
                         <span className="font-medium text-ink">{c.brand}</span>
                         {c.provisioned && <RoleBadge role="client" />}
-                        <span
-                          className={`rounded-full px-1.5 py-0.5 text-[10px] font-medium ${
-                            c.isDemo ? "bg-neutral-soft text-muted" : "bg-positive-soft text-positive-ink"
-                          }`}
-                        >
-                          {c.isDemo ? "Demo" : "Real client"}
-                        </span>
+                        {!c.isDemo && (
+                          <span className="rounded-full bg-info-soft px-1.5 py-0.5 text-[10px] font-medium text-info-ink">
+                            Real client
+                          </span>
+                        )}
                       </div>
                       <div className="text-[11px] text-muted">{c.category}</div>
                     </div>
