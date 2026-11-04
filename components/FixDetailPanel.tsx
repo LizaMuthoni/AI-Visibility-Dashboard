@@ -305,7 +305,11 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, onSta
                 {creatingIssue ? "Creating issue…" : "Create GitHub issue"}
               </button>
             )}
-            {issueError && <p className="mt-1 text-[11px] text-warning">{issueError}</p>}
+            {issueError && (
+              <p className="mt-1 text-[11px] text-warning">
+                {issueError} Couldn't push to GitHub - use the Status buttons above to track this fix manually instead.
+              </p>
+            )}
           </div>
         </div>
       )}

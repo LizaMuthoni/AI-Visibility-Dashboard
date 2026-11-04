@@ -14,6 +14,13 @@ export async function GET() {
     await requireAdmin();
     const [categories, accounts] = await Promise.all([listCategories(), listClientAccounts()]);
     const byCategory = new Map(accounts.map((a) => [a.category, a]));
+    let ownLlmCategories: Set<string>;
+    try {
+      const { listOwnLlmConnectedCategories } = await import("@/lib/supabase");
+      ownLlmCategories = await listOwnLlmConnectedCategories();
+    } catch {
+      ownLlmCategories = new Set();
+    }
     const clients = categories.map((c) => {
       const account = byCategory.get(c.slug);
       return {
@@ -24,6 +31,8 @@ export async function GET() {
         allowedAgents: account?.allowedAgents ?? [],
         status: account?.status ?? "active",
         createdAt: account?.createdAt ?? null,
+        ownLlmConnected: ownLlmCategories.has(c.slug),
+        isDemo: c.is_demo,
       };
     });
     return NextResponse.json({ ok: true, clients });

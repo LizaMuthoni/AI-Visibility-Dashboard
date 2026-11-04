@@ -16,6 +16,8 @@ interface ClientRow {
   allowedAgents: string[];
   status: "active" | "suspended" | "canceled";
   createdAt: string | null;
+  ownLlmConnected: boolean;
+  isDemo: boolean;
 }
 
 const STATUS_STYLES: Record<ClientRow["status"], string> = {
@@ -280,7 +282,8 @@ export default function AdminClientsTable() {
     if (!clients) return null;
     const provisioned = clients.filter((c) => c.provisioned).length;
     const agentsGranted = clients.reduce((sum, c) => sum + c.allowedAgents.length, 0);
-    return { total: clients.length, provisioned, pending: clients.length - provisioned, agentsGranted };
+    const ownLlmConnected = clients.filter((c) => c.ownLlmConnected).length;
+    return { total: clients.length, provisioned, pending: clients.length - provisioned, agentsGranted, ownLlmConnected };
   }, [clients]);
 
   const filtered = useMemo(() => {
@@ -300,11 +303,12 @@ export default function AdminClientsTable() {
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
         <StatTile label="Categories" value={String(stats.total)} />
         <StatTile label="Provisioned" value={String(stats.provisioned)} accent />
         <StatTile label="Pending setup" value={String(stats.pending)} />
         <StatTile label="Agents granted" value={String(stats.agentsGranted)} />
+        <StatTile label="Own LLM connected" value={String(stats.ownLlmConnected)} />
       </div>
 
       <div className="flex items-center justify-between gap-3">
@@ -346,6 +350,13 @@ export default function AdminClientsTable() {
                       <div className="flex items-center gap-1.5">
                         <span className="font-medium text-ink">{c.brand}</span>
                         {c.provisioned && <RoleBadge role="client" />}
+                        <span
+                          className={`rounded-full px-1.5 py-0.5 text-[10px] font-medium ${
+                            c.isDemo ? "bg-neutral-soft text-muted" : "bg-positive-soft text-positive-ink"
+                          }`}
+                        >
+                          {c.isDemo ? "Demo" : "Real client"}
+                        </span>
                       </div>
                       <div className="text-[11px] text-muted">{c.category}</div>
                     </div>
@@ -444,6 +455,11 @@ export default function AdminClientsTable() {
                       <Bot className="h-3.5 w-3.5" />
                       {c.allowedAgents.length === 0 ? "No agents granted" : `${c.allowedAgents.length} agent${c.allowedAgents.length === 1 ? "" : "s"}`}
                     </button>
+                  )}
+                  {c.ownLlmConnected && (
+                    <span className="ml-2 inline-flex items-center rounded-full bg-positive-soft px-1.5 py-0.5 text-[10px] font-medium text-positive-ink">
+                      Own key
+                    </span>
                   )}
                 </TD>
                 <TD className="!px-3 text-muted">{c.createdAt ? new Date(c.createdAt).toLocaleDateString() : "—"}</TD>

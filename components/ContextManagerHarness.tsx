@@ -22,6 +22,7 @@ import ContextManagerChat from "./ContextManagerChat";
 import ConnectToolsPanel from "./ConnectToolsPanel";
 import AnalyticsView from "./AnalyticsView";
 import { SkeletonLines } from "./Skeleton";
+import { AGENT_REGISTRY } from "@/lib/agents";
 
 const ANALYTICS_SECTIONS: { id: string; label: string; icon: ComponentType<{ className?: string }> }[] = [
   { id: "answer-engine-insights", label: "Answer engine insights", icon: Radar },
@@ -135,7 +136,14 @@ export default function ContextManagerHarness({ category, brand }: { category: s
   const [chatKey, setChatKey] = useState(0);
   const [addingProject, setAddingProject] = useState(false);
   const [newProjectName, setNewProjectName] = useState("");
+  const [buildAgentOpen, setBuildAgentOpen] = useState(false);
   const [buildAgentMsg, setBuildAgentMsg] = useState<string | null>(null);
+  const [agentName, setAgentName] = useState("");
+  const [agentPersona, setAgentPersona] = useState("");
+  const [agentModel, setAgentModel] = useState("");
+  const [agentLoading, setAgentLoading] = useState(false);
+  const [agentSaving, setAgentSaving] = useState(false);
+  const [agentError, setAgentError] = useState<string | null>(null);
   const [pendingPrompt, setPendingPrompt] = useState<string | null>(null);
 
   const loadRecent = useCallback(() => {
@@ -229,8 +237,62 @@ export default function ContextManagerHarness({ category, brand }: { category: s
   }
 
   function handleBuildAgent() {
-    setBuildAgentMsg("Building custom agents is coming soon.");
-    setTimeout(() => setBuildAgentMsg(null), 4000);
+    setBuildAgentOpen(true);
+    setAgentError(null);
+    setAgentLoading(true);
+    fetch(`/api/agents/custom?category=${encodeURIComponent(category)}`)
+      .then((res) => res.json())
+      .then((json) => {
+        const agent = json?.agent;
+        setAgentName(agent?.name ?? "");
+        setAgentPersona(agent?.persona ?? "");
+        setAgentModel(agent?.model ?? "");
+      })
+      .catch(() => {})
+      .finally(() => setAgentLoading(false));
+  }
+
+  async function handleSaveAgent() {
+    if (!agentPersona.trim()) {
+      setAgentError("Describe how this agent should behave first.");
+      return;
+    }
+    setAgentSaving(true);
+    setAgentError(null);
+    try {
+      const res = await fetch("/api/agents/custom", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ category, name: agentName, persona: agentPersona, model: agentModel || null }),
+      });
+      const json = await res.json();
+      if (!res.ok || !json.ok) {
+        setAgentError(json?.error || "Failed to save");
+        return;
+      }
+      setBuildAgentOpen(false);
+      setBuildAgentMsg(`"${agentName || "Custom agent"}" is now live for this client's chat.`);
+      setTimeout(() => setBuildAgentMsg(null), 5000);
+    } catch (err) {
+      setAgentError((err as Error).message);
+    } finally {
+      setAgentSaving(false);
+    }
+  }
+
+  async function handleResetAgent() {
+    setAgentSaving(true);
+    try {
+      await fetch(`/api/agents/custom?category=${encodeURIComponent(category)}`, { method: "DELETE" });
+      setAgentName("");
+      setAgentPersona("");
+      setAgentModel("");
+      setBuildAgentOpen(false);
+      setBuildAgentMsg("Reverted to the default agent.");
+      setTimeout(() => setBuildAgentMsg(null), 4000);
+    } finally {
+      setAgentSaving(false);
+    }
   }
 
   function scrollToSection(id: string) {
@@ -466,6 +528,109 @@ export default function ContextManagerHarness({ category, brand }: { category: s
           </div>
         )}
       </div>
+
+      {buildAgentOpen && (
+        <>
+          <div
+            className="fixed inset-0 z-40 bg-black/30"
+            onClick={() => !agentSaving && setBuildAgentOpen(false)}
+            aria-hidden="true"
+          />
+          <div
+            role="dialog"
+            aria-label="Build Agent"
+            className="fixed left-1/2 top-1/2 z-50 w-full max-w-md -translate-x-1/2 -translate-y-1/2 rounded-lg border border-border bg-surface p-4 shadow-2xl"
+          >
+            <div className="mb-3 flex items-center justify-between">
+              <h3 className="flex items-center gap-1.5 text-sm font-semibold text-ink">
+                <Bot className="h-4 w-4" />
+                Build Agent for {brand}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setBuildAgentOpen(false)}
+                className="rounded-md p-1 text-muted transition hover:bg-bg hover:text-ink"
+                aria-label="Close"
+              >
+                ×
+              </button>
+            </div>
+            {agentLoading ? (
+              <SkeletonLines count={4} />
+            ) : (
+              <div className="space-y-3">
+                <p className="text-xs text-muted">
+                  Configure a custom persona and model for this client's Context Manager chat - it applies on top
+                  of the default behavior for every answer in this category.
+                </p>
+                <div className="space-y-1">
+                  <label className="text-xs font-medium text-ink">Agent name</label>
+                  <input
+                    value={agentName}
+                    onChange={(e) => setAgentName(e.target.value)}
+                    placeholder={`${brand} assistant`}
+                    className="w-full rounded-md border border-border bg-bg px-2.5 py-1.5 text-sm text-ink placeholder-muted outline-none focus:border-accent"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-xs font-medium text-ink">Persona / instructions</label>
+                  <textarea
+                    value={agentPersona}
+                    onChange={(e) => setAgentPersona(e.target.value)}
+                    rows={5}
+                    placeholder="e.g. Speak in a friendly, concise tone. Always suggest a next action. Mention our brand name instead of 'the brand'."
+                    className="w-full resize-none rounded-md border border-border bg-bg px-2.5 py-1.5 text-sm text-ink placeholder-muted outline-none focus:border-accent"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-xs font-medium text-ink">Model (optional override)</label>
+                  <select
+                    value={agentModel}
+                    onChange={(e) => setAgentModel(e.target.value)}
+                    className="w-full rounded-md border border-border bg-bg px-2.5 py-1.5 text-sm text-ink outline-none focus:border-accent"
+                  >
+                    <option value="">Use platform default</option>
+                    {AGENT_REGISTRY.map((a) => (
+                      <option key={a.id} value={a.id}>
+                        {a.label} ({a.vendor})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                {agentError && <p className="text-xs text-warning">{agentError}</p>}
+                <div className="flex items-center justify-between gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={handleResetAgent}
+                    disabled={agentSaving}
+                    className="rounded-full border border-border px-3 py-1.5 text-xs text-muted transition hover:text-ink disabled:opacity-50"
+                  >
+                    Reset to default
+                  </button>
+                  <div className="flex gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setBuildAgentOpen(false)}
+                      disabled={agentSaving}
+                      className="rounded-full border border-border px-3 py-1.5 text-xs text-muted transition hover:text-ink disabled:opacity-50"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleSaveAgent}
+                      disabled={agentSaving}
+                      className="rounded-full bg-accent px-3 py-1.5 text-xs font-medium text-accent-ink transition hover:bg-accent/90 disabled:opacity-50"
+                    >
+                      {agentSaving ? "Saving…" : "Save agent"}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </>
+      )}
     </div>
   );
 }

@@ -12,6 +12,7 @@ import { pickRelevantFixes } from "@/lib/fixMatching";
 import { AGENT_REGISTRY, getAgentInfo } from "@/lib/agents";
 import { truncate } from "@/lib/format";
 import { getSession, resolveAllowedAgents } from "@/lib/auth/session";
+import RequestAgentsButton from "@/components/RequestAgentsButton";
 
 export default async function AgentsPage({
   searchParams,
@@ -58,6 +59,7 @@ export default async function AgentsPage({
       <PageHeader
         title="Agents"
         meta={`${agentCounts.length} of ${visibleAgents.length} available tracked agents have sessions for this category.`}
+        right={<RequestAgentsButton category={category} />}
       />
 
       <div className="flex flex-col gap-6 lg:flex-row">

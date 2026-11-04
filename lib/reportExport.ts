@@ -235,3 +235,67 @@ export async function exportReportToGoogleSheets(category: string): Promise<Shee
     return { ok: false, error: err instanceof Error ? err.message : String(err) };
   }
 }
+
+export type AirtableExportResult = { ok: true; url: string } | { ok: false; needsConnect?: boolean; error?: string };
+
+/** Creates records in an "Agent Squared Report" table inside the client's
+ *  connected Airtable base - one record per report row, tagged with which
+ *  section it belongs to (Overview/Visibility/Sources/Fixes/Test results),
+ *  so the raw data is queryable/filterable in Airtable instead of just a
+ *  flat export. Airtable caps batches at 10 records per request. */
+export async function exportReportToAirtable(category: string): Promise<AirtableExportResult> {
+  if (!getEnv("SUPABASE_URL") || !getEnv("SUPABASE_SERVICE_ROLE_KEY")) {
+    return { ok: false, error: "Not configured on the server." };
+  }
+
+  const supabaseModule = await import("./supabase");
+  const tokens = await supabaseModule.getIntegrationTokens(category, "airtable");
+  if (!tokens) {
+    return { ok: false, needsConnect: true, error: "Airtable isn't connected yet for this category." };
+  }
+  // account_label doubles as the base id for this provider (see
+  // /api/fixes/airtable).
+  const connected = await supabaseModule.listConnectedProviders(category);
+  const baseId = connected["airtable"]?.account_label;
+  if (!baseId) {
+    return { ok: false, error: "Missing Airtable base id - reconnect Airtable." };
+  }
+
+  const data = await getReportData(category);
+  const rows = buildReportRows(data);
+
+  let currentSection = "Overview";
+  const records: { fields: Record<string, string | number> }[] = [];
+  for (const row of rows) {
+    if (row.length === 0) continue;
+    if (row.length === 1) {
+      currentSection = String(row[0]);
+      continue;
+    }
+    const fields: Record<string, string | number> = { Section: currentSection };
+    row.forEach((cell, i) => {
+      fields[`Col ${i + 1}`] = cell;
+    });
+    records.push({ fields });
+  }
+
+  const tableName = "Agent Squared Report";
+  try {
+    for (let i = 0; i < records.length; i += 10) {
+      const batch = records.slice(i, i + 10);
+      const res = await fetch(`https://api.airtable.com/v0/${baseId}/${encodeURIComponent(tableName)}`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${tokens.access_token}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ records: batch, typecast: true }),
+      });
+      if (!res.ok) {
+        const text = await res.text().catch(() => "");
+        throw new Error(`Airtable API returned ${res.status}: ${text}`);
+      }
+    }
+    return { ok: true, url: `https://airtable.com/${baseId}` };
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : String(err) };
+  }
+}
+

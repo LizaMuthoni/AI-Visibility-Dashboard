@@ -144,6 +144,9 @@ export interface CategoryConfig {
   /** Either shape is accepted: an array of tag objects, or a flat {domain: tag} map. */
   domain_tags?: CategoryDomainTag[] | Record<string, DomainTagName>;
   domain_hints?: CategoryDomainTag[] | Record<string, DomainTagName>;
+  /** Marks seeded/demo categories vs real, paying clients - defaults to true
+   *  (demo) when absent, so only real clients need to set this explicitly. */
+  is_demo?: boolean;
   /** Anything else in the file is preserved verbatim in categories.config_json. */
   [key: string]: unknown;
 }

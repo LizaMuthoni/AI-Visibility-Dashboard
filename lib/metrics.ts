@@ -169,11 +169,20 @@ export async function getTechStack(category: string): Promise<TechStackItem[]> {
     .sort((a, b) => b.first_pct - a.first_pct);
 }
 
-export async function listCategories(): Promise<{ slug: string; brand: string; brand_domain: string }[]> {
+export async function listCategories(): Promise<{ slug: string; brand: string; brand_domain: string; is_demo: boolean }[]> {
   const { data, error } = await supabase
     .from("categories")
-    .select("slug, brand, brand_domain")
+    .select("slug, brand, brand_domain, is_demo")
     .order("slug", { ascending: true });
-  if (error) throw new Error(`Failed to list categories: ${error.message}`);
-  return data ?? [];
+  if (error) {
+    // Tolerate this column not existing yet (migration not re-run) instead
+    // of breaking every page that calls listCategories().
+    if (/is_demo/.test(error.message)) {
+      const fallback = await supabase.from("categories").select("slug, brand, brand_domain").order("slug", { ascending: true });
+      if (fallback.error) throw new Error(`Failed to list categories: ${fallback.error.message}`);
+      return (fallback.data ?? []).map((c) => ({ ...c, is_demo: true }));
+    }
+    throw new Error(`Failed to list categories: ${error.message}`);
+  }
+  return (data ?? []).map((c) => ({ ...c, is_demo: c.is_demo ?? true }));
 }

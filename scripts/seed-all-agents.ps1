@@ -1,7 +1,7 @@
 $ErrorActionPreference = "Continue"
 $agents = @("deepseek-v4-flash","gpt-5.4-nano","gpt-5.4-mini","gpt-5.6-luna","sonar","gpt-5.6-terra","claude-haiku-4.5","grok-4.3")
 $categories = @{
-  "aprimo" = "aprimo-dam-01"
+  "canva" = "social-graphics-01"
   "aws" = "aws-moderation-tagging-01"
   "bunny" = "bunny-image-api-01"
   "bynder" = "bynder-dam-01"

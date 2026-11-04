@@ -66,5 +66,6 @@ declare module "lucide-react" {
   export const Download: any;
   export const FileSpreadsheet: any;
   export const Mail: any;
+  export const LifeBuoy: any;
   export default ReactComponent;
 }

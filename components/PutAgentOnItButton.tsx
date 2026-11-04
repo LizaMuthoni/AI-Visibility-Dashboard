@@ -54,7 +54,7 @@ export default function PutAgentOnItButton({
   }
 
   function handleRunPlatform() {
-    close();
+    setView("choose");
     onRunPlatform();
   }
 
@@ -75,7 +75,7 @@ export default function PutAgentOnItButton({
       }
       setConnected(true);
       setApiKey("");
-      close();
+      setView("choose");
       onRunPlatform();
     } catch (err) {
       setSaveError((err as Error).message);

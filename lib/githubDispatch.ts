@@ -23,6 +23,9 @@ export async function dispatchRefreshWorkflow(
         Accept: "application/vnd.github+json",
         Authorization: `Bearer ${token}`,
         "X-GitHub-Api-Version": "2022-11-28",
+        // GitHub returns 403 without a User-Agent header - Cloudflare
+        // Workers' fetch doesn't set one by default like Node's does.
+        "User-Agent": "agentsq-dashboard",
       },
       body: JSON.stringify({ event_type: eventType, client_payload: { category } }),
     });
@@ -67,6 +70,7 @@ export async function createGithubIssue(
         Accept: "application/vnd.github+json",
         Authorization: `Bearer ${token}`,
         "X-GitHub-Api-Version": "2022-11-28",
+        "User-Agent": "agentsq-dashboard",
       },
       body: JSON.stringify({ title, body, labels }),
     });

@@ -39,6 +39,8 @@ export async function GET(req: NextRequest) {
       // step - their connection reflects the live server config directly.
       connected: cfg.kind === "status" ? configured : !!connected[cfg.id],
       accountLabel: connected[cfg.id]?.account_label ?? null,
+      placeholder: cfg.kind === "apikey" ? cfg.placeholder : null,
+      extraField: cfg.kind === "apikey" ? cfg.extraField ?? null : null,
     };
   });
 

@@ -98,6 +98,16 @@ export async function syncCategoryRawDataToSupabase(
     .get(category) as LocalCategoryRow | undefined;
   if (!categoryRow) return { synced: false, reason: `Category "${category}" not found locally` };
 
+  // Demo/seeded categories default to is_demo=true; only a config that
+  // explicitly sets "is_demo": false (real, paying clients) overrides that.
+  let isDemo = true;
+  try {
+    const parsedConfig = JSON.parse(categoryRow.config_json) as { is_demo?: boolean };
+    if (parsedConfig.is_demo === false) isDemo = false;
+  } catch {
+    // Malformed config_json - fall back to the safe default (demo).
+  }
+
   const entities = db
     .prepare(`SELECT id, category, name, role, domains_json, aliases_json FROM entities WHERE category = ?`)
     .all(category) as LocalEntityRow[];
@@ -158,7 +168,7 @@ export async function syncCategoryRawDataToSupabase(
 
   const supabaseModule = await import("./supabase");
   await supabaseModule.syncCategoryDataToSupabase({
-    category: categoryRow,
+    category: { ...categoryRow, is_demo: isDemo },
     entities,
     sessions,
     mentions,

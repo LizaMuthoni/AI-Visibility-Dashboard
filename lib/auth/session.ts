@@ -37,7 +37,7 @@ interface SupabaseAuthUser {
 export function sessionFromUser(user: SupabaseAuthUser | null | undefined): AuthSession | null {
   if (!user) return null;
   const meta = user.app_metadata ?? {};
-  const role: AuthRole = meta.role === "admin" ? "admin" : "client";
+  const role: AuthRole = meta.role === "admin" ? "admin" : meta.role === "team" ? "team" : "client";
   return {
     userId: user.id,
     email: user.email ?? "",
@@ -82,20 +82,20 @@ export async function requireAdmin(): Promise<AuthSession> {
 }
 
 /** The single place that decides which category a request is allowed to
- *  see: admins get whatever they asked for (or the fallback), clients
+ *  see: admins/team get whatever they asked for (or the fallback), clients
  *  ALWAYS get their own assigned category regardless of what was
  *  requested - this is what actually stops a client from reading another
  *  brand's data by editing a URL or request body. */
 export function resolveCategory(session: AuthSession, requested: string | null | undefined, fallback = "cloudinary"): string {
-  if (session.role === "admin") return requested?.trim() || fallback;
+  if (session.role === "admin" || session.role === "team") return requested?.trim() || fallback;
   return session.category || fallback;
 }
 
 /** Which agent ids this session is allowed to see - every tracked agent for
- *  an admin, or only the ones explicitly granted for a client (none until
- *  an admin grants some via /admin/clients). */
+ *  an admin/team member, or only the ones explicitly granted for a client
+ *  (none until an admin grants some via /admin/clients). */
 export function resolveAllowedAgents(session: AuthSession): string[] {
-  if (session.role === "admin") return AGENT_REGISTRY.map((a) => a.id);
+  if (session.role === "admin" || session.role === "team") return AGENT_REGISTRY.map((a) => a.id);
   return session.allowedAgents ?? [];
 }
 

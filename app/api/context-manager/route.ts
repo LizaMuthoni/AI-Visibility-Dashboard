@@ -6,9 +6,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { getCategory, getEntities, getSessionsForContext, getFixes } from "@/lib/queries";
 import { getOverview, getAgents, getVisibility, getSources } from "@/lib/metrics";
 import { getEnv } from "@/lib/env";
-import { getOpenRouterClientForCategory, DEFAULT_OPENROUTER_MODEL } from "@/lib/openrouter";
+import { getOpenRouterClientForCategory, DEFAULT_OPENROUTER_MODEL, OPENROUTER_MODELS } from "@/lib/openrouter";
 import { requireCategory, authErrorResponse } from "@/lib/auth/session";
-import { exportReportToGoogleSheets } from "@/lib/reportExport";
+import { exportReportToGoogleSheets, exportReportToAirtable } from "@/lib/reportExport";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -30,6 +30,20 @@ function keywordsOf(text: string): string[] {
         .filter((w) => w.length > 2 && !STOPWORDS.has(w))
     )
   );
+}
+
+/** Reads a category's "Build Agent" custom persona/model (see
+ *  app/api/agents/custom/route.ts), if one has been configured - null
+ *  otherwise, including when Supabase isn't set up or the migration hasn't
+ *  been run yet, so this is always a safe no-op fallback. */
+async function getClientAgentConfig(category: string): Promise<{ name: string; persona: string; model: string | null } | null> {
+  if (!getEnv("SUPABASE_URL") || !getEnv("SUPABASE_SERVICE_ROLE_KEY")) return null;
+  try {
+    const { getClientAgent } = await import("@/lib/supabase");
+    return await getClientAgent(category);
+  } catch {
+    return null;
+  }
 }
 
 /** Naive keyword-overlap retrieval - scores each session by how many of the
@@ -109,8 +123,12 @@ export async function POST(req: NextRequest) {
   // keeps working even if the OpenRouter key is rate/cost-limited.
   const lowerMessage0 = message.toLowerCase();
   const actionVerb = /\b(export|download|send me|give me|get me|can i get|i need|i want|generate|create|pull)\b/;
-  const sheetsIntent = /\b(sheets?|spreadsheet)\b/.test(lowerMessage0) && (actionVerb.test(lowerMessage0) || /\bconnect\b/.test(lowerMessage0));
-  const exportIntent = !sheetsIntent && /\breport\b/.test(lowerMessage0) && actionVerb.test(lowerMessage0);
+  const sheetsIntent =
+    /\b(sheets?|spreadsheet)\b/.test(lowerMessage0) &&
+    !/\bairtable\b/.test(lowerMessage0) &&
+    (actionVerb.test(lowerMessage0) || /\bconnect\b/.test(lowerMessage0));
+  const airtableIntent = /\bairtable\b/.test(lowerMessage0) && (actionVerb.test(lowerMessage0) || /\bconnect\b/.test(lowerMessage0));
+  const exportIntent = !sheetsIntent && !airtableIntent && /\breport\b/.test(lowerMessage0) && actionVerb.test(lowerMessage0);
 
   async function saveExportTurn(replyText: string) {
     let resolvedSessionId = sessionId;
@@ -155,6 +173,31 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: false, error: result.error || "Failed to export to Google Sheets" }, { status: 500 });
   }
 
+  if (airtableIntent) {
+    const result = await exportReportToAirtable(category);
+    if (result.ok) {
+      const resolvedSessionId = await saveExportTurn("Your report is in Airtable now.");
+      return NextResponse.json({
+        ok: true,
+        answer: "Your report is ready in Airtable - open the base below.",
+        sources: [],
+        sessionId: resolvedSessionId,
+        report: { url: result.url, label: "Open Airtable base" },
+      });
+    }
+    const resolvedSessionId = await saveExportTurn(
+      result.needsConnect ? "Airtable isn't connected yet for this category." : "Failed to export to Airtable."
+    );
+    return NextResponse.json({
+      ok: true,
+      answer: result.needsConnect
+        ? "This category hasn't connected Airtable yet - connect it from Connect Tools (paste a Personal Access Token and base id), then ask again."
+        : `Couldn't export to Airtable: ${result.error}`,
+      sources: [],
+      sessionId: resolvedSessionId,
+    });
+  }
+
   if (exportIntent) {
     const format = /\bpdf\b/.test(lowerMessage0) ? "pdf" : "csv";
     const reportUrl = `/api/export/report?category=${encodeURIComponent(category)}&format=${format}`;
@@ -168,7 +211,7 @@ export async function POST(req: NextRequest) {
     });
   }
 
-  const [entities, relevant, overview, agentBreakdown, visibilityFull, sourcesFull, fixesFull] = await Promise.all([
+  const [entities, relevant, overview, agentBreakdown, visibilityFull, sourcesFull, fixesFull, clientAgent] = await Promise.all([
     getEntities(category),
     retrieveRelevantSessions(category, message),
     getOverview(category),
@@ -176,6 +219,7 @@ export async function POST(req: NextRequest) {
     getVisibility(category),
     getSources(category),
     getFixes(category),
+    getClientAgentConfig(category),
   ]);
   const visibility = visibilityFull.slice(0, 8);
   const topSources = sourcesFull.slice(0, 8);
@@ -213,7 +257,10 @@ export async function POST(req: NextRequest) {
     .filter(Boolean)
     .join("\n");
 
-  const systemPrompt = `You are Context Manager, a retrieval-augmented assistant embedded in the Agent Squared dashboard. Answer the user's question using ONLY the context below, which spans the Overview, Agents, Prompts, Competitors, Sources, Pages, Fix list, and Sessions views for this category. Cite specific sessions/agents/vendors by name when relevant. If the context doesn't contain enough information to answer, say so plainly instead of guessing.
+  const systemPrompt = `You are Context Manager, a retrieval-augmented assistant embedded in the Agent Squared dashboard. Answer the user's question using ONLY the context below, which spans the Overview, Agents, Prompts, Competitors, Sources, Pages, Fix list, and Sessions views for this category. Cite specific sessions/agents/vendors by name when relevant. If the context doesn't contain enough information to answer, say so plainly instead of guessing.${clientAgent ? `
+
+Additional persona/instructions configured for this client ("${clientAgent.name}") - follow these on top of the rules above:
+${clientAgent.persona}` : ""}
 
 CONTEXT:
 ${contextBlock}`;
@@ -252,8 +299,12 @@ ${contextBlock}`;
 
   try {
     const client = await getOpenRouterClientForCategory(category);
+    const model =
+      clientAgent?.model && clientAgent.model in OPENROUTER_MODELS
+        ? OPENROUTER_MODELS[clientAgent.model as keyof typeof OPENROUTER_MODELS]
+        : DEFAULT_OPENROUTER_MODEL;
     const response = await client.chat.completions.create({
-      model: DEFAULT_OPENROUTER_MODEL,
+      model,
       messages: [
         { role: "system", content: systemPrompt },
         ...history,

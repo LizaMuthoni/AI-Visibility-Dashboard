@@ -2,17 +2,24 @@
 
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Plug, CheckCircle2, X } from "lucide-react";
+import { Plug, CheckCircle2, X, Loader2 } from "lucide-react";
 
 interface Provider {
   id: string;
   name: string;
   description: string;
-  kind: "oauth" | "status";
+  kind: "oauth" | "status" | "apikey";
   configured: boolean;
   connected: boolean;
   accountLabel: string | null;
+  placeholder: string | null;
+  extraField: { label: string; placeholder: string } | null;
 }
+
+const APIKEY_SAVE_ENDPOINT: Record<string, string> = {
+  own_llm: "/api/fixes/own-llm",
+  airtable: "/api/fixes/airtable",
+};
 
 /** Compact "Connect tools" button + popover (sits beside Build Agent in the
  *  Context Manager footer). Slack starts a real OAuth flow that redirects
@@ -26,6 +33,11 @@ export default function ConnectToolsPanel({ category }: { category: string }) {
   const [providers, setProviders] = useState<Provider[]>([]);
   const [expanded, setExpanded] = useState(false);
   const [flash, setFlash] = useState<{ type: "success" | "error"; message: string } | null>(null);
+  const [apiKeyFormOpenFor, setApiKeyFormOpenFor] = useState<string | null>(null);
+  const [apiKeyValue, setApiKeyValue] = useState("");
+  const [apiKeyExtraValue, setApiKeyExtraValue] = useState("");
+  const [savingApiKey, setSavingApiKey] = useState(false);
+  const [apiKeyError, setApiKeyError] = useState<string | null>(null);
 
   function loadProviders() {
     fetch(`/api/integrations?category=${encodeURIComponent(category)}`)
@@ -68,6 +80,37 @@ export default function ConnectToolsPanel({ category }: { category: string }) {
     loadProviders();
   }
 
+  async function handleSaveApiKey(providerId: string) {
+    if (!apiKeyValue.trim() || savingApiKey) return;
+    setSavingApiKey(true);
+    setApiKeyError(null);
+    try {
+      const endpoint = APIKEY_SAVE_ENDPOINT[providerId];
+      const provider = providers.find((p) => p.id === providerId);
+      const body: Record<string, string> = { category, apiKey: apiKeyValue.trim() };
+      if (provider?.extraField) body.baseId = apiKeyExtraValue.trim();
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      const json = await res.json();
+      if (!res.ok || !json.ok) {
+        setApiKeyError(json?.error || "Failed to save key");
+        return;
+      }
+      setApiKeyValue("");
+      setApiKeyExtraValue("");
+      setApiKeyFormOpenFor(null);
+      setFlash({ type: "success", message: `Connected ${provider?.name ?? providerId}!` });
+      loadProviders();
+    } catch (err) {
+      setApiKeyError((err as Error).message);
+    } finally {
+      setSavingApiKey(false);
+    }
+  }
+
   const connectedCount = providers.filter((p) => p.connected).length;
 
   return (
@@ -80,7 +123,7 @@ export default function ConnectToolsPanel({ category }: { category: string }) {
         <Plug className="h-3.5 w-3.5" />
         Connect tools
         <span className="text-muted">
-          {connectedCount}/{providers.length || 5}
+          {connectedCount}/{providers.length || 7}
         </span>
       </button>
 
@@ -134,6 +177,63 @@ export default function ConnectToolsPanel({ category }: { category: string }) {
                       >
                         Disconnect
                       </button>
+                    ) : p.kind === "apikey" ? (
+                      apiKeyFormOpenFor === p.id ? (
+                        <div className="space-y-1.5">
+                          <input
+                            type="password"
+                            value={apiKeyValue}
+                            onChange={(e) => setApiKeyValue(e.target.value)}
+                            placeholder={p.placeholder ?? undefined}
+                            className="w-full rounded-md border border-border bg-surface px-2 py-1 text-[11px] text-ink outline-none focus:border-accent"
+                          />
+                          {p.extraField && (
+                            <input
+                              type="text"
+                              value={apiKeyExtraValue}
+                              onChange={(e) => setApiKeyExtraValue(e.target.value)}
+                              placeholder={p.extraField.placeholder}
+                              aria-label={p.extraField.label}
+                              className="w-full rounded-md border border-border bg-surface px-2 py-1 text-[11px] text-ink outline-none focus:border-accent"
+                            />
+                          )}
+                          {apiKeyError && <p className="text-[10px] text-warning">{apiKeyError}</p>}
+                          <div className="flex gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => handleSaveApiKey(p.id)}
+                              disabled={!apiKeyValue.trim() || (!!p.extraField && !apiKeyExtraValue.trim()) || savingApiKey}
+                              className="flex items-center gap-1 rounded-full bg-accent px-2.5 py-1 text-[11px] font-medium text-accent-ink hover:bg-accent/90 disabled:opacity-50"
+                            >
+                              {savingApiKey && <Loader2 className="h-3 w-3 animate-spin" />}
+                              Save
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setApiKeyFormOpenFor(null);
+                                setApiKeyError(null);
+                              }}
+                              className="rounded-full border border-border px-2.5 py-1 text-[11px] text-muted hover:text-ink"
+                            >
+                              Cancel
+                            </button>
+                          </div>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setApiKeyFormOpenFor(p.id);
+                            setApiKeyValue("");
+                            setApiKeyExtraValue("");
+                            setApiKeyError(null);
+                          }}
+                          className="inline-block rounded-full bg-accent px-2.5 py-1 text-[11px] font-medium text-accent-ink hover:bg-accent/90"
+                        >
+                          Connect
+                        </button>
+                      )
                     ) : p.configured ? (
                       <a
                         href={`/api/integrations/${p.id}/connect?category=${encodeURIComponent(category)}`}

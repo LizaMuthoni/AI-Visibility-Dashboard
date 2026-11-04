@@ -234,6 +234,7 @@ export default function ContextManagerChat({
             <Download className="h-3 w-3" /> Export PDF
           </a>
           <ExportToSheetsButton category={category} />
+          <ExportToAirtableButton category={category} />
         </div>
         <form
           onSubmit={(e) => {
@@ -356,6 +357,52 @@ function ExportToSheetsButton({ category }: { category: string }) {
       >
         <FileSpreadsheet className="h-3 w-3" />
         {busy ? "Exporting…" : "Export to Sheets"}
+      </button>
+      {error && <p className="absolute right-0 top-full mt-1 w-56 text-[10px] text-warning">{error}</p>}
+    </div>
+  );
+}
+
+/** "Export to Airtable" - same shape as ExportToSheetsButton but for the
+ *  "airtable" apikey provider (Personal Access Token + base id, connected
+ *  via Connect Tools - no OAuth app to configure). */
+function ExportToAirtableButton({ category }: { category: string }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function handleClick() {
+    if (busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/export/airtable", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ category }),
+      });
+      const json = await res.json();
+      if (!res.ok || !json.ok) {
+        setError(json?.needsConnect ? "Connect Airtable first (Connect Tools)" : json?.error || "Failed to export");
+        return;
+      }
+      window.open(json.url, "_blank", "noreferrer");
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="relative">
+      <button
+        type="button"
+        onClick={handleClick}
+        disabled={busy}
+        className="flex items-center gap-1 rounded-full border border-border bg-surface px-2.5 py-1 text-[11px] font-medium text-muted transition hover:border-accent hover:text-accent disabled:opacity-50"
+      >
+        <FileSpreadsheet className="h-3 w-3" />
+        {busy ? "Exporting…" : "Export to Airtable"}
       </button>
       {error && <p className="absolute right-0 top-full mt-1 w-56 text-[10px] text-warning">{error}</p>}
     </div>

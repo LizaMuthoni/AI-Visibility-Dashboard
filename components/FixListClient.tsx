@@ -6,6 +6,7 @@ import FixListRow, { STATUS_LABELS } from "./FixListRow";
 import FixDetailPanel, { FIX_DETAIL_TABS, type FixDetailTab } from "./FixDetailPanel";
 import SidePanel from "./SidePanel";
 import MultiSelect from "./MultiSelect";
+import RescueButton from "./RescueButton";
 import { TAG_LABELS } from "./TagChip";
 import type { FixRow } from "@/lib/queries";
 import type { FixChartData } from "./FixImpactChart";
@@ -80,6 +81,8 @@ export default function FixListClient({ fixes: initialFixes, brand, category, ch
         {filtered.length === 0 && <p className="px-4 py-6 text-center text-sm text-muted">No fixes match these filters.</p>}
       </div>
 
+      <RescueButton category={category} fixTitle={openFix?.title} />
+
       <SidePanel
         open={!!openFix}
         onClose={() => setOpenFixId(null)}
@@ -87,6 +90,7 @@ export default function FixListClient({ fixes: initialFixes, brand, category, ch
         tabs={FIX_DETAIL_TABS}
         activeTab={tab}
         onTabChange={(k) => setTab(k as FixDetailTab)}
+        width="wide"
       >
         {openFix && (
           <FixDetailPanel

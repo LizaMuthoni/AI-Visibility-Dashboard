@@ -113,6 +113,7 @@ export interface SupabaseCategoryRow {
   brand: string;
   brand_domain: string;
   config_json: string;
+  is_demo: boolean;
 }
 export interface SupabaseEntityRow {
   id: string;
@@ -207,7 +208,14 @@ export async function syncCategoryDataToSupabase(data: {
 }): Promise<void> {
   const { category, entities, sessions, mentions, sources, verticals, questions, domainTags, fixes } = data;
 
-  const { error: catErr } = await supabase.from("categories").upsert(category, { onConflict: "slug" });
+  let { error: catErr } = await supabase.from("categories").upsert(category, { onConflict: "slug" });
+  if (catErr && /is_demo/.test(catErr.message)) {
+    // The is_demo migration hasn't been run against this Supabase project
+    // yet - fall back to syncing without it rather than failing the whole
+    // ingest for every category until someone remembers to run it.
+    const { is_demo: _unused, ...withoutIsDemo } = category;
+    ({ error: catErr } = await supabase.from("categories").upsert(withoutIsDemo, { onConflict: "slug" }));
+  }
   if (catErr) throw new Error(`Failed to sync category ${category.slug}: ${catErr.message}`);
 
   await supabase.from("mentions").delete().eq("category", category.slug);
@@ -424,6 +432,14 @@ export async function saveIntegration(
   if (error) throw new Error(`Failed to save ${provider} connection: ${error.message}`);
 }
 
+/** All categories that have connected their own LLM key, for the admin
+ *  clients table's adoption indicator - one query instead of one per row. */
+export async function listOwnLlmConnectedCategories(): Promise<Set<string>> {
+  const { data, error } = await supabase.from("integrations").select("category").eq("provider", "own_llm");
+  if (error) throw new Error(`Failed to list own_llm connections: ${error.message}`);
+  return new Set((data ?? []).map((r) => r.category as string));
+}
+
 export async function listConnectedProviders(category: string): Promise<Record<string, { account_label: string | null; connected_at: string }>> {
   const { data, error } = await supabase
     .from("integrations")
@@ -473,6 +489,52 @@ export async function getIntegrationTokens(
   const row = data?.[0];
   if (!row) return null;
   return { access_token: row.access_token as string, refresh_token: (row.refresh_token as string | null) ?? null };
+}
+
+// ---------------------------------------------------------------------------
+// Client agents - "Build Agent" in Context Manager: a custom chat persona
+// (system prompt addition + optional model override) per category.
+// ---------------------------------------------------------------------------
+
+export interface ClientAgentConfig {
+  name: string;
+  persona: string;
+  model: string | null;
+  updated_at: string;
+}
+
+/** Null if this category hasn't built a custom agent yet - callers should
+ *  fall back to the platform default persona/model in that case. Also
+ *  returns null (instead of throwing) if the client_agents table doesn't
+ *  exist yet, so this stays a no-op until the migration is run. */
+export async function getClientAgent(category: string): Promise<ClientAgentConfig | null> {
+  const { data, error } = await supabase
+    .from("client_agents")
+    .select("name, persona, model, updated_at")
+    .eq("category", category)
+    .limit(1);
+  if (error) return null;
+  const row = data?.[0];
+  if (!row) return null;
+  return {
+    name: row.name as string,
+    persona: row.persona as string,
+    model: (row.model as string | null) ?? null,
+    updated_at: row.updated_at as string,
+  };
+}
+
+export async function saveClientAgent(category: string, name: string, persona: string, model: string | null): Promise<void> {
+  const { error } = await supabase.from("client_agents").upsert(
+    { category, name, persona, model, updated_at: new Date().toISOString() },
+    { onConflict: "category" }
+  );
+  if (error) throw new Error(`Failed to save agent config: ${error.message}`);
+}
+
+export async function deleteClientAgent(category: string): Promise<void> {
+  const { error } = await supabase.from("client_agents").delete().eq("category", category);
+  if (error) throw new Error(`Failed to reset agent config: ${error.message}`);
 }
 
 // ---------------------------------------------------------------------------

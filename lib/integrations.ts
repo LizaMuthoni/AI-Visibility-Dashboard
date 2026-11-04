@@ -10,7 +10,7 @@
 // honestly show "Coming soon" instead of faking a connection.
 import { getEnv } from "./env";
 
-export type IntegrationProvider = "claude" | "codex" | "mcp" | "vscode" | "slack" | "google_sheets";
+export type IntegrationProvider = "claude" | "codex" | "mcp" | "vscode" | "slack" | "google_sheets" | "own_llm" | "airtable";
 
 interface BaseIntegrationConfig {
   id: IntegrationProvider;
@@ -38,7 +38,20 @@ export interface StatusIntegrationConfig extends BaseIntegrationConfig {
   statusEnv?: string;
 }
 
-export type IntegrationConfig = OAuthIntegrationConfig | StatusIntegrationConfig;
+/** A provider connected by pasting a secret (not OAuth, not a server-config
+ *  status check) - "own_llm" (a client's own OpenRouter key) and "airtable"
+ *  (a Personal Access Token, optionally with a second field like a base
+ *  id). Always shown and always available to connect - there's no
+ *  server-side client id/secret prerequisite like OAuth providers have. */
+export interface ApiKeyIntegrationConfig extends BaseIntegrationConfig {
+  kind: "apikey";
+  placeholder: string;
+  /** A second pasted value this provider needs alongside the key (e.g.
+   *  Airtable's base id) - omitted for single-field providers like own_llm. */
+  extraField?: { label: string; placeholder: string };
+}
+
+export type IntegrationConfig = OAuthIntegrationConfig | StatusIntegrationConfig | ApiKeyIntegrationConfig;
 
 export const INTEGRATIONS: Record<IntegrationProvider, IntegrationConfig> = {
   claude: {
@@ -93,6 +106,21 @@ export const INTEGRATIONS: Record<IntegrationProvider, IntegrationConfig> = {
     // Needed to get a refresh_token back from Google on the first consent.
     extraAuthorizeParams: { access_type: "offline", prompt: "consent" },
   },
+  own_llm: {
+    id: "own_llm",
+    kind: "apikey",
+    name: "Your own LLM",
+    description: "Run chat and fixes on your own OpenRouter key instead of the shared platform key - unlimited by our usage caps.",
+    placeholder: "sk-or-v1-…",
+  },
+  airtable: {
+    id: "airtable",
+    kind: "apikey",
+    name: "Airtable",
+    description: "Export reports straight into an Airtable base - paste a Personal Access Token and the base id.",
+    placeholder: "pat…",
+    extraField: { label: "Base ID", placeholder: "app…" },
+  },
 };
 
 export function isIntegrationProvider(value: string): value is IntegrationProvider {
@@ -107,6 +135,10 @@ export function isProviderConfigured(provider: IntegrationProvider): boolean {
   const cfg = INTEGRATIONS[provider];
   if (cfg.kind === "oauth") {
     return !!(getEnv(cfg.clientIdEnv) && getEnv(cfg.clientSecretEnv));
+  }
+  if (cfg.kind === "apikey") {
+    // No server-side prerequisite - a client can always paste their own key.
+    return true;
   }
   return !!(cfg.statusEnv && getEnv(cfg.statusEnv));
 }

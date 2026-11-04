@@ -47,6 +47,11 @@ CREATE TABLE IF NOT EXISTS categories (
   config_json   TEXT NOT NULL
 );
 
+-- Differentiates seeded/demo categories from real, paying clients (added
+-- after the first real client, Canva, came on board) - re-running this
+-- file on an already-created table adds the column without data loss.
+ALTER TABLE categories ADD COLUMN IF NOT EXISTS is_demo BOOLEAN NOT NULL DEFAULT true;
+
 CREATE TABLE IF NOT EXISTS entities (
   id            TEXT NOT NULL,
   category      TEXT NOT NULL REFERENCES categories(slug) ON DELETE CASCADE,
@@ -447,4 +452,23 @@ CREATE TABLE IF NOT EXISTS auth_events (
 CREATE INDEX IF NOT EXISTS idx_auth_events_occurred ON auth_events(occurred_at DESC);
 
 ALTER TABLE auth_events ENABLE ROW LEVEL SECURITY;
+-- No policies: service-role only, same reasoning as client_accounts above.
+
+-- ---------------------------------------------------------------------------
+-- Client agents - "Build Agent" in Context Manager lets the team configure
+-- a custom chat persona (system prompt addition + model override) per
+-- category, so a client's Context Manager answers can sound/behave how the
+-- team wants instead of the one shared default. One row per category.
+-- ---------------------------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS client_agents (
+  category      TEXT PRIMARY KEY REFERENCES categories(slug) ON DELETE CASCADE,
+  name          TEXT NOT NULL DEFAULT 'Custom agent',
+  persona       TEXT NOT NULL DEFAULT '',
+  model         TEXT,
+  created_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at    TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+ALTER TABLE client_agents ENABLE ROW LEVEL SECURITY;
 -- No policies: service-role only, same reasoning as client_accounts above.
