@@ -2,6 +2,7 @@ import PageHeader from "@/components/PageHeader";
 import EmptyState from "@/components/EmptyState";
 import ContextManagerHarness from "@/components/ContextManagerHarness";
 import { getCategory } from "@/lib/queries";
+import { getSession, resolveAllowedAgents } from "@/lib/auth/session";
 
 export default async function ContextManagerPage({
   searchParams,
@@ -9,7 +10,8 @@ export default async function ContextManagerPage({
   searchParams: Promise<{ category?: string }>;
 }) {
   const { category = "cloudinary" } = await searchParams;
-  const categoryRow = await getCategory(category);
+  const [categoryRow, session] = await Promise.all([getCategory(category), getSession()]);
+  const allowedAgentIds = session ? resolveAllowedAgents(session) : [];
 
   return (
     <div className="flex h-full min-h-0 flex-col p-8">
@@ -23,7 +25,7 @@ export default async function ContextManagerPage({
         <EmptyState title="No data yet" message="Ingest sessions for this category first." />
       ) : (
         <div className="min-h-0 flex-1">
-          <ContextManagerHarness category={category} brand={categoryRow.brand} />
+          <ContextManagerHarness category={category} brand={categoryRow.brand} allowedAgentIds={allowedAgentIds} />
         </div>
       )}
     </div>

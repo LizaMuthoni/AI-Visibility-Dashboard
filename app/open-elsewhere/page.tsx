@@ -1,10 +1,8 @@
-import Link from "next/link";
 import PageHeader from "@/components/PageHeader";
 import FilterChips from "@/components/FilterChips";
 import EmptyState from "@/components/EmptyState";
 import { TableContainer, THead, TBody, TR, TH, TD } from "@/components/Table";
 import OpenElsewhereButtons from "@/components/OpenElsewhereButtons";
-import { getVisibilityByQuestion } from "@/lib/metrics";
 import { getVerticals, getQuestions } from "@/lib/queries";
 
 export default async function OpenElsewherePage({
@@ -15,8 +13,6 @@ export default async function OpenElsewherePage({
   const { category = "cloudinary", vertical } = await searchParams;
 
   const verticals = await getVerticals(category);
-  const byQuestion = await getVisibilityByQuestion(category);
-  const byQuestionMap = new Map(byQuestion.map((q) => [q.question_id, q]));
   const questions = await getQuestions(category, vertical);
 
   const questionsByVertical = new Map<string, typeof questions>();
@@ -40,7 +36,7 @@ export default async function OpenElsewherePage({
     <div className="p-8">
       <PageHeader
         title="Open Elsewhere"
-        meta="Run this category's buyer questions in your own Claude or ChatGPT account, and compare the answer to what our agents found."
+        meta="Run this category's buyer questions in your own Claude, ChatGPT, or another LLM."
       />
 
       <div className="mb-6 rounded-lg border border-border bg-surface p-4">
@@ -48,7 +44,7 @@ export default async function OpenElsewherePage({
         <ol className="list-decimal space-y-0.5 pl-4 text-xs text-muted">
           <li>Pick a question below and click Claude or ChatGPT - we copy the prompt and open the chat in a new tab.</li>
           <li>Paste (Ctrl/Cmd+V) into the message box and send it.</li>
-          <li>Click "Our result" to see what our agents found for the same question, and compare.</li>
+          <li>Want a different model? Click "More" for Gemini, Perplexity, Grok, DeepSeek, and Mistral.</li>
         </ol>
       </div>
 
@@ -70,13 +66,11 @@ export default async function OpenElsewherePage({
                   <THead>
                     <TR>
                       <TH>Prompt</TH>
-                      <TH className="w-44">Try it</TH>
-                      <TH className="w-28">Our result</TH>
+                      <TH className="w-64">Try it</TH>
                     </TR>
                   </THead>
                   <TBody>
                     {qs.map((q) => {
-                      const sessionId = byQuestionMap.get(q.id)?.phrasings.a?.session_id;
                       return (
                         <TR key={q.id}>
                           <TD className="max-w-md text-xs text-ink" title={q.phrasing_a ?? undefined}>
@@ -84,18 +78,6 @@ export default async function OpenElsewherePage({
                           </TD>
                           <TD>
                             {q.phrasing_a && <OpenElsewhereButtons prompt={q.phrasing_a} compact />}
-                          </TD>
-                          <TD>
-                            {sessionId ? (
-                              <Link
-                                href={`/sessions/${sessionId}?category=${category}`}
-                                className="text-xs font-medium text-accent hover:underline"
-                              >
-                                Our result
-                              </Link>
-                            ) : (
-                              <span className="text-xs text-muted">no session</span>
-                            )}
                           </TD>
                         </TR>
                       );

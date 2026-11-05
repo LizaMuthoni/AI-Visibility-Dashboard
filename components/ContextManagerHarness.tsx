@@ -17,6 +17,10 @@ import {
   TrendingUp,
   Wrench,
   Pin,
+  X,
+  Pencil,
+  Trash2,
+  SlidersHorizontal,
 } from "lucide-react";
 import ContextManagerChat from "./ContextManagerChat";
 import ConnectToolsPanel from "./ConnectToolsPanel";
@@ -65,6 +69,22 @@ interface RecentStats {
 interface ProjectItem {
   id: string;
   name: string;
+  created_at: string;
+}
+
+interface AgentItem {
+  id: string;
+  name: string;
+  persona: string;
+  model: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+interface SheetItem {
+  id: number;
+  title: string;
+  url: string;
   created_at: string;
 }
 
@@ -120,7 +140,15 @@ function SidebarSection({
   );
 }
 
-export default function ContextManagerHarness({ category, brand }: { category: string; brand: string }) {
+export default function ContextManagerHarness({
+  category,
+  brand,
+  allowedAgentIds = [],
+}: {
+  category: string;
+  brand: string;
+  allowedAgentIds?: string[];
+}) {
   const [view, setView] = useState<"workspace" | "analytics">("workspace");
   const [recent, setRecent] = useState<RecentSession[]>([]);
   const [recentStats, setRecentStats] = useState<RecentStats>({ total: 0, thisWeek: 0, mostActive: null });
@@ -138,6 +166,8 @@ export default function ContextManagerHarness({ category, brand }: { category: s
   const [newProjectName, setNewProjectName] = useState("");
   const [buildAgentOpen, setBuildAgentOpen] = useState(false);
   const [buildAgentMsg, setBuildAgentMsg] = useState<string | null>(null);
+  const [agents, setAgents] = useState<AgentItem[]>([]);
+  const [editingAgentId, setEditingAgentId] = useState<string | null>(null);
   const [agentName, setAgentName] = useState("");
   const [agentPersona, setAgentPersona] = useState("");
   const [agentModel, setAgentModel] = useState("");
@@ -145,10 +175,28 @@ export default function ContextManagerHarness({ category, brand }: { category: s
   const [agentSaving, setAgentSaving] = useState(false);
   const [agentError, setAgentError] = useState<string | null>(null);
   const [pendingPrompt, setPendingPrompt] = useState<string | null>(null);
+  const [sheets, setSheets] = useState<SheetItem[]>([]);
+  // Mutually exclusive "what is this chat scoped to" - a custom agent
+  // persona, or a project. Shown as a dismissible pill above the chatbox;
+  // the Recent list also re-scopes to whichever one is active.
+  const [activeAgentId, setActiveAgentId] = useState<string | null>(null);
+  const [activeProjectId, setActiveProjectId] = useState<string | null>(null);
+  const [preferencesOpen, setPreferencesOpen] = useState(false);
+  const [prefTone, setPrefTone] = useState("");
+  const [prefCompetitors, setPrefCompetitors] = useState("");
+  const [prefNotes, setPrefNotes] = useState("");
+  const [prefSaving, setPrefSaving] = useState(false);
+  const [prefMsg, setPrefMsg] = useState<string | null>(null);
+
+  const activeAgent = agents.find((a) => a.id === activeAgentId) ?? null;
+  const activeProject = projects.find((p) => p.id === activeProjectId) ?? null;
 
   const loadRecent = useCallback(() => {
     setLoadingRecent(true);
-    fetch(`/api/context-manager/sessions?category=${encodeURIComponent(category)}`)
+    const params = new URLSearchParams({ category });
+    if (activeAgentId) params.set("agentId", activeAgentId);
+    if (activeProjectId) params.set("projectId", activeProjectId);
+    fetch(`/api/context-manager/sessions?${params.toString()}`)
       .then((res) => res.json())
       .then((json) => {
         setRecent(json?.sessions ?? []);
@@ -159,7 +207,7 @@ export default function ContextManagerHarness({ category, brand }: { category: s
         setRecentStats({ total: 0, thisWeek: 0, mostActive: null });
       })
       .finally(() => setLoadingRecent(false));
-  }, [category]);
+  }, [category, activeAgentId, activeProjectId]);
 
   const loadTechStack = useCallback(() => {
     fetch(`/api/context-manager/tech-stack?category=${encodeURIComponent(category)}`)
@@ -182,15 +230,39 @@ export default function ContextManagerHarness({ category, brand }: { category: s
       .catch(() => setDocuments([]));
   }, [category]);
 
+  const loadAgents = useCallback(() => {
+    fetch(`/api/agents/custom?category=${encodeURIComponent(category)}`)
+      .then((res) => res.json())
+      .then((json) => setAgents(json?.agents ?? []))
+      .catch(() => setAgents([]));
+  }, [category]);
+
+  const loadSheets = useCallback(() => {
+    fetch(`/api/context-manager/sheets?category=${encodeURIComponent(category)}`)
+      .then((res) => res.json())
+      .then((json) => setSheets(json?.sheets ?? []))
+      .catch(() => setSheets([]));
+  }, [category]);
+
   useEffect(() => {
     setActiveSessionId(null);
     setInitialMessages([]);
     setChatKey((k) => k + 1);
-    loadRecent();
+    setActiveAgentId(null);
+    setActiveProjectId(null);
     loadProjects();
     loadDocuments();
     loadTechStack();
-  }, [category, loadRecent, loadProjects, loadDocuments, loadTechStack]);
+    loadAgents();
+    loadSheets();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [category, loadProjects, loadDocuments, loadTechStack, loadAgents, loadSheets]);
+
+  // Re-scope the Recent list whenever the active agent/project changes
+  // (loadRecent itself depends on both, so this re-runs it on toggle).
+  useEffect(() => {
+    loadRecent();
+  }, [loadRecent]);
 
   function handleProposeStack() {
     setPendingPrompt(
@@ -205,6 +277,24 @@ export default function ContextManagerHarness({ category, brand }: { category: s
     setChatKey((k) => k + 1);
   }
 
+  function handleClearScope() {
+    setActiveAgentId(null);
+    setActiveProjectId(null);
+    handleNewChat();
+  }
+
+  function handleActivateAgent(agentId: string) {
+    setActiveProjectId(null);
+    setActiveAgentId(agentId);
+    handleNewChat();
+  }
+
+  function handleActivateProject(projectId: string) {
+    setActiveAgentId(null);
+    setActiveProjectId(projectId);
+    handleNewChat();
+  }
+
   async function handleOpenSession(id: string) {
     setView("workspace");
     if (id === activeSessionId) return;
@@ -212,6 +302,8 @@ export default function ContextManagerHarness({ category, brand }: { category: s
     const json = await res.json();
     setInitialMessages(json?.messages ?? []);
     setActiveSessionId(id);
+    setActiveAgentId(json?.agentId ?? null);
+    setActiveProjectId(json?.projectId ?? null);
     setChatKey((k) => k + 1);
   }
 
@@ -237,19 +329,22 @@ export default function ContextManagerHarness({ category, brand }: { category: s
   }
 
   function handleBuildAgent() {
-    setBuildAgentOpen(true);
+    setEditingAgentId(null);
+    setAgentName("");
+    setAgentPersona("");
+    setAgentModel("");
     setAgentError(null);
-    setAgentLoading(true);
-    fetch(`/api/agents/custom?category=${encodeURIComponent(category)}`)
-      .then((res) => res.json())
-      .then((json) => {
-        const agent = json?.agent;
-        setAgentName(agent?.name ?? "");
-        setAgentPersona(agent?.persona ?? "");
-        setAgentModel(agent?.model ?? "");
-      })
-      .catch(() => {})
-      .finally(() => setAgentLoading(false));
+    setAgentLoading(false);
+    setBuildAgentOpen(true);
+  }
+
+  function handleEditAgent(agent: AgentItem) {
+    setEditingAgentId(agent.id);
+    setAgentName(agent.name);
+    setAgentPersona(agent.persona);
+    setAgentModel(agent.model ?? "");
+    setAgentError(null);
+    setBuildAgentOpen(true);
   }
 
   async function handleSaveAgent() {
@@ -261,9 +356,15 @@ export default function ContextManagerHarness({ category, brand }: { category: s
     setAgentError(null);
     try {
       const res = await fetch("/api/agents/custom", {
-        method: "POST",
+        method: editingAgentId ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ category, name: agentName, persona: agentPersona, model: agentModel || null }),
+        body: JSON.stringify({
+          category,
+          id: editingAgentId ?? undefined,
+          name: agentName || "Custom agent",
+          persona: agentPersona,
+          model: agentModel || null,
+        }),
       });
       const json = await res.json();
       if (!res.ok || !json.ok) {
@@ -271,7 +372,15 @@ export default function ContextManagerHarness({ category, brand }: { category: s
         return;
       }
       setBuildAgentOpen(false);
-      setBuildAgentMsg(`"${agentName || "Custom agent"}" is now live for this client's chat.`);
+      loadAgents();
+      const savedName = agentName || "Custom agent";
+      if (!editingAgentId && json.agent?.id) {
+        // Brand-new agent - jump straight into chatting with it instead of
+        // leaving it to "disappear" back into a list the client has to
+        // remember to go find.
+        handleActivateAgent(json.agent.id);
+      }
+      setBuildAgentMsg(`"${savedName}" is ready${!editingAgentId ? " - start chatting below." : "."}`);
       setTimeout(() => setBuildAgentMsg(null), 5000);
     } catch (err) {
       setAgentError((err as Error).message);
@@ -280,18 +389,43 @@ export default function ContextManagerHarness({ category, brand }: { category: s
     }
   }
 
-  async function handleResetAgent() {
-    setAgentSaving(true);
+  async function handleDeleteAgent(agentId: string) {
+    await fetch(`/api/agents/custom?category=${encodeURIComponent(category)}&id=${encodeURIComponent(agentId)}`, {
+      method: "DELETE",
+    });
+    if (activeAgentId === agentId) handleClearScope();
+    loadAgents();
+  }
+
+  function handleOpenPreferences() {
+    setPrefMsg(null);
+    setPreferencesOpen(true);
+    fetch(`/api/context-manager/preferences?category=${encodeURIComponent(category)}`)
+      .then((res) => res.json())
+      .then((json) => {
+        setPrefTone(json?.preferences?.tone ?? "");
+        setPrefCompetitors(json?.preferences?.priority_competitors ?? "");
+        setPrefNotes(json?.preferences?.notes ?? "");
+      })
+      .catch(() => {});
+  }
+
+  async function handleSavePreferences() {
+    setPrefSaving(true);
+    setPrefMsg(null);
     try {
-      await fetch(`/api/agents/custom?category=${encodeURIComponent(category)}`, { method: "DELETE" });
-      setAgentName("");
-      setAgentPersona("");
-      setAgentModel("");
-      setBuildAgentOpen(false);
-      setBuildAgentMsg("Reverted to the default agent.");
-      setTimeout(() => setBuildAgentMsg(null), 4000);
+      const res = await fetch("/api/context-manager/preferences", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ category, tone: prefTone, priorityCompetitors: prefCompetitors, notes: prefNotes }),
+      });
+      const json = await res.json();
+      if (res.ok && json.ok) {
+        setPrefMsg("Saved - every answer will take this into account.");
+        setTimeout(() => setPreferencesOpen(false), 1200);
+      }
     } finally {
-      setAgentSaving(false);
+      setPrefSaving(false);
     }
   }
 
@@ -376,8 +510,71 @@ export default function ContextManagerHarness({ category, brand }: { category: s
             ) : (
               <div className="space-y-0.5">
                 {projects.map((p) => (
-                  <div key={p.id} className="truncate rounded px-2 py-1.5 text-sm text-ink" title={p.name}>
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => handleActivateProject(p.id)}
+                    className={`block w-full truncate rounded px-2 py-1.5 text-left text-sm transition ${
+                      activeProjectId === p.id ? "bg-accent-soft font-medium text-accent" : "text-ink hover:bg-bg"
+                    }`}
+                    title={p.name}
+                  >
                     {p.name}
+                  </button>
+                ))}
+              </div>
+            )}
+          </SidebarSection>
+
+          <SidebarSection
+            icon={Bot}
+            title="Agents"
+            action={
+              <button
+                type="button"
+                onClick={handleBuildAgent}
+                className="text-muted transition hover:text-accent"
+                aria-label="Build agent"
+              >
+                <Plus className="h-3.5 w-3.5" />
+              </button>
+            }
+          >
+            {agents.length === 0 ? (
+              <p className="px-2 text-xs text-muted">No agents built for {brand} yet.</p>
+            ) : (
+              <div className="space-y-0.5">
+                {agents.map((a) => (
+                  <div
+                    key={a.id}
+                    className={`group flex items-center gap-1 rounded px-2 py-1.5 text-sm transition ${
+                      activeAgentId === a.id ? "bg-accent-soft font-medium text-accent" : "text-ink hover:bg-bg"
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => handleActivateAgent(a.id)}
+                      className="min-w-0 flex-1 truncate text-left"
+                      title={a.persona}
+                    >
+                      {a.name}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleEditAgent(a)}
+                      className="shrink-0 text-muted opacity-0 transition hover:text-accent group-hover:opacity-100"
+                      aria-label={`Edit ${a.name}`}
+                    >
+                      <Pencil className="h-3 w-3" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteAgent(a.id)}
+                      className="shrink-0 text-muted opacity-0 transition hover:text-warning group-hover:opacity-100"
+                      aria-label={`Delete ${a.name}`}
+                    >
+                      <Trash2 className="h-3 w-3" />
+                    </button>
                   </div>
                 ))}
               </div>
@@ -385,7 +582,24 @@ export default function ContextManagerHarness({ category, brand }: { category: s
           </SidebarSection>
 
           <SidebarSection icon={ListChecks} title="Sheets" defaultOpen={false}>
-            <p className="px-2 text-xs text-muted">No sheets for {brand} yet.</p>
+            {sheets.length === 0 ? (
+              <p className="px-2 text-xs text-muted">No sheets for {brand} yet - export one from the chat footer.</p>
+            ) : (
+              <div className="space-y-0.5">
+                {sheets.map((s) => (
+                  <a
+                    key={s.id}
+                    href={s.url}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    className="block truncate rounded px-2 py-1.5 text-xs text-muted transition hover:bg-bg hover:text-accent"
+                    title={s.title}
+                  >
+                    {s.title}
+                  </a>
+                ))}
+              </div>
+            )}
           </SidebarSection>
 
           <SidebarSection icon={FileText} title="Documents">
@@ -394,9 +608,16 @@ export default function ContextManagerHarness({ category, brand }: { category: s
             ) : (
               <div className="space-y-0.5">
                 {documents.slice(0, 8).map((d) => (
-                  <div key={d.domain} className="truncate rounded px-2 py-1.5 text-xs text-muted" title={d.url}>
+                  <a
+                    key={d.domain}
+                    href={d.url}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    className="block truncate rounded px-2 py-1.5 text-xs text-muted transition hover:bg-bg hover:text-accent"
+                    title={d.url}
+                  >
                     {d.domain}
-                  </div>
+                  </a>
                 ))}
               </div>
             )}
@@ -490,6 +711,22 @@ export default function ContextManagerHarness({ category, brand }: { category: s
         ) : (
           <div className="flex min-h-0 flex-col gap-2">
             <h2 className="text-center text-3xl font-semibold tracking-tight text-ink">What do you want to know?</h2>
+            {(activeAgent || activeProject) && (
+              <div className="mx-auto flex items-center gap-1.5 rounded-full border border-accent/30 bg-accent-soft px-3 py-1 text-xs font-medium text-accent">
+                {activeAgent ? (
+                  <>
+                    <Bot className="h-3 w-3" /> Chatting as {activeAgent.name}
+                  </>
+                ) : (
+                  <>
+                    <Folder className="h-3 w-3" /> In project: {activeProject?.name}
+                  </>
+                )}
+                <button type="button" onClick={handleClearScope} aria-label="Clear" className="text-accent/70 hover:text-accent">
+                  <X className="h-3 w-3" />
+                </button>
+              </div>
+            )}
             <div className="min-h-0 flex-1">
               <ContextManagerChat
                 key={chatKey}
@@ -502,6 +739,8 @@ export default function ContextManagerHarness({ category, brand }: { category: s
                 onPrefillConsumed={() => setPendingPrompt(null)}
                 suggestionChips={EXAMPLE_PROMPTS}
                 rotatingPlaceholders={EXAMPLE_PROMPTS.map((p) => p.prompt)}
+                agentId={activeAgentId}
+                projectId={activeProjectId}
               />
             </div>
 
@@ -521,6 +760,14 @@ export default function ContextManagerHarness({ category, brand }: { category: s
               >
                 <Bot className="h-3.5 w-3.5" />
                 Build Agent
+              </button>
+              <button
+                type="button"
+                onClick={handleOpenPreferences}
+                className="flex items-center gap-1.5 rounded-lg border border-border bg-surface px-3 py-2 text-xs font-medium text-ink transition hover:border-accent hover:text-accent"
+              >
+                <SlidersHorizontal className="h-3.5 w-3.5" />
+                Preferences
               </button>
               <ConnectToolsPanel category={category} />
               {buildAgentMsg && <span className="text-xs text-muted">{buildAgentMsg}</span>}
@@ -544,7 +791,7 @@ export default function ContextManagerHarness({ category, brand }: { category: s
             <div className="mb-3 flex items-center justify-between">
               <h3 className="flex items-center gap-1.5 text-sm font-semibold text-ink">
                 <Bot className="h-4 w-4" />
-                Build Agent for {brand}
+                {editingAgentId ? "Edit agent" : `Build Agent for ${brand}`}
               </h3>
               <button
                 type="button"
@@ -560,8 +807,8 @@ export default function ContextManagerHarness({ category, brand }: { category: s
             ) : (
               <div className="space-y-3">
                 <p className="text-xs text-muted">
-                  Configure a custom persona and model for this client's Context Manager chat - it applies on top
-                  of the default behavior for every answer in this category.
+                  Configure a custom persona and model - once saved you can chat with it right away, and find it
+                  again anytime in the Agents list with its own conversation history.
                 </p>
                 <div className="space-y-1">
                   <label className="text-xs font-medium text-ink">Agent name</label>
@@ -590,23 +837,35 @@ export default function ContextManagerHarness({ category, brand }: { category: s
                     className="w-full rounded-md border border-border bg-bg px-2.5 py-1.5 text-sm text-ink outline-none focus:border-accent"
                   >
                     <option value="">Use platform default</option>
-                    {AGENT_REGISTRY.map((a) => (
+                    {AGENT_REGISTRY.filter((a) => allowedAgentIds.includes(a.id)).map((a) => (
                       <option key={a.id} value={a.id}>
                         {a.label} ({a.vendor})
                       </option>
                     ))}
                   </select>
+                  {allowedAgentIds.length === 0 && (
+                    <p className="text-[11px] text-muted">
+                      No agents are granted to this account yet - leave this as the platform default.
+                    </p>
+                  )}
                 </div>
                 {agentError && <p className="text-xs text-warning">{agentError}</p>}
                 <div className="flex items-center justify-between gap-2 pt-1">
-                  <button
-                    type="button"
-                    onClick={handleResetAgent}
-                    disabled={agentSaving}
-                    className="rounded-full border border-border px-3 py-1.5 text-xs text-muted transition hover:text-ink disabled:opacity-50"
-                  >
-                    Reset to default
-                  </button>
+                  {editingAgentId ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setBuildAgentOpen(false);
+                        handleDeleteAgent(editingAgentId);
+                      }}
+                      disabled={agentSaving}
+                      className="rounded-full border border-border px-3 py-1.5 text-xs text-warning transition hover:bg-warning-soft disabled:opacity-50"
+                    >
+                      Delete agent
+                    </button>
+                  ) : (
+                    <span />
+                  )}
                   <div className="flex gap-1.5">
                     <button
                       type="button"
@@ -622,12 +881,95 @@ export default function ContextManagerHarness({ category, brand }: { category: s
                       disabled={agentSaving}
                       className="rounded-full bg-accent px-3 py-1.5 text-xs font-medium text-accent-ink transition hover:bg-accent/90 disabled:opacity-50"
                     >
-                      {agentSaving ? "Saving…" : "Save agent"}
+                      {agentSaving ? "Saving…" : editingAgentId ? "Save changes" : "Build agent"}
                     </button>
                   </div>
                 </div>
               </div>
             )}
+          </div>
+        </>
+      )}
+
+      {preferencesOpen && (
+        <>
+          <div
+            className="fixed inset-0 z-40 bg-black/30"
+            onClick={() => !prefSaving && setPreferencesOpen(false)}
+            aria-hidden="true"
+          />
+          <div
+            role="dialog"
+            aria-label="Preferences"
+            className="fixed left-1/2 top-1/2 z-50 w-full max-w-md -translate-x-1/2 -translate-y-1/2 rounded-lg border border-border bg-surface p-4 shadow-2xl"
+          >
+            <div className="mb-3 flex items-center justify-between">
+              <h3 className="flex items-center gap-1.5 text-sm font-semibold text-ink">
+                <SlidersHorizontal className="h-4 w-4" />
+                Preferences for {brand}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setPreferencesOpen(false)}
+                className="rounded-md p-1 text-muted transition hover:bg-bg hover:text-ink"
+                aria-label="Close"
+              >
+                ×
+              </button>
+            </div>
+            <p className="mb-3 text-xs text-muted">
+              Applied to every Context Manager answer for this category, regardless of which agent (if any) is
+              active - a lightweight memory layer across sessions.
+            </p>
+            <div className="space-y-3">
+              <div className="space-y-1">
+                <label className="text-xs font-medium text-ink">Tone</label>
+                <input
+                  value={prefTone}
+                  onChange={(e) => setPrefTone(e.target.value)}
+                  placeholder="e.g. Confident and concise, avoid hedging"
+                  className="w-full rounded-md border border-border bg-bg px-2.5 py-1.5 text-sm text-ink placeholder-muted outline-none focus:border-accent"
+                />
+              </div>
+              <div className="space-y-1">
+                <label className="text-xs font-medium text-ink">Competitors to prioritize</label>
+                <input
+                  value={prefCompetitors}
+                  onChange={(e) => setPrefCompetitors(e.target.value)}
+                  placeholder="e.g. Focus comparisons on Figma and Adobe Express"
+                  className="w-full rounded-md border border-border bg-bg px-2.5 py-1.5 text-sm text-ink placeholder-muted outline-none focus:border-accent"
+                />
+              </div>
+              <div className="space-y-1">
+                <label className="text-xs font-medium text-ink">Other notes</label>
+                <textarea
+                  value={prefNotes}
+                  onChange={(e) => setPrefNotes(e.target.value)}
+                  rows={3}
+                  placeholder="Anything else every answer should keep in mind"
+                  className="w-full resize-none rounded-md border border-border bg-bg px-2.5 py-1.5 text-sm text-ink placeholder-muted outline-none focus:border-accent"
+                />
+              </div>
+              {prefMsg && <p className="text-xs text-positive-ink">{prefMsg}</p>}
+              <div className="flex justify-end gap-1.5 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setPreferencesOpen(false)}
+                  disabled={prefSaving}
+                  className="rounded-full border border-border px-3 py-1.5 text-xs text-muted transition hover:text-ink disabled:opacity-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={handleSavePreferences}
+                  disabled={prefSaving}
+                  className="rounded-full bg-accent px-3 py-1.5 text-xs font-medium text-accent-ink transition hover:bg-accent/90 disabled:opacity-50"
+                >
+                  {prefSaving ? "Saving…" : "Save preferences"}
+                </button>
+              </div>
+            </div>
           </div>
         </>
       )}

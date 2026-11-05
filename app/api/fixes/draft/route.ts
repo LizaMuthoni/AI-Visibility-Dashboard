@@ -24,6 +24,8 @@ export async function POST(req: NextRequest) {
   const action = typeof body?.action === "string" ? body.action.trim() : "";
   const why = typeof body?.why === "string" ? body.why.trim() : "";
   const sources = Array.isArray(body?.sources) ? body.sources : [];
+  const previousDraft = typeof body?.previousDraft === "string" ? body.previousDraft.trim() : "";
+  const feedback = typeof body?.feedback === "string" ? body.feedback.trim() : "";
 
   if (!title || !action) {
     return NextResponse.json({ ok: false, error: "title and action are required" }, { status: 400 });
@@ -34,7 +36,23 @@ export async function POST(req: NextRequest) {
     .map((s: { url: string; note?: string }) => `- ${s.url}${s.note ? ` — ${s.note}` : ""}`)
     .join("\n");
 
-  const prompt = `You are a content/growth engineer drafting the actual replacement copy for a fix on ${brand}'s website.
+  // A "revise" pass (part of the draft -> review -> revise loop) edits the
+  // previous draft per the given feedback instead of starting from scratch,
+  // so earlier good parts aren't lost on a small requested change.
+  const prompt = previousDraft
+    ? `You are a content/growth engineer revising draft copy for a fix on ${brand}'s website.
+
+Fix: ${title}
+What to do: ${action}
+${why ? `Why it matters: ${why}` : ""}
+
+Previous draft:
+${previousDraft}
+
+Requested changes: ${feedback || "Tighten it up and make it more concrete."}
+
+Write the full revised, ready-to-paste content incorporating the requested changes - not just a diff or description of what changed.`
+    : `You are a content/growth engineer drafting the actual replacement copy for a fix on ${brand}'s website.
 
 Fix: ${title}
 What to do: ${action}

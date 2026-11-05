@@ -73,3 +73,27 @@ export async function POST(req: NextRequest) {
   }
 }
 
+/** GET /api/refresh?category=X - current metrics computed_at, polled by the
+ *  sidebar after a queued (GitHub Actions) refresh so it can tell the user
+ *  when new data has actually landed instead of requiring a manual reload. */
+export async function GET(req: NextRequest) {
+  let category: string;
+  try {
+    category = await requireCategory(req.nextUrl.searchParams.get("category"));
+  } catch (err) {
+    const auth = authErrorResponse(err);
+    return NextResponse.json(auth?.body ?? { ok: false, error: "Unexpected error" }, { status: auth?.status ?? 500 });
+  }
+
+  try {
+    const { getMetricsComputedAt } = await import("@/lib/queries");
+    const computedAt = await getMetricsComputedAt(category);
+    return NextResponse.json({ ok: true, computedAt });
+  } catch (err) {
+    return NextResponse.json(
+      { ok: false, error: err instanceof Error ? err.message : String(err) },
+      { status: 500 }
+    );
+  }
+}
+

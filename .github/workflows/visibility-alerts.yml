@@ -1,0 +1,24 @@
+name: Visibility Alerts
+
+# Daily check for a meaningful visibility drop in any category - pushes a
+# Slack message (if connected) and/or team email digest instead of
+# requiring someone to open Context Manager and ask. Calls the deployed
+# app's /api/alerts/check with a shared secret (CRON_SECRET) since a
+# scheduled job has no browser session to sign in with - see middleware.ts
+# and app/api/alerts/check/route.ts.
+on:
+  schedule:
+    - cron: '0 13 * * *' # 13:00 UTC daily
+  workflow_dispatch: {}
+
+jobs:
+  check_alerts:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Call /api/alerts/check
+        run: |
+          curl -sS -X POST "https://app.agentsq.co/api/alerts/check" \
+            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
+            -H "Content-Type: application/json" \
+            -d '{}' \
+            --fail-with-body

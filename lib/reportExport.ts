@@ -197,6 +197,16 @@ async function createSheet(accessToken: string, title: string, rows: (string | n
 
 export type SheetsExportResult = { ok: true; url: string } | { ok: false; connectUrl?: string; error?: string };
 
+/** Non-fatal - a failed log write should never break the actual export. */
+async function logSheetExport(category: string, title: string, url: string): Promise<void> {
+  try {
+    const { recordSheetExport } = await import("./supabase");
+    await recordSheetExport(category, title, url);
+  } catch {
+    // Ignored on purpose.
+  }
+}
+
 /** Shared by /api/export/sheets (explicit button) and the chatbot's
  *  LLM-free "export to sheets" intent - one place that owns connecting,
  *  refreshing, and creating the sheet. */
@@ -220,6 +230,7 @@ export async function exportReportToGoogleSheets(category: string): Promise<Shee
 
   try {
     const url = await createSheet(tokens.access_token, title, rows);
+    await logSheetExport(category, title, url);
     return { ok: true, url };
   } catch (err) {
     if (tokens.refresh_token) {
@@ -227,6 +238,7 @@ export async function exportReportToGoogleSheets(category: string): Promise<Shee
         const newAccessToken = await refreshGoogleToken(tokens.refresh_token);
         await saveIntegration(category, "google_sheets", newAccessToken, tokens.refresh_token);
         const url = await createSheet(newAccessToken, title, rows);
+        await logSheetExport(category, title, url);
         return { ok: true, url };
       } catch (retryErr) {
         return { ok: false, error: retryErr instanceof Error ? retryErr.message : String(retryErr) };

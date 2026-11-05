@@ -67,5 +67,7 @@ declare module "lucide-react" {
   export const FileSpreadsheet: any;
   export const Mail: any;
   export const LifeBuoy: any;
+  export const Pencil: any;
+  export const SlidersHorizontal: any;
   export default ReactComponent;
 }

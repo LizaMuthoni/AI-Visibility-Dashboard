@@ -704,6 +704,8 @@ export interface FixRow {
   status: "open" | "in_progress" | "done" | "ignored";
   status_changed_at: string | null;
   issue_url: string | null;
+  in_progress_note: string | null;
+  done_note: string | null;
 }
 
 export async function getFixes(category: string): Promise<FixRow[]> {
@@ -725,7 +727,7 @@ export async function getFixes(category: string): Promise<FixRow[]> {
       .range(from, to)
   );
 
-  let statuses: Record<string, { status: string; status_changed_at: string; issue_url: string | null }> = {};
+  let statuses: Record<string, { status: string; status_changed_at: string; issue_url: string | null; in_progress_note: string | null; done_note: string | null }> = {};
   try {
     const { getFixStatuses } = await import("./supabase");
     statuses = await getFixStatuses(category);
@@ -742,6 +744,8 @@ export async function getFixes(category: string): Promise<FixRow[]> {
       status: (s?.status as FixRow["status"]) ?? "open",
       status_changed_at: s?.status_changed_at ?? null,
       issue_url: s?.issue_url ?? null,
+      in_progress_note: s?.in_progress_note ?? null,
+      done_note: s?.done_note ?? null,
     };
   });
 }

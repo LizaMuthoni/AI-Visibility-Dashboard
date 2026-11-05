@@ -12,10 +12,11 @@ const PUBLIC_API_PREFIXES = ["/api/auth/"];
 
 // Endpoints that accept a personal access token (Authorization: Bearer ...)
 // as an alternative to a cookie session - e.g. VS Code's Connect Tools
-// token (see /api/integrations/vscode/token). The route handler itself
-// validates the token against Supabase and 401s if it's invalid/revoked,
-// so letting the request through here doesn't weaken enforcement.
-const BEARER_TOKEN_PATHS = new Set(["/api/context-manager"]);
+// token (see /api/integrations/vscode/token) or the scheduled alerts job's
+// CRON_SECRET (see /api/alerts/check). The route handler itself validates
+// the token/secret and 401/403s if it's wrong, so letting the request
+// through here doesn't weaken enforcement.
+const BEARER_TOKEN_PATHS = new Set(["/api/context-manager", "/api/alerts/check"]);
 
 function isPublicPath(pathname: string): boolean {
   if (PUBLIC_PAGES.has(pathname)) return true;

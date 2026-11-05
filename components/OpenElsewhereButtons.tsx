@@ -1,20 +1,31 @@
 "use client";
 
 import { useState } from "react";
-import { Copy, Check, ExternalLink } from "lucide-react";
+import { Copy, Check, ExternalLink, ChevronDown } from "lucide-react";
 
-const DESTINATIONS = [
+const PRIMARY_DESTINATIONS = [
   { id: "claude", label: "Claude", url: "https://claude.ai/new" },
   { id: "chatgpt", label: "ChatGPT", url: "https://chat.openai.com/" },
 ] as const;
 
-/** Copies a prompt to the clipboard and opens Claude/ChatGPT in a new tab -
- *  neither tool has a stable "pre-fill the first message" URL param, so
- *  this is the most reliable one-click flow available. Used both as a
- *  compact per-row action (Open Elsewhere page) and, with `compact`
- *  omitted, as a standalone block with its own heading/instructions. */
+const MORE_DESTINATIONS = [
+  { id: "gemini", label: "Gemini", url: "https://gemini.google.com/app" },
+  { id: "perplexity", label: "Perplexity", url: "https://www.perplexity.ai/" },
+  { id: "grok", label: "Grok", url: "https://grok.com/" },
+  { id: "deepseek", label: "DeepSeek", url: "https://chat.deepseek.com/" },
+  { id: "mistral", label: "Mistral", url: "https://chat.mistral.ai/chat" },
+] as const;
+
+/** Copies a prompt to the clipboard and opens an LLM's chat in a new tab -
+ *  none of these tools have a stable "pre-fill the first message" URL
+ *  param, so this is the most reliable one-click flow available. Claude/
+ *  ChatGPT are always visible; the rest sit behind a "More" toggle so the
+ *  row doesn't default to a wall of buttons. Used both as a compact
+ *  per-row action (Open Elsewhere page) and, with `compact` omitted, as a
+ *  standalone block with its own heading/instructions. */
 export default function OpenElsewhereButtons({ prompt, compact }: { prompt: string; compact?: boolean }) {
   const [copiedFor, setCopiedFor] = useState<string | null>(null);
+  const [showMore, setShowMore] = useState(false);
 
   async function handleOpen(destId: string, url: string) {
     try {
@@ -28,26 +39,41 @@ export default function OpenElsewhereButtons({ prompt, compact }: { prompt: stri
     window.open(url, "_blank", "noreferrer");
   }
 
+  function destButton(d: { id: string; label: string; url: string }) {
+    return (
+      <button
+        key={d.id}
+        type="button"
+        onClick={() => handleOpen(d.id, d.url)}
+        className={`flex items-center gap-1.5 rounded-md border border-border bg-bg text-ink transition hover:border-accent hover:text-accent ${
+          compact ? "px-2 py-1 text-[11px]" : "px-3 py-1.5 text-xs font-medium"
+        }`}
+      >
+        {copiedFor === d.id ? (
+          <Check className={compact ? "h-3 w-3 text-positive" : "h-3.5 w-3.5 text-positive"} />
+        ) : (
+          <Copy className={compact ? "h-3 w-3" : "h-3.5 w-3.5"} />
+        )}
+        {d.label}
+        {!compact && <ExternalLink className="h-3 w-3 text-muted" />}
+      </button>
+    );
+  }
+
   const buttons = (
-    <div className="flex flex-wrap gap-2">
-      {DESTINATIONS.map((d) => (
-        <button
-          key={d.id}
-          type="button"
-          onClick={() => handleOpen(d.id, d.url)}
-          className={`flex items-center gap-1.5 rounded-md border border-border bg-bg text-ink transition hover:border-accent hover:text-accent ${
-            compact ? "px-2 py-1 text-[11px]" : "px-3 py-1.5 text-xs font-medium"
-          }`}
-        >
-          {copiedFor === d.id ? (
-            <Check className={compact ? "h-3 w-3 text-positive" : "h-3.5 w-3.5 text-positive"} />
-          ) : (
-            <Copy className={compact ? "h-3 w-3" : "h-3.5 w-3.5"} />
-          )}
-          {d.label}
-          {!compact && <ExternalLink className="h-3 w-3 text-muted" />}
-        </button>
-      ))}
+    <div className="flex flex-wrap items-center gap-2">
+      {PRIMARY_DESTINATIONS.map(destButton)}
+      {showMore && MORE_DESTINATIONS.map(destButton)}
+      <button
+        type="button"
+        onClick={() => setShowMore((v) => !v)}
+        className={`flex items-center gap-1 rounded-md border border-dashed border-border text-muted transition hover:border-accent hover:text-accent ${
+          compact ? "px-2 py-1 text-[11px]" : "px-3 py-1.5 text-xs font-medium"
+        }`}
+      >
+        <ChevronDown className={`h-3 w-3 transition-transform ${showMore ? "rotate-180" : ""}`} />
+        {showMore ? "Fewer" : "More"}
+      </button>
     </div>
   );
 

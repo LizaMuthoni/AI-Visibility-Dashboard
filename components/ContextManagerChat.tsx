@@ -7,7 +7,7 @@ import FixImpactChart from "./FixImpactChart";
 interface ChatMessage {
   role: "user" | "assistant";
   content: string;
-  sources?: { session_id: string; agent: string }[];
+  sources?: { n?: number; session_id: string; agent: string }[];
   chart?: { title: string; bars: { label: string; value: number; highlight?: boolean }[] } | null;
   fixAction?: { title: string; draft: string } | null;
   report?: { url: string; label: string } | null;
@@ -30,6 +30,11 @@ interface ContextManagerChatProps {
   /** When provided and the chat is empty/idle, the textarea placeholder
    *  cycles through these strings instead of showing a static prompt. */
   rotatingPlaceholders?: string[];
+  /** Set when the user is chatting "as" a custom Build Agent persona, or
+   *  inside a Project - both just tag the created/continued chat session
+   *  server-side (see app/api/context-manager/route.ts). */
+  agentId?: string | null;
+  projectId?: string | null;
 }
 
 /** Rendered with key={sessionId ?? "new"} by the parent harness so switching
@@ -45,6 +50,8 @@ export default function ContextManagerChat({
   onPrefillConsumed,
   suggestionChips,
   rotatingPlaceholders,
+  agentId,
+  projectId,
 }: ContextManagerChatProps) {
   const [messages, setMessages] = useState<ChatMessage[]>(initialMessages);
   const [activeSessionId, setActiveSessionId] = useState<string | null>(sessionId);
@@ -52,7 +59,46 @@ export default function ContextManagerChat({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [placeholderIndex, setPlaceholderIndex] = useState(0);
+  const [highlightedSource, setHighlightedSource] = useState<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+
+  function citationKey(msgIndex: number, n: number) {
+    return `${msgIndex}-${n}`;
+  }
+
+  function handleCitationClick(msgIndex: number, n: number) {
+    const key = citationKey(msgIndex, n);
+    document.getElementById(`source-${key}`)?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    setHighlightedSource(key);
+    setTimeout(() => setHighlightedSource((cur) => (cur === key ? null : cur)), 2000);
+  }
+
+  /** Splits an assistant answer on "[n]" citation markers and renders each
+   *  one as a clickable link that scrolls to/flashes the matching entry in
+   *  the source chips below - lets someone verify a specific claim instead
+   *  of only seeing an undifferentiated list of sources at the end. */
+  function renderContent(content: string, msgIndex: number, sources?: ChatMessage["sources"]) {
+    if (!sources || sources.length === 0) return content;
+    const parts = content.split(/(\[\d+\])/g);
+    return parts.map((part, i) => {
+      const match = part.match(/^\[(\d+)\]$/);
+      const n = match ? Number(match[1]) : null;
+      const hasSource = n !== null && sources.some((s) => s.n === n);
+      if (n !== null && hasSource) {
+        return (
+          <button
+            key={i}
+            type="button"
+            onClick={() => handleCitationClick(msgIndex, n)}
+            className="font-medium text-accent underline decoration-dotted underline-offset-2 hover:text-accent/80"
+          >
+            [{n}]
+          </button>
+        );
+      }
+      return <span key={i}>{part}</span>;
+    });
+  }
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
@@ -93,27 +139,86 @@ export default function ContextManagerChat({
           category,
           message: text,
           sessionId: activeSessionId,
+          agentId: agentId ?? undefined,
+          projectId: projectId ?? undefined,
           history: nextMessages.slice(0, -1).map((m) => ({ role: m.role, content: m.content })),
         }),
       });
-      const json = await res.json();
-      if (!res.ok || json?.ok === false) {
+
+      if (!res.ok) {
+        const json = await res.json().catch(() => null);
         setError(json?.error || "Something went wrong.");
-      } else {
-        setMessages((prev) => [
-          ...prev,
-          {
-            role: "assistant",
-            content: json.answer,
-            sources: json.sources,
-            chart: json.chart,
-            fixAction: json.fixAction,
-            report: json.report,
-          },
-        ]);
-        if (json.sessionId && json.sessionId !== activeSessionId) {
-          setActiveSessionId(json.sessionId);
-          onSessionCreated?.(json.sessionId);
+        return;
+      }
+
+      // Streamed as newline-delimited JSON - "token" lines append to a
+      // growing assistant message in real time, "final" carries the
+      // metadata (sources/chart/sessionId/etc), "error" can show up
+      // mid-stream since the HTTP status is already committed by then.
+      let assistantIndex = -1;
+      const reader = res.body?.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+
+      function appendToken(value: string) {
+        setMessages((prev) => {
+          if (assistantIndex === -1) {
+            assistantIndex = prev.length;
+            return [...prev, { role: "assistant", content: value }];
+          }
+          const next = [...prev];
+          next[assistantIndex] = { ...next[assistantIndex], content: next[assistantIndex].content + value };
+          return next;
+        });
+      }
+
+      function applyFinal(line: Record<string, unknown>) {
+        setMessages((prev) => {
+          const next = [...prev];
+          if (assistantIndex === -1) {
+            assistantIndex = next.length;
+            next.push({ role: "assistant", content: (line.answer as string) ?? "" });
+          } else if (typeof line.answer === "string") {
+            next[assistantIndex] = { ...next[assistantIndex], content: line.answer };
+          }
+          next[assistantIndex] = {
+            ...next[assistantIndex],
+            sources: (line.sources as ChatMessage["sources"]) ?? next[assistantIndex].sources,
+            chart: (line.chart as ChatMessage["chart"]) ?? null,
+            fixAction: (line.fixAction as ChatMessage["fixAction"]) ?? null,
+            report: (line.report as ChatMessage["report"]) ?? null,
+          };
+          return next;
+        });
+        const nextSessionId = line.sessionId as string | undefined;
+        if (nextSessionId && nextSessionId !== activeSessionId) {
+          setActiveSessionId(nextSessionId);
+          onSessionCreated?.(nextSessionId);
+        }
+      }
+
+      if (reader) {
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split("\n");
+          buffer = lines.pop() ?? "";
+          for (const line of lines) {
+            if (!line.trim()) continue;
+            const parsed = JSON.parse(line) as Record<string, unknown>;
+            if (parsed.type === "token") appendToken(parsed.value as string);
+            else if (parsed.type === "final") applyFinal(parsed);
+            else if (parsed.type === "error") setError((parsed.error as string) || "Something went wrong.");
+          }
+        }
+        if (buffer.trim()) {
+          try {
+            const parsed = JSON.parse(buffer) as Record<string, unknown>;
+            if (parsed.type === "final") applyFinal(parsed);
+          } catch {
+            // Ignore a trailing partial line.
+          }
         }
       }
     } catch (err) {
@@ -165,14 +270,20 @@ export default function ContextManagerChat({
                   : "rounded-bl-sm border border-border bg-bg text-ink"
               }`}
             >
-              {m.content}
+              {renderContent(m.content, i, m.sources)}
               {m.sources && m.sources.length > 0 && (
                 <div className="mt-2.5 flex flex-wrap gap-1 border-t border-border/50 pt-2">
                   {m.sources.map((s) => (
                     <span
                       key={s.session_id}
-                      className="rounded-full border border-border bg-surface px-2 py-0.5 text-[10px] text-muted"
+                      id={s.n !== undefined ? `source-${citationKey(i, s.n)}` : undefined}
+                      className={`rounded-full border px-2 py-0.5 text-[10px] text-muted transition ${
+                        s.n !== undefined && highlightedSource === citationKey(i, s.n)
+                          ? "border-accent bg-accent-soft text-accent"
+                          : "border-border bg-surface"
+                      }`}
                     >
+                      {s.n !== undefined ? `[${s.n}] ` : ""}
                       {s.agent} · {s.session_id}
                     </span>
                   ))}

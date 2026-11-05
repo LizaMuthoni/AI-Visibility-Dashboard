@@ -22,7 +22,10 @@ export async function GET(req: NextRequest) {
 
   try {
     const { listChatSessions } = await import("@/lib/supabase");
-    const sessions = await listChatSessions(category);
+    const agentId = req.nextUrl.searchParams.get("agentId") || undefined;
+    const projectId = req.nextUrl.searchParams.get("projectId") || undefined;
+    const filter = agentId || projectId ? { agentId, projectId } : undefined;
+    const sessions = await listChatSessions(category, 20, filter);
 
     const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
     const thisWeek = sessions.filter((s) => new Date(s.updated_at as string).getTime() >= weekAgo).length;

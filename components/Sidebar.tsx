@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useSearchParams, useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useState, useTransition, useRef, useEffect } from "react";
 import {
   LayoutDashboard,
   Bot,
@@ -21,6 +21,7 @@ import {
   Users2,
   Activity,
   ExternalLink,
+  GitBranch,
 } from "lucide-react";
 import type { AuthSession } from "@/lib/auth/types";
 
@@ -49,7 +50,14 @@ export default function Sidebar({ categories, session }: { categories: SidebarCa
   const [pickerOpen, setPickerOpen] = useState(false);
   const [refreshing, startRefresh] = useTransition();
   const [refreshMsg, setRefreshMsg] = useState<string | null>(null);
+  const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const isClient = session?.role === "client";
+
+  useEffect(() => {
+    return () => {
+      if (pollRef.current) clearInterval(pollRef.current);
+    };
+  }, []);
 
   async function handleSignOut() {
     await fetch("/api/auth/logout", { method: "POST" });
@@ -69,9 +77,40 @@ export default function Sidebar({ categories, session }: { categories: SidebarCa
     return pathname === href || pathname.startsWith(`${href}/`);
   }
 
+  function pollForNewData(beforeComputedAt: string | null) {
+    if (pollRef.current) clearInterval(pollRef.current);
+    const startedAt = Date.now();
+    pollRef.current = setInterval(async () => {
+      // Give up after 10 minutes - GitHub Actions can be slow/queued behind
+      // other jobs, and we don't want to poll forever.
+      if (Date.now() - startedAt > 10 * 60 * 1000) {
+        if (pollRef.current) clearInterval(pollRef.current);
+        return;
+      }
+      try {
+        const res = await fetch(`/api/refresh?category=${encodeURIComponent(category)}`);
+        const json = await res.json().catch(() => ({}));
+        if (json?.ok && json.computedAt && json.computedAt !== beforeComputedAt) {
+          if (pollRef.current) clearInterval(pollRef.current);
+          setRefreshMsg("New data is ready");
+          router.refresh();
+        }
+      } catch {
+        // Transient network error - just try again on the next tick.
+      }
+    }, 15000);
+  }
+
   function handleRefresh() {
     setRefreshMsg(null);
     startRefresh(async () => {
+      let beforeComputedAt: string | null = null;
+      try {
+        const before = await fetch(`/api/refresh?category=${encodeURIComponent(category)}`).then((r) => r.json());
+        beforeComputedAt = before?.computedAt ?? null;
+      } catch {
+        // Non-fatal - polling just won't have a baseline to compare against.
+      }
       try {
         const res = await fetch("/api/refresh", {
           method: "POST",
@@ -82,7 +121,8 @@ export default function Sidebar({ categories, session }: { categories: SidebarCa
         if (!res.ok || json?.ok === false) {
           setRefreshMsg(json?.error || "Refresh failed");
         } else if (json?.queued) {
-          setRefreshMsg("Refresh queued - new sessions will appear in a few minutes");
+          setRefreshMsg("Refresh queued - checking for new data every 15s…");
+          pollForNewData(beforeComputedAt);
         } else {
           setRefreshMsg(`Refreshed · ${json.n_sessions ?? "?"} sessions`);
           router.refresh();
@@ -200,6 +240,13 @@ export default function Sidebar({ categories, session }: { categories: SidebarCa
             >
               <Activity size={13} />
               Monitoring
+            </Link>
+            <Link
+              href="/admin/github"
+              className="flex w-full items-center justify-center gap-2 rounded-md border border-border bg-bg px-3 py-2 text-xs font-medium text-ink transition-colors hover:bg-border/40"
+            >
+              <GitBranch size={13} />
+              GitHub Issues
             </Link>
           </div>
         )}

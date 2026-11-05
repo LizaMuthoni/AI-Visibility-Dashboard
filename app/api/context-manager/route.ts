@@ -13,6 +13,40 @@ import { exportReportToGoogleSheets, exportReportToAirtable } from "@/lib/report
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
+/** Every success response (streamed LLM answer or an instant deterministic
+ *  one like an export) is served as newline-delimited JSON so the client
+ *  can use one code path for both: instant paths write a single "final"
+ *  line with the full answer; the LLM path writes "token" lines as they
+ *  arrive, then a "final" line with just the metadata (sources/chart/
+ *  sessionId/etc, no `answer` - the content was already streamed). */
+function ndjsonResponse(build: (write: (obj: Record<string, unknown>) => void) => Promise<void>): Response {
+  const encoder = new TextEncoder();
+  const stream = new ReadableStream({
+    async start(controller) {
+      const write = (obj: Record<string, unknown>) => {
+        controller.enqueue(encoder.encode(`${JSON.stringify(obj)}\n`));
+      };
+      try {
+        await build(write);
+      } catch (err) {
+        write({ type: "error", error: err instanceof Error ? err.message : String(err) });
+      } finally {
+        controller.close();
+      }
+    },
+  });
+  return new Response(stream, {
+    headers: { "Content-Type": "application/x-ndjson; charset=utf-8", "Cache-Control": "no-cache" },
+  });
+}
+
+/** Wraps an already-known, non-streamed answer (exports, connect prompts,
+ *  errors) in the same ndjsonResponse shape as the LLM path, so the client
+ *  only ever needs one parser. */
+function instantResponse(payload: Record<string, unknown>): Response {
+  return ndjsonResponse(async (write) => write({ type: "final", ...payload }));
+}
+
 const STOPWORDS = new Set([
   "the", "a", "an", "and", "or", "but", "is", "are", "was", "were", "what", "which",
   "who", "how", "why", "when", "where", "should", "would", "could", "can", "do", "does",
@@ -32,15 +66,30 @@ function keywordsOf(text: string): string[] {
   );
 }
 
-/** Reads a category's "Build Agent" custom persona/model (see
- *  app/api/agents/custom/route.ts), if one has been configured - null
- *  otherwise, including when Supabase isn't set up or the migration hasn't
- *  been run yet, so this is always a safe no-op fallback. */
-async function getClientAgentConfig(category: string): Promise<{ name: string; persona: string; model: string | null } | null> {
+/** Reads one of this category's "Build Agent" custom personas by id (see
+ *  app/api/agents/custom/route.ts) - null if no agentId was given, the
+ *  agent doesn't exist/belong to another category, or Supabase isn't set
+ *  up, so this is always a safe no-op fallback to the default assistant. */
+async function getActiveAgent(category: string, agentId: string | null): Promise<{ name: string; persona: string; model: string | null } | null> {
+  if (!agentId || !getEnv("SUPABASE_URL") || !getEnv("SUPABASE_SERVICE_ROLE_KEY")) return null;
+  try {
+    const { getClientAgentById } = await import("@/lib/supabase");
+    const agent = await getClientAgentById(agentId);
+    if (!agent) return null;
+    return agent;
+  } catch {
+    return null;
+  }
+}
+
+/** Cross-session "memory" (tone, which competitors matter most) that every
+ *  answer in this category takes into account, independent of which agent
+ *  (if any) is active - null if never configured. */
+async function getPreferences(category: string): Promise<{ tone: string | null; priority_competitors: string | null; notes: string | null } | null> {
   if (!getEnv("SUPABASE_URL") || !getEnv("SUPABASE_SERVICE_ROLE_KEY")) return null;
   try {
-    const { getClientAgent } = await import("@/lib/supabase");
-    return await getClientAgent(category);
+    const { getCategoryPreferences } = await import("@/lib/supabase");
+    return await getCategoryPreferences(category);
   } catch {
     return null;
   }
@@ -80,12 +129,16 @@ export async function POST(req: NextRequest) {
   let requestedCategory = "cloudinary";
   let message = "";
   let sessionId: string | null = null;
+  let agentId: string | null = null;
+  let projectId: string | null = null;
   let history: { role: "user" | "assistant"; content: string }[] = [];
   try {
     const body = await req.json();
     requestedCategory = typeof body?.category === "string" && body.category.trim() ? body.category.trim() : requestedCategory;
     message = typeof body?.message === "string" ? body.message.trim() : "";
     sessionId = typeof body?.sessionId === "string" && body.sessionId.trim() ? body.sessionId.trim() : null;
+    agentId = typeof body?.agentId === "string" && body.agentId.trim() ? body.agentId.trim() : null;
+    projectId = typeof body?.projectId === "string" && body.projectId.trim() ? body.projectId.trim() : null;
     if (Array.isArray(body?.history)) {
       history = body.history
         .filter((m: unknown): m is { role: string; content: string } =>
@@ -149,7 +202,10 @@ export async function POST(req: NextRequest) {
       if (getEnv("SUPABASE_URL") && getEnv("SUPABASE_SERVICE_ROLE_KEY")) {
         const supabaseModule = await import("@/lib/supabase");
         if (!resolvedSessionId) {
-          resolvedSessionId = await supabaseModule.createChatSession(category, message.slice(0, 60));
+          resolvedSessionId = await supabaseModule.createChatSession(category, message.slice(0, 60), {
+            agentId: agentId ?? undefined,
+            projectId: projectId ?? undefined,
+          });
         }
         await supabaseModule.appendChatMessage(resolvedSessionId, "user", message);
         await supabaseModule.appendChatMessage(resolvedSessionId, "assistant", replyText);
@@ -165,8 +221,7 @@ export async function POST(req: NextRequest) {
     const result = await exportReportToGoogleSheets(category);
     if (result.ok) {
       const resolvedSessionId = await saveExportTurn("Your report is in Google Sheets now.");
-      return NextResponse.json({
-        ok: true,
+      return instantResponse({
         answer: "Your report is ready in Google Sheets - open it below.",
         sources: [],
         sessionId: resolvedSessionId,
@@ -175,8 +230,7 @@ export async function POST(req: NextRequest) {
     }
     if (result.connectUrl) {
       const resolvedSessionId = await saveExportTurn("Google Sheets isn't connected yet for this category.");
-      return NextResponse.json({
-        ok: true,
+      return instantResponse({
         answer: "This category hasn't connected Google Sheets yet - connect it below, then ask again.",
         sources: [],
         sessionId: resolvedSessionId,
@@ -190,8 +244,7 @@ export async function POST(req: NextRequest) {
     const result = await exportReportToAirtable(category);
     if (result.ok) {
       const resolvedSessionId = await saveExportTurn("Your report is in Airtable now.");
-      return NextResponse.json({
-        ok: true,
+      return instantResponse({
         answer: "Your report is ready in Airtable - open the base below.",
         sources: [],
         sessionId: resolvedSessionId,
@@ -201,8 +254,7 @@ export async function POST(req: NextRequest) {
     const resolvedSessionId = await saveExportTurn(
       result.needsConnect ? "Airtable isn't connected yet for this category." : "Failed to export to Airtable."
     );
-    return NextResponse.json({
-      ok: true,
+    return instantResponse({
       answer: result.needsConnect
         ? "This category hasn't connected Airtable yet - connect it from Connect Tools (paste a Personal Access Token and base id), then ask again."
         : `Couldn't export to Airtable: ${result.error}`,
@@ -215,8 +267,7 @@ export async function POST(req: NextRequest) {
     const format = /\bpdf\b/.test(lowerMessage0) ? "pdf" : "csv";
     const reportUrl = `/api/export/report?category=${encodeURIComponent(category)}&format=${format}`;
     const resolvedSessionId = await saveExportTurn("Here's your report, ready to download.");
-    return NextResponse.json({
-      ok: true,
+    return instantResponse({
       answer: `Here's your report, ready to download - it covers the overview, vendor visibility, top sources, fix list, and test results.`,
       sources: [],
       sessionId: resolvedSessionId,
@@ -224,7 +275,7 @@ export async function POST(req: NextRequest) {
     });
   }
 
-  const [entities, relevant, overview, agentBreakdown, visibilityFull, sourcesFull, fixesFull, clientAgent] = await Promise.all([
+  const [entities, relevant, overview, agentBreakdown, visibilityFull, sourcesFull, fixesFull, activeAgent, preferences] = await Promise.all([
     getEntities(category),
     retrieveRelevantSessions(category, message),
     getOverview(category),
@@ -232,7 +283,8 @@ export async function POST(req: NextRequest) {
     getVisibility(category),
     getSources(category),
     getFixes(category),
-    getClientAgentConfig(category),
+    getActiveAgent(category, agentId),
+    getPreferences(category),
   ]);
   const visibility = visibilityFull.slice(0, 8);
   const topSources = sourcesFull.slice(0, 8);
@@ -270,10 +322,12 @@ export async function POST(req: NextRequest) {
     .filter(Boolean)
     .join("\n");
 
-  const systemPrompt = `You are Context Manager, a retrieval-augmented assistant embedded in the Agent Squared dashboard. Answer the user's question using ONLY the context below, which spans the Overview, Agents, Prompts, Competitors, Sources, Pages, Fix list, and Sessions views for this category. Cite specific sessions/agents/vendors by name when relevant. If the context doesn't contain enough information to answer, say so plainly instead of guessing.${clientAgent ? `
+  const systemPrompt = `You are Context Manager, a retrieval-augmented assistant embedded in the Agent Squared dashboard. Answer the user's question using ONLY the context below, which spans the Overview, Agents, Prompts, Competitors, Sources, Pages, Fix list, and Sessions views for this category. When you use information from one of the numbered sessions in the "Relevant sessions" list below, cite it inline with its number in square brackets, e.g. "Cloudinary wins this question [2]." If the context doesn't contain enough information to answer, say so plainly instead of guessing.${activeAgent ? `
 
-Additional persona/instructions configured for this client ("${clientAgent.name}") - follow these on top of the rules above:
-${clientAgent.persona}` : ""}
+You are currently acting as the custom agent "${activeAgent.name}" - follow these additional instructions on top of the rules above:
+${activeAgent.persona}` : ""}${preferences && (preferences.tone || preferences.priority_competitors || preferences.notes) ? `
+
+Team preferences for this category (apply to every answer):${preferences.tone ? `\nTone: ${preferences.tone}` : ""}${preferences.priority_competitors ? `\nPrioritize discussing these competitors when relevant: ${preferences.priority_competitors}` : ""}${preferences.notes ? `\nOther notes: ${preferences.notes}` : ""}` : ""}
 
 CONTEXT:
 ${contextBlock}`;
@@ -313,30 +367,41 @@ ${contextBlock}`;
   try {
     const client = await getOpenRouterClientForCategory(category);
     const model =
-      clientAgent?.model && clientAgent.model in OPENROUTER_MODELS
-        ? OPENROUTER_MODELS[clientAgent.model as keyof typeof OPENROUTER_MODELS]
+      activeAgent?.model && activeAgent.model in OPENROUTER_MODELS
+        ? OPENROUTER_MODELS[activeAgent.model as keyof typeof OPENROUTER_MODELS]
         : DEFAULT_OPENROUTER_MODEL;
-    const response = await client.chat.completions.create({
-      model,
-      messages: [
-        { role: "system", content: systemPrompt },
-        ...history,
-        { role: "user", content: message },
-      ],
-      max_tokens: 800,
-    });
 
-    const answer = response.choices[0]?.message?.content ?? "";
-    const sources = relevant.map((s) => ({ session_id: s.session_id, agent: s.agent }));
+    const sources = relevant.map((s, i) => ({ n: i + 1, session_id: s.session_id, agent: s.agent }));
 
-    let fixAction: { title: string; draft: string } | null = null;
-    if (matchedFix) {
-      try {
-        const sourceList = matchedFix.model_urls
-          .slice(0, 4)
-          .map((u) => `- ${u.url}${u.note ? ` — ${u.note}` : ""}`)
-          .join("\n");
-        const draftPrompt = `You are a content/growth engineer drafting the actual replacement copy for a fix on ${categoryRow.brand}'s website.
+    return ndjsonResponse(async (write) => {
+      const completionStream = await client.chat.completions.create({
+        model,
+        messages: [
+          { role: "system", content: systemPrompt },
+          ...history,
+          { role: "user", content: message },
+        ],
+        max_tokens: 800,
+        stream: true,
+      });
+
+      let answer = "";
+      for await (const chunk of completionStream) {
+        const delta = chunk.choices[0]?.delta?.content ?? "";
+        if (delta) {
+          answer += delta;
+          write({ type: "token", value: delta });
+        }
+      }
+
+      let fixAction: { title: string; draft: string } | null = null;
+      if (matchedFix) {
+        try {
+          const sourceList = matchedFix.model_urls
+            .slice(0, 4)
+            .map((u) => `- ${u.url}${u.note ? ` — ${u.note}` : ""}`)
+            .join("\n");
+          const draftPrompt = `You are a content/growth engineer drafting the actual replacement copy for a fix on ${categoryRow.brand}'s website.
 
 Fix: ${matchedFix.title}
 What to do: ${matchedFix.action}
@@ -344,34 +409,38 @@ ${matchedFix.why ? `Why it matters: ${matchedFix.why}` : ""}
 ${sourceList ? `Sources to reference:\n${sourceList}` : ""}
 
 Write the ready-to-paste content: a short headline, 2-4 sentences of body copy implementing the change, and (if relevant) a brief comparison table in markdown naming the specific competitors mentioned above. Be concrete and specific to this fix, not generic advice.`;
-        const draftResponse = await client.chat.completions.create({
-          model: DEFAULT_OPENROUTER_MODEL,
-          messages: [{ role: "user", content: draftPrompt }],
-          max_tokens: 700,
-        });
-        fixAction = { title: matchedFix.title, draft: draftResponse.choices[0]?.message?.content ?? "" };
-      } catch {
-        // Non-fatal - the main chat answer still succeeded without the fix draft.
-      }
-    }
-
-    // Persist to Supabase (best-effort - chat still works if this fails).
-    let resolvedSessionId = sessionId;
-    try {
-      if (getEnv("SUPABASE_URL") && getEnv("SUPABASE_SERVICE_ROLE_KEY")) {
-        const supabaseModule = await import("@/lib/supabase");
-        if (!resolvedSessionId) {
-          resolvedSessionId = await supabaseModule.createChatSession(category, message.slice(0, 60));
+          const draftResponse = await client.chat.completions.create({
+            model: DEFAULT_OPENROUTER_MODEL,
+            messages: [{ role: "user", content: draftPrompt }],
+            max_tokens: 700,
+          });
+          fixAction = { title: matchedFix.title, draft: draftResponse.choices[0]?.message?.content ?? "" };
+        } catch {
+          // Non-fatal - the main chat answer still succeeded without the fix draft.
         }
-        await supabaseModule.appendChatMessage(resolvedSessionId, "user", message);
-        await supabaseModule.appendChatMessage(resolvedSessionId, "assistant", answer, sources);
-        await supabaseModule.touchChatSession(resolvedSessionId);
       }
-    } catch {
-      // Non-fatal - the chat answer already succeeded.
-    }
 
-    return NextResponse.json({ ok: true, answer, sources, sessionId: resolvedSessionId, chart, fixAction });
+      // Persist to Supabase (best-effort - chat still works if this fails).
+      let resolvedSessionId = sessionId;
+      try {
+        if (getEnv("SUPABASE_URL") && getEnv("SUPABASE_SERVICE_ROLE_KEY")) {
+          const supabaseModule = await import("@/lib/supabase");
+          if (!resolvedSessionId) {
+            resolvedSessionId = await supabaseModule.createChatSession(category, message.slice(0, 60), {
+              agentId: agentId ?? undefined,
+              projectId: projectId ?? undefined,
+            });
+          }
+          await supabaseModule.appendChatMessage(resolvedSessionId, "user", message);
+          await supabaseModule.appendChatMessage(resolvedSessionId, "assistant", answer, sources);
+          await supabaseModule.touchChatSession(resolvedSessionId);
+        }
+      } catch {
+        // Non-fatal - the chat answer already succeeded.
+      }
+
+      write({ type: "final", sources, sessionId: resolvedSessionId, chart, fixAction });
+    });
   } catch (err) {
     return NextResponse.json(
       { ok: false, error: err instanceof Error ? err.message : String(err) },

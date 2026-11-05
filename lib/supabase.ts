@@ -265,10 +265,14 @@ export async function syncCategoryDataToSupabase(data: {
 // Context Manager chat history
 // ---------------------------------------------------------------------------
 
-export async function createChatSession(category: string, title: string): Promise<string> {
+export async function createChatSession(
+  category: string,
+  title: string,
+  opts?: { agentId?: string; projectId?: string }
+): Promise<string> {
   const { data, error } = await supabase
     .from("chat_sessions")
-    .insert({ category, title })
+    .insert({ category, title, agent_id: opts?.agentId ?? null, project_id: opts?.projectId ?? null })
     .select("id")
     .single();
   if (error || !data) throw new Error(`Failed to create chat session: ${error?.message}`);
@@ -294,13 +298,18 @@ export async function appendChatMessage(
   if (error) throw new Error(`Failed to save chat message: ${error.message}`);
 }
 
-export async function listChatSessions(category: string, limit = 20) {
-  const { data, error } = await supabase
+export async function listChatSessions(
+  category: string,
+  limit = 20,
+  filter?: { agentId?: string; projectId?: string }
+) {
+  let query = supabase
     .from("chat_sessions")
-    .select("id, title, created_at, updated_at")
-    .eq("category", category)
-    .order("updated_at", { ascending: false })
-    .limit(limit);
+    .select("id, title, created_at, updated_at, agent_id, project_id")
+    .eq("category", category);
+  if (filter?.agentId) query = query.eq("agent_id", filter.agentId);
+  if (filter?.projectId) query = query.eq("project_id", filter.projectId);
+  const { data, error } = await query.order("updated_at", { ascending: false }).limit(limit);
   if (error) throw new Error(`Failed to list chat sessions: ${error.message}`);
   const sessions = data ?? [];
   if (sessions.length === 0) return [];
@@ -350,6 +359,24 @@ export async function getChatSessionCategory(sessionId: string): Promise<string 
   const { data, error } = await supabase.from("chat_sessions").select("category").eq("id", sessionId).maybeSingle();
   if (error) throw new Error(`Failed to look up chat session: ${error.message}`);
   return (data?.category as string | undefined) ?? null;
+}
+
+/** Category + agent/project scope for a session - lets the UI re-activate
+ *  the right "chatting as" pill when a past conversation is resumed (see
+ *  ContextManagerHarness's handleOpenSession), instead of silently losing
+ *  the active agent persona on resume. */
+export async function getChatSessionMeta(sessionId: string): Promise<{ category: string; agent_id: string | null; project_id: string | null } | null> {
+  const { data, error } = await supabase
+    .from("chat_sessions")
+    .select("category, agent_id, project_id")
+    .eq("id", sessionId)
+    .maybeSingle();
+  if (error || !data) return null;
+  return {
+    category: data.category as string,
+    agent_id: (data.agent_id as string | null) ?? null,
+    project_id: (data.project_id as string | null) ?? null,
+  };
 }
 
 /** All sources ever cited across a category's chat history, deduped by
@@ -407,6 +434,12 @@ export async function listProjects(category: string) {
   return data ?? [];
 }
 
+export async function getProject(id: string): Promise<{ id: string; category: string; name: string; created_at: string } | null> {
+  const { data, error } = await supabase.from("projects").select("id, category, name, created_at").eq("id", id).maybeSingle();
+  if (error || !data) return null;
+  return data;
+}
+
 // ---------------------------------------------------------------------------
 // Connect tools - real OAuth connections
 // ---------------------------------------------------------------------------
@@ -458,6 +491,27 @@ export async function deleteIntegration(category: string, provider: string): Pro
   if (error) throw new Error(`Failed to disconnect ${provider}: ${error.message}`);
 }
 
+// ---------------------------------------------------------------------------
+// Sheet exports - append-only log of "Export to Google Sheets" clicks, shown
+// as clickable entries in the Context Manager workspace's Sheets section.
+// ---------------------------------------------------------------------------
+
+export async function recordSheetExport(category: string, title: string, url: string): Promise<void> {
+  const { error } = await supabase.from("sheet_exports").insert({ category, title, url });
+  if (error) throw new Error(`Failed to record sheet export: ${error.message}`);
+}
+
+export async function listSheetExports(category: string, limit = 20): Promise<{ id: number; title: string; url: string; created_at: string }[]> {
+  const { data, error } = await supabase
+    .from("sheet_exports")
+    .select("id, title, url, created_at")
+    .eq("category", category)
+    .order("created_at", { ascending: false })
+    .limit(limit);
+  if (error) return [];
+  return data ?? [];
+}
+
 /** Resolves which category a "vscode" personal access token belongs to -
  *  lets /api/context-manager authenticate external callers (VS Code, curl)
  *  via `Authorization: Bearer <token>` instead of a browser session cookie.
@@ -507,49 +561,63 @@ export async function getIntegrationTokens(
 }
 
 // ---------------------------------------------------------------------------
-// Client agents - "Build Agent" in Context Manager: a custom chat persona
-// (system prompt addition + optional model override) per category.
+// Client agents - "Build Agent" in Context Manager: multiple named, custom
+// chat personas (system prompt addition + optional model override) per
+// category, each with its own resumable chat history (chat_sessions.agent_id).
 // ---------------------------------------------------------------------------
 
 export interface ClientAgentConfig {
+  id: string;
   name: string;
   persona: string;
   model: string | null;
+  created_at: string;
   updated_at: string;
 }
 
-/** Null if this category hasn't built a custom agent yet - callers should
- *  fall back to the platform default persona/model in that case. Also
- *  returns null (instead of throwing) if the client_agents table doesn't
- *  exist yet, so this stays a no-op until the migration is run. */
-export async function getClientAgent(category: string): Promise<ClientAgentConfig | null> {
+/** Empty array (never throws) if the client_agents table doesn't exist yet,
+ *  so this stays a no-op until the migration is run. */
+export async function listClientAgents(category: string): Promise<ClientAgentConfig[]> {
   const { data, error } = await supabase
     .from("client_agents")
-    .select("name, persona, model, updated_at")
+    .select("id, name, persona, model, created_at, updated_at")
     .eq("category", category)
-    .limit(1);
-  if (error) return null;
-  const row = data?.[0];
-  if (!row) return null;
-  return {
-    name: row.name as string,
-    persona: row.persona as string,
-    model: (row.model as string | null) ?? null,
-    updated_at: row.updated_at as string,
-  };
+    .order("created_at", { ascending: false });
+  if (error) return [];
+  return (data ?? []) as ClientAgentConfig[];
 }
 
-export async function saveClientAgent(category: string, name: string, persona: string, model: string | null): Promise<void> {
-  const { error } = await supabase.from("client_agents").upsert(
-    { category, name, persona, model, updated_at: new Date().toISOString() },
-    { onConflict: "category" }
-  );
-  if (error) throw new Error(`Failed to save agent config: ${error.message}`);
+export async function getClientAgentById(id: string): Promise<ClientAgentConfig | null> {
+  const { data, error } = await supabase
+    .from("client_agents")
+    .select("id, name, persona, model, created_at, updated_at")
+    .eq("id", id)
+    .maybeSingle();
+  if (error || !data) return null;
+  return data as ClientAgentConfig;
 }
 
-export async function deleteClientAgent(category: string): Promise<void> {
-  const { error } = await supabase.from("client_agents").delete().eq("category", category);
-  if (error) throw new Error(`Failed to reset agent config: ${error.message}`);
+export async function createClientAgent(category: string, name: string, persona: string, model: string | null): Promise<ClientAgentConfig> {
+  const { data, error } = await supabase
+    .from("client_agents")
+    .insert({ category, name, persona, model })
+    .select("id, name, persona, model, created_at, updated_at")
+    .single();
+  if (error || !data) throw new Error(`Failed to create agent: ${error?.message}`);
+  return data as ClientAgentConfig;
+}
+
+export async function updateClientAgent(id: string, name: string, persona: string, model: string | null): Promise<void> {
+  const { error } = await supabase
+    .from("client_agents")
+    .update({ name, persona, model, updated_at: new Date().toISOString() })
+    .eq("id", id);
+  if (error) throw new Error(`Failed to update agent: ${error.message}`);
+}
+
+export async function deleteClientAgent(id: string): Promise<void> {
+  const { error } = await supabase.from("client_agents").delete().eq("id", id);
+  if (error) throw new Error(`Failed to delete agent: ${error.message}`);
 }
 
 // ---------------------------------------------------------------------------
@@ -591,28 +659,30 @@ export type FixStatus = "open" | "in_progress" | "done" | "ignored";
 
 export async function getFixStatuses(
   category: string
-): Promise<Record<string, { status: FixStatus; status_changed_at: string; issue_url: string | null }>> {
+): Promise<Record<string, { status: FixStatus; status_changed_at: string; issue_url: string | null; in_progress_note: string | null; done_note: string | null }>> {
   const { data, error } = await supabase
     .from("fix_status")
-    .select("fix_title, status, status_changed_at, issue_url")
+    .select("fix_title, status, status_changed_at, issue_url, in_progress_note, done_note")
     .eq("category", category);
   if (error) throw new Error(`Failed to load fix statuses for ${category}: ${error.message}`);
-  const out: Record<string, { status: FixStatus; status_changed_at: string; issue_url: string | null }> = {};
+  const out: Record<string, { status: FixStatus; status_changed_at: string; issue_url: string | null; in_progress_note: string | null; done_note: string | null }> = {};
   for (const row of data ?? []) {
     out[row.fix_title as string] = {
       status: row.status as FixStatus,
       status_changed_at: row.status_changed_at as string,
       issue_url: (row.issue_url as string) ?? null,
+      in_progress_note: (row.in_progress_note as string) ?? null,
+      done_note: (row.done_note as string) ?? null,
     };
   }
   return out;
 }
 
-export async function setFixStatus(category: string, fixTitle: string, status: FixStatus): Promise<void> {
-  const { error } = await supabase.from("fix_status").upsert(
-    { category, fix_title: fixTitle, status, status_changed_at: new Date().toISOString() },
-    { onConflict: "category,fix_title" }
-  );
+export async function setFixStatus(category: string, fixTitle: string, status: FixStatus, note?: string): Promise<void> {
+  const update: Record<string, unknown> = { category, fix_title: fixTitle, status, status_changed_at: new Date().toISOString() };
+  if (note && status === "in_progress") update.in_progress_note = note;
+  if (note && status === "done") update.done_note = note;
+  const { error } = await supabase.from("fix_status").upsert(update, { onConflict: "category,fix_title" });
   if (error) throw new Error(`Failed to set fix status: ${error.message}`);
 }
 
@@ -663,3 +733,63 @@ export async function getDashboardPinCategory(id: string): Promise<string | null
   if (error) throw new Error(`Failed to look up dashboard pin: ${error.message}`);
   return (data?.category as string | undefined) ?? null;
 }
+
+// ---------------------------------------------------------------------------
+// Category preferences - cross-session "memory" (tone, priority competitors)
+// Context Manager folds into every system prompt for a category.
+// ---------------------------------------------------------------------------
+
+export interface CategoryPreferences {
+  tone: string | null;
+  priority_competitors: string | null;
+  notes: string | null;
+  updated_at: string;
+}
+
+export async function getCategoryPreferences(category: string): Promise<CategoryPreferences | null> {
+  const { data, error } = await supabase
+    .from("category_preferences")
+    .select("tone, priority_competitors, notes, updated_at")
+    .eq("category", category)
+    .maybeSingle();
+  if (error || !data) return null;
+  return data as CategoryPreferences;
+}
+
+export async function saveCategoryPreferences(
+  category: string,
+  prefs: { tone?: string; priorityCompetitors?: string; notes?: string }
+): Promise<void> {
+  const { error } = await supabase.from("category_preferences").upsert(
+    {
+      category,
+      tone: prefs.tone ?? null,
+      priority_competitors: prefs.priorityCompetitors ?? null,
+      notes: prefs.notes ?? null,
+      updated_at: new Date().toISOString(),
+    },
+    { onConflict: "category" }
+  );
+  if (error) throw new Error(`Failed to save preferences: ${error.message}`);
+}
+
+// ---------------------------------------------------------------------------
+// Project <-> chat session linking - a project's detail page lists every
+// conversation filed under it (see chat_sessions.project_id).
+// ---------------------------------------------------------------------------
+
+export async function getProjectSessions(projectId: string) {
+  const { data, error } = await supabase
+    .from("chat_sessions")
+    .select("id, title, created_at, updated_at")
+    .eq("project_id", projectId)
+    .order("updated_at", { ascending: false });
+  if (error) throw new Error(`Failed to list project sessions: ${error.message}`);
+  return data ?? [];
+}
+
+export async function setChatSessionProject(sessionId: string, projectId: string | null): Promise<void> {
+  const { error } = await supabase.from("chat_sessions").update({ project_id: projectId }).eq("id", sessionId);
+  if (error) throw new Error(`Failed to link session to project: ${error.message}`);
+}
+

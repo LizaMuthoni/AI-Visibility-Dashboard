@@ -24,15 +24,13 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
   }
 
   try {
-    const { getChatSessionCategory, getChatMessages } = await import("@/lib/supabase");
-    if (session.role === "client") {
-      const owner = await getChatSessionCategory(id);
-      if (owner && owner !== session.category) {
-        return NextResponse.json({ ok: false, error: "Not found." }, { status: 404 });
-      }
+    const { getChatSessionMeta, getChatMessages } = await import("@/lib/supabase");
+    const meta = await getChatSessionMeta(id);
+    if (session.role === "client" && meta && meta.category !== session.category) {
+      return NextResponse.json({ ok: false, error: "Not found." }, { status: 404 });
     }
     const messages = await getChatMessages(id);
-    return NextResponse.json({ ok: true, messages });
+    return NextResponse.json({ ok: true, messages, agentId: meta?.agent_id ?? null, projectId: meta?.project_id ?? null });
   } catch (err) {
     console.warn("Failed to load chat messages:", err instanceof Error ? err.message : err);
     return NextResponse.json({ ok: true, messages: [] });

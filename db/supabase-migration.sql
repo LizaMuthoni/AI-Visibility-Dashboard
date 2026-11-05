@@ -455,14 +455,15 @@ ALTER TABLE auth_events ENABLE ROW LEVEL SECURITY;
 -- No policies: service-role only, same reasoning as client_accounts above.
 
 -- ---------------------------------------------------------------------------
--- Client agents - "Build Agent" in Context Manager lets the team configure
--- a custom chat persona (system prompt addition + model override) per
--- category, so a client's Context Manager answers can sound/behave how the
--- team wants instead of the one shared default. One row per category.
+-- Client agents - "Build Agent" in Context Manager lets a client configure
+-- custom chat personas (system prompt addition + model override) per
+-- category. Multiple agents per category, each with its own chat history
+-- (chat_sessions.agent_id below) - not just a single shared override.
 -- ---------------------------------------------------------------------------
 
 CREATE TABLE IF NOT EXISTS client_agents (
-  category      TEXT PRIMARY KEY REFERENCES categories(slug) ON DELETE CASCADE,
+  id            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  category      TEXT NOT NULL REFERENCES categories(slug) ON DELETE CASCADE,
   name          TEXT NOT NULL DEFAULT 'Custom agent',
   persona       TEXT NOT NULL DEFAULT '',
   model         TEXT,
@@ -470,5 +471,69 @@ CREATE TABLE IF NOT EXISTS client_agents (
   updated_at    TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+CREATE INDEX IF NOT EXISTS idx_client_agents_category ON client_agents(category, created_at DESC);
+
 ALTER TABLE client_agents ENABLE ROW LEVEL SECURITY;
+-- No policies: service-role only, same reasoning as client_accounts above.
+
+-- A chat session can belong to one of this category's custom agents (built
+-- via "Build Agent") instead of the default assistant - lets each agent
+-- keep its own resumable conversation history, shown in the workspace.
+ALTER TABLE chat_sessions ADD COLUMN IF NOT EXISTS agent_id UUID REFERENCES client_agents(id) ON DELETE CASCADE;
+CREATE INDEX IF NOT EXISTS idx_chat_sessions_agent ON chat_sessions(agent_id, updated_at DESC);
+
+-- A chat session can also be filed under a Context Manager "Project" -
+-- lets a project page list every conversation that was had "inside" it,
+-- and the chatbox scope answers/retrieval to that project when active.
+ALTER TABLE chat_sessions ADD COLUMN IF NOT EXISTS project_id UUID REFERENCES projects(id) ON DELETE SET NULL;
+CREATE INDEX IF NOT EXISTS idx_chat_sessions_project ON chat_sessions(project_id, updated_at DESC);
+
+-- ---------------------------------------------------------------------------
+-- Sheet exports - append-only log of every "Export to Google Sheets" click,
+-- so the Context Manager workspace's "Sheets" section (previously a total
+-- stub) can show real, clickable links instead of "No sheets yet".
+-- ---------------------------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS sheet_exports (
+  id            BIGSERIAL PRIMARY KEY,
+  category      TEXT NOT NULL REFERENCES categories(slug) ON DELETE CASCADE,
+  title         TEXT NOT NULL,
+  url           TEXT NOT NULL,
+  created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_sheet_exports_category ON sheet_exports(category, created_at DESC);
+
+ALTER TABLE sheet_exports ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Public read sheet_exports" ON sheet_exports;
+CREATE POLICY "Public read sheet_exports" ON sheet_exports FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Service role writes sheet_exports" ON sheet_exports;
+CREATE POLICY "Service role writes sheet_exports" ON sheet_exports FOR ALL
+  USING (auth.role() = 'service_role') WITH CHECK (auth.role() = 'service_role');
+
+-- ---------------------------------------------------------------------------
+-- Fix status notes - a client moving a fix from open -> in_progress or
+-- in_progress -> done must leave a short note (see components/
+-- FixDetailPanel.tsx) - stored alongside the existing status columns.
+-- ---------------------------------------------------------------------------
+
+ALTER TABLE fix_status ADD COLUMN IF NOT EXISTS in_progress_note TEXT;
+ALTER TABLE fix_status ADD COLUMN IF NOT EXISTS done_note TEXT;
+
+-- ---------------------------------------------------------------------------
+-- Category preferences - a small cross-session "memory" layer for Context
+-- Manager (tone, which competitors matter most) that every chat answer in
+-- this category takes into account, independent of which agent is active.
+-- ---------------------------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS category_preferences (
+  category          TEXT PRIMARY KEY REFERENCES categories(slug) ON DELETE CASCADE,
+  tone              TEXT,
+  priority_competitors TEXT,
+  notes             TEXT,
+  updated_at        TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+ALTER TABLE category_preferences ENABLE ROW LEVEL SECURITY;
 -- No policies: service-role only, same reasoning as client_accounts above.
