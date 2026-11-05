@@ -10,7 +10,7 @@
 // no external app registration needed. MCP's token is used as a Bearer
 // token by a client's own Claude Desktop/Claude.ai/ChatGPT connector/Cursor
 // calling /api/mcp - letting their own LLM pull Agent Squared data in,
-// the reverse of "Open Elsewhere" (which pushes a prompt out to their LLM).
+// the reverse of "AgentSq Sandbox" (which pushes a prompt out to their LLM).
 import { getEnv } from "./env";
 
 export type IntegrationProvider = "claude" | "codex" | "mcp" | "vscode" | "slack" | "google_sheets" | "own_llm" | "airtable";

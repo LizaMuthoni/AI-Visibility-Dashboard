@@ -3,9 +3,16 @@ import FilterChips from "@/components/FilterChips";
 import EmptyState from "@/components/EmptyState";
 import { TableContainer, THead, TBody, TR, TH, TD } from "@/components/Table";
 import OpenElsewhereButtons from "@/components/OpenElsewhereButtons";
+import { Swords } from "lucide-react";
 import { getVerticals, getQuestions } from "@/lib/queries";
 
-export default async function OpenElsewherePage({
+const STEPS = [
+  { title: "Pick a question", body: "Choose any buyer question below, then click Claude or ChatGPT - the prompt is copied and the chat opens in a new tab." },
+  { title: "Paste and send", body: "Paste (Ctrl/Cmd+V) into the message box and send it, exactly as a real buyer would." },
+  { title: "Compare the answer", body: "See how that model's recommendation stacks up against what Agent Squared already tracks for this category." },
+];
+
+export default async function AgentSqSandboxPage({
   searchParams,
 }: {
   searchParams: Promise<{ category?: string; vertical?: string }>;
@@ -22,10 +29,10 @@ export default async function OpenElsewherePage({
   }
 
   const chipItems = [
-    { label: "All verticals", href: `/open-elsewhere?category=${category}`, active: !vertical },
+    { label: "All verticals", href: `/agentsq-sandbox?category=${category}`, active: !vertical },
     ...verticals.map((v) => ({
       label: v.name,
-      href: `/open-elsewhere?category=${category}&vertical=${v.slug}`,
+      href: `/agentsq-sandbox?category=${category}&vertical=${v.slug}`,
       active: vertical === v.slug,
     })),
   ];
@@ -35,17 +42,30 @@ export default async function OpenElsewherePage({
   return (
     <div className="p-8">
       <PageHeader
-        title="Open Elsewhere"
-        meta="Run this category's buyer questions in your own Claude, ChatGPT, or another LLM."
+        title="AgentSq Sandbox"
+        meta="Run this category's buyer questions in your own Claude, ChatGPT, or another LLM, and compare the answer."
       />
 
-      <div className="mb-6 rounded-lg border border-border bg-surface p-4">
-        <h2 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-muted">How it works</h2>
-        <ol className="list-decimal space-y-0.5 pl-4 text-xs text-muted">
-          <li>Pick a question below and click Claude or ChatGPT - we copy the prompt and open the chat in a new tab.</li>
-          <li>Paste (Ctrl/Cmd+V) into the message box and send it.</li>
-          <li>Want a different model? Click "More" for Gemini, Perplexity, Grok, DeepSeek, and Mistral.</li>
-        </ol>
+      <div className="mb-6 overflow-hidden rounded-xl border border-border bg-surface shadow-sm">
+        <div className="flex items-center gap-2.5 border-b border-border bg-bg px-5 py-3">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent-soft">
+            <Swords className="h-4 w-4 text-accent" />
+          </div>
+          <h2 className="text-xs font-semibold uppercase tracking-wide text-muted">How it works</h2>
+        </div>
+        <div className="grid grid-cols-1 gap-4 p-5 sm:grid-cols-3">
+          {STEPS.map((s, i) => (
+            <div key={s.title} className="flex gap-2.5">
+              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent-soft text-[10px] font-bold text-accent">
+                {i + 1}
+              </span>
+              <div>
+                <div className="text-xs font-semibold text-ink">{s.title}</div>
+                <p className="mt-0.5 text-xs leading-relaxed text-muted">{s.body}</p>
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
 
       <FilterChips items={chipItems} />

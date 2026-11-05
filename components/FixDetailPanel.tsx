@@ -6,6 +6,7 @@ import FixImpactChart, { type FixChartData } from "./FixImpactChart";
 import PutAgentOnItButton from "./PutAgentOnItButton";
 import RescueButton from "./RescueButton";
 import type { FixRow } from "@/lib/queries";
+import { fmtDate } from "@/lib/format";
 
 const STATUS_OPTIONS: { value: FixRow["status"]; label: string }[] = [
   { value: "open", label: "Open" },
@@ -504,25 +505,60 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, onSta
       )}
 
       {tab === "stuck" && (
-        <div className="space-y-3">
-          <div className="relative overflow-hidden rounded-lg border border-warning/40 bg-warning/10 p-4 text-center">
-            <div className="flex items-center justify-center gap-2 text-warning">
-              <Siren className="h-5 w-5 animate-pulse" />
-              <span className="text-sm font-bold uppercase tracking-wide">🚨 Code red 🚨</span>
-              <Siren className="h-5 w-5 animate-pulse" />
+        <div className="space-y-5">
+          <div className="relative overflow-hidden rounded-xl border border-warning/40 bg-gradient-to-br from-warning/15 via-warning/5 to-transparent p-6 text-center shadow-sm">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-warning/20">
+              <Siren className="h-6 w-6 animate-pulse text-warning" />
             </div>
-            <p className="mt-2 text-sm font-medium text-ink">Nobody in-house can ship this one?</p>
-            <p className="mx-auto mt-1 max-w-xs text-xs leading-relaxed text-muted">
-              Pull the alarm. The Agent Squared team gets paged (for real - it emails a human) and jumps in to help get{" "}
-              <span className="font-medium text-ink">&ldquo;{fix.title}&rdquo;</span> unstuck.
+            <h2 className="mt-3 text-sm font-bold uppercase tracking-wide text-warning">🚨 Code Red 🚨</h2>
+            <p className="mt-2 text-sm font-medium text-ink">Nobody in-house can handle this one?</p>
+            <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-muted">
+              Pull the alarm on <span className="font-medium text-ink">&ldquo;{fix.title}&rdquo;</span> - the Agent Squared team gets paged
+              instantly (a real human gets emailed) and jumps in to get it handled.
             </p>
-            <div className="mt-3 flex justify-center">
+            <div className="mt-4 flex justify-center">
               <RescueButton category={category} fixTitle={fix.title} variant="inline" />
             </div>
           </div>
-          <p className="text-center text-[11px] text-muted">
-            No judgment here - every team gets stuck sometimes. That&apos;s what the cavalry is for.
-          </p>
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div className="rounded-lg border border-border bg-surface p-3">
+              <div className="text-[10px] font-medium uppercase tracking-wide text-muted">Current status</div>
+              <div className="mt-1 text-sm font-semibold text-ink">{STATUS_OPTIONS.find((s) => s.value === fix.status)?.label}</div>
+            </div>
+            <div className="rounded-lg border border-border bg-surface p-3">
+              <div className="text-[10px] font-medium uppercase tracking-wide text-muted">Since</div>
+              <div className="mt-1 text-sm font-semibold text-ink">{fmtDate(fix.status_changed_at)}</div>
+            </div>
+            <div className="rounded-lg border border-border bg-surface p-3">
+              <div className="text-[10px] font-medium uppercase tracking-wide text-muted">Priority</div>
+              <div className="mt-1 text-sm font-semibold text-ink">#{fix.rank}</div>
+            </div>
+          </div>
+
+          <div className="rounded-lg border border-border bg-surface p-4">
+            <div className="text-xs font-medium uppercase tracking-wide text-muted">What happens next</div>
+            <ol className="mt-2.5 space-y-2.5">
+              <li className="flex items-start gap-2.5 text-xs text-ink">
+                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent-soft text-[10px] font-bold text-accent">
+                  1
+                </span>
+                You send the alarm above - say how urgent it is and leave a note.
+              </li>
+              <li className="flex items-start gap-2.5 text-xs text-ink">
+                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent-soft text-[10px] font-bold text-accent">
+                  2
+                </span>
+                The Agent Squared team gets emailed instantly - a real person, not a bot.
+              </li>
+              <li className="flex items-start gap-2.5 text-xs text-ink">
+                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent-soft text-[10px] font-bold text-accent">
+                  3
+                </span>
+                We follow up directly to get &ldquo;{fix.title}&rdquo; handled.
+              </li>
+            </ol>
+          </div>
         </div>
       )}
     </div>

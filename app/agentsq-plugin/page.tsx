@@ -3,7 +3,7 @@ import EmptyState from "@/components/EmptyState";
 import OpenEverywherePanel from "@/components/OpenEverywherePanel";
 import { getCategory } from "@/lib/queries";
 
-export default async function OpenEverywherePage({
+export default async function AgentSqPluginPage({
   searchParams,
 }: {
   searchParams: Promise<{ category?: string }>;
@@ -14,8 +14,8 @@ export default async function OpenEverywherePage({
   return (
     <div className="p-8">
       <PageHeader
-        title="Open Everywhere"
-        meta="Bring Agent Squared into your own Claude, ChatGPT, or Cursor - the reverse of Open Elsewhere."
+        title="AgentSq Plugin"
+        meta="Bring Agent Squared into your own Claude, ChatGPT, or Cursor."
       />
 
       {!categoryRow ? (

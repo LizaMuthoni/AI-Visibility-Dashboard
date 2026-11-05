@@ -21,7 +21,7 @@ const MORE_DESTINATIONS = [
  *  param, so this is the most reliable one-click flow available. Claude/
  *  ChatGPT are always visible; the rest sit behind a "More" toggle so the
  *  row doesn't default to a wall of buttons. Used both as a compact
- *  per-row action (Open Elsewhere page) and, with `compact` omitted, as a
+ *  per-row action (AgentSq Sandbox page) and, with `compact` omitted, as a
  *  standalone block with its own heading/instructions. */
 export default function OpenElsewhereButtons({ prompt, compact }: { prompt: string; compact?: boolean }) {
   const [copiedFor, setCopiedFor] = useState<string | null>(null);

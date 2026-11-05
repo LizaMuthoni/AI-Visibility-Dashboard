@@ -28,7 +28,7 @@ const APIKEY_SAVE_ENDPOINT: Record<string, string> = {
  *  all the way through Slack and back, landing here with a success/error
  *  message. Claude/Codex show a live status badge based on whether their
  *  API key is configured on the server. VS Code generates a personal
- *  access token inline. MCP links out to the dedicated /open-everywhere
+ *  access token inline. MCP links out to the dedicated /agentsq-plugin
  *  page instead (step-by-step setup + a live connected/waiting status
  *  that's too much for this small popover) - see components/
  *  OpenEverywherePanel.tsx. */
@@ -229,7 +229,7 @@ export default function ConnectToolsPanel({ category }: { category: string }) {
                       </span>
                     ) : p.id === "mcp" ? (
                       <Link
-                        href={`/open-everywhere?category=${encodeURIComponent(category)}`}
+                        href={`/agentsq-plugin?category=${encodeURIComponent(category)}`}
                         className="inline-block rounded-full bg-accent px-2.5 py-1 text-[11px] font-medium text-accent-ink hover:bg-accent/90"
                       >
                         {mcpLive ? "Manage" : mcpWaiting ? "Finish setup" : "Set up"} →

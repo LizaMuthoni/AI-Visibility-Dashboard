@@ -503,7 +503,7 @@ export async function listConnectedProviders(
 }
 
 /** Bumped on every real MCP tools/call (not just when a token is
- *  generated) so the Open Everywhere page can show an honest "waiting for
+ *  generated) so the AgentSq Plugin page can show an honest "waiting for
  *  first connection" vs "connected, last used X ago". Best-effort - a
  *  failure here shouldn't break the actual tool call. */
 export async function touchIntegrationUsage(category: string, provider: string): Promise<void> {

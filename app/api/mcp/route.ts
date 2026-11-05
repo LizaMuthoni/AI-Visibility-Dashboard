@@ -1,9 +1,9 @@
 // POST /api/mcp - a Model Context Protocol server (Streamable HTTP
 // transport, stateless - no Mcp-Session-Id needed since every call is
 // fully self-contained given its bearer token, so there's no server-side
-// session state to track between requests). This is the reverse of "Open
-// Elsewhere" (app/open-elsewhere - pushes a prompt OUT to a client's own
-// LLM): it lets a client's own Claude Desktop, Claude.ai, ChatGPT
+// session state to track between requests). This is the reverse of
+// AgentSq Sandbox (app/agentsq-sandbox - pushes a prompt OUT to a client's
+// own LLM): it lets a client's own Claude Desktop, Claude.ai, ChatGPT
 // connector, or Cursor pull Agent Squared's data IN as a tool, scoped to
 // their category via the same personal-access-token pattern as VS Code's
 // Connect Tools (see /api/integrations/mcp/token).
