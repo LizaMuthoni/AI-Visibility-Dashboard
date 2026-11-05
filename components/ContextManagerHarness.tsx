@@ -103,8 +103,9 @@ interface TechStackItem {
   n_sessions: number;
 }
 
-/** Collapsible sidebar section - keeps Projects/Sheets/Documents/Tech Stack/
- *  Recent tidy instead of all permanently expanded. */
+/** Workspace overlay section (Projects/Agents/Sheets/Documents/Tech Stack/
+ *  Recent) - each renders as its own card in a responsive grid, collapsible
+ *  so a client can tuck away ones they don't use. */
 function SidebarSection({
   icon: Icon,
   title,
@@ -122,7 +123,7 @@ function SidebarSection({
 }) {
   const [open, setOpen] = useState(defaultOpen);
   return (
-    <div className={flex ? "flex min-h-0 flex-1 flex-col" : ""}>
+    <div className={`rounded-lg border border-border bg-surface p-4 ${flex ? "flex min-h-0 flex-1 flex-col" : ""}`}>
       <div className="mb-2 flex items-center justify-between gap-1.5">
         <button
           type="button"
@@ -149,7 +150,7 @@ export default function ContextManagerHarness({
   brand: string;
   allowedAgentIds?: string[];
 }) {
-  const [view, setView] = useState<"workspace" | "analytics">("workspace");
+  const [overlayOpen, setOverlayOpen] = useState<"workspace" | "analytics" | null>(null);
   const [recent, setRecent] = useState<RecentSession[]>([]);
   const [recentStats, setRecentStats] = useState<RecentStats>({ total: 0, thisWeek: 0, mostActive: null });
   const [projects, setProjects] = useState<ProjectItem[]>([]);
@@ -277,7 +278,7 @@ export default function ContextManagerHarness({
   }
 
   function handleNewChat() {
-    setView("workspace");
+    setOverlayOpen(null);
     setActiveSessionId(null);
     setInitialMessages([]);
     setChatKey((k) => k + 1);
@@ -302,7 +303,7 @@ export default function ContextManagerHarness({
   }
 
   async function handleOpenSession(id: string) {
-    setView("workspace");
+    setOverlayOpen(null);
     if (id === activeSessionId) return;
     const res = await fetch(`/api/context-manager/sessions/${id}`);
     const json = await res.json();
@@ -474,44 +475,134 @@ export default function ContextManagerHarness({
   }
 
   return (
-    <div className="flex h-full min-h-0 flex-col gap-3">
-      <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 lg:grid-cols-[240px_1fr]">
-        <aside className="flex flex-col gap-5 overflow-y-auto rounded-lg border border-border bg-surface p-4">
-          <div className="space-y-2">
-            <div className="flex items-center gap-1 rounded-lg border border-border bg-bg p-1">
-              <button
-                type="button"
-                onClick={() => setView("workspace")}
-                className={`flex flex-1 items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium transition ${
-                  view === "workspace" ? "bg-accent-soft text-accent" : "text-muted hover:text-ink"
-                }`}
-              >
-                <LayoutGrid className="h-3.5 w-3.5" />
-                Workspace
-              </button>
-              <button
-                type="button"
-                onClick={() => setView("analytics")}
-                className={`flex flex-1 items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium transition ${
-                  view === "analytics" ? "bg-accent-soft text-accent" : "text-muted hover:text-ink"
-                }`}
-              >
-                <BarChart3 className="h-3.5 w-3.5" />
-                Analytics
-              </button>
-            </div>
-            <button
-              type="button"
-              onClick={handleNewChat}
-              className="flex w-full items-center justify-center gap-2 rounded-lg bg-accent px-3 py-2 text-sm font-medium text-accent-ink transition hover:bg-accent/90"
-            >
-              <Plus className="h-4 w-4" />
-              New chat
+    <div className="flex h-full min-h-0 flex-col gap-4">
+      <div className="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col gap-2">
+        {(activeAgent || activeProject) && (
+          <div className="mx-auto flex items-center gap-1.5 rounded-full border border-accent/30 bg-accent-soft px-3 py-1 text-xs font-medium text-accent">
+            {activeAgent ? (
+              <>
+                <Bot className="h-3 w-3" /> Chatting as {activeAgent.name}
+              </>
+            ) : (
+              <>
+                <Folder className="h-3 w-3" /> In project: {activeProject?.name}
+              </>
+            )}
+            <button type="button" onClick={handleClearScope} aria-label="Clear" className="text-accent/70 hover:text-accent">
+              <X className="h-3 w-3" />
             </button>
           </div>
+        )}
+        <div className="min-h-0 flex-1">
+          <ContextManagerChat
+            key={chatKey}
+            category={category}
+            brand={brand}
+            sessionId={activeSessionId}
+            initialMessages={initialMessages}
+            onSessionCreated={handleSessionCreated}
+            prefillMessage={pendingPrompt}
+            onPrefillConsumed={() => setPendingPrompt(null)}
+            suggestionChips={EXAMPLE_PROMPTS}
+            rotatingPlaceholders={EXAMPLE_PROMPTS.map((p) => p.prompt)}
+            agentId={activeAgentId}
+            projectId={activeProjectId}
+          />
+        </div>
 
-          {view === "workspace" ? (
-            <>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={handleNewChat}
+            className="flex items-center gap-1.5 rounded-lg border border-border bg-surface px-3 py-2 text-xs font-medium text-ink transition hover:border-accent hover:text-accent"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            New chat
+          </button>
+          <button
+            type="button"
+            onClick={() => setOverlayOpen("workspace")}
+            className="flex items-center gap-1.5 rounded-lg border border-border bg-surface px-3 py-2 text-xs font-medium text-ink transition hover:border-accent hover:text-accent"
+          >
+            <LayoutGrid className="h-3.5 w-3.5" />
+            Workspace
+          </button>
+          <button
+            type="button"
+            onClick={() => setOverlayOpen("analytics")}
+            className="flex items-center gap-1.5 rounded-lg border border-border bg-surface px-3 py-2 text-xs font-medium text-ink transition hover:border-accent hover:text-accent"
+          >
+            <BarChart3 className="h-3.5 w-3.5" />
+            Analytics
+          </button>
+          <button
+            type="button"
+            onClick={() => setAddingProject(true)}
+            className="flex items-center gap-1.5 rounded-lg border border-border bg-surface px-3 py-2 text-xs font-medium text-ink transition hover:border-accent hover:text-accent"
+          >
+            <Folder className="h-3.5 w-3.5" />
+            Create Project
+          </button>
+          <button
+            type="button"
+            onClick={handleBuildAgent}
+            className="flex items-center gap-1.5 rounded-lg border border-border bg-surface px-3 py-2 text-xs font-medium text-ink transition hover:border-accent hover:text-accent"
+          >
+            <Bot className="h-3.5 w-3.5" />
+            Build Agent
+          </button>
+          <button
+            type="button"
+            onClick={handleOpenPreferences}
+            className="flex items-center gap-1.5 rounded-lg border border-border bg-surface px-3 py-2 text-xs font-medium text-ink transition hover:border-accent hover:text-accent"
+          >
+            <SlidersHorizontal className="h-3.5 w-3.5" />
+            Preferences
+          </button>
+          <ConnectToolsPanel category={category} />
+          {buildAgentMsg && <span className="text-xs text-muted">{buildAgentMsg}</span>}
+        </div>
+
+        {addingProject && (
+          <div className="flex gap-1.5">
+            <input
+              autoFocus
+              value={newProjectName}
+              onChange={(e) => setNewProjectName(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && handleCreateProject()}
+              placeholder="Project name"
+              className="min-w-0 flex-1 rounded-lg border border-border bg-surface px-3 py-2 text-sm text-ink placeholder-muted focus:border-accent focus:outline-none"
+            />
+            <button
+              type="button"
+              onClick={handleCreateProject}
+              className="rounded-lg bg-accent px-3 py-2 text-sm font-medium text-accent-ink hover:bg-accent/90"
+            >
+              Add
+            </button>
+          </div>
+        )}
+      </div>
+
+      {overlayOpen && (
+        <div className="fixed inset-0 z-50 flex flex-col bg-bg">
+          <div className="flex shrink-0 items-center justify-between border-b border-border bg-surface px-6 py-3">
+            <h2 className="flex items-center gap-2 text-sm font-semibold text-ink">
+              {overlayOpen === "workspace" ? <LayoutGrid className="h-4 w-4 text-accent" /> : <BarChart3 className="h-4 w-4 text-accent" />}
+              {overlayOpen === "workspace" ? "Workspace" : "Analytics"}
+            </h2>
+            <button
+              type="button"
+              onClick={() => setOverlayOpen(null)}
+              aria-label="Close"
+              className="rounded-md p-1.5 text-muted transition hover:bg-bg hover:text-ink"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+          <div className="min-h-0 flex-1 overflow-y-auto p-6">
+            {overlayOpen === "workspace" ? (
+              <div className="mx-auto grid max-w-6xl grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
               <SidebarSection
                 icon={Folder}
                 title="Projects"
@@ -587,7 +678,7 @@ export default function ContextManagerHarness({
             <>
               <div className="fixed inset-0 z-40" onClick={() => setProjectMenu(null)} onContextMenu={(e) => { e.preventDefault(); setProjectMenu(null); }} />
               <div
-                className="fixed z-50 w-36 overflow-hidden rounded-md border border-border bg-surface shadow-lg"
+                className="fixed z-50 w-36 overflow-hidden rounded-md border border-border bg-popover shadow-lg"
                 style={{ top: projectMenu.y, left: projectMenu.x }}
               >
                 <button
@@ -756,7 +847,7 @@ export default function ContextManagerHarness({
                     type="button"
                     onClick={() => handleOpenSession(r.id)}
                     className={`block w-full truncate rounded px-2 py-1.5 text-left text-sm transition-colors ${
-                      r.id === activeSessionId && view === "workspace"
+                      r.id === activeSessionId
                         ? "bg-accent-soft font-medium text-accent"
                         : "text-ink hover:bg-bg"
                     }`}
@@ -771,95 +862,30 @@ export default function ContextManagerHarness({
               </div>
             )}
           </SidebarSection>
-            </>
-          ) : (
-            <nav className="space-y-0.5">
-              {ANALYTICS_SECTIONS.map(({ id, label, icon: Icon }) => (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => scrollToSection(id)}
-                  className="flex w-full items-center gap-2.5 rounded-md px-2 py-2 text-left text-sm text-ink transition hover:bg-bg"
-                >
-                  <Icon className="h-3.5 w-3.5 shrink-0 text-muted" />
-                  {label}
-                </button>
-              ))}
-            </nav>
-          )}
-        </aside>
-
-        {view === "analytics" ? (
-          <div className="min-h-0 flex-1 overflow-y-auto rounded-lg border border-border bg-surface p-4">
-            <AnalyticsView category={category} />
-          </div>
-        ) : (
-          <div className="flex min-h-0 flex-col gap-2">
-            <h2 className="text-center text-3xl font-semibold tracking-tight text-ink">What do you want to know?</h2>
-            {(activeAgent || activeProject) && (
-              <div className="mx-auto flex items-center gap-1.5 rounded-full border border-accent/30 bg-accent-soft px-3 py-1 text-xs font-medium text-accent">
-                {activeAgent ? (
-                  <>
-                    <Bot className="h-3 w-3" /> Chatting as {activeAgent.name}
-                  </>
-                ) : (
-                  <>
-                    <Folder className="h-3 w-3" /> In project: {activeProject?.name}
-                  </>
-                )}
-                <button type="button" onClick={handleClearScope} aria-label="Clear" className="text-accent/70 hover:text-accent">
-                  <X className="h-3 w-3" />
-                </button>
+              </div>
+            ) : (
+              <div className="mx-auto grid max-w-6xl grid-cols-1 gap-6 lg:grid-cols-[200px_1fr]">
+                <nav className="space-y-0.5">
+                  {ANALYTICS_SECTIONS.map(({ id, label, icon: Icon }) => (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() => scrollToSection(id)}
+                      className="flex w-full items-center gap-2.5 rounded-md px-2 py-2 text-left text-sm text-ink transition hover:bg-bg"
+                    >
+                      <Icon className="h-3.5 w-3.5 shrink-0 text-muted" />
+                      {label}
+                    </button>
+                  ))}
+                </nav>
+                <div className="min-w-0">
+                  <AnalyticsView category={category} />
+                </div>
               </div>
             )}
-            <div className="min-h-0 flex-1">
-              <ContextManagerChat
-                key={chatKey}
-                category={category}
-                brand={brand}
-                sessionId={activeSessionId}
-                initialMessages={initialMessages}
-                onSessionCreated={handleSessionCreated}
-                prefillMessage={pendingPrompt}
-                onPrefillConsumed={() => setPendingPrompt(null)}
-                suggestionChips={EXAMPLE_PROMPTS}
-                rotatingPlaceholders={EXAMPLE_PROMPTS.map((p) => p.prompt)}
-                agentId={activeAgentId}
-                projectId={activeProjectId}
-              />
-            </div>
-
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setAddingProject(true)}
-                className="flex items-center gap-1.5 rounded-lg border border-border bg-surface px-3 py-2 text-xs font-medium text-ink transition hover:border-accent hover:text-accent"
-              >
-                <Folder className="h-3.5 w-3.5" />
-                Create Project
-              </button>
-              <button
-                type="button"
-                onClick={handleBuildAgent}
-                className="flex items-center gap-1.5 rounded-lg border border-border bg-surface px-3 py-2 text-xs font-medium text-ink transition hover:border-accent hover:text-accent"
-              >
-                <Bot className="h-3.5 w-3.5" />
-                Build Agent
-              </button>
-              <button
-                type="button"
-                onClick={handleOpenPreferences}
-                className="flex items-center gap-1.5 rounded-lg border border-border bg-surface px-3 py-2 text-xs font-medium text-ink transition hover:border-accent hover:text-accent"
-              >
-                <SlidersHorizontal className="h-3.5 w-3.5" />
-                Preferences
-              </button>
-              <ConnectToolsPanel category={category} />
-              {buildAgentMsg && <span className="text-xs text-muted">{buildAgentMsg}</span>}
-            </div>
           </div>
-        )}
-      </div>
+        </div>
+      )}
 
       {buildAgentOpen && (
         <>
@@ -871,7 +897,7 @@ export default function ContextManagerHarness({
           <div
             role="dialog"
             aria-label="Build Agent"
-            className="fixed left-1/2 top-1/2 z-50 w-full max-w-md -translate-x-1/2 -translate-y-1/2 rounded-lg border border-border bg-surface p-4 shadow-2xl"
+            className="fixed left-1/2 top-1/2 z-50 w-full max-w-md -translate-x-1/2 -translate-y-1/2 rounded-lg border border-border bg-popover p-4 shadow-2xl"
           >
             <div className="mb-3 flex items-center justify-between">
               <h3 className="flex items-center gap-1.5 text-sm font-semibold text-ink">
@@ -986,7 +1012,7 @@ export default function ContextManagerHarness({
           <div
             role="dialog"
             aria-label="Preferences"
-            className="fixed left-1/2 top-1/2 z-50 w-full max-w-md -translate-x-1/2 -translate-y-1/2 rounded-lg border border-border bg-surface p-4 shadow-2xl"
+            className="fixed left-1/2 top-1/2 z-50 w-full max-w-md -translate-x-1/2 -translate-y-1/2 rounded-lg border border-border bg-popover p-4 shadow-2xl"
           >
             <div className="mb-3 flex items-center justify-between">
               <h3 className="flex items-center gap-1.5 text-sm font-semibold text-ink">

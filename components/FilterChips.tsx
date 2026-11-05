@@ -15,7 +15,7 @@ export default function FilterChips({ items }: { items: FilterChipItem[] }) {
           href={item.href}
           className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
             item.active
-              ? "border-ink bg-ink text-white"
+              ? "border-ink bg-ink text-bg"
               : "border-border bg-surface text-muted hover:text-ink"
           }`}
         >

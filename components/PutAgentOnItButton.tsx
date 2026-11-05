@@ -117,7 +117,7 @@ export default function PutAgentOnItButton({
       </button>
 
       {open && (
-        <div className="absolute left-0 top-full z-30 mt-2 w-80 rounded-lg border border-border bg-surface p-3 shadow-xl">
+        <div className="absolute left-0 top-full z-30 mt-2 w-80 rounded-lg border border-border bg-popover p-3 shadow-xl">
           <div className="mb-2 flex items-center justify-between">
             <p className="text-xs font-semibold text-ink">
               {view === "choose" && "How should this run?"}

@@ -35,7 +35,7 @@ export default function OverviewChatWidget({ category, brand }: { category: stri
       </button>
 
       {open && (
-        <div className="fixed bottom-24 right-6 z-40 flex h-[520px] w-[380px] max-w-[calc(100vw-3rem)] flex-col overflow-hidden rounded-lg border border-border bg-surface shadow-xl">
+        <div className="fixed bottom-24 right-6 z-40 flex h-[520px] w-[380px] max-w-[calc(100vw-3rem)] flex-col overflow-hidden rounded-lg border border-border bg-popover shadow-xl">
           <div className="border-b border-border px-4 py-2.5">
             <p className="text-sm font-semibold text-ink">Ask about {brand}</p>
             <div className="mt-2 flex flex-wrap gap-1.5">

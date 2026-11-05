@@ -202,7 +202,7 @@ export default async function CompetitorDetailPage({
             {snippets.map((s, i) => (
               <pre
                 key={i}
-                className="overflow-x-auto rounded-md border border-border bg-ink px-3 py-2 text-xs text-white"
+                className="overflow-x-auto rounded-md border border-border bg-ink px-3 py-2 text-xs text-bg"
               >
                 <code>{s}</code>
               </pre>

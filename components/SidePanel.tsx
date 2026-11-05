@@ -42,7 +42,7 @@ export default function SidePanel({ open, onClose, label, tabs, activeTab, onTab
       <aside
         role="dialog"
         aria-label={label}
-        className={`fixed right-0 top-0 z-50 flex h-full w-full flex-col border-l border-border bg-surface shadow-2xl ${
+        className={`fixed right-0 top-0 z-50 flex h-full w-full flex-col border-l border-border bg-popover shadow-2xl ${
           width === "wide" ? "max-w-[95vw] lg:max-w-6xl" : "max-w-md"
         }`}
       >

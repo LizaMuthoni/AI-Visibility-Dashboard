@@ -62,120 +62,107 @@ export default async function AgentsPage({
         right={<RequestAgentsButton category={category} />}
       />
 
-      <div className="flex flex-col gap-6 lg:flex-row">
-        <div className="w-full shrink-0 lg:w-72">
-          <div className="divide-y divide-border rounded-lg border border-border bg-surface">
-            {visibleAgents.map((a) => {
-              const count = countByAgent.get(a.id) ?? 0;
-              const isActive = a.id === selectedId;
-              return (
-                <Link
-                  key={a.id}
-                  href={`/agents?category=${category}&agent=${a.id}`}
-                  className={`flex items-center justify-between gap-2 px-4 py-3 text-sm transition-colors ${
-                    isActive ? "bg-accent-soft" : "hover:bg-bg"
-                  }`}
-                >
-                  <div className="min-w-0">
-                    <div className={`truncate font-medium ${isActive ? "text-accent" : "text-ink"}`}>{a.label}</div>
-                    <div className="truncate text-xs text-muted">{a.vendor}</div>
-                  </div>
-                  {count > 0 ? (
-                    <span className="shrink-0 rounded-full border border-positive/30 bg-positive/15 px-2 py-0.5 text-[11px] font-medium text-positive">
-                      {count}
-                    </span>
-                  ) : (
-                    <span className="shrink-0 rounded-full border border-border bg-bg px-2 py-0.5 text-[11px] text-muted">
-                      no data
-                    </span>
-                  )}
-                </Link>
-              );
-            })}
-          </div>
-        </div>
-
-        <div className="min-w-0 flex-1">
-          <div className="mb-4 flex flex-col gap-2">
-            <div>
-              <h2 className="text-base font-semibold text-ink">{selected.label}</h2>
-              <p className="text-xs text-muted">
-                {selected.vendor} · {sessions.length} session{sessions.length === 1 ? "" : "s"}
-              </p>
-            </div>
-            {lastComputed && (
-              <RealtimeMetricsListener category={category} />
-            )}
-          </div>
-
-          <div className="mb-6">
-            <DateFilter />
-          </div>
-
-          {sessions.length === 0 ? (
-            <EmptyState
-              title={fromDate || toDate ? "No data in this date range" : "No data yet for this agent"}
-              message={fromDate || toDate ? "Try adjusting your date filter or running the agent." : "This agent isn't wired up for this category yet - it'll populate here once real (or synthetic) sessions are ingested for it."}
-            />
-          ) : (
-            <TableContainer>
-              <THead>
-                <TR>
-                  <TH className="w-40">Session</TH>
-                  <TH className="w-28">Vertical</TH>
-                  <TH>Prompt</TH>
-                  <TH className="w-32">Asked At</TH>
-                  <TH className="w-36">Installed first</TH>
-                  <TH className="w-20 text-right">Sources</TH>
-                </TR>
-              </THead>
-              <TBody>
-                {sessions.map((s) => (
-                  <TR key={s.session_id}>
-                    <TD>
-                      <Link
-                        href={`/sessions/${s.session_id}?category=${category}`}
-                        className="font-mono text-xs font-medium text-accent hover:underline"
-                      >
-                        {s.session_id}
-                      </Link>
-                    </TD>
-                    <TD className="text-xs text-muted">{s.vertical}</TD>
-                    <TD className="text-xs">{truncate(s.prompt, 70)}</TD>
-                    <TD className="text-xs text-muted">
-                      {new Date(s.asked_at).toLocaleDateString()} {new Date(s.asked_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                    </TD>
-                    <TD className="text-xs">{s.winner ?? "-"}</TD>
-                    <TD className="text-right text-xs tabular-nums">{s.n_sources}</TD>
-                  </TR>
-                ))}
-              </TBody>
-            </TableContainer>
-          )}
-
-          {relevantFixes.length > 0 && (
-            <div className="mt-6">
-              <Collapsible
-                title="Relevant fixes"
-                meta={
-                  <Link
-                    href={`/fixes?category=${category}`}
-                    className="flex items-center gap-1 text-xs font-medium text-accent hover:underline"
-                  >
-                    View fix list
-                  </Link>
-                }
+      <div className="mb-4 flex flex-wrap gap-2">
+        {visibleAgents.map((a) => {
+          const count = countByAgent.get(a.id) ?? 0;
+          const isActive = a.id === selectedId;
+          return (
+            <Link
+              key={a.id}
+              href={`/agents?category=${category}&agent=${a.id}`}
+              className={`flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium transition ${
+                isActive ? "border-accent bg-accent-soft text-accent" : "border-border bg-surface text-ink hover:border-accent hover:text-accent"
+              }`}
+            >
+              <span>{a.label}</span>
+              <span
+                className={`rounded-full px-1.5 py-0.5 text-[10px] font-medium ${
+                  count > 0 ? (isActive ? "bg-accent/20 text-accent" : "bg-positive/15 text-positive") : "bg-border text-muted"
+                }`}
               >
-                <div className="space-y-2">
-                  {relevantFixes.map((f) => (
-                    <InlineFixCard key={f.id} fix={f} brand={overview?.brand_name ?? category} category={category} />
-                  ))}
-                </div>
-              </Collapsible>
-            </div>
-          )}
-        </div>
+                {count > 0 ? count : "no data"}
+              </span>
+            </Link>
+          );
+        })}
       </div>
+
+      <div className="mb-6">
+        <DateFilter />
+      </div>
+
+      <div className="mb-4 flex flex-col gap-2">
+        <div>
+          <h2 className="text-base font-semibold text-ink">{selected.label}</h2>
+          <p className="text-xs text-muted">
+            {selected.vendor} · {sessions.length} session{sessions.length === 1 ? "" : "s"}
+          </p>
+        </div>
+        {lastComputed && <RealtimeMetricsListener category={category} />}
+      </div>
+
+      {sessions.length === 0 ? (
+        <EmptyState
+          title={fromDate || toDate ? "No data in this date range" : "No data yet for this agent"}
+          message={fromDate || toDate ? "Try adjusting your date filter or running the agent." : "This agent isn't wired up for this category yet - it'll populate here once real (or synthetic) sessions are ingested for it."}
+        />
+      ) : (
+        <TableContainer>
+          <THead>
+            <TR>
+              <TH className="w-40">Session</TH>
+              <TH className="w-28">Vertical</TH>
+              <TH>Prompt</TH>
+              <TH className="w-32">Asked At</TH>
+              <TH className="w-36">Installed first</TH>
+              <TH className="w-20 text-right">Sources</TH>
+            </TR>
+          </THead>
+          <TBody>
+            {sessions.map((s) => (
+              <TR key={s.session_id}>
+                <TD>
+                  <Link
+                    href={`/sessions/${s.session_id}?category=${category}`}
+                    className="font-mono text-xs font-medium text-accent hover:underline"
+                  >
+                    {s.session_id}
+                  </Link>
+                </TD>
+                <TD className="text-xs text-muted">{s.vertical}</TD>
+                <TD className="text-xs">{truncate(s.prompt, 70)}</TD>
+                <TD className="text-xs text-muted">
+                  {new Date(s.asked_at).toLocaleDateString()} {new Date(s.asked_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                </TD>
+                <TD className="text-xs">{s.winner ?? "-"}</TD>
+                <TD className="text-right text-xs tabular-nums">{s.n_sources}</TD>
+              </TR>
+            ))}
+          </TBody>
+        </TableContainer>
+      )}
+
+      {relevantFixes.length > 0 && (
+        <div className="mt-6">
+          <Collapsible
+            title="Relevant fixes"
+            meta={
+              <Link
+                href={`/fixes?category=${category}`}
+                className="flex items-center gap-1 text-xs font-medium text-accent hover:underline"
+              >
+                View fix list
+              </Link>
+            }
+          >
+            <div className="space-y-2">
+              {relevantFixes.map((f) => (
+                <InlineFixCard key={f.id} fix={f} brand={overview?.brand_name ?? category} category={category} />
+              ))}
+            </div>
+          </Collapsible>
+        </div>
+      )}
     </div>
   );
 }

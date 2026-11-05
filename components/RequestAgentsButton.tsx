@@ -52,7 +52,7 @@ export default function RequestAgentsButton({ category }: { category: string }) 
         Request more agents
       </button>
       {open && (
-        <div className="absolute right-0 top-full z-30 mt-1.5 w-72 rounded-lg border border-border bg-surface p-3 shadow-xl">
+        <div className="absolute right-0 top-full z-30 mt-1.5 w-72 rounded-lg border border-border bg-popover p-3 shadow-xl">
           {sent ? (
             <p className="text-xs text-positive-ink">Sent — the team will follow up.</p>
           ) : (

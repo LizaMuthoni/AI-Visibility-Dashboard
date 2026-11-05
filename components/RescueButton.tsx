@@ -11,9 +11,10 @@ const URGENCY_OPTIONS = [
 
 /** Fun "Call in the cavalry" button for when a client needs help outside
  *  their own org - fires a help request straight to the Agent Squared team
- *  (see /api/fixes/request-help). Rendered two ways: a floating button on
- *  the Fix list page, and inline inside a single fix's Track tab (already
- *  scoped to that fix, so it feels contextual instead of generic). */
+ *  (see /api/fixes/request-help). Rendered three ways: a floating button on
+ *  the Fix list page, inline inside a fix's Track tab, and a big glowing
+ *  "neon" CTA for the Stuck tab (already scoped to that fix, so it feels
+ *  contextual instead of generic). */
 export default function RescueButton({
   category,
   fixTitle,
@@ -21,7 +22,7 @@ export default function RescueButton({
 }: {
   category: string;
   fixTitle?: string | null;
-  variant?: "floating" | "inline";
+  variant?: "floating" | "inline" | "neon";
 }) {
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState("");
@@ -70,6 +71,15 @@ export default function RescueButton({
           <LifeBuoy className="h-4 w-4" />
           Call in the cavalry
         </button>
+      ) : variant === "neon" ? (
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          className="flex items-center gap-3 rounded-full bg-warning px-10 py-5 text-lg font-bold text-warning-ink shadow-[0_0_18px_var(--k-warning),0_0_40px_var(--k-warning)] transition hover:scale-105 hover:shadow-[0_0_25px_var(--k-warning),0_0_60px_var(--k-warning)] animate-pulse"
+        >
+          <LifeBuoy className="h-6 w-6" />
+          Call in the cavalry
+        </button>
       ) : (
         <button
           type="button"
@@ -87,7 +97,7 @@ export default function RescueButton({
           <div
             role="dialog"
             aria-label="Request help"
-            className="fixed left-1/2 top-1/2 z-50 w-full max-w-sm -translate-x-1/2 -translate-y-1/2 rounded-lg border border-border bg-surface p-4 shadow-2xl"
+            className="fixed left-1/2 top-1/2 z-50 w-full max-w-sm -translate-x-1/2 -translate-y-1/2 rounded-lg border border-border bg-popover p-4 shadow-2xl"
           >
             <div className="mb-2 flex items-center justify-between">
               <h3 className="flex items-center gap-1.5 text-sm font-semibold text-ink">
