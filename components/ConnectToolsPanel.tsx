@@ -41,12 +41,24 @@ export default function ConnectToolsPanel({ category }: { category: string }) {
   const [apiKeyError, setApiKeyError] = useState<string | null>(null);
   const [generatingToken, setGeneratingToken] = useState<string | null>(null);
   const [revealedToken, setRevealedToken] = useState<{ providerId: string; token: string } | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   function loadProviders() {
+    setLoadError(null);
     fetch(`/api/integrations?category=${encodeURIComponent(category)}`)
-      .then((res) => res.json())
-      .then((json) => setProviders(json?.providers ?? []))
-      .catch(() => setProviders([]));
+      .then(async (res) => {
+        const json = await res.json().catch(() => null);
+        if (!res.ok || !json?.ok) {
+          setProviders([]);
+          setLoadError(json?.error || `Failed to load tools (HTTP ${res.status})`);
+          return;
+        }
+        setProviders(json.providers ?? []);
+      })
+      .catch((err) => {
+        setProviders([]);
+        setLoadError(err instanceof Error ? err.message : "Failed to load tools");
+      });
   }
 
   useEffect(() => {
@@ -151,10 +163,10 @@ export default function ConnectToolsPanel({ category }: { category: string }) {
       </button>
 
       {expanded && (
-        <div className="absolute bottom-full left-0 z-20 mb-2 w-[min(90vw,560px)] rounded-lg border border-border bg-popover shadow-xl">
+        <div className="absolute bottom-full left-0 z-20 mb-2 flex max-h-[min(75vh,520px)] w-[min(90vw,560px)] flex-col rounded-lg border border-border bg-popover shadow-xl">
           {flash && (
             <div
-              className={`flex items-center gap-2 border-b border-border px-4 py-2 text-xs font-medium ${
+              className={`flex shrink-0 items-center gap-2 border-b border-border px-4 py-2 text-xs font-medium ${
                 flash.type === "success" ? "bg-positive/10 text-positive" : "bg-warning/10 text-warning"
               }`}
             >
@@ -166,8 +178,20 @@ export default function ConnectToolsPanel({ category }: { category: string }) {
             </div>
           )}
 
-          <div className="grid grid-cols-1 gap-2 p-3 sm:grid-cols-2">
-            {providers.map((p) => (
+          {loadError ? (
+            <div className="p-4 text-center">
+              <p className="mb-2 text-xs text-warning">{loadError}</p>
+              <button
+                type="button"
+                onClick={loadProviders}
+                className="rounded-full border border-border px-2.5 py-1 text-[11px] font-medium text-muted hover:text-ink"
+              >
+                Retry
+              </button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-2 overflow-y-auto p-3 sm:grid-cols-2">
+              {providers.map((p) => (
               <div key={p.id} className="flex items-start gap-2 rounded-lg border border-border bg-bg p-2.5">
                 <CheckCircle2
                   className={`mt-0.5 h-4 w-4 shrink-0 ${p.connected ? "text-positive" : "text-muted"}`}
@@ -197,11 +221,22 @@ export default function ConnectToolsPanel({ category }: { category: string }) {
                         <code className="block break-all rounded border border-warning/40 bg-warning-soft px-2 py-1 text-[10px] font-medium text-warning-ink">
                           {revealedToken.token}
                         </code>
-                        <p className="text-[10px] text-muted">
-                          Copy this now - it won't be shown again. In VS Code, call{" "}
-                          <code className="text-[10px]">POST /api/context-manager</code> with header{" "}
-                          <code className="text-[10px]">Authorization: Bearer &lt;token&gt;</code>.
-                        </p>
+                        <p className="text-[10px] text-muted">Copy this now - it won't be shown again. To use it in VS Code:</p>
+                        <ol className="list-decimal space-y-0.5 pl-4 text-[10px] text-muted">
+                          <li>
+                            Install the free <span className="font-medium text-ink">REST Client</span> extension
+                            (by Huachao Mao).
+                          </li>
+                          <li>Create a file named anything ending in .http and paste:</li>
+                        </ol>
+                        <pre className="overflow-x-auto rounded border border-border bg-bg px-2 py-1.5 text-[10px] text-ink">
+{`POST https://app.agentsq.co/api/context-manager
+Authorization: Bearer ${revealedToken.token}
+Content-Type: application/json
+
+{ "message": "What's our top fix right now?" }`}
+                        </pre>
+                        <p className="text-[10px] text-muted">Click "Send Request" above the POST line to run it.</p>
                         <button
                           type="button"
                           onClick={() => setRevealedToken(null)}
@@ -298,8 +333,9 @@ export default function ConnectToolsPanel({ category }: { category: string }) {
                   </div>
                 </div>
               </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
       )}
     </div>

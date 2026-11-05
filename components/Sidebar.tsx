@@ -20,6 +20,7 @@ import {
   UserCog,
   Users2,
   Activity,
+  ExternalLink,
 } from "lucide-react";
 import type { AuthSession } from "@/lib/auth/types";
 
@@ -27,6 +28,7 @@ export const NAV_ITEMS = [
   { label: "Overview", href: "/overview", icon: LayoutDashboard },
   { label: "Context Manager", href: "/context-manager", icon: Sparkles },
   { label: "Agents", href: "/agents", icon: Bot },
+  { label: "Open Elsewhere", href: "/open-elsewhere", icon: ExternalLink },
   { label: "Prompts", href: "/prompts", icon: MessageSquareText },
   { label: "Competitors", href: "/competitors", icon: Swords },
   { label: "Sources", href: "/sources", icon: Link2 },

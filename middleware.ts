@@ -10,6 +10,13 @@ import { getSessionFromRequest } from "@/lib/auth/session";
 const PUBLIC_PAGES = new Set(["/", "/features", "/signin", "/study"]);
 const PUBLIC_API_PREFIXES = ["/api/auth/"];
 
+// Endpoints that accept a personal access token (Authorization: Bearer ...)
+// as an alternative to a cookie session - e.g. VS Code's Connect Tools
+// token (see /api/integrations/vscode/token). The route handler itself
+// validates the token against Supabase and 401s if it's invalid/revoked,
+// so letting the request through here doesn't weaken enforcement.
+const BEARER_TOKEN_PATHS = new Set(["/api/context-manager"]);
+
 function isPublicPath(pathname: string): boolean {
   if (PUBLIC_PAGES.has(pathname)) return true;
   return PUBLIC_API_PREFIXES.some((p) => pathname.startsWith(p));
@@ -20,6 +27,10 @@ export async function middleware(req: NextRequest) {
   const isApi = pathname.startsWith("/api/");
 
   if (isPublicPath(pathname)) {
+    return NextResponse.next();
+  }
+
+  if (BEARER_TOKEN_PATHS.has(pathname) && req.headers.get("authorization")?.match(/^Bearer\s+.+/i)) {
     return NextResponse.next();
   }
 
