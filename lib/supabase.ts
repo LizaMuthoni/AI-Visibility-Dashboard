@@ -483,17 +483,31 @@ export async function listOwnLlmConnectedCategories(): Promise<Set<string>> {
   return new Set((data ?? []).map((r) => r.category as string));
 }
 
-export async function listConnectedProviders(category: string): Promise<Record<string, { account_label: string | null; connected_at: string }>> {
+export async function listConnectedProviders(
+  category: string
+): Promise<Record<string, { account_label: string | null; connected_at: string; last_used_at: string | null }>> {
   const { data, error } = await supabase
     .from("integrations")
-    .select("provider, account_label, connected_at")
+    .select("provider, account_label, connected_at, last_used_at")
     .eq("category", category);
   if (error) throw new Error(`Failed to list integrations: ${error.message}`);
-  const out: Record<string, { account_label: string | null; connected_at: string }> = {};
+  const out: Record<string, { account_label: string | null; connected_at: string; last_used_at: string | null }> = {};
   for (const row of data ?? []) {
-    out[row.provider as string] = { account_label: row.account_label, connected_at: row.connected_at };
+    out[row.provider as string] = {
+      account_label: row.account_label,
+      connected_at: row.connected_at,
+      last_used_at: (row.last_used_at as string) ?? null,
+    };
   }
   return out;
+}
+
+/** Bumped on every real MCP tools/call (not just when a token is
+ *  generated) so the Open Everywhere page can show an honest "waiting for
+ *  first connection" vs "connected, last used X ago". Best-effort - a
+ *  failure here shouldn't break the actual tool call. */
+export async function touchIntegrationUsage(category: string, provider: string): Promise<void> {
+  await supabase.from("integrations").update({ last_used_at: new Date().toISOString() }).eq("category", category).eq("provider", provider);
 }
 
 export async function deleteIntegration(category: string, provider: string): Promise<void> {

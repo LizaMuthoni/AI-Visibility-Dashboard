@@ -60,9 +60,16 @@ export async function POST(req: NextRequest) {
   }
 
   if (method === "initialize") {
-    // No auth check here on purpose - lets a connector's UI get past setup
-    // and show a clear "invalid token" error on the first real tool call
-    // below, instead of failing to even initialize.
+    // No auth failure on a bad/missing token here on purpose - lets a
+    // connector's UI get past setup and show a clear "invalid token" error
+    // on the first real tool call below, instead of failing to even
+    // initialize. Still counts as "connected" for a valid token, since
+    // initialize is the literal handshake proving the client reached us.
+    const category = await resolveCategoryFromBearer(req);
+    if (category) {
+      const { touchIntegrationUsage } = await import("@/lib/supabase");
+      touchIntegrationUsage(category, "mcp").catch(() => {});
+    }
     return rpcResult(id, {
       protocolVersion: PROTOCOL_VERSION,
       capabilities: { tools: {} },
@@ -78,6 +85,9 @@ export async function POST(req: NextRequest) {
   if (method === "tools/call") {
     const category = await resolveCategoryFromBearer(req);
     if (!category) return rpcError(id, -32001, "Invalid or missing bearer token", 401);
+
+    const { touchIntegrationUsage } = await import("@/lib/supabase");
+    touchIntegrationUsage(category, "mcp").catch(() => {});
 
     const name = typeof params.name === "string" ? params.name : "";
     const args = (params.arguments as Record<string, unknown>) ?? {};

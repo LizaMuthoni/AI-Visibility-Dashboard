@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import Link from "next/link";
 import { Plug, CheckCircle2, X, Loader2 } from "lucide-react";
 
 interface Provider {
@@ -12,6 +13,7 @@ interface Provider {
   configured: boolean;
   connected: boolean;
   accountLabel: string | null;
+  lastUsedAt: string | null;
   placeholder: string | null;
   extraField: { label: string; placeholder: string } | null;
 }
@@ -25,10 +27,11 @@ const APIKEY_SAVE_ENDPOINT: Record<string, string> = {
  *  Context Manager footer). Slack starts a real OAuth flow that redirects
  *  all the way through Slack and back, landing here with a success/error
  *  message. Claude/Codex show a live status badge based on whether their
- *  API key is configured on the server. VS Code and MCP both generate a
- *  personal access token (no OAuth app needed) - MCP's lets the client's
- *  own Claude Desktop/Claude.ai/ChatGPT connector/Cursor query Agent
- *  Squared directly, the reverse of "Open Elsewhere". */
+ *  API key is configured on the server. VS Code generates a personal
+ *  access token inline. MCP links out to the dedicated /open-everywhere
+ *  page instead (step-by-step setup + a live connected/waiting status
+ *  that's too much for this small popover) - see components/
+ *  OpenEverywherePanel.tsx. */
 export default function ConnectToolsPanel({ category }: { category: string }) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -192,20 +195,27 @@ export default function ConnectToolsPanel({ category }: { category: string }) {
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-2 overflow-y-auto p-3 sm:grid-cols-2">
-              {providers.map((p) => (
+              {providers.map((p) => {
+                const mcpWaiting = p.id === "mcp" && p.connected && !p.lastUsedAt;
+                const mcpLive = p.id === "mcp" && p.connected && !!p.lastUsedAt;
+                return (
               <div key={p.id} className="flex items-start gap-2 rounded-lg border border-border bg-bg p-2.5">
                 <CheckCircle2
-                  className={`mt-0.5 h-4 w-4 shrink-0 ${p.connected ? "text-positive" : "text-muted"}`}
+                  className={`mt-0.5 h-4 w-4 shrink-0 ${p.connected && !mcpWaiting ? "text-positive" : "text-muted"}`}
                 />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1.5">
                     <span className="text-xs font-medium text-ink">{p.name}</span>
                     <span
                       className={`rounded-full px-1.5 py-0.5 text-[10px] font-medium ${
-                        p.connected ? "bg-positive/15 text-positive" : "bg-border text-muted"
+                        mcpLive || (p.connected && p.id !== "mcp")
+                          ? "bg-positive/15 text-positive"
+                          : mcpWaiting
+                            ? "bg-warning/15 text-warning"
+                            : "bg-border text-muted"
                       }`}
                     >
-                      {p.connected ? "Connected" : "Not connected"}
+                      {mcpLive ? "Connected" : mcpWaiting ? "Waiting for first connection" : p.connected ? "Connected" : "Not connected"}
                     </span>
                   </div>
                   <p className="mt-0.5 text-[11px] text-muted">
@@ -217,40 +227,13 @@ export default function ConnectToolsPanel({ category }: { category: string }) {
                       <span className="text-[11px] text-muted">
                         {p.connected ? "Detected from server config" : "Coming soon"}
                       </span>
-                    ) : revealedToken?.providerId === p.id && p.id === "mcp" ? (
-                      <div className="space-y-1">
-                        <code className="block break-all rounded border border-warning/40 bg-warning-soft px-2 py-1 text-[10px] font-medium text-warning-ink">
-                          {revealedToken.token}
-                        </code>
-                        <p className="text-[10px] text-muted">Copy this now - it won&apos;t be shown again.</p>
-                        <p className="text-[10px] font-medium text-ink">Claude Desktop (claude_desktop_config.json):</p>
-                        <pre className="overflow-x-auto rounded border border-border bg-bg px-2 py-1.5 text-[10px] text-ink">
-                          {JSON.stringify(
-                            {
-                              mcpServers: {
-                                "agent-squared": {
-                                  url: "https://app.agentsq.co/api/mcp",
-                                  headers: { Authorization: `Bearer ${revealedToken.token}` },
-                                },
-                              },
-                            },
-                            null,
-                            2
-                          )}
-                        </pre>
-                        <p className="text-[10px] font-medium text-ink">Claude.ai / ChatGPT connectors:</p>
-                        <p className="text-[10px] text-muted">
-                          Settings → Connectors → Add custom connector. URL: https://app.agentsq.co/api/mcp, header Authorization: Bearer{" "}
-                          {revealedToken.token}
-                        </p>
-                        <button
-                          type="button"
-                          onClick={() => setRevealedToken(null)}
-                          className="rounded-full border border-border px-2.5 py-1 text-[11px] text-muted hover:text-ink"
-                        >
-                          Done
-                        </button>
-                      </div>
+                    ) : p.id === "mcp" ? (
+                      <Link
+                        href={`/open-everywhere?category=${encodeURIComponent(category)}`}
+                        className="inline-block rounded-full bg-accent px-2.5 py-1 text-[11px] font-medium text-accent-ink hover:bg-accent/90"
+                      >
+                        {mcpLive ? "Manage" : mcpWaiting ? "Finish setup" : "Set up"} →
+                      </Link>
                     ) : revealedToken?.providerId === p.id ? (
                       <div className="space-y-1">
                         <code className="block break-all rounded border border-warning/40 bg-warning-soft px-2 py-1 text-[10px] font-medium text-warning-ink">
@@ -368,7 +351,8 @@ Content-Type: application/json
                   </div>
                 </div>
               </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>

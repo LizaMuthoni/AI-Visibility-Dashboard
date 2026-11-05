@@ -17,7 +17,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json(auth?.body ?? { ok: false, error: "Unexpected error" }, { status: auth?.status ?? 500 });
   }
 
-  let connected: Record<string, { account_label: string | null; connected_at: string }> = {};
+  let connected: Record<string, { account_label: string | null; connected_at: string; last_used_at: string | null }> = {};
   if (getEnv("SUPABASE_URL") && getEnv("SUPABASE_SERVICE_ROLE_KEY")) {
     try {
       const { listConnectedProviders } = await import("@/lib/supabase");
@@ -39,6 +39,7 @@ export async function GET(req: NextRequest) {
       // step - their connection reflects the live server config directly.
       connected: cfg.kind === "status" ? configured : !!connected[cfg.id],
       accountLabel: connected[cfg.id]?.account_label ?? null,
+      lastUsedAt: connected[cfg.id]?.last_used_at ?? null,
       placeholder: cfg.kind === "apikey" ? cfg.placeholder : null,
       extraField: cfg.kind === "apikey" ? cfg.extraField ?? null : null,
     };

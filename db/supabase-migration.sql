@@ -579,3 +579,15 @@ CREATE POLICY "Public read fix_status_history" ON fix_status_history FOR SELECT 
 DROP POLICY IF EXISTS "Service role writes fix_status_history" ON fix_status_history;
 CREATE POLICY "Service role writes fix_status_history" ON fix_status_history FOR ALL
   USING (auth.role() = 'service_role') WITH CHECK (auth.role() = 'service_role');
+
+-- ---------------------------------------------------------------------------
+-- Integrations last-used tracking - "connected" for a token-based provider
+-- (mcp, vscode) used to mean nothing more than "a token was generated".
+-- last_used_at is bumped on the MCP server's first (and every) real
+-- tools/call, so the Open Everywhere page can show an honest "waiting for
+-- first connection" vs "connected, last used X ago" instead of a token
+-- existing being mistaken for a live connection.
+-- ---------------------------------------------------------------------------
+
+ALTER TABLE integrations ADD COLUMN IF NOT EXISTS last_used_at TIMESTAMPTZ;
+
