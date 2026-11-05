@@ -461,6 +461,21 @@ ALTER TABLE auth_events ENABLE ROW LEVEL SECURITY;
 -- (chat_sessions.agent_id below) - not just a single shared override.
 -- ---------------------------------------------------------------------------
 
+-- An earlier version of this migration created client_agents with
+-- `category` as its primary key (one shared agent per category, no `id`
+-- column at all). CREATE TABLE IF NOT EXISTS below is a no-op against that
+-- old shape, so the new `id` column (needed by chat_sessions.agent_id's
+-- foreign key further down) would silently never get created - drop and
+-- recreate it in that case. Safe: no real client had multiple agents under
+-- the old one-per-category design, so there's nothing meaningful to lose.
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name = 'client_agents')
+     AND NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'client_agents' AND column_name = 'id') THEN
+    DROP TABLE client_agents CASCADE;
+  END IF;
+END $$;
+
 CREATE TABLE IF NOT EXISTS client_agents (
   id            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   category      TEXT NOT NULL REFERENCES categories(slug) ON DELETE CASCADE,
