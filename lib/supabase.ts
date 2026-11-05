@@ -440,6 +440,16 @@ export async function getProject(id: string): Promise<{ id: string; category: st
   return data;
 }
 
+export async function renameProject(id: string, name: string): Promise<void> {
+  const { error } = await supabase.from("projects").update({ name }).eq("id", id);
+  if (error) throw new Error(`Failed to rename project: ${error.message}`);
+}
+
+export async function deleteProject(id: string): Promise<void> {
+  const { error } = await supabase.from("projects").delete().eq("id", id);
+  if (error) throw new Error(`Failed to delete project: ${error.message}`);
+}
+
 // ---------------------------------------------------------------------------
 // Connect tools - real OAuth connections
 // ---------------------------------------------------------------------------
@@ -684,6 +694,23 @@ export async function setFixStatus(category: string, fixTitle: string, status: F
   if (note && status === "done") update.done_note = note;
   const { error } = await supabase.from("fix_status").upsert(update, { onConflict: "category,fix_title" });
   if (error) throw new Error(`Failed to set fix status: ${error.message}`);
+  // Append-only audit trail - every transition, not just the latest note,
+  // so "Done" or "In progress" always has a permanent paper trail.
+  await supabase.from("fix_status_history").insert({ category, fix_title: fixTitle, status, note: note || null });
+}
+
+export type FixStatusHistoryEntry = { status: FixStatus; note: string | null; created_at: string };
+
+export async function getFixStatusHistory(category: string, fixTitle: string): Promise<FixStatusHistoryEntry[]> {
+  const { data, error } = await supabase
+    .from("fix_status_history")
+    .select("status, note, created_at")
+    .eq("category", category)
+    .eq("fix_title", fixTitle)
+    .order("created_at", { ascending: false })
+    .limit(20);
+  if (error) throw new Error(`Failed to load fix status history: ${error.message}`);
+  return (data ?? []) as FixStatusHistoryEntry[];
 }
 
 export async function setFixIssueUrl(category: string, fixTitle: string, issueUrl: string): Promise<void> {

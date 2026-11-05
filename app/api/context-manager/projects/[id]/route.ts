@@ -46,3 +46,73 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
     );
   }
 }
+
+export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+
+  let session;
+  try {
+    session = await requireSession();
+  } catch (err) {
+    const auth = authErrorResponse(err);
+    return NextResponse.json(auth?.body ?? { ok: false, error: "Unexpected error" }, { status: auth?.status ?? 500 });
+  }
+
+  if (!getEnv("SUPABASE_URL") || !getEnv("SUPABASE_SERVICE_ROLE_KEY")) {
+    return NextResponse.json({ ok: false, error: "Not configured on the server." }, { status: 500 });
+  }
+
+  try {
+    const body = await req.json().catch(() => ({}));
+    const name = typeof body?.name === "string" ? body.name.trim() : "";
+    if (!name) {
+      return NextResponse.json({ ok: false, error: "A project name is required." }, { status: 400 });
+    }
+
+    const { getProject, renameProject } = await import("@/lib/supabase");
+    const project = await getProject(id);
+    if (!project || resolveCategory(session, project.category) !== project.category) {
+      return NextResponse.json({ ok: false, error: "Project not found" }, { status: 404 });
+    }
+
+    await renameProject(id, name);
+    return NextResponse.json({ ok: true });
+  } catch (err) {
+    return NextResponse.json(
+      { ok: false, error: err instanceof Error ? err.message : String(err) },
+      { status: 500 }
+    );
+  }
+}
+
+export async function DELETE(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+
+  let session;
+  try {
+    session = await requireSession();
+  } catch (err) {
+    const auth = authErrorResponse(err);
+    return NextResponse.json(auth?.body ?? { ok: false, error: "Unexpected error" }, { status: auth?.status ?? 500 });
+  }
+
+  if (!getEnv("SUPABASE_URL") || !getEnv("SUPABASE_SERVICE_ROLE_KEY")) {
+    return NextResponse.json({ ok: false, error: "Not configured on the server." }, { status: 500 });
+  }
+
+  try {
+    const { getProject, deleteProject } = await import("@/lib/supabase");
+    const project = await getProject(id);
+    if (!project || resolveCategory(session, project.category) !== project.category) {
+      return NextResponse.json({ ok: false, error: "Project not found" }, { status: 404 });
+    }
+
+    await deleteProject(id);
+    return NextResponse.json({ ok: true });
+  } catch (err) {
+    return NextResponse.json(
+      { ok: false, error: err instanceof Error ? err.message : String(err) },
+      { status: 500 }
+    );
+  }
+}

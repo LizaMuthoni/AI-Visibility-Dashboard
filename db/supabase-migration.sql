@@ -552,3 +552,30 @@ CREATE TABLE IF NOT EXISTS category_preferences (
 
 ALTER TABLE category_preferences ENABLE ROW LEVEL SECURITY;
 -- No policies: service-role only, same reasoning as client_accounts above.
+
+-- ---------------------------------------------------------------------------
+-- Fix status history - an append-only audit trail of every status change on
+-- a fix (who-adjacent info isn't tracked, just category/fix/status/note/when),
+-- so "flawless" status gating means a note is not just required in the
+-- moment but is permanently visible later (components/FixDetailPanel.tsx's
+-- Track tab timeline) instead of only the single latest note being kept.
+-- ---------------------------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS fix_status_history (
+  id            BIGSERIAL PRIMARY KEY,
+  category      TEXT NOT NULL REFERENCES categories(slug) ON DELETE CASCADE,
+  fix_title     TEXT NOT NULL,
+  status        TEXT NOT NULL,
+  note          TEXT,
+  created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_fix_status_history_fix ON fix_status_history(category, fix_title, created_at DESC);
+
+ALTER TABLE fix_status_history ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Public read fix_status_history" ON fix_status_history;
+CREATE POLICY "Public read fix_status_history" ON fix_status_history FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Service role writes fix_status_history" ON fix_status_history;
+CREATE POLICY "Service role writes fix_status_history" ON fix_status_history FOR ALL
+  USING (auth.role() = 'service_role') WITH CHECK (auth.role() = 'service_role');

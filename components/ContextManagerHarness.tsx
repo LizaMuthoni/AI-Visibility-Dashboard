@@ -164,6 +164,9 @@ export default function ContextManagerHarness({
   const [chatKey, setChatKey] = useState(0);
   const [addingProject, setAddingProject] = useState(false);
   const [newProjectName, setNewProjectName] = useState("");
+  const [projectMenu, setProjectMenu] = useState<{ id: string; x: number; y: number } | null>(null);
+  const [renamingProjectId, setRenamingProjectId] = useState<string | null>(null);
+  const [renameProjectValue, setRenameProjectValue] = useState("");
   const [buildAgentOpen, setBuildAgentOpen] = useState(false);
   const [buildAgentMsg, setBuildAgentMsg] = useState<string | null>(null);
   const [agents, setAgents] = useState<AgentItem[]>([]);
@@ -259,10 +262,13 @@ export default function ContextManagerHarness({
   }, [category, loadProjects, loadDocuments, loadTechStack, loadAgents, loadSheets]);
 
   // Re-scope the Recent list whenever the active agent/project changes
-  // (loadRecent itself depends on both, so this re-runs it on toggle).
+  // (loadRecent itself depends on both, so this re-runs it on toggle), and
+  // also whenever activeSessionId changes - the exact moment a brand-new
+  // chat gets its first server-assigned id, so it shows up immediately
+  // instead of only on the next unrelated re-render.
   useEffect(() => {
     loadRecent();
-  }, [loadRecent]);
+  }, [loadRecent, activeSessionId]);
 
   function handleProposeStack() {
     setPendingPrompt(
@@ -325,6 +331,40 @@ export default function ContextManagerHarness({
       setNewProjectName("");
       setAddingProject(false);
       loadProjects();
+    }
+  }
+
+  function handleProjectContextMenu(e: React.MouseEvent, p: ProjectItem) {
+    e.preventDefault();
+    setProjectMenu({ id: p.id, x: e.clientX, y: e.clientY });
+  }
+
+  function handleStartRenameProject(p: ProjectItem) {
+    setRenamingProjectId(p.id);
+    setRenameProjectValue(p.name);
+    setProjectMenu(null);
+  }
+
+  async function handleSaveRenameProject() {
+    const id = renamingProjectId;
+    const name = renameProjectValue.trim();
+    setRenamingProjectId(null);
+    if (!id || !name) return;
+    const res = await fetch(`/api/context-manager/projects/${id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name }),
+    });
+    if (res.ok) loadProjects();
+  }
+
+  async function handleDeleteProject(id: string) {
+    setProjectMenu(null);
+    if (!window.confirm("Delete this project? Its past chats will stay in Recent, just unfiled.")) return;
+    const res = await fetch(`/api/context-manager/projects/${id}`, { method: "DELETE" });
+    if (res.ok) {
+      loadProjects();
+      if (activeProjectId === id) handleClearScope();
     }
   }
 
@@ -509,22 +549,67 @@ export default function ContextManagerHarness({
               <p className="px-2 text-xs text-muted">No projects for {brand} yet.</p>
             ) : (
               <div className="space-y-0.5">
-                {projects.map((p) => (
-                  <button
-                    key={p.id}
-                    type="button"
-                    onClick={() => handleActivateProject(p.id)}
-                    className={`block w-full truncate rounded px-2 py-1.5 text-left text-sm transition ${
-                      activeProjectId === p.id ? "bg-accent-soft font-medium text-accent" : "text-ink hover:bg-bg"
-                    }`}
-                    title={p.name}
-                  >
-                    {p.name}
-                  </button>
-                ))}
+                {projects.map((p) =>
+                  renamingProjectId === p.id ? (
+                    <div key={p.id} className="flex gap-1 px-2 py-0.5">
+                      <input
+                        autoFocus
+                        value={renameProjectValue}
+                        onChange={(e) => setRenameProjectValue(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") handleSaveRenameProject();
+                          if (e.key === "Escape") setRenamingProjectId(null);
+                        }}
+                        onBlur={handleSaveRenameProject}
+                        className="min-w-0 flex-1 rounded border border-accent bg-bg px-2 py-1 text-xs text-ink focus:outline-none"
+                      />
+                    </div>
+                  ) : (
+                    <button
+                      key={p.id}
+                      type="button"
+                      onClick={() => handleActivateProject(p.id)}
+                      onContextMenu={(e) => handleProjectContextMenu(e, p)}
+                      className={`block w-full truncate rounded px-2 py-1.5 text-left text-sm transition ${
+                        activeProjectId === p.id ? "bg-accent-soft font-medium text-accent" : "text-ink hover:bg-bg"
+                      }`}
+                      title={`${p.name} (right-click for options)`}
+                    >
+                      {p.name}
+                    </button>
+                  )
+                )}
               </div>
             )}
           </SidebarSection>
+
+          {projectMenu && (
+            <>
+              <div className="fixed inset-0 z-40" onClick={() => setProjectMenu(null)} onContextMenu={(e) => { e.preventDefault(); setProjectMenu(null); }} />
+              <div
+                className="fixed z-50 w-36 overflow-hidden rounded-md border border-border bg-surface shadow-lg"
+                style={{ top: projectMenu.y, left: projectMenu.x }}
+              >
+                <button
+                  type="button"
+                  onClick={() => {
+                    const p = projects.find((pr) => pr.id === projectMenu.id);
+                    if (p) handleStartRenameProject(p);
+                  }}
+                  className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs text-ink hover:bg-bg"
+                >
+                  <Pencil className="h-3 w-3" /> Rename
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleDeleteProject(projectMenu.id)}
+                  className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs text-warning hover:bg-bg"
+                >
+                  <Trash2 className="h-3 w-3" /> Delete
+                </button>
+              </div>
+            </>
+          )}
 
           <SidebarSection
             icon={Bot}
