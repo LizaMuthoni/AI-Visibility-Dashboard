@@ -537,6 +537,20 @@ export async function getCategoryByVscodeToken(token: string): Promise<string | 
   return (data?.[0]?.category as string | undefined) ?? null;
 }
 
+/** Same lookup as getCategoryByVscodeToken, generalized to any token-based
+ *  provider (currently just "mcp") so new ones don't need their own
+ *  near-duplicate function. */
+export async function getCategoryByIntegrationToken(provider: string, token: string): Promise<string | null> {
+  const { data, error } = await supabase
+    .from("integrations")
+    .select("category")
+    .eq("provider", provider)
+    .eq("access_token", token)
+    .limit(1);
+  if (error) return null;
+  return (data?.[0]?.category as string | undefined) ?? null;
+}
+
 /** Reads a single provider's raw token for server-side use only (e.g. the
  *  "own_llm" OpenRouter key for "Put an agent on it" -> "Connect your own
  *  LLM") - null if never connected. Never exposed back to the browser. */

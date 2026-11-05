@@ -6,9 +6,11 @@
 // can call, both now routed through the single OPENROUTER_API_KEY (see
 // lib/openrouter.ts) instead of separate Anthropic/OpenAI keys, so they
 // show a live "connected" status based on whether that key is configured.
-// VS Code is token-based (see TokenIntegrationConfig below) - no external
-// app registration needed. MCP has no backend integration built yet, so it
-// honestly shows "Coming soon" instead of faking a connection.
+// VS Code and MCP are both token-based (see TokenIntegrationConfig below) -
+// no external app registration needed. MCP's token is used as a Bearer
+// token by a client's own Claude Desktop/Claude.ai/ChatGPT connector/Cursor
+// calling /api/mcp - letting their own LLM pull Agent Squared data in,
+// the reverse of "Open Elsewhere" (which pushes a prompt out to their LLM).
 import { getEnv } from "./env";
 
 export type IntegrationProvider = "claude" | "codex" | "mcp" | "vscode" | "slack" | "google_sheets" | "own_llm" | "airtable";
@@ -80,9 +82,9 @@ export const INTEGRATIONS: Record<IntegrationProvider, IntegrationConfig> = {
   },
   mcp: {
     id: "mcp",
-    kind: "status",
+    kind: "token",
     name: "MCP",
-    description: "Expose Context Manager as a Model Context Protocol server.",
+    description: "Generate a token so your own Claude Desktop, Claude.ai, ChatGPT connector, or Cursor can query and act on this category's Agent Squared data directly.",
   },
   vscode: {
     id: "vscode",

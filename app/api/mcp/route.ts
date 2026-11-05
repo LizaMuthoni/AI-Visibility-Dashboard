@@ -1,0 +1,89 @@
+// POST /api/mcp - a Model Context Protocol server (Streamable HTTP
+// transport, stateless - no Mcp-Session-Id needed since every call is
+// fully self-contained given its bearer token, so there's no server-side
+// session state to track between requests). This is the reverse of "Open
+// Elsewhere" (app/open-elsewhere - pushes a prompt OUT to a client's own
+// LLM): it lets a client's own Claude Desktop, Claude.ai, ChatGPT
+// connector, or Cursor pull Agent Squared's data IN as a tool, scoped to
+// their category via the same personal-access-token pattern as VS Code's
+// Connect Tools (see /api/integrations/mcp/token).
+import { NextRequest, NextResponse } from "next/server";
+import { MCP_TOOLS, callMcpTool } from "@/lib/mcpTools";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+const PROTOCOL_VERSION = "2025-06-18";
+
+async function resolveCategoryFromBearer(req: NextRequest): Promise<string | null> {
+  const bearer = req.headers.get("authorization")?.match(/^Bearer\s+(.+)$/i)?.[1];
+  if (!bearer) return null;
+  const { getCategoryByIntegrationToken } = await import("@/lib/supabase");
+  return getCategoryByIntegrationToken("mcp", bearer);
+}
+
+function rpcResult(id: unknown, result: unknown) {
+  return NextResponse.json({ jsonrpc: "2.0", id: id ?? null, result });
+}
+
+/** JSON-RPC errors are conveyed in the response body, not the HTTP status,
+ *  except for transport-level failures (malformed body) and auth, which
+ *  the MCP spec explicitly says should use real HTTP status codes. */
+function rpcError(id: unknown, code: number, message: string, status = 200) {
+  return NextResponse.json({ jsonrpc: "2.0", id: id ?? null, error: { code, message } }, { status });
+}
+
+export async function GET() {
+  // No server-initiated streams to offer - a server without that need can
+  // simply 405 GET per the Streamable HTTP transport spec.
+  return NextResponse.json({ error: "This MCP server only supports POST." }, { status: 405 });
+}
+
+export async function POST(req: NextRequest) {
+  let body: Record<string, unknown>;
+  try {
+    body = await req.json();
+  } catch {
+    return rpcError(null, -32700, "Parse error", 400);
+  }
+
+  const id = body.id;
+  const method = typeof body.method === "string" ? body.method : undefined;
+  const params = (body.params as Record<string, unknown>) ?? {};
+
+  if (!method) return rpcError(id, -32600, "Invalid Request", 400);
+
+  // Notifications (no "id") don't get a JSON-RPC response body - just an
+  // empty acknowledgement.
+  if (method.startsWith("notifications/")) {
+    return new NextResponse(null, { status: 202 });
+  }
+
+  if (method === "initialize") {
+    // No auth check here on purpose - lets a connector's UI get past setup
+    // and show a clear "invalid token" error on the first real tool call
+    // below, instead of failing to even initialize.
+    return rpcResult(id, {
+      protocolVersion: PROTOCOL_VERSION,
+      capabilities: { tools: {} },
+      serverInfo: { name: "agent-squared", version: "1.0.0" },
+    });
+  }
+
+  if (method === "ping") return rpcResult(id, {});
+  if (method === "resources/list") return rpcResult(id, { resources: [] });
+  if (method === "prompts/list") return rpcResult(id, { prompts: [] });
+  if (method === "tools/list") return rpcResult(id, { tools: MCP_TOOLS });
+
+  if (method === "tools/call") {
+    const category = await resolveCategoryFromBearer(req);
+    if (!category) return rpcError(id, -32001, "Invalid or missing bearer token", 401);
+
+    const name = typeof params.name === "string" ? params.name : "";
+    const args = (params.arguments as Record<string, unknown>) ?? {};
+    const result = await callMcpTool(category, name, args);
+    return rpcResult(id, result);
+  }
+
+  return rpcError(id, -32601, `Method not found: ${method}`);
+}

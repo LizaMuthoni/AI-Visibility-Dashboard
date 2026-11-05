@@ -25,9 +25,10 @@ const APIKEY_SAVE_ENDPOINT: Record<string, string> = {
  *  Context Manager footer). Slack starts a real OAuth flow that redirects
  *  all the way through Slack and back, landing here with a success/error
  *  message. Claude/Codex show a live status badge based on whether their
- *  API key is configured on the server. VS Code generates a personal
- *  access token (no OAuth app needed); MCP is still an honest "Coming
- *  soon" placeholder with no backend yet. */
+ *  API key is configured on the server. VS Code and MCP both generate a
+ *  personal access token (no OAuth app needed) - MCP's lets the client's
+ *  own Claude Desktop/Claude.ai/ChatGPT connector/Cursor query Agent
+ *  Squared directly, the reverse of "Open Elsewhere". */
 export default function ConnectToolsPanel({ category }: { category: string }) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -129,7 +130,7 @@ export default function ConnectToolsPanel({ category }: { category: string }) {
   async function handleGenerateToken(providerId: string) {
     setGeneratingToken(providerId);
     try {
-      const res = await fetch("/api/integrations/vscode/token", {
+      const res = await fetch(`/api/integrations/${providerId}/token`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ category }),
@@ -216,6 +217,40 @@ export default function ConnectToolsPanel({ category }: { category: string }) {
                       <span className="text-[11px] text-muted">
                         {p.connected ? "Detected from server config" : "Coming soon"}
                       </span>
+                    ) : revealedToken?.providerId === p.id && p.id === "mcp" ? (
+                      <div className="space-y-1">
+                        <code className="block break-all rounded border border-warning/40 bg-warning-soft px-2 py-1 text-[10px] font-medium text-warning-ink">
+                          {revealedToken.token}
+                        </code>
+                        <p className="text-[10px] text-muted">Copy this now - it won&apos;t be shown again.</p>
+                        <p className="text-[10px] font-medium text-ink">Claude Desktop (claude_desktop_config.json):</p>
+                        <pre className="overflow-x-auto rounded border border-border bg-bg px-2 py-1.5 text-[10px] text-ink">
+                          {JSON.stringify(
+                            {
+                              mcpServers: {
+                                "agent-squared": {
+                                  url: "https://app.agentsq.co/api/mcp",
+                                  headers: { Authorization: `Bearer ${revealedToken.token}` },
+                                },
+                              },
+                            },
+                            null,
+                            2
+                          )}
+                        </pre>
+                        <p className="text-[10px] font-medium text-ink">Claude.ai / ChatGPT connectors:</p>
+                        <p className="text-[10px] text-muted">
+                          Settings → Connectors → Add custom connector. URL: https://app.agentsq.co/api/mcp, header Authorization: Bearer{" "}
+                          {revealedToken.token}
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => setRevealedToken(null)}
+                          className="rounded-full border border-border px-2.5 py-1 text-[11px] text-muted hover:text-ink"
+                        >
+                          Done
+                        </button>
+                      </div>
                     ) : revealedToken?.providerId === p.id ? (
                       <div className="space-y-1">
                         <code className="block break-all rounded border border-warning/40 bg-warning-soft px-2 py-1 text-[10px] font-medium text-warning-ink">
