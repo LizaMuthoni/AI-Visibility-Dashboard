@@ -75,7 +75,7 @@ export default function RescueButton({
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="flex items-center gap-3 rounded-full bg-warning px-10 py-5 text-lg font-bold text-warning-ink shadow-[0_0_18px_var(--k-warning),0_0_40px_var(--k-warning)] transition hover:scale-105 hover:shadow-[0_0_25px_var(--k-warning),0_0_60px_var(--k-warning)] animate-pulse"
+          className="flex items-center gap-3 rounded-full bg-accent px-10 py-5 text-lg font-bold text-accent-ink shadow-[0_0_18px_var(--k-accent),0_0_40px_var(--k-accent)] transition hover:scale-105 hover:shadow-[0_0_25px_var(--k-accent),0_0_60px_var(--k-accent)] animate-pulse"
         >
           <LifeBuoy className="h-6 w-6" />
           Call in the cavalry

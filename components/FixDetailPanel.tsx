@@ -504,11 +504,11 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, onSta
       )}
 
       {tab === "stuck" && (
-        <div className="flex flex-col items-center gap-7 rounded-xl border border-warning/40 bg-gradient-to-br from-warning/15 via-warning/5 to-transparent p-8 text-center shadow-sm">
+        <div className="flex flex-col items-center gap-7 rounded-xl border border-rival/40 bg-gradient-to-br from-rival/15 via-rival/5 to-transparent p-8 text-center shadow-sm">
           <div className="flex items-center gap-3">
-            <Siren className="h-9 w-9 shrink-0 animate-pulse text-warning" />
-            <h2 className="text-2xl font-black uppercase tracking-wide text-warning">Code Red</h2>
-            <Siren className="h-9 w-9 shrink-0 animate-pulse text-warning [animation-delay:0.4s]" />
+            <Siren className="h-9 w-9 shrink-0 animate-pulse text-rival" />
+            <h2 className="text-2xl font-black uppercase tracking-wide text-rival">Code Red</h2>
+            <Siren className="h-9 w-9 shrink-0 animate-pulse text-rival [animation-delay:0.4s]" />
           </div>
 
           <div className="space-y-2.5">
