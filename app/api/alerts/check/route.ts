@@ -27,12 +27,19 @@ export async function POST(req: NextRequest) {
 
   const body = await req.json().catch(() => null);
   const onlyCategory = typeof body?.category === "string" ? body.category.trim() : null;
+  const trigger = isCron ? "cron" : "manual";
 
   try {
     const categories = onlyCategory ? [{ slug: onlyCategory }] : await listCategories();
     const results = await Promise.all(categories.map((c) => checkVisibilityAlerts(c.slug)));
+    const alerted = results.filter((r) => r.alerted).length;
+    const { logJobRun } = await import("@/lib/supabase");
+    logJobRun("visibility-alerts", trigger, "success", `Checked ${results.length} categories, alerted on ${alerted}.`).catch(() => {});
     return NextResponse.json({ ok: true, results });
   } catch (err) {
-    return NextResponse.json({ ok: false, error: err instanceof Error ? err.message : String(err) }, { status: 500 });
+    const message = err instanceof Error ? err.message : String(err);
+    const { logJobRun } = await import("@/lib/supabase");
+    logJobRun("visibility-alerts", trigger, "error", message).catch(() => {});
+    return NextResponse.json({ ok: false, error: message }, { status: 500 });
   }
 }

@@ -8,7 +8,7 @@
 // their category via the same personal-access-token pattern as VS Code's
 // Connect Tools (see /api/integrations/mcp/token).
 import { NextRequest, NextResponse } from "next/server";
-import { MCP_TOOLS, callMcpTool } from "@/lib/mcpTools";
+import { MCP_TOOLS, MCP_EXPENSIVE_TOOLS, describeMcpToolCall, callMcpTool } from "@/lib/mcpTools";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -86,11 +86,27 @@ export async function POST(req: NextRequest) {
     const category = await resolveCategoryFromBearer(req);
     if (!category) return rpcError(id, -32001, "Invalid or missing bearer token", 401);
 
-    const { touchIntegrationUsage } = await import("@/lib/supabase");
+    const { touchIntegrationUsage, checkMcpMinuteRateLimit, checkMcpHourlyRateLimit, logMcpUsage, truncateMcpPreview } = await import(
+      "@/lib/supabase"
+    );
     touchIntegrationUsage(category, "mcp").catch(() => {});
 
     const name = typeof params.name === "string" ? params.name : "";
     const args = (params.arguments as Record<string, unknown>) ?? {};
+
+    const minuteLimit = await checkMcpMinuteRateLimit(category);
+    if (!minuteLimit.allowed) {
+      return rpcError(id, -32003, `Rate limit exceeded - try again in ${minuteLimit.retryAfterSeconds}s`, 429);
+    }
+    if (MCP_EXPENSIVE_TOOLS.has(name)) {
+      const hourlyLimit = await checkMcpHourlyRateLimit(category);
+      if (!hourlyLimit.allowed) {
+        return rpcError(id, -32003, `Hourly limit for ${name} exceeded - try again in ${hourlyLimit.retryAfterSeconds}s`, 429);
+      }
+    }
+
+    logMcpUsage(category, name, truncateMcpPreview(describeMcpToolCall(name, args) ?? name)).catch(() => {});
+
     const result = await callMcpTool(category, name, args);
     return rpcResult(id, result);
   }

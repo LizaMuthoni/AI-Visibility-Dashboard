@@ -18,6 +18,12 @@ interface ProviderStatus {
   lastUsedAt: string | null;
 }
 
+interface McpUsageEntry {
+  tool: string;
+  preview: string | null;
+  created_at: string;
+}
+
 /** Step-by-step setup for the MCP server (app/api/mcp) - the reverse of
  *  AgentSq Sandbox: instead of pushing a prompt out to the client's own
  *  LLM, this lets their Claude/ChatGPT/Cursor pull Agent Squared's data
@@ -32,6 +38,14 @@ export default function OpenEverywherePanel({ category, brand }: { category: str
   const [copied, setCopied] = useState(false);
   const [activeClient, setActiveClient] = useState<ClientTarget>("claude_desktop");
   const [error, setError] = useState<string | null>(null);
+  const [usage, setUsage] = useState<McpUsageEntry[] | null>(null);
+
+  const loadUsage = useCallback(() => {
+    fetch(`/api/integrations/mcp/usage?category=${encodeURIComponent(category)}`)
+      .then((res) => res.json())
+      .then((json) => setUsage(json?.usage ?? []))
+      .catch(() => {});
+  }, [category]);
 
   const loadStatus = useCallback(() => {
     fetch(`/api/integrations?category=${encodeURIComponent(category)}`)
@@ -45,9 +59,13 @@ export default function OpenEverywherePanel({ category, brand }: { category: str
 
   useEffect(() => {
     loadStatus();
-    const interval = setInterval(loadStatus, 6000);
+    loadUsage();
+    const interval = setInterval(() => {
+      loadStatus();
+      loadUsage();
+    }, 6000);
     return () => clearInterval(interval);
-  }, [loadStatus]);
+  }, [loadStatus, loadUsage]);
 
   async function handleGenerate() {
     setGenerating(true);
@@ -140,12 +158,18 @@ export default function OpenEverywherePanel({ category, brand }: { category: str
         }`}
       >
         <div
-          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${
+          className={`relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${
             isConnected ? "bg-positive/20" : isWaiting ? "bg-warning/20" : "bg-bg"
           }`}
         >
+          {isConnected && (
+            <>
+              <span className="absolute inset-0 rounded-full bg-positive/40 animate-ping" />
+              <span className="absolute -inset-2 rounded-full border border-positive/30 animate-ping [animation-duration:2s]" />
+            </>
+          )}
           {isConnected ? (
-            <CheckCircle2 className="h-5 w-5 text-positive" />
+            <CheckCircle2 className="relative h-5 w-5 text-positive" />
           ) : isWaiting ? (
             <Loader2 className="h-5 w-5 animate-spin text-warning" />
           ) : (
@@ -243,6 +267,26 @@ export default function OpenEverywherePanel({ category, brand }: { category: str
           </div>
         </div>
       </div>
+
+      {status?.connected && usage && usage.length > 0 && (
+        <div className="rounded-xl border border-border bg-surface p-4 shadow-sm">
+          <h2 className="text-sm font-semibold text-ink">Recent activity</h2>
+          <p className="mt-0.5 text-xs text-muted">
+            What your own LLM has actually asked for - a short preview only, never the full answer. Clears automatically after 30 days.
+          </p>
+          <ul className="mt-3 space-y-2">
+            {usage.map((u, i) => (
+              <li key={i} className="flex items-start justify-between gap-3 rounded-md border border-border bg-bg px-3 py-2 text-xs">
+                <div className="min-w-0">
+                  <span className="font-medium text-ink">{u.tool}</span>
+                  {u.preview && <span className="ml-1.5 text-muted">{u.preview}</span>}
+                </div>
+                <span className="shrink-0 text-muted">{timeAgo(u.created_at)}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       {status?.connected && (
         <button

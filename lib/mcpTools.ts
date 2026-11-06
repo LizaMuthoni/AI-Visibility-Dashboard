@@ -20,6 +20,24 @@ export interface McpToolResult {
   isError?: boolean;
 }
 
+/** Tools that make their own OpenRouter call (real $ per call, not just a
+ *  Supabase read) - app/api/mcp/route.ts applies a tighter hourly rate
+ *  limit to these on top of the per-minute cap every tool gets. */
+export const MCP_EXPENSIVE_TOOLS = new Set(["ask_agent_squared", "draft_fix_content"]);
+
+/** A short, truncated description of a tool call for the usage log (see
+ *  lib/supabase.ts's logMcpUsage) - never the full LLM answer, just enough
+ *  to know what kind of thing was asked. */
+export function describeMcpToolCall(name: string, args: Record<string, unknown>): string | null {
+  const text =
+    (typeof args.question === "string" && args.question) ||
+    (typeof args.query === "string" && args.query) ||
+    (typeof args.fixTitle === "string" && args.fixTitle) ||
+    null;
+  return text ? `${name}: ${text}` : name;
+}
+
+
 const VALID_STATUSES = ["open", "in_progress", "done", "ignored"] as const;
 const MIN_NOTE_LENGTH = 8;
 

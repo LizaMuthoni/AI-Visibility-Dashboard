@@ -516,6 +516,182 @@ export async function deleteIntegration(category: string, provider: string): Pro
 }
 
 // ---------------------------------------------------------------------------
+// MCP rate limiting - fixed-window counters stored directly on the "mcp"
+// integrations row (no extra table/Redis/KV needed at this call volume).
+// Two tiers: a loose per-minute cap across all tools (app/api/mcp/route.ts
+// calls this on every tools/call), and a tighter per-hour cap applied only
+// to tools that cost real OpenRouter $ per call.
+// ---------------------------------------------------------------------------
+
+const MCP_PER_MINUTE_LIMIT = 30;
+const MCP_PER_HOUR_LIMIT = 20;
+
+export interface McpRateLimitResult {
+  allowed: boolean;
+  retryAfterSeconds?: number;
+}
+
+async function checkMcpFixedWindow(
+  category: string,
+  windowStartCol: "rl_minute_window_start" | "rl_hour_window_start",
+  countCol: "rl_minute_count" | "rl_hour_count",
+  windowSeconds: number,
+  limit: number
+): Promise<McpRateLimitResult> {
+  const { data, error } = await supabase
+    .from("integrations")
+    .select(`${windowStartCol}, ${countCol}`)
+    .eq("category", category)
+    .eq("provider", "mcp")
+    .maybeSingle();
+  // No row means the token lookup already failed upstream (shouldn't reach
+  // here) - fail open rather than blocking on a missing row.
+  if (error || !data) return { allowed: true };
+
+  const row = data as unknown as Record<string, unknown>;
+  const now = Date.now();
+  const windowStart = row[windowStartCol] ? new Date(row[windowStartCol] as string).getTime() : 0;
+  const count = (row[countCol] as number) ?? 0;
+  const withinWindow = now - windowStart < windowSeconds * 1000;
+
+  if (!withinWindow) {
+    await supabase
+      .from("integrations")
+      .update({ [windowStartCol]: new Date(now).toISOString(), [countCol]: 1 })
+      .eq("category", category)
+      .eq("provider", "mcp");
+    return { allowed: true };
+  }
+
+  if (count >= limit) {
+    return { allowed: false, retryAfterSeconds: Math.ceil((windowSeconds * 1000 - (now - windowStart)) / 1000) };
+  }
+
+  await supabase
+    .from("integrations")
+    .update({ [countCol]: count + 1 })
+    .eq("category", category)
+    .eq("provider", "mcp");
+  return { allowed: true };
+}
+
+/** Every MCP tool call is checked against this - 30/minute per category. */
+export async function checkMcpMinuteRateLimit(category: string): Promise<McpRateLimitResult> {
+  return checkMcpFixedWindow(category, "rl_minute_window_start", "rl_minute_count", 60, MCP_PER_MINUTE_LIMIT);
+}
+
+/** Only the OpenRouter-calling tools (ask_agent_squared, draft_fix_content)
+ *  are also checked against this tighter 20/hour cap. */
+export async function checkMcpHourlyRateLimit(category: string): Promise<McpRateLimitResult> {
+  return checkMcpFixedWindow(category, "rl_hour_window_start", "rl_hour_count", 3600, MCP_PER_HOUR_LIMIT);
+}
+
+// ---------------------------------------------------------------------------
+// MCP usage log - a privacy-respecting middle ground between no visibility
+// and a full transcript (see db/supabase-migration.sql's comment on
+// mcp_usage_log for the reasoning). Shown on both the admin Monitoring page
+// and the client's own AgentSq Plugin page.
+// ---------------------------------------------------------------------------
+
+const MCP_USAGE_PREVIEW_MAX_LENGTH = 120;
+const MCP_USAGE_RETENTION_DAYS = 30;
+
+export function truncateMcpPreview(text: string): string {
+  const trimmed = text.trim();
+  return trimmed.length > MCP_USAGE_PREVIEW_MAX_LENGTH ? `${trimmed.slice(0, MCP_USAGE_PREVIEW_MAX_LENGTH)}…` : trimmed;
+}
+
+/** Logs a tool call's name + a truncated preview (never the full LLM
+ *  answer), then best-effort prunes anything older than the retention
+ *  window for this category - keeps the table small without needing a
+ *  separate cron job. */
+export async function logMcpUsage(category: string, tool: string, preview: string | null): Promise<void> {
+  await supabase.from("mcp_usage_log").insert({ category, tool, preview });
+  const cutoff = new Date(Date.now() - MCP_USAGE_RETENTION_DAYS * 24 * 60 * 60 * 1000).toISOString();
+  await supabase.from("mcp_usage_log").delete().eq("category", category).lt("created_at", cutoff);
+}
+
+export interface McpUsageEntry {
+  tool: string;
+  preview: string | null;
+  created_at: string;
+}
+
+export async function getRecentMcpUsage(category: string, limit = 10): Promise<McpUsageEntry[]> {
+  const { data, error } = await supabase
+    .from("mcp_usage_log")
+    .select("tool, preview, created_at")
+    .eq("category", category)
+    .order("created_at", { ascending: false })
+    .limit(limit);
+  if (error) return [];
+  return (data ?? []) as McpUsageEntry[];
+}
+
+export interface McpIntegrationOverview {
+  category: string;
+  connectedAt: string;
+  lastUsedAt: string | null;
+  callsToday: number;
+}
+
+/** Cross-category view for the admin Monitoring page's Integrations tab -
+ *  every category that has ever generated an MCP token, how recently their
+ *  LLM last called in, and how many calls today. */
+export async function listMcpIntegrationsOverview(): Promise<McpIntegrationOverview[]> {
+  const { data, error } = await supabase.from("integrations").select("category, connected_at, last_used_at").eq("provider", "mcp");
+  if (error) throw new Error(`Failed to list MCP integrations: ${error.message}`);
+  const rows = data ?? [];
+  const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+  const counts = await Promise.all(
+    rows.map((r) =>
+      supabase
+        .from("mcp_usage_log")
+        .select("id", { count: "exact", head: true })
+        .eq("category", r.category as string)
+        .gte("created_at", since)
+    )
+  );
+  return rows
+    .map((r, i) => ({
+      category: r.category as string,
+      connectedAt: r.connected_at as string,
+      lastUsedAt: (r.last_used_at as string) ?? null,
+      callsToday: counts[i].count ?? 0,
+    }))
+    .sort((a, b) => (b.lastUsedAt ?? "").localeCompare(a.lastUsedAt ?? ""));
+}
+
+// ---------------------------------------------------------------------------
+// Job runs - append-only log of scheduled/background job executions (the
+// daily visibility-alerts cron, run manually or via GitHub Actions), so the
+// admin Monitoring page's Jobs tab shows real pass/fail history instead of
+// admins having to guess whether the cron actually fired.
+// ---------------------------------------------------------------------------
+
+export async function logJobRun(jobName: string, trigger: "manual" | "cron", status: "success" | "error", detail?: string): Promise<void> {
+  await supabase.from("job_runs").insert({ job_name: jobName, trigger, status, detail: detail ?? null });
+}
+
+export interface JobRunEntry {
+  trigger: string;
+  status: string;
+  detail: string | null;
+  ran_at: string;
+}
+
+export async function getRecentJobRuns(jobName: string, limit = 10): Promise<JobRunEntry[]> {
+  const { data, error } = await supabase
+    .from("job_runs")
+    .select("trigger, status, detail, ran_at")
+    .eq("job_name", jobName)
+    .order("ran_at", { ascending: false })
+    .limit(limit);
+  if (error) return [];
+  return (data ?? []) as JobRunEntry[];
+}
+
+// ---------------------------------------------------------------------------
 // Sheet exports - append-only log of "Export to Google Sheets" clicks, shown
 // as clickable entries in the Context Manager workspace's Sheets section.
 // ---------------------------------------------------------------------------

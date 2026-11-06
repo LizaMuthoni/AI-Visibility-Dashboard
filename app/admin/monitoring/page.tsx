@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth/session";
 import PageHeader from "@/components/PageHeader";
-import AdminMonitoringTable from "@/components/AdminMonitoringTable";
+import AdminMonitoringTabs from "@/components/AdminMonitoringTabs";
 import AdminAlertsCheckButton from "@/components/AdminAlertsCheckButton";
 
 export default async function AdminMonitoringPage() {
@@ -13,11 +13,11 @@ export default async function AdminMonitoringPage() {
     <div className="p-8">
       <PageHeader
         title="Monitoring"
-        meta="Sign-in activity across clients and team members - who logged in, when, and when they logged out."
+        meta="Sign-in activity, AgentSq Plugin connections, and background job health across clients."
         right={<AdminAlertsCheckButton />}
       />
       <div className="mt-6">
-        <AdminMonitoringTable />
+        <AdminMonitoringTabs />
       </div>
     </div>
   );

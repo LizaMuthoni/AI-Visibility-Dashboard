@@ -591,3 +591,68 @@ CREATE POLICY "Service role writes fix_status_history" ON fix_status_history FOR
 
 ALTER TABLE integrations ADD COLUMN IF NOT EXISTS last_used_at TIMESTAMPTZ;
 
+-- ---------------------------------------------------------------------------
+-- MCP rate limiting - fixed-window counters (not a true sliding log - at
+-- this call volume a reset-every-N-minutes counter is accurate enough and
+-- needs no extra infra like Redis/KV). Two tiers: a loose per-minute cap
+-- across all tools, and a tighter per-hour cap just for the tools that
+-- cost real OpenRouter $ per call (ask_agent_squared, draft_fix_content).
+-- See app/api/mcp/route.ts.
+-- ---------------------------------------------------------------------------
+
+ALTER TABLE integrations ADD COLUMN IF NOT EXISTS rl_minute_window_start TIMESTAMPTZ;
+ALTER TABLE integrations ADD COLUMN IF NOT EXISTS rl_minute_count INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE integrations ADD COLUMN IF NOT EXISTS rl_hour_window_start TIMESTAMPTZ;
+ALTER TABLE integrations ADD COLUMN IF NOT EXISTS rl_hour_count INTEGER NOT NULL DEFAULT 0;
+
+-- ---------------------------------------------------------------------------
+-- Job runs - append-only log of scheduled/background job executions (e.g.
+-- the daily visibility-alerts cron), so the admin Monitoring page's Jobs
+-- tab can show "last ran at X, succeeded/failed" instead of admins having
+-- to guess whether the cron is actually firing.
+-- ---------------------------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS job_runs (
+  id            BIGSERIAL PRIMARY KEY,
+  job_name      TEXT NOT NULL,
+  trigger       TEXT NOT NULL DEFAULT 'manual',
+  status        TEXT NOT NULL,
+  detail        TEXT,
+  ran_at        TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_job_runs_job_name ON job_runs(job_name, ran_at DESC);
+
+ALTER TABLE job_runs ENABLE ROW LEVEL SECURITY;
+-- No policies: service-role only, same reasoning as client_accounts above.
+
+-- ---------------------------------------------------------------------------
+-- MCP usage log - a privacy-respecting middle ground between no visibility
+-- and a full transcript: tool name + a truncated (~120 char) preview of
+-- the question/argument, never the full LLM-generated answer. Shown on
+-- BOTH the admin Monitoring page AND the client's own AgentSq Plugin page
+-- ("Recent activity") - this is deliberately not a hidden admin-only log,
+-- since a client reasonably assumes their own Claude conversations aren't
+-- being secretly retained. Rows are pruned to a ~30 day rolling window by
+-- logMcpUsage() itself (see lib/supabase.ts) rather than depending on a
+-- separate pg_cron job.
+-- ---------------------------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS mcp_usage_log (
+  id            BIGSERIAL PRIMARY KEY,
+  category      TEXT NOT NULL REFERENCES categories(slug) ON DELETE CASCADE,
+  tool          TEXT NOT NULL,
+  preview       TEXT,
+  created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_mcp_usage_log_category ON mcp_usage_log(category, created_at DESC);
+
+ALTER TABLE mcp_usage_log ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Public read mcp_usage_log" ON mcp_usage_log;
+CREATE POLICY "Public read mcp_usage_log" ON mcp_usage_log FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Service role writes mcp_usage_log" ON mcp_usage_log;
+CREATE POLICY "Service role writes mcp_usage_log" ON mcp_usage_log FOR ALL
+  USING (auth.role() = 'service_role') WITH CHECK (auth.role() = 'service_role');
+
