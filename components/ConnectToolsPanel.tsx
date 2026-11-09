@@ -31,7 +31,7 @@ const APIKEY_SAVE_ENDPOINT: Record<string, string> = {
  *  access token inline. MCP links out to the dedicated /agentsq-plugin
  *  page instead (step-by-step setup + a live connected/waiting status
  *  that's too much for this small popover) - see components/
- *  OpenEverywherePanel.tsx. */
+ *  AgentSqPluginPanel.tsx. */
 export default function ConnectToolsPanel({ category }: { category: string }) {
   const router = useRouter();
   const searchParams = useSearchParams();

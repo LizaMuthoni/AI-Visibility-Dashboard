@@ -1,6 +1,6 @@
 import PageHeader from "@/components/PageHeader";
 import EmptyState from "@/components/EmptyState";
-import OpenEverywherePanel from "@/components/OpenEverywherePanel";
+import AgentSqPluginPanel from "@/components/AgentSqPluginPanel";
 import { getCategory } from "@/lib/queries";
 
 export default async function AgentSqPluginPage({
@@ -21,7 +21,7 @@ export default async function AgentSqPluginPage({
       {!categoryRow ? (
         <EmptyState title="No data yet" message="Ingest sessions for this category first." />
       ) : (
-        <OpenEverywherePanel category={category} brand={categoryRow.brand} />
+        <AgentSqPluginPanel category={category} brand={categoryRow.brand} />
       )}
     </div>
   );

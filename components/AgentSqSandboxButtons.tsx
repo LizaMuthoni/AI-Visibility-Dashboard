@@ -23,7 +23,7 @@ const MORE_DESTINATIONS = [
  *  row doesn't default to a wall of buttons. Used both as a compact
  *  per-row action (AgentSq Sandbox page) and, with `compact` omitted, as a
  *  standalone block with its own heading/instructions. */
-export default function OpenElsewhereButtons({ prompt, compact }: { prompt: string; compact?: boolean }) {
+export default function AgentSqSandboxButtons({ prompt, compact }: { prompt: string; compact?: boolean }) {
   const [copiedFor, setCopiedFor] = useState<string | null>(null);
   const [showMore, setShowMore] = useState(false);
 

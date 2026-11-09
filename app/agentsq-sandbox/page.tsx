@@ -2,7 +2,7 @@ import PageHeader from "@/components/PageHeader";
 import FilterChips from "@/components/FilterChips";
 import EmptyState from "@/components/EmptyState";
 import { TableContainer, THead, TBody, TR, TH, TD } from "@/components/Table";
-import OpenElsewhereButtons from "@/components/OpenElsewhereButtons";
+import AgentSqSandboxButtons from "@/components/AgentSqSandboxButtons";
 import { Swords } from "lucide-react";
 import { getVerticals, getQuestions } from "@/lib/queries";
 
@@ -97,7 +97,7 @@ export default async function AgentSqSandboxPage({
                             <span className="line-clamp-2">{q.phrasing_a ?? "-"}</span>
                           </TD>
                           <TD>
-                            {q.phrasing_a && <OpenElsewhereButtons prompt={q.phrasing_a} compact />}
+                            {q.phrasing_a && <AgentSqSandboxButtons prompt={q.phrasing_a} compact />}
                           </TD>
                         </TR>
                       );

@@ -30,7 +30,7 @@ interface McpUsageEntry {
  *  in. Polls /api/integrations so the status banner flips to "Connected"
  *  on its own the moment their LLM makes its first real call - no manual
  *  "I did it" button needed. */
-export default function OpenEverywherePanel({ category, brand }: { category: string; brand: string }) {
+export default function AgentSqPluginPanel({ category, brand }: { category: string; brand: string }) {
   const [status, setStatus] = useState<ProviderStatus | null>(null);
   const [revealedToken, setRevealedToken] = useState<string | null>(null);
   const [generating, setGenerating] = useState(false);
@@ -117,30 +117,37 @@ export default function OpenEverywherePanel({ category, brand }: { category: str
 
   const tokenForSnippets = revealedToken ?? "<your token from Step 1>";
 
+  // Both Claude surfaces use the same "Custom Connector" wizard (Settings
+  // -> Connectors -> Add -> Add custom connector) - there is no field in
+  // claude_desktop_config.json for a remote, header-authenticated server
+  // (that file's mcpServers only supports local command/args servers), so
+  // Desktop and claude.ai both go through this UI, not a JSON file.
   const snippets: Record<ClientTarget, { steps: string[]; code: string }> = {
     claude_desktop: {
       steps: [
-        "Open Claude Desktop → Settings → Developer → Edit Config.",
-        "Add this under mcpServers, then restart Claude Desktop.",
+        "Open Claude Desktop → the menu icon (top-left) → File → Settings → Connectors (or press Ctrl+Comma).",
+        "Click \"+ Add\" → \"Add custom connector\". Paste the URL below, click Continue.",
+        "Under Authentication choose \"No sign in\", then open \"Request headers\" and add the header below exactly as shown.",
       ],
-      code: JSON.stringify(
-        { mcpServers: { "agent-squared": { url: "https://app.agentsq.co/api/mcp", headers: { Authorization: `Bearer ${tokenForSnippets}` } } } },
-        null,
-        2
-      ),
+      code: `URL\nhttps://app.agentsq.co/api/mcp\n\nRequest header\nName: Authorization\nValue: Bearer ${tokenForSnippets}`,
     },
     claude_ai: {
-      steps: ["On claude.ai, go to Settings → Connectors → Add custom connector.", "Paste the URL and header below."],
-      code: `URL: https://app.agentsq.co/api/mcp\nHeader: Authorization: Bearer ${tokenForSnippets}`,
+      steps: [
+        "On claude.ai, go to Customize → Connectors (Pro/Max) - on Team/Enterprise an Owner adds it once under Organization settings → Connectors first.",
+        "Click \"+ Add\" → \"Add custom connector\". Paste the URL below, click Continue.",
+        "Under Authentication choose \"No sign in\", then open \"Request headers\" and add the header below exactly as shown.",
+      ],
+      code: `URL\nhttps://app.agentsq.co/api/mcp\n\nRequest header\nName: Authorization\nValue: Bearer ${tokenForSnippets}`,
     },
     chatgpt: {
       steps: [
-        "In ChatGPT, go to Settings → Connectors (requires Developer Mode / a plan supporting custom MCP connectors).",
-        "Add a custom connector with the URL and header below.",
+        "Go to chatgpt.com/plugins, click the + button, then \"Add custom MCP server\" (requires a plan/workspace with custom connectors enabled).",
+        "Enter the server URL below, then add the Authorization header with your token when prompted for authentication details.",
       ],
-      code: `URL: https://app.agentsq.co/api/mcp\nHeader: Authorization: Bearer ${tokenForSnippets}`,
+      code: `URL\nhttps://app.agentsq.co/api/mcp\n\nAuthorization header\nBearer ${tokenForSnippets}`,
     },
   };
+
 
   const active = snippets[activeClient];
   const isConnected = !!status?.connected && !!status?.lastUsedAt;
