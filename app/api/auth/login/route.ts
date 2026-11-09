@@ -42,6 +42,17 @@ export async function POST(req: NextRequest) {
     }
   }
 
+  if (session.role === "team" || session.role === "admin") {
+    const { getTeamStatusByAuthUserId } = await import("@/lib/auth/team");
+    const status = await getTeamStatusByAuthUserId(session.userId);
+    if (status === "suspended") {
+      return NextResponse.json(
+        { ok: false, error: "This account is no longer active. Contact another admin." },
+        { status: 403 }
+      );
+    }
+  }
+
   const res = NextResponse.json({ ok: true, role: session.role, category: session.category });
   setSessionCookies(res, data.session.access_token, data.session.refresh_token, data.session.expires_in ?? 3600);
   await logAuthEvent("login", session, {

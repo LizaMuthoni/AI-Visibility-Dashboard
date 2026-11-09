@@ -431,6 +431,14 @@ CREATE TABLE IF NOT EXISTS team_members (
 ALTER TABLE team_members ENABLE ROW LEVEL SECURITY;
 -- No policies: service-role only, same reasoning as client_accounts above.
 
+-- Team members originally had no login capability at all (pure directory).
+-- auth_user_id links a roster row to its Supabase Auth user once an admin
+-- provisions one (see lib/auth/team.ts) - null until then. auth_role picks
+-- which app_metadata.role that login gets ("admin" or "team"), independent
+-- of role_title (which is just a free-text display label like "Analyst").
+ALTER TABLE team_members ADD COLUMN IF NOT EXISTS auth_user_id UUID;
+ALTER TABLE team_members ADD COLUMN IF NOT EXISTS auth_role TEXT NOT NULL DEFAULT 'team';
+
 -- ---------------------------------------------------------------------------
 -- Auth events - append-only sign-in/sign-out trail for the admin
 -- "Monitoring" page. One row per event (not one row updated in place) so
