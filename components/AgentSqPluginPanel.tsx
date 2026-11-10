@@ -116,35 +116,56 @@ export default function AgentSqPluginPanel({ category, brand }: { category: stri
   }
 
   const tokenForSnippets = revealedToken ?? "<your token from Step 1>";
+  const mcpUrlWithToken = `https://app.agentsq.co/api/mcp?token=${tokenForSnippets}`;
 
-  // Both Claude surfaces use the same "Custom Connector" wizard (Settings
-  // -> Connectors -> Add -> Add custom connector) - there is no field in
-  // claude_desktop_config.json for a remote, header-authenticated server
-  // (that file's mcpServers only supports local command/args servers), so
-  // Desktop and claude.ai both go through this UI, not a JSON file.
+  // The token lives in the URL itself (as ?token=) rather than a header by
+  // default for all three clients - this is deliberate, not a fallback:
+  // Claude's simplified "Add custom connector" dialog (no explicit
+  // Authentication choice) auto-attempts OAuth client registration against
+  // any server it isn't already authenticated to, which this server
+  // doesn't implement and always fails with "Couldn't register with the
+  // sign-in service". A URL with the token already in it needs no
+  // Authentication step and no Request headers section at all, so it works
+  // the same way regardless of which dialog variant someone's plan shows.
   const snippets: Record<ClientTarget, { steps: string[]; code: string }> = {
     claude_desktop: {
       steps: [
-        "Open Claude Desktop → the menu icon (top-left) → File → Settings → Connectors (or press Ctrl+Comma).",
-        "Click \"+ Add\" → \"Add custom connector\". Paste the URL below, click Continue.",
-        "Under Authentication choose \"No sign in\", then open \"Request headers\" and add the header below exactly as shown.",
+        "Open Claude Desktop.",
+        "Click the menu icon in the top-left corner, then click \"File\", then click \"Settings\" (or press Ctrl+Comma on Windows, Cmd+Comma on Mac).",
+        "In the Settings window, click \"Connectors\" in the left sidebar.",
+        "Click the \"+ Add\" button.",
+        "Click \"Add custom connector\".",
+        "In the \"Name\" field, type: Agent Squared",
+        "In the \"URL\" field, paste the full address shown below exactly as it appears - it already has your token built in.",
+        "Click \"Add\" (or \"Continue\", then \"Add\" on the next screen). Do not fill in an OAuth Client ID field - leave it blank.",
+        "If the dialog asks you to choose how people connect, choose \"No sign in\".",
       ],
-      code: `URL\nhttps://app.agentsq.co/api/mcp\n\nRequest header\nName: Authorization\nValue: Bearer ${tokenForSnippets}`,
+      code: mcpUrlWithToken,
     },
     claude_ai: {
       steps: [
-        "On claude.ai, go to Customize → Connectors (Pro/Max) - on Team/Enterprise an Owner adds it once under Organization settings → Connectors first.",
-        "Click \"+ Add\" → \"Add custom connector\". Paste the URL below, click Continue.",
-        "Under Authentication choose \"No sign in\", then open \"Request headers\" and add the header below exactly as shown.",
+        "Go to claude.ai and sign in.",
+        "Click your profile picture or name, then click \"Settings\".",
+        "Click \"Customize\" in the left sidebar, then click \"Connectors\". (If you're a Team or Enterprise plan Owner, go to \"Organization settings\" → \"Connectors\" instead - you only need to do this once for the whole team.)",
+        "Click \"+ Add\", then click \"Add custom connector\".",
+        "In the \"Name\" field, type: Agent Squared",
+        "In the \"URL\" field, paste the full address shown below exactly as it appears - it already has your token built in.",
+        "Click \"Continue\" (or \"Add\"). Do not fill in an OAuth Client ID field - leave it blank.",
+        "If the dialog asks you to choose how people connect, choose \"No sign in\".",
+        "If you're on a Team or Enterprise plan and an Owner just added this connector, each person still needs to go to \"Customize\" → \"Connectors\" themselves and click \"Connect\" next to it.",
       ],
-      code: `URL\nhttps://app.agentsq.co/api/mcp\n\nRequest header\nName: Authorization\nValue: Bearer ${tokenForSnippets}`,
+      code: mcpUrlWithToken,
     },
     chatgpt: {
       steps: [
-        "Go to chatgpt.com/plugins, click the + button, then \"Add custom MCP server\" (requires a plan/workspace with custom connectors enabled).",
-        "Enter the server URL below, then add the Authorization header with your token when prompted for authentication details.",
+        "Go to chatgpt.com/plugins and sign in.",
+        "Click the \"+\" button.",
+        "Click \"Add custom MCP server\".",
+        "In the \"URL\" field, paste the full address shown below exactly as it appears - it already has your token built in.",
+        "Read the warning about connecting to a custom server, then click \"I understand and want to continue\".",
+        "Click \"Create as a plugin\", then click \"Install\" to turn it on.",
       ],
-      code: `URL\nhttps://app.agentsq.co/api/mcp\n\nAuthorization header\nBearer ${tokenForSnippets}`,
+      code: mcpUrlWithToken,
     },
   };
 
@@ -260,14 +281,29 @@ export default function AgentSqPluginPanel({ category, brand }: { category: stri
             </ol>
             <pre className="mt-2 overflow-x-auto rounded border border-border bg-bg px-2.5 py-2 text-[11px] text-ink">{active.code}</pre>
             {!revealedToken && <p className="mt-1.5 text-[11px] text-muted">Using the placeholder above? Swap it for the real token from Step 1.</p>}
+            <p className="mt-1.5 text-[11px] text-muted">
+              Tradeoff: a token built into a URL can end up in browser history or server logs, slightly less safe than a request header. It&apos;s
+              still scoped to this category only and can be revoked anytime below.
+            </p>
             {(activeClient === "claude_desktop" || activeClient === "claude_ai") && (
               <div className="mt-3 rounded-md border border-border bg-bg px-3 py-2">
-                <p className="text-[11px] font-medium text-ink">No &quot;No sign-in&quot; option, or Claude tries to register an OAuth client?</p>
+                <p className="text-[11px] font-medium text-ink">Prefer to keep the token out of the URL?</p>
                 <p className="mt-0.5 text-[11px] text-muted">
-                  Some Claude plans only show a URL field and attempt OAuth automatically - this server doesn&apos;t support OAuth on purpose. Use
-                  this URL instead, with the token built in, so there&apos;s nothing else to configure:
+                  Some Claude plans show a &quot;Request headers&quot; section in the Add custom connector dialog. If yours does:
                 </p>
-                <pre className="mt-1.5 overflow-x-auto rounded border border-border bg-surface px-2.5 py-2 text-[11px] text-ink">{`https://app.agentsq.co/api/mcp?token=${tokenForSnippets}`}</pre>
+                <ol className="mt-1.5 list-decimal space-y-1 pl-4 text-[11px] text-muted">
+                  <li>Use this plain URL instead, with no token in it: https://app.agentsq.co/api/mcp</li>
+                  <li>Under Authentication, choose &quot;No sign in&quot;.</li>
+                  <li>
+                    Open &quot;Request headers&quot;, choose <strong>authorization</strong> (lowercase) from the header name list, and set the
+                    value to: Bearer {tokenForSnippets}
+                  </li>
+                </ol>
+                <p className="mt-1.5 text-[11px] text-muted">
+                  If you don&apos;t see a &quot;Request headers&quot; section, or Claude shows &ldquo;Couldn&apos;t register with the sign-in
+                  service&rdquo;, your account doesn&apos;t have that option yet - use the URL with the token built in above instead, and don&apos;t
+                  fill in an OAuth Client ID field.
+                </p>
               </div>
             )}
           </div>
