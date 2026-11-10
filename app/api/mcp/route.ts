@@ -16,7 +16,14 @@ export const dynamic = "force-dynamic";
 const PROTOCOL_VERSION = "2025-06-18";
 
 async function resolveCategoryFromBearer(req: NextRequest): Promise<string | null> {
-  const bearer = req.headers.get("authorization")?.match(/^Bearer\s+(.+)$/i)?.[1];
+  // Some MCP clients (notably Claude's simplified "Add custom connector"
+  // dialog) only expose a URL field and attempt OAuth auto-registration
+  // against any server that isn't already authenticated, with no option to
+  // send a plain Authorization header or skip auth. Accepting the token as
+  // a ?token= query param on the same URL sidesteps that entirely - there's
+  // no auth flow for the client to probe, it's just part of the URL.
+  const bearer =
+    req.headers.get("authorization")?.match(/^Bearer\s+(.+)$/i)?.[1] ?? req.nextUrl.searchParams.get("token") ?? undefined;
   if (!bearer) return null;
   const { getCategoryByIntegrationToken } = await import("@/lib/supabase");
   return getCategoryByIntegrationToken("mcp", bearer);

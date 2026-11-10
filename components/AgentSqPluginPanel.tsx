@@ -260,6 +260,16 @@ export default function AgentSqPluginPanel({ category, brand }: { category: stri
             </ol>
             <pre className="mt-2 overflow-x-auto rounded border border-border bg-bg px-2.5 py-2 text-[11px] text-ink">{active.code}</pre>
             {!revealedToken && <p className="mt-1.5 text-[11px] text-muted">Using the placeholder above? Swap it for the real token from Step 1.</p>}
+            {(activeClient === "claude_desktop" || activeClient === "claude_ai") && (
+              <div className="mt-3 rounded-md border border-border bg-bg px-3 py-2">
+                <p className="text-[11px] font-medium text-ink">No &quot;No sign-in&quot; option, or Claude tries to register an OAuth client?</p>
+                <p className="mt-0.5 text-[11px] text-muted">
+                  Some Claude plans only show a URL field and attempt OAuth automatically - this server doesn&apos;t support OAuth on purpose. Use
+                  this URL instead, with the token built in, so there&apos;s nothing else to configure:
+                </p>
+                <pre className="mt-1.5 overflow-x-auto rounded border border-border bg-surface px-2.5 py-2 text-[11px] text-ink">{`https://app.agentsq.co/api/mcp?token=${tokenForSnippets}`}</pre>
+              </div>
+            )}
           </div>
         </div>
 
