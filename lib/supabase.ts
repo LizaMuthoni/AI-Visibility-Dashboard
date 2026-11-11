@@ -195,6 +195,54 @@ export interface SupabaseFixRow {
   surface_tag: string | null;
 }
 
+/** Loose URL match - strips protocol/www/trailing slash so
+ *  "https://cloudinary.com/products/video" and "cloudinary.com/products/video/"
+ *  are recognized as the same page. */
+function normalizeUrl(url: string): string {
+  return url.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/+$/, "");
+}
+
+/** For each fix, finds which sessions actually read one of its cited
+ *  model_urls, and which buyer questions those sessions belong to - so a
+ *  retest can target runner/run.ts's --questions flag at exactly this
+ *  fix's sessions instead of the whole category. Computed at sync time
+ *  (not stored by the hand-authored data/fixes/<slug>.json) since it's a
+ *  join only possible once sources are loaded. */
+function computeFixLinkage(
+  fixes: SupabaseFixRow[],
+  sources: SupabaseSourceRow[],
+  sessions: SupabaseSessionRow[]
+): Map<string, { sessionIds: string[]; questionIds: string[] }> {
+  const questionBySession = new Map(sessions.map((s) => [s.session_id, s.question_id]));
+  const sessionIdsByUrl = new Map<string, Set<string>>();
+  for (const source of sources) {
+    const key = normalizeUrl(source.url);
+    if (!sessionIdsByUrl.has(key)) sessionIdsByUrl.set(key, new Set());
+    sessionIdsByUrl.get(key)!.add(source.session_id);
+  }
+
+  const out = new Map<string, { sessionIds: string[]; questionIds: string[] }>();
+  for (const fix of fixes) {
+    let modelUrls: { url: string }[] = [];
+    try {
+      modelUrls = JSON.parse(fix.model_urls_json || "[]");
+    } catch {
+      modelUrls = [];
+    }
+    const sessionIds = new Set<string>();
+    for (const { url } of modelUrls) {
+      for (const sid of sessionIdsByUrl.get(normalizeUrl(url)) ?? []) sessionIds.add(sid);
+    }
+    const questionIds = new Set<string>();
+    for (const sid of sessionIds) {
+      const qid = questionBySession.get(sid);
+      if (qid) questionIds.add(qid);
+    }
+    out.set(fix.title, { sessionIds: [...sessionIds], questionIds: [...questionIds] });
+  }
+  return out;
+}
+
 export async function syncCategoryDataToSupabase(data: {
   category: SupabaseCategoryRow;
   entities: SupabaseEntityRow[];
@@ -217,6 +265,30 @@ export async function syncCategoryDataToSupabase(data: {
     ({ error: catErr } = await supabase.from("categories").upsert(withoutIsDemo, { onConflict: "slug" }));
   }
   if (catErr) throw new Error(`Failed to sync category ${category.slug}: ${catErr.message}`);
+
+  // Preserve the original baseline before this sync overwrites it: every
+  // ingest deletes and reinserts all of `fixes`, so without snapshotting
+  // the outgoing content first, an edited or retired fix's prior
+  // action/why/sources would simply vanish with no trace.
+  try {
+    const { data: existingFixes } = await supabase
+      .from("fixes")
+      .select("title, action, why, model_urls_json, uplift_estimate, surface_tag")
+      .eq("category", category.slug);
+    const incomingByTitle = new Map(fixes.map((f) => [f.title, f]));
+    const revisions = (existingFixes ?? [])
+      .filter((old) => {
+        const next = incomingByTitle.get(old.title as string);
+        return !next || next.action !== old.action || next.why !== old.why || next.model_urls_json !== old.model_urls_json;
+      })
+      .map((old) => ({ category: category.slug, ...old }));
+    if (revisions.length > 0) {
+      await supabase.from("fix_revisions").insert(revisions);
+    }
+  } catch {
+    // fix_revisions table may not be migrated yet - don't block the sync
+    // over a history feature that hasn't been provisioned.
+  }
 
   await supabase.from("mentions").delete().eq("category", category.slug);
   await supabase.from("sources").delete().eq("category", category.slug);
@@ -256,7 +328,22 @@ export async function syncCategoryDataToSupabase(data: {
     if (error) throw new Error(`Failed to sync domain tags for ${category.slug}: ${error.message}`);
   }
   if (fixes.length > 0) {
-    const { error } = await supabase.from("fixes").insert(fixes);
+    const linkage = computeFixLinkage(fixes, sources, sessions);
+    const fixesWithLinkage = fixes.map((f) => {
+      const link = linkage.get(f.title);
+      return {
+        ...f,
+        linked_session_ids_json: JSON.stringify(link?.sessionIds ?? []),
+        linked_question_ids_json: JSON.stringify(link?.questionIds ?? []),
+      };
+    });
+    let { error } = await supabase.from("fixes").insert(fixesWithLinkage);
+    if (error && /linked_(session|question)_ids_json/.test(error.message)) {
+      // The linkage migration hasn't been run against this Supabase project
+      // yet - fall back to syncing without it, same reasoning as is_demo
+      // above.
+      ({ error } = await supabase.from("fixes").insert(fixes));
+    }
     if (error) throw new Error(`Failed to sync fixes for ${category.slug}: ${error.message}`);
   }
 }
@@ -884,13 +971,14 @@ export interface FixStatusRow {
   change_state: ChangeState;
   draft_returned_at: string | null;
   implemented_at: string | null;
+  owner_id: string | null;
 }
 
 export async function getFixStatuses(category: string): Promise<Record<string, FixStatusRow>> {
   const { data, error } = await supabase
     .from("fix_status")
     .select(
-      "fix_title, status, status_changed_at, issue_url, in_progress_note, done_note, execution_route, change_state, draft_returned_at, implemented_at"
+      "fix_title, status, status_changed_at, issue_url, in_progress_note, done_note, execution_route, change_state, draft_returned_at, implemented_at, owner_id"
     )
     .eq("category", category);
   if (error) throw new Error(`Failed to load fix statuses for ${category}: ${error.message}`);
@@ -906,6 +994,7 @@ export async function getFixStatuses(category: string): Promise<Record<string, F
       change_state: (row.change_state as ChangeState) ?? "none",
       draft_returned_at: (row.draft_returned_at as string) ?? null,
       implemented_at: (row.implemented_at as string) ?? null,
+      owner_id: (row.owner_id as string) ?? null,
     };
   }
   return out;
@@ -942,6 +1031,16 @@ export async function setFixIssueUrl(category: string, fixTitle: string, issueUr
     { onConflict: "category,fix_title", ignoreDuplicates: false }
   );
   if (error) throw new Error(`Failed to save issue link: ${error.message}`);
+}
+
+/** Who on the team is accountable for this fix - independent of execution
+ *  route, since an agent-draft or own-LLM fix still needs a human owner,
+ *  not just activation-team tickets (which have their own owner_id). */
+export async function setFixOwner(category: string, fixTitle: string, ownerId: string | null): Promise<void> {
+  const { error } = await supabase
+    .from("fix_status")
+    .upsert({ category, fix_title: fixTitle, owner_id: ownerId }, { onConflict: "category,fix_title" });
+  if (error) throw new Error(`Failed to set fix owner: ${error.message}`);
 }
 
 /** Records which of the three execution routes a fix is being worked
@@ -988,6 +1087,13 @@ export interface ActivationRequest {
   resolved_at: string | null;
 }
 
+const URGENCY_RANK: Record<"low" | "medium" | "high", number> = { low: 0, medium: 1, high: 2 };
+
+/** Idempotent on purpose: repeating "Call in the cavalry" on a fix that
+ *  already has an open or in_progress ticket updates that same ticket
+ *  (bumping urgency if the new request is more urgent, appending the new
+ *  message) instead of creating a second, duplicate task for the same
+ *  work. */
 export async function createActivationRequest(input: {
   category: string;
   fixTitle: string;
@@ -995,6 +1101,29 @@ export async function createActivationRequest(input: {
   urgency: "low" | "medium" | "high";
   message?: string;
 }): Promise<number> {
+  const { data: existing } = await supabase
+    .from("activation_requests")
+    .select("id, urgency, message")
+    .eq("category", input.category)
+    .eq("fix_title", input.fixTitle)
+    .in("status", ["open", "in_progress"])
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (existing) {
+    const mergedUrgency = URGENCY_RANK[input.urgency] > URGENCY_RANK[existing.urgency as "low" | "medium" | "high"] ? input.urgency : existing.urgency;
+    const mergedMessage = input.message
+      ? [existing.message, input.message].filter(Boolean).join("\n---\n")
+      : existing.message;
+    const { error } = await supabase
+      .from("activation_requests")
+      .update({ urgency: mergedUrgency, message: mergedMessage, updated_at: new Date().toISOString() })
+      .eq("id", existing.id);
+    if (error) throw new Error(`Failed to update existing activation request: ${error.message}`);
+    return existing.id as number;
+  }
+
   const { data, error } = await supabase
     .from("activation_requests")
     .insert({
@@ -1054,6 +1183,7 @@ export interface FixRetest {
   result: RetestResult;
   notes: string | null;
   created_at: string;
+  rerun_requested_at: string | null;
 }
 
 async function getLatestMetricsSnapshot(category: string): Promise<MetricsSnapshot | null> {
@@ -1120,6 +1250,61 @@ export async function listFixRetests(category: string, fixTitle: string): Promis
     .order("created_at", { ascending: false });
   if (error) throw new Error(`Failed to load retests: ${error.message}`);
   return (data ?? []) as FixRetest[];
+}
+
+/** Flags the fix's current pending retest (starting one if none exists)
+ *  as waiting on a real rerun of just its linked sessions - scripts/
+ *  retest-runner.ts polls for rows with rerun_requested_at set and
+ *  retest_computed_at still null, runs runner/run.ts --questions <ids>
+ *  for exactly this fix, then clears the flag via compareFixRetest(). */
+export async function requestFixRerun(category: string, fixTitle: string): Promise<FixRetest> {
+  const existing = await listFixRetests(category, fixTitle);
+  const pending = existing.find((r) => r.result === "pending" && !r.retest_computed_at);
+  const target = pending ?? (await startFixRetest(category, fixTitle));
+  const { data, error } = await supabase
+    .from("fix_retests")
+    .update({ rerun_requested_at: new Date().toISOString() })
+    .eq("id", target.id)
+    .select("*")
+    .single();
+  if (error) throw new Error(`Failed to request a rerun: ${error.message}`);
+  return data as FixRetest;
+}
+
+/** Every pending-rerun request across every category - what scripts/
+ *  retest-runner.ts fetches and works through each time it's invoked. */
+export async function listPendingRerunRequests(): Promise<FixRetest[]> {
+  const { data, error } = await supabase
+    .from("fix_retests")
+    .select("*")
+    .not("rerun_requested_at", "is", null)
+    .is("retest_computed_at", null)
+    .order("rerun_requested_at", { ascending: true });
+  if (error) throw new Error(`Failed to load pending rerun requests: ${error.message}`);
+  return (data ?? []) as FixRetest[];
+}
+
+export interface FixRevision {
+  id: number;
+  category: string;
+  fix_title: string;
+  action: string;
+  why: string | null;
+  model_urls_json: string;
+  uplift_estimate: string | null;
+  surface_tag: string | null;
+  superseded_at: string;
+}
+
+export async function listFixRevisions(category: string, fixTitle: string): Promise<FixRevision[]> {
+  const { data, error } = await supabase
+    .from("fix_revisions")
+    .select("*")
+    .eq("category", category)
+    .eq("fix_title", fixTitle)
+    .order("superseded_at", { ascending: false });
+  if (error) throw new Error(`Failed to load fix revisions: ${error.message}`);
+  return (data ?? []) as FixRevision[];
 }
 
 /** Category-wide retest funnel for Analytics - "what share of fixes that

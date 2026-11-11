@@ -1,16 +1,25 @@
 // PATCH /api/fixes/status - mark a fix as open/in_progress/done/ignored.
-// Body: { category, fixTitle, status, note?, executionRoute?, changeState? }.
-// A note is required when moving to in_progress or done (see
+// Body: { category, fixTitle, status, note?, executionRoute?, changeState?,
+// ownerId? }. A note is required when moving to in_progress or done (see
 // components/FixDetailPanel.tsx) - enforced here too, not just
 // client-side. A real note, not just any non-empty string -
 // MIN_NOTE_LENGTH blocks low-effort one-character notes from satisfying
-// the requirement. executionRoute/changeState are independent of status -
-// see lib/supabase.ts for why "done" alone can't distinguish a returned
-// draft from a verified, shipped change.
+// the requirement. executionRoute/changeState/ownerId are independent of
+// status - see lib/supabase.ts for why "done" alone can't distinguish a
+// returned draft from a verified, shipped change.
 // GET /api/fixes/status?category=&fixTitle= - the audit trail of every
 // status change on this fix (fix_status_history), newest first.
 import { NextRequest, NextResponse } from "next/server";
-import { setFixStatus, getFixStatusHistory, setFixExecutionRoute, setFixChangeState, type FixStatus, type ExecutionRoute, type ChangeState } from "@/lib/supabase";
+import {
+  setFixStatus,
+  getFixStatusHistory,
+  setFixExecutionRoute,
+  setFixChangeState,
+  setFixOwner,
+  type FixStatus,
+  type ExecutionRoute,
+  type ChangeState,
+} from "@/lib/supabase";
 import { requireCategory, authErrorResponse } from "@/lib/auth/session";
 
 export const dynamic = "force-dynamic";
@@ -50,6 +59,7 @@ export async function PATCH(req: NextRequest) {
   const note = typeof body?.note === "string" ? body.note.trim().slice(0, 500) : "";
   const executionRoute = body?.executionRoute as ExecutionRoute | undefined;
   const changeState = body?.changeState as ChangeState | undefined;
+  const ownerId = typeof body?.ownerId === "string" ? body.ownerId : body?.ownerId === null ? null : undefined;
 
   if (!fixTitle) {
     return NextResponse.json({ ok: false, error: "fixTitle is required" }, { status: 400 });
@@ -63,8 +73,8 @@ export async function PATCH(req: NextRequest) {
   if (changeState !== undefined && !VALID_CHANGE_STATES.includes(changeState)) {
     return NextResponse.json({ ok: false, error: "changeState, if provided, must be valid" }, { status: 400 });
   }
-  if (status === undefined && executionRoute === undefined && changeState === undefined) {
-    return NextResponse.json({ ok: false, error: "status, executionRoute, or changeState is required" }, { status: 400 });
+  if (status === undefined && executionRoute === undefined && changeState === undefined && ownerId === undefined) {
+    return NextResponse.json({ ok: false, error: "status, executionRoute, changeState, or ownerId is required" }, { status: 400 });
   }
   if (status && NOTE_REQUIRED.includes(status) && note.length < MIN_NOTE_LENGTH) {
     return NextResponse.json(
@@ -85,6 +95,7 @@ export async function PATCH(req: NextRequest) {
     if (status) await setFixStatus(category, fixTitle, status, note || undefined);
     if (executionRoute) await setFixExecutionRoute(category, fixTitle, executionRoute);
     if (changeState) await setFixChangeState(category, fixTitle, changeState);
+    if (ownerId !== undefined) await setFixOwner(category, fixTitle, ownerId);
     return NextResponse.json({ ok: true });
   } catch (err) {
     return NextResponse.json({ ok: false, error: err instanceof Error ? err.message : String(err) }, { status: 500 });

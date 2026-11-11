@@ -62,7 +62,9 @@ type FixRetest = {
   retest_computed_at: string | null;
   retest_brand_seen_pct: number | null;
   result: "pending" | "improved" | "no_change" | "regressed";
+  rerun_requested_at: string | null;
 };
+type Owner = { id: string; name: string };
 
 const CHANGE_STATE_LABELS: Record<FixRow["change_state"], string> = {
   none: "No change yet",
@@ -111,6 +113,17 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, onSta
   const [retestBusy, setRetestBusy] = useState(false);
   const [retestError, setRetestError] = useState<string | null>(null);
   const [activationRequests, setActivationRequests] = useState<ActivationRequest[]>([]);
+  const [owners, setOwners] = useState<Owner[]>([]);
+  const [ownerId, setOwnerId] = useState<string | null>(fix.owner_id);
+  const [ownerSaving, setOwnerSaving] = useState(false);
+
+  useEffect(() => {
+    if (tab !== "track") return;
+    fetch("/api/fixes/owners")
+      .then((res) => res.json())
+      .then((json) => setOwners(json?.owners ?? []))
+      .catch(() => setOwners([]));
+  }, [tab]);
 
   useEffect(() => {
     if (tab !== "track") return;
@@ -153,6 +166,45 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, onSta
       if (res.ok && json?.ok) setChangeState(next);
     } finally {
       setChangeStateSaving(false);
+    }
+  }
+
+  async function handleSetOwner(nextOwnerId: string | null) {
+    if (ownerSaving || nextOwnerId === ownerId) return;
+    setOwnerSaving(true);
+    try {
+      const res = await fetch("/api/fixes/status", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ category, fixTitle: fix.title, ownerId: nextOwnerId }),
+      });
+      const json = await res.json().catch(() => null);
+      if (res.ok && json?.ok) setOwnerId(nextOwnerId);
+    } finally {
+      setOwnerSaving(false);
+    }
+  }
+
+  async function handleRequestRerun(retestId?: number) {
+    if (retestBusy) return;
+    setRetestBusy(true);
+    setRetestError(null);
+    try {
+      const res = await fetch("/api/fixes/retest", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ category, fixTitle: fix.title, requestRerun: true }),
+      });
+      const json = await res.json().catch(() => null);
+      if (!res.ok || !json?.ok) {
+        setRetestError(json?.error || "Failed to request a rerun");
+      } else {
+        setRetests((prev) => (retestId ? prev.map((r) => (r.id === json.retest.id ? json.retest : r)) : [json.retest, ...prev]));
+      }
+    } catch {
+      setRetestError("Failed to request a rerun");
+    } finally {
+      setRetestBusy(false);
     }
   }
 
@@ -421,6 +473,24 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, onSta
               ))}
             </ul>
           )}
+          {fix.linked_session_ids.length > 0 && (
+            <div className="mt-4">
+              <div className="text-xs font-medium uppercase tracking-wide text-muted">Supporting sessions</div>
+              <p className="mt-1 text-[11px] text-muted">The actual sessions where an agent read one of the sources above.</p>
+              <ul className="mt-1.5 flex flex-wrap gap-1.5">
+                {fix.linked_session_ids.map((sid) => (
+                  <li key={sid}>
+                    <a
+                      href={`/sessions/${encodeURIComponent(sid)}`}
+                      className="rounded-full border border-border bg-bg px-2 py-0.5 text-[11px] font-mono text-accent hover:border-accent hover:underline"
+                    >
+                      {sid}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </div>
       )}
 
@@ -634,6 +704,25 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, onSta
 
           <div className="rounded-md border border-border bg-bg p-2.5">
             <div className="flex items-center justify-between">
+              <div className="text-xs font-medium uppercase tracking-wide text-muted">Owner</div>
+              <select
+                value={ownerId ?? ""}
+                onChange={(e) => handleSetOwner(e.target.value || null)}
+                disabled={ownerSaving}
+                className="rounded-full border border-border bg-surface px-2 py-0.5 text-[11px] text-ink outline-none disabled:opacity-50"
+              >
+                <option value="">Unassigned</option>
+                {owners.map((o) => (
+                  <option key={o.id} value={o.id}>
+                    {o.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div className="rounded-md border border-border bg-bg p-2.5">
+            <div className="flex items-center justify-between">
               <div className="text-xs font-medium uppercase tracking-wide text-muted">Execution route</div>
               {fix.execution_route && <span className="text-[11px] font-medium text-ink">{ROUTE_LABELS[fix.execution_route]}</span>}
             </div>
@@ -687,6 +776,12 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, onSta
             <p className="mt-1 text-[11px] text-muted">
               Compares visibility before and after this change - a status of Done is never treated as proof of improvement on its own.
             </p>
+            {fix.linked_session_ids.length > 0 && (
+              <p className="mt-1 text-[11px] text-muted">
+                {fix.linked_session_ids.length} supporting session{fix.linked_session_ids.length === 1 ? "" : "s"} linked - an on-demand rerun
+                targets only these.
+              </p>
+            )}
             {retestsLoading ? (
               <p className="mt-1.5 flex items-center gap-1.5 text-[11px] text-muted">
                 <Loader2 className="h-3 w-3 animate-spin" /> Loading…
@@ -728,14 +823,31 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, onSta
                         </span>
                       </div>
                       {r.result === "pending" ? (
-                        <button
-                          type="button"
-                          onClick={() => handleCompareRetest(r.id)}
-                          disabled={retestBusy}
-                          className="mt-1.5 rounded-full border border-border px-2 py-0.5 text-[11px] text-ink hover:border-accent disabled:opacity-50"
-                        >
-                          Compare against latest run
-                        </button>
+                        <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => handleCompareRetest(r.id)}
+                            disabled={retestBusy}
+                            className="rounded-full border border-border px-2 py-0.5 text-[11px] text-ink hover:border-accent disabled:opacity-50"
+                          >
+                            Compare against latest run
+                          </button>
+                          {r.rerun_requested_at ? (
+                            <span className="text-muted">
+                              Rerun requested {new Date(r.rerun_requested_at).toLocaleDateString()} - waiting on scripts/retest-runner.ts
+                            </span>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => handleRequestRerun(r.id)}
+                              disabled={retestBusy || fix.linked_session_ids.length === 0}
+                              className="rounded-full border border-border px-2 py-0.5 text-[11px] text-ink hover:border-accent disabled:opacity-50"
+                              title={fix.linked_session_ids.length === 0 ? "No supporting sessions linked yet to target a rerun at" : undefined}
+                            >
+                              Request on-demand rerun
+                            </button>
+                          )}
+                        </div>
                       ) : (
                         <p className="mt-1 text-muted">
                           Retest {r.retest_brand_seen_pct !== null ? `${r.retest_brand_seen_pct.toFixed(1)}% seen` : "—"}

@@ -1,15 +1,15 @@
 // GET /api/fixes/retest?category=&fixTitle= - list retests linked to a fix.
-// POST /api/fixes/retest - { category, fixTitle, action: "baseline" } starts
-// a retest by capturing the latest visibility snapshot as the baseline.
+// POST /api/fixes/retest - { category, fixTitle, requestRerun?: true } starts
+// a retest by capturing the latest visibility snapshot as the baseline. With
+// requestRerun, also flags it for scripts/retest-runner.ts to pick up and
+// run just this fix's linked sessions on demand (see lib/supabase.ts's
+// requestFixRerun) instead of waiting for the next scheduled aggregate.
 // PATCH /api/fixes/retest - { category, retestId, action: "compare" }
 // captures the latest snapshot again and reports improved/no_change/
-// regressed against that baseline. Manual for now - see lib/supabase.ts's
-// startFixRetest/compareFixRetest for the planned path to triggering a
-// real rerun of just this fix's sessions instead of waiting for the next
-// scheduled aggregate.
+// regressed against that baseline.
 import { NextRequest, NextResponse } from "next/server";
 import { requireCategory, authErrorResponse } from "@/lib/auth/session";
-import { listFixRetests, startFixRetest, compareFixRetest } from "@/lib/supabase";
+import { listFixRetests, startFixRetest, compareFixRetest, requestFixRerun } from "@/lib/supabase";
 
 export const dynamic = "force-dynamic";
 
@@ -51,7 +51,7 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const retest = await startFixRetest(category, fixTitle);
+    const retest = body?.requestRerun ? await requestFixRerun(category, fixTitle) : await startFixRetest(category, fixTitle);
     return NextResponse.json({ ok: true, retest });
   } catch (err) {
     return NextResponse.json({ ok: false, error: err instanceof Error ? err.message : String(err) }, { status: 500 });

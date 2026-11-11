@@ -742,3 +742,60 @@ DROP POLICY IF EXISTS "Service role writes fix_retests" ON fix_retests;
 CREATE POLICY "Service role writes fix_retests" ON fix_retests FOR ALL
   USING (auth.role() = 'service_role') WITH CHECK (auth.role() = 'service_role');
 
+-- Flags a retest as waiting on a real on-demand rerun (scripts/retest-
+-- runner.ts) of just this fix's linked sessions, instead of only ever
+-- comparing against whatever the next scheduled aggregate happens to
+-- produce. Cleared once that script finishes and calls compareFixRetest().
+ALTER TABLE fix_retests ADD COLUMN IF NOT EXISTS rerun_requested_at TIMESTAMPTZ;
+
+-- ---------------------------------------------------------------------------
+-- Fix session/question linkage - which sessions and buyer questions a fix's
+-- cited sources actually came from, computed at sync time (see
+-- lib/supabase.ts's syncCategoryDataToSupabase) by matching each fix's
+-- model_urls against that category's sources table. Stored (not just
+-- inferred from free-text URLs on the fly) so a rerun can target exactly
+-- these questions via runner/run.ts's --questions flag, and so the fix
+-- detail view can link back to its real supporting sessions.
+-- ---------------------------------------------------------------------------
+
+ALTER TABLE fixes ADD COLUMN IF NOT EXISTS linked_session_ids_json TEXT NOT NULL DEFAULT '[]';
+ALTER TABLE fixes ADD COLUMN IF NOT EXISTS linked_question_ids_json TEXT NOT NULL DEFAULT '[]';
+
+-- ---------------------------------------------------------------------------
+-- Fix owner - who on the team is responsible for this fix, independent of
+-- which execution route was chosen (an agent-draft or own-LLM fix still
+-- needs a human accountable for it, not just activation-team tickets).
+-- ---------------------------------------------------------------------------
+
+ALTER TABLE fix_status ADD COLUMN IF NOT EXISTS owner_id UUID REFERENCES team_members(id) ON DELETE SET NULL;
+
+-- ---------------------------------------------------------------------------
+-- Fix revisions - preserves a fix's prior content the moment an ingest
+-- changes its action/why/sources/uplift for an existing (category,
+-- fix_title), or removes it outright. Every ingest/sync deletes and
+-- reinserts all of `fixes`, so without this, an edited or retired fix's
+-- original baseline would simply vanish with no trace.
+-- ---------------------------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS fix_revisions (
+  id                BIGSERIAL PRIMARY KEY,
+  category          TEXT NOT NULL REFERENCES categories(slug) ON DELETE CASCADE,
+  fix_title         TEXT NOT NULL,
+  action            TEXT NOT NULL,
+  why               TEXT,
+  model_urls_json   TEXT NOT NULL DEFAULT '[]',
+  uplift_estimate   TEXT,
+  surface_tag       TEXT,
+  superseded_at     TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_fix_revisions_fix ON fix_revisions(category, fix_title, superseded_at DESC);
+
+ALTER TABLE fix_revisions ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Public read fix_revisions" ON fix_revisions;
+CREATE POLICY "Public read fix_revisions" ON fix_revisions FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Service role writes fix_revisions" ON fix_revisions;
+CREATE POLICY "Service role writes fix_revisions" ON fix_revisions FOR ALL
+  USING (auth.role() = 'service_role') WITH CHECK (auth.role() = 'service_role');
+

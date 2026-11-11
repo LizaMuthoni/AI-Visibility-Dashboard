@@ -710,10 +710,13 @@ export interface FixRow {
   change_state: "none" | "draft_returned" | "implemented";
   draft_returned_at: string | null;
   implemented_at: string | null;
+  owner_id: string | null;
+  linked_session_ids: string[];
+  linked_question_ids: string[];
 }
 
 export async function getFixes(category: string): Promise<FixRow[]> {
-  const rows = await fetchAllRows<{
+  type RawFixRow = {
     id: number;
     rank: number;
     title: string;
@@ -722,16 +725,50 @@ export async function getFixes(category: string): Promise<FixRow[]> {
     model_urls_json: string;
     uplift_estimate: string | null;
     surface_tag: string | null;
-  }>((from, to) =>
-    supabase
-      .from("fixes")
-      .select("id, rank, title, action, why, model_urls_json, uplift_estimate, surface_tag")
-      .eq("category", category)
-      .order("rank", { ascending: true })
-      .range(from, to)
-  );
+    linked_session_ids_json: string | null;
+    linked_question_ids_json: string | null;
+  };
 
-  let statuses: Record<string, { status: string; status_changed_at: string; issue_url: string | null; in_progress_note: string | null; done_note: string | null; execution_route: string | null; change_state: string; draft_returned_at: string | null; implemented_at: string | null }> = {};
+  let rows: RawFixRow[];
+  try {
+    rows = await fetchAllRows<RawFixRow>((from, to) =>
+      supabase
+        .from("fixes")
+        .select("id, rank, title, action, why, model_urls_json, uplift_estimate, surface_tag, linked_session_ids_json, linked_question_ids_json")
+        .eq("category", category)
+        .order("rank", { ascending: true })
+        .range(from, to)
+    );
+  } catch {
+    // linked_session_ids_json/linked_question_ids_json migration hasn't run
+    // against this Supabase project yet - degrade to no linkage rather than
+    // failing the whole fix list.
+    const fallback = await fetchAllRows<Omit<RawFixRow, "linked_session_ids_json" | "linked_question_ids_json">>((from, to) =>
+      supabase
+        .from("fixes")
+        .select("id, rank, title, action, why, model_urls_json, uplift_estimate, surface_tag")
+        .eq("category", category)
+        .order("rank", { ascending: true })
+        .range(from, to)
+    );
+    rows = fallback.map((r) => ({ ...r, linked_session_ids_json: null, linked_question_ids_json: null }));
+  }
+
+  let statuses: Record<
+    string,
+    {
+      status: string;
+      status_changed_at: string;
+      issue_url: string | null;
+      in_progress_note: string | null;
+      done_note: string | null;
+      execution_route: string | null;
+      change_state: string;
+      draft_returned_at: string | null;
+      implemented_at: string | null;
+      owner_id: string | null;
+    }
+  > = {};
   try {
     const { getFixStatuses } = await import("./supabase");
     statuses = await getFixStatuses(category);
@@ -754,6 +791,9 @@ export async function getFixes(category: string): Promise<FixRow[]> {
       change_state: (s?.change_state as FixRow["change_state"]) ?? "none",
       draft_returned_at: s?.draft_returned_at ?? null,
       implemented_at: s?.implemented_at ?? null,
+      owner_id: s?.owner_id ?? null,
+      linked_session_ids: JSON.parse(r.linked_session_ids_json || "[]"),
+      linked_question_ids: JSON.parse(r.linked_question_ids_json || "[]"),
     };
   });
 }
