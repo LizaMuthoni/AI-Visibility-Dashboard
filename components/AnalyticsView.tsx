@@ -50,6 +50,11 @@ interface AnalyticsData {
 interface FixSummary {
   total: number;
   byStatus: { open: number; in_progress: number; done: number; ignored: number };
+  byRoute: { agent: number; own_llm: number; activation: number; none: number };
+  byChangeState: { none: number; draft_returned: number; implemented: number };
+  stalledInProgress: number;
+  oldestOpenDays: number;
+  retestFunnel: { pending: number; improved: number; no_change: number; regressed: number };
 }
 
 interface MetricsSnapshot {
@@ -95,7 +100,7 @@ export default function AnalyticsView({ category }: { category: string }) {
       .then(([analyticsJson, historyJson, fixJson]) => {
         setData(analyticsJson);
         setSnapshots(historyJson?.snapshots ?? []);
-        setFixSummary(fixJson?.ok ? { total: fixJson.total, byStatus: fixJson.byStatus } : null);
+        setFixSummary(fixJson?.ok ? fixJson : null);
       })
       .catch(() => {
         setData(null);
@@ -454,6 +459,48 @@ export default function AnalyticsView({ category }: { category: string }) {
                     </div>
                   ))}
                   <div className="pt-1 text-muted">{fixSummary.total} total</div>
+                </div>
+              </div>
+            )}
+            {fixSummary && fixSummary.total > 0 && (
+              <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div className="rounded-lg border border-border bg-surface p-3">
+                  <div className="text-[11px] font-medium uppercase tracking-wide text-muted">Execution route</div>
+                  <ul className="mt-1.5 space-y-0.5 text-xs text-ink">
+                    <li>Agent draft: {fixSummary.byRoute.agent}</li>
+                    <li>Own LLM: {fixSummary.byRoute.own_llm}</li>
+                    <li>Activation team: {fixSummary.byRoute.activation}</li>
+                    <li className="text-muted">Not chosen yet: {fixSummary.byRoute.none}</li>
+                  </ul>
+                </div>
+                <div className="rounded-lg border border-border bg-surface p-3">
+                  <div className="text-[11px] font-medium uppercase tracking-wide text-muted">Change state</div>
+                  <ul className="mt-1.5 space-y-0.5 text-xs text-ink">
+                    <li>Draft returned: {fixSummary.byChangeState.draft_returned}</li>
+                    <li>Implemented: {fixSummary.byChangeState.implemented}</li>
+                    <li className="text-muted">No change yet: {fixSummary.byChangeState.none}</li>
+                  </ul>
+                  {fixSummary.stalledInProgress > 0 && (
+                    <p className="mt-1.5 text-[11px] text-warning">{fixSummary.stalledInProgress} in progress &gt;14 days</p>
+                  )}
+                </div>
+                <div className="rounded-lg border border-border bg-surface p-3">
+                  <div className="text-[11px] font-medium uppercase tracking-wide text-muted">Retest results</div>
+                  <ul className="mt-1.5 space-y-0.5 text-xs text-ink">
+                    <li>Improved: {fixSummary.retestFunnel.improved}</li>
+                    <li>No change: {fixSummary.retestFunnel.no_change}</li>
+                    <li>Regressed: {fixSummary.retestFunnel.regressed}</li>
+                    <li className="text-muted">Pending: {fixSummary.retestFunnel.pending}</li>
+                  </ul>
+                  <p className="mt-1.5 text-[11px] text-muted">
+                    {fixSummary.byChangeState.implemented > 0
+                      ? `${Math.round(
+                          ((fixSummary.retestFunnel.improved + fixSummary.retestFunnel.no_change + fixSummary.retestFunnel.regressed) /
+                            fixSummary.byChangeState.implemented) *
+                            100
+                        )}% of implemented changes retested`
+                      : "No implemented changes to retest yet"}
+                  </p>
                 </div>
               </div>
             )}

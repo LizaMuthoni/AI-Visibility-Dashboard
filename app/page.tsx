@@ -184,7 +184,7 @@ export default function HomePage() {
               Get your category study
             </Link>
             <Link
-              href="/overview?category=cloudinary"
+              href="/case-study/cloudinary-video"
               className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-border bg-surface px-5 py-2.5 text-sm font-medium text-ink transition hover:bg-border/40"
             >
               See a sample report <ArrowRight size={15} />

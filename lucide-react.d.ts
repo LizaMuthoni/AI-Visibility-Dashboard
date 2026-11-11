@@ -70,5 +70,6 @@ declare module "lucide-react" {
   export const Pencil: any;
   export const Siren: any;
   export const SlidersHorizontal: any;
+  export const FlaskConical: any;
   export default ReactComponent;
 }

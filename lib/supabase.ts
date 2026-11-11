@@ -1122,6 +1122,20 @@ export async function listFixRetests(category: string, fixTitle: string): Promis
   return (data ?? []) as FixRetest[];
 }
 
+/** Category-wide retest funnel for Analytics - "what share of fixes that
+ *  started a retest actually got compared, and with what result" - not
+ *  scoped to one fix like listFixRetests above. */
+export async function getFixRetestFunnel(category: string): Promise<Record<RetestResult, number>> {
+  const { data, error } = await supabase.from("fix_retests").select("result").eq("category", category);
+  if (error) throw new Error(`Failed to load retest funnel for ${category}: ${error.message}`);
+  const out: Record<RetestResult, number> = { pending: 0, improved: 0, no_change: 0, regressed: 0 };
+  for (const row of data ?? []) {
+    const result = row.result as RetestResult;
+    if (result in out) out[result]++;
+  }
+  return out;
+}
+
 // ---------------------------------------------------------------------------
 // Dashboard pins - saved views for the Analytics "Dashboards" section
 // ---------------------------------------------------------------------------

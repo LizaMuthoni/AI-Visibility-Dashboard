@@ -7,7 +7,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getSessionFromRequest } from "@/lib/auth/session";
 
-const PUBLIC_PAGES = new Set(["/", "/features", "/signin", "/study"]);
+const PUBLIC_PAGES = new Set(["/", "/features", "/signin", "/study", "/case-study/cloudinary-video"]);
 const PUBLIC_API_PREFIXES = ["/api/auth/"];
 
 // Endpoints that accept a personal access token (Authorization: Bearer ...)

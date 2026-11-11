@@ -6,7 +6,7 @@ import ThemeToggle from "@/components/ThemeToggle";
 const NAV_LINKS = [
   { label: "Home", href: "/" },
   { label: "Method", href: "/features" },
-  { label: "Sample report", href: "/overview?category=cloudinary" },
+  { label: "Sample report", href: "/case-study/cloudinary-video" },
 ];
 
 /** Always-visible top nav (no responsive collapse), pinned to the viewport top while scrolling. */
