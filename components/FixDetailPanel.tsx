@@ -48,6 +48,33 @@ export const FIX_DETAIL_TABS: { key: FixDetailTab; label: string }[] = [
 const MIN_NOTE_LENGTH = 8;
 
 type StatusHistoryEntry = { status: FixRow["status"]; note: string | null; created_at: string };
+type ActivationRequest = {
+  id: number;
+  status: "open" | "in_progress" | "resolved";
+  urgency: "low" | "medium" | "high";
+  deliverable_note: string | null;
+  created_at: string;
+};
+type FixRetest = {
+  id: number;
+  baseline_computed_at: string | null;
+  baseline_brand_seen_pct: number | null;
+  retest_computed_at: string | null;
+  retest_brand_seen_pct: number | null;
+  result: "pending" | "improved" | "no_change" | "regressed";
+};
+
+const CHANGE_STATE_LABELS: Record<FixRow["change_state"], string> = {
+  none: "No change yet",
+  draft_returned: "Draft returned",
+  implemented: "Change implemented",
+};
+
+const ROUTE_LABELS: Record<NonNullable<FixRow["execution_route"]>, string> = {
+  agent: "AgentSq optimization agent",
+  own_llm: "Your own LLM / knowledge base",
+  activation: "AgentSq activation team",
+};
 
 interface FixDetailPanelProps {
   fix: FixRow;
@@ -77,6 +104,13 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, onSta
   const [revisionFeedback, setRevisionFeedback] = useState("");
   const [showRevisionBox, setShowRevisionBox] = useState(false);
   const [draftPushed, setDraftPushed] = useState(false);
+  const [changeState, setChangeState] = useState<FixRow["change_state"]>(fix.change_state);
+  const [changeStateSaving, setChangeStateSaving] = useState(false);
+  const [retests, setRetests] = useState<FixRetest[]>([]);
+  const [retestsLoading, setRetestsLoading] = useState(false);
+  const [retestBusy, setRetestBusy] = useState(false);
+  const [retestError, setRetestError] = useState<string | null>(null);
+  const [activationRequests, setActivationRequests] = useState<ActivationRequest[]>([]);
 
   useEffect(() => {
     if (tab !== "track") return;
@@ -87,6 +121,87 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, onSta
       .catch(() => setHistory([]))
       .finally(() => setHistoryLoading(false));
   }, [tab, category, fix.title]);
+
+  useEffect(() => {
+    if (tab !== "track") return;
+    setRetestsLoading(true);
+    fetch(`/api/fixes/retest?category=${encodeURIComponent(category)}&fixTitle=${encodeURIComponent(fix.title)}`)
+      .then((res) => res.json())
+      .then((json) => setRetests(json?.retests ?? []))
+      .catch(() => setRetests([]))
+      .finally(() => setRetestsLoading(false));
+  }, [tab, category, fix.title]);
+
+  useEffect(() => {
+    if (tab !== "track") return;
+    fetch(`/api/fixes/activation?category=${encodeURIComponent(category)}&fixTitle=${encodeURIComponent(fix.title)}`)
+      .then((res) => res.json())
+      .then((json) => setActivationRequests(json?.requests ?? []))
+      .catch(() => setActivationRequests([]));
+  }, [tab, category, fix.title]);
+
+  async function handleSetChangeState(next: FixRow["change_state"]) {
+    if (changeStateSaving || next === changeState) return;
+    setChangeStateSaving(true);
+    try {
+      const res = await fetch("/api/fixes/status", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ category, fixTitle: fix.title, changeState: next }),
+      });
+      const json = await res.json().catch(() => null);
+      if (res.ok && json?.ok) setChangeState(next);
+    } finally {
+      setChangeStateSaving(false);
+    }
+  }
+
+  async function handleStartRetest() {
+    if (retestBusy) return;
+    setRetestBusy(true);
+    setRetestError(null);
+    try {
+      const res = await fetch("/api/fixes/retest", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ category, fixTitle: fix.title }),
+      });
+      const json = await res.json().catch(() => null);
+      if (!res.ok || !json?.ok) {
+        setRetestError(json?.error || "Failed to start a retest");
+      } else {
+        setRetests((prev) => [json.retest, ...prev]);
+      }
+    } catch {
+      setRetestError("Failed to start a retest");
+    } finally {
+      setRetestBusy(false);
+    }
+  }
+
+  async function handleCompareRetest(retestId: number) {
+    if (retestBusy) return;
+    setRetestBusy(true);
+    setRetestError(null);
+    try {
+      const res = await fetch("/api/fixes/retest", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ category, retestId }),
+      });
+      const json = await res.json().catch(() => null);
+      if (!res.ok || !json?.ok) {
+        setRetestError(json?.error || "Failed to compare - wait for the next scheduled run first.");
+      } else {
+        setRetests((prev) => prev.map((r) => (r.id === retestId ? json.retest : r)));
+      }
+    } catch {
+      setRetestError("Failed to compare - wait for the next scheduled run first.");
+    } finally {
+      setRetestBusy(false);
+    }
+  }
+
   const prompt = buildPrompt(fix, brand);
 
   async function handleDraft() {
@@ -111,6 +226,12 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, onSta
         setDraftError(json?.error || "Failed to generate a draft");
       } else {
         setDraft(json.draft);
+        setChangeState("draft_returned");
+        fetch("/api/fixes/status", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ category, fixTitle: fix.title, executionRoute: "agent", changeState: "draft_returned" }),
+        }).catch(() => {});
       }
     } catch (err) {
       setDraftError((err as Error).message);
@@ -499,6 +620,124 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, onSta
                 ))}
               </ul>
             )}
+          </div>
+
+          <div className="rounded-md border border-border bg-bg p-2.5">
+            <div className="flex items-center justify-between">
+              <div className="text-xs font-medium uppercase tracking-wide text-muted">Execution route</div>
+              {fix.execution_route && <span className="text-[11px] font-medium text-ink">{ROUTE_LABELS[fix.execution_route]}</span>}
+            </div>
+            {!fix.execution_route && (
+              <p className="mt-1 text-[11px] text-muted">
+                Not chosen yet - generating a draft, connecting your own LLM, or calling in the activation team will set this.
+              </p>
+            )}
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {(Object.keys(CHANGE_STATE_LABELS) as FixRow["change_state"][]).map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  onClick={() => handleSetChangeState(s)}
+                  disabled={changeStateSaving}
+                  className={`rounded-full border px-2.5 py-1 text-[11px] font-medium transition disabled:opacity-50 ${
+                    changeState === s ? "border-accent bg-accent text-accent-ink" : "border-border bg-surface text-muted hover:text-ink"
+                  }`}
+                >
+                  {CHANGE_STATE_LABELS[s]}
+                </button>
+              ))}
+            </div>
+            <p className="mt-1.5 text-[11px] text-muted">
+              Distinct from status above - a draft can be returned or a change implemented independent of whether you&apos;ve also marked the
+              fix Done.
+            </p>
+            {activationRequests.length > 0 && (
+              <ul className="mt-2 space-y-1.5 border-t border-border pt-2">
+                {activationRequests.map((a) => (
+                  <li key={a.id} className="flex items-center justify-between text-[11px]">
+                    <span className="text-muted">
+                      Activation ticket #{a.id} · {new Date(a.created_at).toLocaleDateString()}
+                      {a.deliverable_note ? ` — ${a.deliverable_note}` : ""}
+                    </span>
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                        a.status === "resolved" ? "bg-positive-soft text-positive-ink" : a.status === "in_progress" ? "bg-accent-soft text-accent" : "bg-neutral-soft text-muted"
+                      }`}
+                    >
+                      {a.status.replace("_", " ")}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+
+          <div className="rounded-md border border-border bg-bg p-2.5">
+            <div className="text-xs font-medium uppercase tracking-wide text-muted">Retest</div>
+            <p className="mt-1 text-[11px] text-muted">
+              Compares visibility before and after this change - a status of Done is never treated as proof of improvement on its own.
+            </p>
+            {retestsLoading ? (
+              <p className="mt-1.5 flex items-center gap-1.5 text-[11px] text-muted">
+                <Loader2 className="h-3 w-3 animate-spin" /> Loading…
+              </p>
+            ) : (
+              <>
+                {retests.length === 0 && (
+                  <button
+                    type="button"
+                    onClick={handleStartRetest}
+                    disabled={retestBusy || changeState !== "implemented"}
+                    className="mt-2 flex items-center gap-1.5 rounded-full border border-border bg-surface px-2.5 py-1 text-[11px] font-medium text-ink transition hover:border-accent disabled:cursor-not-allowed disabled:opacity-50"
+                    title={changeState !== "implemented" ? "Mark the change as implemented first" : undefined}
+                  >
+                    {retestBusy && <Loader2 className="h-3 w-3 animate-spin" />}
+                    Set baseline &amp; start retest
+                  </button>
+                )}
+                <ul className="mt-2 space-y-2">
+                  {retests.map((r) => (
+                    <li key={r.id} className="rounded-md border border-border bg-surface p-2 text-[11px]">
+                      <div className="flex items-center justify-between">
+                        <span className="text-muted">
+                          Baseline {r.baseline_brand_seen_pct !== null ? `${r.baseline_brand_seen_pct.toFixed(1)}% seen` : "—"}
+                          {r.baseline_computed_at ? ` (${new Date(r.baseline_computed_at).toLocaleDateString()})` : ""}
+                        </span>
+                        <span
+                          className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                            r.result === "improved"
+                              ? "bg-positive-soft text-positive-ink"
+                              : r.result === "regressed"
+                                ? "bg-rival/15 text-rival"
+                                : r.result === "no_change"
+                                  ? "bg-neutral-soft text-muted"
+                                  : "bg-accent-soft text-accent"
+                          }`}
+                        >
+                          {r.result === "pending" ? "Pending retest" : r.result.replace("_", " ")}
+                        </span>
+                      </div>
+                      {r.result === "pending" ? (
+                        <button
+                          type="button"
+                          onClick={() => handleCompareRetest(r.id)}
+                          disabled={retestBusy}
+                          className="mt-1.5 rounded-full border border-border px-2 py-0.5 text-[11px] text-ink hover:border-accent disabled:opacity-50"
+                        >
+                          Compare against latest run
+                        </button>
+                      ) : (
+                        <p className="mt-1 text-muted">
+                          Retest {r.retest_brand_seen_pct !== null ? `${r.retest_brand_seen_pct.toFixed(1)}% seen` : "—"}
+                          {r.retest_computed_at ? ` (${new Date(r.retest_computed_at).toLocaleDateString()})` : ""}
+                        </p>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+            {retestError && <p className="mt-1.5 text-[11px] text-warning">{retestError}</p>}
           </div>
         </div>
       )}
