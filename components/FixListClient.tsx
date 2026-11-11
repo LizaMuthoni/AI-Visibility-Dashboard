@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Search } from "lucide-react";
 import FixListRow, { STATUS_LABELS } from "./FixListRow";
 import FixDetailPanel, { FIX_DETAIL_TABS, type FixDetailTab } from "./FixDetailPanel";
@@ -20,6 +21,8 @@ interface FixListClientProps {
 }
 
 export default function FixListClient({ fixes: initialFixes, brand, category, charts, verticalLabels }: FixListClientProps) {
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const [fixes, setFixes] = useState(initialFixes);
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<string[]>(["open", "in_progress", "done", "ignored"]);
@@ -27,6 +30,30 @@ export default function FixListClient({ fixes: initialFixes, brand, category, ch
   const [typeFilter, setTypeFilter] = useState<string[]>(types);
   const [openFixId, setOpenFixId] = useState<number | null>(null);
   const [tab, setTab] = useState<FixDetailTab>("todo");
+
+  // Makes a specific fix (and tab) addressable via URL - so a "return to
+  // this fix" link from the AgentSq Plugin setup flow (or anywhere else)
+  // can bring someone straight back to it instead of the bare fix list.
+  // Keyed by title, not the regenerating BIGSERIAL id, since the id isn't
+  // stable across ingest syncs.
+  useEffect(() => {
+    const fixParam = searchParams.get("fix");
+    if (!fixParam) return;
+    const match = fixes.find((f) => f.title === fixParam);
+    if (!match) return;
+    setOpenFixId(match.id);
+    const tabParam = searchParams.get("tab") as FixDetailTab | null;
+    if (tabParam && FIX_DETAIL_TABS.some((t) => t.key === tabParam)) setTab(tabParam);
+    // Only run once per fixes load - the URL is just an entry point, not a
+    // two-way binding, so closing the panel shouldn't fight the param.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fixes]);
+
+  function openFixInUrl(title: string) {
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("fix", title);
+    router.replace(`?${params.toString()}`, { scroll: false });
+  }
 
   const statusItems = (["open", "in_progress", "done", "ignored"] as const).map((s) => ({ id: s, name: STATUS_LABELS[s] }));
   const typeItems = types.map((t) => ({ id: t, name: TAG_LABELS[t] ?? t }));
@@ -75,6 +102,7 @@ export default function FixListClient({ fixes: initialFixes, brand, category, ch
             onOpen={() => {
               setOpenFixId(f.id);
               setTab("todo");
+              openFixInUrl(f.title);
             }}
           />
         ))}

@@ -367,9 +367,19 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, onSta
 
   return (
     <div className="space-y-4">
-      <div>
-        <h2 className="text-base font-semibold text-label">{fix.title}</h2>
-        {fix.uplift_estimate && <p className="mt-1 text-xs text-caption">{fix.uplift_estimate}</p>}
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h2 className="text-base font-semibold text-label">{fix.title}</h2>
+          {fix.uplift_estimate && <p className="mt-1 text-xs text-caption">{fix.uplift_estimate}</p>}
+        </div>
+        <a
+          href={`/agentsq-plugin?category=${encodeURIComponent(category)}&returnTo=${encodeURIComponent(
+            `/fixes?category=${category}&fix=${fix.title}&tab=track`
+          )}&fixTitle=${encodeURIComponent(fix.title)}`}
+          className="shrink-0 whitespace-nowrap rounded-full border border-border px-2.5 py-1 text-[11px] font-medium text-muted transition hover:border-accent hover:text-ink"
+        >
+          Connect your assistant
+        </a>
       </div>
 
       {tab === "todo" && (

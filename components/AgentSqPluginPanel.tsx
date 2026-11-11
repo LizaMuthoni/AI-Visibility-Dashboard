@@ -29,8 +29,21 @@ interface McpUsageEntry {
  *  LLM, this lets their Claude/ChatGPT/Cursor pull Agent Squared's data
  *  in. Polls /api/integrations so the status banner flips to "Connected"
  *  on its own the moment their LLM makes its first real call - no manual
- *  "I did it" button needed. */
-export default function AgentSqPluginPanel({ category, brand }: { category: string; brand: string }) {
+ *  "I did it" button needed. returnTo/fixTitle let this page be reached
+ *  FROM a fix's "Connect your assistant" button (FixDetailPanel) and send
+ *  the customer back to that same fix afterward instead of stranding them
+ *  on a standalone setup page. */
+export default function AgentSqPluginPanel({
+  category,
+  brand,
+  returnTo,
+  fixTitle,
+}: {
+  category: string;
+  brand: string;
+  returnTo?: string;
+  fixTitle?: string;
+}) {
   const [status, setStatus] = useState<ProviderStatus | null>(null);
   const [revealedToken, setRevealedToken] = useState<string | null>(null);
   const [generating, setGenerating] = useState(false);
@@ -176,6 +189,20 @@ export default function AgentSqPluginPanel({ category, brand }: { category: stri
 
   return (
     <div className="max-w-3xl space-y-5">
+      {returnTo && (
+        <div className="flex items-center justify-between gap-3 rounded-xl border border-accent/40 bg-accent-soft px-4 py-3">
+          <p className="text-xs text-ink">
+            Setting this up for <span className="font-medium">{fixTitle ?? "a fix"}</span> - once connected, head back and ask your assistant
+            about it directly.
+          </p>
+          <a
+            href={returnTo}
+            className="shrink-0 whitespace-nowrap rounded-full border border-accent px-2.5 py-1 text-[11px] font-medium text-accent transition hover:bg-accent hover:text-accent-ink"
+          >
+            Back to fix
+          </a>
+        </div>
+      )}
       <div
         className={`flex items-center gap-3 rounded-xl border p-4 shadow-sm ${
           isConnected
@@ -317,6 +344,14 @@ export default function AgentSqPluginPanel({ category, brand }: { category: stri
               Ask your LLM something like &ldquo;Use the Agent Squared tools to check our visibility overview.&rdquo; The banner above flips to
               Connected automatically within a few seconds of its first real call - no need to refresh this page.
             </p>
+            {returnTo && isConnected && (
+              <a
+                href={returnTo}
+                className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-accent px-3 py-1.5 text-xs font-medium text-accent-ink transition hover:bg-accent/90"
+              >
+                Back to {fixTitle ?? "your fix"}
+              </a>
+            )}
           </div>
         </div>
       </div>

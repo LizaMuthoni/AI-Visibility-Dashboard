@@ -6,9 +6,9 @@ import { getCategory } from "@/lib/queries";
 export default async function AgentSqPluginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ category?: string }>;
+  searchParams: Promise<{ category?: string; returnTo?: string; fixTitle?: string }>;
 }) {
-  const { category = "cloudinary" } = await searchParams;
+  const { category = "cloudinary", returnTo, fixTitle } = await searchParams;
   const categoryRow = await getCategory(category);
 
   return (
@@ -21,7 +21,7 @@ export default async function AgentSqPluginPage({
       {!categoryRow ? (
         <EmptyState title="No data yet" message="Ingest sessions for this category first." />
       ) : (
-        <AgentSqPluginPanel category={category} brand={categoryRow.brand} />
+        <AgentSqPluginPanel category={category} brand={categoryRow.brand} returnTo={returnTo} fixTitle={fixTitle} />
       )}
     </div>
   );
