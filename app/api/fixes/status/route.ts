@@ -1,18 +1,23 @@
 // PATCH /api/fixes/status - mark a fix as open/in_progress/done/ignored.
-// Body: { category, fixTitle, status, note? }. A note is required when
-// moving to in_progress or done (see components/FixDetailPanel.tsx) -
-// enforced here too, not just client-side. A real note, not just any
-// non-empty string - MIN_NOTE_LENGTH blocks low-effort one-character notes
-// from satisfying the requirement.
+// Body: { category, fixTitle, status, note?, executionRoute?, changeState? }.
+// A note is required when moving to in_progress or done (see
+// components/FixDetailPanel.tsx) - enforced here too, not just
+// client-side. A real note, not just any non-empty string -
+// MIN_NOTE_LENGTH blocks low-effort one-character notes from satisfying
+// the requirement. executionRoute/changeState are independent of status -
+// see lib/supabase.ts for why "done" alone can't distinguish a returned
+// draft from a verified, shipped change.
 // GET /api/fixes/status?category=&fixTitle= - the audit trail of every
 // status change on this fix (fix_status_history), newest first.
 import { NextRequest, NextResponse } from "next/server";
-import { setFixStatus, getFixStatusHistory, type FixStatus } from "@/lib/supabase";
+import { setFixStatus, getFixStatusHistory, setFixExecutionRoute, setFixChangeState, type FixStatus, type ExecutionRoute, type ChangeState } from "@/lib/supabase";
 import { requireCategory, authErrorResponse } from "@/lib/auth/session";
 
 export const dynamic = "force-dynamic";
 
 const VALID: FixStatus[] = ["open", "in_progress", "done", "ignored"];
+const VALID_ROUTES: ExecutionRoute[] = ["agent", "own_llm", "activation"];
+const VALID_CHANGE_STATES: ChangeState[] = ["none", "draft_returned", "implemented"];
 const NOTE_REQUIRED: FixStatus[] = ["in_progress", "done"];
 const MIN_NOTE_LENGTH = 8;
 
@@ -41,13 +46,27 @@ export async function GET(req: NextRequest) {
 export async function PATCH(req: NextRequest) {
   const body = await req.json().catch(() => null);
   const fixTitle = typeof body?.fixTitle === "string" ? body.fixTitle.trim() : "";
-  const status = body?.status as FixStatus;
+  const status = body?.status as FixStatus | undefined;
   const note = typeof body?.note === "string" ? body.note.trim().slice(0, 500) : "";
+  const executionRoute = body?.executionRoute as ExecutionRoute | undefined;
+  const changeState = body?.changeState as ChangeState | undefined;
 
-  if (!fixTitle || !VALID.includes(status)) {
-    return NextResponse.json({ ok: false, error: "fixTitle and a valid status are required" }, { status: 400 });
+  if (!fixTitle) {
+    return NextResponse.json({ ok: false, error: "fixTitle is required" }, { status: 400 });
   }
-  if (NOTE_REQUIRED.includes(status) && note.length < MIN_NOTE_LENGTH) {
+  if (status !== undefined && !VALID.includes(status)) {
+    return NextResponse.json({ ok: false, error: "status, if provided, must be valid" }, { status: 400 });
+  }
+  if (executionRoute !== undefined && !VALID_ROUTES.includes(executionRoute)) {
+    return NextResponse.json({ ok: false, error: "executionRoute, if provided, must be valid" }, { status: 400 });
+  }
+  if (changeState !== undefined && !VALID_CHANGE_STATES.includes(changeState)) {
+    return NextResponse.json({ ok: false, error: "changeState, if provided, must be valid" }, { status: 400 });
+  }
+  if (status === undefined && executionRoute === undefined && changeState === undefined) {
+    return NextResponse.json({ ok: false, error: "status, executionRoute, or changeState is required" }, { status: 400 });
+  }
+  if (status && NOTE_REQUIRED.includes(status) && note.length < MIN_NOTE_LENGTH) {
     return NextResponse.json(
       { ok: false, error: `A real note (at least ${MIN_NOTE_LENGTH} characters) is required for this status change` },
       { status: 400 }
@@ -63,7 +82,9 @@ export async function PATCH(req: NextRequest) {
   }
 
   try {
-    await setFixStatus(category, fixTitle, status, note || undefined);
+    if (status) await setFixStatus(category, fixTitle, status, note || undefined);
+    if (executionRoute) await setFixExecutionRoute(category, fixTitle, executionRoute);
+    if (changeState) await setFixChangeState(category, fixTitle, changeState);
     return NextResponse.json({ ok: true });
   } catch (err) {
     return NextResponse.json({ ok: false, error: err instanceof Error ? err.message : String(err) }, { status: 500 });

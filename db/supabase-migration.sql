@@ -664,3 +664,81 @@ DROP POLICY IF EXISTS "Service role writes mcp_usage_log" ON mcp_usage_log;
 CREATE POLICY "Service role writes mcp_usage_log" ON mcp_usage_log FOR ALL
   USING (auth.role() = 'service_role') WITH CHECK (auth.role() = 'service_role');
 
+-- ---------------------------------------------------------------------------
+-- Fix execution route + change state - keyed onto fix_status (by category,
+-- fix_title, the stable identity that survives fixes.id being regenerated
+-- every ingest). execution_route records which of the three routes the
+-- customer chose (agent draft / own-LLM handoff / activation team), kept
+-- separate from `status` (open/in_progress/done/ignored) since "done"
+-- alone can't tell a returned draft apart from a shipped, verified change.
+-- ---------------------------------------------------------------------------
+
+ALTER TABLE fix_status ADD COLUMN IF NOT EXISTS execution_route TEXT;
+ALTER TABLE fix_status ADD COLUMN IF NOT EXISTS change_state TEXT NOT NULL DEFAULT 'none';
+ALTER TABLE fix_status ADD COLUMN IF NOT EXISTS draft_returned_at TIMESTAMPTZ;
+ALTER TABLE fix_status ADD COLUMN IF NOT EXISTS implemented_at TIMESTAMPTZ;
+
+-- ---------------------------------------------------------------------------
+-- Activation requests - a tracked ticket for the "AgentSq activation team"
+-- route, replacing the email-only escalation with a real record: who owns
+-- it, its status, and the deliverable, all addressable from the fix.
+-- ---------------------------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS activation_requests (
+  id                BIGSERIAL PRIMARY KEY,
+  category          TEXT NOT NULL REFERENCES categories(slug) ON DELETE CASCADE,
+  fix_title         TEXT NOT NULL,
+  requester_email   TEXT,
+  urgency           TEXT NOT NULL DEFAULT 'medium',
+  message           TEXT,
+  status            TEXT NOT NULL DEFAULT 'open',
+  owner_id          UUID REFERENCES team_members(id) ON DELETE SET NULL,
+  deliverable_note  TEXT,
+  created_at        TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at        TIMESTAMPTZ NOT NULL DEFAULT now(),
+  resolved_at       TIMESTAMPTZ
+);
+
+CREATE INDEX IF NOT EXISTS idx_activation_requests_fix ON activation_requests(category, fix_title, created_at DESC);
+
+ALTER TABLE activation_requests ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Public read activation_requests" ON activation_requests;
+CREATE POLICY "Public read activation_requests" ON activation_requests FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Service role writes activation_requests" ON activation_requests;
+CREATE POLICY "Service role writes activation_requests" ON activation_requests FOR ALL
+  USING (auth.role() = 'service_role') WITH CHECK (auth.role() = 'service_role');
+
+-- ---------------------------------------------------------------------------
+-- Fix retests - links a fix to a before/after pair of visibility numbers,
+-- pulled from metrics_snapshots rather than referencing a snapshot row by
+-- id (simpler, and survives snapshots being pruned later). A retest starts
+-- as a "baseline" (captured when work begins) and is completed by
+-- "comparing" against the latest snapshot once a new aggregate run has
+-- happened - manual for now; see lib/supabase.ts for the planned path to
+-- triggering a real rerun of just this fix's sessions.
+-- ---------------------------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS fix_retests (
+  id                      BIGSERIAL PRIMARY KEY,
+  category                TEXT NOT NULL REFERENCES categories(slug) ON DELETE CASCADE,
+  fix_title               TEXT NOT NULL,
+  baseline_computed_at    TIMESTAMPTZ,
+  baseline_brand_seen_pct DOUBLE PRECISION,
+  retest_computed_at      TIMESTAMPTZ,
+  retest_brand_seen_pct   DOUBLE PRECISION,
+  result                  TEXT NOT NULL DEFAULT 'pending',
+  notes                   TEXT,
+  created_at              TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_fix_retests_fix ON fix_retests(category, fix_title, created_at DESC);
+
+ALTER TABLE fix_retests ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Public read fix_retests" ON fix_retests;
+CREATE POLICY "Public read fix_retests" ON fix_retests FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Service role writes fix_retests" ON fix_retests;
+CREATE POLICY "Service role writes fix_retests" ON fix_retests FOR ALL
+  USING (auth.role() = 'service_role') WITH CHECK (auth.role() = 'service_role');
+

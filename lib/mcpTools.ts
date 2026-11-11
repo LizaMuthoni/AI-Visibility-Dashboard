@@ -120,13 +120,14 @@ export const MCP_TOOLS: McpToolDef[] = [
   {
     name: "update_fix_status",
     description:
-      "Change a fix's status. Moving to in_progress or done requires a real note of at least 8 characters describing the work - same rule enforced in the dashboard UI.",
+      "Change a fix's status. Moving to in_progress or done requires a real note of at least 8 characters describing the work - same rule enforced in the dashboard UI. Optionally also set changeState to draft_returned (a proposed change was produced) or implemented (the change has actually shipped) - distinct from status, which only tracks the open/in_progress/done/ignored workflow state.",
     inputSchema: {
       type: "object",
       properties: {
         fixTitle: { type: "string" },
         status: { type: "string", enum: [...VALID_STATUSES] },
         note: { type: "string" },
+        changeState: { type: "string", enum: ["draft_returned", "implemented"] },
       },
       required: ["fixTitle", "status"],
       additionalProperties: false,
@@ -189,6 +190,8 @@ function summarizeFix(f: FixRow) {
     why: f.why,
     status: f.status,
     uplift_estimate: f.uplift_estimate,
+    execution_route: f.execution_route,
+    change_state: f.change_state,
   };
 }
 
@@ -386,22 +389,34 @@ export async function callMcpTool(category: string, name: string, args: Record<s
         if (!fix) return errorResult(`No fix found titled "${title}"`);
         const categoryRow = await getCategory(category);
         const feedback = typeof args.feedback === "string" ? args.feedback : "";
-        return textResult(await draftFixContent(category, categoryRow?.brand ?? category, fix, feedback));
+        const draft = await draftFixContent(category, categoryRow?.brand ?? category, fix, feedback);
+        const { setFixExecutionRoute, setFixChangeState } = await import("@/lib/supabase");
+        await setFixExecutionRoute(category, title, "agent");
+        await setFixChangeState(category, title, "draft_returned");
+        return textResult(draft);
       }
 
       case "update_fix_status": {
         const title = typeof args.fixTitle === "string" ? args.fixTitle.trim() : "";
         const status = typeof args.status === "string" ? args.status : "";
         const note = typeof args.note === "string" ? args.note.trim() : "";
+        const changeState = typeof args.changeState === "string" ? args.changeState : "";
         if (!title || !(VALID_STATUSES as readonly string[]).includes(status)) {
           return errorResult("fixTitle and a valid status are required");
         }
         if ((status === "in_progress" || status === "done") && note.length < MIN_NOTE_LENGTH) {
           return errorResult(`A real note (at least ${MIN_NOTE_LENGTH} characters) is required to move a fix to in_progress or done`);
         }
-        const { setFixStatus } = await import("@/lib/supabase");
+        const { setFixStatus, setFixExecutionRoute, setFixChangeState } = await import("@/lib/supabase");
         await setFixStatus(category, title, status as FixRow["status"], note || undefined);
-        return textResult(`Updated "${title}" to ${status}.`);
+        if (changeState === "draft_returned" || changeState === "implemented") {
+          // A connected assistant updating this directly (rather than via the
+          // dashboard or the auto-draft agent) is, by definition, the
+          // customer's own-LLM route.
+          await setFixExecutionRoute(category, title, "own_llm");
+          await setFixChangeState(category, title, changeState);
+        }
+        return textResult(`Updated "${title}" to ${status}${changeState ? ` (${changeState})` : ""}.`);
       }
 
       default:

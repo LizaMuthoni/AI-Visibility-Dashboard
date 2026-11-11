@@ -706,6 +706,10 @@ export interface FixRow {
   issue_url: string | null;
   in_progress_note: string | null;
   done_note: string | null;
+  execution_route: "agent" | "own_llm" | "activation" | null;
+  change_state: "none" | "draft_returned" | "implemented";
+  draft_returned_at: string | null;
+  implemented_at: string | null;
 }
 
 export async function getFixes(category: string): Promise<FixRow[]> {
@@ -727,7 +731,7 @@ export async function getFixes(category: string): Promise<FixRow[]> {
       .range(from, to)
   );
 
-  let statuses: Record<string, { status: string; status_changed_at: string; issue_url: string | null; in_progress_note: string | null; done_note: string | null }> = {};
+  let statuses: Record<string, { status: string; status_changed_at: string; issue_url: string | null; in_progress_note: string | null; done_note: string | null; execution_route: string | null; change_state: string; draft_returned_at: string | null; implemented_at: string | null }> = {};
   try {
     const { getFixStatuses } = await import("./supabase");
     statuses = await getFixStatuses(category);
@@ -746,6 +750,10 @@ export async function getFixes(category: string): Promise<FixRow[]> {
       issue_url: s?.issue_url ?? null,
       in_progress_note: s?.in_progress_note ?? null,
       done_note: s?.done_note ?? null,
+      execution_route: (s?.execution_route as FixRow["execution_route"]) ?? null,
+      change_state: (s?.change_state as FixRow["change_state"]) ?? "none",
+      draft_returned_at: s?.draft_returned_at ?? null,
+      implemented_at: s?.implemented_at ?? null,
     };
   });
 }

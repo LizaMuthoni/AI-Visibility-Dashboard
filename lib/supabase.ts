@@ -871,15 +871,30 @@ export async function getMetricsSnapshots(category: string, limit = 90): Promise
 
 export type FixStatus = "open" | "in_progress" | "done" | "ignored";
 
-export async function getFixStatuses(
-  category: string
-): Promise<Record<string, { status: FixStatus; status_changed_at: string; issue_url: string | null; in_progress_note: string | null; done_note: string | null }>> {
+export type ExecutionRoute = "agent" | "own_llm" | "activation";
+export type ChangeState = "none" | "draft_returned" | "implemented";
+
+export interface FixStatusRow {
+  status: FixStatus;
+  status_changed_at: string;
+  issue_url: string | null;
+  in_progress_note: string | null;
+  done_note: string | null;
+  execution_route: ExecutionRoute | null;
+  change_state: ChangeState;
+  draft_returned_at: string | null;
+  implemented_at: string | null;
+}
+
+export async function getFixStatuses(category: string): Promise<Record<string, FixStatusRow>> {
   const { data, error } = await supabase
     .from("fix_status")
-    .select("fix_title, status, status_changed_at, issue_url, in_progress_note, done_note")
+    .select(
+      "fix_title, status, status_changed_at, issue_url, in_progress_note, done_note, execution_route, change_state, draft_returned_at, implemented_at"
+    )
     .eq("category", category);
   if (error) throw new Error(`Failed to load fix statuses for ${category}: ${error.message}`);
-  const out: Record<string, { status: FixStatus; status_changed_at: string; issue_url: string | null; in_progress_note: string | null; done_note: string | null }> = {};
+  const out: Record<string, FixStatusRow> = {};
   for (const row of data ?? []) {
     out[row.fix_title as string] = {
       status: row.status as FixStatus,
@@ -887,6 +902,10 @@ export async function getFixStatuses(
       issue_url: (row.issue_url as string) ?? null,
       in_progress_note: (row.in_progress_note as string) ?? null,
       done_note: (row.done_note as string) ?? null,
+      execution_route: (row.execution_route as ExecutionRoute) ?? null,
+      change_state: (row.change_state as ChangeState) ?? "none",
+      draft_returned_at: (row.draft_returned_at as string) ?? null,
+      implemented_at: (row.implemented_at as string) ?? null,
     };
   }
   return out;
@@ -923,6 +942,184 @@ export async function setFixIssueUrl(category: string, fixTitle: string, issueUr
     { onConflict: "category,fix_title", ignoreDuplicates: false }
   );
   if (error) throw new Error(`Failed to save issue link: ${error.message}`);
+}
+
+/** Records which of the three execution routes a fix is being worked
+ *  through - distinct from `status` so analytics can answer "how many
+ *  fixes chose each route" without that choice being implicit. */
+export async function setFixExecutionRoute(category: string, fixTitle: string, route: ExecutionRoute): Promise<void> {
+  const { error } = await supabase
+    .from("fix_status")
+    .upsert({ category, fix_title: fixTitle, execution_route: route }, { onConflict: "category,fix_title" });
+  if (error) throw new Error(`Failed to set execution route: ${error.message}`);
+}
+
+/** Moves a fix through draft_returned -> implemented, independent of the
+ *  open/in_progress/done status - "done" alone can't tell a returned draft
+ *  apart from a verified, shipped change. */
+export async function setFixChangeState(category: string, fixTitle: string, state: ChangeState): Promise<void> {
+  const update: Record<string, unknown> = { category, fix_title: fixTitle, change_state: state };
+  if (state === "draft_returned") update.draft_returned_at = new Date().toISOString();
+  if (state === "implemented") update.implemented_at = new Date().toISOString();
+  const { error } = await supabase.from("fix_status").upsert(update, { onConflict: "category,fix_title" });
+  if (error) throw new Error(`Failed to set change state: ${error.message}`);
+}
+
+// ---------------------------------------------------------------------------
+// Activation requests - tracked tickets for the "AgentSq activation team"
+// route (see db/supabase-migration.sql). Replaces the email-only escalation
+// with a real record an admin can own, work, and resolve against the fix.
+// ---------------------------------------------------------------------------
+
+export type ActivationStatus = "open" | "in_progress" | "resolved";
+
+export interface ActivationRequest {
+  id: number;
+  category: string;
+  fix_title: string;
+  requester_email: string | null;
+  urgency: "low" | "medium" | "high";
+  message: string | null;
+  status: ActivationStatus;
+  owner_id: string | null;
+  deliverable_note: string | null;
+  created_at: string;
+  updated_at: string;
+  resolved_at: string | null;
+}
+
+export async function createActivationRequest(input: {
+  category: string;
+  fixTitle: string;
+  requesterEmail?: string;
+  urgency: "low" | "medium" | "high";
+  message?: string;
+}): Promise<number> {
+  const { data, error } = await supabase
+    .from("activation_requests")
+    .insert({
+      category: input.category,
+      fix_title: input.fixTitle,
+      requester_email: input.requesterEmail || null,
+      urgency: input.urgency,
+      message: input.message || null,
+    })
+    .select("id")
+    .single();
+  if (error) throw new Error(`Failed to create activation request: ${error.message}`);
+  await setFixExecutionRoute(input.category, input.fixTitle, "activation");
+  return data.id as number;
+}
+
+export async function listActivationRequests(category: string, fixTitle?: string): Promise<ActivationRequest[]> {
+  let query = supabase.from("activation_requests").select("*").eq("category", category).order("created_at", { ascending: false });
+  if (fixTitle) query = query.eq("fix_title", fixTitle);
+  const { data, error } = await query;
+  if (error) throw new Error(`Failed to load activation requests: ${error.message}`);
+  return (data ?? []) as ActivationRequest[];
+}
+
+export async function updateActivationRequest(
+  id: number,
+  updates: { status?: ActivationStatus; ownerId?: string | null; deliverableNote?: string }
+): Promise<void> {
+  const update: Record<string, unknown> = { updated_at: new Date().toISOString() };
+  if (updates.status) {
+    update.status = updates.status;
+    if (updates.status === "resolved") update.resolved_at = new Date().toISOString();
+  }
+  if (updates.ownerId !== undefined) update.owner_id = updates.ownerId;
+  if (updates.deliverableNote !== undefined) update.deliverable_note = updates.deliverableNote;
+  const { error } = await supabase.from("activation_requests").update(update).eq("id", id);
+  if (error) throw new Error(`Failed to update activation request: ${error.message}`);
+}
+
+// ---------------------------------------------------------------------------
+// Fix retests - before/after visibility comparison linked to a fix (see
+// db/supabase-migration.sql). Manual for now: "baseline" captures the
+// latest metrics_snapshots row when work starts, "compare" captures the
+// latest row again later and computes improved/no_change/regressed.
+// ---------------------------------------------------------------------------
+
+export type RetestResult = "pending" | "improved" | "no_change" | "regressed";
+
+export interface FixRetest {
+  id: number;
+  category: string;
+  fix_title: string;
+  baseline_computed_at: string | null;
+  baseline_brand_seen_pct: number | null;
+  retest_computed_at: string | null;
+  retest_brand_seen_pct: number | null;
+  result: RetestResult;
+  notes: string | null;
+  created_at: string;
+}
+
+async function getLatestMetricsSnapshot(category: string): Promise<MetricsSnapshot | null> {
+  const { data, error } = await supabase
+    .from("metrics_snapshots")
+    .select("computed_at, n_sessions, brand_first_pct, brand_seen_pct, n_sites_read")
+    .eq("category", category)
+    .order("computed_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (error) throw new Error(`Failed to load latest metrics snapshot for ${category}: ${error.message}`);
+  return data ?? null;
+}
+
+export async function startFixRetest(category: string, fixTitle: string): Promise<FixRetest> {
+  const snapshot = await getLatestMetricsSnapshot(category);
+  const { data, error } = await supabase
+    .from("fix_retests")
+    .insert({
+      category,
+      fix_title: fixTitle,
+      baseline_computed_at: snapshot?.computed_at ?? null,
+      baseline_brand_seen_pct: snapshot?.brand_seen_pct ?? null,
+      result: "pending",
+    })
+    .select("*")
+    .single();
+  if (error) throw new Error(`Failed to start retest: ${error.message}`);
+  return data as FixRetest;
+}
+
+/** A 1 percentage-point move either way counts as a real change - smaller
+ *  swings are reported as "no_change" rather than implying false precision. */
+const RETEST_NOISE_FLOOR_PCT = 1;
+
+export async function compareFixRetest(retestId: number): Promise<FixRetest> {
+  const { data: retest, error: fetchError } = await supabase.from("fix_retests").select("*").eq("id", retestId).single();
+  if (fetchError) throw new Error(`Failed to load retest: ${fetchError.message}`);
+  const row = retest as FixRetest;
+
+  const snapshot = await getLatestMetricsSnapshot(row.category);
+  if (!snapshot) throw new Error("No metrics snapshot available yet to compare against.");
+
+  const baseline = row.baseline_brand_seen_pct ?? 0;
+  const delta = snapshot.brand_seen_pct - baseline;
+  const result: RetestResult = delta > RETEST_NOISE_FLOOR_PCT ? "improved" : delta < -RETEST_NOISE_FLOOR_PCT ? "regressed" : "no_change";
+
+  const { data, error } = await supabase
+    .from("fix_retests")
+    .update({ retest_computed_at: snapshot.computed_at, retest_brand_seen_pct: snapshot.brand_seen_pct, result })
+    .eq("id", retestId)
+    .select("*")
+    .single();
+  if (error) throw new Error(`Failed to record retest comparison: ${error.message}`);
+  return data as FixRetest;
+}
+
+export async function listFixRetests(category: string, fixTitle: string): Promise<FixRetest[]> {
+  const { data, error } = await supabase
+    .from("fix_retests")
+    .select("*")
+    .eq("category", category)
+    .eq("fix_title", fixTitle)
+    .order("created_at", { ascending: false });
+  if (error) throw new Error(`Failed to load retests: ${error.message}`);
+  return (data ?? []) as FixRetest[];
 }
 
 // ---------------------------------------------------------------------------

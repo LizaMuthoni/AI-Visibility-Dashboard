@@ -47,5 +47,27 @@ export async function POST(req: NextRequest) {
   if (!result.ok) {
     return NextResponse.json({ ok: false, error: result.error }, { status: 500 });
   }
-  return NextResponse.json({ ok: true });
+
+  // A real tracked ticket (owner, status, deliverable), not just an email -
+  // lets the fix show who's working the activation request and its
+  // progress, instead of the request only living in an inbox. Email still
+  // goes out above so the team gets paged immediately either way.
+  let activationRequestId: number | null = null;
+  if (fixTitle) {
+    try {
+      const { createActivationRequest } = await import("@/lib/supabase");
+      activationRequestId = await createActivationRequest({
+        category,
+        fixTitle,
+        requesterEmail: session?.email,
+        urgency: urgency as "low" | "medium" | "high",
+        message: message || contact || undefined,
+      });
+    } catch {
+      // Ticket table may not be migrated yet - the email already went out,
+      // so don't fail the whole request over this.
+    }
+  }
+
+  return NextResponse.json({ ok: true, activationRequestId });
 }
