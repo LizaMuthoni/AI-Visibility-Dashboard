@@ -13,6 +13,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { db, ensureSchema } from "../lib/db";
 import { domainMatchesAny, findDomainMatch, roleToTag } from "../lib/domains";
+import { computeRunMetrics, type RunMetricMention, type RunMetricSession } from "../lib/run-metrics";
 
 // Load .env.local if it exists (for Supabase credentials)
 import fs from "node:fs";
@@ -78,6 +79,8 @@ interface EntityRow {
 interface SessionRow {
   session_id: string;
   category: string;
+  run_id: string | null;
+  repeat_index: number;
   vertical: string;
   question_id: string;
   phrasing_id: string;
@@ -193,6 +196,41 @@ export async function aggregateCategory(slug: string) {
           )
           .all(...sessionIds) as MentionRow[])
       : [];
+
+  const runRows = db
+    .prepare(`SELECT run_id, control_set, control_question_ids_json FROM runs WHERE category = ?`)
+    .all(slug) as { run_id: string; control_set: string | null; control_question_ids_json: string }[];
+  const mentionRows = mentions as MentionRow[];
+  for (const run of runRows) {
+    const runSessions = sessions.filter((session) => session.run_id === run.run_id);
+    const runSessionIds = new Set(runSessions.map((session) => session.session_id));
+    const runMentions = mentionRows.filter((mention) => runSessionIds.has(mention.session_id));
+    let controlQuestionIds: string[] = [];
+    try {
+      controlQuestionIds = JSON.parse(run.control_question_ids_json || "[]");
+    } catch {
+      controlQuestionIds = [];
+    }
+    const runMetrics = computeRunMetrics(
+      runSessions as RunMetricSession[],
+      runMentions as RunMetricMention[],
+      brandEntity?.id ?? null,
+      run.control_set,
+      controlQuestionIds
+    );
+    db.prepare(`UPDATE runs SET metrics_json = ? WHERE run_id = ?`).run(JSON.stringify(runMetrics), run.run_id);
+    const valueStr = JSON.stringify(runMetrics);
+    db.prepare(
+      `INSERT OR REPLACE INTO metrics_cache (category, key, value_json, computed_at) VALUES (?, ?, ?, ?)`
+    ).run(slug, `run:${run.run_id}`, valueStr, new Date().toISOString());
+    if (syncMetricToSupabase) {
+      try {
+        await syncMetricToSupabase(slug, `run:${run.run_id}`, runMetrics);
+      } catch (err) {
+        console.error(`  Failed to sync run metrics for ${run.run_id}:`, (err as Error).message);
+      }
+    }
+  }
 
   const sources =
     total > 0
