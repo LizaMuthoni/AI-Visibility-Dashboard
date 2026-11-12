@@ -6,6 +6,7 @@ import FixImpactChart, { type FixChartData } from "./FixImpactChart";
 import PutAgentOnItButton from "./PutAgentOnItButton";
 import RescueButton from "./RescueButton";
 import type { FixRow } from "@/lib/queries";
+import ApprovalQueue from "./ApprovalQueue";
 
 const STATUS_OPTIONS: { value: FixRow["status"]; label: string }[] = [
   { value: "open", label: "Open" },
@@ -609,6 +610,7 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, onSta
 
       {tab === "track" && (
         <div className="space-y-4">
+          <ApprovalQueue category={category} fixTitle={fix.title} showPolicy={false} />
           <div>
             <div className="text-xs font-medium uppercase tracking-wide text-muted">Status</div>
             <div className="mt-1.5 flex flex-wrap gap-1.5">

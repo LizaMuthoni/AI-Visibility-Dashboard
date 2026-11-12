@@ -23,6 +23,7 @@ import {
   ExternalLink,
   Plug,
   GitBranch,
+  CircleCheckBig,
 } from "lucide-react";
 import type { AuthSession } from "@/lib/auth/types";
 
@@ -37,6 +38,7 @@ export const NAV_ITEMS = [
   { label: "Sources", href: "/sources", icon: Link2 },
   { label: "Pages", href: "/pages", icon: FileText },
   { label: "Fix list", href: "/fixes", icon: Wrench },
+  { label: "Approvals", href: "/approvals", icon: CircleCheckBig },
   { label: "Sessions", href: "/sessions", icon: History },
 ];
 

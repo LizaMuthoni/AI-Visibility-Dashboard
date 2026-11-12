@@ -124,6 +124,17 @@ Repeat count is configurable, but no minimum count or significance threshold
 is implied; the default needed to support a claim remains a product decision
 (T-16).
 
+## Approvals and rollback
+
+Customer-controlled writes are queued for category-client approval by default.
+Assistant-token requests always wait for a human. The Approvals page and each
+fix's Track tab show requests, checks, decision notes, and audit history. See
+[docs/ACTION-APPROVALS.md](docs/ACTION-APPROVALS.md) for action classification,
+delegation policy, rollback behavior, fine-grained GitHub permissions, and the
+`INTEGRATION_ENCRYPTION_KEY` migration/rollout steps. Apply the Supabase
+migration before deploying. Run `npm run test:actions` for focused policy,
+state-transition, check, and Web Crypto tests.
+
 Follow-up: `docs/session-prompt.md` is hashed for traceability, but each
 runner's effective prompt is still defined in its code. Making the markdown
 file the runtime source of truth is intentionally not part of this task.
