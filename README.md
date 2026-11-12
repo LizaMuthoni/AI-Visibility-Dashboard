@@ -88,14 +88,47 @@ in the environment the agent SDK reads):
 npx tsx runner/run.ts --category cloudinary \
   --questions image-api-01,image-api-02 \
   --phrasings a,b,c \
+  --repeats 3 \
+  --control-set control \
   --concurrency 4 \
   --model claude-sonnet-4-5
 ```
 
-Every flag but `--category` is optional; omitting `--questions` runs the
-whole category, and omitting `--phrasings` runs all three (`a`, `b`, `c`).
-Output lands in `data/sessions/<category>/<session_id>.json` - run `ingest`
-and `aggregate` afterward to pull it into the dashboard.
+`--category` is required. `--questions` selects question IDs, while
+`--task-set <name>` selects a named list from `categories/<slug>.json`;
+`--control-set <name>` selects a named control list (or accepts comma-separated
+question IDs). Repeats default to `1`, phrasings default to all three
+(`a`, `b`, `c`), and concurrency defaults to `4`. If a selected question set
+omits some control questions, the runner warns and records the selected and
+control IDs so the comparison can report control results as unavailable.
+Cloudinary's current `control` set is provisional.
+
+Each invocation writes a run manifest under `data/runs/<category>/` and adds
+`run_id`, `repeat_index`, and effective configuration to every session file in
+`data/sessions/<category>/`. The config includes category/prompt hashes, runner
+and model identity, allowed tools, and settings actually sent. Temperature and
+seed are recorded as null because neither runner sends them. The current
+plan-mode runners cannot observe installation, configuration, or task
+completion, so those outcome fields remain null with an explanation.
+
+Run `npm run ingest -- --category <slug>` and
+`npm run aggregate -- --category <slug>` to load and compute repeat spreads.
+Run `npm run db:init` to apply the additive SQLite schema; apply
+`db/supabase-migration.sql` to the Supabase project before syncing the new
+tables and columns.
+The Sessions page lists runs and lets you compare two runs by question and
+vertical, shows control-set deltas separately, and lists effective config
+differences. Legacy session files without run metadata ingest under one
+synthetic `legacy-<category>` run.
+Repeat count is configurable, but no minimum count or significance threshold
+is implied; the default needed to support a claim remains a product decision
+(T-16).
+
+Follow-up: `docs/session-prompt.md` is hashed for traceability, but each
+runner's effective prompt is still defined in its code. Making the markdown
+file the runtime source of truth is intentionally not part of this task.
+
+Focused run-metric tests use Node's built-in runner: `npm run test:runs`.
 
 ## Study results, Aug 27 2026 (Cloudinary)
 
