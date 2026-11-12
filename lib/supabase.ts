@@ -1,6 +1,7 @@
 // Supabase client for syncing metrics_cache to remote database
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { getEnv } from "./env";
+import { decryptSecret, encryptSecret, hashIssuedToken, isEncryptedSecret } from "./secretCrypto";
 
 // Lazily created on first use (not at module load) - on Cloudflare Workers,
 // secrets/vars are only available once a request starts, not during
@@ -573,15 +574,18 @@ export async function saveIntegration(
   provider: string,
   accessToken: string,
   refreshToken?: string,
-  accountLabel?: string
+  accountLabel?: string,
+  configJson?: Record<string, unknown> | null
 ): Promise<void> {
+  const encryptionKey = getEnv("INTEGRATION_ENCRYPTION_KEY");
   const { error } = await supabase.from("integrations").upsert(
     {
       category,
       provider,
-      access_token: accessToken,
-      refresh_token: refreshToken ?? null,
+      access_token: await encryptSecret(accessToken, encryptionKey),
+      refresh_token: refreshToken ? await encryptSecret(refreshToken, encryptionKey) : null,
       account_label: accountLabel ?? null,
+      ...(configJson ? { config_json: JSON.stringify(configJson) } : {}),
       connected_at: new Date().toISOString(),
     },
     { onConflict: "category,provider" }
@@ -599,18 +603,21 @@ export async function listOwnLlmConnectedCategories(): Promise<Set<string>> {
 
 export async function listConnectedProviders(
   category: string
-): Promise<Record<string, { account_label: string | null; connected_at: string; last_used_at: string | null }>> {
+): Promise<Record<string, { account_label: string | null; connected_at: string; last_used_at: string | null; config: Record<string, unknown> }>> {
   const { data, error } = await supabase
     .from("integrations")
-    .select("provider, account_label, connected_at, last_used_at")
+    .select("provider, account_label, connected_at, last_used_at, config_json")
     .eq("category", category);
   if (error) throw new Error(`Failed to list integrations: ${error.message}`);
-  const out: Record<string, { account_label: string | null; connected_at: string; last_used_at: string | null }> = {};
+  const out: Record<string, { account_label: string | null; connected_at: string; last_used_at: string | null; config: Record<string, unknown> }> = {};
   for (const row of data ?? []) {
     out[row.provider as string] = {
       account_label: row.account_label,
       connected_at: row.connected_at,
       last_used_at: (row.last_used_at as string) ?? null,
+      config: (() => {
+        try { return JSON.parse((row.config_json as string) || "{}"); } catch { return {}; }
+      })(),
     };
   }
   return out;
@@ -831,28 +838,104 @@ export async function listSheetExports(category: string, limit = 20): Promise<{ 
  *  via `Authorization: Bearer <token>` instead of a browser session cookie.
  *  Null if the token is unknown/revoked. */
 export async function getCategoryByVscodeToken(token: string): Promise<string | null> {
-  const { data, error } = await supabase
-    .from("integrations")
-    .select("category")
-    .eq("provider", "vscode")
-    .eq("access_token", token)
-    .limit(1);
-  if (error) return null;
-  return (data?.[0]?.category as string | undefined) ?? null;
+  return (await getIssuedToken("vscode", token))?.category ?? null;
 }
 
 /** Same lookup as getCategoryByVscodeToken, generalized to any token-based
  *  provider (currently just "mcp") so new ones don't need their own
  *  near-duplicate function. */
 export async function getCategoryByIntegrationToken(provider: string, token: string): Promise<string | null> {
-  const { data, error } = await supabase
-    .from("integrations")
-    .select("category")
+  return (await getIssuedToken(provider, token))?.category ?? null;
+}
+
+export interface IssuedTokenSummary {
+  id: string;
+  provider: string;
+  created_at: string;
+  expires_at: string;
+  last_used_at: string | null;
+  revoked_at: string | null;
+}
+
+export async function createIssuedToken(
+  category: string,
+  provider: "mcp" | "vscode",
+  token: string,
+  createdBy: string | null,
+  expiresInDays = 365
+): Promise<{ id: string; expires_at: string }> {
+  const expiresAt = new Date(Date.now() + expiresInDays * 86400_000).toISOString();
+  const { data: existingIntegration } = await supabase.from("integrations").select("category")
+    .eq("category", category).eq("provider", provider).maybeSingle();
+  if (!existingIntegration) {
+    const { error: metadataError } = await supabase.from("integrations").insert({
+      category,
+      provider,
+      access_token: "",
+      refresh_token: null,
+      connected_at: new Date().toISOString(),
+    });
+    if (metadataError) throw new Error(`Failed to save ${provider} connection metadata: ${metadataError.message}`);
+  }
+  const { data, error } = await supabase.from("issued_tokens")
+    .insert({ category, provider, token_hash: await hashIssuedToken(token), created_by: createdBy, expires_at: expiresAt })
+    .select("id, expires_at")
+    .single();
+  if (error || !data) throw new Error(`Failed to issue ${provider} token: ${error?.message ?? "unknown error"}`);
+  return { id: data.id as string, expires_at: data.expires_at as string };
+}
+
+export async function listIssuedTokens(category: string): Promise<IssuedTokenSummary[]> {
+  const { data, error } = await supabase.from("issued_tokens")
+    .select("id, provider, created_at, expires_at, last_used_at, revoked_at")
+    .eq("category", category)
+    .order("created_at", { ascending: false });
+  if (error) throw new Error(`Failed to list issued tokens: ${error.message}`);
+  return (data ?? []) as IssuedTokenSummary[];
+}
+
+export async function revokeIssuedToken(category: string, tokenId: string): Promise<void> {
+  const { error } = await supabase.from("issued_tokens")
+    .update({ revoked_at: new Date().toISOString() })
+    .eq("category", category)
+    .eq("id", tokenId)
+    .is("revoked_at", null);
+  if (error) throw new Error(`Failed to revoke issued token: ${error.message}`);
+}
+
+export async function revokeIssuedTokensForProvider(category: string, provider: "mcp" | "vscode"): Promise<void> {
+  const { error } = await supabase.from("issued_tokens")
+    .update({ revoked_at: new Date().toISOString() })
+    .eq("category", category)
+    .eq("provider", provider)
+    .is("revoked_at", null);
+  if (error) throw new Error(`Failed to revoke ${provider} tokens: ${error.message}`);
+}
+
+export async function getIssuedToken(provider: string, token: string): Promise<{ category: string; tokenId: string } | null> {
+  const tokenHash = await hashIssuedToken(token);
+  const { data, error } = await supabase.from("issued_tokens")
+    .select("id, category")
+    .eq("provider", provider)
+    .eq("token_hash", tokenHash)
+    .is("revoked_at", null)
+    .gt("expires_at", new Date().toISOString())
+    .limit(1)
+    .maybeSingle();
+  if (!error && data) {
+    await supabase.from("issued_tokens").update({ last_used_at: new Date().toISOString() }).eq("id", data.id);
+    return { category: data.category as string, tokenId: data.id as string };
+  }
+
+  // Compatibility window for tokens issued before the migration is applied.
+  const { data: legacy } = await supabase.from("integrations")
+    .select("category, access_token")
     .eq("provider", provider)
     .eq("access_token", token)
-    .limit(1);
-  if (error) return null;
-  return (data?.[0]?.category as string | undefined) ?? null;
+    .limit(1)
+    .maybeSingle();
+  if (legacy) return { category: legacy.category as string, tokenId: "legacy" };
+  return null;
 }
 
 /** Reads a single provider's raw token for server-side use only (e.g. the
@@ -866,7 +949,13 @@ export async function getIntegrationAccessToken(category: string, provider: stri
     .eq("provider", provider)
     .limit(1);
   if (error) throw new Error(`Failed to read ${provider} connection: ${error.message}`);
-  return (data?.[0]?.access_token as string | undefined) ?? null;
+  const raw = (data?.[0]?.access_token as string | undefined) ?? null;
+  const key = getEnv("INTEGRATION_ENCRYPTION_KEY");
+  if (raw && key && !isEncryptedSecret(raw)) {
+    const encrypted = await encryptSecret(raw, key);
+    await supabase.from("integrations").update({ access_token: encrypted }).eq("category", category).eq("provider", provider);
+  }
+  return decryptSecret(raw, key);
 }
 
 /** Same as getIntegrationAccessToken but also returns the refresh token -
@@ -885,7 +974,32 @@ export async function getIntegrationTokens(
   if (error) throw new Error(`Failed to read ${provider} connection: ${error.message}`);
   const row = data?.[0];
   if (!row) return null;
-  return { access_token: row.access_token as string, refresh_token: (row.refresh_token as string | null) ?? null };
+  const key = getEnv("INTEGRATION_ENCRYPTION_KEY");
+  const rawAccess = row.access_token as string;
+  const rawRefresh = (row.refresh_token as string | null) ?? null;
+  const update: Record<string, string> = {};
+  if (key && !isEncryptedSecret(rawAccess)) update.access_token = await encryptSecret(rawAccess, key);
+  if (key && rawRefresh && !isEncryptedSecret(rawRefresh)) update.refresh_token = await encryptSecret(rawRefresh, key);
+  if (Object.keys(update).length > 0) {
+    await supabase.from("integrations").update(update).eq("category", category).eq("provider", provider);
+  }
+  return {
+    access_token: (await decryptSecret(rawAccess, key)) ?? "",
+    refresh_token: await decryptSecret(rawRefresh, key),
+  };
+}
+
+export async function getIntegrationConfig(category: string, provider: string): Promise<Record<string, unknown>> {
+  const { data, error } = await supabase.from("integrations").select("config_json")
+    .eq("category", category).eq("provider", provider).maybeSingle();
+  if (error || !data?.config_json) return {};
+  try { return JSON.parse(data.config_json as string) as Record<string, unknown>; } catch { return {}; }
+}
+
+export async function saveIntegrationConfig(category: string, provider: string, config: Record<string, unknown>): Promise<void> {
+  const { error } = await supabase.from("integrations").update({ config_json: JSON.stringify(config) })
+    .eq("category", category).eq("provider", provider);
+  if (error) throw new Error(`Failed to update ${provider} settings: ${error.message}`);
 }
 
 // ---------------------------------------------------------------------------
