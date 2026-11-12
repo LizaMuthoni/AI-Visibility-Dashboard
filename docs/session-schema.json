@@ -6,6 +6,10 @@
   "required": ["session_id","category","vertical","question_id","phrasing_id","agent","model","prompt","asked_at","answer_summary","vendors","sources","runner"],
   "properties": {
     "session_id": {"type":"string"},
+    "run_id": {"type":"string","description":"identifier of the experiment run that produced this session"},
+    "repeat_index": {"type":"integer","minimum":1},
+    "config_hash": {"type":"string"},
+    "config": {"type":"object","description":"effective runner, agent, prompt, and sampling configuration"},
     "category": {"type":"string", "description":"category slug, e.g. cloudinary"},
     "vertical": {"type":"string", "description":"vertical slug, e.g. video-api"},
     "question_id": {"type":"string"},
@@ -39,6 +43,14 @@
         "cited_in_answer":{"type":"boolean"}
       }}
     },
-    "runner": {"type":"string","enum":["agent-sdk","cowork-subagent","synthetic-demo"],"description":"how this session was produced"}
+    "runner": {"type":"string","enum":["agent-sdk","openai-sdk","cowork-subagent","synthetic-demo"],"description":"how this session was produced"},
+    "recommended_vendor": {"type":["string","null"],"description":"recommended vendor, derivable from vendors"},
+    "recommended_vendor_evidence": {"type":["string","null"]},
+    "installed": {"type":["boolean","null"]},
+    "installed_evidence": {"type":["string","null"]},
+    "configured_correctly": {"type":["boolean","null"]},
+    "configured_correctly_evidence": {"type":["string","null"]},
+    "task_completed": {"type":["boolean","null"]},
+    "task_completed_evidence": {"type":["string","null"]}
   }
 }

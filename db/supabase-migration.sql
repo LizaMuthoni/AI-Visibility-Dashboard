@@ -135,6 +135,32 @@ CREATE TABLE IF NOT EXISTS questions (
 CREATE INDEX IF NOT EXISTS idx_questions_category ON questions(category);
 CREATE INDEX IF NOT EXISTS idx_questions_vertical ON questions(category, vertical);
 
+CREATE TABLE IF NOT EXISTS runs (
+  run_id                    TEXT PRIMARY KEY,
+  category                  TEXT NOT NULL REFERENCES categories(slug) ON DELETE CASCADE,
+  started_at                TIMESTAMPTZ NOT NULL,
+  finished_at               TIMESTAMPTZ,
+  runner                    TEXT NOT NULL,
+  git_sha                   TEXT,
+  category_hash             TEXT NOT NULL,
+  config_hash               TEXT NOT NULL,
+  config_json               TEXT NOT NULL,
+  task_set                  TEXT,
+  question_ids_json         TEXT NOT NULL DEFAULT '[]',
+  control_set               TEXT,
+  control_question_ids_json TEXT NOT NULL DEFAULT '[]',
+  is_legacy                 BOOLEAN NOT NULL DEFAULT false,
+  metrics_json              TEXT
+);
+
+CREATE INDEX IF NOT EXISTS idx_runs_category_started ON runs(category, started_at DESC);
+
+ALTER TABLE sessions ADD COLUMN IF NOT EXISTS run_id TEXT REFERENCES runs(run_id);
+ALTER TABLE sessions ADD COLUMN IF NOT EXISTS repeat_index INTEGER NOT NULL DEFAULT 1;
+ALTER TABLE sessions ADD COLUMN IF NOT EXISTS config_hash TEXT;
+ALTER TABLE sessions ADD COLUMN IF NOT EXISTS config_json TEXT;
+CREATE INDEX IF NOT EXISTS idx_sessions_run ON sessions(run_id);
+
 CREATE TABLE IF NOT EXISTS domain_tags (
   category    TEXT NOT NULL REFERENCES categories(slug) ON DELETE CASCADE,
   domain      TEXT NOT NULL,
@@ -162,6 +188,7 @@ CREATE INDEX IF NOT EXISTS idx_fixes_category ON fixes(category);
 ALTER TABLE categories ENABLE ROW LEVEL SECURITY;
 ALTER TABLE entities ENABLE ROW LEVEL SECURITY;
 ALTER TABLE sessions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE runs ENABLE ROW LEVEL SECURITY;
 ALTER TABLE mentions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE sources ENABLE ROW LEVEL SECURITY;
 ALTER TABLE verticals ENABLE ROW LEVEL SECURITY;
@@ -185,6 +212,12 @@ DROP POLICY IF EXISTS "Public read sessions" ON sessions;
 CREATE POLICY "Public read sessions" ON sessions FOR SELECT USING (true);
 DROP POLICY IF EXISTS "Service role writes sessions" ON sessions;
 CREATE POLICY "Service role writes sessions" ON sessions FOR ALL
+  USING (auth.role() = 'service_role') WITH CHECK (auth.role() = 'service_role');
+
+DROP POLICY IF EXISTS "Public read runs" ON runs;
+CREATE POLICY "Public read runs" ON runs FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Service role writes runs" ON runs;
+CREATE POLICY "Service role writes runs" ON runs FOR ALL
   USING (auth.role() = 'service_role') WITH CHECK (auth.role() = 'service_role');
 
 DROP POLICY IF EXISTS "Public read mentions" ON mentions;

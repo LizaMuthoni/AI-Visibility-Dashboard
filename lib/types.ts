@@ -56,8 +56,47 @@ export interface SessionSource {
 
 export type RunnerName = "agent-sdk" | "openai-sdk" | "cowork-subagent" | "synthetic-demo";
 
+export interface SessionRunConfig {
+  agent: AgentName;
+  model: string;
+  provider: string;
+  runner: RunnerName;
+  runner_version: string | null;
+  allowed_tools: string[];
+  prompt_doc_hash: string;
+  effective_prompt_hash: string;
+  temperature: null;
+  temperature_note: string;
+  seed: null;
+  seed_note: string;
+  sampling_settings: Record<string, unknown>;
+  [key: string]: unknown;
+}
+
+export interface SessionRun {
+  run_id: string;
+  category: string;
+  started_at: string;
+  finished_at: string | null;
+  runner: RunnerName;
+  git_sha: string | null;
+  category_hash: string;
+  config_hash: string;
+  config_json: string;
+  task_set: string | null;
+  question_ids: string[];
+  control_set: string | null;
+  control_question_ids: string[];
+  is_legacy?: boolean;
+  metrics_json?: string | null;
+}
+
 export interface KordiSession {
   session_id: string;
+  run_id?: string;
+  repeat_index?: number;
+  config_hash?: string;
+  config?: SessionRunConfig;
   category: string;
   vertical: string;
   question_id: string;
@@ -71,6 +110,14 @@ export interface KordiSession {
   vendors: SessionVendor[];
   sources: SessionSource[];
   runner: RunnerName;
+  recommended_vendor?: string | null;
+  recommended_vendor_evidence?: string | null;
+  installed?: boolean | null;
+  installed_evidence?: string | null;
+  configured_correctly?: boolean | null;
+  configured_correctly_evidence?: string | null;
+  task_completed?: boolean | null;
+  task_completed_evidence?: string | null;
 }
 
 export const REQUIRED_SESSION_KEYS: (keyof KordiSession)[] = [
@@ -141,6 +188,7 @@ export interface CategoryConfig {
   entities: CategoryEntity[];
   verticals: CategoryVertical[];
   questions: CategoryQuestion[];
+  task_sets?: Record<string, string[]>;
   /** Either shape is accepted: an array of tag objects, or a flat {domain: tag} map. */
   domain_tags?: CategoryDomainTag[] | Record<string, DomainTagName>;
   domain_hints?: CategoryDomainTag[] | Record<string, DomainTagName>;

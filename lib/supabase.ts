@@ -136,7 +136,28 @@ export interface SupabaseSessionRow {
   answer_summary: string | null;
   plan_text: string | null;
   runner: string;
+  run_id: string | null;
+  repeat_index: number;
+  config_hash: string | null;
+  config_json: string | null;
   raw_json: string;
+}
+export interface SupabaseRunRow {
+  run_id: string;
+  category: string;
+  started_at: string;
+  finished_at: string | null;
+  runner: string;
+  git_sha: string | null;
+  category_hash: string;
+  config_hash: string;
+  config_json: string;
+  task_set: string | null;
+  question_ids_json: string;
+  control_set: string | null;
+  control_question_ids_json: string;
+  is_legacy: boolean;
+  metrics_json: string | null;
 }
 export interface SupabaseMentionRow {
   session_id: string;
@@ -245,6 +266,7 @@ function computeFixLinkage(
 
 export async function syncCategoryDataToSupabase(data: {
   category: SupabaseCategoryRow;
+  runs: SupabaseRunRow[];
   entities: SupabaseEntityRow[];
   sessions: SupabaseSessionRow[];
   mentions: SupabaseMentionRow[];
@@ -254,7 +276,7 @@ export async function syncCategoryDataToSupabase(data: {
   domainTags: SupabaseDomainTagRow[];
   fixes: SupabaseFixRow[];
 }): Promise<void> {
-  const { category, entities, sessions, mentions, sources, verticals, questions, domainTags, fixes } = data;
+  const { category, runs, entities, sessions, mentions, sources, verticals, questions, domainTags, fixes } = data;
 
   let { error: catErr } = await supabase.from("categories").upsert(category, { onConflict: "slug" });
   if (catErr && /is_demo/.test(catErr.message)) {
@@ -265,6 +287,11 @@ export async function syncCategoryDataToSupabase(data: {
     ({ error: catErr } = await supabase.from("categories").upsert(withoutIsDemo, { onConflict: "slug" }));
   }
   if (catErr) throw new Error(`Failed to sync category ${category.slug}: ${catErr.message}`);
+
+  if (runs.length > 0) {
+    const { error } = await supabase.from("runs").upsert(runs, { onConflict: "run_id" });
+    if (error) throw new Error(`Failed to sync runs for ${category.slug}: ${error.message}`);
+  }
 
   // Preserve the original baseline before this sync overwrites it: every
   // ingest deletes and reinserts all of `fixes`, so without snapshotting

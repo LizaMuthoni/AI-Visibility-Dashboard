@@ -32,14 +32,18 @@
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
+import { execFileSync } from "node:child_process";
 import { query } from "@anthropic-ai/claude-agent-sdk";
 import type {
   CategoryConfig,
   CategoryQuestion,
   KordiSession,
+  SessionRun,
+  SessionRunConfig,
   SessionSource,
   SessionVendor,
 } from "../lib/types";
+import { hashEffectiveConfig, sha256 } from "../lib/runs";
 
 // Load .env.local if it exists
 if (fs.existsSync(path.join(process.cwd(), ".env.local"))) {
@@ -71,6 +75,9 @@ interface RunArgs {
   phrasings: PhrasingKey[];
   concurrency: number;
   model: string;
+  repeats: number;
+  taskSet?: string;
+  controlSet?: string;
 }
 
 function parseArgs(argv: string[]): RunArgs {
@@ -91,7 +98,7 @@ function parseArgs(argv: string[]): RunArgs {
 
   if (!raw.category) {
     console.error(
-      "Usage: tsx runner/run.ts --category <slug> [--questions id1,id2] [--phrasings a,b,c] [--concurrency 4] [--model claude-sonnet-4-5]"
+      "Usage: tsx runner/run.ts --category <slug> [--questions id1,id2] [--task-set name] [--control-set name|id1,id2] [--repeats 1] [--phrasings a,b,c] [--concurrency 4] [--model claude-sonnet-4-5]"
     );
     process.exit(1);
   }
@@ -100,13 +107,39 @@ function parseArgs(argv: string[]): RunArgs {
     .map((p) => p.trim().toLowerCase())
     .filter((p): p is PhrasingKey => (PHRASING_KEYS as readonly string[]).includes(p));
 
+  const repeats = raw.repeats ? Number.parseInt(raw.repeats, 10) : 1;
+  if (!Number.isInteger(repeats) || repeats < 1) {
+    console.error("--repeats must be a positive integer");
+    process.exit(1);
+  }
+
   return {
     category: raw.category,
     questions: raw.questions ? raw.questions.split(",").map((q) => q.trim()) : undefined,
     phrasings: phrasings.length > 0 ? phrasings : [...PHRASING_KEYS],
     concurrency: raw.concurrency ? Math.max(1, parseInt(raw.concurrency, 10)) : 4,
     model: raw.model ?? DEFAULT_MODEL,
+    repeats,
+    taskSet: raw["task-set"],
+    controlSet: raw["control-set"],
   };
+}
+
+function versionFor(packageName: string): string | null {
+  try {
+    const lock = JSON.parse(fs.readFileSync(path.join(process.cwd(), "package-lock.json"), "utf-8"));
+    return lock.packages?.[`node_modules/${packageName}`]?.version ?? null;
+  } catch {
+    return null;
+  }
+}
+
+function gitSha(): string | null {
+  try {
+    return execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf-8" }).trim() || null;
+  } catch {
+    return null;
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -281,7 +314,11 @@ async function runOne(
   category: string,
   question: CategoryQuestion,
   phrasing: PhrasingKey,
-  model: string
+  model: string,
+  runId: string,
+  repeatIndex: number,
+  configHash: string,
+  runConfig: SessionRunConfig
 ): Promise<void> {
   const developerRequest = phrasingText(question, phrasing);
   if (!developerRequest) {
@@ -290,7 +327,7 @@ async function runOne(
   }
 
   const prompt = buildPrompt(developerRequest);
-  const sessionId = `${category}-${question.id}-${phrasing}-${crypto.randomUUID().slice(0, 8)}`;
+  const sessionId = `${category}-${question.id}-${phrasing}-r${repeatIndex}-${crypto.randomUUID().slice(0, 8)}`;
   const askedAt = new Date().toISOString();
 
   console.log(`  -> ${sessionId}`);
@@ -300,6 +337,10 @@ async function runOne(
 
   const session: KordiSession = {
     session_id: sessionId,
+    run_id: runId,
+    repeat_index: repeatIndex,
+    config_hash: configHash,
+    config: runConfig,
     category,
     vertical: question.vertical,
     question_id: question.id,
@@ -313,6 +354,14 @@ async function runOne(
     vendors,
     sources,
     runner: "agent-sdk",
+    recommended_vendor: vendors.find((vendor) => vendor.position === 1)?.name ?? null,
+    recommended_vendor_evidence: "Derived from vendors position 1; plan-mode output only.",
+    installed: null,
+    installed_evidence: "Not measurable in plan mode.",
+    configured_correctly: null,
+    configured_correctly_evidence: "Not measurable in plan mode.",
+    task_completed: null,
+    task_completed_evidence: "Not measurable in plan mode.",
   };
 
   const outDir = path.join(process.cwd(), "data", "sessions", category);
@@ -330,7 +379,11 @@ async function runWithConcurrency<T>(
   const workers = Array.from({ length: Math.min(concurrency, items.length) }, async () => {
     while (next < items.length) {
       const idx = next++;
-      await fn(items[idx]);
+      try {
+        await fn(items[idx]);
+      } catch (err) {
+        console.warn(`  [failed, continuing] ${err instanceof Error ? err.message : String(err)}`);
+      }
     }
   });
   await Promise.all(workers);
@@ -339,27 +392,117 @@ async function runWithConcurrency<T>(
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   const config = loadCategory(args.category);
-
-  let questions = config.questions;
+  const categoryPath = path.join(process.cwd(), "categories", `${args.category}.json`);
+  const categoryHash = sha256(fs.readFileSync(categoryPath));
+  let selectedIds = args.taskSet
+    ? config.task_sets?.[args.taskSet]
+    : config.questions.map((question) => question.id);
+  if (!selectedIds) throw new Error(`Unknown task set "${args.taskSet}" for ${args.category}`);
   if (args.questions) {
     const wanted = new Set(args.questions);
-    questions = questions.filter((q) => wanted.has(q.id));
+    selectedIds = selectedIds.filter((id) => wanted.has(id));
+  }
+  const questions = config.questions.filter((question) => selectedIds.includes(question.id));
+  if (questions.length !== selectedIds.length) throw new Error("Selected task set contains unknown question IDs");
+
+  const controlSetName = args.controlSet ?? (config.task_sets?.control ? "control" : undefined);
+  let controlIds: string[] = [];
+  if (controlSetName) {
+    const namedSet = config.task_sets?.[controlSetName];
+    if (namedSet) {
+      controlIds = namedSet;
+    } else {
+      controlIds = controlSetName.split(",").map((id) => id.trim()).filter(Boolean);
+      if (controlIds.some((id) => !config.questions.some((question) => question.id === id))) {
+        throw new Error(`Unknown control set "${controlSetName}" for ${args.category}`);
+      }
+    }
+  }
+  const selectedQuestionIds = questions.map((question) => question.id);
+  if (controlIds.some((id) => !selectedQuestionIds.includes(id))) {
+    console.warn(`Warning: selected questions exclude part or all of control set "${controlSetName}".`);
   }
 
-  const jobs: { question: CategoryQuestion; phrasing: PhrasingKey }[] = [];
+  const promptDocHash = sha256(fs.readFileSync(path.join(process.cwd(), "docs", "session-prompt.md")));
+  const systemAppend = "You are operating as Kordi's session runner: a developer asked a plan-mode question and you must research it with WebSearch/WebFetch only, then produce a decisive numbered plan naming the specific vendor(s) to install.";
+  const effectivePromptHash = sha256(JSON.stringify({
+    systemFraming: SYSTEM_FRAMING,
+    systemAppend,
+    userPromptTemplate: buildPrompt("{{developerRequest}}"),
+    extractionInstructions: EXTRACTION_INSTRUCTIONS,
+  }));
+  const runConfig: SessionRunConfig = {
+    agent: "claude-code",
+    model: args.model,
+    provider: "anthropic",
+    runner: "agent-sdk",
+    runner_version: versionFor("@anthropic-ai/claude-agent-sdk"),
+    runtime_version: process.version,
+    allowed_tools: ["WebSearch", "WebFetch"],
+    prompt_doc_hash: promptDocHash,
+    effective_prompt_hash: effectivePromptHash,
+    temperature: null,
+    temperature_note: "The Claude Agent SDK runner does not send temperature.",
+    seed: null,
+    seed_note: "The Claude Agent SDK runner does not send a seed.",
+    sampling_settings: {
+      plan_max_turns: 25,
+      extraction_max_turns: 1,
+      permission_mode: "bypassPermissions",
+      allow_dangerously_skip_permissions: true,
+      extraction_tools: [],
+    },
+    task_set: args.taskSet ?? null,
+    question_ids: selectedQuestionIds,
+    control_set: controlSetName ?? null,
+    control_question_ids: controlIds,
+    phrasings: args.phrasings,
+    repeats: args.repeats,
+    concurrency: args.concurrency,
+  };
+  const configHash = hashEffectiveConfig(runConfig);
+  const runId = crypto.randomUUID();
+  const runRecord: SessionRun = {
+    run_id: runId,
+    category: args.category,
+    started_at: new Date().toISOString(),
+    finished_at: null,
+    runner: "agent-sdk",
+    git_sha: gitSha(),
+    category_hash: categoryHash,
+    config_hash: configHash,
+    config_json: JSON.stringify(runConfig),
+    task_set: args.taskSet ?? null,
+    question_ids: selectedQuestionIds,
+    control_set: controlSetName ?? null,
+    control_question_ids: controlIds,
+  };
+  const runDir = path.join(process.cwd(), "data", "runs", args.category);
+  fs.mkdirSync(runDir, { recursive: true });
+  const runPath = path.join(runDir, `${runId}.json`);
+  fs.writeFileSync(runPath, JSON.stringify(runRecord, null, 2));
+
+  const jobs: { question: CategoryQuestion; phrasing: PhrasingKey; repeatIndex: number }[] = [];
   for (const q of questions) {
     for (const p of args.phrasings) {
-      jobs.push({ question: q, phrasing: p });
+      for (let repeatIndex = 1; repeatIndex <= args.repeats; repeatIndex++) {
+        jobs.push({ question: q, phrasing: p, repeatIndex });
+      }
     }
   }
 
   console.log(
-    `Running ${jobs.length} sessions for category "${args.category}" (${questions.length} questions x ${args.phrasings.length} phrasings, concurrency ${args.concurrency}, model ${args.model})`
+    `Running ${jobs.length} sessions for category "${args.category}" (${questions.length} questions x ${args.phrasings.length} phrasings x ${args.repeats} repeats, concurrency ${args.concurrency}, model ${args.model})`
   );
 
-  await runWithConcurrency(jobs, args.concurrency, ({ question, phrasing }) =>
-    runOne(args.category, question, phrasing, args.model)
-  );
+  try {
+    await runWithConcurrency(jobs, args.concurrency, ({ question, phrasing, repeatIndex }) =>
+      runOne(args.category, question, phrasing, args.model, runId, repeatIndex, configHash, runConfig)
+    );
+  } finally {
+    runRecord.finished_at = new Date().toISOString();
+    fs.writeFileSync(runPath, JSON.stringify(runRecord, null, 2));
+  }
 
   console.log("Done. Run `npm run ingest -- --category " + args.category + "` then `npm run aggregate -- --category " + args.category + "` to load results.");
 }
