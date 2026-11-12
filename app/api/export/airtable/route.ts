@@ -3,7 +3,9 @@
 // /api/export/sheets but with a Personal Access Token instead of OAuth.
 import { NextRequest, NextResponse } from "next/server";
 import { requireCategory, authErrorResponse } from "@/lib/auth/session";
-import { exportReportToAirtable } from "@/lib/reportExport";
+import { getIntegrationTokens } from "@/lib/supabase";
+import { requestAction } from "@/lib/actionService";
+import { requireSession } from "@/lib/auth/session";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -19,6 +21,12 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(auth?.body ?? { ok: false, error: "Unexpected error" }, { status: auth?.status ?? 500 });
   }
 
-  const result = await exportReportToAirtable(category);
-  return NextResponse.json(result, { status: result.ok ? 200 : result.needsConnect ? 200 : 500 });
+  if (!(await getIntegrationTokens(category, "airtable"))) {
+    return NextResponse.json({ ok: false, needsConnect: true, error: "Airtable isn't connected yet for this category." });
+  }
+  const session = await requireSession();
+  const result = await requestAction({ category, actionType: "airtable_export", payload: {}, actor: { id: session.userId, role: session.role, category: session.category, label: session.email } });
+  if (result.pending) return NextResponse.json({ ok: true, pendingApproval: true, request: result.request }, { status: 202 });
+  if (result.request.state !== "succeeded") return NextResponse.json({ ok: false, error: result.request.execution_result?.error ?? "Airtable export failed" }, { status: 500 });
+  return NextResponse.json({ ok: true, url: result.request.external_reference?.url, recordIds: result.request.external_reference?.record_ids, request: result.request });
 }

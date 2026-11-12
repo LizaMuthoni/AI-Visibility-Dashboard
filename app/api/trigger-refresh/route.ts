@@ -4,8 +4,8 @@
 // costing a synchronous LLM call. Requires GH_DISPATCH_TOKEN (a GitHub PAT
 // with the "repo" scope) and GH_REPO ("owner/name") in the environment.
 import { NextRequest, NextResponse } from "next/server";
-import { dispatchRefreshWorkflow } from "@/lib/githubDispatch";
-import { requireCategory, authErrorResponse } from "@/lib/auth/session";
+import { requireCategory, authErrorResponse, requireSession } from "@/lib/auth/session";
+import { requestAction } from "@/lib/actionService";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -27,9 +27,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(auth?.body ?? { ok: false, error: "Unexpected error" }, { status: auth?.status ?? 500 });
   }
 
-  const result = await dispatchRefreshWorkflow(category);
-  if (!result.ok) {
-    return NextResponse.json({ ok: false, error: result.error }, { status: 500 });
-  }
-  return NextResponse.json({ ok: true, category, triggered: true });
+  const session = await requireSession();
+  const result = await requestAction({ category, actionType: "refresh_dispatch", payload: {}, actor: { id: session.userId, role: session.role, category: session.category, label: session.email } });
+  if (result.request.state !== "succeeded") return NextResponse.json({ ok: false, error: result.request.execution_result?.error ?? "Refresh dispatch failed" }, { status: 500 });
+  return NextResponse.json({ ok: true, category, triggered: true, request: result.request });
 }

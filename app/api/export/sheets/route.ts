@@ -9,7 +9,10 @@
 // until then this returns a connectUrl so the UI can send them to connect.
 import { NextRequest, NextResponse } from "next/server";
 import { requireCategory, authErrorResponse } from "@/lib/auth/session";
-import { exportReportToGoogleSheets } from "@/lib/reportExport";
+import { getIntegrationTokens } from "@/lib/supabase";
+import { buildAuthorizeUrl, isProviderConfigured } from "@/lib/integrations";
+import { requestAction } from "@/lib/actionService";
+import { requireSession } from "@/lib/auth/session";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -25,9 +28,15 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(auth?.body ?? { ok: false, error: "Unexpected error" }, { status: auth?.status ?? 500 });
   }
 
-  const result = await exportReportToGoogleSheets(category);
-  if (!result.ok) {
-    return NextResponse.json(result, { status: result.connectUrl ? 200 : 500 });
+  if (!isProviderConfigured("google_sheets")) {
+    return NextResponse.json({ ok: false, error: "Google Sheets export isn't configured on the server yet." }, { status: 500 });
   }
-  return NextResponse.json(result);
+  if (!(await getIntegrationTokens(category, "google_sheets"))) {
+    return NextResponse.json({ ok: false, connectUrl: buildAuthorizeUrl("google_sheets", category) });
+  }
+  const session = await requireSession();
+  const result = await requestAction({ category, actionType: "google_sheets_export", payload: {}, actor: { id: session.userId, role: session.role, category: session.category, label: session.email } });
+  if (result.pending) return NextResponse.json({ ok: true, pendingApproval: true, request: result.request }, { status: 202 });
+  if (result.request.state !== "succeeded") return NextResponse.json({ ok: false, error: result.request.execution_result?.error ?? "Google Sheets export failed" }, { status: 500 });
+  return NextResponse.json({ ok: true, url: result.request.external_reference?.url, spreadsheetId: result.request.external_reference?.spreadsheet_id, request: result.request });
 }

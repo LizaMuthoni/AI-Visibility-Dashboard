@@ -5,7 +5,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireCategory, authErrorResponse, getSession } from "@/lib/auth/session";
 import { getCategory } from "@/lib/queries";
-import { sendEmail, TEAM_ESCALATION_EMAILS } from "@/lib/email";
+import { requestAction } from "@/lib/actionService";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -38,36 +38,21 @@ export async function POST(req: NextRequest) {
     ${message ? `<p>Message:</p><p>${message.replace(/\n/g, "<br/>")}</p>` : ""}
   `;
 
-  const result = await sendEmail({
-    to: TEAM_ESCALATION_EMAILS,
-    subject: `${urgency === "high" ? "🚨" : "🆘"} Agent Squared: ${brand} needs a rescue (${urgencyLabel})`,
-    html,
+  const action = await requestAction({
+    category,
+    fixTitle: fixTitle || null,
+    actionType: "help_email",
+    payload: {
+      subject: `${urgency === "high" ? "🚨" : "🆘"} Agent Squared: ${brand} needs a rescue (${urgencyLabel})`,
+      html,
+      requester_email: session?.email,
+      urgency,
+      message: message || contact,
+    },
+    actor: { id: session?.userId ?? null, role: session?.role ?? "system", category: session?.category ?? category, label: session?.email ?? "unknown" },
   });
-
-  if (!result.ok) {
-    return NextResponse.json({ ok: false, error: result.error }, { status: 500 });
+  if (action.request.state !== "succeeded") {
+    return NextResponse.json({ ok: false, error: action.request.execution_result?.error ?? "Help request failed" }, { status: 500 });
   }
-
-  // A real tracked ticket (owner, status, deliverable), not just an email -
-  // lets the fix show who's working the activation request and its
-  // progress, instead of the request only living in an inbox. Email still
-  // goes out above so the team gets paged immediately either way.
-  let activationRequestId: number | null = null;
-  if (fixTitle) {
-    try {
-      const { createActivationRequest } = await import("@/lib/supabase");
-      activationRequestId = await createActivationRequest({
-        category,
-        fixTitle,
-        requesterEmail: session?.email,
-        urgency: urgency as "low" | "medium" | "high",
-        message: message || contact || undefined,
-      });
-    } catch {
-      // Ticket table may not be migrated yet - the email already went out,
-      // so don't fail the whole request over this.
-    }
-  }
-
-  return NextResponse.json({ ok: true, activationRequestId });
+  return NextResponse.json({ ok: true, activationRequestId: action.request.execution_result?.activation_request_id, request: action.request });
 }

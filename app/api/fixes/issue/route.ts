@@ -2,9 +2,9 @@
 // prompt, so the fix list becomes actionable instead of just advisory.
 // Body: { category, title, body }.
 import { NextRequest, NextResponse } from "next/server";
-import { createGithubIssue } from "@/lib/githubDispatch";
 import { setFixIssueUrl } from "@/lib/supabase";
-import { requireCategory, authErrorResponse } from "@/lib/auth/session";
+import { requireCategory, authErrorResponse, requireSession } from "@/lib/auth/session";
+import { requestAction } from "@/lib/actionService";
 
 export const dynamic = "force-dynamic";
 
@@ -25,16 +25,25 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(auth?.body ?? { ok: false, error: "Unexpected error" }, { status: auth?.status ?? 500 });
   }
 
-  const result = await createGithubIssue(`[Fix] ${title}`, issueBody, ["geo-visibility"]);
-  if (!result.ok) {
-    return NextResponse.json({ ok: false, error: result.error }, { status: 500 });
+  const session = await requireSession();
+  const result = await requestAction({
+    category,
+    fixTitle: title,
+    actionType: "github_issue",
+    payload: { title: `[Fix] ${title}`, body: issueBody, labels: ["geo-visibility"] },
+    actor: { id: session.userId, role: session.role, category: session.category, label: session.email },
+  });
+  if (result.pending) return NextResponse.json({ ok: true, pendingApproval: true, request: result.request }, { status: 202 });
+  if (result.request.state !== "succeeded") {
+    return NextResponse.json({ ok: false, error: result.request.execution_result?.error ?? "Failed to create issue" }, { status: 500 });
   }
+  const issueUrl = String(result.request.external_reference?.url ?? "");
 
   try {
-    await setFixIssueUrl(category, title, result.url);
+    await setFixIssueUrl(category, title, issueUrl);
   } catch {
     // Non-fatal - the issue was already created successfully.
   }
 
-  return NextResponse.json({ ok: true, url: result.url });
+  return NextResponse.json({ ok: true, url: issueUrl, request: result.request });
 }

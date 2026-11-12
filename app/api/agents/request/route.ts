@@ -6,7 +6,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireCategory, authErrorResponse, getSession } from "@/lib/auth/session";
 import { getCategory } from "@/lib/queries";
-import { sendEmail, TEAM_ESCALATION_EMAILS } from "@/lib/email";
+import { requestAction } from "@/lib/actionService";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -32,14 +32,12 @@ export async function POST(req: NextRequest) {
     ${message ? `<p>Message:</p><p>${message.replace(/\n/g, "<br/>")}</p>` : ""}
   `;
 
-  const result = await sendEmail({
-    to: TEAM_ESCALATION_EMAILS,
-    subject: `Agent Squared: ${brand} wants more agents`,
-    html,
+  const action = await requestAction({
+    category,
+    actionType: "help_email",
+    payload: { subject: `Agent Squared: ${brand} wants more agents`, html },
+    actor: { id: session?.userId ?? null, role: session?.role ?? "system", category: session?.category ?? category, label: session?.email ?? "unknown" },
   });
-
-  if (!result.ok) {
-    return NextResponse.json({ ok: false, error: result.error }, { status: 500 });
-  }
-  return NextResponse.json({ ok: true });
+  if (action.request.state !== "succeeded") return NextResponse.json({ ok: false, error: action.request.execution_result?.error ?? "Request email failed" }, { status: 500 });
+  return NextResponse.json({ ok: true, request: action.request });
 }

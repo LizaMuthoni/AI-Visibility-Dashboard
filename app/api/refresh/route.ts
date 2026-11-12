@@ -5,7 +5,8 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { canIngestLocally, dispatchRefreshWorkflow } from "@/lib/githubDispatch";
-import { requireCategory, authErrorResponse } from "@/lib/auth/session";
+import { requireCategory, authErrorResponse, requireSession } from "@/lib/auth/session";
+import { auditInternalAction, requestAction } from "@/lib/actionService";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -36,11 +37,10 @@ export async function POST(req: NextRequest) {
   // scripts/ingest.ts -> lib/db.ts) is never even required on that path -
   // its native binary can't load in a Workers isolate.
   if (!canIngestLocally()) {
-    const result = await dispatchRefreshWorkflow(category);
-    if (!result.ok) {
-      return NextResponse.json({ ok: false, error: result.error }, { status: 500 });
-    }
-    return NextResponse.json({ ok: true, category, queued: true });
+    const session = await requireSession();
+    const result = await requestAction({ category, actionType: "refresh_dispatch", payload: {}, actor: { id: session.userId, role: session.role, category: session.category, label: session.email } });
+    if (result.request.state !== "succeeded") return NextResponse.json({ ok: false, error: result.request.execution_result?.error ?? "Refresh dispatch failed" }, { status: 500 });
+    return NextResponse.json({ ok: true, category, queued: true, request: result.request });
   }
 
   try {
@@ -48,6 +48,14 @@ export async function POST(req: NextRequest) {
     const { aggregateCategory } = await import("@/scripts/aggregate");
     const ingestResult = ingestCategory(category);
     await aggregateCategory(category);
+    const session = await requireSession();
+    await auditInternalAction({
+      category,
+      actionType: "local_refresh",
+      eventType: "refresh_succeeded",
+      actor: { id: session.userId, role: session.role, category: session.category, label: session.email },
+      details: { ingested: ingestResult.ingested, skipped: ingestResult.skipped },
+    });
 
     let supabaseSynced = false;
     try {

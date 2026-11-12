@@ -7,7 +7,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin, authErrorResponse } from "@/lib/auth/session";
 import { listCategories } from "@/lib/metrics";
 import { getFixes } from "@/lib/queries";
-import { createGithubIssue } from "@/lib/githubDispatch";
+import { requestAction } from "@/lib/actionService";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -53,8 +53,9 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  let admin;
   try {
-    await requireAdmin();
+    admin = await requireAdmin();
   } catch (err) {
     const auth = authErrorResponse(err);
     return NextResponse.json(auth?.body ?? { ok: false, error: "Unexpected error" }, { status: auth?.status ?? 500 });
@@ -63,22 +64,22 @@ export async function POST(req: NextRequest) {
   const body = await req.json().catch(() => null);
   const category = typeof body?.category === "string" ? body.category.trim() : "";
   const fixTitle = typeof body?.fixTitle === "string" ? body.fixTitle.trim() : "";
-  const action = typeof body?.action === "string" ? body.action : "";
-  if (!category || !fixTitle) {
-    return NextResponse.json({ ok: false, error: "category and fixTitle are required" }, { status: 400 });
-  }
-
-  const result = await createGithubIssue(fixTitle, action, [category]);
-  if (!result.ok) {
-    return NextResponse.json({ ok: false, error: result.error }, { status: 500 });
-  }
+  if (!category || !fixTitle) return NextResponse.json({ ok: false, error: "category and fixTitle are required" }, { status: 400 });
 
   try {
+    const action = await requestAction({
+      category,
+      fixTitle,
+      actionType: "github_issue",
+      payload: { title: fixTitle, body: typeof body?.action === "string" ? body.action : "", labels: [category] },
+      actor: { id: admin.userId, role: admin.role, category: admin.category, label: admin.email },
+    });
+    if (action.request.state !== "succeeded") return NextResponse.json({ ok: false, error: action.request.execution_result?.error ?? "Issue creation failed" }, { status: 500 });
+    const url = String(action.request.external_reference?.url ?? "");
     const { setFixIssueUrl } = await import("@/lib/supabase");
-    await setFixIssueUrl(category, fixTitle, result.url);
+    await setFixIssueUrl(category, fixTitle, url);
+    return NextResponse.json({ ok: true, url, request: action.request });
   } catch (err) {
     return NextResponse.json({ ok: false, error: err instanceof Error ? err.message : String(err) }, { status: 500 });
   }
-
-  return NextResponse.json({ ok: true, url: result.url });
 }

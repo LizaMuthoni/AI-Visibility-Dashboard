@@ -7,8 +7,10 @@ import { getCategory, getEntities, getSessionsForContext, getFixes } from "@/lib
 import { getOverview, getAgents, getVisibility, getSources } from "@/lib/metrics";
 import { getEnv } from "@/lib/env";
 import { getOpenRouterClientForCategory, DEFAULT_OPENROUTER_MODEL, OPENROUTER_MODELS } from "@/lib/openrouter";
-import { requireCategory, authErrorResponse } from "@/lib/auth/session";
-import { exportReportToGoogleSheets, exportReportToAirtable } from "@/lib/reportExport";
+import { requireCategory, authErrorResponse, requireSession } from "@/lib/auth/session";
+import { requestAction } from "@/lib/actionService";
+import type { ActionActor } from "@/lib/actionAudit";
+import { buildAuthorizeUrl, isProviderConfigured } from "@/lib/integrations";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -159,20 +161,26 @@ export async function POST(req: NextRequest) {
   }
 
   let category: string;
+  let actionActor: ActionActor;
+  let assistantRequest = false;
   const bearer = req.headers.get("authorization")?.match(/^Bearer\s+(.+)$/i)?.[1];
   if (bearer) {
     // VS Code (or any HTTP client) authenticating with a personal access
     // token generated via Connect Tools -> VS Code, instead of a browser
     // session cookie - see /api/integrations/vscode/token.
-    const { getCategoryByVscodeToken } = await import("@/lib/supabase");
-    const tokenCategory = await getCategoryByVscodeToken(bearer);
-    if (!tokenCategory) {
+    const { getIssuedToken } = await import("@/lib/supabase");
+    const issued = await getIssuedToken("vscode", bearer);
+    if (!issued) {
       return NextResponse.json({ ok: false, error: "Invalid or revoked token" }, { status: 401 });
     }
-    category = tokenCategory;
+    category = issued.category;
+    actionActor = { id: issued.tokenId, role: "assistant", category, label: "VS Code token" };
+    assistantRequest = true;
   } else {
     try {
       category = await requireCategory(requestedCategory);
+      const session = await requireSession();
+      actionActor = { id: session.userId, role: session.role, category: session.category, label: session.email };
     } catch (err) {
       const auth = authErrorResponse(err);
       return NextResponse.json(auth?.body ?? { ok: false, error: "Unexpected error" }, { status: auth?.status ?? 500 });
@@ -218,46 +226,59 @@ export async function POST(req: NextRequest) {
   }
 
   if (sheetsIntent) {
-    const result = await exportReportToGoogleSheets(category);
-    if (result.ok) {
-      const resolvedSessionId = await saveExportTurn("Your report is in Google Sheets now.");
-      return instantResponse({
-        answer: "Your report is ready in Google Sheets - open it below.",
-        sources: [],
-        sessionId: resolvedSessionId,
-        report: { url: result.url, label: "Open Google Sheet" },
-      });
+    if (!isProviderConfigured("google_sheets")) {
+      return NextResponse.json({ ok: false, error: "Google Sheets export isn't configured on the server yet." }, { status: 500 });
     }
-    if (result.connectUrl) {
-      const resolvedSessionId = await saveExportTurn("Google Sheets isn't connected yet for this category.");
+    const supabaseModule = await import("@/lib/supabase");
+    const tokens = await supabaseModule.getIntegrationTokens(category, "google_sheets");
+    if (!tokens) {
+      const resolvedSessionId = await saveExportTurn("Your report is in Google Sheets now.");
       return instantResponse({
         answer: "This category hasn't connected Google Sheets yet - connect it below, then ask again.",
         sources: [],
         sessionId: resolvedSessionId,
-        report: { url: result.connectUrl, label: "Connect Google Sheets" },
+        report: { url: buildAuthorizeUrl("google_sheets", category), label: "Connect Google Sheets" },
       });
     }
-    return NextResponse.json({ ok: false, error: result.error || "Failed to export to Google Sheets" }, { status: 500 });
+    const result = await requestAction({ category, actionType: "google_sheets_export", payload: {}, actor: actionActor, forceApproval: assistantRequest });
+    if (result.pending) {
+      const resolvedSessionId = await saveExportTurn("Your Google Sheets export is awaiting approval.");
+      return instantResponse({
+        answer: "The Google Sheets export request is waiting for an authorized human approver.",
+        sources: [],
+        sessionId: resolvedSessionId,
+        report: { url: `/approvals?category=${encodeURIComponent(category)}`, label: "Review approval" },
+      });
+    }
+    if (result.request.state !== "succeeded") return NextResponse.json({ ok: false, error: String(result.request.execution_result?.error ?? "Google Sheets export failed") }, { status: 500 });
+    const resolvedSessionId = await saveExportTurn("Your report is in Google Sheets now.");
+    return instantResponse({ answer: "Your report is ready in Google Sheets - open it below.", sources: [], sessionId: resolvedSessionId, report: { url: result.request.external_reference?.url, label: "Open Google Sheet" } });
   }
 
   if (airtableIntent) {
-    const result = await exportReportToAirtable(category);
-    if (result.ok) {
+    const supabaseModule = await import("@/lib/supabase");
+    const tokens = await supabaseModule.getIntegrationTokens(category, "airtable");
+    if (!tokens) {
+      const resolvedSessionId = await saveExportTurn("Airtable isn't connected yet for this category.");
+      return instantResponse({ answer: "This category hasn't connected Airtable yet - connect it from Connect Tools, then ask again.", sources: [], sessionId: resolvedSessionId });
+    }
+    const result = await requestAction({ category, actionType: "airtable_export", payload: {}, actor: actionActor, forceApproval: assistantRequest });
+    if (result.pending) {
+      const resolvedSessionId = await saveExportTurn("Your Airtable export is awaiting approval.");
+      return instantResponse({ answer: "The Airtable export request is waiting for an authorized human approver.", sources: [], sessionId: resolvedSessionId, report: { url: `/approvals?category=${encodeURIComponent(category)}`, label: "Review approval" } });
+    }
+    if (result.request.state === "succeeded") {
       const resolvedSessionId = await saveExportTurn("Your report is in Airtable now.");
       return instantResponse({
         answer: "Your report is ready in Airtable - open the base below.",
         sources: [],
         sessionId: resolvedSessionId,
-        report: { url: result.url, label: "Open Airtable base" },
+        report: { url: result.request.external_reference?.url, label: "Open Airtable base" },
       });
     }
-    const resolvedSessionId = await saveExportTurn(
-      result.needsConnect ? "Airtable isn't connected yet for this category." : "Failed to export to Airtable."
-    );
+    const resolvedSessionId = await saveExportTurn("Failed to export to Airtable.");
     return instantResponse({
-      answer: result.needsConnect
-        ? "This category hasn't connected Airtable yet - connect it from Connect Tools (paste a Personal Access Token and base id), then ask again."
-        : `Couldn't export to Airtable: ${result.error}`,
+      answer: `Couldn't export to Airtable: ${String(result.request.execution_result?.error ?? "unknown error")}`,
       sources: [],
       sessionId: resolvedSessionId,
     });

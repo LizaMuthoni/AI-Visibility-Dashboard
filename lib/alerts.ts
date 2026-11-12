@@ -4,22 +4,20 @@
 // team email digest when the brand's visibility drops meaningfully,
 // instead of requiring someone to open Context Manager and ask.
 import { getEnv } from "./env";
-import { sendEmail, TEAM_ESCALATION_EMAILS } from "./email";
 
 const DROP_THRESHOLD = 0.05; // 5 percentage points
 
 async function postSlackMessage(category: string, text: string): Promise<void> {
   try {
-    const { getIntegrationAccessToken } = await import("./supabase");
-    const token = await getIntegrationAccessToken(category, "slack");
-    if (!token) return;
-    await fetch("https://slack.com/api/chat.postMessage", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json; charset=utf-8" },
-      body: JSON.stringify({ channel: "#general", text }),
+    const { requestAction } = await import("./actionService");
+    await requestAction({
+      category,
+      actionType: "slack_message",
+      payload: { text },
+      actor: { id: null, role: "system", category, label: "visibility alert" },
     });
   } catch {
-    // Non-fatal - the email digest still goes out even if Slack fails.
+    // Non-fatal - the email digest still goes out even if Slack request logging fails.
   }
 }
 
@@ -63,11 +61,19 @@ export async function checkVisibilityAlerts(category: string): Promise<AlertChec
 
   await Promise.all([
     postSlackMessage(category, message),
-    sendEmail({
-      to: TEAM_ESCALATION_EMAILS,
-      subject: `Visibility drop: ${brand}`,
-      html: `<p>${message}</p>`,
-    }),
+    (async () => {
+      try {
+        const { requestAction } = await import("./actionService");
+        await requestAction({
+          category,
+          actionType: "help_email",
+          payload: { subject: `Visibility drop: ${brand}`, html: `<p>${message}</p>` },
+          actor: { id: null, role: "system", category, label: "visibility alert" },
+        });
+      } catch {
+        // The action executor owns delivery; no direct send bypasses the audit trail.
+      }
+    })(),
   ]);
 
   return { category, alerted: true, reason };
