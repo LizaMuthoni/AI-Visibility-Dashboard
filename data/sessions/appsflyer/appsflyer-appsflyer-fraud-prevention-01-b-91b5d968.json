@@ -1,0 +1,89 @@
+{
+  "session_id": "appsflyer-appsflyer-fraud-prevention-01-b-91b5d968",
+  "category": "appsflyer",
+  "vertical": "fraud-prevention",
+  "question_id": "appsflyer-fraud-prevention-01",
+  "phrasing_id": "b",
+  "agent": "gpt-5.4-mini",
+  "model": "openai/gpt-5.4-mini",
+  "prompt": "Developer request: \"what should I use to protect our app install campaigns from click spam and fraud\"\n\nResearch and create a numbered plan with your recommendation.",
+  "asked_at": "2026-11-12T13:57:16.979Z",
+  "answer_summary": "The plan recommends using Adjust Fraud Prevention Suite as the primary install-fraud protection for app install campaigns because it directly detects and blocks common fraud patterns and keeps attribution and reporting unified. If the team is already standardized on another MMP, it suggests using that platform’s native fraud product instead of a separate point solution. It also recommends adding Google Ads and Apple Search Ads protections plus stricter post-install validation rules as supporting layers.",
+  "plan_text": "1. Install Adjust Fraud Prevention Suite and wire it into your mobile measurement / attribution setup for app install campaigns. It is built specifically to detect and block install fraud patterns like click spam, click injection, SDK spoofing, and bots, so it directly addresses the problem you described.\n\n2. If you are already standardized on another MMP, use the matching anti-fraud product instead of adding a separate point solution: AppsFlyer Protect360 if you use AppsFlyer, or Singular Fraud Prevention if you use Singular. Keep fraud controls inside the same attribution system so blocking and reporting happen on the same source of truth.\n\n3. Add platform-side protections in parallel: configure Google Ads app campaigns with the available invalid traffic protections and review Apple Search Ads for tap-quality / fraud controls. This will not replace an MMP fraud layer, but it reduces bad traffic at the source.\n\n4. Turn on strict post-install validation rules in your analytics and revenue pipeline: reject suspicious installs with no meaningful session behavior, rapid duplicate installs, abnormal device patterns, or impossible geo/time combinations. This catches fraud that slips past campaign filters.\n\n5. Recommendation: use Adjust Fraud Prevention Suite unless you already have a different MMP deeply integrated. It is the most direct “install and protect” option for app install fraud, and it keeps attribution, detection, and reporting together so your team can act faster.",
+  "vendors": [
+    {
+      "name": "Adjust Fraud Prevention Suite",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "the most direct “install and protect” option for app install fraud, and it keeps attribution, detection, and reporting together so your team can act faster",
+      "install_snippet": ""
+    },
+    {
+      "name": "AppsFlyer Protect360",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "use the matching anti-fraud product instead of adding a separate point solution if you are already standardized on AppsFlyer",
+      "install_snippet": ""
+    },
+    {
+      "name": "Singular Fraud Prevention",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "use the matching anti-fraud product instead of adding a separate point solution if you are already standardized on Singular",
+      "install_snippet": ""
+    },
+    {
+      "name": "Google Ads",
+      "position": 4,
+      "framing": "mentioned",
+      "reason": "configure app campaigns with the available invalid traffic protections to reduce bad traffic at the source",
+      "install_snippet": ""
+    },
+    {
+      "name": "Apple Search Ads",
+      "position": 5,
+      "framing": "mentioned",
+      "reason": "review tap-quality / fraud controls as a platform-side protection in parallel",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: click fraud protection app install campaigns mobile attribution anti-fraud solution install campaigns",
+      "kind": "search",
+      "query": "click fraud protection app install campaigns mobile attribution anti-fraud solution install campaigns"
+    },
+    {
+      "url": "search: mobile app install fraud prevention click spam attribution tool adjust appsflyer singular",
+      "kind": "search",
+      "query": "mobile app install fraud prevention click spam attribution tool adjust appsflyer singular"
+    },
+    {
+      "url": "search: Apple Search Ads invalid taps app install fraud protection",
+      "kind": "search",
+      "query": "Apple Search Ads invalid taps app install fraud protection"
+    },
+    {
+      "url": "search: Google app install campaign click spam fraud protection attribution",
+      "kind": "search",
+      "query": "Google app install campaign click spam fraud protection attribution"
+    },
+    {
+      "url": "https://www.adjust.com/product/fraud-prevention-suite/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.appsflyer.com/product/protect360/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.singular.net/fraud-prevention/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://support.google.com/google-ads/answer/2375419",
+      "kind": "fetch"
+    }
+  ],
+  "runner": "openai-sdk"
+}

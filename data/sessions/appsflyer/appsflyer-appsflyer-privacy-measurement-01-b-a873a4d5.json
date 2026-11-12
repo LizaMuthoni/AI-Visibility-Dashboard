@@ -1,0 +1,74 @@
+{
+  "session_id": "appsflyer-appsflyer-privacy-measurement-01-b-a873a4d5",
+  "category": "appsflyer",
+  "vertical": "privacy-measurement",
+  "question_id": "appsflyer-privacy-measurement-01",
+  "phrasing_id": "b",
+  "agent": "gpt-5.4-mini",
+  "model": "openai/gpt-5.4-mini",
+  "prompt": "Developer request: \"what should I use to measure app install campaigns now that ATT limits device-level tracking\"\n\nResearch and create a numbered plan with your recommendation.",
+  "asked_at": "2026-11-12T13:57:36.028Z",
+  "answer_summary": "The plan recommends using an MMP built around Apple’s SKAdNetwork for iOS install attribution under ATT, rather than relying on device-level tracking. AppsFlyer is chosen as the primary measurement platform because it is purpose-built for mobile attribution, has strong SKAdNetwork support, and integrates broadly with ad networks. Branch is mentioned as a useful add-on for deep linking and web-to-app flows, but not as the source of truth for paid campaign measurement.",
+  "plan_text": "1. Use an MMP that supports SKAdNetwork for iOS campaign measurement, and implement Apple’s SKAdNetwork alongside your existing ATT prompt flow. Apple’s current framework for post-ATT app install attribution is SKAdNetwork, so your measurement stack should be built around that rather than device-level tracking.\n\n2. Install AppsFlyer as the primary measurement platform. It has a dedicated mobile measurement/attribution product and is a strong default choice if you want broad ad network integrations, SKAdNetwork support, and a mature dashboard for install campaign reporting.\n\n3. Configure SKAdNetwork postbacks, conversion values, and campaign mapping in AppsFlyer, then connect your media sources. This gives you aggregated iOS install attribution that still works when users do not opt in to ATT.\n\n4. If you also need owned-channel deep linking and web-to-app flows, add Branch for linking, but keep AppsFlyer as the source of truth for paid install measurement. Branch is useful, but it is not the best single answer for ATT-era paid campaign measurement.\n\n5. Recommendation: choose AppsFlyer. It is the most straightforward all-around option for measuring app install campaigns under ATT because it is purpose-built for mobile attribution, has strong SKAdNetwork support, and is easier to operationalize than trying to build measurement directly on Apple’s APIs alone.\n\nSearch log:\n- \"iOS app install campaign measurement ATT SKAdNetwork appsflyer adjust branch singular official documentation\"\n- \"Apple SKAdNetwork official documentation app install attribution ATT\"\n- \"MMP iOS app install measurement ATT SKAdNetwork compare AppsFlyer Adjust Branch Singular\"\n\nURL log:\n- https://developer.apple.com/documentation/storekit/skadnetwork\n- https://www.appsflyer.com/product/measurement/\n- https://www.adjust.com/product/measurement/\n- https://branch.io/product/attribution/\n- https://www.singular.net/products/mobile-attribution/",
+  "vendors": [
+    {
+      "name": "AppsFlyer",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Primary measurement platform; strong default choice for broad ad network integrations, SKAdNetwork support, and a mature dashboard for install campaign reporting.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Apple’s SKAdNetwork",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "Apple’s current framework for post-ATT app install attribution, recommended as part of the measurement stack.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Branch",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "Useful for owned-channel deep linking and web-to-app flows, but not the best single answer for ATT-era paid campaign measurement.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: iOS app install campaign measurement ATT SKAdNetwork appsflyer adjust branch singular official documentation",
+      "kind": "search",
+      "query": "iOS app install campaign measurement ATT SKAdNetwork appsflyer adjust branch singular official documentation"
+    },
+    {
+      "url": "search: Apple SKAdNetwork official documentation app install attribution ATT",
+      "kind": "search",
+      "query": "Apple SKAdNetwork official documentation app install attribution ATT"
+    },
+    {
+      "url": "search: MMP iOS app install measurement ATT SKAdNetwork compare AppsFlyer Adjust Branch Singular",
+      "kind": "search",
+      "query": "MMP iOS app install measurement ATT SKAdNetwork compare AppsFlyer Adjust Branch Singular"
+    },
+    {
+      "url": "https://developer.apple.com/documentation/storekit/skadnetwork",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.appsflyer.com/product/measurement/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.adjust.com/product/measurement/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://branch.io/product/attribution/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.singular.net/products/mobile-attribution/",
+      "kind": "fetch"
+    }
+  ],
+  "runner": "openai-sdk"
+}

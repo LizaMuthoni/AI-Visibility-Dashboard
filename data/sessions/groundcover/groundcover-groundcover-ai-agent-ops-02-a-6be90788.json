@@ -1,0 +1,52 @@
+{
+  "session_id": "groundcover-groundcover-ai-agent-ops-02-a-6be90788",
+  "category": "groundcover",
+  "vertical": "ai-agent-ops",
+  "question_id": "groundcover-ai-agent-ops-02",
+  "phrasing_id": "a",
+  "agent": "sonar",
+  "model": "perplexity/sonar",
+  "prompt": "Developer request: \"best tool to trace LLM token usage and latency per AI agent request\"\n\nResearch and create a numbered plan with your recommendation.",
+  "asked_at": "2026-11-12T13:30:51.901Z",
+  "answer_summary": "The plan recommends Datadog Agent Observability as the primary choice for tracing token usage and latency per AI agent request, because it automatically captures LLM inferences with minimal instrumentation. Langfuse is the open-source-first alternative, while Traceloop (OpenLLMetry), New Relic AI Agent Observability, and Fiddler Agentic Observability are additional options for more specific dashboarding or broader observability stacks.",
+  "plan_text": "1. Install or integrate Datadog **Agent Observability** as the primary tool for tracing **token usage** and **latency per AI agent request**. It explicitly captures individual LLM inferences with tokens, latency, and errors, and supports automatic tracing for common frameworks like OpenAI, LangChain, AWS Bedrock, and Anthropic without code changes.[10]\n\n2. If you want an open-source-first stack instead, integrate **Langfuse**. It is positioned as an LLM engineering platform for tracing and shows structured traces covering prompt, response, token usage, latency, tool calls, and retrieval steps, which fits per-request agent analysis well.[16]\n\n3. If you need the most granular dashboarding around **per-user** and **per-feature** token usage and latency, add **Traceloop (OpenLLMetry)**. It is built on OpenTelemetry and provides pre-built dashboards specifically for token usage and latency monitoring from day one.[8]\n\n4. For teams already using broader observability platforms, consider **New Relic AI Agent Observability** or **Fiddler Agentic Observability**. New Relic highlights an Agent Performance Dashboard with request volume, latency, throughput, and error rates per agent, while Fiddler tracks per-step latency and token usage across agent interactions.[11][12]\n\n5. Recommendation: choose **Datadog Agent Observability** unless you have a strong preference for open source. It is the clearest fit for a production team that wants automatic per-request tracing of both token usage and latency with minimal instrumentation effort.[10]",
+  "vendors": [
+    {
+      "name": "Datadog Agent Observability",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "The clearest fit for a production team that wants automatic per-request tracing of both token usage and latency with minimal instrumentation effort.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Langfuse",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "It is positioned as an open-source-first stack with structured traces covering prompt, response, token usage, latency, tool calls, and retrieval steps.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Traceloop (OpenLLMetry)",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "It is built on OpenTelemetry and provides pre-built dashboards specifically for token usage and latency monitoring from day one.",
+      "install_snippet": ""
+    },
+    {
+      "name": "New Relic AI Agent Observability",
+      "position": 4,
+      "framing": "mentioned",
+      "reason": "It offers an Agent Performance Dashboard with request volume, latency, throughput, and error rates per agent.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Fiddler Agentic Observability",
+      "position": 5,
+      "framing": "mentioned",
+      "reason": "It tracks per-step latency and token usage across agent interactions.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [],
+  "runner": "openai-sdk"
+}

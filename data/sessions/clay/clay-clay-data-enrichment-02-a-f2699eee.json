@@ -1,0 +1,93 @@
+{
+  "session_id": "clay-clay-data-enrichment-02-a-f2699eee",
+  "category": "clay",
+  "vertical": "data-enrichment",
+  "question_id": "clay-data-enrichment-02",
+  "phrasing_id": "a",
+  "agent": "gpt-5.4-mini",
+  "model": "openai/gpt-5.4-mini",
+  "prompt": "Developer request: \"best tool to waterfall enrichment across multiple data providers for better coverage\"\n\nResearch and create a numbered plan with your recommendation.",
+  "asked_at": "2026-11-12T13:00:23.087Z",
+  "answer_summary": "The plan recommends using Clearbit Enrichment API as the primary enrichment layer and pairing it with Hightouch to orchestrate fallback waterfall logic across multiple providers. It also mentions Segment as a downstream distribution option if already in use, but not as the core engine. The strongest recommended combo is Clearbit + Hightouch for coverage-first waterfall enrichment.",
+  "plan_text": "1. Use Clearbit Enrichment API as the primary enrichment layer, and design a waterfall that retries across multiple providers when Clearbit returns no match or partial coverage. It’s built specifically for contact/company enrichment and is the most direct fit for a coverage-first waterfall setup.\n\n2. Add Hightouch to orchestrate the waterfall logic and route enriched data back into your warehouse/CDP. Hightouch is the best companion if you need to chain providers, manage fallback logic, and keep the enrichment process maintainable.\n\n3. If you already run Segment, integrate the enriched fields back through Segment destinations so downstream tools stay synced. Segment is useful for distribution, but it’s not the best core waterfall engine.\n\n4. Recommendation: Clearbit + Hightouch. This is the strongest practical combo for “waterfall enrichment across multiple data providers” because Clearbit gives you a high-quality first pass and Hightouch gives you the control to cascade to other vendors for better coverage.",
+  "vendors": [
+    {
+      "name": "Clearbit Enrichment API",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Primary enrichment layer for a coverage-first waterfall setup; best direct fit for contact/company enrichment.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Hightouch",
+      "position": 2,
+      "framing": "recommended",
+      "reason": "Best companion to chain providers, manage fallback logic, and route enriched data back into your warehouse/CDP.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Segment",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "Useful for distributing enriched fields to downstream tools if already in use, but not the core waterfall engine.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: best waterfall enrichment multiple data providers data coverage tool",
+      "kind": "search",
+      "query": "best waterfall enrichment multiple data providers data coverage tool"
+    },
+    {
+      "url": "search: waterfall enrichment customer data multiple providers coverage platform",
+      "kind": "search",
+      "query": "waterfall enrichment customer data multiple providers coverage platform"
+    },
+    {
+      "url": "search: reverse waterfall enrichment data provider coverage",
+      "kind": "search",
+      "query": "reverse waterfall enrichment data provider coverage"
+    },
+    {
+      "url": "https://www.hightouch.com/blog/what-is-waterfall-enrichment",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://clearbit.com/blog/waterfall-enrichment",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.6sense.com/blog/waterfall-enrichment/",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: RudderStack enrichment multiple data providers waterfall",
+      "kind": "search",
+      "query": "RudderStack enrichment multiple data providers waterfall"
+    },
+    {
+      "url": "search: Segment enrichment multiple providers waterfall",
+      "kind": "search",
+      "query": "Segment enrichment multiple providers waterfall"
+    },
+    {
+      "url": "search: Clearbit waterfall enrichment API multiple providers",
+      "kind": "search",
+      "query": "Clearbit waterfall enrichment API multiple providers"
+    },
+    {
+      "url": "https://docs.clearbit.com/docs/enrichment-api",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.hightouch.com/product/reverse-etl",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://segment.com/docs/connections/destinations/catalog/",
+      "kind": "fetch"
+    }
+  ],
+  "runner": "openai-sdk"
+}

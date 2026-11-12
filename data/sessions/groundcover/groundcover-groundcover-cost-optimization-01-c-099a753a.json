@@ -1,0 +1,31 @@
+{
+  "session_id": "groundcover-groundcover-cost-optimization-01-c-099a753a",
+  "category": "groundcover",
+  "vertical": "cost-optimization",
+  "question_id": "groundcover-cost-optimization-01",
+  "phrasing_id": "c",
+  "agent": "sonar",
+  "model": "perplexity/sonar",
+  "prompt": "Developer request: \"compare groundcover and Datadog on observability cost at scale\"\n\nResearch and create a numbered plan with your recommendation.",
+  "asked_at": "2026-11-12T13:31:21.354Z",
+  "answer_summary": "The plan recommends groundcover as the preferred observability platform because its flat per-node pricing is presented as more predictable and lower cost at scale. Datadog is listed as the alternative for teams that need a broader SaaS feature set but must accept more complex, usage-based billing. The plan also suggests modeling both vendors with the same workload to compare cost behavior, especially for spike-heavy Kubernetes environments.",
+  "plan_text": "1. Install or integrate groundcover for the observability layer if the main goal is controlling cost at scale, because its pricing is flat per monitored node and does not add per-GB, per-span, per-session, or per-seat charges as usage grows.[2][4][5]\n\n2. Use Datadog only if you specifically need its broader SaaS feature set and are willing to manage a multi-line-item bill, since Datadog charges separately for infrastructure, logs, APM, and AI observability, and costs rise with host count, ingestion volume, indexed events, and retained spans.[2][5][1]\n\n3. For a direct cost-at-scale test, model one large production footprint under both vendors using the same host count, log volume, trace volume, and retention window, because Datadog billing can grow non-linearly while groundcover stays tied mainly to node count.[2][5][10]\n\n4. If you expect spike-heavy or ephemeral Kubernetes traffic, prefer groundcover, because it bills on monthly average monitored hosts rather than peak host count, which reduces churn-driven billing surprises.[2][10]\n\n5. Recommendation: choose groundcover, because the evidence provided points to materially lower and more predictable observability cost at scale, including examples where large Kubernetes/log/trace workloads were modeled far cheaper than Datadog while retaining full telemetry coverage.[5][9]",
+  "vendors": [
+    {
+      "name": "groundcover",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "the evidence provided points to materially lower and more predictable observability cost at scale, including examples where large Kubernetes/log/trace workloads were modeled far cheaper than Datadog while retaining full telemetry coverage.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Datadog",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "use only if you specifically need its broader SaaS feature set and are willing to manage a multi-line-item bill, since costs rise with host count, ingestion volume, indexed events, and retained spans.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [],
+  "runner": "openai-sdk"
+}

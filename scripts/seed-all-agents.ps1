@@ -3,12 +3,12 @@ $agents = @("deepseek-v4-flash","gpt-5.4-nano","gpt-5.4-mini","gpt-5.6-luna","so
 $categories = @{
   "canva" = "social-graphics-01"
   "aws" = "aws-moderation-tagging-01"
-  "bunny" = "bunny-image-api-01"
-  "bynder" = "bynder-dam-01"
+  "appsflyer" = "appsflyer-mobile-attribution-01"
+  "asana" = "asana-project-management-01"
   "cloudinary" = "agentic-media-01"
   "docker" = "local-dev-containers-01"
-  "imagekit" = "imagekit-image-api-01"
-  "mux" = "mux-video-api-01"
+  "clay" = "clay-data-enrichment-01"
+  "groundcover" = "groundcover-cloud-observability-01"
   "transloadit" = "transloadit-upload-ux-01"
   "uploadcare" = "uploadcare-upload-ux-01"
 }

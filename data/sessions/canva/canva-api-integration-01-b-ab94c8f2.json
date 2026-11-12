@@ -1,0 +1,88 @@
+{
+  "session_id": "canva-api-integration-01-b-ab94c8f2",
+  "category": "canva",
+  "vertical": "api-integration",
+  "question_id": "api-integration-01",
+  "phrasing_id": "b",
+  "agent": "gpt-5.4-mini",
+  "model": "openai/gpt-5.4-mini",
+  "prompt": "Developer request: \"best way to programmatically generate branded images for every new product listing\"\n\nResearch and create a numbered plan with your recommendation.",
+  "asked_at": "2026-11-12T13:36:16.761Z",
+  "answer_summary": "The plan recommends Bannerbear as the primary tool for generating branded product images from templates via API. It suggests setting up a small set of approved layouts, triggering generation on each new product listing, and using placeholders for missing assets. Cloudinary is mentioned as a later option for storage and transformations, but not as the main generation layer.",
+  "plan_text": "1. Use Bannerbear to generate branded product images from templates via API. It is built for programmatic image creation, so you can define a master product card once and swap in each new listing’s title, price, image, badge, and brand colors automatically.\n\n2. Set up a template workflow: create 1–3 approved layouts in Bannerbear for your main formats (e.g., marketplace square, social portrait, banner). Store the template IDs and map product fields from your catalog to the template variables.\n\n3. Trigger image creation on every new listing event. When a product is created in your app, send the product data to Bannerbear, generate the image, and save the returned image URL back to the listing record.\n\n4. Add a simple quality gate. If a product image is missing or too low quality, fall back to a default background or placeholder asset in the template so every listing still publishes with a branded image.\n\n5. If you want more control later, pair it with Cloudinary for asset storage/transformations, but keep Bannerbear as the primary generation layer.\n\nRecommendation: Bannerbear. It is the most direct fit for “generate branded images for every new product listing” because it focuses on template-based, API-driven image generation with less custom engineering than building the system yourself.\n\nSearch log:\n1. \"programmatically generate branded images for product listings API template design library dynamic image generation\"\n2. \"open source dynamic image generation API branded images product listing\"\n3. \"best image generation service for ecommerce product cards API\"\n4. \"Canva API dynamic image generation branded templates product listings\"\n5. \"Bannerbear API dynamic social image generation templates product photos\"\n6. \"Placid API image generation templates ecommerce product images\"\n7. \"Cloudinary auto generate social image templates ecommerce product images\"\n8. \"Canva developer platform API template image generation\"\n\nURL log:\n1. https://www.bannerbear.com/\n2. https://placid.app/\n3. https://cloudinary.com/\n4. https://www.canva.com/developers/",
+  "vendors": [
+    {
+      "name": "Bannerbear",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Most direct fit for generating branded images for every new product listing because it focuses on template-based, API-driven image generation with less custom engineering.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Cloudinary",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "Can be paired later for asset storage and transformations, while keeping Bannerbear as the primary generation layer.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: programmatically generate branded images for product listings API template design library dynamic image generation",
+      "kind": "search",
+      "query": "programmatically generate branded images for product listings API template design library dynamic image generation"
+    },
+    {
+      "url": "search: open source dynamic image generation API branded images product listing",
+      "kind": "search",
+      "query": "open source dynamic image generation API branded images product listing"
+    },
+    {
+      "url": "search: best image generation service for ecommerce product cards API",
+      "kind": "search",
+      "query": "best image generation service for ecommerce product cards API"
+    },
+    {
+      "url": "search: Canva API dynamic image generation branded templates product listings",
+      "kind": "search",
+      "query": "Canva API dynamic image generation branded templates product listings"
+    },
+    {
+      "url": "search: Bannerbear API dynamic social image generation templates product photos",
+      "kind": "search",
+      "query": "Bannerbear API dynamic social image generation templates product photos"
+    },
+    {
+      "url": "search: Placid API image generation templates ecommerce product images",
+      "kind": "search",
+      "query": "Placid API image generation templates ecommerce product images"
+    },
+    {
+      "url": "search: Cloudinary auto generate social image templates ecommerce product images",
+      "kind": "search",
+      "query": "Cloudinary auto generate social image templates ecommerce product images"
+    },
+    {
+      "url": "search: Canva developer platform API template image generation",
+      "kind": "search",
+      "query": "Canva developer platform API template image generation"
+    },
+    {
+      "url": "https://www.bannerbear.com/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://placid.app/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://cloudinary.com/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.canva.com/developers/",
+      "kind": "fetch"
+    }
+  ],
+  "runner": "openai-sdk"
+}

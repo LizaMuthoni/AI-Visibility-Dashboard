@@ -1,0 +1,52 @@
+{
+  "session_id": "groundcover-groundcover-cloud-observability-01-b-5e0a58cb",
+  "category": "groundcover",
+  "vertical": "cloud-observability",
+  "question_id": "groundcover-cloud-observability-01",
+  "phrasing_id": "b",
+  "agent": "sonar",
+  "model": "perplexity/sonar",
+  "prompt": "Developer request: \"what should I use to monitor our Kubernetes clusters with eBPF\"\n\nResearch and create a numbered plan with your recommendation.",
+  "asked_at": "2026-11-12T13:29:55.787Z",
+  "answer_summary": "The plan recommends Cilium + Hubble as the default choice for Kubernetes network and service observability, with Pixie as a complementary option for broader automatic telemetry. It also mentions Falco and Tracee for runtime security inspection, and Inspektor Gadget for debugging and ad hoc inspection. The recommendation is to start with Cilium + Hubble, then add Pixie only if deeper application-level telemetry is needed.",
+  "plan_text": "1. Use **Cilium + Hubble** for Kubernetes network and service observability with eBPF. Cilium’s eBPF-based datapath is a production-grade fit for cluster-level monitoring, and Hubble is the Kubernetes observability layer built on top of it for flow visibility and network troubleshooting. The eBPF ecosystem and Kubernetes materials explicitly point to Hubble/Cilium as established production patterns for networking observability.[1][4][7]\n\n2. If you need a broader “monitor everything” agent, add **Pixie** for automatic telemetry capture without manual instrumentation. Pixie is described as using eBPF to automatically capture telemetry data, which makes it a strong choice when you want fast application-level visibility across pods with minimal code changes.[1]\n\n3. If your primary goal is **security and runtime inspection**, use **Falco** or **Tracee** alongside your monitoring stack. The provided sources note that Falco added eBPF support and is used to observe system and network calls with minimal interference, while Tracee is an eBPF-based open-source monitoring tool attached to syscalls, processes, and sockets.[5][8][12]\n\n4. If you want **debugging and ad hoc inspection** rather than continuous observability, install **Inspektor Gadget**. It is specifically described as a toolkit for debugging and inspecting Kubernetes resources and applications, and it manages deployment and execution of eBPF programs in a cluster.[1][14]\n\n5. My recommendation: choose **Cilium + Hubble** as the default for cluster monitoring, then add **Pixie** if you need richer application telemetry. I recommend this because Cilium/Hubble is the most directly aligned with Kubernetes network observability at cluster scale, while Pixie is best used as a complement when you want deeper automatic telemetry without instrumentation work.[1][4][7]",
+  "vendors": [
+    {
+      "name": "Cilium + Hubble",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "most directly aligned with Kubernetes network observability at cluster scale",
+      "install_snippet": ""
+    },
+    {
+      "name": "Pixie",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "broader “monitor everything” agent with automatic telemetry capture without manual instrumentation",
+      "install_snippet": ""
+    },
+    {
+      "name": "Falco",
+      "position": 3,
+      "framing": "mentioned",
+      "reason": "security and runtime inspection with eBPF support",
+      "install_snippet": ""
+    },
+    {
+      "name": "Tracee",
+      "position": 4,
+      "framing": "mentioned",
+      "reason": "eBPF-based open-source monitoring tool attached to syscalls, processes, and sockets",
+      "install_snippet": ""
+    },
+    {
+      "name": "Inspektor Gadget",
+      "position": 5,
+      "framing": "mentioned",
+      "reason": "toolkit for debugging and inspecting Kubernetes resources and applications",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [],
+  "runner": "openai-sdk"
+}

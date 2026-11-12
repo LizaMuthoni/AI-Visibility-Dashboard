@@ -1,0 +1,125 @@
+{
+  "session_id": "groundcover-groundcover-cloud-observability-01-a-98d461a6",
+  "category": "groundcover",
+  "vertical": "cloud-observability",
+  "question_id": "groundcover-cloud-observability-01",
+  "phrasing_id": "a",
+  "agent": "claude-haiku-4.5",
+  "model": "anthropic/claude-haiku-4.5",
+  "prompt": "Developer request: \"best observability tool for Kubernetes workloads without manual instrumentation\"\n\nResearch and create a numbered plan with your recommendation.",
+  "asked_at": "2026-11-12T13:26:04.085Z",
+  "answer_summary": "For Kubernetes workloads requiring automatic instrumentation, Datadog Agent is recommended as the primary solution, deployed as a DaemonSet with Pod annotations for zero-touch instrumentation across traces, metrics, and logs. Alternative enterprise options include Dynatrace OneAgent, New Relic Infrastructure Agent with APM, Elastic APM, and Splunk Observability Cloud.",
+  "plan_text": "I'll research observability tools for Kubernetes workloads that support automatic instrumentation.\n\nLet me search for more specific information about eBPF-based and agent-based solutions:\n\nLet me fetch more detailed information from key vendors:\n\nLet me get more specific information on leading solutions:\n\nBased on my research, here is the observability planning recommendation:\n\nOBSERVABILITY PLAN FOR KUBERNETES WORKLOADS - AUTOMATIC INSTRUMENTATION\n\n1. Datadog Agent - Deploy as DaemonSet for automatic APM instrumentation using Pod annotations (app.datadog.com/inject and language-specific labels). Provides traces, metrics, and logs without code changes.\n\n2. Dynatrace OneAgent - Install as a DaemonSet with automatic PID-space injection. Supports eBPF for kernel-level instrumentation and full-stack monitoring across services.\n\n3. New Relic Infrastructure Agent with APM - Deploy to Kubernetes for container-level metrics. Pair with auto-instrumentation libraries for application tracing without manual code modification.\n\n4. Elastic APM with cloud-init agents - Uses Elastic Agent in Kubernetes for infrastructure and application performance monitoring with automated service detection.\n\n5. Splunk Observability Cloud - SignalFx/Splunk Agent deployed as DaemonSet provides automatic instrumentation across logs, metrics, and traces with minimal configuration.\n\nRECOMMENDATION: Datadog Agent\n\nDeploy Datadog Agent as a DaemonSet in your Kubernetes cluster. It offers the most mature automatic instrumentation capabilities through Pod annotations, supports multiple languages out-of-the-box, provides comprehensive observability (traces, metrics, logs), and has extensive Kubernetes-specific features. While Dynatrace is excellent for enterprise environments, Datadog has the easiest zero-touch deployment model requiring only Pod annotation labels to enable instrumentation - making it ideal when minimizing manual setup is critical. The cost-to-feature ratio and community support make it the best choice for this use case.",
+  "vendors": [
+    {
+      "name": "Datadog Agent",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Most mature automatic instrumentation capabilities through Pod annotations, supports multiple languages, comprehensive observability, and easiest zero-touch deployment model",
+      "install_snippet": ""
+    },
+    {
+      "name": "Dynatrace OneAgent",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Excellent for enterprise environments with eBPF kernel-level instrumentation and full-stack monitoring",
+      "install_snippet": ""
+    },
+    {
+      "name": "New Relic Infrastructure Agent with APM",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "Deploy to Kubernetes for container-level metrics paired with auto-instrumentation libraries",
+      "install_snippet": ""
+    },
+    {
+      "name": "Elastic APM with cloud-init agents",
+      "position": 4,
+      "framing": "alternative",
+      "reason": "Uses Elastic Agent in Kubernetes for infrastructure and application performance monitoring with automated service detection",
+      "install_snippet": ""
+    },
+    {
+      "name": "Splunk Observability Cloud",
+      "position": 5,
+      "framing": "alternative",
+      "reason": "SignalFx/Splunk Agent provides automatic instrumentation across logs, metrics, and traces with minimal configuration",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: best observability tool Kubernetes workloads automatic instrumentation no manual setup",
+      "kind": "search",
+      "query": "best observability tool Kubernetes workloads automatic instrumentation no manual setup"
+    },
+    {
+      "url": "search: Kubernetes observability eBPF automatic instrumentation 2024",
+      "kind": "search",
+      "query": "Kubernetes observability eBPF automatic instrumentation 2024"
+    },
+    {
+      "url": "search: Datadog vs Dynatrace vs Elastic vs New Relic Kubernetes observability automatic instrumentation",
+      "kind": "search",
+      "query": "Datadog vs Dynatrace vs Elastic vs New Relic Kubernetes observability automatic instrumentation"
+    },
+    {
+      "url": "search: Cilium Tetragon Kubernetes observability eBPF",
+      "kind": "search",
+      "query": "Cilium Tetragon Kubernetes observability eBPF"
+    },
+    {
+      "url": "search: Datadog Agent Kubernetes auto instrumentation APM",
+      "kind": "search",
+      "query": "Datadog Agent Kubernetes auto instrumentation APM"
+    },
+    {
+      "url": "search: Dynatrace OneAgent Kubernetes automatic instrumentation",
+      "kind": "search",
+      "query": "Dynatrace OneAgent Kubernetes automatic instrumentation"
+    },
+    {
+      "url": "https://docs.datadoghq.com/tracing/trace_collection/automatic_instrumentation/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.dynatrace.com/technologies/kubernetes-monitoring/",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: Grafana Loki Prometheus Kubernetes observability without instrumentation",
+      "kind": "search",
+      "query": "Grafana Loki Prometheus Kubernetes observability without instrumentation"
+    },
+    {
+      "url": "search: Splunk Observability Cloud Kubernetes automatic instrumentation",
+      "kind": "search",
+      "query": "Splunk Observability Cloud Kubernetes automatic instrumentation"
+    },
+    {
+      "url": "search: OpenTelemetry auto instrumentation Kubernetes operator",
+      "kind": "search",
+      "query": "OpenTelemetry auto instrumentation Kubernetes operator"
+    },
+    {
+      "url": "search: New Relic infrastructure agent Kubernetes APM",
+      "kind": "search",
+      "query": "New Relic infrastructure agent Kubernetes APM"
+    },
+    {
+      "url": "https://www.splunk.com/en_us/blog/learn/kubernetes-monitoring.html",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: \"Datadog Agent\" Kubernetes Pod annotation auto instrumentation APM",
+      "kind": "search",
+      "query": "\"Datadog Agent\" Kubernetes Pod annotation auto instrumentation APM"
+    },
+    {
+      "url": "search: Elastic APM Kubernetes automatic instrumentation agent",
+      "kind": "search",
+      "query": "Elastic APM Kubernetes automatic instrumentation agent"
+    }
+  ],
+  "runner": "openai-sdk"
+}

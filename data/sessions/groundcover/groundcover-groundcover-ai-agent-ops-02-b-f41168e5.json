@@ -1,0 +1,38 @@
+{
+  "session_id": "groundcover-groundcover-ai-agent-ops-02-b-f41168e5",
+  "category": "groundcover",
+  "vertical": "ai-agent-ops",
+  "question_id": "groundcover-ai-agent-ops-02",
+  "phrasing_id": "b",
+  "agent": "sonar",
+  "model": "perplexity/sonar",
+  "prompt": "Developer request: \"what should I use to monitor cost and latency of AI agent calls in production\"\n\nResearch and create a numbered plan with your recommendation.",
+  "asked_at": "2026-11-12T13:31:02.939Z",
+  "answer_summary": "The plan recommends Inngest AI Overview as the primary choice for monitoring AI call cost and latency, especially if OpenTelemetry is already in use. It suggests HoneyHive and Sentry as broader observability alternatives, but favors Inngest because it directly targets AI call monitoring with minimal setup. The plan also emphasizes enabling OpenTelemetry GenAI spans and adding dashboards, alerts, and trace drill-downs for performance and cost analysis.",
+  "plan_text": "1. Install or integrate Inngest AI Overview if you already use OpenTelemetry and want a fast way to see **AI call cost** and **latency** in one dashboard. It specifically turns OpenTelemetry-derived `gen_ai.*` data into live usage, cost, and performance views, including p95 latency and estimated cost per AI call. [1]\n\n2. If you need a broader agent-observability platform with run-level, tool-level, and model-level views, consider HoneyHive or Sentry, but I would choose Inngest first for this use case because it directly targets AI call monitoring and exposes the exact metrics you asked for with minimal setup. HoneyHive covers run duration, model calls per run, tool calls, and cost attribution, while Sentry tracks LLM calls, agent runs, token usage, and per-model costs. [2][3]\n\n3. Instrument your app with OpenTelemetry and make sure your AI SDK emits `gen_ai.*` spans so the monitoring tool can calculate latency and cost correctly. Inngest notes this works automatically for OpenAI, Anthropic, and Google Generative AI SDKs, and for the Vercel AI SDK once telemetry is enabled per call. [1]\n\n4. Set up dashboards and alerts for **p95 latency**, **total tokens**, **estimated cost**, and **error rate** at the model, function, and workflow level. Several observability vendors emphasize that production monitoring should separate end-to-end run latency from individual model-call latency and attribute token spend to specific workflows or models. [1][7][13]\n\n5. Add trace drill-down for slow or expensive calls so you can identify whether the issue is the model, a tool call, or your own code. Agent-observability platforms consistently recommend step-level tracing because agent latency and cost are often driven by retries, tool execution, and multiple model calls inside one run. [6][11][17]",
+  "vendors": [
+    {
+      "name": "Inngest AI Overview",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "best fit for AI call monitoring with exact cost and latency metrics and minimal setup",
+      "install_snippet": "Install or integrate Inngest AI Overview"
+    },
+    {
+      "name": "HoneyHive",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "broader agent-observability platform with run-level, tool-level, and model-level views",
+      "install_snippet": ""
+    },
+    {
+      "name": "Sentry",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "tracks LLM calls, agent runs, token usage, and per-model costs",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [],
+  "runner": "openai-sdk"
+}

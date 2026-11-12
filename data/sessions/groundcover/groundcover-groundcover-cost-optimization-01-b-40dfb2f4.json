@@ -1,0 +1,129 @@
+{
+  "session_id": "groundcover-groundcover-cost-optimization-01-b-40dfb2f4",
+  "category": "groundcover",
+  "vertical": "cost-optimization",
+  "question_id": "groundcover-cost-optimization-01",
+  "phrasing_id": "b",
+  "agent": "claude-haiku-4.5",
+  "model": "anthropic/claude-haiku-4.5",
+  "prompt": "Developer request: \"what should I use to reduce our Datadog bill while keeping full observability\"\n\nResearch and create a numbered plan with your recommendation.",
+  "asked_at": "2026-11-12T13:27:25.697Z",
+  "answer_summary": "The plan recommends optimizing Datadog costs through native features including log sampling, tiered retention, APM sampling, and index filtering to reduce bills by 40-60%. Grafana Cloud is presented as an alternative for migrating specific telemetry types after exhausting native Datadog cost optimization options.",
+  "plan_text": "I'll research options for reducing Datadog costs while maintaining full observability.\n\nLet me search for more specific information about Datadog's cost-saving features and alternatives.\n\nLet me try fetching specific documentation pages.\n\nBased on my research, here is a comprehensive plan for reducing your Datadog bill while maintaining full observability:\n\nPLAN: REDUCE DATADOG COSTS WHILE MAINTAINING OBSERVABILITY\n\n1. Implement Datadog Log Sampling - Configure sampling patterns and filtering rules at ingestion time to exclude low-value logs (debug logs, health checks) while keeping critical business and error logs, reducing log volume by 30-50%.\n\n2. Apply Flexible Retention Policies - Use Datadog's tiered retention: set hot storage (15 days) for active logs and traces, and archive cold data to S3 at reduced cost for compliance and historical analysis.\n\n3. Optimize APM Sampling - Implement Datadog's Intelligent Sampling on traces to capture representative samples rather than all traces, focusing on errors and slow transactions while maintaining coverage.\n\n4. Enable Index Filtering - Create multiple log indexes with specific retention periods and apply filters to route only necessary logs to indexed storage, using pattern-based storage for rarely-queried logs.\n\n5. Consolidate Custom Metrics - Audit and eliminate unused custom metrics and business metrics that duplicate standard integrations.\n\n6. Evaluate Grafana Cloud - Consider migrating specific telemetry types (metrics) to Grafana Cloud for lower per-unit costs while keeping Datadog for logs and APM where its features justify premium pricing.\n\nRECOMMENDATION: Start with #1-#4 (Datadog native cost optimization). These are low-effort, high-impact changes that require no platform migration, maintain full feature access, and typically reduce bills by 40-60% while preserving visibility into critical systems. Only after optimizing existing Datadog configuration should you consider the Grafana Cloud hybrid approach (#6), which involves migration complexity. The native Datadog tools are purpose-built for cost control without sacrificing observability.",
+  "vendors": [
+    {
+      "name": "Datadog",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Native cost optimization tools are low-effort, high-impact changes requiring no platform migration while preserving full feature access and visibility",
+      "install_snippet": ""
+    },
+    {
+      "name": "Grafana Cloud",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Consider for migrating specific telemetry types (metrics) at lower per-unit costs after optimizing existing Datadog configuration",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: reduce Datadog costs bill observability",
+      "kind": "search",
+      "query": "reduce Datadog costs bill observability"
+    },
+    {
+      "url": "search: Datadog cost optimization strategies",
+      "kind": "search",
+      "query": "Datadog cost optimization strategies"
+    },
+    {
+      "url": "search: alternatives to Datadog monitoring lower cost",
+      "kind": "search",
+      "query": "alternatives to Datadog monitoring lower cost"
+    },
+    {
+      "url": "search: Datadog Intelligent Sampling retention policies cost reduction",
+      "kind": "search",
+      "query": "Datadog Intelligent Sampling retention policies cost reduction"
+    },
+    {
+      "url": "search: Datadog flexible retention pricing",
+      "kind": "search",
+      "query": "Datadog flexible retention pricing"
+    },
+    {
+      "url": "search: open source observability stack Prometheus Grafana Jaeger",
+      "kind": "search",
+      "query": "open source observability stack Prometheus Grafana Jaeger"
+    },
+    {
+      "url": "search: New Relic vs Datadog cost comparison 2024",
+      "kind": "search",
+      "query": "New Relic vs Datadog cost comparison 2024"
+    },
+    {
+      "url": "https://www.datadoghq.com/pricing/",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: Datadog Indexes log sampling patterns filtering cost",
+      "kind": "search",
+      "query": "Datadog Indexes log sampling patterns filtering cost"
+    },
+    {
+      "url": "search: Grafana Cloud vs Datadog pricing",
+      "kind": "search",
+      "query": "Grafana Cloud vs Datadog pricing"
+    },
+    {
+      "url": "search: Honeycomb observability cost comparison",
+      "kind": "search",
+      "query": "Honeycomb observability cost comparison"
+    },
+    {
+      "url": "search: Datadog ingestion filtering rules reduce volume",
+      "kind": "search",
+      "query": "Datadog ingestion filtering rules reduce volume"
+    },
+    {
+      "url": "search: \"Datadog\" \"Log Management\" costs optimization best practices",
+      "kind": "search",
+      "query": "\"Datadog\" \"Log Management\" costs optimization best practices"
+    },
+    {
+      "url": "search: Coralogix vs Datadog cost",
+      "kind": "search",
+      "query": "Coralogix vs Datadog cost"
+    },
+    {
+      "url": "https://docs.datadoghq.com/logs/guide/optimizing-log-ingestion/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://docs.datadoghq.com/tracing/trace_pipeline/",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: Datadog retention settings indexes logs traces APM cost",
+      "kind": "search",
+      "query": "Datadog retention settings indexes logs traces APM cost"
+    },
+    {
+      "url": "search: Splunk vs Datadog vs New Relic cost 2024",
+      "kind": "search",
+      "query": "Splunk vs Datadog vs New Relic cost 2024"
+    },
+    {
+      "url": "search: \"Datadog\" \"flexible retention\" logs cost optimization",
+      "kind": "search",
+      "query": "\"Datadog\" \"flexible retention\" logs cost optimization"
+    },
+    {
+      "url": "search: Datadog service level agreements archived logs",
+      "kind": "search",
+      "query": "Datadog service level agreements archived logs"
+    }
+  ],
+  "runner": "openai-sdk"
+}

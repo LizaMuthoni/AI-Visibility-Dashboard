@@ -1,0 +1,31 @@
+{
+  "session_id": "groundcover-groundcover-ai-agent-ops-02-c-0fce0a67",
+  "category": "groundcover",
+  "vertical": "ai-agent-ops",
+  "question_id": "groundcover-ai-agent-ops-02",
+  "phrasing_id": "c",
+  "agent": "sonar",
+  "model": "perplexity/sonar",
+  "prompt": "Developer request: \"compare groundcover and Datadog for LLM observability\"\n\nResearch and create a numbered plan with your recommendation.",
+  "asked_at": "2026-11-12T13:31:09.999Z",
+  "answer_summary": "The plan recommends groundcover as the default choice for new LLM observability because it offers zero-code capture, BYOC/data residency, and flat per-node pricing. Datadog is presented as an alternative mainly for teams already committed to the Datadog ecosystem. The plan also suggests starting with groundcover’s eBPF collection and adding OpenTelemetry only when deeper agent/workflow context is needed.",
+  "plan_text": "1. Install or integrate groundcover for LLM observability if you want zero-code capture, BYOC/data residency, and flat per-node pricing; its AI observability uses eBPF auto-detection plus OpenTelemetry for agent-level traces, and groundcover states that all AI telemetry stays inside your infrastructure.[9][8]\n\n2. Use Datadog if your priority is staying inside an existing Datadog stack and you value its broader SaaS ecosystem; Datadog’s AI/Agent Observability traces multi-agent workflows and tool calls, but it routes telemetry through Datadog’s SaaS and is billed as a separate usage-based product.[4][2][6]\n\n3. For a new LLM observability rollout, choose groundcover unless you already depend heavily on Datadog for other monitoring. groundcover is the better default here because it gives immediate LLM call visibility with zero code changes, supports prompts/cost/latency/agent behavior, and avoids per-request surprise billing.[9][6]\n\n4. If you need the simplest implementation path, start with groundcover’s eBPF collection and add OpenTelemetry only where you need full agent/workflow context; this yields fast deployment first, then deeper LLM trace correlation as needed.[9][1]",
+  "vendors": [
+    {
+      "name": "groundcover",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "zero-code capture, BYOC/data residency, and flat per-node pricing",
+      "install_snippet": ""
+    },
+    {
+      "name": "Datadog",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "staying inside an existing Datadog stack and valuing its broader SaaS ecosystem",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [],
+  "runner": "openai-sdk"
+}

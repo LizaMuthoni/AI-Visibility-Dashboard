@@ -1,0 +1,59 @@
+{
+  "session_id": "groundcover-groundcover-cloud-observability-01-a-9f36e1d5",
+  "category": "groundcover",
+  "vertical": "cloud-observability",
+  "question_id": "groundcover-cloud-observability-01",
+  "phrasing_id": "a",
+  "agent": "sonar",
+  "model": "perplexity/sonar",
+  "prompt": "Developer request: \"best observability tool for Kubernetes workloads without manual instrumentation\"\n\nResearch and create a numbered plan with your recommendation.",
+  "asked_at": "2026-11-12T13:29:55.785Z",
+  "answer_summary": "The plan recommends Metoro as the primary observability platform for Kubernetes workloads, emphasizing zero-code eBPF auto-instrumentation, automatic correlation across telemetry, and AI-assisted incident response. Pixie is presented as the main alternative for teams that strongly prefer an OSS, eBPF-based approach, while OpManager Nexus and OpenObserve are listed as tertiary options if requirements or constraints change.",
+  "plan_text": "1) Primary recommendation: adopt Metoro as the main observability platform for your Kubernetes workloads.\n\n2) Justification for Metoro:\n   - Purpose‑built for Kubernetes, with a Kubernetes‑native data model that automatically correlates logs, traces, metrics, profiles, events, and deploys.[12]\n   - Uses eBPF‑based auto‑instrumentation to collect metrics, logs, traces, and profiles from services and third‑party containers with **no SDKs and no code changes**, so you get “zero‑code instrumentation” rather than a long instrumentation project.[3][12][13]\n   - One Helm install to deploy the collector; service maps and dependency graphs are generated automatically from live eBPF traffic.[2][12]\n   - Includes AI SRE / AI‑driven root‑cause analysis and deployment verification out of the box, which is valuable once you have broad telemetry coverage.[2][3][5][12]\n   - Available as SaaS, BYOC, and air‑gapped/on‑prem with AI running inside your environment when needed.[4][12]\n\n3) Evaluate constraints and confirm fit:\n   - Confirm your priorities:\n     - Strongest requirement is “observability for Kubernetes workloads without manual instrumentation” → eBPF auto‑instrumentation or other auto‑instrumentation is mandatory.[2][3][6][7][8][18][19][20]\n     - Clarify whether you need:\n       - SaaS vs self‑hosted or air‑gapped.\n       - Strict open‑source only, or commercial is acceptable.\n       - Scope (Kubernetes‑only vs broader infra/cloud/app observability).\n   - Metoro is strongest if:\n     - Kubernetes is your primary runtime.\n     - You can adopt a commercial platform and value fast time‑to‑value over assembling OSS components.[3][5][12]\n\n4) Plan the Metoro proof‑of‑concept (PoC):\n   - Select 1–2 non‑prod clusters that are representative of your traffic and workloads.\n   - Install Metoro via its Helm chart:\n     - One Helm install drops an eBPF collector into the cluster; it auto‑discovers services, pods, and dependencies.[2][3][12]\n   - Validate “no manual instrumentation”:\n     - Confirm you can see:\n       - Service map auto‑built from eBPF traffic.\n       - HTTP/gRPC/database requests, error rates, and latency per service.\n       - Pod/container CPU, memory, and network metrics.\n       - Logs and profiles tied to Kubernetes context (namespace, deployment, pod).[2][3][12][13]\n   - Exercise AI SRE features:\n     - Trigger a few controlled failures (bad deploy, resource pressure, dependency outage) to check automated correlation, RCA, and suggested fixes.[2][3][12]\n\n5) Production rollout with Metoro:\n   - Roll out the Helm install to all production clusters and namespaces.\n   - Standardize dashboards and SLOs around:\n     - Cluster and node health.\n     - Critical workloads and their dependencies.\n     - Ingress, API gateways, and key backing services (DBs, queues, caches).\n   - Integrate with your alerting/incident systems:\n     - Connect Metoro alerts/AI incidents to Slack/Teams and your existing incident management/ITSM tool so the AI SRE can open or enrich tickets where supported.[2][3][12]\n   - Define a minimal policy for when manual instrumentation is still allowed:\n     - For business/feature‑level spans or custom metrics you may still want selective OpenTelemetry or SDK use, but keep the default as “no manual instrumentation” and only opt‑in when strictly needed.[7][15]\n\n6) Secondary option (if you strongly prefer OSS/“Pixie‑style” eBPF):\n   - Consider Pixie (via New Relic or standalone) as an alternative:\n     - Pixie is an open‑source eBPF‑based Kubernetes observability platform that auto‑instruments your cluster without sidecars or code changes, giving HTTP/gRPC/DNS/MySQL/Redis traces, service maps, and pod‑level CPU profiles within minutes.[6][8][18][19][20]\n   - Plan:\n     - Deploy Pixie agents into a test cluster using its Helm or operator‑style install.\n     - Validate zero‑instrumentation coverage (network traces, profiles, cluster views).\n     - Decide whether to:\n       - Run Pixie standalone for in‑cluster debugging, or\n       - Integrate with New Relic’s broader observability suite if you need more traditional APM/logs/metrics.[6]\n\n7) Tertiary options if requirements change (for awareness, not recommended as first choice for “no manual instrumentation”):\n   - OpManager Nexus: uses eBPF‑based instrumentation and unifies Kubernetes with infra/network monitoring; best fit if you want a converged IT‑ops‑style suite and can accept a more general‑purpose, less K8s‑specialized experience.[14]\n   - OpenObserve with OpenTelemetry auto‑instrumentation: OTel has language‑specific auto‑instrumentation that can reduce manual code changes, but typically still requires agent sidecars or runtime setup and is not as “drop‑in” as eBPF for full coverage.[10][16]\n   - Classic stacks (Prometheus + Grafana, SigNoz, etc.) generally require more manual or OpenTelemetry‑based instrumentation and conflict with your “no manual instrumentation” goal.[4][15]\n\n8) Final directive:\n   - Choose Metoro as the primary observability platform and run a time‑boxed (2–4 weeks) PoC in one non‑prod and one production‑like cluster.\n   - If the PoC validates full‑coverage observability and AI‑assisted RCA with zero manual instrumentation, standardize on Metoro across all clusters.\n   - Revisit secondary options (Pixie/New Relic, OpManager Nexus, OpenObserve+OTel) only if licensing/deployment constraints make Metoro unworkable.",
+  "vendors": [
+    {
+      "name": "Metoro",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Purpose-built for Kubernetes, with Kubernetes-native correlation across logs, traces, metrics, profiles, events, and deploys.",
+      "install_snippet": "One Helm install"
+    },
+    {
+      "name": "Pixie",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Open-source eBPF-based Kubernetes observability platform that auto-instruments clusters without sidecars or code changes.",
+      "install_snippet": "Deploy Pixie agents into a test cluster using its Helm or operator-style install"
+    },
+    {
+      "name": "OpManager Nexus",
+      "position": 3,
+      "framing": "mentioned",
+      "reason": "Uses eBPF-based instrumentation and unifies Kubernetes with infra/network monitoring; best fit for a converged IT-ops-style suite.",
+      "install_snippet": ""
+    },
+    {
+      "name": "OpenObserve",
+      "position": 4,
+      "framing": "mentioned",
+      "reason": "OpenTelemetry auto-instrumentation can reduce manual code changes, but it is not as drop-in as eBPF for full coverage.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Prometheus + Grafana",
+      "position": 5,
+      "framing": "negative",
+      "reason": "Classic stacks generally require more manual or OpenTelemetry-based instrumentation and conflict with the no-manual-instrumentation goal.",
+      "install_snippet": ""
+    },
+    {
+      "name": "SigNoz",
+      "position": 6,
+      "framing": "negative",
+      "reason": "Classic stacks generally require more manual or OpenTelemetry-based instrumentation and conflict with the no-manual-instrumentation goal.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [],
+  "runner": "openai-sdk"
+}

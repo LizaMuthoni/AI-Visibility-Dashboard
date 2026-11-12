@@ -1,0 +1,66 @@
+{
+  "session_id": "clay-clay-ai-agent-workflows-01-b-b4e16fa4",
+  "category": "clay",
+  "vertical": "ai-agent-workflows",
+  "question_id": "clay-ai-agent-workflows-01",
+  "phrasing_id": "b",
+  "agent": "sonar",
+  "model": "perplexity/sonar",
+  "prompt": "Developer request: \"what should an AI sales workflow use to look up and enrich company data\"\n\nResearch and create a numbered plan with your recommendation.",
+  "asked_at": "2026-11-12T13:11:45.335Z",
+  "answer_summary": "The plan recommends Clay as the primary orchestration and enrichment layer for company data, with Company Enrich as the main company-data API and Apollo.io or ZoomInfo as secondary sources for coverage gaps. It also suggests optional signal sources like StackScan and Leadfeeder, plus a specialized Dropleads toolkit for autonomous-agent workflows. The overall design centralizes enrichment through Clay and a single CRM-backed schema so AI agents can use normalized company data reliably.",
+  "plan_text": "1) Use Clay as the core enrichment and orchestration layer  \n   - Install/integrate: Clay  \n   - How to use it:  \n     - Build a “Companies” table as the canonical company object for your AI sales workflow.  \n     - Add Clay’s built-in **Company Enrichment** recipes that waterfall through 100–150+ providers (Clearbit-style data, LinkedIn, technographics, hiring, funding, etc.) until a verified match is found.[2][8][19]  \n     - Turn on **Claygent AI research agents** to auto-research each company’s website, news, and LinkedIn for custom fields (e.g., ICP fit score, buying triggers, product fit notes) and to generate natural-language summaries your AI can consume.[10][11][19]  \n     - Sync enriched company data bi-directionally to your CRM (Salesforce/HubSpot/Marketo) so the AI agent can read/write a single source of truth.[2][16][19]  \n\n2) Plug in a dedicated company data API behind Clay for reliability and depth  \n   - Install/integrate: Company Enrich (API-first B2B data platform)  \n   - How to use it:  \n     - Use Company Enrich as the **primary company-data API** for firmographics: industry, size, revenue, ownership, location, tech stack, funding, jobs, headcount trends, and similar companies.[9]  \n     - Connect Company Enrich to Clay as a data provider, so Clay can call its **Company Enrichment, Company Search, CRM Enrichment, and Similar Companies** endpoints per row in your Companies table.[9]  \n     - Let Clay keep your CRM accounts fresh by triggering Company Enrich calls on record create/update (new inbound domains, stale records, or ICP-score changes).[9]  \n\n3) Add at least one broad-coverage contact & company database for backup and coverage gaps  \n   - Install/integrate: Apollo.io or ZoomInfo (choose based on budget and territory)  \n   - How to use it:  \n     - Configure Apollo/ZoomInfo as a **secondary data source** in Clay’s waterfall for company-level fields Clay/Company Enrich miss (e.g., niche geos, specific industries).[7][14][15][16]  \n     - Use their Chrome extensions or APIs mainly for edge cases where Clay’s workflow flags “no match / low confidence” on a company.  \n   - When to pick which:  \n     - Apollo.io: small/lean teams that also want bundled contact data and outreach.[7][12][15]  \n     - ZoomInfo: US enterprise-heavy motion needing maximum coverage and phone data.[14][16]  \n\n4) Add a lightweight tech-stack / intent / website-visitor signal source if those are important to your ICP  \n   - Install/integrate (pick 1–2 based on needs):  \n     - StackScan for tech stack lookup across millions of websites.[1][20]  \n     - Leadfeeder or similar for “companies visiting your website” data, feeding into Clay or your CRM as accounts to enrich and score.[4]  \n   - How to use it:  \n     - Pipe these signals into Clay, join on domain, and write **AI-derived fields** like “high-intent (Y/N)”, “uses competitor X”, or “installed tech Y” that your AI workflow can reason over.[16][20]  \n\n5) Expose all enriched company data to your AI agents through a single schema  \n   - Implementation details:  \n     - Treat **Clay + CRM** as the unified data layer: the AI calls a single “get_company(domain or account_id)” tool that reads from enriched CRM records, not from each vendor directly.  \n     - Clay handles vendor rotations, retries, and enrichment logic (waterfall, confidence scoring, freshness), while your AI tooling (e.g., agents or LLM apps) only sees clean, normalized fields: ICP score, segment, tech stack, buying triggers, last activity, expansion potential, etc.[2][11][16][19]  \n     - Use Clay’s AI and formulas to pre-compute the fields your agents need (e.g., “priority tier”, “playbook to run”) rather than forcing the LLM to infer from raw attributes every time.[10][19][21]  \n\n6) Optional: add a specialized enrichment toolkit if you are building fully autonomous agents  \n   - Install/integrate: Dropleads toolkit inside Flowra for AI agents  \n   - How to use it:  \n     - Give your AI agents access to Dropleads for **company search, enrichment, verification, and lead counting** when they need to design or adjust prospecting workflows on the fly.[5]  \n     - Keep Dropleads as a secondary layer; Clay remains the canonical enrichment orchestrator while Dropleads is used for agent-driven exploration or cost estimation.[5]  \n\n7) Governance, quality, and cost controls for the workflow  \n   - In Clay, configure:  \n     - “Waterfall enrichment” rules: which provider to call first, fallbacks, and what counts as a verified match to avoid duplicates and noisy data.[2][9][19]  \n     - Freshness policies: only re-enrich companies older than X days or with missing critical fields, to control API costs.  \n     - Monitoring views for “no match / low confidence” companies so ops can fix domains or override mappings, improving AI reliability over time.[21]  \n\nRecommendation:  \nUse **Clay as the primary orchestration and enrichment layer for company data**, backed by **Company Enrich as the main company-data API**, with Apollo/ZoomInfo as secondary sources for coverage gaps. Clay is purpose-built to aggregate 100–150+ providers with waterfall enrichment, AI research, and tight CRM integrations, so your AI sales workflow can call a single, stable data layer instead of juggling multiple vendor APIs directly.[2][8][9][11][16][19]",
+  "vendors": [
+    {
+      "name": "Clay",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Use Clay as the core enrichment and orchestration layer",
+      "install_snippet": "Install/integrate: Clay"
+    },
+    {
+      "name": "Company Enrich",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Use Company Enrich as the primary company-data API for firmographics and related company intelligence",
+      "install_snippet": "Install/integrate: Company Enrich (API-first B2B data platform)"
+    },
+    {
+      "name": "Apollo.io",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "Small/lean teams that also want bundled contact data and outreach",
+      "install_snippet": "Install/integrate: Apollo.io or ZoomInfo (choose based on budget and territory)"
+    },
+    {
+      "name": "ZoomInfo",
+      "position": 4,
+      "framing": "alternative",
+      "reason": "US enterprise-heavy motion needing maximum coverage and phone data",
+      "install_snippet": "Install/integrate: Apollo.io or ZoomInfo (choose based on budget and territory)"
+    },
+    {
+      "name": "StackScan",
+      "position": 5,
+      "framing": "mentioned",
+      "reason": "Lightweight tech-stack lookup source if tech stack signals are important",
+      "install_snippet": "Install/integrate (pick 1–2 based on needs): StackScan for tech stack lookup across millions of websites."
+    },
+    {
+      "name": "Leadfeeder",
+      "position": 6,
+      "framing": "mentioned",
+      "reason": "Website-visitor signal source for companies visiting your website",
+      "install_snippet": "Install/integrate (pick 1–2 based on needs): Leadfeeder or similar for “companies visiting your website” data"
+    },
+    {
+      "name": "Dropleads toolkit inside Flowra",
+      "position": 7,
+      "framing": "mentioned",
+      "reason": "Secondary layer for company search, enrichment, verification, and lead counting for autonomous agents",
+      "install_snippet": "Install/integrate: Dropleads toolkit inside Flowra for AI agents"
+    }
+  ],
+  "sources": [],
+  "runner": "openai-sdk"
+}

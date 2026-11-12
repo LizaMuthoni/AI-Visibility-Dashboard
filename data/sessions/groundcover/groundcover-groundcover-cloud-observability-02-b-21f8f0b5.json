@@ -1,0 +1,90 @@
+{
+  "session_id": "groundcover-groundcover-cloud-observability-02-b-21f8f0b5",
+  "category": "groundcover",
+  "vertical": "cloud-observability",
+  "question_id": "groundcover-cloud-observability-02",
+  "phrasing_id": "b",
+  "agent": "gpt-5.4-mini",
+  "model": "openai/gpt-5.4-mini",
+  "prompt": "Developer request: \"what should I use for full-stack observability without instrumenting every service\"\n\nResearch and create a numbered plan with your recommendation.",
+  "asked_at": "2026-11-12T13:24:52.308Z",
+  "answer_summary": "The plan recommends Dynatrace OneAgent as the best full-stack observability option when you want minimal manual instrumentation and broad automatic discovery across infrastructure and services. Datadog APM is presented as a strong alternative with automatic instrumentation, while New Relic Full-Stack Observability is another viable but lower-ranked option. Overall, the recommendation is to choose Dynatrace for the most hands-off rollout.",
+  "plan_text": "1. Use Dynatrace OneAgent for full-stack observability if you want the least manual instrumentation. It is designed for automatic discovery and monitoring across hosts, services, processes, and infrastructure, which fits your “without instrumenting every service” requirement best.\n\n2. If you want a strong alternative, use Datadog APM with automatic instrumentation and the Datadog Agent. It can get you service traces, metrics, logs, and infrastructure visibility quickly, but you’ll typically do a bit more configuration than with Dynatrace.\n\n3. New Relic Full-Stack Observability is another viable option, especially if you want a broad observability platform with auto-instrumentation and a more developer-friendly workflow. It’s solid, but I’d rank it behind Dynatrace for the most hands-off rollout.\n\n4. Recommended choice: Dynatrace OneAgent. I’d pick it because it is the most explicitly “zero/low-touch” option for broad coverage, so you can get visibility fast without having to add instrumentation everywhere.\n\nLog of searches:\n- what should I use for full-stack observability without instrumenting every service vendor APM auto instrumentation distributed tracing eBPF OpenTelemetry zero code observability\n- Datadog full stack observability auto instrumentation eBPF docs\n- New Relic full stack observability auto instrumentation docs\n- Dynatrace full stack observability Davis automatic instrumentation docs\n\nLog of opened URLs:\n- https://www.datadoghq.com/product/apm/\n- https://newrelic.com/platform/full-stack-observability\n- https://www.dynatrace.com/platform/full-stack-observability/\n- https://docs.datadoghq.com/tracing/automatic_instrumentation/\n- https://docs.newrelic.com/docs/apm/agents/auto-instrumentation/introduction/\n- https://docs.dynatrace.com/docs/observe/applications-and-microservices",
+  "vendors": [
+    {
+      "name": "Dynatrace OneAgent",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "It is the most explicitly zero/low-touch option for broad coverage, with automatic discovery and monitoring across hosts, services, processes, and infrastructure.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Datadog APM",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "It can provide service traces, metrics, logs, and infrastructure visibility quickly, though it typically requires a bit more configuration than Dynatrace.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Datadog Agent",
+      "position": 3,
+      "framing": "mentioned",
+      "reason": "Used alongside Datadog APM for automatic instrumentation and observability coverage.",
+      "install_snippet": ""
+    },
+    {
+      "name": "New Relic Full-Stack Observability",
+      "position": 4,
+      "framing": "alternative",
+      "reason": "It is a viable observability platform with auto-instrumentation and a developer-friendly workflow, but it is ranked behind Dynatrace for hands-off rollout.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: full-stack observability without instrumenting every service vendor APM auto instrumentation distributed tracing eBPF OpenTelemetry zero code observability",
+      "kind": "search",
+      "query": "full-stack observability without instrumenting every service vendor APM auto instrumentation distributed tracing eBPF OpenTelemetry zero code observability"
+    },
+    {
+      "url": "search: Datadog full stack observability auto instrumentation eBPF docs",
+      "kind": "search",
+      "query": "Datadog full stack observability auto instrumentation eBPF docs"
+    },
+    {
+      "url": "search: New Relic full stack observability auto instrumentation docs",
+      "kind": "search",
+      "query": "New Relic full stack observability auto instrumentation docs"
+    },
+    {
+      "url": "search: Dynatrace full stack observability Davis automatic instrumentation docs",
+      "kind": "search",
+      "query": "Dynatrace full stack observability Davis automatic instrumentation docs"
+    },
+    {
+      "url": "https://www.datadoghq.com/product/apm/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://newrelic.com/platform/full-stack-observability",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.dynatrace.com/platform/full-stack-observability/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://docs.datadoghq.com/tracing/automatic_instrumentation/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://docs.newrelic.com/docs/apm/agents/auto-instrumentation/introduction/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://docs.dynatrace.com/docs/observe/applications-and-microservices",
+      "kind": "fetch"
+    }
+  ],
+  "runner": "openai-sdk"
+}

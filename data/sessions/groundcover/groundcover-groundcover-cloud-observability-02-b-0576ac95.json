@@ -1,0 +1,146 @@
+{
+  "session_id": "groundcover-groundcover-cloud-observability-02-b-0576ac95",
+  "category": "groundcover",
+  "vertical": "cloud-observability",
+  "question_id": "groundcover-cloud-observability-02",
+  "phrasing_id": "b",
+  "agent": "claude-haiku-4.5",
+  "model": "anthropic/claude-haiku-4.5",
+  "prompt": "Developer request: \"what should I use for full-stack observability without instrumenting every service\"\n\nResearch and create a numbered plan with your recommendation.",
+  "asked_at": "2026-11-12T13:26:23.001Z",
+  "answer_summary": "Deploy Grafana Beyla as an eBPF-based observability agent for zero-instrumentation telemetry collection, integrated with OpenTelemetry Collector for data pipeline management and the Grafana stack (Loki, Prometheus, Tempo, Cloud) for storage and visualization. This combination provides full-stack observability without requiring code instrumentation.",
+  "plan_text": "I'll research full-stack observability solutions that minimize instrumentation overhead.\n\nLet me try more specific searches:\n\nLet me fetch detailed information from key resources:\n\nBased on my research into full-stack observability solutions with minimal instrumentation requirements, here is my plan:\n\nFULL-STACK OBSERVABILITY BUILD PLAN\n\n1. Deploy Grafana Beyla as the foundation - an eBPF-based observability agent that automatically captures metrics, traces, and logs from applications and network traffic without requiring code instrumentation or library changes. Install on host or Kubernetes as a sidecar/daemonset.\n\n2. Integrate OpenTelemetry Collector as the centralized pipeline - deploys alongside Beyla to receive telemetry data, transform it, and route to backend storage. Handles traces, metrics, and logs from multiple sources.\n\n3. Add Grafana Loki for log aggregation - minimal overhead log collection that works seamlessly with Beyla and the OpenTelemetry Collector stack for log storage and querying.\n\n4. Configure Prometheus for metrics storage - time-series database that receives Beyla-generated metrics through the OpenTelemetry Collector for long-term retention and alerting.\n\n5. Set up Grafana Tempo for distributed tracing - trace backend that correlates traces captured by Beyla with transaction flows across services.\n\n6. Use Grafana Cloud dashboards and alerting - unified visualization layer that aggregates data from Loki, Prometheus, and Tempo into cross-service dashboards.\n\nRECOMMENDATION: Grafana Beyla + OpenTelemetry Collector + Grafana Stack (Loki, Prometheus, Tempo, Cloud)\n\nThis combination provides true zero-instrumentation observability for your services. Beyla uses eBPF to automatically capture system-level and network-level telemetry without touching application code, while the OpenTelemetry Collector provides a standards-based pipeline that's vendor-agnostic and can be switched to any backend. The Grafana stack is open-source, cost-effective at scale, and highly integrated. You get full-stack visibility with essentially no application changes required.",
+  "vendors": [
+    {
+      "name": "Grafana Beyla",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "eBPF-based observability agent that automatically captures metrics, traces, and logs without code instrumentation",
+      "install_snippet": ""
+    },
+    {
+      "name": "OpenTelemetry Collector",
+      "position": 2,
+      "framing": "recommended",
+      "reason": "Centralized pipeline to receive telemetry data, transform it, and route to backend storage",
+      "install_snippet": ""
+    },
+    {
+      "name": "Grafana Loki",
+      "position": 3,
+      "framing": "recommended",
+      "reason": "Minimal overhead log aggregation and storage that works seamlessly with Beyla and OpenTelemetry Collector",
+      "install_snippet": ""
+    },
+    {
+      "name": "Prometheus",
+      "position": 4,
+      "framing": "recommended",
+      "reason": "Time-series database for Beyla-generated metrics with long-term retention and alerting",
+      "install_snippet": ""
+    },
+    {
+      "name": "Grafana Tempo",
+      "position": 5,
+      "framing": "recommended",
+      "reason": "Trace backend that correlates traces captured by Beyla with transaction flows across services",
+      "install_snippet": ""
+    },
+    {
+      "name": "Grafana Cloud",
+      "position": 6,
+      "framing": "recommended",
+      "reason": "Unified visualization layer that aggregates data from Loki, Prometheus, and Tempo into cross-service dashboards",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: full-stack observability minimal instrumentation 2024",
+      "kind": "search",
+      "query": "full-stack observability minimal instrumentation 2024"
+    },
+    {
+      "url": "search: observability without instrumenting services zero-instrumentation",
+      "kind": "search",
+      "query": "observability without instrumenting services zero-instrumentation"
+    },
+    {
+      "url": "search: eBPF observability automatic instrumentation services",
+      "kind": "search",
+      "query": "eBPF observability automatic instrumentation services"
+    },
+    {
+      "url": "search: service mesh observability Istio Linkerd automatic",
+      "kind": "search",
+      "query": "service mesh observability Istio Linkerd automatic"
+    },
+    {
+      "url": "search: Datadog Continuous Profiler automatic instrumentation",
+      "kind": "search",
+      "query": "Datadog Continuous Profiler automatic instrumentation"
+    },
+    {
+      "url": "search: Grafana Beyla eBPF observability",
+      "kind": "search",
+      "query": "Grafana Beyla eBPF observability"
+    },
+    {
+      "url": "search: Pixie.sh observability automatic instrumentation",
+      "kind": "search",
+      "query": "Pixie.sh observability automatic instrumentation"
+    },
+    {
+      "url": "search: Elastic APM auto instrumentation agents",
+      "kind": "search",
+      "query": "Elastic APM auto instrumentation agents"
+    },
+    {
+      "url": "https://github.com/grafana/beyla",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://px.dev",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: \"zero instrumentation observability\" comparison",
+      "kind": "search",
+      "query": "\"zero instrumentation observability\" comparison"
+    },
+    {
+      "url": "search: OpenTelemetry collector auto-instrumentation java",
+      "kind": "search",
+      "query": "OpenTelemetry collector auto-instrumentation java"
+    },
+    {
+      "url": "search: New Relic infrastructure APM agents minimal code changes",
+      "kind": "search",
+      "query": "New Relic infrastructure APM agents minimal code changes"
+    },
+    {
+      "url": "search: Kubernetes observability without instrumentation sidecar",
+      "kind": "search",
+      "query": "Kubernetes observability without instrumentation sidecar"
+    },
+    {
+      "url": "https://grafana.com/blog/2024/beyla-ebpf-observability/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://opentelemetry.io/docs/zero-code/",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: Datadog Universal Service Monitoring no instrumentation",
+      "kind": "search",
+      "query": "Datadog Universal Service Monitoring no instrumentation"
+    },
+    {
+      "url": "search: best observability platform minimal setup 2024",
+      "kind": "search",
+      "query": "best observability platform minimal setup 2024"
+    }
+  ],
+  "runner": "openai-sdk"
+}

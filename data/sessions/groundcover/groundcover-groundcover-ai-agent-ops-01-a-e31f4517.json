@@ -1,0 +1,61 @@
+{
+  "session_id": "groundcover-groundcover-ai-agent-ops-01-a-e31f4517",
+  "category": "groundcover",
+  "vertical": "ai-agent-ops",
+  "question_id": "groundcover-ai-agent-ops-01",
+  "phrasing_id": "a",
+  "agent": "gpt-5.4-mini",
+  "model": "openai/gpt-5.4-mini",
+  "prompt": "Developer request: \"best observability platform for monitoring AI agent workloads in production\"\n\nResearch and create a numbered plan with your recommendation.",
+  "asked_at": "2026-11-12T13:25:02.198Z",
+  "answer_summary": "The plan recommends LangSmith as the primary observability platform for AI agent workloads in production because it is purpose-built for LLM and agent workflows, with deep visibility into model calls, tool usage, retries, errors, latency, and evals. Datadog AI Observability is suggested as a companion if broader infrastructure observability is needed, while Honeycomb AI Observability is presented as a flexible alternative for trace-centric analysis and custom dashboards.",
+  "plan_text": "1. Install LangSmith for agent tracing, prompt/tool-call inspection, dataset evaluation, and production monitoring of AI workflows. It is the most purpose-built option for LLM and agent workloads, especially if your stack already uses LangChain or you want deep visibility into runs, retries, errors, and latency.\n\n2. If you need broader infrastructure observability alongside agent monitoring, integrate Datadog AI Observability as the companion platform for infra, logs, metrics, distributed traces, and service-level alerting. This is strongest when you want one place to correlate agent behavior with the rest of your production system.\n\n3. If your team prefers highly flexible, trace-centric analysis and custom dashboards over a turnkey AI-specific UI, add Honeycomb AI Observability. It is a strong choice for high-cardinality debugging and fast root-cause analysis across complex agent execution paths.\n\n4. Recommendation: choose LangSmith as the primary observability platform for AI agent workloads in production. It is the most directly aligned with agent-specific needs, giving the clearest visibility into model calls, tool usage, chain execution, and evals; then pair it with Datadog only if you also need enterprise-wide infrastructure observability.\n\nSearch log:\n- best observability platform monitoring AI agent workloads in production OpenTelemetry AI agents LangSmith Honeycomb Datadog\n- AI agent observability platform production monitoring traces prompts tool calls LLM vendors\nOpen URL log:\n- https://www.langchain.com/langsmith\n- https://www.honeycomb.io/ai-observability\n- https://www.datadoghq.com/product/ai-observability/",
+  "vendors": [
+    {
+      "name": "LangSmith",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Most purpose-built option for LLM and agent workloads, with the clearest visibility into model calls, tool usage, chain execution, and evals.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Datadog AI Observability",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Best as a companion platform for infrastructure observability, logs, metrics, distributed traces, and service-level alerting.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Honeycomb AI Observability",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "Strong choice for highly flexible, trace-centric analysis, custom dashboards, high-cardinality debugging, and fast root-cause analysis.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: best observability platform monitoring AI agent workloads in production OpenTelemetry AI agents LangSmith Honeycomb Datadog",
+      "kind": "search",
+      "query": "best observability platform monitoring AI agent workloads in production OpenTelemetry AI agents LangSmith Honeycomb Datadog"
+    },
+    {
+      "url": "search: AI agent observability platform production monitoring traces prompts tool calls LLM vendors",
+      "kind": "search",
+      "query": "AI agent observability platform production monitoring traces prompts tool calls LLM vendors"
+    },
+    {
+      "url": "https://www.langchain.com/langsmith",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.honeycomb.io/ai-observability",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.datadoghq.com/product/ai-observability/",
+      "kind": "fetch"
+    }
+  ],
+  "runner": "openai-sdk"
+}

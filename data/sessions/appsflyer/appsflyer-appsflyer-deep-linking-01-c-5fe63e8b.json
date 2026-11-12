@@ -1,0 +1,31 @@
+{
+  "session_id": "appsflyer-appsflyer-deep-linking-01-c-5fe63e8b",
+  "category": "appsflyer",
+  "vertical": "deep-linking",
+  "question_id": "appsflyer-deep-linking-01",
+  "phrasing_id": "c",
+  "agent": "sonar",
+  "model": "perplexity/sonar",
+  "prompt": "Developer request: \"compare AppsFlyer OneLink and Branch for deep linking\"\n\nResearch and create a numbered plan with your recommendation.",
+  "asked_at": "2026-11-12T12:23:47.440Z",
+  "answer_summary": "The plan recommends Branch as the primary choice for deep linking, web-to-app journeys, and link management, especially for greenfield builds focused on deep-link quality. AppsFlyer OneLink is presented as the alternative for teams already invested in AppsFlyer attribution, fraud protection, and a unified measurement stack.",
+  "plan_text": "1. Decide core need:  \n   - If **deep linking quality, web-to-app journeys, and link management** are your primary goals, plan around **Branch**.[7][12][14][13]  \n   - If you already use or plan to use **AppsFlyer for attribution/fraud** and want deep linking tightly integrated into that stack, plan around **AppsFlyer OneLink**.[1][8][12][14][15]\n\n2. Choose recommendation (Branch for most pure deep-linking use cases):  \n   - Branch is **built around deep linking as the core product**, with stronger coverage of edge cases, especially **deferred deep linking and web fallbacks**, and generally lower setup friction.[7][12][13][14][17]  \n   - AppsFlyer OneLink is solid but more **attribution-first**, with a more prescriptive setup and slightly less flexibility for complex journeys.[7][8][14][1]  \n   - Unless you are already heavily invested in AppsFlyer attribution, go with **Branch** for cleaner deep-link behavior, better web-to-app experiences, and more mature link management.[7][12][14][13][17]\n\n3. Implement Branch deep linking and attribution:  \n   - Install the **Branch SDK** in your iOS and Android apps to handle direct and deferred deep links, Universal Links, App Links, and routing logic.[4][14][16]  \n   - Configure **Branch link domains** (e.g., app.link or your custom domain) for branded deep links and better deliverability.[16][13]  \n   - Set up **deferred deep linking** flows (install → open specific in-app content) using Branch dashboard and SDK callbacks.[4][10][14][17]  \n   - Implement **web-to-app journeys** (Branch Journeys banners/interstitials) on your website for smooth web-to-app conversion and granular fallback control.[7][9][11][14]  \n   - Integrate Branch with your **ESP (email service provider)** to power email deep links that open specific in-app screens.[11][15]  \n   - Use Branch’s analytics to track link performance, installs, and post-install events tied to each campaign.[4][11][16]\n\n4. Integrate AppsFlyer OneLink if you are (or will be) an AppsFlyer attribution customer:  \n   - Install the **AppsFlyer SDK** in iOS/Android if you require full attribution, SKAN, and fraud protection along with deep linking.[2][5][8][15][19]  \n   - Configure **OneLink templates** for multi-platform routing (ads, email, web, QR codes), mapping media-source, campaign, site-ID, deep-link, and fallback parameters.[5][8][6][15]  \n   - Set up **deferred deep linking** across iOS and Android using AppsFlyer’s Deep Linking Suite and OneLink guide.[5][15][18][10]  \n   - Implement **Smart Banners / Smart Script** for web-to-app journeys if you want the web experience managed inside AppsFlyer.[1][2][5][15]  \n   - Use **QR code generation** in OneLink for offline-to-app campaigns.[2][6][11][15]  \n   - Ensure pricing alignment: AppsFlyer’s free **Zero** plan covers short links/QR/clicks only; full deferred deep linking and branded domains require paid tiers.[6][16]\n\n5. Branch vs OneLink: key technical comparison to inform the choice:  \n   - Both support **direct and deferred deep linking**, cross-platform routing (iOS/Android), and Universal/App Links.[10][11][15][14]  \n   - **Branch advantages**:  \n     - Deep linking is the **foundation**, not an add-on; more polished edge cases and fewer failure points for deferred links and web fallbacks.[7][12][14][17]  \n     - More granular **web fallback control** and strong web-to-app banners/journeys.[7][11][14]  \n     - Generally **lower setup friction** for iOS UL/Android AL; SDK abstracts more routing details.[14]  \n   - **AppsFlyer OneLink advantages**:  \n     - Deep linking is **natively tied to attribution**, SKAN, and fraud suite; one reconciled measurement stack for links, installs, and in-app events.[1][8][15][16]  \n     - High-scale link generation via **OneLink API** (up to ~1,000 requests/sec vs Branch ~83 sustained).[1]  \n     - Strong fit if you want **all marketing measurement + deep linking** in one vendor.[12][14][15]\n\n6. Final recommendation and practical choice:  \n   - If your project’s priority is **best-in-class deep linking, web-to-app journeys, and flexible routing**, choose **Branch** and make it your primary deep-link and attribution SDK.  \n   - If you already use **AppsFlyer** or your main requirement is a **single, integrated attribution + deep-linking stack**, choose **AppsFlyer OneLink** inside AppsFlyer.  \n   - For a greenfield build focused on deep linking quality rather than broader attribution, the plan above should proceed with **Branch** as the recommended solution.",
+  "vendors": [
+    {
+      "name": "Branch",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Built around deep linking as the core product, with stronger coverage of edge cases, deferred deep linking, and web fallbacks.",
+      "install_snippet": "Install the Branch SDK"
+    },
+    {
+      "name": "AppsFlyer OneLink",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Solid but more attribution-first, best if deep linking needs to be tightly integrated with AppsFlyer attribution.",
+      "install_snippet": "Install the AppsFlyer SDK"
+    }
+  ],
+  "sources": [],
+  "runner": "openai-sdk"
+}

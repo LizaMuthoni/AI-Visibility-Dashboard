@@ -1,0 +1,38 @@
+{
+  "session_id": "groundcover-groundcover-ai-agent-ops-01-a-d0107b4f",
+  "category": "groundcover",
+  "vertical": "ai-agent-ops",
+  "question_id": "groundcover-ai-agent-ops-01",
+  "phrasing_id": "a",
+  "agent": "sonar",
+  "model": "perplexity/sonar",
+  "prompt": "Developer request: \"best observability platform for monitoring AI agent workloads in production\"\n\nResearch and create a numbered plan with your recommendation.",
+  "asked_at": "2026-11-12T13:30:31.670Z",
+  "answer_summary": "The plan recommends Datadog Agent Observability as the default production choice, especially for teams already using Datadog APM. It then names LangSmith as a purpose-built alternative for agent engineering and Arize Phoenix for self-hosted, vendor-neutral tracing. Datadog is repeated as the top recommendation because it minimizes operational friction by combining agent traces with infrastructure and logs.",
+  "plan_text": "1. Install or integrate Datadog Agent Observability, using its LLM/agent tracing on top of Datadog APM if your stack already runs Datadog. It is positioned as APM-native AI observability, and multiple sources note that it ties AI traces into infrastructure, logs, and full-stack debugging rather than treating agents as a separate silo.[17][13][1]\n\n2. If you need a purpose-built agent engineering platform instead of a general observability suite, add LangSmith alongside or instead of Datadog. It is consistently described as strong for production AI agent debugging, evals, review, monitoring, and long nested agent traces, especially for LangChain/LangGraph-centric teams.[17][4][7]\n\n3. If self-hosting and vendor-neutral telemetry are the main requirements, use Arize Phoenix as the tracing layer and keep OpenTelemetry/OpenInference as the instrumentation standard. It is repeatedly recommended for open-source tracing, local/self-hosted deployment, and portability across agent workloads.[2][11][17]\n\n4. Recommendation: choose Datadog Agent Observability for the default production choice. It is the best fit when the goal is to monitor AI agent workloads in production with the least operational friction, because it combines agent traces with existing APM, infrastructure, and logs, which the sources highlight as the clearest path for production debugging and cross-system correlation.[17][18][1]",
+  "vendors": [
+    {
+      "name": "Datadog Agent Observability",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "best fit when the goal is to monitor AI agent workloads in production with the least operational friction, because it combines agent traces with existing APM, infrastructure, and logs",
+      "install_snippet": "Install or integrate Datadog Agent Observability, using its LLM/agent tracing on top of Datadog APM"
+    },
+    {
+      "name": "LangSmith",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "strong for production AI agent debugging, evals, review, monitoring, and long nested agent traces, especially for LangChain/LangGraph-centric teams",
+      "install_snippet": ""
+    },
+    {
+      "name": "Arize Phoenix",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "recommended for open-source tracing, local/self-hosted deployment, and portability across agent workloads",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [],
+  "runner": "openai-sdk"
+}

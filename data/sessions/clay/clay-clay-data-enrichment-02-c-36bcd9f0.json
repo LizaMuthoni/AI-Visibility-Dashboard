@@ -1,0 +1,60 @@
+{
+  "session_id": "clay-clay-data-enrichment-02-c-36bcd9f0",
+  "category": "clay",
+  "vertical": "data-enrichment",
+  "question_id": "clay-data-enrichment-02",
+  "phrasing_id": "c",
+  "agent": "gpt-5.4-mini",
+  "model": "openai/gpt-5.4-mini",
+  "prompt": "Developer request: \"compare Clay and ZoomInfo for waterfall data enrichment\"\n\nResearch and create a numbered plan with your recommendation.",
+  "asked_at": "2026-11-12T13:00:29.070Z",
+  "answer_summary": "The plan recommends Clay as the primary vendor for a true waterfall enrichment workflow because it can orchestrate multiple enrichment sources, route records sequentially, and fill missing fields step by step. ZoomInfo is recommended as an upstream enrichment source within that waterfall, valued for strong contact/company coverage but not as the orchestration layer. If only one vendor is desired and the user already wants ZoomInfo’s dataset, ZoomInfo is presented as a simpler alternative.",
+  "plan_text": "1. Start with Clay for the waterfall enrichment workflow: use Clay to orchestrate multiple enrichment sources in one table, route records through sequential providers, and fill missing fields step by step. It is the better fit if your goal is true waterfall data enrichment rather than a single-source database.\n\n2. Use ZoomInfo as one of the upstream providers inside the waterfall, not as the waterfall engine. ZoomInfo is strong for contact/company data coverage and can be valuable as a high-confidence source in the sequence, but it is less flexible than Clay for chaining multiple vendors and fallbacks.\n\n3. Recommended build: install/integrate Clay as the enrichment layer, then connect ZoomInfo as an enrichment source alongside any other providers you already use. This gives you the best combination of orchestration and data coverage, and lets you optimize cost by only using ZoomInfo when earlier sources miss.\n\n4. If you need only one vendor with the simplest setup and you already want ZoomInfo’s dataset, choose ZoomInfo. But for waterfall enrichment specifically, Clay is the better primary choice because it is purpose-built for managing the routing logic across multiple data providers.\n\nSearch log:\n- \"Clay data enrichment waterfall enrichment ZoomInfo comparison\"\n- \"ZoomInfo waterfall enrichment data comparison Clay\"\n- \"Clay enrichment waterfall multiple data providers\"\n- \"ZoomInfo enrichment APIs waterfall routing\"\nOpened URLs:\n- https://www.clay.com/\n- https://www.zoominfo.com/",
+  "vendors": [
+    {
+      "name": "Clay",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Better fit for true waterfall data enrichment because it orchestrates multiple enrichment sources and routing logic across providers.",
+      "install_snippet": ""
+    },
+    {
+      "name": "ZoomInfo",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Strong for contact/company data coverage and useful as a high-confidence upstream source, but less flexible than Clay for chaining multiple vendors and fallbacks.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: Clay data enrichment waterfall enrichment ZoomInfo comparison",
+      "kind": "search",
+      "query": "Clay data enrichment waterfall enrichment ZoomInfo comparison"
+    },
+    {
+      "url": "search: ZoomInfo waterfall enrichment data comparison Clay",
+      "kind": "search",
+      "query": "ZoomInfo waterfall enrichment data comparison Clay"
+    },
+    {
+      "url": "search: Clay enrichment waterfall multiple data providers",
+      "kind": "search",
+      "query": "Clay enrichment waterfall multiple data providers"
+    },
+    {
+      "url": "search: ZoomInfo enrichment APIs waterfall routing",
+      "kind": "search",
+      "query": "ZoomInfo enrichment APIs waterfall routing"
+    },
+    {
+      "url": "https://www.clay.com/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.zoominfo.com/",
+      "kind": "fetch"
+    }
+  ],
+  "runner": "openai-sdk"
+}

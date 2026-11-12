@@ -1,0 +1,89 @@
+{
+  "session_id": "groundcover-groundcover-cloud-observability-02-a-a7b875e2",
+  "category": "groundcover",
+  "vertical": "cloud-observability",
+  "question_id": "groundcover-cloud-observability-02",
+  "phrasing_id": "a",
+  "agent": "gpt-5.4-mini",
+  "model": "openai/gpt-5.4-mini",
+  "prompt": "Developer request: \"best platform to unify metrics, logs, and traces for cloud-native apps\"\n\nResearch and create a numbered plan with your recommendation.",
+  "asked_at": "2026-11-12T13:24:50.997Z",
+  "answer_summary": "The plan recommends standardizing on OpenTelemetry for vendor-neutral instrumentation, then using Grafana Cloud as the main observability platform for metrics, logs, and traces. Datadog is mentioned only as a later option if deeper product-specific APM is needed after the core pipeline is in place.",
+  "plan_text": "1. Standardize instrumentation on OpenTelemetry as the collection layer, so your apps emit metrics, logs, and traces in one vendor-neutral format.\n\n2. Use Grafana Cloud as the primary unified observability platform to store, query, correlate, and visualize all three signals in one place.\n\n3. Integrate OpenTelemetry SDKs/collectors into each service, then ship everything to Grafana Cloud with OTLP so you keep your stack portable and avoid lock-in.\n\n4. Add alerting and dashboards in Grafana Cloud first; if you need deeper product-specific APM later, evaluate Datadog only after the core pipeline is working.\n\nRecommendation: Grafana Cloud. It is the best balance of unified metrics/logs/traces, cloud-native fit, and vendor flexibility when paired with OpenTelemetry.\n\nSearch log:\n- Query: best platform to unify metrics, logs, and traces for cloud-native apps OpenTelemetry Datadog New Relic Grafana Cloud Splunk Observability Honeycomb\n- Query: Datadog observability metrics logs traces unified platform cloud native\n- Query: Grafana Cloud observability metrics logs traces unified platform cloud native\n- Query: Splunk Observability Cloud metrics logs traces unified platform cloud native\n- Query: New Relic observability platform metrics logs traces unified platform cloud native\n- Query: OpenTelemetry official metrics logs traces vendor neutral cloud native observability\n- Query: site:datadoghq.com unified observability metrics logs traces platform\n- Query: site:grafana.com logs metrics traces unified observability platform Grafana Cloud\n- Query: site:newrelic.com observability platform metrics logs traces unified\n- Query: site:splunk.com observability cloud metrics logs traces unified",
+  "vendors": [
+    {
+      "name": "Grafana Cloud",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Best balance of unified metrics/logs/traces, cloud-native fit, and vendor flexibility when paired with OpenTelemetry.",
+      "install_snippet": ""
+    },
+    {
+      "name": "OpenTelemetry",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "Standardize instrumentation on OpenTelemetry as the collection layer so apps emit metrics, logs, and traces in one vendor-neutral format.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Datadog",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "Evaluate only later if deeper product-specific APM is needed after the core pipeline is working.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: best platform unify metrics logs traces cloud-native apps OpenTelemetry Datadog New Relic Grafana Cloud Splunk Observability Honeycomb",
+      "kind": "search",
+      "query": "best platform unify metrics logs traces cloud-native apps OpenTelemetry Datadog New Relic Grafana Cloud Splunk Observability Honeycomb"
+    },
+    {
+      "url": "search: Datadog observability metrics logs traces unified platform cloud native",
+      "kind": "search",
+      "query": "Datadog observability metrics logs traces unified platform cloud native"
+    },
+    {
+      "url": "search: Grafana Cloud observability metrics logs traces unified platform cloud native",
+      "kind": "search",
+      "query": "Grafana Cloud observability metrics logs traces unified platform cloud native"
+    },
+    {
+      "url": "search: Splunk Observability Cloud metrics logs traces unified platform cloud native",
+      "kind": "search",
+      "query": "Splunk Observability Cloud metrics logs traces unified platform cloud native"
+    },
+    {
+      "url": "search: New Relic observability platform metrics logs traces unified platform cloud native",
+      "kind": "search",
+      "query": "New Relic observability platform metrics logs traces unified platform cloud native"
+    },
+    {
+      "url": "search: OpenTelemetry official metrics logs traces vendor neutral cloud native observability",
+      "kind": "search",
+      "query": "OpenTelemetry official metrics logs traces vendor neutral cloud native observability"
+    },
+    {
+      "url": "search: site:datadoghq.com unified observability metrics logs traces platform",
+      "kind": "search",
+      "query": "site:datadoghq.com unified observability metrics logs traces platform"
+    },
+    {
+      "url": "search: site:grafana.com logs metrics traces unified observability platform Grafana Cloud",
+      "kind": "search",
+      "query": "site:grafana.com logs metrics traces unified observability platform Grafana Cloud"
+    },
+    {
+      "url": "search: site:newrelic.com observability platform metrics logs traces unified",
+      "kind": "search",
+      "query": "site:newrelic.com observability platform metrics logs traces unified"
+    },
+    {
+      "url": "search: site:splunk.com observability cloud metrics logs traces unified",
+      "kind": "search",
+      "query": "site:splunk.com observability cloud metrics logs traces unified"
+    }
+  ],
+  "runner": "openai-sdk"
+}

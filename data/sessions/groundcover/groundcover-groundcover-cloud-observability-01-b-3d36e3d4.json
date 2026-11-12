@@ -1,0 +1,61 @@
+{
+  "session_id": "groundcover-groundcover-cloud-observability-01-b-3d36e3d4",
+  "category": "groundcover",
+  "vertical": "cloud-observability",
+  "question_id": "groundcover-cloud-observability-01",
+  "phrasing_id": "b",
+  "agent": "gpt-5.4-mini",
+  "model": "openai/gpt-5.4-mini",
+  "prompt": "Developer request: \"what should I use to monitor our Kubernetes clusters with eBPF\"\n\nResearch and create a numbered plan with your recommendation.",
+  "asked_at": "2026-11-12T13:24:42.339Z",
+  "answer_summary": "The plan recommends Cilium + Hubble as the default eBPF solution for Kubernetes network, security, and service observability. It suggests Pixie as an additional option for deeper application-level request tracing, and Grafana Beyla as a lighter alternative for service metrics/logs/traces with minimal platform change.",
+  "plan_text": "1. Use Cilium + Hubble as the core eBPF layer for Kubernetes network and service observability. Cilium is purpose-built for Kubernetes networking and security, and Hubble gives you eBPF-based visibility into flows, identities, and service dependencies inside the cluster.\n\n2. If you want application-level request tracing and faster troubleshooting, add Pixie on top of the cluster. Pixie is eBPF-based and gives richer per-request telemetry with low manual instrumentation, which is useful for debugging microservices.\n\n3. If your goal is primarily service metrics/logs/traces with minimal platform change, pair Grafana Beyla with your existing observability stack. Beyla uses eBPF to auto-instrument services and export OpenTelemetry data, but it is less of a full Kubernetes cluster visibility solution than Cilium/Hubble.\n\n4. Recommendation: choose Cilium + Hubble first. It is the best default for monitoring Kubernetes clusters with eBPF because it is Kubernetes-native, widely used for cluster networking/visibility, and gives the most direct operational value for cluster-level traffic and policy observability.\n\nLog of research:\nSearch queries:\n- eBPF Kubernetes monitoring product Cilium Hubble Pixie Grafana Beyla Parca comparing\n- eBPF Kubernetes monitoring observability platform official docs Hubble Pixie Grafana Beyla\n\nURLs opened:\n- https://cilium.io/docs/\n- https://pixielabs.ai/\n- https://grafana.com/oss/beyla/",
+  "vendors": [
+    {
+      "name": "Cilium + Hubble",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Best default for monitoring Kubernetes clusters with eBPF because it is Kubernetes-native, widely used for cluster networking/visibility, and gives the most direct operational value for cluster-level traffic and policy observability.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Pixie",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "Adds application-level request tracing and richer per-request telemetry with low manual instrumentation, useful for debugging microservices.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Grafana Beyla",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "Pairs with an existing observability stack for service metrics/logs/traces with minimal platform change, using eBPF auto-instrumentation and OpenTelemetry export, but it is less of a full Kubernetes cluster visibility solution than Cilium/Hubble.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: eBPF Kubernetes monitoring product Cilium Hubble Pixie Grafana Beyla Parca comparing",
+      "kind": "search",
+      "query": "eBPF Kubernetes monitoring product Cilium Hubble Pixie Grafana Beyla Parca comparing"
+    },
+    {
+      "url": "search: eBPF Kubernetes monitoring observability platform official docs Hubble Pixie Grafana Beyla",
+      "kind": "search",
+      "query": "eBPF Kubernetes monitoring observability platform official docs Hubble Pixie Grafana Beyla"
+    },
+    {
+      "url": "https://cilium.io/docs/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://pixielabs.ai/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://grafana.com/oss/beyla/",
+      "kind": "fetch"
+    }
+  ],
+  "runner": "openai-sdk"
+}

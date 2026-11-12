@@ -1,0 +1,31 @@
+{
+  "session_id": "groundcover-groundcover-cost-optimization-01-b-39470974",
+  "category": "groundcover",
+  "vertical": "cost-optimization",
+  "question_id": "groundcover-cost-optimization-01",
+  "phrasing_id": "b",
+  "agent": "sonar",
+  "model": "perplexity/sonar",
+  "prompt": "Developer request: \"what should I use to reduce our Datadog bill while keeping full observability\"\n\nResearch and create a numbered plan with your recommendation.",
+  "asked_at": "2026-11-12T13:31:18.068Z",
+  "answer_summary": "The plan recommends Grepr as the primary vendor to reduce Datadog observability costs while preserving high-signal telemetry and existing Datadog workflows. It then suggests using Datadog’s native cost controls, selective indexing, archival storage, and budget governance in parallel to curb noise and spending. Grepr is the first choice because it is positioned as a Datadog cost-reduction layer that cuts volume without sacrificing visibility.",
+  "plan_text": "1. Install Grepr as the primary telemetry pipeline in front of Datadog, because it is purpose-built to reduce Datadog log and trace volume while keeping alerts, dashboards, and incident workflows intact. Grepr says it can automatically reduce Datadog noise by about 90% and keep only high-value signal flowing into Datadog, with low-value data routed to cheaper storage.[9][7]\n\n2. Use Datadog’s native controls in parallel: turn on Metrics Without Limits for high-cardinality custom metrics, apply log exclusion filters for health checks and other noisy sources, and use trace sampling/tail sampling so only errors, slow traces, and important paths are fully retained.[2][6][10]\n\n3. Move non-critical logs to archive storage instead of indexing everything in Datadog, because indexed logs are one of the biggest cost drivers and Datadog’s own guidance emphasizes selective indexing plus archive/re-hydration for lower-value data.[1][2][13]\n\n4. Audit host and product usage, then disable unnecessary Datadog products and reduce spend from ephemeral or short-lived infrastructure, since Datadog pricing is driven by the products and volume you keep enabled.[6][8][16]\n\n5. Put spend governance in place with Datadog cost alerts and team budgets so new noisy metrics, logs, or traces are caught early and do not re-inflate the bill.[11][1]\n\nRecommendation: choose Grepr first if your goal is to keep full observability while materially cutting cost, because it is specifically positioned as a Datadog cost-reduction layer that preserves high-signal telemetry rather than forcing you to give up visibility.[9][7]",
+  "vendors": [
+    {
+      "name": "Grepr",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "purpose-built to reduce Datadog log and trace volume while keeping alerts, dashboards, and incident workflows intact; can automatically reduce Datadog noise by about 90% and route low-value data to cheaper storage",
+      "install_snippet": ""
+    },
+    {
+      "name": "Datadog",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "use Datadog’s native controls in parallel, including Metrics Without Limits, log exclusion filters, trace sampling, archive storage, and cost governance",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [],
+  "runner": "openai-sdk"
+}

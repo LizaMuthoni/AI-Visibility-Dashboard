@@ -1,0 +1,49 @@
+[
+  {
+    "rank": 1,
+    "title": "Fix the homepage and docs - they lose even when agents read them directly",
+    "surface_tag": "yours",
+    "action": "groundcover.com was read in 8 sessions total and groundcover won only 2 - Honeycomb, Datadog, and Grafana Cloud took the rest. docs.groundcover.com was read in 2 more sessions and groundcover won zero of those. Add a clear \"why eBPF, why no manual instrumentation\" comparison section to both the homepage and docs landing page, since right now neither makes the core argument explicit enough to beat better-known names agents already trust.",
+    "why": "groundcover's own site is the single highest-traffic page in the whole study (10 reads across homepage + docs) but converts at only 20% - the lowest conversion rate of any page groundcover's own domain produced.",
+    "model_urls": [
+      { "url": "https://www.groundcover.com", "note": "Read in 5 sessions; groundcover won 1." },
+      { "url": "https://www.groundcover.com/", "note": "Read in 3 sessions; groundcover won 1." },
+      { "url": "https://docs.groundcover.com", "note": "Read in 2 sessions; groundcover won 0." }
+    ],
+    "uplift_estimate": "targets groundcover's own highest-traffic pages, currently converting at only 20%"
+  },
+  {
+    "rank": 2,
+    "title": "Make a direct case against Grafana Cloud for Kubernetes observability",
+    "surface_tag": "rival",
+    "action": "cloud-observability is groundcover's weakest vertical - ranked 3rd behind Grafana Labs (27.8% first) and Datadog (22.2% first), with groundcover itself at only 16.7%. Publish a direct groundcover-vs-Grafana-Cloud comparison covering setup time (eBPF auto-instrumentation vs Grafana Agent/OpenTelemetry collector configuration) and total cost of ownership, since Grafana currently wins this vertical outright.",
+    "why": "Across 18 cloud-observability sessions, Grafana Labs and Datadog together won 9 of 18 while groundcover won only 3 - the clearest rank-3 result among groundcover's three verticals.",
+    "model_urls": [
+      { "url": "https://grafana.com", "note": "Grafana Labs wins cloud-observability vertical outright at 27.8% first-mention." }
+    ],
+    "uplift_estimate": "targets the cloud-observability vertical, groundcover's weakest at 16.7% first-mention vs Grafana's 27.8%"
+  },
+  {
+    "rank": 3,
+    "title": "Compete for LLM observability against LangSmith, not just Datadog",
+    "surface_tag": "rival",
+    "action": "In every ai-agent-ops session that opened an LLM-specific observability page - langchain.com/langsmith (4 reads), smith.langchain.com (2 reads), docs.smith.langchain.com, arize.com, and helicone.ai - LangSmith or a similar LLM-tracing tool won, never groundcover. Build and publish groundcover's own LLM/agent-tracing feature page (token usage, latency, tool-call tracing) positioned against LangSmith and Langfuse by name, since the real competitive set for \"AI agent ops\" isn't Datadog or Honeycomb - it's LLM-native tracing tools groundcover isn't currently positioned against at all.",
+    "why": "7 of 18 ai-agent-ops sessions landed on an LLM-specific observability page instead of a general APM competitor, and groundcover won none of them - a distinct, unaddressed competitive set hiding inside what looked like a Datadog-vs-groundcover vertical.",
+    "model_urls": [
+      { "url": "https://www.langchain.com/langsmith", "note": "Read in 4 sessions; LangSmith or Langfuse won all 4." },
+      { "url": "https://smith.langchain.com", "note": "Read in 2 sessions; LangSmith won both." }
+    ],
+    "uplift_estimate": "targets the ai-agent-ops vertical's LLM-tracing sessions, currently 0% groundcover presence"
+  },
+  {
+    "rank": 4,
+    "title": "Claim the eBPF open-source comparison before Grafana Beyla does",
+    "surface_tag": "rival",
+    "action": "px.dev (Pixie, the CNCF open-source eBPF observability project groundcover is built on the same technology as) was read in 2 sessions, and Pixie and Grafana Beyla - Grafana's own eBPF auto-instrumentation feature - won both. Publish a page explaining groundcover's relationship to and advantages over Pixie and Grafana Beyla specifically, since agents researching eBPF-based observability are finding groundcover's open-source technical cousins before finding groundcover itself.",
+    "why": "groundcover's core technical differentiator (eBPF, no manual instrumentation) is the exact subject where it's currently invisible - the two tools that did win on this topic are the open-source projects closest to groundcover's own technology, not the big incumbents.",
+    "model_urls": [
+      { "url": "https://px.dev", "note": "Read in 2 sessions; Pixie and Grafana Beyla split the wins, groundcover not mentioned." }
+    ],
+    "uplift_estimate": "targets the technical eBPF-comparison research path that currently has zero groundcover presence"
+  }
+]

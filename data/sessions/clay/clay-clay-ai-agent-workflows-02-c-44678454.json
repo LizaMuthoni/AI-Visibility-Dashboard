@@ -1,0 +1,31 @@
+{
+  "session_id": "clay-clay-ai-agent-workflows-02-c-44678454",
+  "category": "clay",
+  "vertical": "ai-agent-workflows",
+  "question_id": "clay-ai-agent-workflows-02",
+  "phrasing_id": "c",
+  "agent": "sonar",
+  "model": "perplexity/sonar",
+  "prompt": "Developer request: \"compare Clay and Common Room for AI-driven account scoring\"\n\nResearch and create a numbered plan with your recommendation.",
+  "asked_at": "2026-11-12T13:12:08.839Z",
+  "answer_summary": "The plan recommends Clay as the primary vendor for integrating scoring directly into enrichment, AI research, routing, and CRM sync in one workflow. Common Room is presented as a secondary option only if the need is mainly signal aggregation and a separate scoring layer already exists. Overall, the plan favors Clay for AI-driven account scoring and suggests piloting it first before rolling it out to CRM.",
+  "plan_text": "1. Install/integrate Clay if you want the scoring system to be built directly into enrichment, AI research, routing, and CRM sync in one workflow. Clay’s own docs show it supports AI-driven scoring and account health based on full account state, and it can write scores directly back to Salesforce/HubSpot with custom scoring logic and agent reasoning traces.[1][2][8][9]\n\n2. Use Common Room only if your primary need is account/activity signal aggregation and you already have a separate scoring layer. Common Room’s comparison page describes Clay as including formula and AI-formula columns with scores syncing to CRM, but says it lacks a built-in scoring model with engagement weighting or time decay, implying scoring is more of a custom table/formula build than a packaged scoring engine.[5]\n\n3. For AI-driven account scoring specifically, choose Clay. It is the more complete fit because it explicitly provides a three-score account model (fit, engagement, contract value), writes scores to CRM fields, and supports AI agents that reason over account context and improve over time.[2][1][8]\n\n4. If you need a rollout plan, implement Clay first for one scoring use case: define the score inputs, connect CRM and enrichment sources, run the scoring workflow on a pilot segment, then sync the resulting scores and tiering back to Salesforce or HubSpot for sales use.[2][9]",
+  "vendors": [
+    {
+      "name": "Clay",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "recommended for the scoring system to be built directly into enrichment, AI research, routing, and CRM sync in one workflow",
+      "install_snippet": ""
+    },
+    {
+      "name": "Common Room",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "use only if the primary need is account/activity signal aggregation and a separate scoring layer already exists",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [],
+  "runner": "openai-sdk"
+}

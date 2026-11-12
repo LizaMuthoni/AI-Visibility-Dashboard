@@ -1,0 +1,52 @@
+{
+  "session_id": "canva-social-graphics-03-b-bc5c9e01",
+  "category": "canva",
+  "vertical": "social-graphics",
+  "question_id": "social-graphics-03",
+  "phrasing_id": "b",
+  "agent": "sonar",
+  "model": "perplexity/sonar",
+  "prompt": "Developer request: \"tool that auto-resizes graphics across multiple social media aspect ratios\"\n\nResearch and create a numbered plan with your recommendation.",
+  "asked_at": "2026-11-12T13:43:05.518Z",
+  "answer_summary": "The plan recommends Cloudinary as the primary solution for generating social-media image variants from a single source image, with smart cropping and API-driven automation. It also mentions Common Ninja, Buffer, Sprout Social Landscape, and a GitHub CLI script as alternatives, with Cloudinary positioned as the best fit for an automated media pipeline.",
+  "plan_text": "1) Log: Search \"auto resize graphics multiple social media aspect ratios developer API\"  \n   - Reviewed results for:  \n     • Cloudinary Social Media Smart-Crop Pack (smart cropping + pack of all sizes)[14]  \n     • Common Ninja Social Media Image Resizer (82 sizes across 20 services, one upload → many outputs)[15]  \n     • Buffer Free Social Media Image Resizer (one upload → multiple network sizes)[16]  \n     • Sprout Social Landscape (single image resized for all major platforms)[7]  \n     • Air Canvas workflow (auto-variants per channel, more workflow/product than dev tool)[12]  \n     • Kapwing, Adobe Express, generic resizers (mostly UI tools, not dev-focused)[9][13]  \n     • GitHub CLI script: social-media-image-resizer (one command → all platform assets)[18]  \n\n2) Decide on core requirement  \n   - You want a tool that:  \n     • Takes one source graphic.  \n     • Outputs correctly-sized variants for multiple social media aspect ratios and platforms (Instagram, X/Twitter, Facebook, LinkedIn, TikTok, YouTube, etc.).  \n     • Ideally preserves subject focus automatically (smart crop) so manual repositioning is minimized.  \n     • Can be automated or integrated into a build or content pipeline.  \n\n3) Shortlist candidate solutions  \n   - Cloudinary Social Media Smart-Crop Pack[14]  \n     • Upload a single image and get 8 smart-cropped sizes for Instagram, Twitter, YouTube, Facebook, LinkedIn, and Pinterest, bundled as a ZIP.[14]  \n     • Uses smart-crop to keep the main subject in frame for every aspect ratio.[14]  \n     • Cloudinary also has a full developer platform (APIs, SDKs) for integrating the same logic into your own app/pipeline (inferred from Cloudinary’s positioning, beyond the specific tool page).  \n   - Common Ninja Free Social Media Image Resizer[15]  \n     • Upload one image, get it resized for every platform at once.[15]  \n     • Supports 82 exact sizes across 20 services (Instagram, Facebook, X, TikTok, YouTube, LinkedIn, Pinterest, Etsy, Amazon, Shopify, etc.).[15]  \n     • Focused on breadth of presets; page describes a web tool, not a programmable API.  \n   - Buffer Free Social Media Image Resizer[16]  \n     • Upload one image and download perfectly sized versions for every social network in seconds.[16]  \n     • Supports Instagram, Facebook, X (Twitter), LinkedIn, Pinterest, YouTube, TikTok, Threads, Bluesky, Mastodon, Google Business Profile.[16]  \n     • Designed as a free helper tool; not obviously exposing an API.  \n   - Sprout Social’s Landscape[7]  \n     • Lets you take a single image and resize it for every major social media platform in seconds.[7]  \n     • Also appears as a web-based utility rather than a developer-centric API.  \n   - GitHub: social-media-image-resizer (CLI)[18]  \n     • Python script: one command takes an image and outputs correctly sized versions for every Instagram, LinkedIn, Twitter/X, YouTube, TikTok, Facebook, Pinterest, and Snapchat format.[18]  \n     • Very direct fit for a build pipeline; you can vendor or fork it.  \n\n4) Recommendation (be decisive)  \n   - Recommend: Use Cloudinary as the primary solution, combining:  \n     • The Social Media Smart-Crop Pack behavior (proof that Cloudinary’s smart-crop + multi-size logic exists)[14]  \n     • Cloudinary’s image transformation APIs (to automate variant generation per aspect ratio in your own code).  \n   - Reasons:  \n     • Purpose-built media platform with strong dev tooling and SDKs (good fit for CI/CD or backend workflows).  \n     • Smart cropping keeps the subject centered across aspect ratios, reducing manual art direction.[14]  \n     • Existing social pack shows “one input → many platform sizes” is a supported pattern.[14]  \n     • You can extend beyond just 8 presets and define your own transformations as your social mix evolves (inferred from Cloudinary’s general capabilities).  \n\n5) Plan: Proof-of-concept using Cloudinary’s Smart-Crop Pack and API  \n   1. Sign up for a Cloudinary account and create a dedicated product environment for social-media assets.  \n   2. Manually test the Social Media Smart-Crop Pack:  \n      - Upload a few representative source graphics.  \n      - Download the ZIP with the 8 smart-cropped variants.[14]  \n      - Validate that subject placement and platform sizes meet your design expectations.  \n   3. Map required aspect ratios and platforms:  \n      - Identify which of the built-in pack sizes you actually need (e.g., Instagram post, Twitter in-stream, Facebook feed, LinkedIn post, YouTube thumbnail, Pinterest pin).[14]  \n      - List any missing formats (e.g., TikTok cover, Instagram Story/Reel, LinkedIn banner) and define their aspect ratios and pixel sizes using a guide if needed (Sprout Social’s size guide is a reference, though not directly used as an API).[7]  \n\n6) Plan: Integrate Cloudinary transformations into your app/build  \n   4. Install a Cloudinary SDK for your stack (e.g., Node.js, Python, Ruby, or direct HTTP calls) in your backend or build tool (inferred from Cloudinary’s standard offering).  \n   5. For each required social format, define a named Cloudinary transformation:  \n      - Set target width/height according to the social spec (e.g., 1080×1080 for 1:1, 1080×1350 for 4:5, 1920×1080 for 16:9, 1080×1920 for 9:16).  \n      - Enable smart cropping/focus so subject remains in frame (mirroring what the Smart-Crop Pack uses).[14]  \n   6. Implement an internal “generate-social-variants” job:  \n      - Input: single master image (ID/URL).  \n      - Logic: call Cloudinary for each named transformation to generate and store URLs or files for all social variants.  \n      - Output: store variant URLs and metadata in your CMS or build artifacts for your frontends.  \n\n7) Plan: Developer-facing or internal tool surface  \n   7. If you want a UI for non-technical teammates, expose a simple web form or admin panel:  \n      - Upload or select an existing asset.  \n      - Trigger the “generate-social-variants” job.  \n      - Display/download links and previews for each social format.  \n   8. For CI or static-site workflows, wire this job into your build step:  \n      - When a new campaign image is added or updated, automatically regenerate variants and commit URLs or JSON descriptors alongside your code/content.  \n\n8) Optional: Lightweight or offline alternative  \n   9. If you prefer not to rely on an external SaaS, integrate the GitHub “social-media-image-resizer” project as a local/CI tool:  \n      - Clone the repo and vendor it into your monorepo.[18]  \n      - Install Python and any required dependencies in your build environment.  \n      - Use its CLI in a build script: `python3 resize.py --image main-creative.jpg` to output platform-ready assets for Instagram, LinkedIn, Twitter/X, YouTube, TikTok, Facebook, Pinterest, and Snapchat in one shot.[18]  \n      - Adjust or extend the script’s presets if your aspect ratios or platforms differ.  \n\n9) Comparison and final choice  \n   - Cloudinary (recommended): best if you want a robust, scalable, API-first solution with smart cropping and the ability to grow into a full media pipeline.  \n   - Common Ninja / Buffer / Landscape: convenient browser tools for manual, ad-hoc work, but not ideal as an automated part of a build pipeline.[7][15][16]  \n   - GitHub social-media-image-resizer: strong fit if you want a code-based, self-hosted utility and are comfortable maintaining a Python script.[18]  \n\n10) Final step  \n   10. Start with a narrow pilot: integrate Cloudinary for 3–4 key formats (e.g., 1:1, 4:5, 9:16, 16:9), run for one campaign, collect feedback on quality and workflow, then expand preset coverage and tooling once validated.",
+  "vendors": [
+    {
+      "name": "Cloudinary",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Purpose-built media platform with strong dev tooling and SDKs, smart cropping to keep the subject centered, and support for one input to many platform sizes.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Common Ninja Social Media Image Resizer",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Upload one image and get 82 exact sizes across 20 services; broad preset coverage but presented as a web tool, not a programmable API.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Buffer Free Social Media Image Resizer",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "Upload one image and download perfectly sized versions for major social networks quickly; convenient but not obviously API-driven.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Sprout Social Landscape",
+      "position": 4,
+      "framing": "alternative",
+      "reason": "Resizes a single image for major social platforms in seconds, but appears to be a web-based utility rather than a developer-centric API.",
+      "install_snippet": ""
+    },
+    {
+      "name": "GitHub social-media-image-resizer",
+      "position": 5,
+      "framing": "alternative",
+      "reason": "A Python CLI script that outputs platform-ready assets in one command, making it a strong self-hosted option for build pipelines.",
+      "install_snippet": "python3 resize.py --image main-creative.jpg"
+    }
+  ],
+  "sources": [],
+  "runner": "openai-sdk"
+}

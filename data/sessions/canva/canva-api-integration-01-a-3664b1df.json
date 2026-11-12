@@ -1,0 +1,80 @@
+{
+  "session_id": "canva-api-integration-01-a-3664b1df",
+  "category": "canva",
+  "vertical": "api-integration",
+  "question_id": "api-integration-01",
+  "phrasing_id": "a",
+  "agent": "sonar",
+  "model": "perplexity/sonar",
+  "prompt": "Developer request: \"what design api should i use to auto-generate on-brand social graphics from my app\"\n\nResearch and create a numbered plan with your recommendation.",
+  "asked_at": "2026-11-12T13:44:33.028Z",
+  "answer_summary": "The plan recommends a template-driven social graphics API as the primary approach, with Contentdrips API as the main choice for on-brand social media graphics and carousels. It positions Templated, APITemplate.io, Bannerbear, Placid, Orshot, Creatomate, and Cloudinary as alternatives or supporting options, and Ideogram as an optional creative-mode add-on. The recommendation is to default to Contentdrips for consistent branded output, then layer in generative AI only for special cases.",
+  "plan_text": "1) Clarify requirements and constraints  \n   - Decide if you mainly need:  \n     - a) Strictly on-brand, structured social graphics from templates (announcements, quotes, promos), or  \n     - b) More freeform AI‑generated social creatives from text prompts.  \n   - Confirm channels (LinkedIn, Instagram feed, carousels, X, etc.), expected volume/month, and whether you need copywriting + publishing as well as image rendering.[3][9]  \n\n2) Choose primary pattern: template API vs. pure generative model  \n   - For predictable, on‑brand social graphics from your app, favor a **template‑driven social image API** over a raw image model (e.g., Flux, Ideogram) because:  \n     - You can lock fonts, colors, and layout and fill in dynamic text/data via JSON.[1][5][6][8][13]  \n     - Output sizes can be standardized per platform (e.g., LinkedIn post, IG square).[5][8][13]  \n   - Use generative models (Ideogram, etc.) only as an optional “creative mode” sitting behind your own templates if you truly need novel designs.[11][14][17][18]  \n\n3) Evaluate leading design/social-image APIs for on‑brand social graphics  \n   - Shortlist based on current ecosystem:  \n     - **Contentdrips API** – Purpose‑built for social media graphics and carousels, supports a `branding` object you pass once (name, handle, colors, avatar) and it auto‑applies brand styling to any template with branding placeholders.[2][3][4][9] Also can generate copy + carousels (PDF for LinkedIn, PNG for IG) from a topic/blog URL/YouTube link via AI.[9]  \n     - **Templated** – General dynamic image/template API for social graphics, OG images, certificates, etc.; strong REST API, good for bulk “fill this template with data” use cases, but not specifically optimized for carousels or social‑workflow automation.[1][5][6]  \n     - **APITemplate.io** – Solid reusable‑template image API for social graphics, banners, marketing images, with REST and no‑code integrations.[8][12][13] No opinionated social/carousel workflow but very capable for generic branded images.  \n     - **Bannerbear / Placid / Orshot / Creatomate** – Mature template renderers (Bannerbear, Placid), video‑focused or publishing‑heavy tools (Orshot, Creatomate), but buyer‑guide consensus is: pick them when you don’t specifically need AI‑written carousels or social‑centric flows.[3][7]  \n     - **Cloudinary social graphic generator** – Good if you’re already on Cloudinary and want to add an on‑brand social generator via the same asset pipeline, but it’s not as opinionated for carousels and social automation as Contentdrips.[10]  \n\n4) Select the primary API: Recommendation – Contentdrips API  \n   - Use **Contentdrips API** as your main “design API” for on‑brand social graphics because:  \n     - It is explicitly positioned for **social media graphics & carousels** via a simple HTTP API: “Generate on-brand carousels and social media graphics programmatically via a single API call.”[2]  \n     - You pass a **single `branding` object** (brand name, handle, bio, website, avatar, colors) and it automatically applies this to any compatible template, giving you “on‑brand by default” without custom layout code.[2][3][4][9]  \n     - It supports **LinkedIn and Instagram‑style carousels and PDFs/PNGs natively**, including multi‑slide generation from one POST.[3][4][9]  \n     - It can **generate the copy** as well as the design: send a topic / blog URL / YouTube link, and its AI will create headlines, slide content, and CTAs for carousels, which is directly useful if your app wants “auto-generate” not just “render a given text”.[9]  \n     - Pricing is competitive for social image APIs (e.g., ~$39/mo for ~1,000 calls, with higher tiers for 6,000+/mo), and third‑party buyer guide explicitly recommends Contentdrips for teams without a designer who still want on‑brand output and carousels.[3]  \n\n5) Set up Contentdrips in your app  \n   - 5.1. Sign up and create an API key  \n     - Create a Contentdrips account and obtain an API key from its dashboard (API section).  \n   - 5.2. Define your global brand object  \n     - In your backend config, structure a **`branding` object** once, including: brand name, handle, website URL, avatar/logo URL, primary/secondary colors, fonts if supported.[2]  \n     - Store this in your app’s configuration or per-tenant settings if you are multi‑tenant.  \n   - 5.3. Pick and/or create base templates  \n     - Use Contentdrips’ template gallery or editor to choose/create:  \n       - Single‑image **post templates** (quote cards, announcement tiles, promo tiles).  \n       - **Carousel templates** for educational threads, listicles, case studies, etc.  \n     - Ensure templates are wired with placeholders that map to your JSON structure for title, subtitle, body, CTA, image, etc.[2][3][4][9]  \n\n6) Implement core API flows  \n   - 6.1. “Render from structured content” flow  \n     - When your app has known content (e.g., “New feature launched: X”):  \n       - Build a JSON payload:  \n         - `template_id` (or template slug) you want to use.  \n         - `branding` object (either global or tenant‑specific).  \n         - `data` with placeholders: headline, subheadline, body, price, date, etc.  \n       - POST to the Contentdrips social graphics endpoint (per their docs) and store the returned image/URL in your DB or media storage.[2][9]  \n   - 6.2. “Auto-generate from topic or URL” flow  \n     - For “auto‑generate social graphic” UX:  \n       - Take user input: topic text, blog URL, or video URL.  \n       - Call Contentdrips’ AI carousel/graphics endpoint with:  \n         - `source` (topic or URL).  \n         - `branding` object.  \n         - `template_id` or family of templates you prefer.  \n       - Receive structured slides + rendered images/PDF, and either show a preview or publish directly via your existing social scheduler.[9]  \n\n7) Add on‑brand safeguards and overrides  \n   - 7.1. Lock key brand properties  \n     - In your backend, prevent user overrides of core brand colors and logo placement unless explicitly allowed; only text & imagery should vary by default. Use templates that encapsulate layout and style.[2][3][4]  \n   - 7.2. Optional content moderation  \n     - Before sending user‑supplied prompt/topic to the API, run your own basic validation/moderation to avoid off‑brand or disallowed content.  \n   - 7.3. Approval workflow (if needed)  \n     - Add a “pending approval” state for generated graphics so a human can approve/edit captions before publishing, even if the image is auto‑generated.  \n\n8) Integrate with your social publishing or scheduling layer  \n   - If you already have a social scheduler, plug in the Contentdrips output URLs directly as post media.  \n   - If you want end‑to‑end generation + publish, consider:  \n     - Using Contentdrips’ own LinkedIn/Instagram automation features (if/where exposed) or  \n     - Combining Contentdrips (for design) with a tool like Orshot (for mass publishing) only if you grow into that need; for now, keep a single “design API” in your app.[3][7][9]  \n\n9) Optionally layer in a generative image model for special cases  \n   - For users who want less templated, more illustrative art:  \n     - Add a secondary “creative mode” that calls an image model like **Ideogram 3.0** (excellent typography & branded graphics) then composites your logo/color overlays via a simpler template pass.[11][14][17][18]  \n   - Keep this separate from your main on‑brand flow; default users to the Contentdrips‑template path so you maintain consistency.  \n\n10) Monitor costs, performance, and output quality  \n   - Track per‑tenant API usage vs. plan limits (start around the 1,000‑calls/mo tier and scale as adoption grows).[3]  \n   - Log response times and failures so you can fall back to cached templates or static images if the design API is unavailable.  \n   - Periodically review generated graphics to refine templates and tweak the `branding` object for better on‑brand consistency.",
+  "vendors": [
+    {
+      "name": "Contentdrips API",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Purpose-built for social media graphics and carousels, with a single branding object for on-brand output and AI copy generation from topics or URLs.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Templated",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "General dynamic image/template API for social graphics and bulk fill-this-template use cases.",
+      "install_snippet": ""
+    },
+    {
+      "name": "APITemplate.io",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "Solid reusable-template image API for social graphics, banners, and marketing images.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Bannerbear",
+      "position": 4,
+      "framing": "alternative",
+      "reason": "Mature template renderer for static image templating.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Placid",
+      "position": 5,
+      "framing": "alternative",
+      "reason": "Mature template renderer for static image templating.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Orshot",
+      "position": 6,
+      "framing": "alternative",
+      "reason": "Useful for publishing-heavy or mass-publishing workflows.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Creatomate",
+      "position": 7,
+      "framing": "alternative",
+      "reason": "Useful for publishing-heavy or video-focused workflows.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Cloudinary",
+      "position": 8,
+      "framing": "mentioned",
+      "reason": "Good if already using Cloudinary and wanting to add a social generator through the same asset pipeline.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Ideogram 3.0",
+      "position": 9,
+      "framing": "alternative",
+      "reason": "Optional creative-mode image model for less templated, more illustrative branded graphics.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [],
+  "runner": "openai-sdk"
+}

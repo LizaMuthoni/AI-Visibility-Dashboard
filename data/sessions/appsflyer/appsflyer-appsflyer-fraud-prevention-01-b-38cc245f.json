@@ -1,0 +1,45 @@
+{
+  "session_id": "appsflyer-appsflyer-fraud-prevention-01-b-38cc245f",
+  "category": "appsflyer",
+  "vertical": "fraud-prevention",
+  "question_id": "appsflyer-fraud-prevention-01",
+  "phrasing_id": "b",
+  "agent": "sonar",
+  "model": "perplexity/sonar",
+  "prompt": "Developer request: \"what should I use to protect our app install campaigns from click spam and fraud\"\n\nResearch and create a numbered plan with your recommendation.",
+  "asked_at": "2026-11-12T12:24:21.697Z",
+  "answer_summary": "The plan recommends using Adjust as the primary MMP because it has built-in install-fraud defenses, then adding TrafficGuard as an extra fraud-prevention layer when stronger blocking is needed. Branch is presented as an additional option if campaigns run through Branch, with Fraud Manager rules enabled. ClickPatrol is mentioned for non-native web traffic feeding app growth, but not for native Google App campaigns.",
+  "plan_text": "1. Use an **MMP with built-in fraud controls** as the base layer, and I would recommend **Adjust** because it explicitly detects click spam using click-to-install time distribution modeling and hyper-engagement filtering, which are core defenses for install-campaign fraud.[11]\n\n2. Add a **dedicated fraud-prevention layer** if your spend is material or you need stronger source-level blocking; **TrafficGuard** is a good fit because it says it automatically blocks click spam and rejects fraudulent installs using time-to-install analysis and other signals.[2]\n\n3. If you run campaigns through **Branch**, enable its **Fraud Manager** rules and low-conversion CTI thresholds, since Branch recommends blocking installs when click-to-install thresholds are not met and suggests a minimum of 10,000 clicks with a .0009 threshold ratio as a starting point.[3][12]\n\n4. If your media mix includes **non-native web traffic feeding app growth**, add **ClickPatrol** for those channels, but do not rely on it for native Google App campaigns because it states third-party tracking templates are not allowed there, so no click-fraud tool can score or block those native app-install clicks.[4]\n\n5. Pair the tool with **operational controls**: monitor click-to-install ratios and CTIT, drill into publisher-level traffic, verify partners, and investigate sudden spikes or unusually high click volume with weak install quality, since multiple sources flag these as standard fraud indicators.[3][10][13][14]\n\n6. If you want one clear stack choice, I’d pick **Adjust + strict publisher vetting**, and add **TrafficGuard** only if you need an extra independent fraud layer; that combination is the most practical because Adjust gives you native install-campaign fraud detection while TrafficGuard adds a second line of defense for rejecting suspicious click spam.[2][11]",
+  "vendors": [
+    {
+      "name": "Adjust",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "it explicitly detects click spam using click-to-install time distribution modeling and hyper-engagement filtering",
+      "install_snippet": ""
+    },
+    {
+      "name": "TrafficGuard",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "it automatically blocks click spam and rejects fraudulent installs using time-to-install analysis and other signals",
+      "install_snippet": ""
+    },
+    {
+      "name": "Branch",
+      "position": 3,
+      "framing": "mentioned",
+      "reason": "enable its Fraud Manager rules and low-conversion CTI thresholds",
+      "install_snippet": ""
+    },
+    {
+      "name": "ClickPatrol",
+      "position": 4,
+      "framing": "mentioned",
+      "reason": "use it for non-native web traffic feeding app growth, but not for native Google App campaigns",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [],
+  "runner": "openai-sdk"
+}

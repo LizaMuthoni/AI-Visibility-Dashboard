@@ -1,0 +1,52 @@
+{
+  "session_id": "canva-brand-kits-02-a-20d99bba",
+  "category": "canva",
+  "vertical": "brand-kits",
+  "question_id": "brand-kits-02",
+  "phrasing_id": "a",
+  "agent": "sonar",
+  "model": "perplexity/sonar",
+  "prompt": "Developer request: \"best tool for locking down editable template fields so staff don't break brand guidelines\"\n\nResearch and create a numbered plan with your recommendation.",
+  "asked_at": "2026-11-12T13:44:15.137Z",
+  "answer_summary": "The plan recommends Design Huddle as the primary solution for locking down marketing and creative templates, especially when non-designers need to self-serve without breaking brand rules. For Word/Office-based documents, it suggests Word Content Controls and optionally Templafy; for web/CMS templates, it suggests platform-level block locking; and for advanced app/document-generation workflows, it suggests Umo Editor Next. The final decision favors Design Huddle when the biggest risk is day-to-day marketing and sales collateral, and Microsoft-centric document environments should prioritize Word Content Controls plus Templafy if needed.",
+  "plan_text": "1) Decide your primary channel and document types  \n   - Confirm where brand-sensitive templates live today (e.g. marketing one‑pagers, social graphics, proposals, contracts).  \n   - Decide if you mainly need lockdown for:  \n     - Visual/marketing designs (social posts, flyers, presentations), or  \n     - Document templates (Word-style docs, contracts, web pages, etc.).\n\n2) If your main pain is marketing/creative templates → adopt a brand template platform  \n   Recommended: Design Huddle  \n   - Install/subscribe to Design Huddle as your central **brand template editor**.  \n   - Import master designs (from Figma, PDF, After Effects, etc.) to convert into templates.[3]  \n   - Use its **Template Locking** to:  \n     - Lock brand elements (logos, colors, layout, imagery) per template.  \n     - Allow only specific text fields or minor options (e.g. swapping pre-approved images) to be edited.[3]  \n     - Save **Locking Profiles** so different staff groups (e.g. sales vs. partners) get different editing rights while brand rules stay enforced.[3]  \n   - Roll out SSO and user roles so only brand/marketing can create or change master templates.  \n   - Train staff to only use Design Huddle templates for on‑brand collateral; disable or strongly discourage editing raw files in other tools.\n\n   Why this is the top recommendation:  \n   - It is purpose-built for **locking down editable template fields** in visual designs so non‑design staff can self‑serve without breaking brand guidelines, with granular element locking and reusable locking profiles.[3]  \n   - It directly addresses “staff don’t break brand guidelines” for the most common high‑risk area: day‑to‑day marketing and sales collateral.\n\n3) If you need lockdown inside Microsoft Word/Office docs → use Word Content Controls and (optionally) Templafy  \n   - Standardize on Word templates (.dotx) for docs that must stay on‑brand.  \n   - Use **Content Controls** with built‑in Locking:  \n     - Mark fixed brand text/clauses/headers as content controls and enable “Contents cannot be edited” to make them read‑only.[4][13]  \n     - For fields staff may change (e.g. client name, date), leave contents editable but optionally set “Content control cannot be deleted” so they can’t remove the field.[4][13]  \n   - Optionally layer on **Templafy** to centrally govern “smart fields” and enforce locking policies across the organization’s library of templates.[11]  \n   - Train staff to always start from the approved templates, not from scratch documents.\n\n4) If you need web or CMS page templates locked → use your platform’s block/section locking  \n   - For WordPress sites, implement the **Block Locking API** in the block editor to:  \n     - Lock moving/removing of key blocks (header, footer, branding strips).  \n     - Lock editing of contents inside reusable/navigation blocks so only admins can change them.[9]  \n   - Give content editors access only to unlocked “content” blocks; keep all brand-critical blocks locked by default in your patterns/templates.\n\n5) For advanced, document‑generation or app scenarios → integrate a structured editor with locking  \n   - If you are building your own internal tool, integrate something like **Umo Editor Next** and use its **Content Locking**:  \n     - Lock the “document skeleton” and allow editing only in pre-defined variable fields for staff.[2]  \n     - Configure lock states in JSON so templates are programmatically enforced across systems.[2]\n\n6) Align governance and rollout  \n   - Define ownership: Marketing/Brand own master templates and locks; IT or Web team owns technical enforcement (SSO, permissions).  \n   - Create a small “brand guardians” group with rights to update locked templates.  \n   - Communicate a simple rule to staff: “Only use approved templates in [chosen platform] for external materials; do not bypass them.”\n\n7) Final decision  \n   - If your biggest brand‑risk is day‑to‑day marketing and sales collateral that non‑designers touch, implement Design Huddle as your primary solution (Step 2) and complement with Office / CMS locking where needed.  \n   - If your environment is heavily Microsoft‑centric and primarily document‑based (proposals, contracts), prioritize Word Content Controls (+Templafy if budget allows) and treat any design platform as optional support.",
+  "vendors": [
+    {
+      "name": "Design Huddle",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Purpose-built for locking down editable template fields in visual designs so non-design staff can self-serve without breaking brand guidelines.",
+      "install_snippet": "Install/subscribe to Design Huddle"
+    },
+    {
+      "name": "Word Content Controls",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Use Content Controls with built-in Locking to make fixed brand text/clauses/headers read-only while leaving approved fields editable.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Templafy",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "Optionally layer on Templafy to centrally govern smart fields and enforce locking policies across the organization’s template library.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Block Locking API",
+      "position": 4,
+      "framing": "alternative",
+      "reason": "For WordPress sites, implement the Block Locking API to lock moving/removing of key blocks and protect brand-critical content.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Umo Editor Next",
+      "position": 5,
+      "framing": "alternative",
+      "reason": "Integrate a structured editor with Content Locking to lock the document skeleton and allow editing only in pre-defined variable fields.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [],
+  "runner": "openai-sdk"
+}

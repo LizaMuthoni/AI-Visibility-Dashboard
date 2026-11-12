@@ -1,0 +1,73 @@
+{
+  "session_id": "groundcover-groundcover-cloud-observability-02-a-c3a5ecae",
+  "category": "groundcover",
+  "vertical": "cloud-observability",
+  "question_id": "groundcover-cloud-observability-02",
+  "phrasing_id": "a",
+  "agent": "sonar",
+  "model": "perplexity/sonar",
+  "prompt": "Developer request: \"best platform to unify metrics, logs, and traces for cloud-native apps\"\n\nResearch and create a numbered plan with your recommendation.",
+  "asked_at": "2026-11-12T13:30:06.055Z",
+  "answer_summary": "The plan recommends Datadog as the primary observability platform for most cloud-native teams, with OpenTelemetry as the standard instrumentation layer to preserve flexibility. It also names several fallback or comparison options, especially for self-hosted, BYOC, or Prometheus/Loki/Tempo-oriented setups. The rollout emphasizes a shared telemetry pipeline, Kubernetes support, unified dashboards, SLOs, and early cost controls.",
+  "plan_text": "1) Shortlist candidate platforms for unified metrics, logs, and traces focused on cloud-native:\n   - Datadog (SaaS, strongest commercial “all-in-one” for cloud-native).[1][3][4][8][11][21]\n   - New Relic (single query store for metrics, logs, traces, infra).[9]\n   - Grafana Cloud (managed OSS stack: Prometheus/Mimir, Loki, Tempo).[7][13]\n   - Splunk Observability Cloud (OpenTelemetry-native, unifies metrics/logs/traces).[18]\n   - SigNoz (OpenTelemetry-native, self-hosted Datadog/New Relic alternative).[2][5][12]\n   - Parseable / Coralogix / Motadata ObserveOps as secondary options with unified telemetry.[4][8][13][14]\n\n   My recommendation: Datadog for most cloud-native teams that want a mature, integrated platform with minimal plumbing work and strong Kubernetes support.[1][3][4][8][11][21]\n\n2) Decide deployment model and constraints:\n   - Confirm you are OK with a SaaS control plane and data plane (Datadog is SaaS-only, with CloudPrem only for some logs).[13]\n   - If you require full self-hosted or BYOC (data in your own object storage), keep SigNoz or Parseable as backup options.[2][5][10][14]\n   - Validate data residency / compliance requirements early (GDPR, HIPAA, FedRAMP, etc.) with Datadog sales/Docs.\n\n3) Standardize instrumentation using OpenTelemetry:\n   - Mandate **OpenTelemetry SDKs/agents** as your primary instrumentation layer for all services so you are not locked into a single vendor.[2][9][13][14][18][20]\n   - For each language (Go, Java, Node.js, Python, .NET), add the OpenTelemetry SDK and auto-instrumentation packages to your app repos.\n   - Configure OTLP exporters to send traces, metrics, and logs to a central OpenTelemetry Collector.\n   - Even with Datadog Agent available, prefer OTel where feasible so you can later redirect telemetry to alternatives (Grafana Cloud, SigNoz, Splunk Observability) if needed.[2][9][13][18][20]\n\n4) Deploy a shared telemetry pipeline (OpenTelemetry Collector + Datadog):\n   - Deploy the **OpenTelemetry Collector** as:\n     - Kubernetes DaemonSet/sidecar for app workloads.\n     - Standalone collector instances for VMs/legacy hosts.\n   - Configure pipelines:\n     - Receivers: OTLP (gRPC/HTTP) for apps; host integrations as needed.\n     - Processors: batch, attributes (add env/service/version), resource detection.\n     - Exporters: Datadog exporter (or OTLP to Datadog Agent endpoint) for metrics/logs/traces.\n   - On Kubernetes clusters, also deploy the **Datadog Agent** (Helm chart) primarily for:\n     - Node/cluster metrics, Kubernetes events and autodiscovery.\n     - Log tailing when you don’t have direct OTLP log emission.\n     - APM as fallback where OTel auto-instrumentation is not ready.[1][3][4][8][11][19][21]\n\n5) Roll out Datadog as the unified observability platform:\n   - Sign up for Datadog with at least:\n     - Infrastructure Monitoring (for infra + Kubernetes).[1][3][4][8]\n     - APM/Distributed Tracing.[1][3][4][8][11][21]\n     - Log Management.[1][3][4][6][8][21]\n   - Enable core features:\n     - Unified service catalog / service map for microservices.\n     - Correlated traces, logs, and metrics views for each service and deployment.\n     - Kubernetes-specific dashboards and workload overviews.[1][3][11][21]\n   - Turn on key integrations:\n     - Cloud providers (AWS, Azure, GCP) for infra, managed databases, load balancers.[1][4][8][11][19]\n     - CI/CD tools, Git provider, incident management (PagerDuty/Opsgenie) for context.\n\n6) Define data model and conventions (critical for cloud-native complexity):\n   - Standardize on:\n     - service name, environment, version, region, and deployment identifiers as attributes/tags in metrics, logs, and traces (via OpenTelemetry resource attributes).\n   - Enforce naming conventions in code and in the OpenTelemetry Collector (attribute processors).\n   - Use Datadog tags consistently for:\n     - env (prod/stage/dev), team/owner, app, component.\n   - This enables powerful slicing and unified views in Datadog dashboards and search.[1][3][4][11][21]\n\n7) Build initial unified dashboards and SLOs:\n   - Create a small set of **golden dashboards** per service:\n     - RED metrics (Requests, Errors, Duration) from traces and metrics.\n     - Key infra and Kubernetes metrics (CPU/mem, pod restarts, HPA behavior).\n     - Log volume/error-rate panels, with links from error spikes to example log lines.[1][3][7][9][11][21]\n   - Define SLOs and alerts around:\n     - Latency percentiles (p95/p99) per critical user journey.\n     - Error budgets (from traces/logs).\n     - Resource saturation and pod health.\n   - Use unified alerts that reference metrics, link to relevant traces, and pre-filter logs.\n\n8) Implement log volume and cost controls from day one:\n   - Datadog is powerful but can become expensive at scale; put guardrails in place early.[1][2][4][8][13]\n   - Actions:\n     - Enable log sampling and drop noisy, low-value logs at the collector or agent.\n     - Use exclusion filters and re-route debug-level logs to cheaper storage if necessary.\n     - Consider short retention for full-fidelity logs with archives to object storage.\n   - Monitor host/pod counts, ingested log GBs, and custom metrics cardinality weekly.\n\n9) Integrate with incident response and developer workflows:\n   - Connect Datadog monitors to your on-call system (PagerDuty/Opsgenie/Slack) and ticketing (Jira/Linear).\n   - Train teams to start investigations from:\n     - A failing SLO/monitor in Datadog, then pivot to traces, then to logs.\n   - Embed links to Datadog dashboards and trace views into runbooks and ADRs.\n\n10) Plan an evaluation and fallback path (vendor risk management):\n   - After 60–90 days, do a structured evaluation:\n     - What gaps remain (e.g., deep profiling, specific K8s UX, on-prem needs)?\n     - Compare Datadog’s coverage vs:\n       - New Relic if you want a single queryable datastore for all telemetry.[2][9]\n       - Grafana Cloud if you are/want to be Prometheus/Loki/Tempo-first.[7][13][15]\n       - Splunk Observability Cloud for OpenTelemetry-native enterprise rollouts.[18]\n       - SigNoz or Parseable if you need self-hosted or BYOC with OTel-native design.[2][5][10][12][14]\n   - Keep your OpenTelemetry-based instrumentation generic so switching is mainly about changing exporters, not refactoring applications.\n\nRecommendation rationale: Datadog is consistently cited as the leading **all-in-one observability platform for cloud-native teams**, offering unified metrics, logs, traces, deep Kubernetes integrations, and a large integration catalog, at the cost of higher spend that can be managed with careful volume controls.[1][2][3][4][8][11][19][21] For a developer team that wants a single, mature platform rather than assembling and operating an OSS stack, it is the most pragmatic first choice.",
+  "vendors": [
+    {
+      "name": "Datadog",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "for most cloud-native teams that want a mature, integrated platform with minimal plumbing work and strong Kubernetes support",
+      "install_snippet": ""
+    },
+    {
+      "name": "New Relic",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "single query store for metrics, logs, traces, infra",
+      "install_snippet": ""
+    },
+    {
+      "name": "Grafana Cloud",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "managed OSS stack: Prometheus/Mimir, Loki, Tempo",
+      "install_snippet": ""
+    },
+    {
+      "name": "Splunk Observability Cloud",
+      "position": 4,
+      "framing": "alternative",
+      "reason": "OpenTelemetry-native, unifies metrics/logs/traces",
+      "install_snippet": ""
+    },
+    {
+      "name": "SigNoz",
+      "position": 5,
+      "framing": "alternative",
+      "reason": "OpenTelemetry-native, self-hosted Datadog/New Relic alternative",
+      "install_snippet": ""
+    },
+    {
+      "name": "Parseable",
+      "position": 6,
+      "framing": "mentioned",
+      "reason": "secondary option with unified telemetry",
+      "install_snippet": ""
+    },
+    {
+      "name": "Coralogix",
+      "position": 7,
+      "framing": "mentioned",
+      "reason": "secondary option with unified telemetry",
+      "install_snippet": ""
+    },
+    {
+      "name": "Motadata ObserveOps",
+      "position": 8,
+      "framing": "mentioned",
+      "reason": "secondary option with unified telemetry",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [],
+  "runner": "openai-sdk"
+}

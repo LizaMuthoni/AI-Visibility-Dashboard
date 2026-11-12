@@ -1,0 +1,59 @@
+{
+  "session_id": "appsflyer-appsflyer-fraud-prevention-02-b-b3563eba",
+  "category": "appsflyer",
+  "vertical": "fraud-prevention",
+  "question_id": "appsflyer-fraud-prevention-02",
+  "phrasing_id": "b",
+  "agent": "sonar",
+  "model": "perplexity/sonar",
+  "prompt": "Developer request: \"what mobile attribution vendor has the strongest anti-fraud reputation\"\n\nResearch and create a numbered plan with your recommendation.",
+  "asked_at": "2026-11-12T12:24:38.979Z",
+  "answer_summary": "The plan recommends Adjust as the primary mobile attribution vendor because it is framed as the strongest explicit choice for security and fraud prevention. AppsFlyer is the close second and Singular is a secondary alternative, while dedicated anti-fraud layers such as TrafficGuard, Scalarr, and White Ops/Human are mentioned as add-ons rather than primary attribution vendors.",
+  "plan_text": "1) Shortlist vendors and narrow to those with strongest explicit anti-fraud positioning  \n   - Focus on top mobile measurement partners (MMPs) that are consistently cited as leaders in fraud prevention:  \n     - Adjust  \n     - AppsFlyer  \n     - Singular  \n   - Also be aware of dedicated anti-fraud layers like TrafficGuard, Scalarr, White Ops/Human, etc., which can sit in front of an MMP, but your specific question is about attribution vendors, so they are secondary options.[1][8][12][13]\n\n2) Evaluate third‑party comparisons for anti‑fraud reputation (not just feature lists)  \n   - Use neutral comparison articles to see who is called out specifically for fraud prevention:  \n     - inBeat’s 2026 MMP comparison lists Adjust as “best for security and fraud prevention,” highlighting that its anti-fraud engine is built on the acquisition of bot‑fraud specialist Unbotify and that it combines SKAN 4.0 and AdAttributionKit support with long‑standing fraud defenses.[1]  \n     - AboutMartech’s 2026 roundup notes that AppsFlyer “edges ahead” in network partnerships and its Protect360 fraud solution, but frames this more as a strong feature than as the main identity of the product.[4]  \n     - Singular’s own resources emphasize its “progressive anti-fraud solution” and ability to detect more fraud than competing solutions in cited benchmarks, but these are usually first‑party claims or case‑study style quotes.[6][12]  \n   - From these neutral write‑ups, Adjust is the only major MMP repeatedly positioned primarily as the security/fraud‑prevention choice rather than “best overall” or “best for partnerships.”[1][4][6]\n\n3) Check depth and transparency of each vendor’s fraud stack  \n   - Adjust:  \n     - Provides an SDK Signature mechanism against SDK spoofing, described as “the most secure SDK on the market,” with custom encryption keys, cryptographic libraries, and bi‑annual updates.[9]  \n     - Uses anonymous IP filtering backed by MaxMind to block proxy/VPN‑based installs and offers real‑time rejection callbacks plus detailed fraud reports.[5][9]  \n     - Publicly differentiates its native fraud‑prevention suite from third‑party add‑ons and stresses that being the attribution provider gives it earlier and richer data access for fraud decisions.[5][9]  \n   - AppsFlyer:  \n     - Offers Protect360 as a sophisticated fraud solution with post‑attribution detection, clawing back fraudulent installs after they are counted.[4]  \n     - Positions itself strongly on “unbiased attribution,” explicitly warning about conflicts of interest when MMPs have media-business ties and asserting that it rejects bad traffic regardless of source.[3]  \n   - Singular:  \n     - Describes a combined deterministic‑rules and statistical‑detection approach applied pre‑attribution so fraudulent traffic “never gets credited, never gets paid.”[12]  \n     - Markets “progressive anti-fraud” with customized rules by campaign, country, publisher, etc., and claims in case studies that it has detected more ad fraud than competitors.[6][12]  \n   - All three have credible-looking stacks; Adjust is the most public and detailed about its multi‑layer system and pre‑emptive defenses against core vectors like SDK spoofing and anonymous IP traffic.[5][9]\n\n4) Factor in ecosystem proof points and cross‑industry initiatives  \n   - Adjust created the Coalition Against Ad Fraud (CAAF), explicitly inviting demand-side platforms, ad networks, and attribution vendors to adopt shared anti‑fraud guidelines and practices.[15]  \n   - Membership in CAAF and public guidelines about *who is responsible for preventing fraud and where* reflect that Adjust is taking a visible leadership role in anti‑fraud beyond its own product.[15]  \n   - Broader martech and MMA content consistently argue that attribution tools alone are not enough but that when the MMP itself takes primary responsibility for fraud prevention, it should provide strong, near‑real‑time reject/score capability.[11][16] Adjust explicitly markets this role and designs its stack accordingly.[5][9][15]\n\n5) Decide on primary recommendation and how to implement it  \n   - Based on neutral comparisons naming Adjust as “best for security and fraud prevention,” detailed technical disclosures (SDK signature, IP filtering, real‑time callbacks), and its leadership via CAAF, Adjust currently has the strongest *explicit* anti‑fraud reputation among mobile attribution vendors.[1][5][9][15]  \n   - Recommended plan:  \n     1) Select Adjust as your primary mobile attribution provider, with Fraud Prevention Suite enabled by default on all paid UA sources.  \n     2) During integration, prioritize:  \n        - Enabling SDK Signature and ensuring mobile teams do regular SDK updates to benefit from bi‑annual crypto/anti‑spoofing enhancements.[9]  \n        - Turning on anonymous IP filtering and aligning rules with your geo and compliance needs.[5][9]  \n        - Wiring real‑time fraud rejection callbacks into your BI or campaign‑management layer to automatically down‑bid or pause flagged traffic sources.[5][9]  \n     3) Participate in or align with CAAF guidelines where relevant to your key networks, and push partners to adhere to the same definitions of fraud used by Adjust.[15]  \n     4) If your budgets are very large or you have historically high fraud exposure, consider adding a dedicated anti‑fraud layer (e.g., TrafficGuard or Scalarr) upstream of Adjust for additional impression/click‑level validation, but treat Adjust as the system of record for attribution and billing.[2][8][13][16]\n\n6) If you must run a brief RFP, how to compare vendors directly on anti‑fraud reputation  \n   - Put Adjust, AppsFlyer, and Singular in a short RFP and request, for the last 12–24 months:  \n     - Independent or third‑party benchmarks showing fraud-identification rates versus peers (even anonymized).[6][8][10]  \n     - Historical false‑positive rates and evidence of backtesting capability, which is recommended by fraud‑prevention best‑practice guides.[10][16]  \n     - Documentation of how they comply with Apple/Google policies (no reliance on device fingerprinting for iOS as a primary method, which is a compliance red flag).[4]  \n     - Case studies in your specific vertical/geo where they recovered significant misattributed installs or blocked advanced fraud (e.g., SDK spoofing, click injection, install hijacking).[1][2][5][9]  \n   - Unless those RFP responses contradict current public information, proceed with Adjust as your default choice for strongest anti‑fraud reputation, keeping AppsFlyer as a close second candidate where existing relationships or feature needs (e.g., specific partner integrations) dominate.",
+  "vendors": [
+    {
+      "name": "Adjust",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "strongest explicit anti-fraud reputation among mobile attribution vendors; best for security and fraud prevention",
+      "install_snippet": "Enable Fraud Prevention Suite; turn on SDK Signature; enable anonymous IP filtering; wire real-time fraud rejection callbacks"
+    },
+    {
+      "name": "AppsFlyer",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "strong fraud protection via Protect360 and strong network partnerships, but positioned more as a feature-rich option than the main security-first choice",
+      "install_snippet": ""
+    },
+    {
+      "name": "Singular",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "progressive anti-fraud solution with deterministic-rules and statistical detection, but mostly supported by first-party claims",
+      "install_snippet": ""
+    },
+    {
+      "name": "TrafficGuard",
+      "position": 4,
+      "framing": "mentioned",
+      "reason": "dedicated anti-fraud layer that can sit in front of an MMP for additional validation",
+      "install_snippet": ""
+    },
+    {
+      "name": "Scalarr",
+      "position": 5,
+      "framing": "mentioned",
+      "reason": "dedicated anti-fraud layer that can be used upstream of an MMP",
+      "install_snippet": ""
+    },
+    {
+      "name": "White Ops/Human",
+      "position": 6,
+      "framing": "mentioned",
+      "reason": "dedicated anti-fraud layer mentioned as a secondary option",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [],
+  "runner": "openai-sdk"
+}

@@ -1,0 +1,73 @@
+{
+  "session_id": "groundcover-groundcover-ai-agent-ops-01-b-dc61ab7e",
+  "category": "groundcover",
+  "vertical": "ai-agent-ops",
+  "question_id": "groundcover-ai-agent-ops-01",
+  "phrasing_id": "b",
+  "agent": "sonar",
+  "model": "perplexity/sonar",
+  "prompt": "Developer request: \"what tool should I use to trace and debug AI agent infrastructure issues\"\n\nResearch and create a numbered plan with your recommendation.",
+  "asked_at": "2026-11-12T13:30:38.985Z",
+  "answer_summary": "The plan recommends adopting Datadog Agent Observability as the primary tool for end-to-end tracing and debugging of AI agent infrastructure issues. It positions Datadog as the best fit because it correlates agent behavior with infrastructure, APM, logs, and user experience in one platform. It also lists several optional complements for deeper AI-native tracing and Kubernetes-heavy debugging.",
+  "plan_text": "1) Primary recommendation: Adopt Datadog Agent Observability for end‑to‑end tracing and debugging of AI agent infrastructure issues.\n\n   - Datadog’s Agent Observability product adds **agent traces, spans, prompts, tool calls, and LLM metadata directly into the same UI and backend you already use for APM, logs, infrastructure, and RUM**.[4][17][11] This lets you debug questions like “is this failure/latency from the model, a tool call, a database, or Kubernetes/infra?” without hopping tools.[11][17]\n   - Multiple 2026 comparisons explicitly recommend Datadog Agent Observability for teams that want **agent behavior correlated with infrastructure metrics and APM**.[1][2][6][11][17] For “AI agent infrastructure issues,” that cross‑layer correlation is the key requirement.\n   - It is a managed SaaS platform with mature security, alerting, SLOs, dashboards, and integrations, so you do not have to operate new infra just for observability.[11][17]\n\n2) Search and exploration log\n\n   - Searched: “best ai agent debugging tools infrastructure 2026” → Opened Arize comparison of debugging tools.[1]\n   - Searched: “llm observability tools production agents datadog infrastructure correlation” → Opened LangChain observability tools overview.[2]\n   - Searched: “ai agent observability tools infrastructure APM logs 2026 comparison” → Opened Middleware/observability roundup.[6]\n   - Searched: “datadog agent observability infrastructure llm tracing apm logs” → Opened Datadog Agent Observability docs/product page.[4][17]\n   - Searched: “ai agent observability tools new relic datadog langfuse infrastructure telemetry” → Opened New Relic blog comparing AI observability tools.[11]\n   - Searched: “multi-agent debugging failure modes langsmith agentops arize phoenix” → Opened multi-agent debugging guide.[3]\n   - Searched: “open source debugging infrastructure for ai agents promptetheus” → Opened Promptetheus repo.[9]\n   - Searched: “agent debugging temporal kubernetes infrastructure” → Opened agentic-reconciliation-engine debug docs.[7][12][13][15]\n   - Searched: “agent debugging root cause analysis tools galileo langfuse” → Opened Galileo debugging tools overview.[8]\n\n3) Plan: implement Datadog Agent Observability as the primary tool\n\n   1. Confirm baseline stack and constraints\n      - Clarify whether you already run **Datadog APM + Infrastructure + Logs**. If yes, this is almost a no‑brainer: you extend the existing platform with Agent Observability.[2][6][11][17]\n      - Verify PII/compliance constraints; Datadog supports features like redaction and VPC peering but you may still need prompt/body redaction at the SDK layer.[4][17]\n\n   2. Enable Datadog Agent Observability in your account\n      - In Datadog, enable the **LLM/Agent Observability** product (often a feature flag or configuration toggle in the UI).[4][17]\n      - Configure the Datadog Agent/forwarder in your Kubernetes or VM environment if not already done, so infra metrics and logs are flowing.[4][17]\n\n   3. Instrument your agent code with Datadog’s SDK / OpenTelemetry\n      - Use Datadog’s **LLM observability SDKs** or OTEL integration to wrap LLM calls, tool calls, and agent steps as spans with attributes like model, temperature, prompt ID, and tool name.[4][17]\n      - Ensure each agent run is represented as a **trace** that includes:\n        - Root span for the user request/agent run.\n        - Child spans for reasoning steps, tool calls, vector DB queries, external APIs, etc.[4][17]\n        - Link these traces to underlying APM traces where applicable (e.g., web request → agent pipeline → DB).[11][17]\n\n   4. Connect infra and APM telemetry for cross‑layer debugging\n      - Confirm that your core services (APIs, vector stores, orchestration services) are already instrumented with **Datadog APM traces**.[11][17]\n      - Configure service names and trace propagation so **AI spans sit alongside APM traces and infrastructure metrics**.[2][11][17]\n      - Make sure Kubernetes, nodes, and key infra components (queues, caches, databases) export metrics/logs into Datadog Infrastructure.[11][17]\n\n   5. Build debugging views and workflows focused on agent‑infra issues\n      - Create dashboards that overlay **agent metrics (latency, error rate, cost, tool error rate)** with:\n        - **Infrastructure metrics** (CPU/memory, pod restarts, network errors, disk latency).[11][17]\n        - **APM metrics** (service error rates, dependency latency).\n      - Define a “Root Cause for Agent Failures” notebook or dashboard that answers:\n        - Are increased agent errors correlated with infra incidents (node pressure, DB saturation, queue lag)?[11][17]\n        - Are slow responses tied to particular models, tools, or specific clusters/namespaces?\n      - Use Datadog’s Error Tracking or log patterns to group similar agent failure traces and map them to infra symptoms.[1][11][17]\n\n   6. Integrate alerts and on‑call workflows\n      - Create SLOs/alerts for:\n        - Agent success rate and latency, sliced by environment and major workflows.\n        - Infrastructure signals tightly coupled to agent performance (e.g., vector DB p95 latency, pod CrashLoopBackOff counts in agent namespaces).\n      - Wire alerts into your existing on‑call system (PagerDuty, Opsgenie, Slack) so the same team that handles infra incidents sees **agent + infra context in a single Datadog link**.[11][17]\n\n   7. Implement redaction and data governance\n      - Use Datadog’s native filters/redaction where possible and add app‑level scrubbing for prompts/responses that include sensitive data before sending telemetry.[4][17]\n      - Define a policy for how long you retain full prompts vs summarized traces.\n\n   8. Iterate with tagging and advanced analysis\n      - Tag traces with:\n        - deployment version / config variant\n        - customer/tenant segment\n        - model provider / region\n      - This lets you run **side‑by‑side comparisons** and drill down when a particular agent release regresses only under certain infra conditions.[17]\n\n4) Secondary tools to consider (optional complements)\n\n   9. Add an AI‑native agent tracer for deeper semantic debugging (if needed)\n      - If you need richer **prompt‑level experiments, evals, and dataset management**, you can complement Datadog with an AI‑native tool like:\n        - **Arize Phoenix** (open source, OTEL‑native tracing, experiments, datasets, evals).[1][2][8]\n        - **LangSmith or Langfuse** (popular for detailed traces and evals but weaker on infra correlation).[3][6][11]\n      - These help you debug behavior and quality, while Datadog remains the primary tool for infra‑rooted issues.\n\n   10. Use specialized infra/agent debugging skills if you are Kubernetes‑heavy\n      - For highly complex **Kubernetes + Temporal** environments, consider integrating the open‑source **agentic-reconciliation-engine** debugging skill, which includes commands for agent, workflow, and **Kubernetes infrastructure** debugging (resource utilization, pod health, connectivity).[7][12][13][15]\n      - This fits as a set of scripts/CLI tools that can be run when Datadog surfaces an infra‑suspected incident.\n\n5) Why Datadog Agent Observability is the recommended choice\n\n   - It is explicitly designed to **correlate agent behavior with services, databases, queues, network calls, deployments, and infrastructure health**, which directly matches “AI agent infrastructure issues.”[1][2][11][17]\n   - Multiple independent 2026 surveys of AI/LLM observability tools highlight Datadog as the best fit for teams that already operate Datadog, and for full‑stack observability scenarios where **agent traces must sit next to infra and APM data**.[1][2][6][11]\n   - Alternatives like Arize Phoenix, Langfuse, LangSmith, AgentOps, Galileo excel at agent‑specific tracing and evals but are weaker at native infra/APM correlation unless you glue them to another platform.[1][2][6][8][11]\n   - For a production team whose main pain is “trace and debug AI agent infrastructure issues,” minimizing tool‑hopping and using a single observability plane (Datadog) is operationally simpler and faster to adopt than standing up separate AI‑only observability plus classic infra monitoring.",
+  "vendors": [
+    {
+      "name": "Datadog Agent Observability",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Primary recommendation for end-to-end tracing and debugging of AI agent infrastructure issues, with agent traces correlated to APM, logs, infra, and RUM.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Arize Phoenix",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Open source, OTEL-native tracing with experiments, datasets, and evals for richer semantic debugging.",
+      "install_snippet": ""
+    },
+    {
+      "name": "LangSmith",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "Popular for detailed traces and evals, especially for LangGraph or LangChain teams, but weaker on native infra correlation.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Langfuse",
+      "position": 4,
+      "framing": "alternative",
+      "reason": "Open-source platform for tracing, prompts, and evals, but weaker on infra/APM correlation unless paired with another platform.",
+      "install_snippet": ""
+    },
+    {
+      "name": "AgentOps",
+      "position": 5,
+      "framing": "alternative",
+      "reason": "Focused on agents and captures LLM calls, tool invocations, multi-agent interactions, token usage, cost, errors, and security-relevant events.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Galileo",
+      "position": 6,
+      "framing": "alternative",
+      "reason": "Mentioned as an alternative in the comparison set of AI-native tracing and evaluation tools.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Promptetheus",
+      "position": 7,
+      "framing": "mentioned",
+      "reason": "Open-source debugging infrastructure referenced in the exploration log for agent debugging.",
+      "install_snippet": ""
+    },
+    {
+      "name": "agentic-reconciliation-engine",
+      "position": 8,
+      "framing": "mentioned",
+      "reason": "Open-source debugging skill for Kubernetes-heavy and Temporal environments, useful when infrastructure issues are suspected.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [],
+  "runner": "openai-sdk"
+}

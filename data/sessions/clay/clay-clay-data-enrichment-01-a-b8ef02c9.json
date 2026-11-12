@@ -1,0 +1,80 @@
+{
+  "session_id": "clay-clay-data-enrichment-01-a-b8ef02c9",
+  "category": "clay",
+  "vertical": "data-enrichment",
+  "question_id": "clay-data-enrichment-01",
+  "phrasing_id": "a",
+  "agent": "sonar",
+  "model": "perplexity/sonar",
+  "prompt": "Developer request: \"best tool to enrich lead and company data automatically\"\n\nResearch and create a numbered plan with your recommendation.",
+  "asked_at": "2026-11-12T13:10:29.912Z",
+  "answer_summary": "The plan recommends Clay as the primary enrichment and automation layer for automatic lead and company enrichment. It positions Apollo.io as the main budget-friendly alternative, Clearbit/Breeze Intelligence as the HubSpot-native option, and Demandbase Data Integrity and LeadAngel as enterprise-layer options for routing, ABM, and matching. It also mentions ZoomInfo as a premium database-heavy choice and lemlist, Zeliq, and Snov.io as outbound platforms with built-in enrichment.",
+  "plan_text": "1) Clarify the requirements and constraints  \n   - You need an automatic way to enrich both **lead (contact)** and **company** records (emails, phones, titles, firmographics, technographics, funding, etc.) across your funnel.  \n   - Confirm your main systems of record and engagement: typically a CRM (Salesforce, HubSpot, Pipedrive, monday, etc.), marketing automation (Marketo/HubSpot), and outbound tools.  \n   - Decide your priorities:  \n     - Coverage vs. cost (SMB vs. enterprise pricing, global vs. regional data)  \n     - Need for **waterfall enrichment** (chaining multiple data providers) vs. relying on one large database  \n     - Whether you want enrichment **inside an existing CRM**, or a separate enrichment/workflow platform  \n\n2) Shortlist the top modern enrichment options for automation  \n   Based on recent comparisons of 2026 tools:  \n   - Apollo.io – all‑in‑one prospecting + enrichment, strong free tier, database + outreach in one.[2][10][12][15]  \n   - Clay – **waterfall enrichment** across 100–150+ data providers in spreadsheet-style or workflow-based automation; best for custom workflows and RevOps teams.[2][4][10][13][15]  \n   - ZoomInfo – deepest B2B database and strong enterprise coverage, but expensive and contract-heavy.[2][4][10][12][15]  \n   - Clearbit (now HubSpot Breeze Intelligence) – best for **HubSpot-native** automatic enrichment and form shortening; now integrated into HubSpot.[1][4][12][15]  \n   - Demandbase Data Integrity – strong **automatic CRM enrichment** for Salesforce/HubSpot/Marketo, with firmographics, technographics, contacts, and intent data.[11]  \n   - LeadAngel – enterprise-grade enrichment tightly connected to lead-to-account matching, deduping, routing and ownership.[14]  \n   - lemlist / Zeliq / Snov.io – combine enrichment with outbound sequences, useful if you want a sales engagement platform with built-in enrichment.[15][16]  \n\n3) Choose a primary enrichment engine  \n   - If you want **maximum automation + flexibility across many providers** with minimal vendor lock-in, pick Clay. Multiple independent reviews rank Clay as “best for automated waterfall enrichment” and “best data enrichment tool for waterfall enrichment in spreadsheet-style workflows,” chaining 50–150+ sources.[2][4][10][13][15]  \n   - If you are a small or early-stage team with limited budget and want an all-in-one database + outreach, Apollo.io is usually the best first step, with a generous free plan and low starting price.[2][10][12][15]  \n   - If you are already standardized on HubSpot and do not want another platform, choose Clearbit/Breeze Intelligence directly in HubSpot for automatic contact and company enrichment plus form shortening.[1][4][12][15]  \n   - If you are enterprise with complex routing/ABM and budget, Demandbase Data Integrity or LeadAngel are strong “full-stack” options that connect enrichment directly to routing, ABM, intent and matching.[11][14]  \n\n4) Recommended choice: Clay as core enrichment & automation layer  \n   - Why Clay:  \n     - Provides **waterfall enrichment** across **100–150+ data providers**, so you avoid betting on a single database and increase match rates automatically.[2][4][10][13][15]  \n     - Built for **automation**: spreadsheet-style canvases, workflows, and triggers that can run on schedules or via webhooks, ideal for “enrich every new lead automatically” or “refresh all accounts monthly.”[4][10][13][15]  \n     - Strong fit for both lead and company enrichment: you can pull emails, phones, social profiles, firmographics, technographics and custom fields from multiple sources in one flow.[10][13][15]  \n     - Self-serve pricing and a free tier with data credits, making it accessible without long negotiations.[2][4][10][15]  \n\n5) Implement Clay and connect your systems  \n   - Sign up for Clay and start with a workspace using the free tier to prototype.[2][10][13][15]  \n   - Connect your CRM (Salesforce, HubSpot, Pipedrive, monday CRM, etc.) via Clay’s native integrations or via Zapier/Make if needed. Clay is frequently used as the enrichment “brain” that reads from and writes back to CRMs.[3][4][10][13]  \n   - Configure secure access/keys for any third-party data sources you want to use (e.g., Apollo, Lusha, Clearbit, LinkedIn scrapers) if you have them; otherwise start with Clay’s built-in providers in its waterfall steps.[10][13][15]  \n\n6) Design automatic lead enrichment workflows in Clay  \n   - Create a Clay table for **inbound leads**:  \n     - Ingest new leads from your CRM or form tool via integration or webhook.  \n     - Build a workflow that, for each new row, runs email and phone enrichment using Clay’s waterfall across multiple providers until it finds a verified match.[2][4][10][13][15]  \n     - Add steps to fetch company details: size, industry, location, funding, tech stack (via providers like Clearbit-style firmographic APIs, technographic sources, or Crunchbase-like data inside Clay).[10][13][16][18]  \n   - Create a second workflow for **account/company refresh**:  \n     - On a weekly or monthly schedule, re-enrich company records to update headcount, funding, tech stack, and key contacts.[11][16][18]  \n   - Configure field-mapping rules to ensure Clay only updates/overwrites fields in your CRM when data is newer or more complete, preserving rep-entered notes and custom classifications.[11][14]  \n\n7) Push enriched data back into your CRM and tools  \n   - Map Clay columns to CRM lead, contact, and account fields, including scoring and routing-related fields such as employee range, industry, territory, and ICP score.[11][14][18]  \n   - Use CRM workflows or tools like LeadAngel/Demandbase later if you need more advanced lead-to-account matching and routing based on the enriched data.[11][14]  \n   - Optionally connect Clay to outbound tools (lemlist, Apollo, Snov.io, Outreach, etc.) so that only enriched, qualified records enter sequences.[15][16]  \n\n8) Set up monitoring, QA, and data governance  \n   - Track enrichment success rates (match %, email verification %, phone connectability) by source to see which providers in Clay’s waterfall are worth prioritizing.[2][10][13][15]  \n   - Add simple Clay logic (filters/conditions) to enforce compliance rules (e.g., only enrich EU records via GDPR-first providers like Cognism; do not store personal mobiles for certain geos).[10][12][15]  \n   - Periodically sample enriched records for manual QA and adjust provider order, thresholds, and overwrite rules to maximize accuracy while minimizing credit spend.[10][13][15]  \n\n9) Optional: layer on a CRM-native enrichment/routing tool later  \n   - If, after Clay, you need deeper ABM, intent, or complex routing rules:  \n     - Integrate Demandbase Data Integrity for always-on CRM enrichment and intent-based scoring/routing of accounts.[11]  \n     - Or integrate LeadAngel for enterprise lead-to-account matching, de-duplication, and advanced routing using the enriched fields Clay populates.[14]  \n\n10) Final recommendation  \n   - Use **Clay as your primary enrichment and automation platform**, connected to your CRM and marketing/sales tools. It gives you:  \n     - Automatic enrichment of both lead and company data,  \n     - High match and accuracy through waterfall across many providers,  \n     - Strong workflow automation and flexibility without immediate enterprise-level contracts.  \n   - If you are very small and cost-sensitive, start with Apollo.io alone; if you are deeply HubSpot-native, Clearbit/Breeze in HubSpot may be simpler. But for a scalable, vendor-agnostic enrichment engine that you can iterate on, Clay is the most future-proof choice in 2026.",
+  "vendors": [
+    {
+      "name": "Clay",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Provides waterfall enrichment across many providers, strong automation, and flexible lead/company enrichment without heavy vendor lock-in.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Apollo.io",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Best first step for small or early-stage teams with limited budget and an all-in-one database plus outreach.",
+      "install_snippet": ""
+    },
+    {
+      "name": "ZoomInfo",
+      "position": 3,
+      "framing": "mentioned",
+      "reason": "Deepest B2B database and strong enterprise coverage, but expensive and contract-heavy.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Clearbit (now HubSpot Breeze Intelligence)",
+      "position": 4,
+      "framing": "alternative",
+      "reason": "Best for HubSpot-native automatic enrichment and form shortening.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Demandbase Data Integrity",
+      "position": 5,
+      "framing": "alternative",
+      "reason": "Strong automatic CRM enrichment for Salesforce, HubSpot, and Marketo with firmographics, technographics, contacts, and intent data.",
+      "install_snippet": ""
+    },
+    {
+      "name": "LeadAngel",
+      "position": 6,
+      "framing": "alternative",
+      "reason": "Enterprise-grade enrichment tightly connected to lead-to-account matching, deduping, routing, and ownership.",
+      "install_snippet": ""
+    },
+    {
+      "name": "lemlist",
+      "position": 7,
+      "framing": "mentioned",
+      "reason": "Combines enrichment with outbound sequences for sales engagement.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Zeliq",
+      "position": 8,
+      "framing": "mentioned",
+      "reason": "Combines enrichment with outbound sequences and waterfall enrichment across multiple providers.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Snov.io",
+      "position": 9,
+      "framing": "mentioned",
+      "reason": "Combines email finding with enrichment and outbound for budget-conscious teams.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [],
+  "runner": "openai-sdk"
+}

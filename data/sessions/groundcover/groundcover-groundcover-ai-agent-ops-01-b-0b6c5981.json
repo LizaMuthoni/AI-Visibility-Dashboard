@@ -1,0 +1,68 @@
+{
+  "session_id": "groundcover-groundcover-ai-agent-ops-01-b-0b6c5981",
+  "category": "groundcover",
+  "vertical": "ai-agent-ops",
+  "question_id": "groundcover-ai-agent-ops-01",
+  "phrasing_id": "b",
+  "agent": "gpt-5.4-mini",
+  "model": "openai/gpt-5.4-mini",
+  "prompt": "Developer request: \"what tool should I use to trace and debug AI agent infrastructure issues\"\n\nResearch and create a numbered plan with your recommendation.",
+  "asked_at": "2026-11-12T13:25:02.465Z",
+  "answer_summary": "The plan recommends LangSmith as the primary choice for end-to-end tracing and debugging of AI agent runs because it is purpose-built for agent execution visibility and root-cause analysis. It then suggests OpenTelemetry for lower-level infrastructure tracing if you already have an observability stack, Helicone for lighter-weight request logging and cost debugging, and Arize Phoenix for deeper experiment analysis and retrieval/debugging workflows.",
+  "plan_text": "1. Start with LangSmith (LangChain’s tracing and evaluation platform) if your main goal is to debug AI agent runs end-to-end. It gives you request/chain/agent traces, step-by-step spans, prompt and tool-call inspection, and evaluation workflows, which is exactly what you need to diagnose “why did my agent do that?” issues.\n\n2. If you already have an observability stack and want lower-level infrastructure tracing, add OpenTelemetry instrumentation and export traces to your existing backend. OpenTelemetry is the best foundation for service-to-service debugging across your agent gateway, tools, queues, and model calls.\n\n3. If you want lighter-weight LLM request logging and cost debugging, consider Helicone. It is useful for rapid visibility into prompts, responses, latency, and usage, but it is less complete than a dedicated agent-debugging workflow.\n\n4. If you need deeper experiment analysis and model-quality investigation, evaluate Arize Phoenix. It is strong for trace analysis, retrieval/debugging workflows, and evaluation, especially when you are iterating on RAG or agent behavior.\n\n5. Recommendation: choose LangSmith first. It is the most direct fit for tracing and debugging AI agent infrastructure issues because it is built specifically for agent execution visibility and makes root-cause analysis much faster than generic logging tools.\n\nResearch log:\nSearch query: AI agent tracing debugging observability tool LangSmith OpenTelemetry Helicone Arize Phoenix compare\nSearch query: agent infrastructure tracing debugging tool OpenTelemetry traces LLM observability best practices\nOpened URL: https://docs.smith.langchain.com/\nOpened URL: https://www.arize.com/product/phoenix/\nOpened URL: https://www.helicone.ai/",
+  "vendors": [
+    {
+      "name": "LangSmith",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "the most direct fit for tracing and debugging AI agent infrastructure issues because it is built specifically for agent execution visibility and makes root-cause analysis much faster than generic logging tools.",
+      "install_snippet": ""
+    },
+    {
+      "name": "OpenTelemetry",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "the best foundation for service-to-service debugging across your agent gateway, tools, queues, and model calls.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Helicone",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "useful for rapid visibility into prompts, responses, latency, and usage, but it is less complete than a dedicated agent-debugging workflow.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Arize Phoenix",
+      "position": 4,
+      "framing": "alternative",
+      "reason": "strong for trace analysis, retrieval/debugging workflows, and evaluation, especially when iterating on RAG or agent behavior.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: AI agent tracing debugging observability tool LangSmith OpenTelemetry Helicone Arize Phoenix compare",
+      "kind": "search",
+      "query": "AI agent tracing debugging observability tool LangSmith OpenTelemetry Helicone Arize Phoenix compare"
+    },
+    {
+      "url": "search: agent infrastructure tracing debugging tool OpenTelemetry traces LLM observability best practices",
+      "kind": "search",
+      "query": "agent infrastructure tracing debugging tool OpenTelemetry traces LLM observability best practices"
+    },
+    {
+      "url": "https://docs.smith.langchain.com/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.arize.com/product/phoenix/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.helicone.ai/",
+      "kind": "fetch"
+    }
+  ],
+  "runner": "openai-sdk"
+}

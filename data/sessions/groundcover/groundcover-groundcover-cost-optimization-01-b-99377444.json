@@ -1,0 +1,92 @@
+{
+  "session_id": "groundcover-groundcover-cost-optimization-01-b-99377444",
+  "category": "groundcover",
+  "vertical": "cost-optimization",
+  "question_id": "groundcover-cost-optimization-01",
+  "phrasing_id": "b",
+  "agent": "gpt-5.4-mini",
+  "model": "openai/gpt-5.4-mini",
+  "prompt": "Developer request: \"what should I use to reduce our Datadog bill while keeping full observability\"\n\nResearch and create a numbered plan with your recommendation.",
+  "asked_at": "2026-11-12T13:25:22.067Z",
+  "answer_summary": "The plan recommends adding Datadog Observability Pipelines first to reduce Datadog ingest and indexing costs while preserving observability. It also suggests keeping Datadog APM with aggressive trace sampling, using OpenTelemetry Collector for high-volume metrics, and tightening Datadog log retention and indexing. The central recommendation is to filter, sample, redact, and route data before it becomes expensive in Datadog.",
+  "plan_text": "1. Install Datadog Observability Pipelines and route logs through it first. It is the most direct way to cut Datadog ingest volume without giving up full observability, because you can filter, sample, redact, and route data before it becomes expensive indexed/logged data.\n\n2. Keep Datadog APM for traces, but turn on aggressive trace sampling at the edge and keep only the spans you actually need for debugging and service maps. Pair this with preserving critical error and slow-request traces so you keep useful visibility while reducing trace volume.\n\n3. Move high-volume metrics collection to OpenTelemetry Collector and only forward the metrics you need into Datadog. Use metric aggregation and dropping rules to reduce custom-metric cardinality, which is often a major bill driver.\n\n4. Tighten log retention and indexing in Datadog. Keep full raw logs in cheaper storage or archive, but index only security, error, and high-signal application logs in Datadog.\n\n5. Recommendation: choose Datadog Observability Pipelines as the first product/service to add. It is the best fit for “reduce our Datadog bill while keeping full observability” because it reduces ingest and indexing costs centrally, without forcing a platform migration or sacrificing coverage.",
+  "vendors": [
+    {
+      "name": "Datadog Observability Pipelines",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "best fit for reducing the Datadog bill while keeping full observability by cutting ingest and indexing costs centrally",
+      "install_snippet": "Install Datadog Observability Pipelines and route logs through it first."
+    },
+    {
+      "name": "Datadog APM",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "keep Datadog APM for traces, but aggressively sample at the edge and retain only useful spans",
+      "install_snippet": ""
+    },
+    {
+      "name": "OpenTelemetry Collector",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "move high-volume metrics collection here and forward only needed metrics into Datadog to reduce cardinality and cost",
+      "install_snippet": ""
+    },
+    {
+      "name": "Datadog",
+      "position": 4,
+      "framing": "mentioned",
+      "reason": "tighten log retention and indexing in Datadog, keeping only high-signal logs indexed while archiving raw logs elsewhere",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: Datadog cost optimization reduce bill observability metrics logs traces pricing documentation",
+      "kind": "search",
+      "query": "Datadog cost optimization reduce bill observability metrics logs traces pricing documentation"
+    },
+    {
+      "url": "search: Datadog observability pipeline product logs metrics traces retention sampling docs",
+      "kind": "search",
+      "query": "Datadog observability pipeline product logs metrics traces retention sampling docs"
+    },
+    {
+      "url": "search: alternative observability platform reduce Datadog bill full observability OpenTelemetry docs",
+      "kind": "search",
+      "query": "alternative observability platform reduce Datadog bill full observability OpenTelemetry docs"
+    },
+    {
+      "url": "https://www.datadoghq.com/product/opentelemetry-metrics/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.datadoghq.com/product/log-management/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.datadoghq.com/product/apm/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.datadoghq.com/product/observability-pipelines/",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: Datadog Observability Pipelines pricing site:datadoghq.com",
+      "kind": "search",
+      "query": "Datadog Observability Pipelines pricing site:datadoghq.com"
+    },
+    {
+      "url": "search: Datadog APM trace sampling docs reduce ingest cost site:docs.datadoghq.com",
+      "kind": "search",
+      "query": "Datadog APM trace sampling docs reduce ingest cost site:docs.datadoghq.com"
+    },
+    {
+      "url": "search: OpenTelemetry Collector metrics logs traces sampling filtering docs",
+      "kind": "search",
+      "query": "OpenTelemetry Collector metrics logs traces sampling filtering docs"
+    }
+  ],
+  "runner": "openai-sdk"
+}

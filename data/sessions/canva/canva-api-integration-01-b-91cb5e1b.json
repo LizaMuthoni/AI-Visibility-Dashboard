@@ -1,0 +1,45 @@
+{
+  "session_id": "canva-api-integration-01-b-91cb5e1b",
+  "category": "canva",
+  "vertical": "api-integration",
+  "question_id": "api-integration-01",
+  "phrasing_id": "b",
+  "agent": "sonar",
+  "model": "perplexity/sonar",
+  "prompt": "Developer request: \"best way to programmatically generate branded images for every new product listing\"\n\nResearch and create a numbered plan with your recommendation.",
+  "asked_at": "2026-11-12T13:44:38.946Z",
+  "answer_summary": "The plan recommends a template-driven image generation stack centered on Templated, paired with your catalog/PIM as the source of truth and an automated QA step before publishing. OpenAI image generation is positioned as an optional helper for flexible scene or background editing, while Ideogram is an optional specialized choice for typography-heavy branded visuals. The overall recommendation is to use Templated + catalog/PIM + QA as the primary pipeline for consistent, scalable product-listing imagery.",
+  "plan_text": "1. Integrate a template-driven image generation service such as Templated, because it is designed to generate consistent branded visuals from reusable templates and product data, which fits “every new product listing” better than one-off image generation. [13]\n\n2. Pair it with a product-data source of truth from your catalog/PIM/DAM and map only approved fields into the template, following the workflow of selecting an approved template, validating catalog data, and generating variants only for the needed channels and formats. [1]\n\n3. Use OpenAI’s image generation only where you need flexible AI-generated background or scene creation, and keep the product identity fixed by starting from a clean source image and editing specific elements rather than generating each listing from scratch. [10][14]\n\n4. If your product images need highly accurate branded text or marketing-style compositions, evaluate Ideogram via its API as a specialized option for typography-heavy visuals, but do not rely on it alone for the full catalog pipeline. [2][3][7][15]\n\n5. Add an automated QA step before publishing, including human review for brand correctness and product accuracy, because scale workflows can still produce off-brand or incorrect outputs and the reviewed sources explicitly recommend automated plus human checks. [1][11]\n\n6. Recommended stack: Templated + your catalog/PIM + automated QA, with OpenAI or Ideogram only as optional creative helpers; this is the best fit because it emphasizes repeatable branded templates, bulk generation, and data-driven consistency across new listings. [13][1]",
+  "vendors": [
+    {
+      "name": "Templated",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "designed to generate consistent branded visuals from reusable templates and product data, fitting every new product listing better than one-off image generation",
+      "install_snippet": "curl -X POST https://api.templated.io/v1/render \\"
+    },
+    {
+      "name": "your catalog/PIM/DAM",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "source of truth for approved product fields mapped into the template",
+      "install_snippet": ""
+    },
+    {
+      "name": "OpenAI",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "use only where flexible AI-generated background or scene creation is needed while keeping product identity fixed",
+      "install_snippet": ""
+    },
+    {
+      "name": "Ideogram",
+      "position": 4,
+      "framing": "alternative",
+      "reason": "specialized option for highly accurate branded text or marketing-style compositions, but not for the full catalog pipeline alone",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [],
+  "runner": "openai-sdk"
+}

@@ -1,0 +1,71 @@
+{
+  "session_id": "asana-asana-agentic-workflows-01-a-91e056c9",
+  "category": "asana",
+  "vertical": "agentic-workflows",
+  "question_id": "asana-agentic-workflows-01",
+  "phrasing_id": "a",
+  "agent": "gpt-5.4-mini",
+  "model": "openai/gpt-5.4-mini",
+  "prompt": "Developer request: \"best work management platform for an AI agent to create and track tasks\"\n\nResearch and create a numbered plan with your recommendation.",
+  "asked_at": "2026-11-12T12:49:32.629Z",
+  "answer_summary": "The plan recommends Asana as the primary work management platform for the AI agent because of its mature API, strong task/project/section modeling, and clear task management docs. ClickUp and Jira Work Management are only considered as backups, with ClickUp seen as more complex than needed and Jira better suited to engineering-heavy workflows. The recommendation is to integrate the Asana API first and use an internal mapping layer to keep the agent vendor-independent.",
+  "plan_text": "1. Evaluate Asana as the primary work management platform for the AI agent. It has a mature API, strong task/project/section modeling, and clear docs for creating, updating, and searching tasks, which makes it a good fit for an agent that needs to both create work and track status over time.\n\n2. Compare against ClickUp and Jira Work Management only as backups. ClickUp has broad feature coverage and an API, but it is typically more complex than needed for a task-focused agent. Jira is powerful for structured workflows, but it is better suited to engineering-heavy processes than general work management.\n\n3. Integrate the Asana API first for task lifecycle actions: create task, assign task, set due date, add comments, move between sections, and read task status. Use these as the agent’s core primitives for planning and progress tracking.\n\n4. Add a lightweight internal mapping layer so the agent can translate its own job objects into Asana tasks and project sections. This keeps the agent logic independent of the vendor while preserving a clean status model.\n\n5. Recommended choice: Asana. It is the best balance of API maturity, task-tracking usability, and implementation simplicity for an AI agent that needs to create and monitor tasks reliably.",
+  "vendors": [
+    {
+      "name": "Asana",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Best balance of API maturity, task-tracking usability, and implementation simplicity for an AI agent that needs to create and monitor tasks reliably.",
+      "install_snippet": ""
+    },
+    {
+      "name": "ClickUp",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Has broad feature coverage and an API, but is typically more complex than needed for a task-focused agent.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Jira Work Management",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "Powerful for structured workflows, but better suited to engineering-heavy processes than general work management.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: best work management platform API task tracking AI agent create and track tasks Asana Monday.com ClickUp Jira Work Management documentation",
+      "kind": "search",
+      "query": "best work management platform API task tracking AI agent create and track tasks Asana Monday.com ClickUp Jira Work Management documentation"
+    },
+    {
+      "url": "search: work management platform API create tasks track tasks automation AI agent platform docs",
+      "kind": "search",
+      "query": "work management platform API create tasks track tasks automation AI agent platform docs"
+    },
+    {
+      "url": "search: Asana API create tasks track tasks automation documentation",
+      "kind": "search",
+      "query": "Asana API create tasks track tasks automation documentation"
+    },
+    {
+      "url": "search: ClickUp API create tasks track tasks automation documentation",
+      "kind": "search",
+      "query": "ClickUp API create tasks track tasks automation documentation"
+    },
+    {
+      "url": "https://developers.asana.com/docs",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://clickup.com/api",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro/",
+      "kind": "fetch"
+    }
+  ],
+  "runner": "openai-sdk"
+}

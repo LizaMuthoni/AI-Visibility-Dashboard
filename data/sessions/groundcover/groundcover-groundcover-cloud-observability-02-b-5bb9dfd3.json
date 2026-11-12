@@ -1,0 +1,45 @@
+{
+  "session_id": "groundcover-groundcover-cloud-observability-02-b-5bb9dfd3",
+  "category": "groundcover",
+  "vertical": "cloud-observability",
+  "question_id": "groundcover-cloud-observability-02",
+  "phrasing_id": "b",
+  "agent": "sonar",
+  "model": "perplexity/sonar",
+  "prompt": "Developer request: \"what should I use for full-stack observability without instrumenting every service\"\n\nResearch and create a numbered plan with your recommendation.",
+  "asked_at": "2026-11-12T13:30:23.518Z",
+  "answer_summary": "The plan recommends IBM Instana as the primary observability platform because it offers automatic discovery, instrumentation, and full-stack visibility with minimal code change. It presents Metoro as the main alternative for Kubernetes-heavy environments needing zero-code eBPF observability, and OpenTelemetry with OpenSearch Observability as the vendor-neutral option. The rollout guidance is to deploy the chosen agent or collector first, then validate service discovery, correlation, and service maps.",
+  "plan_text": "1. Use IBM Instana as the primary platform for full-stack observability, because it is explicitly designed to automatically discover and instrument applications and infrastructure with no significant code change, including legacy services, and it supports automatic service discovery plus context-aware correlation across the stack.[8][10][11][13]\n\n2. If your environment is Kubernetes-heavy and you want the least manual setup, evaluate Metoro as the strongest alternative, since it uses eBPF to provide zero-code instrumentation, automatically builds service maps, and correlates logs, traces, metrics, profiles, and Kubernetes events.[5]\n\n3. If you want an open, vendor-neutral path that reduces future re-instrumentation, standardize on OpenTelemetry auto-instrumentation plus a backend such as OpenSearch Observability, since OpenTelemetry is meant to decouple instrumentation from the backend and OpenSearch supports traces, logs, metrics, dashboards, and zero-code eBPF coverage for services without an SDK.[1][3][4]\n\n4. For the rollout, start by deploying the chosen agent or collector across the cluster or fleet, then verify automatic service discovery, trace-to-log correlation, and service maps before expanding coverage to the rest of the environment.[2][10][11]\n\n5. My recommendation: choose IBM Instana if you want the most mature “install and see everything” enterprise option; choose Metoro instead if your priority is Kubernetes-native, zero-code eBPF observability and you want the simplest deployment path.[10][5]",
+  "vendors": [
+    {
+      "name": "IBM Instana",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "the primary platform for full-stack observability, explicitly designed to automatically discover and instrument applications and infrastructure with no significant code change",
+      "install_snippet": ""
+    },
+    {
+      "name": "Metoro",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "the strongest alternative for Kubernetes-heavy environments because it uses eBPF for zero-code instrumentation and automatically builds service maps",
+      "install_snippet": ""
+    },
+    {
+      "name": "OpenTelemetry",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "the open, vendor-neutral path that decouples instrumentation from the backend and reduces future re-instrumentation",
+      "install_snippet": ""
+    },
+    {
+      "name": "OpenSearch Observability",
+      "position": 4,
+      "framing": "mentioned",
+      "reason": "the backend suggested alongside OpenTelemetry, with support for traces, logs, metrics, dashboards, and zero-code eBPF coverage for services without an SDK",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [],
+  "runner": "openai-sdk"
+}
