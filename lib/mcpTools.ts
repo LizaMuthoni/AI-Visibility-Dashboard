@@ -203,6 +203,7 @@ function summarizeFix(f: FixRow) {
     action: f.action,
     why: f.why,
     status: f.status,
+    placement: f.placement,
     uplift_estimate: f.uplift_estimate,
     execution_route: f.execution_route,
     change_state: f.change_state,

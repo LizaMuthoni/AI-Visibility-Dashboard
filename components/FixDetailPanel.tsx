@@ -6,6 +6,7 @@ import FixImpactChart, { type FixChartData } from "./FixImpactChart";
 import PutAgentOnItButton from "./PutAgentOnItButton";
 import RescueButton from "./RescueButton";
 import type { FixRow } from "@/lib/queries";
+import { buildFixPrompt, PLACEMENT_DESCRIPTIONS, PLACEMENT_LABELS } from "@/lib/fixPlacement";
 import ApprovalQueue from "./ApprovalQueue";
 
 const STATUS_OPTIONS: { value: FixRow["status"]; label: string }[] = [
@@ -14,24 +15,6 @@ const STATUS_OPTIONS: { value: FixRow["status"]; label: string }[] = [
   { value: "done", label: "Done" },
   { value: "ignored", label: "Ignored" },
 ];
-
-/** Deterministic, grounded-in-the-fix's-own-data prompt - not an LLM call,
- *  so it's instant and never invents sources the fix doesn't already cite. */
-function buildPrompt(fix: FixRow, brand: string): string {
-  const sources = fix.model_urls
-    .slice(0, 4)
-    .map((u) => `- ${u.url}${u.note ? ` — ${u.note}` : ""}`)
-    .join("\n");
-
-  return [
-    `Update the relevant page(s) for ${brand} so that: ${fix.action}`,
-    fix.why ? `Context: ${fix.why}` : "",
-    sources ? `Reference these sources while rewriting:\n${sources}` : "",
-    `Goal: improve how often AI coding agents recommend ${brand} when answering this buyer question.`,
-  ]
-    .filter(Boolean)
-    .join("\n\n");
-}
 
 export type FixDetailTab = "todo" | "sources" | "prompt" | "draft" | "track" | "stuck";
 
@@ -255,7 +238,7 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, onSta
     }
   }
 
-  const prompt = buildPrompt(fix, brand);
+  const prompt = buildFixPrompt(fix, brand);
 
   async function handleDraft() {
     if (draftingAgent) return;
@@ -423,6 +406,11 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, onSta
       <div className="flex items-start justify-between gap-3">
         <div>
           <h2 className="text-base font-semibold text-label">{fix.title}</h2>
+          {fix.placement && (
+            <p className="mt-1 text-xs text-muted">
+              <span className="font-medium text-ink">{PLACEMENT_LABELS[fix.placement]}.</span> {PLACEMENT_DESCRIPTIONS[fix.placement]}
+            </p>
+          )}
           {fix.uplift_estimate && <p className="mt-1 text-xs text-caption">{fix.uplift_estimate}</p>}
         </div>
         <a

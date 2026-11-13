@@ -9,6 +9,7 @@ import SidePanel from "./SidePanel";
 import MultiSelect from "./MultiSelect";
 import RescueButton from "./RescueButton";
 import { TAG_LABELS } from "./TagChip";
+import { PLACEMENT_DESCRIPTIONS, PLACEMENT_LABELS } from "@/lib/fixPlacement";
 import type { FixRow } from "@/lib/queries";
 import type { FixChartData } from "./FixImpactChart";
 
@@ -68,6 +69,19 @@ export default function FixListClient({ fixes: initialFixes, brand, category, ch
     return true;
   });
 
+  // On-site and off-site fixes need different people and tools (editing
+  // your own pages vs. publishing or requesting changes elsewhere), so the
+  // list is split by placement; rank order is kept within each section.
+  const sections = [
+    ...(["on_site", "off_site"] as const).map((p) => ({
+      key: p,
+      label: PLACEMENT_LABELS[p],
+      description: PLACEMENT_DESCRIPTIONS[p] as string | null,
+      fixes: filtered.filter((f) => f.placement === p),
+    })),
+    { key: "unplaced", label: "Not yet classified", description: null, fixes: filtered.filter((f) => !f.placement) },
+  ].filter((s) => s.fixes.length > 0);
+
   const openFix = fixes.find((f) => f.id === openFixId) ?? null;
 
   function handleStatusChange(id: number, status: FixRow["status"]) {
@@ -93,21 +107,39 @@ export default function FixListClient({ fixes: initialFixes, brand, category, ch
         )}
       </div>
 
-      <div className="overflow-hidden rounded-lg border border-border bg-surface">
-        {filtered.map((f) => (
-          <FixListRow
-            key={f.id}
-            fix={f}
-            verticalLabel={verticalLabels[f.id] ?? null}
-            onOpen={() => {
-              setOpenFixId(f.id);
-              setTab("todo");
-              openFixInUrl(f.title);
-            }}
-          />
-        ))}
-        {filtered.length === 0 && <p className="px-4 py-6 text-center text-sm text-muted">No fixes match these filters.</p>}
-      </div>
+      {filtered.length === 0 ? (
+        <div className="overflow-hidden rounded-lg border border-border bg-surface">
+          <p className="px-4 py-6 text-center text-sm text-muted">No fixes match these filters.</p>
+        </div>
+      ) : (
+        <div className="space-y-6">
+          {sections.map((section) => (
+            <section key={section.key}>
+              <div className="mb-2 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                <h2 className="text-sm font-semibold text-label">{section.label}</h2>
+                <span className="text-xs text-caption">
+                  {section.fixes.length} fix{section.fixes.length === 1 ? "" : "es"}
+                </span>
+                {section.description && <p className="w-full text-xs text-muted">{section.description}</p>}
+              </div>
+              <div className="overflow-hidden rounded-lg border border-border bg-surface">
+                {section.fixes.map((f) => (
+                  <FixListRow
+                    key={f.id}
+                    fix={f}
+                    verticalLabel={verticalLabels[f.id] ?? null}
+                    onOpen={() => {
+                      setOpenFixId(f.id);
+                      setTab("todo");
+                      openFixInUrl(f.title);
+                    }}
+                  />
+                ))}
+              </div>
+            </section>
+          ))}
+        </div>
+      )}
 
       <RescueButton category={category} fixTitle={openFix?.title} />
 
