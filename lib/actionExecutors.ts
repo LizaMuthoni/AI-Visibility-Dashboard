@@ -280,6 +280,9 @@ const EXECUTORS: Record<string, ActionExecutor> = {
     targetSystem: "agentsq_team_email",
     clientControlled: false,
     rollbackCapability: "none",
+    // Asking for help again on the same fix must always reach the team; the
+    // activation ticket itself is deduplicated in createActivationRequest.
+    repeatable: true,
     maxPayloadBytes: 20_000,
     validatePayload(context) {
       const valid = typeof context.payload.subject === "string" && typeof context.payload.html === "string";
