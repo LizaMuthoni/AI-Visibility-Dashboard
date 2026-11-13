@@ -5,15 +5,26 @@
 // Search) and /api/refresh (Sidebar "Refresh data") when running where
 // local ingest isn't possible.
 import { getEnv } from "./env";
+/** The AgentSq-owned repository every GitHub action targets. Configured
+ *  only through GH_REPO - there is deliberately no fallback, so a missing
+ *  setting fails closed instead of writing to some default repository. */
+export function agentsqGithubRepo(): string | null {
+  const repo = getEnv("GH_REPO")?.trim();
+  return repo && /^[\w.-]+\/[\w.-]+$/.test(repo) ? repo : null;
+}
+
 export async function dispatchRefreshWorkflow(
   category: string,
   eventType: string = "refresh-category"
 ): Promise<{ ok: true } | { ok: false; error: string }> {
   const token = getEnv("GH_DISPATCH_TOKEN");
-  const repo = getEnv("GH_REPO") || "LizaMuthoni/AI-Visibility-Dashboard";
+  const repo = agentsqGithubRepo();
 
   if (!token) {
     return { ok: false, error: "GH_DISPATCH_TOKEN is not configured on the server." };
+  }
+  if (!repo) {
+    return { ok: false, error: "GH_REPO is not configured on the server." };
   }
 
   try {
@@ -57,10 +68,13 @@ export async function createGithubIssue(
   labels?: string[]
 ): Promise<{ ok: true; url: string } | { ok: false; error: string }> {
   const token = getEnv("GH_DISPATCH_TOKEN");
-  const repo = getEnv("GH_REPO") || "LizaMuthoni/AI-Visibility-Dashboard";
+  const repo = agentsqGithubRepo();
 
   if (!token) {
     return { ok: false, error: "GH_DISPATCH_TOKEN is not configured on the server." };
+  }
+  if (!repo) {
+    return { ok: false, error: "GH_REPO is not configured on the server." };
   }
 
   try {

@@ -59,6 +59,7 @@ export default function ApprovalQueue({ category, fixTitle, showPolicy = true }:
   const [manualInstructions, setManualInstructions] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const [delegationReference, setDelegationReference] = useState("");
 
   async function load() {
     const query = new URLSearchParams({ category });
@@ -128,13 +129,13 @@ export default function ApprovalQueue({ category, fixTitle, showPolicy = true }:
     }
   }
 
-  async function savePolicy(next: ActionPolicy) {
+  async function savePolicy(next: ActionPolicy, reference?: string) {
     setBusy("policy");
     try {
       const response = await fetch("/api/actions/policy", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ category, ...next }),
+        body: JSON.stringify({ category, ...next, ...(reference ? { reference } : {}) }),
       });
       const result = await response.json();
       if (!response.ok || !result.ok) throw new Error(result.error || "Policy update failed.");
@@ -185,6 +186,35 @@ export default function ApprovalQueue({ category, fixTitle, showPolicy = true }:
                   <input type="checkbox" checked={policy.allow_self_approval} disabled={busy === "policy"} onChange={(event) => savePolicy({ ...policy, allow_self_approval: event.target.checked })} />
                   Allow requester self-approval
                 </label>
+              </div>
+              <div className="space-y-1.5 text-xs text-ink sm:col-span-2">
+                <p className="text-muted">
+                  Delegated approval on the client&apos;s behalf
+                  {policy.delegation ? ` (enabled by an admin, reference: ${policy.delegation.reference})` : ""}. The client is notified by email.
+                </p>
+                <input
+                  value={delegationReference}
+                  onChange={(event) => setDelegationReference(event.target.value)}
+                  placeholder="Reference (ticket, email or agreement) - required to enable"
+                  aria-label="Delegation reference"
+                  className="w-full rounded-md border border-border bg-surface px-2 py-1 text-xs text-ink outline-none focus:border-accent"
+                />
+                <div className="flex flex-wrap gap-4">
+                  {(["team", "admin"] as const).map((role) => (
+                    <label key={role} className="flex items-center gap-2">
+                      <input
+                        type="checkbox"
+                        checked={policy.delegated_roles.includes(role)}
+                        disabled={busy === "policy" || (!policy.delegated_roles.includes(role) && !delegationReference.trim())}
+                        onChange={(event) => savePolicy(
+                          { ...policy, delegated_roles: event.target.checked ? [...policy.delegated_roles, role] : policy.delegated_roles.filter((item) => item !== role) },
+                          event.target.checked ? delegationReference.trim() : undefined
+                        )}
+                      />
+                      Allow {role} approval
+                    </label>
+                  ))}
+                </div>
               </div>
             </div>
           )}

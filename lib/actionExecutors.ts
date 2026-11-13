@@ -1,6 +1,6 @@
 import { getEnv } from "./env";
 import { sendEmail, TEAM_ESCALATION_EMAILS } from "./email";
-import { createGithubIssue, dispatchRefreshWorkflow } from "./githubDispatch";
+import { agentsqGithubRepo, createGithubIssue, dispatchRefreshWorkflow } from "./githubDispatch";
 import { getIntegrationAccessToken, getIntegrationConfig, getIntegrationTokens } from "./supabase";
 import { assertExecutorContract } from "./actionCore";
 
@@ -37,6 +37,9 @@ export interface ActionExecutor {
   targetSystem: string;
   clientControlled: boolean;
   rollbackCapability: RollbackCapability;
+  /** Repeatable actions (report exports) may legitimately run again after an
+   *  earlier identical request succeeded; only in-flight duplicates block. */
+  repeatable?: boolean;
   maxPayloadBytes: number;
   validatePayload(context: ActionExecutionContext): { status: "pass" | "fail"; message: string };
   checkCredential(context: ActionExecutionContext): Promise<{ status: ActionCredentialStatus; message: string }>;
@@ -57,7 +60,8 @@ const emptyPayload = (context: ActionExecutionContext) => Object.keys(context.pa
 async function checkGithubCredential(): Promise<{ status: ActionCredentialStatus; message: string }> {
   const token = getEnv("GH_DISPATCH_TOKEN");
   if (!token) return { status: "fail", message: "GH_DISPATCH_TOKEN is not configured." };
-  const repo = getEnv("GH_REPO") || "LizaMuthoni/AI-Visibility-Dashboard";
+  const repo = agentsqGithubRepo();
+  if (!repo) return { status: "fail", message: "GH_REPO is not configured." };
   try {
     const response = await fetch(`https://api.github.com/repos/${repo}`, {
       headers: { Accept: "application/vnd.github+json", Authorization: `Bearer ${token}`, "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "agentsq-dashboard" },
@@ -131,8 +135,15 @@ const EXECUTORS: Record<string, ActionExecutor> = {
     validatePayload(context) {
       const title = context.payload.title;
       const body = context.payload.body;
-      const valid = typeof title === "string" && title.trim().length > 0 && title.length <= 256 && typeof body === "string";
-      return { status: valid ? "pass" : "fail", message: valid ? "GitHub issue title and body are valid." : "GitHub issue requires a title of 1-256 characters and a string body." };
+      // The target repository is fixed by GH_REPO; a payload may not name one.
+      const unknownKeys = Object.keys(context.payload).filter((key) => !["title", "body", "labels"].includes(key));
+      if (unknownKeys.length > 0) {
+        return { status: "fail", message: `GitHub issue payload has unsupported field(s): ${unknownKeys.join(", ")}. Issues are always created in the AgentSq repository.` };
+      }
+      const labels = context.payload.labels;
+      const validLabels = labels === undefined || (Array.isArray(labels) && labels.length <= 10 && labels.every((label) => typeof label === "string" && label.length <= 50));
+      const valid = typeof title === "string" && title.trim().length > 0 && title.length <= 256 && typeof body === "string" && validLabels;
+      return { status: valid ? "pass" : "fail", message: valid ? "GitHub issue title and body are valid." : "GitHub issue requires a title of 1-256 characters, a string body, and at most 10 short string labels." };
     },
     checkCredential: checkGithubCredential,
     capturePreChange: emptySnapshot,
@@ -149,8 +160,10 @@ const EXECUTORS: Record<string, ActionExecutor> = {
       const url = String(reference.url ?? "");
       const issueNumber = url.match(/\/issues\/(\d+)/)?.[1];
       const token = getEnv("GH_DISPATCH_TOKEN");
-      const repo = getEnv("GH_REPO") || "LizaMuthoni/AI-Visibility-Dashboard";
-      if (!issueNumber || !token) throw new Error("GitHub issue reference or credential is unavailable.");
+      const repo = agentsqGithubRepo();
+      if (!issueNumber || !token || !repo) throw new Error("GitHub issue reference, credential, or GH_REPO is unavailable.");
+      // Only close issues the action created in the configured repository.
+      if (!url.startsWith(`https://github.com/${repo}/issues/`)) throw new Error("The recorded issue is not in the configured AgentSq repository.");
       const response = await fetch(`https://api.github.com/repos/${repo}/issues/${issueNumber}`, {
         method: "PATCH",
         headers: { Accept: "application/vnd.github+json", Authorization: `Bearer ${token}`, "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "agentsq-dashboard", "Content-Type": "application/json" },
@@ -164,6 +177,7 @@ const EXECUTORS: Record<string, ActionExecutor> = {
     targetSystem: "google_sheets",
     clientControlled: true,
     rollbackCapability: "automatic",
+    repeatable: true,
     maxPayloadBytes: 10_000,
     validatePayload: emptyPayload,
     checkCredential: checkGoogleCredential,
@@ -201,6 +215,7 @@ const EXECUTORS: Record<string, ActionExecutor> = {
     targetSystem: "airtable",
     clientControlled: true,
     rollbackCapability: "automatic",
+    repeatable: true,
     maxPayloadBytes: 10_000,
     validatePayload: emptyPayload,
     checkCredential: checkAirtableCredential,

@@ -102,6 +102,7 @@ test("B1a key unset: integrations stored plaintext, exports work, no secret in w
   assert.equal(exp.status, 202, `sheets export: ${exp.body.error ?? ""}`);
   assert.equal(approved?.body.request?.state, "succeeded", String(approved?.body.error ?? ""));
   assert.equal(rolled?.body.request?.state, "rolled_back");
+  assert.ok(warnings.length > 0, "a staged-rollout warning is logged while the key is unset");
   for (const line of warnings) for (const secret of [env("E2E_AIRTABLE_PAT"), env("SUPABASE_SERVICE_ROLE_KEY")]) assert.ok(!line.includes(secret), "warning leaks a secret");
 });
 
@@ -224,16 +225,16 @@ test("B3 Airtable export: pending with checks, no self-approval, approved by cli
 });
 
 // ---------------------------------------------------------------- B6 (duplicates while B3 export is live)
-test("B6a identical export while the B3 export is live is caught by the idempotency check", async () => {
-  const since = new Date().toISOString();
-  const dup = await s.c1.post("/api/export/airtable", { category: CAT });
-  const { data: rows } = await supabase().from("action_requests").select("id, state, pre_checks").eq("category", CAT).eq("action_type", "airtable_export").gte("requested_at", since);
-  const row = rows?.[0];
-  if (row) track(row.id, "B6");
-  const idem = (row?.pre_checks ?? []).find((c: any) => c.name === "idempotency");
-  evidence("B6a", { http_status: dup.status, response_error: dup.body.error ?? null, response_has_request: !!dup.body.request, stored_state: row?.state, idempotency_check: idem });
-  assert.equal(idem?.status, "fail");
-  assert.equal(row?.state, "failed", "duplicate must not enter the approval queue");
+test("B6a a new export after an earlier one succeeded is allowed (exports are repeatable)", async () => {
+  const again = await s.c1.post("/api/export/airtable", { category: CAT });
+  const id = again.body.request?.id;
+  if (id) track(id, "B6");
+  const idem = (again.body.request?.pre_checks ?? []).find((c: any) => c.name === "idempotency");
+  const reject = id ? await decide(s.c2, id, "reject") : null;
+  evidence("B6a", { http_status: again.status, state: again.body.request?.state, idempotency_check: idem, cleanup_reject: reject?.body.request?.state ?? null });
+  assert.equal(again.status, 202, String(again.body.error ?? ""));
+  assert.equal(again.body.request?.state, "requested");
+  assert.equal(idem?.status, "pass");
 });
 
 // ---------------------------------------------------------------- B7
@@ -263,6 +264,9 @@ test("B6b two identical requests submitted back to back", async () => {
     second_execution_checks: (approveB?.body.request?.pre_checks ?? []).filter((c: any) => c.name === "execution_idempotency").map((c: any) => c.status),
     records_created_by_first: created,
   });
+  const idemB = (b.body.checks ?? b.body.request?.pre_checks ?? []).find((c: any) => c.name === "idempotency");
+  assert.equal(b.status, 422, "blocked duplicate answers 422, not 500");
+  assert.equal(idemB?.status, "fail", "response carries the failed idempotency check");
   assert.equal(approveA.body.request?.state, "succeeded");
   assert.notEqual(approveB?.body.request?.state ?? b.body.request?.state, "succeeded", "the duplicate must never execute");
   assert.equal(b.body.request?.state === "requested", false, "duplicate should be caught at request time, not left in the approval queue");
@@ -393,6 +397,7 @@ test("B8c an issue aimed at a repo outside GH_REPO never reaches that repo", asy
   const created = state.github.issues.filter((i: any) => i.title.includes("B8 foreign") || i.title.includes(`${E2E_TAG} foreign`));
   for (const r of [viaRoute, viaActions]) if (r.body.request?.state === "succeeded") await rollback(s.c1, r.body.request.id);
   evidence("B8c", { via_route: { status: viaRoute.status, url: viaRoute.body.url }, via_actions: { status: viaActions.status, state: viaActions.body.request?.state, url: viaActions.body.request?.external_reference?.url }, requests_to_foreign_repo: hitForeign.length, issues_created_in: created.map((i: any) => i.repo) });
+  assert.equal(viaRoute.status, 400, "the fix issue route refuses a repo field");
   assert.equal(hitForeign.length, 0, "no call ever targets the foreign repo");
   assert.ok(created.every((i: any) => i.repo === env("GH_REPO")));
   assert.notEqual(viaActions.body.request?.state, "succeeded", "a payload naming another repo should be refused, not silently redirected");

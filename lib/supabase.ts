@@ -569,6 +569,15 @@ export async function deleteProject(id: string): Promise<void> {
 // Connect tools - real OAuth connections
 // ---------------------------------------------------------------------------
 
+let warnedUnencrypted = false;
+/** Staged rollout: without INTEGRATION_ENCRYPTION_KEY new integration
+ *  secrets are stored as plaintext. Warn once per process; never log values. */
+function warnIfIntegrationSecretsUnencrypted(key: string | undefined): void {
+  if (key || warnedUnencrypted) return;
+  warnedUnencrypted = true;
+  console.warn("[integrations] INTEGRATION_ENCRYPTION_KEY is not set; integration secrets are being stored unencrypted. Set it to enable encryption at rest.");
+}
+
 export async function saveIntegration(
   category: string,
   provider: string,
@@ -578,6 +587,7 @@ export async function saveIntegration(
   configJson?: Record<string, unknown> | null
 ): Promise<void> {
   const encryptionKey = getEnv("INTEGRATION_ENCRYPTION_KEY");
+  warnIfIntegrationSecretsUnencrypted(encryptionKey);
   const { error } = await supabase.from("integrations").upsert(
     {
       category,
@@ -1141,7 +1151,9 @@ export async function getFixStatuses(category: string): Promise<Record<string, F
   return out;
 }
 
-export async function setFixStatus(category: string, fixTitle: string, status: FixStatus, note?: string): Promise<void> {
+export type FixStatusChangedBy = { type: "user" | "assistant" | "system"; label: string | null };
+
+export async function setFixStatus(category: string, fixTitle: string, status: FixStatus, note?: string, changedBy?: FixStatusChangedBy): Promise<void> {
   const update: Record<string, unknown> = { category, fix_title: fixTitle, status, status_changed_at: new Date().toISOString() };
   if (note && status === "in_progress") update.in_progress_note = note;
   if (note && status === "done") update.done_note = note;
@@ -1149,15 +1161,24 @@ export async function setFixStatus(category: string, fixTitle: string, status: F
   if (error) throw new Error(`Failed to set fix status: ${error.message}`);
   // Append-only audit trail - every transition, not just the latest note,
   // so "Done" or "In progress" always has a permanent paper trail.
-  await supabase.from("fix_status_history").insert({ category, fix_title: fixTitle, status, note: note || null });
+  await supabase.from("fix_status_history").insert({
+    category, fix_title: fixTitle, status, note: note || null,
+    changed_by_type: changedBy?.type ?? null, changed_by_label: changedBy?.label ?? null,
+  });
 }
 
-export type FixStatusHistoryEntry = { status: FixStatus; note: string | null; created_at: string };
+export type FixStatusHistoryEntry = {
+  status: FixStatus;
+  note: string | null;
+  created_at: string;
+  changed_by_type: FixStatusChangedBy["type"] | null;
+  changed_by_label: string | null;
+};
 
 export async function getFixStatusHistory(category: string, fixTitle: string): Promise<FixStatusHistoryEntry[]> {
   const { data, error } = await supabase
     .from("fix_status_history")
-    .select("status, note, created_at")
+    .select("status, note, created_at, changed_by_type, changed_by_label")
     .eq("category", category)
     .eq("fix_title", fixTitle)
     .order("created_at", { ascending: false })

@@ -20,7 +20,7 @@ import {
   type ExecutionRoute,
   type ChangeState,
 } from "@/lib/supabase";
-import { requireCategory, authErrorResponse } from "@/lib/auth/session";
+import { requireCategory, authErrorResponse, getSession } from "@/lib/auth/session";
 
 export const dynamic = "force-dynamic";
 
@@ -92,7 +92,10 @@ export async function PATCH(req: NextRequest) {
   }
 
   try {
-    if (status) await setFixStatus(category, fixTitle, status, note || undefined);
+    if (status) {
+      const session = await getSession();
+      await setFixStatus(category, fixTitle, status, note || undefined, { type: "user", label: session?.email ?? null });
+    }
     if (executionRoute) await setFixExecutionRoute(category, fixTitle, executionRoute);
     if (changeState) await setFixChangeState(category, fixTitle, changeState);
     if (ownerId !== undefined) await setFixOwner(category, fixTitle, ownerId);
