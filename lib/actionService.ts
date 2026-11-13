@@ -1,5 +1,6 @@
 import {
   canApproveRequest,
+  canRejectRequest,
   DEFAULT_ACTION_POLICY,
   evaluateRequestChecks,
   checksBlockExecution,
@@ -79,6 +80,10 @@ export async function saveApprovalPolicy(category: string, policy: ActionPolicy,
   if (error) throw new Error(`Failed to save approval policy: ${error.message}`);
 }
 
+export function duplicateStates(executor: { repeatable?: boolean }): ActionState[] {
+  return executor.repeatable ? ["requested", "approved", "executing"] : ["requested", "approved", "executing", "succeeded"];
+}
+
 async function runChecks(context: ActionExecutionContext, idempotencyKey: string, actionId?: string) {
   const executor = getActionExecutor(context.actionType);
   let credential: { status: "pass" | "warn" | "fail"; message: string } = { status: "pass", message: "No credential check was required." };
@@ -87,10 +92,13 @@ async function runChecks(context: ActionExecutionContext, idempotencyKey: string
   } catch {
     credential = { status: "fail", message: "Credential validation failed unexpectedly." };
   }
+  // Pending requests count as duplicates too, so an identical second request
+  // never reaches the approval queue. Succeeded requests block only actions
+  // that are not repeatable (exports can be re-run with fresh data).
   const { data: duplicates } = await supabase.from("action_requests").select("id")
     .eq("category", context.category)
     .eq("idempotency_key", idempotencyKey)
-    .in("state", ["approved", "executing", "succeeded"]);
+    .in("state", duplicateStates(executor));
   const duplicateExists = (duplicates ?? []).some((row) => row.id !== actionId);
   const checks = evaluateRequestChecks({
     category: context.category,
@@ -119,6 +127,7 @@ async function updateRequest(id: string, category: string, update: Record<string
   let query = supabase.from("action_requests").update({ ...update, updated_at: new Date().toISOString() }).eq("id", id).eq("category", category);
   if (expectedState) query = query.eq("state", expectedState);
   const { data, error } = await query.select("*").maybeSingle();
+  if (error?.code === "23505") throw new Error("An identical action is already in progress or completed.");
   if (error || !data) throw new Error(error?.message ?? "Action request state changed; reload and try again.");
   return data as ActionRequestRow;
 }
@@ -261,14 +270,17 @@ export async function decideAction(input: {
   if (error || !data) throw new Error("Action request not found in this category.");
   const row = data as ActionRequestRow;
   const policy = await getApprovalPolicy(input.category);
-  if (!canApproveRequest({
-    actorRole: input.actor.role,
-    actorCategory: input.actor.category,
-    category: input.category,
-    requesterId: row.requested_by,
-    actorId: input.actor.id ?? "",
-    policy,
-  })) throw new Error("You are not permitted to approve this action request.");
+  const permitted = input.decision === "reject"
+    ? canRejectRequest({ actorRole: input.actor.role, actorCategory: input.actor.category, category: input.category })
+    : canApproveRequest({
+      actorRole: input.actor.role,
+      actorCategory: input.actor.category,
+      category: input.category,
+      requesterId: row.requested_by,
+      actorId: input.actor.id ?? "",
+      policy,
+    });
+  if (!permitted) throw new Error(`You are not permitted to ${input.decision} this action request.`);
   if (row.requester_type === "assistant" && input.actor.role === "assistant") throw new Error("Assistant-requested actions require a human approver.");
   if (row.state !== "requested") throw new Error(`Action request is already ${row.state}.`);
   if (!input.note?.trim()) throw new Error("A decision note is required to approve or reject an action.");

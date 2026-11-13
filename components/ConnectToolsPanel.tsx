@@ -289,6 +289,12 @@ export default function ConnectToolsPanel({ category }: { category: string }) {
                       </span>
                     ) : p.id === "slack" ? (
                       <div className="space-y-1.5">
+                        {p.connected && typeof p.config?.channel_id !== "string" && (
+                          <p className="text-[11px] text-ink">
+                            Alerts are paused for this connection. Reconnect to choose your channel, or enter a channel ID below.{" "}
+                            <a href={`/api/integrations/slack/connect?category=${encodeURIComponent(category)}`} className="font-medium underline">Reconnect Slack</a>
+                          </p>
+                        )}
                         {p.connected && (
                           <>
                             <input

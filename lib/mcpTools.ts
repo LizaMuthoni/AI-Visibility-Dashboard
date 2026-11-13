@@ -422,7 +422,7 @@ export async function callMcpTool(category: string, name: string, args: Record<s
           return errorResult(`A real note (at least ${MIN_NOTE_LENGTH} characters) is required to move a fix to in_progress or done`);
         }
         const { setFixStatus, setFixExecutionRoute, setFixChangeState } = await import("@/lib/supabase");
-        await setFixStatus(category, title, status as FixRow["status"], note || undefined);
+        await setFixStatus(category, title, status as FixRow["status"], note || undefined, { type: "assistant", label: "MCP assistant token" });
         if (changeState === "draft_returned" || changeState === "implemented") {
           // A connected assistant updating this directly (rather than via the
           // dashboard or the auto-draft agent) is, by definition, the

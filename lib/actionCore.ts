@@ -7,6 +7,15 @@ export interface ActionPolicy {
   approver_roles: Array<"client" | "team" | "admin">;
   allow_self_approval: boolean;
   delegated_roles: Array<"team" | "admin">;
+  /** Set when an admin (rather than the client) enabled delegation; a
+   *  reference (ticket, email thread, contract clause) is mandatory. */
+  delegation?: {
+    enabled_by: string;
+    enabled_by_role: "admin";
+    roles: Array<"team" | "admin">;
+    reference: string;
+    enabled_at: string;
+  } | null;
 }
 
 export interface PreExecutionCheck {
@@ -66,6 +75,20 @@ export function canApproveRequest(input: {
   return true;
 }
 
+/** Rejecting never causes an external change, so it is less restricted than
+ *  approval: AgentSq admins/team may always reject (no delegation needed),
+ *  and any client of the category may reject, including the requester
+ *  withdrawing their own request. Assistants and the system never decide. */
+export function canRejectRequest(input: {
+  actorRole: ActorRole;
+  actorCategory: string | null;
+  category: string;
+}): boolean {
+  if (input.actorRole === "assistant" || input.actorRole === "system") return false;
+  if (input.actorRole === "admin" || input.actorRole === "team") return true;
+  return input.actorCategory === input.category;
+}
+
 export function evaluateRequestChecks(input: {
   category: string;
   payloadCategory?: string;
@@ -96,7 +119,7 @@ export function evaluateRequestChecks(input: {
       name: "idempotency",
       status: input.duplicateExists ? "fail" : "pass",
       message: input.duplicateExists
-        ? "An identical request is already approved, executing, or succeeded."
+        ? "An identical request is already pending or in progress, or (for a one-off action) already completed."
         : "No matching active or completed request exists.",
     },
   ];

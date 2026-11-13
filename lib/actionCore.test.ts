@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   canApproveRequest,
+  canRejectRequest,
   assertExecutorContract,
   checksBlockExecution,
   DEFAULT_ACTION_POLICY,
@@ -72,4 +73,14 @@ test("issued-token hashing is deterministic and one-way shaped", async () => {
   assert.equal(first, await hashIssuedToken("asq_secret"));
   assert.notEqual(first, "asq_secret");
   assert.equal(first.length, 64);
+});
+
+test("rejection is open to admin/team and same-category clients, never to assistants or other categories", () => {
+  const base = { category: "cloudinary" };
+  assert.equal(canRejectRequest({ ...base, actorRole: "admin", actorCategory: null }), true);
+  assert.equal(canRejectRequest({ ...base, actorRole: "team", actorCategory: null }), true);
+  assert.equal(canRejectRequest({ ...base, actorRole: "client", actorCategory: "cloudinary" }), true);
+  assert.equal(canRejectRequest({ ...base, actorRole: "client", actorCategory: "canva" }), false);
+  assert.equal(canRejectRequest({ ...base, actorRole: "assistant", actorCategory: "cloudinary" }), false);
+  assert.equal(canRejectRequest({ ...base, actorRole: "system", actorCategory: "cloudinary" }), false);
 });

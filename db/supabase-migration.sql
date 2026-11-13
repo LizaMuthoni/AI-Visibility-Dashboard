@@ -340,6 +340,9 @@ CREATE TABLE IF NOT EXISTS integrations (
 
 ALTER TABLE integrations ENABLE ROW LEVEL SECURITY;
 ALTER TABLE integrations ADD COLUMN IF NOT EXISTS config_json TEXT;
+-- Needed by the issued_tokens backfill below; also (re)declared further down
+-- with the MCP usage columns. Must precede the backfill on an empty database.
+ALTER TABLE integrations ADD COLUMN IF NOT EXISTS last_used_at TIMESTAMPTZ;
 
 DROP POLICY IF EXISTS "Service role only integrations" ON integrations;
 CREATE POLICY "Service role only integrations" ON integrations FOR ALL
@@ -391,9 +394,13 @@ CREATE TABLE IF NOT EXISTS action_requests (
 CREATE INDEX IF NOT EXISTS idx_action_requests_category_state ON action_requests(category, state, requested_at DESC);
 CREATE INDEX IF NOT EXISTS idx_action_requests_fix ON action_requests(category, fix_ref, requested_at DESC);
 CREATE INDEX IF NOT EXISTS idx_action_requests_idempotency ON action_requests(category, idempotency_key, state);
-CREATE UNIQUE INDEX IF NOT EXISTS idx_action_requests_idempotency_active
+-- Report exports are repeatable: a succeeded export must not block the
+-- next one. Recreated on every run so existing databases pick up the change.
+DROP INDEX IF EXISTS idx_action_requests_idempotency_active;
+CREATE UNIQUE INDEX idx_action_requests_idempotency_active
   ON action_requests(category, idempotency_key)
-  WHERE state IN ('approved', 'executing', 'succeeded');
+  WHERE state IN ('approved', 'executing')
+     OR (state = 'succeeded' AND action_type NOT IN ('google_sheets_export', 'airtable_export'));
 
 CREATE TABLE IF NOT EXISTS action_audit_events (
   id             BIGSERIAL PRIMARY KEY,
@@ -737,6 +744,10 @@ CREATE TABLE IF NOT EXISTS fix_status_history (
 );
 
 CREATE INDEX IF NOT EXISTS idx_fix_status_history_fix ON fix_status_history(category, fix_title, created_at DESC);
+-- Who made each status change: 'user' (dashboard), 'assistant' (MCP token)
+-- or 'system'. NULL for rows written before this column existed.
+ALTER TABLE fix_status_history ADD COLUMN IF NOT EXISTS changed_by_type TEXT;
+ALTER TABLE fix_status_history ADD COLUMN IF NOT EXISTS changed_by_label TEXT;
 
 ALTER TABLE fix_status_history ENABLE ROW LEVEL SECURITY;
 

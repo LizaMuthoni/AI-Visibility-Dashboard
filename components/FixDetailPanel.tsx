@@ -48,7 +48,7 @@ export const FIX_DETAIL_TABS: { key: FixDetailTab; label: string }[] = [
 // app/api/fixes/status/route.ts so the Confirm button and the API agree.
 const MIN_NOTE_LENGTH = 8;
 
-type StatusHistoryEntry = { status: FixRow["status"]; note: string | null; created_at: string };
+type StatusHistoryEntry = { status: FixRow["status"]; note: string | null; created_at: string; changed_by_type?: "user" | "assistant" | "system" | null; changed_by_label?: string | null };
 type ActivationRequest = {
   id: number;
   status: "open" | "in_progress" | "resolved";
@@ -697,6 +697,10 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, onSta
                     <span className="ml-1.5 text-muted">
                       {new Date(h.created_at).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}
                     </span>
+                    {h.changed_by_type === "assistant" && (
+                      <span className="ml-1.5 rounded-full border border-border px-1.5 py-px text-[10px] text-muted">by assistant</span>
+                    )}
+                    {h.changed_by_type === "user" && h.changed_by_label && <span className="ml-1.5 text-muted">by {h.changed_by_label}</span>}
                     {h.note && <p className="mt-0.5 text-muted">{h.note}</p>}
                   </li>
                 ))}

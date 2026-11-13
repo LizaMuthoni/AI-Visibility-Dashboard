@@ -37,6 +37,15 @@ export async function POST(req: NextRequest) {
   const session = await requireSession();
   const result = await requestAction({ category, actionType: "google_sheets_export", payload: {}, actor: { id: session.userId, role: session.role, category: session.category, label: session.email } });
   if (result.pending) return NextResponse.json({ ok: true, pendingApproval: true, request: result.request }, { status: 202 });
-  if (result.request.state !== "succeeded") return NextResponse.json({ ok: false, error: result.request.execution_result?.error ?? "Google Sheets export failed" }, { status: 500 });
+  if (result.request.state !== "succeeded") {
+    // A blocked request (failed pre-check, e.g. a duplicate or a rejected
+    // credential) is a client-visible outcome, not a server error.
+    const failedChecks = (result.request.pre_checks ?? []).filter((check) => check.status === "fail");
+    const blocked = failedChecks.length > 0;
+    return NextResponse.json(
+      { ok: false, error: blocked ? failedChecks.map((check) => check.message).join(" ") : result.request.execution_result?.error ?? "Google Sheets export failed", checks: result.request.pre_checks, request: result.request },
+      { status: blocked ? 422 : 502 }
+    );
+  }
   return NextResponse.json({ ok: true, url: result.request.external_reference?.url, spreadsheetId: result.request.external_reference?.spreadsheet_id, request: result.request });
 }
