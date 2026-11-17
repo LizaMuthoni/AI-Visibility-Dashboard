@@ -52,6 +52,7 @@ function openDb(): Database.Database {
   db.pragma("foreign_keys = ON");
 
   applySchemaIfMissing(db);
+  applyAdditiveMigrations(db);
 
   return db;
 }
@@ -69,6 +70,34 @@ function applySchemaIfMissing(db: Database.Database) {
   }
 }
 
+function applyAdditiveMigrations(db: Database.Database) {
+  db.exec(`CREATE TABLE IF NOT EXISTS runs (
+    run_id TEXT PRIMARY KEY,
+    category TEXT NOT NULL,
+    started_at TEXT NOT NULL,
+    finished_at TEXT,
+    runner TEXT NOT NULL,
+    git_sha TEXT,
+    category_hash TEXT NOT NULL,
+    config_hash TEXT NOT NULL,
+    config_json TEXT NOT NULL,
+    task_set TEXT,
+    question_ids_json TEXT NOT NULL DEFAULT '[]',
+    control_set TEXT,
+    control_question_ids_json TEXT NOT NULL DEFAULT '[]',
+    is_legacy INTEGER NOT NULL DEFAULT 0,
+    metrics_json TEXT
+  )`);
+  const columns = new Set(
+    (db.pragma("table_info(sessions)") as { name: string }[]).map((column) => column.name)
+  );
+  if (!columns.has("run_id")) db.exec("ALTER TABLE sessions ADD COLUMN run_id TEXT REFERENCES runs(run_id)");
+  if (!columns.has("repeat_index")) db.exec("ALTER TABLE sessions ADD COLUMN repeat_index INTEGER NOT NULL DEFAULT 1");
+  if (!columns.has("config_hash")) db.exec("ALTER TABLE sessions ADD COLUMN config_hash TEXT");
+  if (!columns.has("config_json")) db.exec("ALTER TABLE sessions ADD COLUMN config_json TEXT");
+  db.exec("CREATE INDEX IF NOT EXISTS idx_sessions_run ON sessions(run_id)");
+}
+
 const g = globalThis as GlobalWithDb;
 
 export const db: Database.Database = g.__kordiDb ?? openDb();
@@ -81,6 +110,7 @@ if (!g.__kordiDb) {
 export function ensureSchema() {
   const schema = fs.readFileSync(SCHEMA_PATH, "utf-8");
   db.exec(schema);
+  applyAdditiveMigrations(db);
 }
 
 export default db;

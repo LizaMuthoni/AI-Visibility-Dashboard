@@ -430,11 +430,13 @@ function FixActionCard({ title, draft }: { title: string; draft: string }) {
 function ExportToSheetsButton({ category }: { category: string }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [pendingApproval, setPendingApproval] = useState(false);
 
   async function handleClick() {
     if (busy) return;
     setBusy(true);
     setError(null);
+    setPendingApproval(false);
     try {
       const res = await fetch("/api/export/sheets", {
         method: "POST",
@@ -448,6 +450,11 @@ function ExportToSheetsButton({ category }: { category: string }) {
           return;
         }
         setError(json?.error || "Failed to export");
+        return;
+      }
+      if (json.pendingApproval) {
+        setPendingApproval(true);
+        setError("Export request is waiting for approval. Review it in Approvals.");
         return;
       }
       window.open(json.url, "_blank", "noreferrer");
@@ -469,7 +476,7 @@ function ExportToSheetsButton({ category }: { category: string }) {
         <FileSpreadsheet className="h-3 w-3" />
         {busy ? "Exporting…" : "Export to Sheets"}
       </button>
-      {error && <p className="absolute right-0 top-full mt-1 w-56 text-[10px] text-warning">{error}</p>}
+      {error && <p className="absolute right-0 top-full mt-1 w-56 text-[10px] text-warning">{error} {pendingApproval && <a className="underline" href={`/approvals?category=${encodeURIComponent(category)}`}>Open</a>}</p>}
     </div>
   );
 }
@@ -480,11 +487,13 @@ function ExportToSheetsButton({ category }: { category: string }) {
 function ExportToAirtableButton({ category }: { category: string }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [pendingApproval, setPendingApproval] = useState(false);
 
   async function handleClick() {
     if (busy) return;
     setBusy(true);
     setError(null);
+    setPendingApproval(false);
     try {
       const res = await fetch("/api/export/airtable", {
         method: "POST",
@@ -494,6 +503,11 @@ function ExportToAirtableButton({ category }: { category: string }) {
       const json = await res.json();
       if (!res.ok || !json.ok) {
         setError(json?.needsConnect ? "Connect Airtable first (Connect Tools)" : json?.error || "Failed to export");
+        return;
+      }
+      if (json.pendingApproval) {
+        setPendingApproval(true);
+        setError("Export request is waiting for approval. Review it in Approvals.");
         return;
       }
       window.open(json.url, "_blank", "noreferrer");
@@ -515,7 +529,7 @@ function ExportToAirtableButton({ category }: { category: string }) {
         <FileSpreadsheet className="h-3 w-3" />
         {busy ? "Exporting…" : "Export to Airtable"}
       </button>
-      {error && <p className="absolute right-0 top-full mt-1 w-56 text-[10px] text-warning">{error}</p>}
+      {error && <p className="absolute right-0 top-full mt-1 w-56 text-[10px] text-warning">{error} {pendingApproval && <a className="underline" href={`/approvals?category=${encodeURIComponent(category)}`}>Open</a>}</p>}
     </div>
   );
 }

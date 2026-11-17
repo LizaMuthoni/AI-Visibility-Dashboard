@@ -38,6 +38,39 @@ function run(command: string, args: string[]) {
   execFileSync(command, args, { stdio: "inherit" });
 }
 
+/** Reuse the latest measured run's settings (model, phrasings, repeats) so a
+ *  retest is comparable with what the category is normally measured with,
+ *  instead of silently falling back to the runner defaults. */
+async function latestRunFlags(
+  supabase: { from: (table: string) => any },
+  category: string
+): Promise<string[]> {
+  const { data } = await supabase
+    .from("runs")
+    .select("run_id, config_json")
+    .eq("category", category)
+    .eq("is_legacy", false)
+    .order("started_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (!data) {
+    console.log("  no non-legacy run recorded for this category; using runner defaults");
+    return [];
+  }
+  let config: { model?: unknown; phrasings?: unknown; repeats?: unknown } = {};
+  try {
+    config = JSON.parse(data.config_json as string);
+  } catch {
+    return [];
+  }
+  const flags: string[] = [];
+  if (typeof config.model === "string") flags.push("--model", config.model);
+  if (Array.isArray(config.phrasings) && config.phrasings.length) flags.push("--phrasings", config.phrasings.join(","));
+  if (Number.isInteger(config.repeats)) flags.push("--repeats", String(config.repeats));
+  console.log(`  reusing settings from run ${data.run_id}: ${flags.join(" ") || "(none recorded)"}`);
+  return flags;
+}
+
 async function main() {
   if (!process.env.ANTHROPIC_API_KEY) {
     console.error("ANTHROPIC_API_KEY is required - set it in .env.local or the environment.");
@@ -73,7 +106,7 @@ async function main() {
     }
 
     try {
-      run("npx", ["tsx", "runner/run.ts", "--category", retest.category, "--questions", questionIds.join(",")]);
+      run("npx", ["tsx", "runner/run.ts", "--category", retest.category, "--questions", questionIds.join(","), ...(await latestRunFlags(supabase, retest.category))]);
       run("npx", ["tsx", "scripts/ingest.ts", "--category", retest.category]);
       run("npx", ["tsx", "scripts/aggregate.ts", "--category", retest.category]);
       await compareFixRetest(retest.id);

@@ -136,6 +136,20 @@ export const MCP_TOOLS: McpToolDef[] = [
       additionalProperties: false,
     },
   },
+  {
+    name: "request_outbound_action",
+    description: "Request an outbound action such as a report export, Slack message, or GitHub issue. This only creates an approval request; a permitted human must approve it before execution.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        actionType: { type: "string", enum: ["github_issue", "google_sheets_export", "airtable_export", "slack_message"] },
+        fixTitle: { type: "string" },
+        payload: { type: "object", description: "Action-specific content. Exports accept an empty object; Slack requires text; GitHub issue requires title and body." },
+      },
+      required: ["actionType", "payload"],
+      additionalProperties: false,
+    },
+  },
 ];
 
 function textResult(text: string): McpToolResult {
@@ -192,6 +206,7 @@ function summarizeFix(f: FixRow) {
     action: f.action,
     why: f.why,
     status: f.status,
+    placement: f.placement,
     uplift_estimate: f.uplift_estimate,
     execution_route: f.execution_route,
     change_state: f.change_state,
@@ -273,7 +288,7 @@ ${contextBlock}`;
   return response.choices[0]?.message?.content ?? "No answer generated.";
 }
 
-export async function callMcpTool(category: string, name: string, args: Record<string, unknown>): Promise<McpToolResult> {
+export async function callMcpTool(category: string, name: string, args: Record<string, unknown>, requesterId: string | null = null): Promise<McpToolResult> {
   try {
     switch (name) {
       case "get_visibility_overview": {
@@ -402,7 +417,7 @@ export async function callMcpTool(category: string, name: string, args: Record<s
           return errorResult(`A real note (at least ${MIN_NOTE_LENGTH} characters) is required to move a fix to in_progress or done`);
         }
         const { setFixStatus, setFixExecutionRoute, setFixChangeState } = await import("@/lib/supabase");
-        await setFixStatus(category, title, status as FixRow["status"], note || undefined);
+        await setFixStatus(category, title, status as FixRow["status"], note || undefined, { type: "assistant", label: "MCP assistant token" });
         if (changeState === "draft_returned" || changeState === "implemented") {
           // A connected assistant updating this directly (rather than via the
           // dashboard or the auto-draft agent) is, by definition, the
@@ -410,7 +425,40 @@ export async function callMcpTool(category: string, name: string, args: Record<s
           await setFixExecutionRoute(category, title, "own_llm");
           await setFixChangeState(category, title, changeState);
         }
+        const { auditInternalAction } = await import("@/lib/actionService");
+        await auditInternalAction({
+          category,
+          fixTitle: title,
+          actionType: "mcp_update_fix_status",
+          eventType: "internal_status_mutation",
+          actor: { id: requesterId, role: "assistant", category, label: "MCP assistant token" },
+          details: { status, change_state: changeState || null, note_length: note.length },
+        });
         return textResult(`Updated "${title}" to ${status}${changeState ? ` (${changeState})` : ""}.`);
+      }
+
+      case "request_outbound_action": {
+        const actionType = typeof args.actionType === "string" ? args.actionType : "";
+        const payload = args.payload && typeof args.payload === "object" && !Array.isArray(args.payload)
+          ? args.payload as Record<string, unknown>
+          : null;
+        const fixTitle = typeof args.fixTitle === "string" ? args.fixTitle.trim() : null;
+        if (!actionType || !payload) return errorResult("actionType and an object payload are required");
+        const { requestAction } = await import("@/lib/actionService");
+        const request = await requestAction({
+          category,
+          fixTitle,
+          actionType,
+          payload,
+          forceApproval: true,
+          actor: { id: requesterId, role: "assistant", category, label: "MCP assistant token" },
+        });
+        return textResult(JSON.stringify({
+          action_id: request.request.id,
+          state: request.request.state,
+          pending_approval: request.pending,
+          message: request.pending ? "A human approver must approve this request before it executes." : "The action request was recorded.",
+        }));
       }
 
       default:

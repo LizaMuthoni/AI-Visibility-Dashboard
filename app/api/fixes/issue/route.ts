@@ -3,9 +3,9 @@
 // Body: { category, title, body, draftId? }. When draftId is given, that stored
 // draft must belong to the category and have been approved by a person first.
 import { NextRequest, NextResponse } from "next/server";
-import { createGithubIssue } from "@/lib/githubDispatch";
 import { setFixIssueUrl, getFixDraft } from "@/lib/supabase";
-import { requireCategory, authErrorResponse } from "@/lib/auth/session";
+import { requireCategory, authErrorResponse, requireSession } from "@/lib/auth/session";
+import { requestAction } from "@/lib/actionService";
 
 export const dynamic = "force-dynamic";
 
@@ -17,6 +17,9 @@ export async function POST(req: NextRequest) {
   if (!title) {
     return NextResponse.json({ ok: false, error: "title is required" }, { status: 400 });
   }
+  if (body && "repo" in body) {
+    return NextResponse.json({ ok: false, error: "Issues are always created in the AgentSq repository; a repo cannot be chosen." }, { status: 400 });
+  }
 
   let category: string;
   try {
@@ -26,6 +29,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(auth?.body ?? { ok: false, error: "Unexpected error" }, { status: auth?.status ?? 500 });
   }
 
+  let pushBody = issueBody;
   const draftId = Number(body?.draftId);
   if (body?.draftId !== undefined && body?.draftId !== null) {
     if (!Number.isInteger(draftId) || draftId <= 0) {
@@ -40,22 +44,31 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ ok: false, error: "Approve the draft before pushing it." }, { status: 409 });
       }
       // Push exactly the approved text, not whatever the client sent.
-      body.body = draft.body;
+      pushBody = draft.body;
     } catch (err) {
       return NextResponse.json({ ok: false, error: err instanceof Error ? err.message : String(err) }, { status: 500 });
     }
   }
 
-  const result = await createGithubIssue(`[Fix] ${title}`, typeof body?.body === "string" ? body.body : issueBody, ["geo-visibility"]);
-  if (!result.ok) {
-    return NextResponse.json({ ok: false, error: result.error }, { status: 500 });
+  const session = await requireSession();
+  const result = await requestAction({
+    category,
+    fixTitle: title,
+    actionType: "github_issue",
+    payload: { title: `[Fix] ${title}`, body: pushBody, labels: ["geo-visibility"] },
+    actor: { id: session.userId, role: session.role, category: session.category, label: session.email },
+  });
+  if (result.pending) return NextResponse.json({ ok: true, pendingApproval: true, request: result.request }, { status: 202 });
+  if (result.request.state !== "succeeded") {
+    return NextResponse.json({ ok: false, error: result.request.execution_result?.error ?? "Failed to create issue" }, { status: 500 });
   }
+  const issueUrl = String(result.request.external_reference?.url ?? "");
 
   try {
-    await setFixIssueUrl(category, title, result.url);
+    await setFixIssueUrl(category, title, issueUrl);
   } catch {
     // Non-fatal - the issue was already created successfully.
   }
 
-  return NextResponse.json({ ok: true, url: result.url });
+  return NextResponse.json({ ok: true, url: issueUrl, request: result.request });
 }

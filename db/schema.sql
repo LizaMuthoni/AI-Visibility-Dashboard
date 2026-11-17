@@ -43,6 +43,26 @@ CREATE TABLE IF NOT EXISTS questions (
 CREATE INDEX IF NOT EXISTS idx_questions_category ON questions(category);
 CREATE INDEX IF NOT EXISTS idx_questions_vertical ON questions(category, vertical);
 
+CREATE TABLE IF NOT EXISTS runs (
+  run_id                 TEXT PRIMARY KEY,
+  category               TEXT NOT NULL,
+  started_at             TEXT NOT NULL,
+  finished_at            TEXT,
+  runner                 TEXT NOT NULL,
+  git_sha                TEXT,
+  category_hash          TEXT NOT NULL,
+  config_hash            TEXT NOT NULL,
+  config_json            TEXT NOT NULL,
+  task_set               TEXT,
+  question_ids_json      TEXT NOT NULL DEFAULT '[]',
+  control_set            TEXT,
+  control_question_ids_json TEXT NOT NULL DEFAULT '[]',
+  is_legacy              INTEGER NOT NULL DEFAULT 0,
+  metrics_json           TEXT
+);
+
+CREATE INDEX IF NOT EXISTS idx_runs_category_started ON runs(category, started_at DESC);
+
 CREATE TABLE IF NOT EXISTS sessions (
   session_id      TEXT NOT NULL,
   category        TEXT NOT NULL,
@@ -56,6 +76,10 @@ CREATE TABLE IF NOT EXISTS sessions (
   answer_summary  TEXT,
   plan_text       TEXT,
   runner          TEXT NOT NULL,
+  run_id          TEXT REFERENCES runs(run_id),
+  repeat_index    INTEGER NOT NULL DEFAULT 1,
+  config_hash     TEXT,
+  config_json     TEXT,
   raw_json        TEXT NOT NULL,
   PRIMARY KEY (category, session_id)  -- ids can collide across categories
 );

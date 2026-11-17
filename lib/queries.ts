@@ -9,6 +9,7 @@
 
 import { supabase, fetchAllRows } from "./supabase";
 import { findDomainMatch, roleToTag } from "./domains";
+import { fixPlacement, type FixPlacement } from "./fixPlacement";
 
 // ---------------------------------------------------------------------------
 // categories / entities / verticals / questions
@@ -701,6 +702,7 @@ export interface FixRow {
   model_urls: { url: string; note?: string }[];
   uplift_estimate: string | null;
   surface_tag: string | null;
+  placement: FixPlacement | null;
   status: "open" | "in_progress" | "done" | "ignored";
   status_changed_at: string | null;
   issue_url: string | null;
@@ -782,6 +784,7 @@ export async function getFixes(category: string): Promise<FixRow[]> {
     return {
       ...r,
       model_urls: JSON.parse(r.model_urls_json || "[]"),
+      placement: fixPlacement(r.surface_tag),
       status: (s?.status as FixRow["status"]) ?? "open",
       status_changed_at: s?.status_changed_at ?? null,
       issue_url: s?.issue_url ?? null,

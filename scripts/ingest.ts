@@ -14,6 +14,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { db, ensureSchema } from "../lib/db";
 import { findDomainMatch } from "../lib/domains";
+import { sha256 } from "../lib/runs";
 import {
   CategoryConfig,
   CategoryDomainTag,
@@ -21,6 +22,7 @@ import {
   DomainTagName,
   KordiSession,
   REQUIRED_SESSION_KEYS,
+  SessionRun,
 } from "../lib/types";
 
 // Load .env.local if it exists (for Supabase credentials)
@@ -332,22 +334,71 @@ export function ingestCategory(slug: string): IngestResult {
 
   const sessionsDir = path.join(process.cwd(), "data", "sessions", slug);
   if (!fs.existsSync(sessionsDir)) {
-    console.log(`  no data/sessions/${slug}/ directory - 0 sessions ingested`);
-    return { ingested: 0, skipped: 0 };
+    console.log(`  no data/sessions/${slug}/ directory - loading run manifests only`);
   }
 
-  const files = fs
-    .readdirSync(sessionsDir)
-    .filter((f) => f.endsWith(".json"))
-    .sort();
+  const files = fs.existsSync(sessionsDir)
+    ? fs.readdirSync(sessionsDir).filter((f) => f.endsWith(".json")).sort()
+    : [];
+
+  const insertRun = db.prepare(
+    `INSERT INTO runs
+       (run_id, category, started_at, finished_at, runner, git_sha, category_hash,
+        config_hash, config_json, task_set, question_ids_json, control_set,
+        control_question_ids_json, is_legacy)
+     VALUES
+       (@run_id, @category, @started_at, @finished_at, @runner, @git_sha, @category_hash,
+        @config_hash, @config_json, @task_set, @question_ids_json, @control_set,
+        @control_question_ids_json, @is_legacy)
+     ON CONFLICT(run_id) DO UPDATE SET
+       finished_at = excluded.finished_at,
+       git_sha = excluded.git_sha,
+       category_hash = excluded.category_hash,
+       config_hash = excluded.config_hash,
+       config_json = excluded.config_json,
+       task_set = excluded.task_set,
+       question_ids_json = excluded.question_ids_json,
+       control_set = excluded.control_set,
+       control_question_ids_json = excluded.control_question_ids_json,
+       is_legacy = excluded.is_legacy`
+  );
+  const runsDir = path.join(process.cwd(), "data", "runs", slug);
+  if (fs.existsSync(runsDir)) {
+    for (const runFile of fs.readdirSync(runsDir).filter((file) => file.endsWith(".json")).sort()) {
+      try {
+        const run = JSON.parse(fs.readFileSync(path.join(runsDir, runFile), "utf-8")) as SessionRun;
+        if (run.category !== slug) continue;
+        insertRun.run({
+          run_id: run.run_id,
+          category: slug,
+          started_at: run.started_at,
+          finished_at: run.finished_at,
+          runner: run.runner,
+          git_sha: run.git_sha,
+          category_hash: run.category_hash,
+          config_hash: run.config_hash,
+          config_json: run.config_json,
+          task_set: run.task_set,
+          question_ids_json: JSON.stringify(run.question_ids ?? []),
+          control_set: run.control_set,
+          control_question_ids_json: JSON.stringify(run.control_question_ids ?? []),
+          is_legacy: run.is_legacy ? 1 : 0,
+        });
+      } catch (err) {
+        console.warn(`  skipping run manifest ${runFile}: ${(err as Error).message}`);
+      }
+    }
+  }
 
   const insertSession = db.prepare(
     `INSERT OR REPLACE INTO sessions
        (session_id, category, vertical, question_id, phrasing_id, agent, model,
-        prompt, asked_at, answer_summary, plan_text, runner, raw_json)
+        prompt, asked_at, answer_summary, plan_text, runner, run_id, repeat_index,
+        config_hash, config_json, raw_json)
      VALUES
        (@session_id, @category, @vertical, @question_id, @phrasing_id, @agent, @model,
-        @prompt, @asked_at, @answer_summary, @plan_text, @runner, @raw_json)`
+        @prompt, @asked_at, @answer_summary, @plan_text, @runner, @run_id, @repeat_index,
+        @config_hash, @config_json, @raw_json)`
   );
   const deleteMentions = db.prepare(`DELETE FROM mentions WHERE session_id = ?`);
   const deleteSources = db.prepare(`DELETE FROM sources WHERE session_id = ?`);
@@ -364,6 +415,32 @@ export function ingestCategory(slug: string): IngestResult {
   let skipped = 0;
 
   const ingestOne = db.transaction((session: KordiSession) => {
+    if (session.run_id && !db.prepare(`SELECT 1 FROM runs WHERE run_id = ?`).get(session.run_id)) {
+      throw new Error(`run ${session.run_id} is missing its data/runs manifest`);
+    }
+    if (!session.run_id) {
+      const legacyRunId = `legacy-${slug}`;
+      const categoryHash = fs.readFileSync(categoryPath);
+      insertRun.run({
+        run_id: legacyRunId,
+        category: slug,
+        started_at: session.asked_at,
+        finished_at: session.asked_at,
+        runner: "synthetic-demo",
+        git_sha: null,
+        category_hash: sha256(categoryHash),
+        config_hash: "legacy",
+        config_json: JSON.stringify({ legacy: true }),
+        task_set: null,
+        question_ids_json: "[]",
+        control_set: null,
+        control_question_ids_json: "[]",
+        is_legacy: 1,
+      });
+      session.run_id = legacyRunId;
+      session.repeat_index = 1;
+    }
+
     insertSession.run({
       session_id: session.session_id,
       category: session.category,
@@ -377,6 +454,10 @@ export function ingestCategory(slug: string): IngestResult {
       answer_summary: session.answer_summary,
       plan_text: session.plan_text ?? null,
       runner: session.runner,
+      run_id: session.run_id,
+      repeat_index: session.repeat_index ?? 1,
+      config_hash: session.config_hash ?? null,
+      config_json: session.config ? JSON.stringify(session.config) : null,
       raw_json: JSON.stringify(session),
     });
 

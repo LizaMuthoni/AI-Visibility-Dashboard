@@ -6,6 +6,8 @@ import FixImpactChart, { type FixChartData } from "./FixImpactChart";
 import PutAgentOnItButton from "./PutAgentOnItButton";
 import RescueButton from "./RescueButton";
 import type { FixRow } from "@/lib/queries";
+import { buildFixPrompt, PLACEMENT_DESCRIPTIONS, PLACEMENT_LABELS } from "@/lib/fixPlacement";
+import ApprovalQueue from "./ApprovalQueue";
 
 const STATUS_OPTIONS: { value: FixRow["status"]; label: string }[] = [
   { value: "open", label: "Open" },
@@ -13,24 +15,6 @@ const STATUS_OPTIONS: { value: FixRow["status"]; label: string }[] = [
   { value: "done", label: "Done" },
   { value: "ignored", label: "Ignored" },
 ];
-
-/** Deterministic, grounded-in-the-fix's-own-data prompt - not an LLM call,
- *  so it's instant and never invents sources the fix doesn't already cite. */
-function buildPrompt(fix: FixRow, brand: string): string {
-  const sources = fix.model_urls
-    .slice(0, 4)
-    .map((u) => `- ${u.url}${u.note ? ` — ${u.note}` : ""}`)
-    .join("\n");
-
-  return [
-    `Update the relevant page(s) for ${brand} so that: ${fix.action}`,
-    fix.why ? `Context: ${fix.why}` : "",
-    sources ? `Reference these sources while rewriting:\n${sources}` : "",
-    `Goal: improve how often AI coding agents recommend ${brand} when answering this buyer question.`,
-  ]
-    .filter(Boolean)
-    .join("\n\n");
-}
 
 export type FixDetailTab = "todo" | "sources" | "prompt" | "draft" | "track" | "stuck";
 
@@ -47,7 +31,7 @@ export const FIX_DETAIL_TABS: { key: FixDetailTab; label: string }[] = [
 // app/api/fixes/status/route.ts so the Confirm button and the API agree.
 const MIN_NOTE_LENGTH = 8;
 
-type StatusHistoryEntry = { status: FixRow["status"]; note: string | null; created_at: string };
+type StatusHistoryEntry = { status: FixRow["status"]; note: string | null; created_at: string; changed_by_type?: "user" | "assistant" | "system" | null; changed_by_label?: string | null };
 type ActivationRequest = {
   id: number;
   status: "open" | "in_progress" | "resolved";
@@ -118,6 +102,7 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, readO
   const [revisionFeedback, setRevisionFeedback] = useState("");
   const [showRevisionBox, setShowRevisionBox] = useState(false);
   const [draftPushed, setDraftPushed] = useState(false);
+  const [issuePending, setIssuePending] = useState(false);
   const [draftMeta, setDraftMeta] = useState<StoredDraft | null>(null);
   const [draftContext, setDraftContext] = useState<string[] | null>(null);
   const [approving, setApproving] = useState(false);
@@ -297,7 +282,7 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, readO
     }
   }
 
-  const prompt = buildPrompt(fix, brand);
+  const prompt = buildFixPrompt(fix, brand);
 
   async function handleDraft() {
     if (draftingAgent) return;
@@ -413,6 +398,8 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, readO
       const json = await res.json();
       if (!res.ok || !json.ok) {
         setIssueError(json?.error || "Failed to create issue");
+      } else if (json.pendingApproval) {
+        setIssuePending(true);
       } else {
         setIssueUrl(json.url);
         setDraftPushed(true);
@@ -495,6 +482,11 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, readO
       <div className="flex items-start justify-between gap-3">
         <div>
           <h2 className="text-base font-semibold text-label">{fix.title}</h2>
+          {fix.placement && (
+            <p className="mt-1 text-xs text-muted">
+              <span className="font-medium text-ink">{PLACEMENT_LABELS[fix.placement]}.</span> {PLACEMENT_DESCRIPTIONS[fix.placement]}
+            </p>
+          )}
           {fix.uplift_estimate && <p className="mt-1 text-xs text-caption">{fix.uplift_estimate}</p>}
         </div>
         {!readOnly && (
@@ -733,6 +725,9 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, readO
                       </button>
                     )}
                     {draftPushed && <span className="self-center text-[11px] text-positive-ink">Pushed to GitHub ✓</span>}
+                    {issuePending && !draftPushed && (
+                      <span className="self-center text-[11px] text-muted">Sent for approval - it will be created once approved.</span>
+                    )}
                   </div>
                   {showApplyBox && (
                     <div className="mt-2 space-y-1.5 rounded-md border border-border bg-bg p-2.5">
@@ -775,6 +770,7 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, readO
 
       {tab === "track" && (
         <div className="space-y-4">
+          <ApprovalQueue category={category} fixTitle={fix.title} showPolicy={false} />
           <div>
             <div className="text-xs font-medium uppercase tracking-wide text-muted">Status</div>
             <div className="mt-1.5 flex flex-wrap gap-1.5">
@@ -861,6 +857,10 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, readO
                     <span className="ml-1.5 text-muted">
                       {new Date(h.created_at).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}
                     </span>
+                    {h.changed_by_type === "assistant" && (
+                      <span className="ml-1.5 rounded-full border border-border px-1.5 py-px text-[10px] text-muted">by assistant</span>
+                    )}
+                    {h.changed_by_type === "user" && h.changed_by_label && <span className="ml-1.5 text-muted">by {h.changed_by_label}</span>}
                     {h.note && <p className="mt-0.5 text-muted">{h.note}</p>}
                   </li>
                 ))}

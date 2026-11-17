@@ -37,14 +37,23 @@ jobs:
       - name: Run OpenRouter agents
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          CATEGORY: ${{ github.event.client_payload.category }}
+          REPEATS: ${{ github.event.client_payload.repeats || '1' }}
+          TASK_SET: ${{ github.event.client_payload.task_set || '' }}
+          CONTROL_SET: ${{ github.event.client_payload.control_set || '' }}
         run: |
+          if [[ -z "$CONTROL_SET" && "$CATEGORY" == "cloudinary" ]]; then CONTROL_SET=control; fi
           for agent in deepseek-v4-flash gpt-5.4-nano gpt-5.4-mini gpt-5.6-luna sonar gpt-5.6-terra claude-haiku-4.5 grok-4.3; do
             echo "=== agent: $agent ==="
-            npx tsx runner/run-openai.ts --category "${{ github.event.client_payload.category }}" --agent "$agent" --concurrency 4 || echo "agent $agent run failed, continuing"
+            ARGS=(--category "$CATEGORY" --agent "$agent" --repeats "$REPEATS" --concurrency 4)
+            if [[ -n "$TASK_SET" ]]; then ARGS+=(--task-set "$TASK_SET"); fi
+            if [[ -n "$CONTROL_SET" ]]; then ARGS+=(--control-set "$CONTROL_SET"); fi
+            npx tsx runner/run-openai.ts "${ARGS[@]}" || echo "agent $agent run failed, continuing"
           done
 
       - name: Transform (ingest + aggregate + Supabase sync)
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-        run: npm run transform -- --category "${{ github.event.client_payload.category }}"
+          CATEGORY: ${{ github.event.client_payload.category }}
+        run: npm run transform -- --category "$CATEGORY"

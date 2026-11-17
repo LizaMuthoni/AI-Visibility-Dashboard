@@ -30,8 +30,11 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ pro
   }
 
   try {
-    const { deleteIntegration } = await import("@/lib/supabase");
-    await deleteIntegration(category, provider);
+    const { deleteIntegration, revokeIssuedTokensForProvider } = await import("@/lib/supabase");
+    if (provider === "mcp" || provider === "vscode") {
+      await revokeIssuedTokensForProvider(category, provider);
+      await deleteIntegration(category, provider);
+    } else await deleteIntegration(category, provider);
     return NextResponse.json({ ok: true });
   } catch (err) {
     return NextResponse.json(

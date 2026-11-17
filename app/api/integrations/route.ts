@@ -17,11 +17,12 @@ export async function GET(req: NextRequest) {
     return NextResponse.json(auth?.body ?? { ok: false, error: "Unexpected error" }, { status: auth?.status ?? 500 });
   }
 
-  let connected: Record<string, { account_label: string | null; connected_at: string; last_used_at: string | null }> = {};
+  let connected: Record<string, { account_label: string | null; connected_at: string; last_used_at: string | null; config: Record<string, unknown> }> = {};
+  let tokens: Array<{ id: string; provider: string; created_at: string; expires_at: string; last_used_at: string | null; revoked_at: string | null }> = [];
   if (getEnv("SUPABASE_URL") && getEnv("SUPABASE_SERVICE_ROLE_KEY")) {
     try {
-      const { listConnectedProviders } = await import("@/lib/supabase");
-      connected = await listConnectedProviders(category);
+      const { listConnectedProviders, listIssuedTokens } = await import("@/lib/supabase");
+      [connected, tokens] = await Promise.all([listConnectedProviders(category), listIssuedTokens(category)]);
     } catch {
       // fall through with nothing connected
     }
@@ -37,13 +38,18 @@ export async function GET(req: NextRequest) {
       configured,
       // "status" providers (Claude/Codex/MCP/VS Code) have no OAuth save
       // step - their connection reflects the live server config directly.
-      connected: cfg.kind === "status" ? configured : !!connected[cfg.id],
+      connected: cfg.kind === "status"
+        ? configured
+        : cfg.kind === "token"
+          ? tokens.some((token) => token.provider === cfg.id && !token.revoked_at && Date.parse(token.expires_at) > Date.now())
+          : !!connected[cfg.id],
       accountLabel: connected[cfg.id]?.account_label ?? null,
       lastUsedAt: connected[cfg.id]?.last_used_at ?? null,
+      config: connected[cfg.id]?.config ?? {},
       placeholder: cfg.kind === "apikey" ? cfg.placeholder : null,
       extraField: cfg.kind === "apikey" ? cfg.extraField ?? null : null,
     };
   });
 
-  return NextResponse.json({ ok: true, providers });
+  return NextResponse.json({ ok: true, providers, tokens });
 }

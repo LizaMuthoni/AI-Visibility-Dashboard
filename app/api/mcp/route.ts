@@ -15,7 +15,7 @@ export const dynamic = "force-dynamic";
 
 const PROTOCOL_VERSION = "2025-06-18";
 
-async function resolveCategoryFromBearer(req: NextRequest): Promise<string | null> {
+async function resolveCategoryFromBearer(req: NextRequest): Promise<{ category: string; tokenId: string } | null> {
   // Some MCP clients (notably Claude's simplified "Add custom connector"
   // dialog) only expose a URL field and attempt OAuth auto-registration
   // against any server that isn't already authenticated, with no option to
@@ -25,8 +25,8 @@ async function resolveCategoryFromBearer(req: NextRequest): Promise<string | nul
   const bearer =
     req.headers.get("authorization")?.match(/^Bearer\s+(.+)$/i)?.[1] ?? req.nextUrl.searchParams.get("token") ?? undefined;
   if (!bearer) return null;
-  const { getCategoryByIntegrationToken } = await import("@/lib/supabase");
-  return getCategoryByIntegrationToken("mcp", bearer);
+  const { getIssuedToken } = await import("@/lib/supabase");
+  return getIssuedToken("mcp", bearer);
 }
 
 function rpcResult(id: unknown, result: unknown) {
@@ -72,10 +72,10 @@ export async function POST(req: NextRequest) {
     // on the first real tool call below, instead of failing to even
     // initialize. Still counts as "connected" for a valid token, since
     // initialize is the literal handshake proving the client reached us.
-    const category = await resolveCategoryFromBearer(req);
-    if (category) {
+    const issued = await resolveCategoryFromBearer(req);
+    if (issued) {
       const { touchIntegrationUsage } = await import("@/lib/supabase");
-      touchIntegrationUsage(category, "mcp").catch(() => {});
+      touchIntegrationUsage(issued.category, "mcp").catch(() => {});
     }
     return rpcResult(id, {
       protocolVersion: PROTOCOL_VERSION,
@@ -90,8 +90,9 @@ export async function POST(req: NextRequest) {
   if (method === "tools/list") return rpcResult(id, { tools: MCP_TOOLS });
 
   if (method === "tools/call") {
-    const category = await resolveCategoryFromBearer(req);
-    if (!category) return rpcError(id, -32001, "Invalid or missing bearer token", 401);
+    const issued = await resolveCategoryFromBearer(req);
+    if (!issued) return rpcError(id, -32001, "Invalid or missing bearer token", 401);
+    const { category } = issued;
 
     const { touchIntegrationUsage, checkMcpMinuteRateLimit, checkMcpHourlyRateLimit, logMcpUsage, truncateMcpPreview } = await import(
       "@/lib/supabase"
@@ -114,7 +115,7 @@ export async function POST(req: NextRequest) {
 
     logMcpUsage(category, name, truncateMcpPreview(describeMcpToolCall(name, args) ?? name)).catch(() => {});
 
-    const result = await callMcpTool(category, name, args);
+    const result = await callMcpTool(category, name, args, issued.tokenId);
     return rpcResult(id, result);
   }
 

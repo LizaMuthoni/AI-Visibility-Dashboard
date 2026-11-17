@@ -9,7 +9,13 @@ on:
   schedule:
     # 06:00 UTC daily
     - cron: '0 6 * * *'
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      repeats:
+        description: 'Number of repeats per question and phrasing'
+        required: false
+        type: number
+        default: 1
 
 jobs:
   refresh_all_categories:
@@ -44,11 +50,14 @@ jobs:
       - name: Run OpenRouter agents for every category
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          REPEATS: ${{ github.event.inputs.repeats || '1' }}
         run: |
           for slug in ${{ steps.categories.outputs.slugs }}; do
+            CONTROL_ARGS=()
+            if [[ "$slug" == "cloudinary" ]]; then CONTROL_ARGS+=(--control-set control); fi
             for agent in deepseek-v4-flash gpt-5.4-nano gpt-5.4-mini gpt-5.6-luna sonar gpt-5.6-terra claude-haiku-4.5 grok-4.3; do
               echo "=== $slug / $agent ==="
-              npx tsx runner/run-openai.ts --category "$slug" --agent "$agent" --concurrency 4 || echo "agent $agent failed for $slug, continuing"
+              npx tsx runner/run-openai.ts --category "$slug" --agent "$agent" --repeats "$REPEATS" "${CONTROL_ARGS[@]}" --concurrency 4 || echo "agent $agent failed for $slug, continuing"
             done
           done
 

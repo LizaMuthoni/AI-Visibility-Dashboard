@@ -99,7 +99,7 @@ export const INTEGRATIONS: Record<IntegrationProvider, IntegrationConfig> = {
     description: "Post visibility alerts to your own Slack workspace - you'll pick which one during the connect step, not ours.",
     authorizeUrl: "https://slack.com/oauth/v2/authorize",
     tokenUrl: "https://slack.com/api/oauth.v2.access",
-    scope: "channels:read,chat:write",
+    scope: "chat:write",
     clientIdEnv: "SLACK_CLIENT_ID",
     clientSecretEnv: "SLACK_CLIENT_SECRET",
     tokenAuthStyle: "body",

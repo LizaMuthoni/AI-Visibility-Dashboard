@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Copy, Check, Loader2 } from "lucide-react";
 import PutAgentOnItButton from "./PutAgentOnItButton";
 import { useSignedIn } from "./SignedInContext";
+import { buildFixPrompt, PLACEMENT_LABELS, type FixPlacement } from "@/lib/fixPlacement";
 
 export interface InlineFix {
   id: number;
@@ -12,21 +13,7 @@ export interface InlineFix {
   action: string;
   why: string | null;
   model_urls: { url: string; note?: string }[];
-}
-
-function buildPrompt(fix: InlineFix, brand: string): string {
-  const sources = fix.model_urls
-    .slice(0, 4)
-    .map((u) => `- ${u.url}${u.note ? ` — ${u.note}` : ""}`)
-    .join("\n");
-  return [
-    `Update the relevant page(s) for ${brand} so that: ${fix.action}`,
-    fix.why ? `Context: ${fix.why}` : "",
-    sources ? `Reference these sources while rewriting:\n${sources}` : "",
-    `Goal: improve how often AI coding agents recommend ${brand} when answering this buyer question.`,
-  ]
-    .filter(Boolean)
-    .join("\n\n");
+  placement?: FixPlacement | null;
 }
 
 /** Compact "issue + fix in the same place" card for dashboard sections -
@@ -47,7 +34,7 @@ export default function InlineFixCard({
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const signedIn = useSignedIn();
-  const prompt = buildPrompt(fix, brand);
+  const prompt = buildFixPrompt(fix, brand);
 
   async function handleRunPlatform() {
     if (drafting) return;
@@ -94,6 +81,9 @@ export default function InlineFixCard({
           {fix.rank}
         </span>
         <span className="text-sm font-medium text-ink">{fix.title}</span>
+        {fix.placement && (
+          <span className="ml-auto shrink-0 whitespace-nowrap text-[11px] text-caption">{PLACEMENT_LABELS[fix.placement]}</span>
+        )}
       </div>
       <p className="mt-1.5 pl-7 text-xs text-muted">{fix.action}</p>
       <div className="mt-2 pl-7">

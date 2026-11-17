@@ -156,7 +156,7 @@ export async function buildReportPdf(data: ReportData, title: string): Promise<U
   return doc.save();
 }
 
-async function refreshGoogleToken(refreshToken: string): Promise<string> {
+export async function refreshGoogleToken(refreshToken: string): Promise<string> {
   const res = await fetch("https://oauth2.googleapis.com/token", {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
@@ -172,7 +172,14 @@ async function refreshGoogleToken(refreshToken: string): Promise<string> {
   return json.access_token;
 }
 
-async function createSheet(accessToken: string, title: string, rows: (string | number)[][]): Promise<string> {
+class PartialSheetsExportError extends Error {
+  constructor(message: string, readonly spreadsheetId: string, readonly url: string) {
+    super(message);
+    this.name = "PartialSheetsExportError";
+  }
+}
+
+async function createSheet(accessToken: string, title: string, rows: (string | number)[][]): Promise<{ url: string; spreadsheetId: string }> {
   const createRes = await fetch("https://sheets.googleapis.com/v4/spreadsheets", {
     method: "POST",
     headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
@@ -183,7 +190,7 @@ async function createSheet(accessToken: string, title: string, rows: (string | n
     throw new Error(created.error?.message || "Failed to create spreadsheet");
   }
 
-  await fetch(
+  const appendResponse = await fetch(
     `https://sheets.googleapis.com/v4/spreadsheets/${created.spreadsheetId}/values/A1:append?valueInputOption=RAW`,
     {
       method: "POST",
@@ -191,11 +198,18 @@ async function createSheet(accessToken: string, title: string, rows: (string | n
       body: JSON.stringify({ values: rows }),
     }
   );
+  if (!appendResponse.ok) {
+    const text = await appendResponse.text().catch(() => "");
+    throw new PartialSheetsExportError(text || `Google Sheets append returned ${appendResponse.status}.`, created.spreadsheetId, created.spreadsheetUrl || `https://docs.google.com/spreadsheets/d/${created.spreadsheetId}`);
+  }
 
-  return created.spreadsheetUrl || `https://docs.google.com/spreadsheets/d/${created.spreadsheetId}`;
+  return {
+    url: created.spreadsheetUrl || `https://docs.google.com/spreadsheets/d/${created.spreadsheetId}`,
+    spreadsheetId: created.spreadsheetId,
+  };
 }
 
-export type SheetsExportResult = { ok: true; url: string } | { ok: false; connectUrl?: string; error?: string };
+export type SheetsExportResult = { ok: true; url: string; spreadsheetId: string } | { ok: false; connectUrl?: string; error?: string; url?: string; spreadsheetId?: string };
 
 /** Non-fatal - a failed log write should never break the actual export. */
 async function logSheetExport(category: string, title: string, url: string): Promise<void> {
@@ -229,18 +243,20 @@ export async function exportReportToGoogleSheets(category: string): Promise<Shee
   const title = `${data.overview?.brand_name ?? category} visibility report - ${new Date().toISOString().slice(0, 10)}`;
 
   try {
-    const url = await createSheet(tokens.access_token, title, rows);
-    await logSheetExport(category, title, url);
-    return { ok: true, url };
+    const sheet = await createSheet(tokens.access_token, title, rows);
+    await logSheetExport(category, title, sheet.url);
+    return { ok: true, ...sheet };
   } catch (err) {
+    if (err instanceof PartialSheetsExportError) return { ok: false, error: err.message, url: err.url, spreadsheetId: err.spreadsheetId };
     if (tokens.refresh_token) {
       try {
         const newAccessToken = await refreshGoogleToken(tokens.refresh_token);
         await saveIntegration(category, "google_sheets", newAccessToken, tokens.refresh_token);
-        const url = await createSheet(newAccessToken, title, rows);
-        await logSheetExport(category, title, url);
-        return { ok: true, url };
+        const sheet = await createSheet(newAccessToken, title, rows);
+        await logSheetExport(category, title, sheet.url);
+        return { ok: true, ...sheet };
       } catch (retryErr) {
+        if (retryErr instanceof PartialSheetsExportError) return { ok: false, error: retryErr.message, url: retryErr.url, spreadsheetId: retryErr.spreadsheetId };
         return { ok: false, error: retryErr instanceof Error ? retryErr.message : String(retryErr) };
       }
     }
@@ -248,7 +264,7 @@ export async function exportReportToGoogleSheets(category: string): Promise<Shee
   }
 }
 
-export type AirtableExportResult = { ok: true; url: string } | { ok: false; needsConnect?: boolean; error?: string };
+export type AirtableExportResult = { ok: true; url: string; recordIds: string[] } | { ok: false; needsConnect?: boolean; error?: string; url?: string; recordIds?: string[] };
 
 /** Creates records in an "Agent Squared Report" table inside the client's
  *  connected Airtable base - one record per report row, tagged with which
@@ -292,6 +308,7 @@ export async function exportReportToAirtable(category: string): Promise<Airtable
   }
 
   const tableName = "Agent Squared Report";
+  const recordIds: string[] = [];
   try {
     for (let i = 0; i < records.length; i += 10) {
       const batch = records.slice(i, i + 10);
@@ -304,10 +321,12 @@ export async function exportReportToAirtable(category: string): Promise<Airtable
         const text = await res.text().catch(() => "");
         throw new Error(`Airtable API returned ${res.status}: ${text}`);
       }
+      const created = await res.json() as { records?: Array<{ id?: string }> };
+      recordIds.push(...(created.records ?? []).map((record) => record.id).filter((id): id is string => !!id));
     }
-    return { ok: true, url: `https://airtable.com/${baseId}` };
+    return { ok: true, url: `https://airtable.com/${baseId}`, recordIds };
   } catch (err) {
-    return { ok: false, error: err instanceof Error ? err.message : String(err) };
+    return { ok: false, url: `https://airtable.com/${baseId}`, recordIds, error: err instanceof Error ? err.message : String(err) };
   }
 }
 

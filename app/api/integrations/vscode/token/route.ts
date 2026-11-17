@@ -6,11 +6,9 @@
 // unlike the OAuth providers. Revoking reuses the generic
 // /api/integrations/vscode/disconnect route (works for any provider).
 import { NextRequest, NextResponse } from "next/server";
-import { randomBytes } from "node:crypto";
 import { getEnv } from "@/lib/env";
-import { requireCategory, authErrorResponse } from "@/lib/auth/session";
+import { requireCategory, authErrorResponse, requireSession } from "@/lib/auth/session";
 
-export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function POST(req: NextRequest) {
@@ -28,12 +26,13 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: false, error: "Not configured on the server." }, { status: 500 });
   }
 
-  const token = `asq_${randomBytes(24).toString("hex")}`;
+  const tokenBytes = crypto.getRandomValues(new Uint8Array(24));
+  const token = `asq_${Array.from(tokenBytes, (byte) => byte.toString(16).padStart(2, "0")).join("")}`;
 
   try {
-    const { saveIntegration } = await import("@/lib/supabase");
-    await saveIntegration(category, "vscode", token);
-    return NextResponse.json({ ok: true, token });
+    const [session, supabaseModule] = await Promise.all([requireSession(), import("@/lib/supabase")]);
+    const issued = await supabaseModule.createIssuedToken(category, "vscode", token, session.userId);
+    return NextResponse.json({ ok: true, token, ...issued });
   } catch (err) {
     return NextResponse.json({ ok: false, error: err instanceof Error ? err.message : String(err) }, { status: 500 });
   }

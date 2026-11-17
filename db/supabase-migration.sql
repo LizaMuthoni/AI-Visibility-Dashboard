@@ -3,6 +3,8 @@
 -- Safe to re-run: every CREATE TABLE/INDEX uses IF NOT EXISTS, and every
 -- policy is dropped first (Postgres has no "CREATE POLICY IF NOT EXISTS").
 
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
+
 -- ---------------------------------------------------------------------------
 -- metrics_cache - precomputed dashboard metrics (unchanged)
 -- ---------------------------------------------------------------------------
@@ -135,6 +137,32 @@ CREATE TABLE IF NOT EXISTS questions (
 CREATE INDEX IF NOT EXISTS idx_questions_category ON questions(category);
 CREATE INDEX IF NOT EXISTS idx_questions_vertical ON questions(category, vertical);
 
+CREATE TABLE IF NOT EXISTS runs (
+  run_id                    TEXT PRIMARY KEY,
+  category                  TEXT NOT NULL REFERENCES categories(slug) ON DELETE CASCADE,
+  started_at                TIMESTAMPTZ NOT NULL,
+  finished_at               TIMESTAMPTZ,
+  runner                    TEXT NOT NULL,
+  git_sha                   TEXT,
+  category_hash             TEXT NOT NULL,
+  config_hash               TEXT NOT NULL,
+  config_json               TEXT NOT NULL,
+  task_set                  TEXT,
+  question_ids_json         TEXT NOT NULL DEFAULT '[]',
+  control_set               TEXT,
+  control_question_ids_json TEXT NOT NULL DEFAULT '[]',
+  is_legacy                 BOOLEAN NOT NULL DEFAULT false,
+  metrics_json              TEXT
+);
+
+CREATE INDEX IF NOT EXISTS idx_runs_category_started ON runs(category, started_at DESC);
+
+ALTER TABLE sessions ADD COLUMN IF NOT EXISTS run_id TEXT REFERENCES runs(run_id);
+ALTER TABLE sessions ADD COLUMN IF NOT EXISTS repeat_index INTEGER NOT NULL DEFAULT 1;
+ALTER TABLE sessions ADD COLUMN IF NOT EXISTS config_hash TEXT;
+ALTER TABLE sessions ADD COLUMN IF NOT EXISTS config_json TEXT;
+CREATE INDEX IF NOT EXISTS idx_sessions_run ON sessions(run_id);
+
 CREATE TABLE IF NOT EXISTS domain_tags (
   category    TEXT NOT NULL REFERENCES categories(slug) ON DELETE CASCADE,
   domain      TEXT NOT NULL,
@@ -162,6 +190,7 @@ CREATE INDEX IF NOT EXISTS idx_fixes_category ON fixes(category);
 ALTER TABLE categories ENABLE ROW LEVEL SECURITY;
 ALTER TABLE entities ENABLE ROW LEVEL SECURITY;
 ALTER TABLE sessions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE runs ENABLE ROW LEVEL SECURITY;
 ALTER TABLE mentions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE sources ENABLE ROW LEVEL SECURITY;
 ALTER TABLE verticals ENABLE ROW LEVEL SECURITY;
@@ -185,6 +214,12 @@ DROP POLICY IF EXISTS "Public read sessions" ON sessions;
 CREATE POLICY "Public read sessions" ON sessions FOR SELECT USING (true);
 DROP POLICY IF EXISTS "Service role writes sessions" ON sessions;
 CREATE POLICY "Service role writes sessions" ON sessions FOR ALL
+  USING (auth.role() = 'service_role') WITH CHECK (auth.role() = 'service_role');
+
+DROP POLICY IF EXISTS "Public read runs" ON runs;
+CREATE POLICY "Public read runs" ON runs FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Service role writes runs" ON runs;
+CREATE POLICY "Service role writes runs" ON runs FOR ALL
   USING (auth.role() = 'service_role') WITH CHECK (auth.role() = 'service_role');
 
 DROP POLICY IF EXISTS "Public read mentions" ON mentions;
@@ -304,10 +339,141 @@ CREATE TABLE IF NOT EXISTS integrations (
 );
 
 ALTER TABLE integrations ENABLE ROW LEVEL SECURITY;
+ALTER TABLE integrations ADD COLUMN IF NOT EXISTS config_json TEXT;
+-- Needed by the issued_tokens backfill below; also (re)declared further down
+-- with the MCP usage columns. Must precede the backfill on an empty database.
+ALTER TABLE integrations ADD COLUMN IF NOT EXISTS last_used_at TIMESTAMPTZ;
 
 DROP POLICY IF EXISTS "Service role only integrations" ON integrations;
 CREATE POLICY "Service role only integrations" ON integrations FOR ALL
   USING (auth.role() = 'service_role') WITH CHECK (auth.role() = 'service_role');
+
+-- ---------------------------------------------------------------------------
+-- Approvals and action audit. Writes execute only through the server-side
+-- executor registry; these tables are service-role writable and category
+-- records are readable by authenticated application routes.
+-- ---------------------------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS approval_policies (
+  category      TEXT PRIMARY KEY REFERENCES categories(slug) ON DELETE CASCADE,
+  policy_json   JSONB NOT NULL,
+  updated_by    UUID,
+  updated_at    TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS action_requests (
+  id                  UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  category            TEXT NOT NULL REFERENCES categories(slug) ON DELETE CASCADE,
+  fix_ref             TEXT,
+  fix_title           TEXT,
+  action_type         TEXT NOT NULL,
+  target_system       TEXT NOT NULL,
+  payload_snapshot    JSONB NOT NULL,
+  requested_by        TEXT,
+  requester_type      TEXT NOT NULL,
+  requester_label     TEXT,
+  state               TEXT NOT NULL DEFAULT 'requested' CHECK (state IN ('requested', 'approved', 'rejected', 'executing', 'succeeded', 'failed', 'rolled_back')),
+  approver_id         UUID,
+  approver_role        TEXT,
+  decision_note       TEXT,
+  requested_at        TIMESTAMPTZ NOT NULL DEFAULT now(),
+  approved_at         TIMESTAMPTZ,
+  rejected_at         TIMESTAMPTZ,
+  started_at          TIMESTAMPTZ,
+  finished_at         TIMESTAMPTZ,
+  rolled_back_at      TIMESTAMPTZ,
+  pre_checks          JSONB NOT NULL DEFAULT '[]'::jsonb,
+  execution_result    JSONB,
+  external_reference  JSONB,
+  rollback_capability TEXT NOT NULL DEFAULT 'none',
+  rollback_snapshot   JSONB,
+  idempotency_key     TEXT NOT NULL,
+  updated_at          TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_action_requests_category_state ON action_requests(category, state, requested_at DESC);
+CREATE INDEX IF NOT EXISTS idx_action_requests_fix ON action_requests(category, fix_ref, requested_at DESC);
+CREATE INDEX IF NOT EXISTS idx_action_requests_idempotency ON action_requests(category, idempotency_key, state);
+-- Report exports and help emails are repeatable: a succeeded one must not
+-- block the next. Recreated on every run so existing databases pick up the
+-- change.
+DROP INDEX IF EXISTS idx_action_requests_idempotency_active;
+CREATE UNIQUE INDEX idx_action_requests_idempotency_active
+  ON action_requests(category, idempotency_key)
+  WHERE state IN ('approved', 'executing')
+     OR (state = 'succeeded' AND action_type NOT IN ('google_sheets_export', 'airtable_export', 'help_email'));
+
+CREATE TABLE IF NOT EXISTS action_audit_events (
+  id             BIGSERIAL PRIMARY KEY,
+  action_id      UUID,
+  category       TEXT NOT NULL REFERENCES categories(slug) ON DELETE CASCADE,
+  fix_ref        TEXT,
+  action_type    TEXT NOT NULL,
+  event_type     TEXT NOT NULL,
+  actor_id       TEXT,
+  actor_role     TEXT,
+  actor_label    TEXT,
+  details        JSONB NOT NULL DEFAULT '{}'::jsonb,
+  occurred_at    TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_action_audit_category ON action_audit_events(category, occurred_at DESC);
+CREATE INDEX IF NOT EXISTS idx_action_audit_action ON action_audit_events(action_id, occurred_at);
+
+CREATE TABLE IF NOT EXISTS issued_tokens (
+  id             UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  category       TEXT NOT NULL REFERENCES categories(slug) ON DELETE CASCADE,
+  provider       TEXT NOT NULL CHECK (provider IN ('mcp', 'vscode')),
+  token_hash     TEXT NOT NULL UNIQUE,
+  created_by     UUID,
+  created_at     TIMESTAMPTZ NOT NULL DEFAULT now(),
+  expires_at     TIMESTAMPTZ NOT NULL,
+  last_used_at   TIMESTAMPTZ,
+  revoked_at     TIMESTAMPTZ
+);
+
+CREATE INDEX IF NOT EXISTS idx_issued_tokens_category ON issued_tokens(category, provider, created_at DESC);
+
+-- Existing generated tokens are one-per-provider/category. Move their
+-- hashes to issued_tokens before clearing plaintext; ON CONFLICT makes this
+-- safe to rerun and keeps the original connections usable.
+INSERT INTO issued_tokens (category, provider, token_hash, expires_at, last_used_at)
+SELECT category, provider, encode(digest(access_token, 'sha256'), 'hex'), now() + interval '1 year', last_used_at
+FROM integrations
+WHERE provider IN ('mcp', 'vscode') AND access_token <> ''
+ON CONFLICT (token_hash) DO NOTHING;
+
+UPDATE integrations SET access_token = ''
+WHERE provider IN ('mcp', 'vscode') AND access_token <> '';
+
+ALTER TABLE approval_policies ENABLE ROW LEVEL SECURITY;
+ALTER TABLE action_requests ENABLE ROW LEVEL SECURITY;
+ALTER TABLE action_audit_events ENABLE ROW LEVEL SECURITY;
+ALTER TABLE issued_tokens ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Service role manages approval policies" ON approval_policies;
+CREATE POLICY "Service role manages approval policies" ON approval_policies FOR ALL
+  USING (auth.role() = 'service_role') WITH CHECK (auth.role() = 'service_role');
+DROP POLICY IF EXISTS "Service role manages action requests" ON action_requests;
+CREATE POLICY "Service role manages action requests" ON action_requests FOR ALL
+  USING (auth.role() = 'service_role') WITH CHECK (auth.role() = 'service_role');
+DROP POLICY IF EXISTS "Service role manages action audit" ON action_audit_events;
+CREATE POLICY "Service role manages action audit" ON action_audit_events FOR ALL
+  USING (auth.role() = 'service_role') WITH CHECK (auth.role() = 'service_role');
+DROP POLICY IF EXISTS "Service role manages issued tokens" ON issued_tokens;
+CREATE POLICY "Service role manages issued tokens" ON issued_tokens FOR ALL
+  USING (auth.role() = 'service_role') WITH CHECK (auth.role() = 'service_role');
+
+CREATE OR REPLACE FUNCTION prevent_action_audit_mutation() RETURNS trigger AS $$
+BEGIN
+  RAISE EXCEPTION 'action_audit_events is append-only';
+END;
+$$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS action_audit_events_append_only ON action_audit_events;
+CREATE TRIGGER action_audit_events_append_only
+  BEFORE UPDATE OR DELETE ON action_audit_events
+  FOR EACH ROW EXECUTE FUNCTION prevent_action_audit_mutation();
 
 -- ---------------------------------------------------------------------------
 -- Metrics snapshots - one append-only row per aggregate run, so Overview/
@@ -579,6 +745,10 @@ CREATE TABLE IF NOT EXISTS fix_status_history (
 );
 
 CREATE INDEX IF NOT EXISTS idx_fix_status_history_fix ON fix_status_history(category, fix_title, created_at DESC);
+-- Who made each status change: 'user' (dashboard), 'assistant' (MCP token)
+-- or 'system'. NULL for rows written before this column existed.
+ALTER TABLE fix_status_history ADD COLUMN IF NOT EXISTS changed_by_type TEXT;
+ALTER TABLE fix_status_history ADD COLUMN IF NOT EXISTS changed_by_label TEXT;
 
 ALTER TABLE fix_status_history ENABLE ROW LEVEL SECURITY;
 

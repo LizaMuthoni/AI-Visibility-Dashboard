@@ -5,6 +5,7 @@
 // paths) so Supabase stays the online system of record.
 import { db } from "./db";
 import { getEnv } from "./env";
+import type { SupabaseRunRow } from "./supabase";
 
 interface LocalCategoryRow {
   slug: string;
@@ -33,6 +34,10 @@ interface LocalSessionRow {
   answer_summary: string | null;
   plan_text: string | null;
   runner: string;
+  run_id: string | null;
+  repeat_index: number;
+  config_hash: string | null;
+  config_json: string | null;
   raw_json: string;
 }
 interface LocalMentionRow {
@@ -112,10 +117,21 @@ export async function syncCategoryRawDataToSupabase(
     .prepare(`SELECT id, category, name, role, domains_json, aliases_json FROM entities WHERE category = ?`)
     .all(category) as LocalEntityRow[];
 
+  const rawRuns = db
+    .prepare(
+      `SELECT run_id, category, started_at, finished_at, runner, git_sha, category_hash,
+              config_hash, config_json, task_set, question_ids_json, control_set,
+              control_question_ids_json, is_legacy, metrics_json
+       FROM runs WHERE category = ? ORDER BY started_at ASC`
+    )
+    .all(category) as Array<Omit<SupabaseRunRow, "is_legacy"> & { is_legacy: number }>;
+  const runs: SupabaseRunRow[] = rawRuns.map((run) => ({ ...run, is_legacy: Boolean(run.is_legacy) }));
+
   const sessions = db
     .prepare(
       `SELECT session_id, category, vertical, question_id, phrasing_id, agent, model, prompt, asked_at,
-              answer_summary, plan_text, runner, raw_json FROM sessions WHERE category = ?`
+              answer_summary, plan_text, runner, run_id, repeat_index, config_hash, config_json, raw_json
+       FROM sessions WHERE category = ?`
     )
     .all(category) as LocalSessionRow[];
 
@@ -169,6 +185,7 @@ export async function syncCategoryRawDataToSupabase(
   const supabaseModule = await import("./supabase");
   await supabaseModule.syncCategoryDataToSupabase({
     category: { ...categoryRow, is_demo: isDemo },
+    runs,
     entities,
     sessions,
     mentions,
