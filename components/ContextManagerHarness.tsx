@@ -189,6 +189,7 @@ export default function ContextManagerHarness({
   const [prefTone, setPrefTone] = useState("");
   const [prefCompetitors, setPrefCompetitors] = useState("");
   const [prefNotes, setPrefNotes] = useState("");
+  const [prefConstraints, setPrefConstraints] = useState("");
   const [prefSaving, setPrefSaving] = useState(false);
   const [prefMsg, setPrefMsg] = useState<string | null>(null);
 
@@ -447,6 +448,7 @@ export default function ContextManagerHarness({
         setPrefTone(json?.preferences?.tone ?? "");
         setPrefCompetitors(json?.preferences?.priority_competitors ?? "");
         setPrefNotes(json?.preferences?.notes ?? "");
+        setPrefConstraints(json?.preferences?.publishing_constraints ?? "");
       })
       .catch(() => {});
   }
@@ -458,7 +460,13 @@ export default function ContextManagerHarness({
       const res = await fetch("/api/context-manager/preferences", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ category, tone: prefTone, priorityCompetitors: prefCompetitors, notes: prefNotes }),
+        body: JSON.stringify({
+          category,
+          tone: prefTone,
+          priorityCompetitors: prefCompetitors,
+          notes: prefNotes,
+          publishingConstraints: prefConstraints,
+        }),
       });
       const json = await res.json();
       if (res.ok && json.ok) {
@@ -1060,6 +1068,17 @@ export default function ContextManagerHarness({
                   placeholder="Anything else every answer should keep in mind"
                   className="w-full resize-none rounded-md border border-border bg-bg px-2.5 py-1.5 text-sm text-ink placeholder-muted outline-none focus:border-accent"
                 />
+              </div>
+              <div className="space-y-1">
+                <label className="text-xs font-medium text-ink">Publishing constraints</label>
+                <textarea
+                  value={prefConstraints}
+                  onChange={(e) => setPrefConstraints(e.target.value)}
+                  rows={3}
+                  placeholder="Rules for content we draft for you, e.g. No pricing claims. Never disparage a competitor. Legal reviews comparison tables."
+                  className="w-full resize-none rounded-md border border-border bg-bg px-2.5 py-1.5 text-sm text-ink placeholder-muted outline-none focus:border-accent"
+                />
+                <p className="text-[11px] text-muted">Applied to fix drafts as hard rules.</p>
               </div>
               {prefMsg && <p className="text-xs text-positive-ink">{prefMsg}</p>}
               <div className="flex justify-end gap-1.5 pt-1">

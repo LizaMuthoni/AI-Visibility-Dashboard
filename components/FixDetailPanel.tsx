@@ -49,6 +49,16 @@ type FixRetest = {
   rerun_requested_at: string | null;
 };
 type Owner = { id: string; name: string };
+/** The stored (reviewable) version of the draft currently shown. Absent when
+ *  fix_drafts storage isn't available - drafts then work as before, unreviewed. */
+type StoredDraft = {
+  id: number;
+  version: number;
+  approved_at: string | null;
+  approved_by: string | null;
+  applied_at: string | null;
+  applied_reference: string | null;
+};
 
 const CHANGE_STATE_LABELS: Record<FixRow["change_state"], string> = {
   none: "No change yet",
@@ -90,6 +100,12 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, onSta
   const [revisionFeedback, setRevisionFeedback] = useState("");
   const [showRevisionBox, setShowRevisionBox] = useState(false);
   const [draftPushed, setDraftPushed] = useState(false);
+  const [draftMeta, setDraftMeta] = useState<StoredDraft | null>(null);
+  const [draftContext, setDraftContext] = useState<string[] | null>(null);
+  const [approving, setApproving] = useState(false);
+  const [showApplyBox, setShowApplyBox] = useState(false);
+  const [applyReference, setApplyReference] = useState("");
+  const [applying, setApplying] = useState(false);
   const [changeState, setChangeState] = useState<FixRow["change_state"]>(fix.change_state);
   const [changeStateSaving, setChangeStateSaving] = useState(false);
   const [retests, setRetests] = useState<FixRetest[]>([]);
@@ -135,6 +151,22 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, onSta
       .then((res) => res.json())
       .then((json) => setActivationRequests(json?.requests ?? []))
       .catch(() => setActivationRequests([]));
+  }, [tab, category, fix.title]);
+
+  useEffect(() => {
+    if (tab !== "draft") return;
+    // Restore the latest stored draft so the review loop survives closing the
+    // panel. Never overwrite a draft the user generated while this loaded.
+    fetch(`/api/fixes/drafts?category=${encodeURIComponent(category)}&fixTitle=${encodeURIComponent(fix.title)}`)
+      .then((res) => res.json())
+      .then((json) => {
+        const latest: (StoredDraft & { body: string }) | undefined = json?.drafts?.[0];
+        if (!latest) return;
+        setDraft((prev) => prev ?? latest.body);
+        setDraftMeta((prev) => prev ?? latest);
+        if (latest.applied_at) setChangeState("implemented");
+      })
+      .catch(() => {});
   }, [tab, category, fix.title]);
 
   async function handleSetChangeState(next: FixRow["change_state"]) {
@@ -262,12 +294,10 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, onSta
         setDraftError(json?.error || "Failed to generate a draft");
       } else {
         setDraft(json.draft);
+        setDraftMeta(json.stored ?? null);
+        setDraftContext(json.contextApplied ?? []);
         setChangeState("draft_returned");
-        fetch("/api/fixes/status", {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ category, fixTitle: fix.title, executionRoute: "agent", changeState: "draft_returned" }),
-        }).catch(() => {});
+        // The server records the route and draft_returned state itself.
       }
     } catch (err) {
       setDraftError((err as Error).message);
@@ -351,7 +381,7 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, onSta
         // Push the reviewed/revised draft itself when one exists, instead
         // of only ever the generic deterministic prompt - this is the
         // "push" step of the draft -> review -> revise -> push loop.
-        body: JSON.stringify({ category, title: fix.title, body: draft ?? prompt }),
+        body: JSON.stringify({ category, title: fix.title, body: draft ?? prompt, draftId: draftMeta?.id }),
       });
       const json = await res.json();
       if (!res.ok || !json.ok) {
@@ -390,14 +420,46 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, onSta
         setDraftError(json?.error || "Failed to revise the draft");
       } else {
         setDraft(json.draft);
+        setDraftMeta(json.stored ?? null);
+        setDraftContext(json.contextApplied ?? []);
         setShowRevisionBox(false);
         setRevisionFeedback("");
         setDraftPushed(false);
+        setShowApplyBox(false);
       }
     } catch (err) {
       setDraftError((err as Error).message);
     } finally {
       setRevising(false);
+    }
+  }
+
+  async function handleDraftAction(action: "approve" | "apply") {
+    if (!draftMeta || approving || applying) return;
+    const setBusy = action === "approve" ? setApproving : setApplying;
+    setBusy(true);
+    setDraftError(null);
+    try {
+      const res = await fetch("/api/fixes/drafts", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ category, draftId: draftMeta.id, action, reference: applyReference }),
+      });
+      const json = await res.json().catch(() => null);
+      if (!res.ok || !json?.ok) {
+        setDraftError(json?.error || `Failed to ${action} the draft`);
+      } else {
+        setDraftMeta(json.draft);
+        if (action === "apply") {
+          setChangeState("implemented");
+          setShowApplyBox(false);
+          setApplyReference("");
+        }
+      }
+    } catch (err) {
+      setDraftError((err as Error).message);
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -536,6 +598,27 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, onSta
               <pre className="mt-1.5 whitespace-pre-wrap rounded-md border border-border bg-bg p-3 font-mono text-[11px] leading-relaxed text-ink">
                 {draft}
               </pre>
+              {draftMeta && (
+                <p className="mt-1.5 text-[11px] text-muted">
+                  Version {draftMeta.version} ·{" "}
+                  {draftMeta.applied_at ? (
+                    <span className="text-positive-ink">Applied: {draftMeta.applied_reference}</span>
+                  ) : draftMeta.approved_at ? (
+                    <span className="text-positive-ink">
+                      Approved by {draftMeta.approved_by} on {new Date(draftMeta.approved_at).toLocaleDateString()}
+                    </span>
+                  ) : (
+                    "Awaiting your approval"
+                  )}
+                </p>
+              )}
+              {draftContext && (
+                <p className="mt-0.5 text-[11px] text-muted">
+                  {draftContext.length > 0
+                    ? `Drafted using your saved ${draftContext.join(", ")}.`
+                    : "No saved tone or publishing constraints were applied - add them under Preferences in the Context Manager."}
+                </p>
+              )}
 
               {showRevisionBox ? (
                 <div className="mt-2 space-y-1.5 rounded-md border border-border bg-bg p-2.5">
@@ -568,27 +651,80 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, onSta
                   </div>
                 </div>
               ) : (
-                <div className="mt-2 flex gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => setShowRevisionBox(true)}
-                    className="rounded-full border border-border px-2.5 py-1 text-[11px] font-medium text-muted transition hover:text-ink"
-                  >
-                    Request changes
-                  </button>
-                  {!issueUrl && (
+                <>
+                  <div className="mt-2 flex flex-wrap gap-1.5">
                     <button
                       type="button"
-                      onClick={handleCreateIssue}
-                      disabled={creatingIssue}
-                      className="flex items-center gap-1 rounded-full bg-accent px-2.5 py-1 text-[11px] font-medium text-accent-ink hover:bg-accent/90 disabled:opacity-50"
+                      onClick={() => setShowRevisionBox(true)}
+                      className="rounded-full border border-border px-2.5 py-1 text-[11px] font-medium text-muted transition hover:text-ink"
                     >
-                      {creatingIssue && <Loader2 className="h-3 w-3 animate-spin" />}
-                      {creatingIssue ? "Pushing…" : "Looks good - push it"}
+                      Request changes
                     </button>
+                    {draftMeta && !draftMeta.approved_at && (
+                      <button
+                        type="button"
+                        onClick={() => handleDraftAction("approve")}
+                        disabled={approving}
+                        className="flex items-center gap-1 rounded-full bg-accent px-2.5 py-1 text-[11px] font-medium text-accent-ink hover:bg-accent/90 disabled:opacity-50"
+                      >
+                        {approving && <Loader2 className="h-3 w-3 animate-spin" />}
+                        {approving ? "Approving…" : "Approve draft"}
+                      </button>
+                    )}
+                    {!issueUrl && (!draftMeta || draftMeta.approved_at) && (
+                      <button
+                        type="button"
+                        onClick={handleCreateIssue}
+                        disabled={creatingIssue}
+                        className="flex items-center gap-1 rounded-full bg-accent px-2.5 py-1 text-[11px] font-medium text-accent-ink hover:bg-accent/90 disabled:opacity-50"
+                      >
+                        {creatingIssue && <Loader2 className="h-3 w-3 animate-spin" />}
+                        {creatingIssue ? "Pushing…" : draftMeta ? "Push to GitHub" : "Looks good - push it"}
+                      </button>
+                    )}
+                    {draftMeta?.approved_at && !draftMeta.applied_at && !showApplyBox && (
+                      <button
+                        type="button"
+                        onClick={() => setShowApplyBox(true)}
+                        className="rounded-full border border-border px-2.5 py-1 text-[11px] font-medium text-muted transition hover:text-ink"
+                      >
+                        Mark as applied
+                      </button>
+                    )}
+                    {draftPushed && <span className="self-center text-[11px] text-positive-ink">Pushed to GitHub ✓</span>}
+                  </div>
+                  {showApplyBox && (
+                    <div className="mt-2 space-y-1.5 rounded-md border border-border bg-bg p-2.5">
+                      <label className="text-[11px] font-medium text-ink">Where was this applied?</label>
+                      <input
+                        autoFocus
+                        value={applyReference}
+                        onChange={(e) => setApplyReference(e.target.value)}
+                        placeholder="A page URL, PR, commit, or short description"
+                        maxLength={500}
+                        className="w-full rounded-md border border-border bg-surface px-2 py-1.5 text-xs text-ink placeholder-muted outline-none focus:border-accent"
+                      />
+                      <div className="flex justify-end gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => setShowApplyBox(false)}
+                          className="rounded-full border border-border px-2.5 py-1 text-[11px] text-muted hover:text-ink"
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDraftAction("apply")}
+                          disabled={applying || !applyReference.trim()}
+                          className="flex items-center gap-1 rounded-full bg-accent px-2.5 py-1 text-[11px] font-medium text-accent-ink hover:bg-accent/90 disabled:opacity-50"
+                        >
+                          {applying && <Loader2 className="h-3 w-3 animate-spin" />}
+                          {applying ? "Recording…" : "Record"}
+                        </button>
+                      </div>
+                    </div>
                   )}
-                  {draftPushed && <span className="self-center text-[11px] text-positive-ink">Pushed to GitHub ✓</span>}
-                </div>
+                </>
               )}
               {issueError && <p className="mt-1 text-[11px] text-warning">{issueError}</p>}
             </>

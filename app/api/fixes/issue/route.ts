@@ -1,8 +1,9 @@
 // POST /api/fixes/issue - creates a real GitHub issue from a fix's suggested
 // prompt, so the fix list becomes actionable instead of just advisory.
-// Body: { category, title, body }.
+// Body: { category, title, body, draftId? }. When draftId is given, that stored
+// draft must belong to the category and have been approved by a person first.
 import { NextRequest, NextResponse } from "next/server";
-import { setFixIssueUrl } from "@/lib/supabase";
+import { setFixIssueUrl, getFixDraft } from "@/lib/supabase";
 import { requireCategory, authErrorResponse, requireSession } from "@/lib/auth/session";
 import { requestAction } from "@/lib/actionService";
 
@@ -28,12 +29,33 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(auth?.body ?? { ok: false, error: "Unexpected error" }, { status: auth?.status ?? 500 });
   }
 
+  let pushBody = issueBody;
+  const draftId = Number(body?.draftId);
+  if (body?.draftId !== undefined && body?.draftId !== null) {
+    if (!Number.isInteger(draftId) || draftId <= 0) {
+      return NextResponse.json({ ok: false, error: "Invalid draftId" }, { status: 400 });
+    }
+    try {
+      const draft = await getFixDraft(draftId);
+      if (!draft || draft.category !== category) {
+        return NextResponse.json({ ok: false, error: "Draft not found" }, { status: 404 });
+      }
+      if (!draft.approved_at) {
+        return NextResponse.json({ ok: false, error: "Approve the draft before pushing it." }, { status: 409 });
+      }
+      // Push exactly the approved text, not whatever the client sent.
+      pushBody = draft.body;
+    } catch (err) {
+      return NextResponse.json({ ok: false, error: err instanceof Error ? err.message : String(err) }, { status: 500 });
+    }
+  }
+
   const session = await requireSession();
   const result = await requestAction({
     category,
     fixTitle: title,
     actionType: "github_issue",
-    payload: { title: `[Fix] ${title}`, body: issueBody, labels: ["geo-visibility"] },
+    payload: { title: `[Fix] ${title}`, body: pushBody, labels: ["geo-visibility"] },
     actor: { id: session.userId, role: session.role, category: session.category, label: session.email },
   });
   if (result.pending) return NextResponse.json({ ok: true, pendingApproval: true, request: result.request }, { status: 202 });

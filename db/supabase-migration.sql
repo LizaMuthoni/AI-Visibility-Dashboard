@@ -969,3 +969,35 @@ DROP POLICY IF EXISTS "Service role writes fix_revisions" ON fix_revisions;
 CREATE POLICY "Service role writes fix_revisions" ON fix_revisions FOR ALL
   USING (auth.role() = 'service_role') WITH CHECK (auth.role() = 'service_role');
 
+
+
+-- ---------------------------------------------------------------------------
+-- Fix drafts - every draft/revision a fix goes through, stored rather than
+-- held in browser state, so the review loop survives closing the panel and
+-- carries who approved it and what implementation it was applied as.
+-- Service-role only (no policies): drafts are unpublished customer copy.
+-- ---------------------------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS fix_drafts (
+  id                 BIGSERIAL PRIMARY KEY,
+  category           TEXT NOT NULL REFERENCES categories(slug) ON DELETE CASCADE,
+  fix_title          TEXT NOT NULL,
+  version            INTEGER NOT NULL DEFAULT 1,
+  body               TEXT NOT NULL,
+  feedback           TEXT,
+  route              TEXT,
+  created_by         TEXT,
+  created_at         TIMESTAMPTZ NOT NULL DEFAULT now(),
+  approved_at        TIMESTAMPTZ,
+  approved_by        TEXT,
+  applied_at         TIMESTAMPTZ,
+  applied_reference  TEXT
+);
+
+CREATE INDEX IF NOT EXISTS idx_fix_drafts_fix ON fix_drafts(category, fix_title, version DESC);
+
+ALTER TABLE fix_drafts ENABLE ROW LEVEL SECURITY;
+
+-- Customer constraints on what may be published (legal review, claims that
+-- must not be made, etc.) - injected into every draft prompt.
+ALTER TABLE category_preferences ADD COLUMN IF NOT EXISTS publishing_constraints TEXT;

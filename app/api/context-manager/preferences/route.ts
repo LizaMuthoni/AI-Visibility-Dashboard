@@ -49,10 +49,12 @@ export async function POST(req: NextRequest) {
   const tone = typeof body?.tone === "string" ? body.tone.trim().slice(0, 200) : undefined;
   const priorityCompetitors = typeof body?.priorityCompetitors === "string" ? body.priorityCompetitors.trim().slice(0, 300) : undefined;
   const notes = typeof body?.notes === "string" ? body.notes.trim().slice(0, 1000) : undefined;
+  const publishingConstraints =
+    typeof body?.publishingConstraints === "string" ? body.publishingConstraints.trim().slice(0, 1000) : undefined;
 
   try {
     const { saveCategoryPreferences } = await import("@/lib/supabase");
-    await saveCategoryPreferences(category, { tone, priorityCompetitors, notes });
+    await saveCategoryPreferences(category, { tone, priorityCompetitors, notes, publishingConstraints });
     return NextResponse.json({ ok: true });
   } catch (err) {
     return NextResponse.json({ ok: false, error: err instanceof Error ? err.message : String(err) }, { status: 500 });
