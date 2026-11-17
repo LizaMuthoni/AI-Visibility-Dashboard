@@ -1370,34 +1370,168 @@ export interface CategoryPreferences {
   tone: string | null;
   priority_competitors: string | null;
   notes: string | null;
+  /** Rules on what may be published (claims to avoid, review requirements).
+   *  Always null until the publishing_constraints migration is applied. */
+  publishing_constraints: string | null;
   updated_at: string;
 }
 
 export async function getCategoryPreferences(category: string): Promise<CategoryPreferences | null> {
-  const { data, error } = await supabase
+  const full = await supabase
+    .from("category_preferences")
+    .select("tone, priority_competitors, notes, publishing_constraints, updated_at")
+    .eq("category", category)
+    .maybeSingle();
+  if (!full.error) return full.data ? (full.data as CategoryPreferences) : null;
+
+  // publishing_constraints isn't migrated yet - fall back to the columns
+  // that exist so tone/competitors/notes keep working.
+  const base = await supabase
     .from("category_preferences")
     .select("tone, priority_competitors, notes, updated_at")
     .eq("category", category)
     .maybeSingle();
-  if (error || !data) return null;
-  return data as CategoryPreferences;
+  if (base.error || !base.data) return null;
+  return { ...(base.data as Omit<CategoryPreferences, "publishing_constraints">), publishing_constraints: null };
 }
 
 export async function saveCategoryPreferences(
   category: string,
-  prefs: { tone?: string; priorityCompetitors?: string; notes?: string }
+  prefs: { tone?: string; priorityCompetitors?: string; notes?: string; publishingConstraints?: string }
 ): Promise<void> {
-  const { error } = await supabase.from("category_preferences").upsert(
-    {
+  const row: Record<string, unknown> = {
+    category,
+    tone: prefs.tone ?? null,
+    priority_competitors: prefs.priorityCompetitors ?? null,
+    notes: prefs.notes ?? null,
+    updated_at: new Date().toISOString(),
+  };
+  // Only written when supplied, so saving the other preferences keeps working
+  // before the publishing_constraints column exists, and a caller that omits
+  // it never wipes a stored value.
+  if (prefs.publishingConstraints !== undefined) row.publishing_constraints = prefs.publishingConstraints || null;
+  const { error } = await supabase.from("category_preferences").upsert(row, { onConflict: "category" });
+  if (!error) return;
+
+  if ("publishing_constraints" in row) {
+    // Column not migrated yet. Clearing an (necessarily empty) value is safe
+    // to skip; silently dropping real constraints is not.
+    if (row.publishing_constraints) {
+      throw new Error("Publishing constraints can't be saved until the latest database migration has been applied.");
+    }
+    delete row.publishing_constraints;
+    const retry = await supabase.from("category_preferences").upsert(row, { onConflict: "category" });
+    if (!retry.error) return;
+    throw new Error(`Failed to save preferences: ${retry.error.message}`);
+  }
+  throw new Error(`Failed to save preferences: ${error.message}`);
+}
+
+// ---------------------------------------------------------------------------
+// Fix drafts - every draft/revision of a fix's content, with who approved it
+// and what implementation it was applied as (see fix_drafts in
+// db/supabase-migration.sql). Requires that migration; callers that must
+// keep working without it wrap these in try/catch.
+// ---------------------------------------------------------------------------
+
+export interface FixDraft {
+  id: number;
+  category: string;
+  fix_title: string;
+  version: number;
+  body: string;
+  feedback: string | null;
+  route: string | null;
+  created_by: string | null;
+  created_at: string;
+  approved_at: string | null;
+  approved_by: string | null;
+  applied_at: string | null;
+  applied_reference: string | null;
+}
+
+const FIX_DRAFT_COLUMNS =
+  "id, category, fix_title, version, body, feedback, route, created_by, created_at, approved_at, approved_by, applied_at, applied_reference";
+
+/** Stores a new draft as the next version for this fix. Every revision is a
+ *  new row (never an edit), so approving v2 can't silently approve v3. */
+export async function saveFixDraft(
+  category: string,
+  fixTitle: string,
+  body: string,
+  opts: { feedback?: string; route?: string; createdBy?: string } = {}
+): Promise<FixDraft> {
+  const { data: latest, error: latestError } = await supabase
+    .from("fix_drafts")
+    .select("version")
+    .eq("category", category)
+    .eq("fix_title", fixTitle)
+    .order("version", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (latestError) throw new Error(`Failed to read draft versions: ${latestError.message}`);
+  const version = ((latest?.version as number | undefined) ?? 0) + 1;
+  const { data, error } = await supabase
+    .from("fix_drafts")
+    .insert({
       category,
-      tone: prefs.tone ?? null,
-      priority_competitors: prefs.priorityCompetitors ?? null,
-      notes: prefs.notes ?? null,
-      updated_at: new Date().toISOString(),
-    },
-    { onConflict: "category" }
-  );
-  if (error) throw new Error(`Failed to save preferences: ${error.message}`);
+      fix_title: fixTitle,
+      version,
+      body,
+      feedback: opts.feedback || null,
+      route: opts.route ?? null,
+      created_by: opts.createdBy ?? null,
+    })
+    .select(FIX_DRAFT_COLUMNS)
+    .single();
+  if (error || !data) throw new Error(`Failed to save draft: ${error?.message}`);
+  return data as FixDraft;
+}
+
+/** Newest first. */
+export async function listFixDrafts(category: string, fixTitle: string, limit = 10): Promise<FixDraft[]> {
+  const { data, error } = await supabase
+    .from("fix_drafts")
+    .select(FIX_DRAFT_COLUMNS)
+    .eq("category", category)
+    .eq("fix_title", fixTitle)
+    .order("version", { ascending: false })
+    .limit(limit);
+  if (error) throw new Error(`Failed to list drafts: ${error.message}`);
+  return (data ?? []) as FixDraft[];
+}
+
+export async function getFixDraft(id: number): Promise<FixDraft | null> {
+  const { data, error } = await supabase.from("fix_drafts").select(FIX_DRAFT_COLUMNS).eq("id", id).maybeSingle();
+  if (error) throw new Error(`Failed to load draft: ${error.message}`);
+  return (data as FixDraft | null) ?? null;
+}
+
+/** A person approving this exact version for publishing. */
+export async function approveFixDraft(id: number, approver: string): Promise<FixDraft> {
+  const { data, error } = await supabase
+    .from("fix_drafts")
+    .update({ approved_at: new Date().toISOString(), approved_by: approver })
+    .eq("id", id)
+    .select(FIX_DRAFT_COLUMNS)
+    .single();
+  if (error || !data) throw new Error(`Failed to approve draft: ${error?.message}`);
+  return data as FixDraft;
+}
+
+/** Records where an approved draft was actually applied (a URL, PR, commit,
+ *  or short description) and moves the fix to change_state=implemented. */
+export async function recordDraftApplication(id: number, reference: string): Promise<FixDraft> {
+  const { data, error } = await supabase
+    .from("fix_drafts")
+    .update({ applied_at: new Date().toISOString(), applied_reference: reference })
+    .eq("id", id)
+    .select(FIX_DRAFT_COLUMNS)
+    .single();
+  if (error || !data) throw new Error(`Failed to record implementation: ${error?.message}`);
+  const draft = data as FixDraft;
+  await setFixChangeState(draft.category, draft.fix_title, "implemented");
+  return draft;
 }
 
 // ---------------------------------------------------------------------------

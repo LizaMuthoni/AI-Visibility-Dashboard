@@ -122,6 +122,7 @@ export default function FixListClient({ fixes: initialFixes, brand, category, ch
       >
         {openFix && (
           <FixDetailPanel
+            key={openFix.id}
             fix={openFix}
             brand={brand}
             category={category}

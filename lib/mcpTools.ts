@@ -1,13 +1,15 @@
 // Tool definitions + handlers for the MCP server (app/api/mcp/route.ts).
 // Deliberately self-contained rather than importing logic out of
-// app/api/context-manager/route.ts or app/api/fixes/draft/route.ts - those
-// are already complex (streaming, export intents, fix-drafting detection)
-// and this keeps the blast radius of a net-new, external-facing surface
-// small, at the cost of a little duplication of the RAG/draft prompts.
+// app/api/context-manager/route.ts - that route is already complex
+// (streaming, export intents) and this keeps the blast radius of a net-new,
+// external-facing surface small, at the cost of a little duplication of the
+// RAG prompt. Fix drafting is the exception: it shares lib/fixDraft.ts with
+// the dashboard so tone/publishing constraints and draft storage can't drift.
 import { getCategory, getEntities, getSessionsForContext, getFixes, type FixRow, type ContextSession } from "@/lib/queries";
 import { getOverview, getAgents, getVisibility, getSources } from "@/lib/metrics";
 import { getOpenRouterClientForCategory, DEFAULT_OPENROUTER_MODEL } from "@/lib/openrouter";
 import { getEnv } from "@/lib/env";
+import { generateFixDraft } from "@/lib/fixDraft";
 
 export interface McpToolDef {
   name: string;
@@ -106,7 +108,8 @@ export const MCP_TOOLS: McpToolDef[] = [
   },
   {
     name: "draft_fix_content",
-    description: "Have an LLM draft ready-to-paste replacement website copy for a fix, grounded in its sources.",
+    description:
+      "Have an LLM draft ready-to-paste replacement website copy for a fix, grounded in its sources and following the customer's saved tone and publishing constraints. The draft is stored as a version on the fix; it is NOT approved for publishing until a person approves it in the dashboard (get_fix_detail shows approved_at).",
     inputSchema: {
       type: "object",
       properties: {
@@ -270,31 +273,6 @@ ${contextBlock}`;
   return response.choices[0]?.message?.content ?? "No answer generated.";
 }
 
-async function draftFixContent(category: string, brand: string, fix: FixRow, feedback: string): Promise<string> {
-  const sourceList = fix.model_urls
-    .slice(0, 4)
-    .map((s) => `- ${s.url}${s.note ? ` — ${s.note}` : ""}`)
-    .join("\n");
-
-  const prompt = `You are a content/growth engineer drafting the actual replacement copy for a fix on ${brand}'s website.
-
-Fix: ${fix.title}
-What to do: ${fix.action}
-${fix.why ? `Why it matters: ${fix.why}` : ""}
-${sourceList ? `Sources to reference:\n${sourceList}` : ""}
-${feedback ? `Additional instructions: ${feedback}` : ""}
-
-Write the ready-to-paste content: a short headline, 2-4 sentences of body copy implementing the change, and (if relevant) a brief comparison table in markdown naming the specific competitors mentioned above. Be concrete and specific to this fix, not generic advice.`;
-
-  const client = await getOpenRouterClientForCategory(category);
-  const response = await client.chat.completions.create({
-    model: DEFAULT_OPENROUTER_MODEL,
-    messages: [{ role: "user", content: prompt }],
-    max_tokens: 700,
-  });
-  return response.choices[0]?.message?.content ?? "";
-}
-
 export async function callMcpTool(category: string, name: string, args: Record<string, unknown>): Promise<McpToolResult> {
   try {
     switch (name) {
@@ -364,13 +342,22 @@ export async function callMcpTool(category: string, name: string, args: Record<s
         const fix = fixes.find((f) => f.title.toLowerCase() === title.toLowerCase());
         if (!fix) return errorResult(`No fix found titled "${title}"`);
         let history: unknown[] = [];
+        let drafts: unknown[] = [];
         try {
           const { getFixStatusHistory } = await import("@/lib/supabase");
           history = await getFixStatusHistory(category, fix.title);
         } catch {
           // fix_status_history table may not be migrated yet.
         }
-        return textResult(JSON.stringify({ ...fix, history }, null, 2));
+        try {
+          // Newest first. approved_at / applied_reference show whether a person
+          // has signed off the text and where it was applied.
+          const { listFixDrafts } = await import("@/lib/supabase");
+          drafts = await listFixDrafts(category, fix.title, 5);
+        } catch {
+          // fix_drafts table may not be migrated yet.
+        }
+        return textResult(JSON.stringify({ ...fix, history, drafts }, null, 2));
       }
 
       case "ask_agent_squared": {
@@ -389,10 +376,17 @@ export async function callMcpTool(category: string, name: string, args: Record<s
         if (!fix) return errorResult(`No fix found titled "${title}"`);
         const categoryRow = await getCategory(category);
         const feedback = typeof args.feedback === "string" ? args.feedback : "";
-        const draft = await draftFixContent(category, categoryRow?.brand ?? category, fix, feedback);
-        const { setFixExecutionRoute, setFixChangeState } = await import("@/lib/supabase");
-        await setFixExecutionRoute(category, title, "agent");
-        await setFixChangeState(category, title, "draft_returned");
+        const { draft } = await generateFixDraft({
+          category,
+          brand: categoryRow?.brand ?? category,
+          title: fix.title,
+          action: fix.action,
+          why: fix.why ?? undefined,
+          sources: fix.model_urls,
+          feedback: feedback || undefined,
+          route: "agent",
+          createdBy: "connected assistant",
+        });
         return textResult(draft);
       }
 
