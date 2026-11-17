@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Copy, Check, Loader2 } from "lucide-react";
 import PutAgentOnItButton from "./PutAgentOnItButton";
+import { useSignedIn } from "./SignedInContext";
 
 export interface InlineFix {
   id: number;
@@ -45,6 +46,7 @@ export default function InlineFixCard({
   const [drafting, setDrafting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const signedIn = useSignedIn();
   const prompt = buildPrompt(fix, brand);
 
   async function handleRunPlatform() {
@@ -95,7 +97,9 @@ export default function InlineFixCard({
       </div>
       <p className="mt-1.5 pl-7 text-xs text-muted">{fix.action}</p>
       <div className="mt-2 pl-7">
-        <PutAgentOnItButton category={category} localPrompt={prompt} onRunPlatform={handleRunPlatform} compact />
+        {signedIn && (
+          <PutAgentOnItButton category={category} localPrompt={prompt} onRunPlatform={handleRunPlatform} compact />
+        )}
         {drafting && (
           <p className="mt-1.5 flex items-center gap-1.5 text-[11px] text-muted">
             <Loader2 className="h-3 w-3 animate-spin" /> Agent is working on it…

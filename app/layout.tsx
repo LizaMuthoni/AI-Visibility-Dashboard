@@ -56,7 +56,7 @@ export default async function RootLayout({
         </Script>
         <div className="flex h-screen w-screen flex-col overflow-hidden bg-bg text-ink">
           <Suspense fallback={<div className="min-h-0 flex-1 bg-bg" />}>
-            <AppShell categories={categories} session={session}>{children}</AppShell>
+            <AppShell categories={session ? categories : []} session={session}>{children}</AppShell>
           </Suspense>
         </div>
       </body>

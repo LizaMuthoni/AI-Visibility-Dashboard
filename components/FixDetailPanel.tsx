@@ -65,6 +65,7 @@ type FixRetest = {
   rerun_requested_at: string | null;
 };
 type Owner = { id: string; name: string };
+type Revision = { id: number; action: string; why: string | null; uplift_estimate: string | null; superseded_at: string };
 /** The stored (reviewable) version of the draft currently shown. Absent when
  *  fix_drafts storage isn't available - drafts then work as before, unreviewed. */
 type StoredDraft = {
@@ -94,10 +95,11 @@ interface FixDetailPanelProps {
   category: string;
   chart: FixChartData | null;
   tab: FixDetailTab;
+  readOnly?: boolean;
   onStatusChange: (status: FixRow["status"]) => void;
 }
 
-export default function FixDetailPanel({ fix, brand, category, chart, tab, onStatusChange }: FixDetailPanelProps) {
+export default function FixDetailPanel({ fix, brand, category, chart, tab, readOnly = false, onStatusChange }: FixDetailPanelProps) {
   const [copied, setCopied] = useState(false);
   const [savingStatus, setSavingStatus] = useState(false);
   const [issueUrl, setIssueUrl] = useState(fix.issue_url);
@@ -132,6 +134,15 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, onSta
   const [owners, setOwners] = useState<Owner[]>([]);
   const [ownerId, setOwnerId] = useState<string | null>(fix.owner_id);
   const [ownerSaving, setOwnerSaving] = useState(false);
+  const [revisions, setRevisions] = useState<Revision[]>([]);
+
+  useEffect(() => {
+    if (tab !== "todo") return;
+    fetch(`/api/fixes/revisions?category=${encodeURIComponent(category)}&fixTitle=${encodeURIComponent(fix.title)}`)
+      .then((res) => res.json())
+      .then((json) => setRevisions(json?.revisions ?? []))
+      .catch(() => setRevisions([]));
+  }, [tab, category, fix.title]);
 
   useEffect(() => {
     if (tab !== "track") return;
@@ -486,6 +497,7 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, onSta
           <h2 className="text-base font-semibold text-label">{fix.title}</h2>
           {fix.uplift_estimate && <p className="mt-1 text-xs text-caption">{fix.uplift_estimate}</p>}
         </div>
+        {!readOnly && (
         <a
           href={`/agentsq-plugin?category=${encodeURIComponent(category)}&returnTo=${encodeURIComponent(
             `/fixes?category=${category}&fix=${fix.title}&tab=track`
@@ -494,6 +506,7 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, onSta
         >
           Connect your assistant
         </a>
+        )}
       </div>
 
       {tab === "todo" && (
@@ -514,6 +527,23 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, onSta
               <div className="mt-2 rounded-lg border border-border bg-bg p-3">
                 <FixImpactChart bars={chart.bars} />
               </div>
+            </div>
+          )}
+          {revisions.length > 0 && (
+            <div>
+              <div className="text-xs font-medium uppercase tracking-wide text-muted">Earlier versions</div>
+              <p className="mt-1 text-[11px] text-muted">
+                This fix was rewritten by a newer study. The text it replaced is kept here.
+              </p>
+              <ul className="mt-1.5 space-y-2 border-l border-border pl-3">
+                {revisions.map((r) => (
+                  <li key={r.id} className="text-[11px]">
+                    <span className="text-muted">Replaced {new Date(r.superseded_at).toLocaleDateString()}</span>
+                    <p className="mt-0.5 text-ink">{r.action}</p>
+                    {r.why && <p className="mt-0.5 text-muted">{r.why}</p>}
+                  </li>
+                ))}
+              </ul>
             </div>
           )}
         </>

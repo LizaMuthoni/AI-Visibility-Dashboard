@@ -5,6 +5,8 @@ import EmptyState from "@/components/EmptyState";
 import TagChip from "@/components/TagChip";
 import RankBadge from "@/components/RankBadge";
 import { getSessionDetail, SessionDetail } from "@/lib/queries";
+import { getSession } from "@/lib/auth/session";
+import { PUBLIC_SAMPLE_CATEGORY } from "@/lib/publicSample";
 import { getAgentInfo, getRunnerLabel } from "@/lib/agents";
 import { fmtDate } from "@/lib/format";
 
@@ -124,8 +126,13 @@ export default async function SessionDetailPage({
   const { category = "cloudinary" } = await searchParams;
 
   const session = await getSessionDetail(id);
+  const viewer = await getSession();
+  // The id alone picks the session, so the viewer's own access is checked
+  // here: clients see only their category, signed-out visitors only the sample.
+  const allowedCategory = viewer ? (viewer.role === "client" ? viewer.category : null) : PUBLIC_SAMPLE_CATEGORY;
+  const visible = !!session && (allowedCategory === null || session.category === allowedCategory);
 
-  if (!session) {
+  if (!session || !visible) {
     return (
       <div className="p-8">
         <Link

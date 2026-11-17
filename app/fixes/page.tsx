@@ -1,6 +1,7 @@
 import PageHeader from "@/components/PageHeader";
 import EmptyState from "@/components/EmptyState";
 import FixListClient from "@/components/FixListClient";
+import { getSession } from "@/lib/auth/session";
 import DataFreshness from "@/components/DataFreshness";
 import { getFixes, getVerticals, getMetricsComputedAt, type FixRow, type VerticalRow } from "@/lib/queries";
 import { getOverview, getVisibilityByVertical } from "@/lib/metrics";
@@ -30,6 +31,7 @@ export default async function FixesPage({
   searchParams: Promise<{ category?: string }>;
 }) {
   const { category = "cloudinary" } = await searchParams;
+  const viewer = await getSession();
   const [fixes, verticals, overview, byVertical, computedAt] = await Promise.all([
     getFixes(category),
     getVerticals(category),
@@ -91,6 +93,7 @@ export default async function FixesPage({
           category={category}
           charts={charts}
           verticalLabels={verticalLabels}
+          readOnly={!viewer}
         />
       )}
     </div>

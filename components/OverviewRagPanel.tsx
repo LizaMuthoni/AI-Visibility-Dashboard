@@ -1,4 +1,7 @@
+"use client";
+
 import SearchRadar from "./SearchRadar";
+import { useSignedIn } from "./SignedInContext";
 
 const EXAMPLE_PROMPTS: { id: string; label: string; prompt: string }[] = [
   { id: "overall", label: "Overall visibility", prompt: "Summarize this category's overall visibility and the key headline stats." },
@@ -13,6 +16,8 @@ const EXAMPLE_PROMPTS: { id: string; label: string; prompt: string }[] = [
  *  GEO Radar search radar - reuses the same /api/context-manager backend,
  *  grounded in every dashboard section for this category. */
 export default function OverviewRagPanel({ category, brand }: { category: string; brand: string }) {
+  const signedIn = useSignedIn();
+  if (!signedIn) return null;
   return (
     <div className="mx-auto max-w-3xl py-4 text-center">
       <h2 className="text-3xl font-semibold tracking-tight text-label">What do coding agents say about {brand}?</h2>

@@ -6,6 +6,7 @@
 // middleware can't safely rewrite a POST body.
 import { NextResponse, type NextRequest } from "next/server";
 import { getSessionFromRequest } from "@/lib/auth/session";
+import { PUBLIC_SAMPLE_CATEGORY, isPublicSamplePath } from "@/lib/publicSample";
 
 const PUBLIC_PAGES = new Set(["/", "/features", "/signin", "/study", "/case-study/cloudinary-video"]);
 const PUBLIC_API_PREFIXES = ["/api/auth/"];
@@ -39,6 +40,17 @@ export async function middleware(req: NextRequest) {
   const session = await getSessionFromRequest(req);
 
   if (!session) {
+    // The sample report: GET page views of the sample category only. Pages
+    // default a missing `category` to it, any other value stays gated.
+    const requestedCategory = searchParams.get("category");
+    if (
+      !isApi &&
+      req.method === "GET" &&
+      isPublicSamplePath(pathname) &&
+      (requestedCategory === null || requestedCategory === PUBLIC_SAMPLE_CATEGORY)
+    ) {
+      return NextResponse.next();
+    }
     if (isApi) {
       return NextResponse.json({ ok: false, error: "Not signed in." }, { status: 401 });
     }

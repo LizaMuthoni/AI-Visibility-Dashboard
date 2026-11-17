@@ -18,9 +18,14 @@ interface FixListClientProps {
   category: string;
   charts: Record<number, FixChartData | null>;
   verticalLabels: Record<number, string | null>;
+  /** Signed-out sample viewers: no drafting, tracking or escalation. */
+  readOnly?: boolean;
 }
 
-export default function FixListClient({ fixes: initialFixes, brand, category, charts, verticalLabels }: FixListClientProps) {
+const READ_ONLY_TABS: FixDetailTab[] = ["todo", "sources", "prompt"];
+
+export default function FixListClient({ fixes: initialFixes, brand, category, charts, verticalLabels, readOnly = false }: FixListClientProps) {
+  const visibleTabs = readOnly ? FIX_DETAIL_TABS.filter((t) => READ_ONLY_TABS.includes(t.key)) : FIX_DETAIL_TABS;
   const router = useRouter();
   const searchParams = useSearchParams();
   const [fixes, setFixes] = useState(initialFixes);
@@ -43,7 +48,7 @@ export default function FixListClient({ fixes: initialFixes, brand, category, ch
     if (!match) return;
     setOpenFixId(match.id);
     const tabParam = searchParams.get("tab") as FixDetailTab | null;
-    if (tabParam && FIX_DETAIL_TABS.some((t) => t.key === tabParam)) setTab(tabParam);
+    if (tabParam && visibleTabs.some((t) => t.key === tabParam)) setTab(tabParam);
     // Only run once per fixes load - the URL is just an entry point, not a
     // two-way binding, so closing the panel shouldn't fight the param.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -109,13 +114,13 @@ export default function FixListClient({ fixes: initialFixes, brand, category, ch
         {filtered.length === 0 && <p className="px-4 py-6 text-center text-sm text-muted">No fixes match these filters.</p>}
       </div>
 
-      <RescueButton category={category} fixTitle={openFix?.title} />
+      {!readOnly && <RescueButton category={category} fixTitle={openFix?.title} />}
 
       <SidePanel
         open={!!openFix}
         onClose={() => setOpenFixId(null)}
         label={openFix?.title ?? "Fix detail"}
-        tabs={FIX_DETAIL_TABS}
+        tabs={visibleTabs}
         activeTab={tab}
         onTabChange={(k) => setTab(k as FixDetailTab)}
         width="wide"
@@ -128,6 +133,7 @@ export default function FixListClient({ fixes: initialFixes, brand, category, ch
             category={category}
             chart={charts[openFix.id] ?? null}
             tab={tab}
+            readOnly={readOnly}
             onStatusChange={(status) => handleStatusChange(openFix.id, status)}
           />
         )}

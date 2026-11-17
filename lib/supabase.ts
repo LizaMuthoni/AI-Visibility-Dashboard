@@ -281,9 +281,10 @@ export async function syncCategoryDataToSupabase(data: {
         const next = incomingByTitle.get(old.title as string);
         return !next || next.action !== old.action || next.why !== old.why || next.model_urls_json !== old.model_urls_json;
       })
-      .map((old) => ({ category: category.slug, ...old }));
+      .map(({ title, ...rest }) => ({ category: category.slug, fix_title: title as string, ...rest }));
     if (revisions.length > 0) {
-      await supabase.from("fix_revisions").insert(revisions);
+      const { error: revErr } = await supabase.from("fix_revisions").insert(revisions);
+      if (revErr) console.warn(`  could not preserve ${revisions.length} prior fix version(s): ${revErr.message}`);
     }
   } catch {
     // fix_revisions table may not be migrated yet - don't block the sync
