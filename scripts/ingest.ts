@@ -21,9 +21,9 @@ import {
   CategoryQuestion,
   DomainTagName,
   KordiSession,
-  REQUIRED_SESSION_KEYS,
   SessionRun,
 } from "../lib/types";
+import { sessionContext, validateSession } from "../lib/sessionValidation";
 
 // Load .env.local if it exists (for Supabase credentials)
 if (fs.existsSync(path.join(process.cwd(), ".env.local"))) {
@@ -159,6 +159,8 @@ function buildEntityMatcher(entities: EntityRow[]) {
 export interface IngestResult {
   ingested: number;
   skipped: number;
+  /** Session files left out, with every reason - see lib/sessionValidation.ts. */
+  rejected: { file: string; errors: string[] }[];
 }
 
 export function ingestCategory(slug: string): IngestResult {
@@ -493,40 +495,35 @@ export function ingestCategory(slug: string): IngestResult {
     });
   });
 
+  const context = sessionContext(config);
+  const rejected: IngestResult["rejected"] = [];
   for (const file of files) {
     const full = path.join(sessionsDir, file);
-    let session: KordiSession;
+    let raw: unknown;
     try {
-      session = JSON.parse(fs.readFileSync(full, "utf-8"));
+      raw = JSON.parse(fs.readFileSync(full, "utf-8"));
     } catch (err) {
+      rejected.push({ file, errors: [`invalid JSON (${(err as Error).message})`] });
       console.warn(`  skipping ${file}: invalid JSON (${(err as Error).message})`);
       skipped++;
       continue;
     }
 
-    const missing = REQUIRED_SESSION_KEYS.filter(
-      (k) => session[k] === undefined || session[k] === null
-    );
-    if (missing.length > 0) {
-      console.warn(`  skipping ${file}: missing required keys [${missing.join(", ")}]`);
+    const errors = validateSession(raw, context, file);
+    if (errors.length > 0) {
+      rejected.push({ file, errors });
+      console.warn(`  skipping ${file}:\n${errors.map((e) => `    - ${e}`).join("\n")}`);
       skipped++;
       continue;
     }
-
-    if (session.category !== slug) {
-      console.warn(
-        `  skipping ${file}: category "${session.category}" does not match "${slug}"`
-      );
-      skipped++;
-      continue;
-    }
+    const session = raw as KordiSession;
 
     ingestOne(session);
     ingested++;
   }
 
   console.log(`  ${ingested} sessions ingested, ${skipped} skipped`);
-  return { ingested, skipped };
+  return { ingested, skipped, rejected };
 }
 
 function main() {
@@ -534,10 +531,15 @@ function main() {
   const args = parseArgs(process.argv.slice(2));
   const category = args.category;
   if (!category) {
-    console.error("Usage: npm run ingest -- --category <slug>");
+    console.error("Usage: npm run ingest -- --category <slug> [--strict]");
     process.exit(1);
   }
-  ingestCategory(category);
+  const result = ingestCategory(category);
+  // --strict: a rejected session file fails the run (nothing is synced).
+  if (args.strict && result.rejected.length > 0) {
+    console.error(`  ${result.rejected.length} session file(s) failed validation; fix them or run without --strict.`);
+    process.exit(1);
+  }
 
   import("../lib/syncRawData").then(({ syncCategoryRawDataToSupabase }) =>
     syncCategoryRawDataToSupabase(category)
