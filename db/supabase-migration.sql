@@ -1015,3 +1015,31 @@ ALTER TABLE fix_drafts ENABLE ROW LEVEL SECURITY;
 -- Customer constraints on what may be published (legal review, claims that
 -- must not be made, etc.) - injected into every draft prompt.
 ALTER TABLE category_preferences ADD COLUMN IF NOT EXISTS publishing_constraints TEXT;
+
+-- ---------------------------------------------------------------------------
+-- Category study requests from the public website's /study form (T-14),
+-- replacing the Base44 submitStudyRequest function. ip_hash is a SHA-256 of
+-- the sender's IP, kept only to rate-limit repeat submissions; the raw IP is
+-- never stored. Service-role only (no policies): these are prospects' details.
+-- ---------------------------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS study_requests (
+  id            BIGSERIAL PRIMARY KEY,
+  full_name     TEXT NOT NULL,
+  email         TEXT NOT NULL,
+  company       TEXT NOT NULL,
+  website       TEXT,
+  category      TEXT NOT NULL,
+  competitors   TEXT,
+  questions     TEXT,
+  origin        TEXT,
+  ip_hash       TEXT,
+  status        TEXT NOT NULL DEFAULT 'new' CHECK (status IN ('new', 'contacted', 'scoped', 'declined')),
+  emailed_at    TIMESTAMPTZ,
+  created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_study_requests_ip ON study_requests(ip_hash, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_study_requests_created ON study_requests(created_at DESC);
+
+ALTER TABLE study_requests ENABLE ROW LEVEL SECURITY;

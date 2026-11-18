@@ -9,7 +9,7 @@ import { getSessionFromRequest } from "@/lib/auth/session";
 import { PUBLIC_SAMPLE_CATEGORY, isPublicSamplePath } from "@/lib/publicSample";
 
 const PUBLIC_PAGES = new Set(["/", "/features", "/signin", "/study", "/case-study/cloudinary-video"]);
-const PUBLIC_API_PREFIXES = ["/api/auth/"];
+const PUBLIC_API_PREFIXES = ["/api/auth/", "/api/public/"];
 
 // Endpoints that accept a personal access token (Authorization: Bearer ...)
 // as an alternative to a cookie session - e.g. VS Code's Connect Tools

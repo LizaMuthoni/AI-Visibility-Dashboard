@@ -1925,3 +1925,51 @@ export async function setChatSessionProject(sessionId: string, projectId: string
   if (error) throw new Error(`Failed to link session to project: ${error.message}`);
 }
 
+
+// ---------------------------------------------------------------------------
+// Category study requests (T-14) - submitted from the public website's form
+// through app/api/public/study-request.
+// ---------------------------------------------------------------------------
+
+/** How many study requests one IP may send per hour before being refused. */
+export const STUDY_REQUESTS_PER_HOUR = 5;
+
+export async function countRecentStudyRequests(ipHash: string, sinceIso: string): Promise<number> {
+  const { count, error } = await supabase
+    .from("study_requests")
+    .select("id", { count: "exact", head: true })
+    .eq("ip_hash", ipHash)
+    .gte("created_at", sinceIso);
+  if (error) throw new Error(`Failed to count study requests: ${error.message}`);
+  return count ?? 0;
+}
+
+export async function insertStudyRequest(row: {
+  full_name: string;
+  email: string;
+  company: string;
+  website: string;
+  category: string;
+  competitors: string;
+  questions: string;
+  origin: string | null;
+  ip_hash: string | null;
+}): Promise<number> {
+  const { data, error } = await supabase
+    .from("study_requests")
+    .insert({
+      ...row,
+      website: row.website || null,
+      competitors: row.competitors || null,
+      questions: row.questions || null,
+    })
+    .select("id")
+    .single();
+  if (error) throw new Error(`Failed to store study request: ${error.message}`);
+  return data.id as number;
+}
+
+export async function markStudyRequestEmailed(id: number): Promise<void> {
+  const { error } = await supabase.from("study_requests").update({ emailed_at: new Date().toISOString() }).eq("id", id);
+  if (error) throw new Error(`Failed to mark study request ${id} emailed: ${error.message}`);
+}
