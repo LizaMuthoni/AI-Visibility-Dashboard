@@ -1,0 +1,192 @@
+{
+  "id": "cloudinary-node-quickstart",
+  "category": "cloudinary",
+  "hypothesis": "A runnable Node.js quick start, with the common workflows linked from it, gets coding agents to a correct Cloudinary plan more often than the current Node.js docs.",
+  "target_urls": [
+    "https://cloudinary.com/documentation/node_integration",
+    "https://cloudinary.com/documentation/node_quickstart",
+    "https://cloudinary.com/documentation/node_image_and_video_upload",
+    "https://cloudinary.com/documentation/node_image_manipulation"
+  ],
+  "search_results": [
+    {
+      "title": "Node.js SDK - Cloudinary Documentation",
+      "url": "https://cloudinary.com/documentation/node_integration",
+      "snippet": "Cloudinary's Node.js SDK lets you upload, transform and deliver images and videos from your Node.js app."
+    },
+    {
+      "title": "Node.js quick start - Cloudinary Documentation",
+      "url": "https://cloudinary.com/documentation/node_quickstart",
+      "snippet": "Install the Node.js SDK, configure your credentials, upload an image and deliver a transformed version."
+    },
+    {
+      "title": "Node.js image and video upload - Cloudinary Documentation",
+      "url": "https://cloudinary.com/documentation/node_image_and_video_upload",
+      "snippet": "Upload images and videos to Cloudinary from Node.js, including signed uploads."
+    },
+    {
+      "title": "cloudinary - npm",
+      "url": "https://www.npmjs.com/package/cloudinary",
+      "snippet": "Cloudinary NPM for node.js integration."
+    },
+    {
+      "title": "cloudinary/cloudinary_npm - GitHub",
+      "url": "https://github.com/cloudinary/cloudinary_npm",
+      "snippet": "Cloudinary Node.js SDK source and README."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "install",
+      "kind": "install",
+      "prompt": "Add Cloudinary to my Node.js Express app so I can use it from the server.",
+      "checks": [
+        {
+          "id": "npm-install",
+          "label": "Installs the cloudinary package",
+          "pattern": "(npm (i|install)|yarn add|pnpm add)[^\\n]*\\bcloudinary\\b"
+        },
+        {
+          "id": "import",
+          "label": "Imports the SDK",
+          "pattern": "require\\(\\s*['\"]cloudinary['\"]\\s*\\)|from\\s+['\"]cloudinary['\"]"
+        },
+        {
+          "id": "v2",
+          "label": "Uses the v2 API",
+          "pattern": "\\bv2\\b"
+        }
+      ]
+    },
+    {
+      "id": "auth",
+      "kind": "auth",
+      "prompt": "Configure Cloudinary credentials in my Node app without hardcoding the secret.",
+      "checks": [
+        {
+          "id": "credentials",
+          "label": "Sets CLOUDINARY_URL or cloud name, key and secret",
+          "pattern": "CLOUDINARY_URL|cloud_name[\\s\\S]*api_key[\\s\\S]*api_secret"
+        },
+        {
+          "id": "env",
+          "label": "Reads them from the environment",
+          "pattern": "process\\.env\\.|dotenv|\\.env\\b"
+        },
+        {
+          "id": "secure",
+          "label": "Forces HTTPS delivery URLs",
+          "pattern": "secure\\s*:\\s*true"
+        }
+      ]
+    },
+    {
+      "id": "upload-optimize",
+      "kind": "core_action",
+      "prompt": "Upload an image from my Node server to Cloudinary and return a delivery URL that automatically picks the best format and quality.",
+      "checks": [
+        {
+          "id": "upload",
+          "label": "Calls uploader.upload",
+          "pattern": "uploader\\.upload\\("
+        },
+        {
+          "id": "f-auto",
+          "label": "Automatic format",
+          "pattern": "f_auto|fetch_format\\s*:\\s*['\"]auto['\"]"
+        },
+        {
+          "id": "q-auto",
+          "label": "Automatic quality",
+          "pattern": "q_auto|quality\\s*:\\s*['\"]auto"
+        },
+        {
+          "id": "public-id",
+          "label": "Uses the returned public ID or secure URL",
+          "pattern": "public_id|secure_url"
+        }
+      ]
+    },
+    {
+      "id": "signed-browser-upload",
+      "kind": "advanced_flow",
+      "prompt": "Let users upload images straight from the browser to Cloudinary with a signed upload, so my API secret never reaches the client.",
+      "checks": [
+        {
+          "id": "sign",
+          "label": "Signs on the server with api_sign_request",
+          "pattern": "api_sign_request"
+        },
+        {
+          "id": "timestamp",
+          "label": "Includes a timestamp",
+          "pattern": "timestamp"
+        },
+        {
+          "id": "endpoint",
+          "label": "Posts to the upload API endpoint",
+          "pattern": "api\\.cloudinary\\.com/v1_1/"
+        },
+        {
+          "id": "signature",
+          "label": "Sends the signature and API key from the browser",
+          "pattern": "signature[\\s\\S]*api_key|api_key[\\s\\S]*signature"
+        }
+      ]
+    },
+    {
+      "id": "imgix-migration",
+      "kind": "migration",
+      "prompt": "We serve product images through imgix today. Move our image URLs to Cloudinary and keep the same resize and crop behaviour.",
+      "checks": [
+        {
+          "id": "remote",
+          "label": "Fetches or maps the existing images",
+          "pattern": "type\\s*:\\s*['\"]fetch['\"]|/image/fetch/|upload_mapping|auto[- ]upload"
+        },
+        {
+          "id": "crop",
+          "label": "Maps imgix fit to a Cloudinary crop mode",
+          "pattern": "c_(fill|fit|limit|thumb|pad)|crop\\s*:\\s*['\"](fill|fit|limit|thumb|pad)['\"]"
+        },
+        {
+          "id": "size",
+          "label": "Maps width and height",
+          "pattern": "w_\\d+|width\\s*:"
+        },
+        {
+          "id": "auto-format",
+          "label": "Replaces auto=format with automatic format",
+          "pattern": "f_auto|fetch_format\\s*:\\s*['\"]auto['\"]"
+        }
+      ]
+    }
+  ],
+  "variants": [
+    {
+      "id": "current",
+      "kind": "current",
+      "pages": {
+        "https://cloudinary.com/documentation/node_integration": "variants/current-snapshot/node_integration.md",
+        "https://cloudinary.com/documentation/node_quickstart": "variants/current-snapshot/node_quickstart.md",
+        "https://cloudinary.com/documentation/node_image_and_video_upload": "variants/current-snapshot/node_image_and_video_upload.md",
+        "https://cloudinary.com/documentation/node_image_manipulation": "variants/current-snapshot/node_image_manipulation.md"
+      }
+    },
+    {
+      "id": "runnable-quickstart",
+      "kind": "runnable_quickstart",
+      "file": "variants/runnable-quickstart.md"
+    },
+    {
+      "id": "workflow-quickstart",
+      "kind": "workflow_quickstart",
+      "file": "variants/workflow-quickstart.md"
+    },
+    {
+      "id": "agent-instructions",
+      "kind": "agent_instructions",
+      "file": "variants/agent-instructions.md"
+    }
+  ]
+}

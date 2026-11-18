@@ -12,6 +12,7 @@ import {
   FileText,
   Wrench,
   History,
+  FlaskConical,
   ChevronDown,
   RefreshCw,
   Sparkles,
@@ -40,6 +41,7 @@ export const NAV_ITEMS = [
   { label: "Fix list", href: "/fixes", icon: Wrench },
   { label: "Approvals", href: "/approvals", icon: CircleCheckBig },
   { label: "Sessions", href: "/sessions", icon: History },
+  { label: "Experiments", href: "/experiments", icon: FlaskConical },
 ];
 
 export interface SidebarCategory {
