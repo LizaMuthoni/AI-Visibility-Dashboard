@@ -39,6 +39,16 @@ type ActivationRequest = {
   deliverable_note: string | null;
   created_at: string;
 };
+type RetestSpread = { n: number; mean: number | null; min: number | null; max: number | null };
+type RetestScope = { n_sessions: number; brand_seen: RetestSpread; first_pick: RetestSpread };
+type RetestSide = {
+  run_id: string;
+  is_legacy: boolean;
+  config: Record<string, unknown>;
+  measured_from: string;
+  measured_to: string;
+  session_ids: string[];
+};
 type FixRetest = {
   id: number;
   baseline_computed_at: string | null;
@@ -47,7 +57,42 @@ type FixRetest = {
   retest_brand_seen_pct: number | null;
   result: "pending" | "improved" | "no_change" | "regressed";
   rerun_requested_at: string | null;
+  question_ids: string[];
+  change_live_at: string | null;
+  change_reference: string | null;
+  baseline: RetestSide | null;
+  retest: RetestSide | null;
+  comparison: {
+    baseline: RetestScope;
+    retest: RetestScope;
+    reason: string;
+    conditions_changed: string[];
+    config_differences: { key: string; baseline: unknown; compared: unknown }[];
+    questions: { question_id: string; baseline: RetestScope; retest: RetestScope; brand_seen_delta: number | null }[];
+  } | null;
 };
+
+const RETEST_RESULT_LABELS: Record<FixRetest["result"], string> = {
+  pending: "Pending retest",
+  improved: "Improved",
+  no_change: "No material change",
+  regressed: "Regressed",
+};
+
+function formatSpread(spread: RetestSpread): string {
+  if (spread.mean === null) return "—";
+  const mean = `${(spread.mean * 100).toFixed(0)}%`;
+  if (spread.n < 2 || spread.min === null || spread.max === null || spread.min === spread.max) return mean;
+  return `${mean} (${(spread.min * 100).toFixed(0)}–${(spread.max * 100).toFixed(0)}% over ${spread.n} repeats)`;
+}
+
+function describeSide(label: string, side: RetestSide, scope: RetestScope | null): string {
+  const dates = `${new Date(side.measured_from).toLocaleDateString()}${side.measured_from.slice(0, 10) === side.measured_to.slice(0, 10) ? "" : `–${new Date(side.measured_to).toLocaleDateString()}`}`;
+  const run = side.is_legacy ? "legacy sessions" : `run ${side.run_id.slice(0, 12)}`;
+  const model = typeof side.config.model === "string" ? `, ${side.config.model}` : "";
+  const seen = scope ? `${formatSpread(scope.brand_seen)} seen · ` : "";
+  return `${label}: ${seen}${side.session_ids.length} sessions · ${run}${model} · ${dates}`;
+}
 type Owner = { id: string; name: string };
 type Revision = { id: number; action: string; why: string | null; uplift_estimate: string | null; superseded_at: string };
 /** The stored (reviewable) version of the draft currently shown. Absent when
@@ -940,7 +985,8 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, readO
           <div className="rounded-md border border-border bg-bg p-2.5">
             <div className="text-xs font-medium uppercase tracking-wide text-muted">Retest</div>
             <p className="mt-1 text-[11px] text-muted">
-              Compares visibility before and after this change - a status of Done is never treated as proof of improvement on its own.
+              Measures the questions this fix affects before and after the change went live, and only calls it a change when it beats the
+              run-to-run noise - a status of Done is never treated as proof of improvement on its own.
             </p>
             {fix.linked_session_ids.length > 0 && (
               <p className="mt-1 text-[11px] text-muted">
@@ -954,7 +1000,7 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, readO
               </p>
             ) : (
               <>
-                {retests.length === 0 && (
+                {!retests.some((r) => r.result === "pending") && (
                   <button
                     type="button"
                     onClick={handleStartRetest}
@@ -963,19 +1009,22 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, readO
                     title={changeState !== "implemented" ? "Mark the change as implemented first" : undefined}
                   >
                     {retestBusy && <Loader2 className="h-3 w-3 animate-spin" />}
-                    Set baseline &amp; start retest
+                    {retests.length === 0 ? "Start retest" : "Start a new retest"}
                   </button>
                 )}
                 <ul className="mt-2 space-y-2">
                   {retests.map((r) => (
                     <li key={r.id} className="rounded-md border border-border bg-surface p-2 text-[11px]">
-                      <div className="flex items-center justify-between">
+                      <div className="flex items-center justify-between gap-2">
                         <span className="text-muted">
-                          Baseline {r.baseline_brand_seen_pct !== null ? `${r.baseline_brand_seen_pct.toFixed(1)}% seen` : "—"}
-                          {r.baseline_computed_at ? ` (${new Date(r.baseline_computed_at).toLocaleDateString()})` : ""}
+                          {r.question_ids.length > 0
+                            ? `${r.question_ids.length} question${r.question_ids.length === 1 ? "" : "s"} this fix affects`
+                            : r.baseline
+                              ? "All questions (none linked to this fix yet)"
+                              : `Baseline ${r.baseline_brand_seen_pct !== null ? `${r.baseline_brand_seen_pct.toFixed(1)}% seen` : "—"}${r.baseline_computed_at ? ` (${new Date(r.baseline_computed_at).toLocaleDateString()})` : ""}`}
                         </span>
                         <span
-                          className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                          className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
                             r.result === "improved"
                               ? "bg-positive-soft text-positive-ink"
                               : r.result === "regressed"
@@ -985,9 +1034,73 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, readO
                                   : "bg-accent-soft text-accent"
                           }`}
                         >
-                          {r.result === "pending" ? "Pending retest" : r.result.replace("_", " ")}
+                          {RETEST_RESULT_LABELS[r.result]}
                         </span>
                       </div>
+                      {r.change_live_at && (
+                        <p className="mt-1 text-muted">
+                          Change live {new Date(r.change_live_at).toLocaleDateString()}
+                          {r.change_reference ? ` · ${r.change_reference}` : ""}
+                        </p>
+                      )}
+                      {r.baseline && <p className="mt-1 text-muted">{describeSide("Before", r.baseline, r.comparison?.baseline ?? null)}</p>}
+                      {r.retest && <p className="mt-0.5 text-muted">{describeSide("After", r.retest, r.comparison?.retest ?? null)}</p>}
+                      {r.comparison && (
+                        <>
+                          <p className="mt-1 text-ink">{r.comparison.reason}</p>
+                          {r.comparison.conditions_changed.length > 0 && (
+                            <ul className="mt-1 list-disc space-y-0.5 pl-4 text-warning">
+                              {r.comparison.conditions_changed.map((note) => (
+                                <li key={note}>{note}</li>
+                              ))}
+                            </ul>
+                          )}
+                          <details className="mt-1">
+                            <summary className="cursor-pointer text-muted hover:text-ink">By question and supporting sessions</summary>
+                            <ul className="mt-1 space-y-0.5">
+                              {r.comparison.questions.map((q) => (
+                                <li key={q.question_id} className="flex justify-between gap-2">
+                                  <span className="truncate font-mono">{q.question_id}</span>
+                                  <span className="shrink-0 text-muted">
+                                    {formatSpread(q.baseline.brand_seen)} → {formatSpread(q.retest.brand_seen)}
+                                  </span>
+                                </li>
+                              ))}
+                            </ul>
+                            {r.comparison.config_differences.length > 0 && (
+                              <ul className="mt-1 space-y-0.5 text-muted">
+                                {r.comparison.config_differences.map((d) => (
+                                  <li key={d.key}>
+                                    {d.key}: {JSON.stringify(d.baseline)} → {JSON.stringify(d.compared)}
+                                  </li>
+                                ))}
+                              </ul>
+                            )}
+                            {([
+                              { label: "Before", side: r.baseline },
+                              { label: "After", side: r.retest },
+                            ] as const).map(({ label, side }) =>
+                              side ? (
+                                <p key={label} className="mt-1 text-muted">
+                                  {label} ({side.session_ids.length} sessions):{" "}
+                                  {side.session_ids.map((sid, i) => (
+                                    <span key={sid}>
+                                      {i > 0 && " "}
+                                      <a
+                                        href={`/sessions/${encodeURIComponent(sid)}?category=${encodeURIComponent(category)}`}
+                                        title={sid}
+                                        className="underline hover:text-ink"
+                                      >
+                                        {i + 1}
+                                      </a>
+                                    </span>
+                                  ))}
+                                </p>
+                              ) : null
+                            )}
+                          </details>
+                        </>
+                      )}
                       {r.result === "pending" ? (
                         <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                           <button
@@ -1015,10 +1128,12 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, readO
                           )}
                         </div>
                       ) : (
-                        <p className="mt-1 text-muted">
-                          Retest {r.retest_brand_seen_pct !== null ? `${r.retest_brand_seen_pct.toFixed(1)}% seen` : "—"}
-                          {r.retest_computed_at ? ` (${new Date(r.retest_computed_at).toLocaleDateString()})` : ""}
-                        </p>
+                        !r.comparison && (
+                          <p className="mt-1 text-muted">
+                            Retest {r.retest_brand_seen_pct !== null ? `${r.retest_brand_seen_pct.toFixed(1)}% seen` : "—"}
+                            {r.retest_computed_at ? ` (${new Date(r.retest_computed_at).toLocaleDateString()})` : ""}
+                          </p>
+                        )
                       )}
                     </li>
                   ))}

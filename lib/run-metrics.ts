@@ -81,7 +81,7 @@ function sortKeys(value: unknown): unknown {
   return value;
 }
 
-function scopeMetrics(key: string, sessions: RunMetricSession[],
+export function scopeMetrics(key: string, sessions: RunMetricSession[],
   visibility: Map<string, { seen: boolean; first: boolean }>): RunScopeMetrics {
   const byRepeat = new Map<number, RunMetricSession[]>();
   for (const session of sessions) {

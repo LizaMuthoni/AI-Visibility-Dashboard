@@ -918,6 +918,20 @@ CREATE POLICY "Service role writes fix_retests" ON fix_retests FOR ALL
 -- produce. Cleared once that script finishes and calls compareFixRetest().
 ALTER TABLE fix_retests ADD COLUMN IF NOT EXISTS rerun_requested_at TIMESTAMPTZ;
 
+-- Per-fix retests (T-04): the questions the fix affects, when and where the
+-- change went live, and a per-session snapshot of those questions measured
+-- before it (baseline) and after it (retest). The baseline is stored here,
+-- not re-read later, because every sync replaces a category's sessions.
+-- comparison_json holds the before/after result from lib/fixRetest.ts.
+ALTER TABLE fix_retests ADD COLUMN IF NOT EXISTS question_ids_json TEXT;
+ALTER TABLE fix_retests ADD COLUMN IF NOT EXISTS change_live_at TIMESTAMPTZ;
+ALTER TABLE fix_retests ADD COLUMN IF NOT EXISTS change_reference TEXT;
+ALTER TABLE fix_retests ADD COLUMN IF NOT EXISTS baseline_run_id TEXT;
+ALTER TABLE fix_retests ADD COLUMN IF NOT EXISTS retest_run_id TEXT;
+ALTER TABLE fix_retests ADD COLUMN IF NOT EXISTS baseline_json TEXT;
+ALTER TABLE fix_retests ADD COLUMN IF NOT EXISTS retest_json TEXT;
+ALTER TABLE fix_retests ADD COLUMN IF NOT EXISTS comparison_json TEXT;
+
 -- ---------------------------------------------------------------------------
 -- Fix session/question linkage - which sessions and buyer questions a fix's
 -- cited sources actually came from, computed at sync time (see
