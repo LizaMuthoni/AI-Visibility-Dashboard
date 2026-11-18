@@ -3,7 +3,7 @@
 // Reads sessions/mentions/sources for a category out of data/kordi.db and
 // writes a set of precomputed metrics into metrics_cache, keyed by:
 //   overview, visibility, visibility_by_vertical, visibility_by_question,
-//   sources, pages, searches, agents
+//   sources, registries, pages, searches, agents
 //
 // Also syncs metrics to Supabase if configured.
 //
@@ -14,6 +14,7 @@ import { fileURLToPath } from "node:url";
 import { db, ensureSchema } from "../lib/db";
 import { domainMatchesAny, findDomainMatch, roleToTag } from "../lib/domains";
 import { computeRunMetrics, type RunMetricMention, type RunMetricSession } from "../lib/run-metrics";
+import { computeRegistryCoverage, readPackageInventory, type RegistryEntity } from "../lib/registries";
 
 // Load .env.local if it exists (for Supabase credentials)
 import fs from "node:fs";
@@ -165,8 +166,8 @@ export async function aggregateCategory(slug: string) {
   await loadSupabaseIfAvailable();
 
   const categoryRow = db
-    .prepare(`SELECT slug, brand, brand_domain FROM categories WHERE slug = ?`)
-    .get(slug) as { slug: string; brand: string; brand_domain: string } | undefined;
+    .prepare(`SELECT slug, brand, brand_domain, config_json FROM categories WHERE slug = ?`)
+    .get(slug) as { slug: string; brand: string; brand_domain: string; config_json: string } | undefined;
 
   if (!categoryRow) {
     throw new Error(
@@ -449,6 +450,26 @@ export async function aggregateCategory(slug: string) {
     .sort((a, b) => b.pct_sessions - a.pct_sessions);
   await writeAndSync("sources", sourcesOut);
 
+  // ---- registries -----------------------------------------------------------
+  // Package registry coverage (lib/registries.ts). The entities table has no
+  // room for the `packages` inventory, so it is read from the category file
+  // as stored at ingest.
+
+  const configEntities = (JSON.parse(categoryRow.config_json).entities ?? []) as {
+    id?: string;
+    name: string;
+    packages?: unknown;
+  }[];
+  const registryEntities: RegistryEntity[] = entities.map((e) => ({
+    id: e.id,
+    name: e.name,
+    role: e.role,
+    aliases: JSON.parse(e.aliases_json) as string[],
+    packages: readPackageInventory(configEntities.find((c) => (c.id ?? c.name) === e.id || c.name === e.name)?.packages),
+  }));
+  const registriesOut = computeRegistryCoverage(fetchSources, total, registryEntities);
+  await writeAndSync("registries", registriesOut);
+
   // ---- tag_summary --------------------------------------------------------
   // For each domain tag, the % of sessions that opened at least one page
   // carrying that tag (a session can count toward more than one tag).
@@ -520,7 +541,7 @@ export async function aggregateCategory(slug: string) {
   await writeAndSync("agents", agentsOut);
 
   console.log(`  wrote metrics_cache: overview, visibility, visibility_by_vertical,`);
-  console.log(`    visibility_by_question, sources, tag_summary, pages, searches, agents`);
+  console.log(`    visibility_by_question, sources, tag_summary, registries, pages, searches, agents`);
   console.log(`  (${total} sessions, ${entities.length} entities, ${sourcesOut.length} distinct fetch domains)`);
 }
 

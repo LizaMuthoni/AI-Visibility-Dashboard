@@ -7,8 +7,9 @@ import EmptyState from "@/components/EmptyState";
 import Collapsible from "@/components/Collapsible";
 import SourcesTagChart from "@/components/SourcesTagChart";
 import InlineFixCard from "@/components/InlineFixCard";
+import RegistryCoverage from "@/components/RegistryCoverage";
 import { TableContainer, THead, TBody, TR, TH, TD } from "@/components/Table";
-import { getOverview, getSources, getSearches, getTagSummary } from "@/lib/metrics";
+import { getOverview, getSources, getSearches, getTagSummary, getRegistryCoverage } from "@/lib/metrics";
 import { getFixes } from "@/lib/queries";
 import { pickRelevantFixes } from "@/lib/fixMatching";
 import { pct } from "@/lib/format";
@@ -74,6 +75,7 @@ export default async function SourcesPage({
   const allSources = await getSources(category);
   const searches = (await getSearches(category)).slice(0, 25);
   const tagSummary = await getTagSummary(category);
+  const registryCoverage = await getRegistryCoverage(category);
   const fixes = await getFixes(category);
   const relevantFixes = pickRelevantFixes(fixes, ["source", "citation", "domain", "cite", "backlink", "mention"]);
 
@@ -149,6 +151,8 @@ export default async function SourcesPage({
           )}
         </>
       )}
+
+      <RegistryCoverage coverage={registryCoverage} brand={overview?.brand_name ?? category} />
 
       {relevantFixes.length > 0 && (
         <Collapsible

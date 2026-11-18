@@ -6,6 +6,7 @@
 // ingest/aggregate/db-init scripts, which then push their output here.
 
 import { supabase } from "./supabase";
+import type { RegistryCoverage } from "./registries";
 
 export interface OverviewMetrics {
   n_sessions: number;
@@ -115,6 +116,10 @@ export async function getVisibilityByQuestion(category: string): Promise<Visibil
 
 export async function getSources(category: string): Promise<SourceDomainMetrics[]> {
   return (await readCache<SourceDomainMetrics[]>(category, "sources")) ?? [];
+}
+
+export async function getRegistryCoverage(category: string): Promise<RegistryCoverage | null> {
+  return readCache<RegistryCoverage>(category, "registries");
 }
 
 export async function getPages(category: string): Promise<PageMetrics[]> {
