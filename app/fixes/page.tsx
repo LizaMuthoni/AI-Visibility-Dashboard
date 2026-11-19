@@ -1,10 +1,11 @@
 import PageHeader from "@/components/PageHeader";
 import EmptyState from "@/components/EmptyState";
 import FixListClient from "@/components/FixListClient";
+import FixCandidates from "@/components/FixCandidates";
 import { getSession } from "@/lib/auth/session";
 import DataFreshness from "@/components/DataFreshness";
 import { getFixes, getVerticals, getMetricsComputedAt, type FixRow, type VerticalRow } from "@/lib/queries";
-import { getOverview, getVisibilityByVertical } from "@/lib/metrics";
+import { getFixCandidates, getOverview, getVisibilityByVertical } from "@/lib/metrics";
 import type { FixChartData } from "@/components/FixImpactChart";
 
 /** Finds which vertical a fix is about by matching its own text against the
@@ -32,12 +33,15 @@ export default async function FixesPage({
 }) {
   const { category = "cloudinary" } = await searchParams;
   const viewer = await getSession();
-  const [fixes, verticals, overview, byVertical, computedAt] = await Promise.all([
+  // Generated candidates are unreviewed drafts, so clients don't see them.
+  const canReview = viewer?.role === "admin" || viewer?.role === "team";
+  const [fixes, verticals, overview, byVertical, computedAt, candidates] = await Promise.all([
     getFixes(category),
     getVerticals(category),
     getOverview(category),
     getVisibilityByVertical(category),
     getMetricsComputedAt(category),
+    canReview ? getFixCandidates(category) : Promise.resolve(null),
   ]);
 
   const charts: Record<number, FixChartData | null> = {};
@@ -96,6 +100,8 @@ export default async function FixesPage({
           readOnly={!viewer}
         />
       )}
+
+      {canReview && <FixCandidates data={candidates} category={category} />}
     </div>
   );
 }

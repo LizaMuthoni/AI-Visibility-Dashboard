@@ -8,6 +8,7 @@
 import { supabase } from "./supabase";
 import type { ExperimentReport } from "./experiments";
 import type { RegistryCoverage } from "./registries";
+import type { FixCandidates } from "./opportunities";
 
 export interface OverviewMetrics {
   n_sessions: number;
@@ -121,6 +122,11 @@ export async function getSources(category: string): Promise<SourceDomainMetrics[
 
 export async function getRegistryCoverage(category: string): Promise<RegistryCoverage | null> {
   return readCache<RegistryCoverage>(category, "registries");
+}
+
+/** Fix candidates generated from the sessions the brand lost (T-09). */
+export async function getFixCandidates(category: string): Promise<FixCandidates | null> {
+  return readCache<FixCandidates>(category, "fix_candidates");
 }
 
 /** Docs experiment reports for a category (scripts/experiment-report.ts),
