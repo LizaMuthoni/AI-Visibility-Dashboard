@@ -3,7 +3,7 @@
 // Reads sessions/mentions/sources for a category out of data/kordi.db and
 // writes a set of precomputed metrics into metrics_cache, keyed by:
 //   overview, visibility, visibility_by_vertical, visibility_by_question,
-//   sources, registries, pages, searches, agents
+//   sources, registries, pages, searches, agents, fix_candidates
 //
 // Also syncs metrics to Supabase if configured.
 //
@@ -15,6 +15,7 @@ import { db, ensureSchema } from "../lib/db";
 import { domainMatchesAny, findDomainMatch, roleToTag } from "../lib/domains";
 import { computeRunMetrics, type RunMetricMention, type RunMetricSession } from "../lib/run-metrics";
 import { computeRegistryCoverage, readPackageInventory, type RegistryEntity } from "../lib/registries";
+import { generateFixCandidates, type CandidateSession } from "../lib/opportunities";
 
 // Load .env.local if it exists (for Supabase credentials)
 import fs from "node:fs";
@@ -87,6 +88,8 @@ interface SessionRow {
   phrasing_id: string;
   agent: string;
   model: string;
+  runner: string;
+  raw_json: string;
 }
 
 interface MentionRow {
@@ -95,6 +98,7 @@ interface MentionRow {
   raw_name: string;
   position: number;
   framing: string;
+  reason: string | null;
 }
 
 interface SourceRow {
@@ -192,7 +196,7 @@ export async function aggregateCategory(slug: string) {
     total > 0
       ? (db
           .prepare(
-            `SELECT session_id, entity_id, raw_name, position, framing
+            `SELECT session_id, entity_id, raw_name, position, framing, reason
              FROM mentions WHERE session_id IN (${sessionIds.map(() => "?").join(",")})`
           )
           .all(...sessionIds) as MentionRow[])
@@ -540,8 +544,60 @@ export async function aggregateCategory(slug: string) {
     .sort((a, b) => b.count - a.count);
   await writeAndSync("agents", agentsOut);
 
+  // ---- fix_candidates -----------------------------------------------------
+  // Fix candidates generated from the sessions the brand lost (T-09,
+  // lib/opportunities.ts). Reviewed ones are promoted into the fix list with
+  // scripts/generate-fixes.ts.
+
+  const verticalNames = Object.fromEntries(
+    (db.prepare(`SELECT slug, name FROM verticals WHERE category = ?`).all(slug) as { slug: string; name: string }[]).map((v) => [
+      v.slug,
+      v.name,
+    ])
+  );
+  const fixRows = db
+    .prepare(`SELECT rank, title, model_urls_json FROM fixes WHERE category = ?`)
+    .all(slug) as { rank: number; title: string; model_urls_json: string }[];
+  const outcomeFields = [
+    "installed",
+    "installed_evidence",
+    "configured_correctly",
+    "configured_correctly_evidence",
+    "task_completed",
+    "task_completed_evidence",
+  ] as const;
+  const candidateSessions: CandidateSession[] = sessions.map((s) => {
+    let raw: Record<string, unknown> = {};
+    try {
+      raw = JSON.parse(s.raw_json);
+    } catch {
+      raw = {};
+    }
+    const outcomes = Object.fromEntries(outcomeFields.filter((f) => f in raw).map((f) => [f, raw[f]]));
+    return { session_id: s.session_id, question_id: s.question_id, vertical: s.vertical, runner: s.runner, ...outcomes };
+  });
+  const fixCandidates = generateFixCandidates({
+    brand: { id: brandEntity?.id ?? null, name: categoryRow.brand, domains: [...brandDomains] },
+    entities: entities.map((e) => ({ id: e.id, name: e.name, role: e.role, domains: JSON.parse(e.domains_json) as string[] })),
+    tagFor: (domain) => {
+      const row = findDomainMatch(domain, domainTagMap);
+      return row ? { tag: row.tag, label: row.label } : null;
+    },
+    verticalNames,
+    sessions: candidateSessions,
+    mentions,
+    sources,
+    fixes: fixRows.map((f) => ({
+      rank: f.rank,
+      title: f.title,
+      urls: (JSON.parse(f.model_urls_json) as { url: string }[]).map((u) => u.url),
+    })),
+  });
+  await writeAndSync("fix_candidates", fixCandidates);
+
   console.log(`  wrote metrics_cache: overview, visibility, visibility_by_vertical,`);
-  console.log(`    visibility_by_question, sources, tag_summary, registries, pages, searches, agents`);
+  console.log(`    visibility_by_question, sources, tag_summary, registries, pages, searches, agents,`);
+  console.log(`    fix_candidates (${fixCandidates.candidates.length})`);
   console.log(`  (${total} sessions, ${entities.length} entities, ${sourcesOut.length} distinct fetch domains)`);
 }
 
