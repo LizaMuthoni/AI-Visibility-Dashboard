@@ -14,6 +14,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { db, ensureSchema } from "../lib/db";
 import { findDomainMatch } from "../lib/domains";
+import { deriveFixId, isFixId } from "../lib/fixId";
 import { sha256 } from "../lib/runs";
 import {
   CategoryConfig,
@@ -295,6 +296,7 @@ export function ingestCategory(slug: string): IngestResult {
   deleteFixes.run(slug);
   if (fs.existsSync(fixesPath)) {
     let fixes: Array<{
+      id?: string;
       rank: number;
       title: string;
       action: string;
@@ -314,6 +316,9 @@ export function ingestCategory(slug: string): IngestResult {
        VALUES (@category, @rank, @title, @action, @why, @model_urls_json, @uplift_estimate, @surface_tag)`
     );
     for (const f of fixes) {
+      if (!isFixId(f.id)) {
+        console.warn(`  fix "${f.title}" has no pinned id in data/fixes/${slug}.json; using ${deriveFixId(slug, f.title)}, which changes if the title is edited - add it as "id" to keep it stable`);
+      }
       insertFix.run({
         category: slug,
         rank: f.rank,

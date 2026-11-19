@@ -65,17 +65,19 @@ export async function PATCH(req: NextRequest) {
     return NextResponse.json({ ok: false, error: "A valid retestId is required" }, { status: 400 });
   }
 
+  let category: string;
   try {
-    await requireCategory(typeof body?.category === "string" ? body.category : null);
+    category = await requireCategory(typeof body?.category === "string" ? body.category : null);
   } catch (err) {
     const auth = authErrorResponse(err);
     return NextResponse.json(auth?.body ?? { ok: false, error: "Unexpected error" }, { status: auth?.status ?? 500 });
   }
 
   try {
-    const retest = await compareFixRetest(retestId);
+    const retest = await compareFixRetest(retestId, category);
     return NextResponse.json({ ok: true, retest });
   } catch (err) {
-    return NextResponse.json({ ok: false, error: err instanceof Error ? err.message : String(err) }, { status: 500 });
+    const message = err instanceof Error ? err.message : String(err);
+    return NextResponse.json({ ok: false, error: message }, { status: message === "Retest not found" ? 404 : 500 });
   }
 }

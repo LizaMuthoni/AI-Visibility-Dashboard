@@ -5,6 +5,8 @@
 // paths) so Supabase stays the online system of record.
 import { db } from "./db";
 import { getEnv } from "./env";
+import { deriveFixId } from "./fixId";
+import { loadAuthoredFixIds } from "./fixIdAuthored";
 import type { SupabaseRunRow } from "./supabase";
 
 interface LocalCategoryRow {
@@ -180,7 +182,14 @@ export async function syncCategoryRawDataToSupabase(
       `SELECT rank, title, action, why, model_urls_json, uplift_estimate, surface_tag FROM fixes WHERE category = ? ORDER BY rank ASC`
     )
     .all(category) as LocalFixRow[];
-  const fixes = localFixes.map((f) => ({ ...f, category }));
+  const authoredFixIds = loadAuthoredFixIds(category);
+  const fixes = localFixes.map((f) => ({
+    ...f,
+    category,
+    fix_id: authoredFixIds.get(f.title) ?? deriveFixId(category, f.title),
+  }));
+  const fixIds = new Set(fixes.map((f) => f.fix_id));
+  if (fixIds.size !== fixes.length) throw new Error(`Duplicate fix ids in ${category} - each fix needs a unique id.`);
 
   const supabaseModule = await import("./supabase");
   await supabaseModule.syncCategoryDataToSupabase({

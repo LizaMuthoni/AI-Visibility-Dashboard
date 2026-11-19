@@ -21,12 +21,13 @@ import {
   type ChangeState,
 } from "@/lib/supabase";
 import { requireCategory, authErrorResponse, getSession } from "@/lib/auth/session";
+import { resolveFixTitle } from "@/lib/queries";
 
 export const dynamic = "force-dynamic";
 
 const VALID: FixStatus[] = ["open", "in_progress", "done", "ignored"];
 const VALID_ROUTES: ExecutionRoute[] = ["agent", "own_llm", "activation"];
-const VALID_CHANGE_STATES: ChangeState[] = ["none", "draft_returned", "implemented"];
+const VALID_CHANGE_STATES: ChangeState[] = ["none", "handoff_sent", "draft_returned", "implemented"];
 const NOTE_REQUIRED: FixStatus[] = ["in_progress", "done"];
 const MIN_NOTE_LENGTH = 8;
 
@@ -54,15 +55,16 @@ export async function GET(req: NextRequest) {
 
 export async function PATCH(req: NextRequest) {
   const body = await req.json().catch(() => null);
-  const fixTitle = typeof body?.fixTitle === "string" ? body.fixTitle.trim() : "";
+  let fixTitle = typeof body?.fixTitle === "string" ? body.fixTitle.trim() : "";
+  const fixIdParam = typeof body?.fixId === "string" ? body.fixId.trim() : "";
   const status = body?.status as FixStatus | undefined;
   const note = typeof body?.note === "string" ? body.note.trim().slice(0, 500) : "";
   const executionRoute = body?.executionRoute as ExecutionRoute | undefined;
   const changeState = body?.changeState as ChangeState | undefined;
   const ownerId = typeof body?.ownerId === "string" ? body.ownerId : body?.ownerId === null ? null : undefined;
 
-  if (!fixTitle) {
-    return NextResponse.json({ ok: false, error: "fixTitle is required" }, { status: 400 });
+  if (!fixTitle && !fixIdParam) {
+    return NextResponse.json({ ok: false, error: "fixId or fixTitle is required" }, { status: 400 });
   }
   if (status !== undefined && !VALID.includes(status)) {
     return NextResponse.json({ ok: false, error: "status, if provided, must be valid" }, { status: 400 });
@@ -92,6 +94,11 @@ export async function PATCH(req: NextRequest) {
   }
 
   try {
+    if (fixIdParam) {
+      const resolved = await resolveFixTitle(category, { fixId: fixIdParam });
+      if (!resolved) return NextResponse.json({ ok: false, error: "Fix not found" }, { status: 404 });
+      fixTitle = resolved;
+    }
     if (status) {
       const session = await getSession();
       await setFixStatus(category, fixTitle, status, note || undefined, { type: "user", label: session?.email ?? null });

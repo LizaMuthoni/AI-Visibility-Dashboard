@@ -8,6 +8,7 @@ type Ticket = {
   category: string;
   brand: string;
   fix_title: string;
+  fix_id?: string | null;
   requester_email: string | null;
   urgency: "low" | "medium" | "high";
   message: string | null;
@@ -81,13 +82,14 @@ function TicketCard({ ticket, owners, onSaved }: { ticket: Ticket; owners: Owner
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <div>
           <p className="text-sm font-semibold text-label">{ticket.fix_title}</p>
+          {ticket.fix_id && <p className="font-mono text-[10px] text-caption">Fix ID: {ticket.fix_id}</p>}
           <p className="text-xs text-muted">
             {ticket.brand} · {ticket.requester_email ?? "unknown requester"} · {new Date(ticket.created_at).toLocaleDateString()} ·{" "}
             <span className={URGENCY_STYLE[ticket.urgency]}>{ticket.urgency} urgency</span>
           </p>
         </div>
         <a
-          href={`/fixes?category=${encodeURIComponent(ticket.category)}&fix=${encodeURIComponent(ticket.fix_title)}&tab=track`}
+          href={`/fixes?category=${encodeURIComponent(ticket.category)}&fix=${encodeURIComponent(ticket.fix_id ?? ticket.fix_title)}&tab=track`}
           className="text-[11px] text-accent hover:underline"
         >
           Open the fix

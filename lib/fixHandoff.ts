@@ -2,7 +2,6 @@
 // evidence / prior-attempts summary carried into activation tickets (P-06).
 // One place so the fix is described the same way wherever it travels.
 import { getCategory, getFixes, type FixRow } from "./queries";
-import { makeFixReference } from "./fixReference";
 import { PLACEMENT_LABELS } from "./fixPlacement";
 import { getEnv } from "./env";
 
@@ -11,9 +10,9 @@ export function describeEvidence(fix: FixRow): string[] {
   if (!ev || ev.sessions === 0) return ["No sessions are linked to this fix yet."];
   const lines = [
     `${ev.sessions} session(s) across ${ev.questions} buyer question(s) and ${ev.agents.length} agent(s): ${ev.agents.join(", ")}.`,
-    `The brand was installed first in ${ev.brand_first}, named but not first in ${ev.brand_named_not_first}, and not named in ${ev.brand_absent}.`,
+    `The brand was recommended first in ${ev.brand_first}, named but not first in ${ev.brand_named_not_first}, and not named in ${ev.brand_absent}.`,
   ];
-  if (ev.top_winners.length > 0) lines.push(`Installed first instead: ${ev.top_winners.map((w) => `${w.name} (${w.count})`).join(", ")}.`);
+  if (ev.top_winners.length > 0) lines.push(`Recommended first instead: ${ev.top_winners.map((w) => `${w.name} (${w.count})`).join(", ")}.`);
   if (ev.sources.length > 0) lines.push(`Cited pages and how many linked sessions read them: ${ev.sources.map((s) => `${s.url} (${s.sessions_read})`).join("; ")}.`);
   if (ev.study.first_session_at) {
     lines.push(
@@ -66,7 +65,7 @@ export async function buildFixHandoff(category: string, fixTitle: string): Promi
   const fixes = await getFixes(category, { withEvidence: true });
   const fix = fixes.find((f) => f.title.toLowerCase() === fixTitle.trim().toLowerCase());
   if (!fix) return null;
-  const fixRef = makeFixReference(category, fix.title) ?? `${category}:${fix.title.toLowerCase()}`;
+  const fixRef = fix.fix_id;
   const brand = (await getCategory(category))?.brand ?? category;
 
   let prefs: Awaited<ReturnType<(typeof import("./supabase"))["getCategoryPreferences"]>> = null;
@@ -84,7 +83,7 @@ export async function buildFixHandoff(category: string, fixTitle: string): Promi
   if (prefs?.publishing_constraints) context.push(`Publishing constraints (hard rules): ${prefs.publishing_constraints}`);
   const approvalLine =
     prefs?.approval_mode === "agentsq_team"
-      ? "Drafts need approval from the customer's team or the AgentSq team before publishing."
+      ? "Drafts need approval from the customer's team or the Agent Squared team before publishing."
       : "Drafts need approval from the customer's own team before publishing.";
 
   const sources = fix.model_urls.map((u) => `- ${u.url}${u.note ? ` - ${u.note}` : ""}`);
@@ -92,11 +91,11 @@ export async function buildFixHandoff(category: string, fixTitle: string): Promi
   const linkedQuestions = fix.linked_question_ids.length;
 
   const markdown = [
-    `# AgentSq fix handoff: ${fix.title}`,
+    `# Agent Squared fix handoff: ${fix.title}`,
     "",
-    `Fix reference: \`${fixRef}\``,
+    `Fix ID: \`${fixRef}\` (stable: it does not change when the fix is edited or a new study arrives)`,
     `Brand: ${brand}  |  Category: ${category}${fix.placement ? `  |  ${PLACEMENT_LABELS[fix.placement]}` : ""}`,
-    "Quote the fix reference whenever you report back.",
+    "Quote the fix ID whenever you report back.",
     "",
     "## Intended change",
     offSite
@@ -123,13 +122,13 @@ export async function buildFixHandoff(category: string, fixTitle: string): Promi
     "- The change matches the intended change above and breaks none of the constraints.",
     "- A person has approved the final text before it is published.",
     "- You report where it was published (page URL, PR or commit) back against the fix reference.",
-    `- AgentSq re-runs the study${linkedQuestions > 0 ? ` for the ${linkedQuestions} linked buyer question(s)` : ""} and compares brand visibility with the baseline.`,
+    `- Agent Squared re-runs the study${linkedQuestions > 0 ? ` for the ${linkedQuestions} linked buyer question(s)` : ""} and compares brand visibility with the baseline.`,
     "",
     "## Report back",
-    `Use the AgentSq MCP tool \`submit_fix_result\` with fixRef \`${fixRef}\`:`,
+    `Use the Agent Squared MCP tool \`submit_fix_result\` with fixId \`${fixRef}\`:`,
     "- kind: draft, with the content you produced; or",
     "- kind: implementation, with the page URL, PR or commit and a short note.",
-    "If you are not connected to AgentSq, paste the draft into the fix's Draft tab or record the implementation there.",
+    "If you are not connected to Agent Squared, paste the draft into the fix's Draft tab or record the implementation there.",
   ].join("\n");
 
   return { fixRef, title: fix.title, markdown };

@@ -11,6 +11,7 @@ import { supabase, fetchAllRows } from "./supabase";
 import { findDomainMatch, roleToTag } from "./domains";
 import { fixPlacement, type FixPlacement } from "./fixPlacement";
 import type { FixEvidence, FixConfidence } from "./fixEvidence";
+import { deriveFixId } from "./fixId";
 
 // ---------------------------------------------------------------------------
 // categories / entities / verticals / questions
@@ -611,6 +612,46 @@ export async function getEntityWinDomains(category: string, entityId: string): P
     .slice(0, 20);
 }
 
+/** What the brand actually achieved in the study, as three separate outcomes.
+ *  - recommendedFirst: the brand was position 1 and framed as the recommendation.
+ *  - installReady: the brand's answer includes a concrete install snippet (the
+ *    agent's plan says how to install it). This is NOT a measured install.
+ *  - installed / taskCompleted: need an agent that executes the plan. Studies
+ *    run in plan mode, so these are null ("not measurable") for every session. */
+export interface BrandOutcomeMetrics {
+  sessions: number;
+  recommendedFirst: number;
+  installReady: number;
+  installedMeasured: number;
+  taskCompletedMeasured: number;
+}
+
+export async function getBrandOutcomeMetrics(category: string): Promise<BrandOutcomeMetrics | null> {
+  const brandId = await getBrandEntityId(category);
+  if (!brandId) return null;
+  const sessions = await fetchAllRows<{ session_id: string }>((from, to) =>
+    supabase.from("sessions").select("session_id").eq("category", category).range(from, to)
+  );
+  if (sessions.length === 0) return null;
+  const ids = new Set(sessions.map((s) => s.session_id));
+  const mentions = await fetchAllRows<{ session_id: string; position: number; framing: string; install_snippet: string | null }>(
+    (from, to) =>
+      supabase
+        .from("mentions")
+        .select("session_id, position, framing, install_snippet")
+        .eq("entity_id", brandId)
+        .range(from, to)
+  );
+  const first = new Set<string>();
+  const ready = new Set<string>();
+  for (const m of mentions) {
+    if (!ids.has(m.session_id)) continue;
+    if (m.position === 1 && m.framing === "recommended") first.add(m.session_id);
+    if (m.install_snippet && m.install_snippet.trim()) ready.add(m.session_id);
+  }
+  return { sessions: ids.size, recommendedFirst: first.size, installReady: ready.size, installedMeasured: 0, taskCompletedMeasured: 0 };
+}
+
 export async function getEntityInstallSnippets(category: string, entityId: string): Promise<string[]> {
   const mentions = await fetchAllRows<{ session_id: string; install_snippet: string }>((from, to) =>
     supabase
@@ -710,20 +751,27 @@ export interface FixRow {
   in_progress_note: string | null;
   done_note: string | null;
   execution_route: "agent" | "own_llm" | "activation" | null;
-  change_state: "none" | "draft_returned" | "implemented";
+  change_state: "none" | "handoff_sent" | "draft_returned" | "implemented";
   draft_returned_at: string | null;
   implemented_at: string | null;
   owner_id: string | null;
   linked_session_ids: string[];
   linked_question_ids: string[];
+  /** Stable across re-ingest, edits and new studies (lib/fixId.ts). */
+  fix_id: string;
+  /** What a retest found, kept apart from `status`: done does not mean improved. */
+  measured_outcome: MeasuredOutcome;
   /** Only present when getFixes was called with { withEvidence: true }. */
   evidence: FixEvidence | null;
   confidence: FixConfidence | null;
 }
 
+export type MeasuredOutcome = "not_measured" | "pending" | "improved" | "no_change" | "regressed";
+
 export async function getFixes(category: string, opts: { withEvidence?: boolean } = {}): Promise<FixRow[]> {
   type RawFixRow = {
     id: number;
+    fix_id?: string | null;
     rank: number;
     title: string;
     action: string;
@@ -735,30 +783,31 @@ export async function getFixes(category: string, opts: { withEvidence?: boolean 
     linked_question_ids_json: string | null;
   };
 
-  let rows: RawFixRow[];
-  try {
-    rows = await fetchAllRows<RawFixRow>((from, to) =>
-      supabase
-        .from("fixes")
-        .select("id, rank, title, action, why, model_urls_json, uplift_estimate, surface_tag, linked_session_ids_json, linked_question_ids_json")
-        .eq("category", category)
-        .order("rank", { ascending: true })
-        .range(from, to)
-    );
-  } catch {
-    // linked_session_ids_json/linked_question_ids_json migration hasn't run
-    // against this Supabase project yet - degrade to no linkage rather than
-    // failing the whole fix list.
-    const fallback = await fetchAllRows<Omit<RawFixRow, "linked_session_ids_json" | "linked_question_ids_json">>((from, to) =>
-      supabase
-        .from("fixes")
-        .select("id, rank, title, action, why, model_urls_json, uplift_estimate, surface_tag")
-        .eq("category", category)
-        .order("rank", { ascending: true })
-        .range(from, to)
-    );
-    rows = fallback.map((r) => ({ ...r, linked_session_ids_json: null, linked_question_ids_json: null }));
+  // Newest column set first, falling back to what an un-migrated database has.
+  const base = "id, rank, title, action, why, model_urls_json, uplift_estimate, surface_tag";
+  const linkage = "linked_session_ids_json, linked_question_ids_json";
+  const selects = [`${base}, fix_id, ${linkage}`, `${base}, ${linkage}`, base];
+  let rows: RawFixRow[] | null = null;
+  let lastError: unknown;
+  for (const select of selects) {
+    try {
+      rows = (await fetchAllRows<RawFixRow>(
+        (from, to) =>
+          supabase.from("fixes").select(select).eq("category", category).order("rank", { ascending: true }).range(from, to) as unknown as PromiseLike<{
+            data: RawFixRow[] | null;
+            error: { message: string } | null;
+          }>
+      )).map((r) => ({
+        ...r,
+        linked_session_ids_json: r.linked_session_ids_json ?? null,
+        linked_question_ids_json: r.linked_question_ids_json ?? null,
+      }));
+      break;
+    } catch (err) {
+      lastError = err;
+    }
   }
+  if (!rows) throw lastError;
 
   let statuses: Record<
     string,
@@ -783,10 +832,29 @@ export async function getFixes(category: string, opts: { withEvidence?: boolean 
     // to "open" for everything rather than failing the whole page.
   }
 
+  // Latest retest per fix, so "done" is never read as "improved".
+  const latestRetest = new Map<string, MeasuredOutcome>();
+  try {
+    const { data } = await supabase
+      .from("fix_retests")
+      .select("fix_title, result, retest_computed_at, created_at")
+      .eq("category", category)
+      .order("created_at", { ascending: false });
+    for (const r of data ?? []) {
+      if (latestRetest.has(r.fix_title as string)) continue;
+      const compared = !!r.retest_computed_at && r.result !== "pending";
+      latestRetest.set(r.fix_title as string, compared ? (r.result as MeasuredOutcome) : "pending");
+    }
+  } catch {
+    // fix_retests not migrated yet
+  }
+
   const mapped: FixRow[] = rows.map((r) => {
     const s = statuses[r.title];
     return {
       ...r,
+      fix_id: r.fix_id || deriveFixId(category, r.title),
+      measured_outcome: latestRetest.get(r.title) ?? "not_measured",
       model_urls: JSON.parse(r.model_urls_json || "[]"),
       placement: fixPlacement(r.surface_tag),
       status: (s?.status as FixRow["status"]) ?? "open",
@@ -819,6 +887,19 @@ export async function getFixes(category: string, opts: { withEvidence?: boolean 
     }
   }
   return mapped;
+}
+
+/** Resolves a fix addressed by its stable id or by title to the title the
+ *  per-fix tables are keyed by. An unknown id resolves to null. */
+export async function resolveFixTitle(
+  category: string,
+  ref: { fixId?: unknown; fixTitle?: unknown }
+): Promise<string | null> {
+  const id = typeof ref.fixId === "string" ? ref.fixId.trim() : "";
+  const title = typeof ref.fixTitle === "string" ? ref.fixTitle.trim() : "";
+  if (!id) return title || null;
+  const fixes = await getFixes(category);
+  return fixes.find((f) => f.fix_id === id)?.title ?? null;
 }
 
 // ---------------------------------------------------------------------------

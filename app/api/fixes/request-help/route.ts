@@ -8,6 +8,7 @@ import { getCategory, getFixes } from "@/lib/queries";
 import { requestAction } from "@/lib/actionService";
 import { describeEvidence, describePriorAttempts } from "@/lib/fixHandoff";
 import { makeFixReference } from "@/lib/fixReference";
+import { findRecentHelpRequest } from "@/lib/actionDuplicates";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -35,10 +36,14 @@ export async function POST(req: NextRequest) {
   // themselves: the observed evidence and what has already been tried.
   let evidence = "";
   let priorAttempts = "";
+  let fixId = "";
   if (fixTitle) {
     try {
       const fix = (await getFixes(category, { withEvidence: true })).find((f) => f.title === fixTitle);
-      if (fix) evidence = describeEvidence(fix).join("\n").slice(0, 3000);
+      if (fix) {
+        fixId = fix.fix_id;
+        evidence = describeEvidence(fix).join("\n").slice(0, 3000);
+      }
     } catch {
       // Evidence is additive.
     }
@@ -49,13 +54,26 @@ export async function POST(req: NextRequest) {
   const html = `
     <p><strong>${brand}</strong> (category: ${category}) needs help from the team - they don't have the resources in-house to ship this.</p>
     <p>Urgency: ${urgencyLabel}</p>
-    ${fixTitle ? `<p>Fix: ${fixTitle}<br/>Fix reference: ${makeFixReference(category, fixTitle)}</p>` : ""}
+    ${fixTitle ? `<p>Fix: ${fixTitle}<br/>Fix ID: ${fixId || makeFixReference(category, fixTitle)}</p>` : ""}
     ${session?.email ? `<p>Requested by: ${session.email}</p>` : ""}
     ${contact ? `<p>Best way to reach them: ${contact}</p>` : ""}
     ${message ? `<p>Message:</p><p>${message.replace(/\n/g, "<br/>")}</p>` : ""}
     ${evidence ? `<p><strong>Observed evidence</strong></p><p>${esc(evidence)}</p>` : ""}
     ${priorAttempts ? `<p><strong>Already tried</strong></p><p>${esc(priorAttempts)}</p>` : ""}
   `;
+
+  if (fixTitle) {
+    const duplicate = await findRecentHelpRequest({
+      category,
+      fixTitle,
+      message: message || contact,
+      urgency,
+      requesterEmail: session?.email,
+    }).catch(() => null);
+    if (duplicate) {
+      return NextResponse.json({ ok: true, duplicate: true, activationRequestId: duplicate.activationRequestId, actionId: duplicate.actionId });
+    }
+  }
 
   const action = await requestAction({
     category,

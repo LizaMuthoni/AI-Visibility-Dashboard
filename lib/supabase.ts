@@ -1,6 +1,7 @@
 // Supabase client for syncing metrics_cache to remote database
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { getEnv } from "./env";
+import { deriveFixId } from "./fixId";
 import { decryptSecret, encryptSecret, hashIssuedToken, isEncryptedSecret } from "./secretCrypto";
 
 // Lazily created on first use (not at module load) - on Cloudflare Workers,
@@ -208,6 +209,8 @@ export interface SupabaseDomainTagRow {
 }
 export interface SupabaseFixRow {
   category: string;
+  /** Stable id (lib/fixId.ts). Omitted before the fix_id migration is applied. */
+  fix_id?: string;
   rank: number;
   title: string;
   action: string;
@@ -294,6 +297,23 @@ export async function syncCategoryDataToSupabase(data: {
     if (error) throw new Error(`Failed to sync runs for ${category.slug}: ${error.message}`);
   }
 
+  // A fix keeps its id when its title is edited. Dependent rows (status,
+  // history, drafts, retests, revisions, activation tickets) are keyed by
+  // title, so move them to the new title before the old rows disappear.
+  try {
+    const { data: previous } = await supabase.from("fixes").select("title, fix_id").eq("category", category.slug);
+    const oldTitleById = new Map((previous ?? []).filter((r) => r.fix_id).map((r) => [r.fix_id as string, r.title as string]));
+    for (const fix of fixes) {
+      const oldTitle = fix.fix_id ? oldTitleById.get(fix.fix_id) : undefined;
+      if (oldTitle && oldTitle !== fix.title) {
+        const moved = await renameFixTitle(category.slug, oldTitle, fix.title);
+        console.log(`  fix ${fix.fix_id} retitled; moved ${moved} dependent record(s)`);
+      }
+    }
+  } catch {
+    // fixes.fix_id isn't migrated yet - nothing to carry over.
+  }
+
   // Preserve the original baseline before this sync overwrites it: every
   // ingest deletes and reinserts all of `fixes`, so without snapshotting
   // the outgoing content first, an edited or retired fix's prior
@@ -366,12 +386,16 @@ export async function syncCategoryDataToSupabase(data: {
         linked_question_ids_json: JSON.stringify(link?.questionIds ?? []),
       };
     });
-    let { error } = await supabase.from("fixes").insert(fixesWithLinkage);
-    if (error && /linked_(session|question)_ids_json/.test(error.message)) {
-      // The linkage migration hasn't been run against this Supabase project
-      // yet - fall back to syncing without it, same reasoning as is_demo
-      // above.
-      ({ error } = await supabase.from("fixes").insert(fixes));
+    let rows = fixesWithLinkage as unknown as Record<string, unknown>[];
+    let { error } = await supabase.from("fixes").insert(rows);
+    // Columns added by later migrations: drop whichever one this database
+    // doesn't have yet and retry, so an ingest never fails on a missing column.
+    for (let attempt = 0; attempt < 2 && error; attempt++) {
+      if (/fix_id/.test(error.message)) rows = rows.map(({ fix_id: _id, ...rest }) => rest);
+      else if (/linked_(session|question)_ids_json/.test(error.message)) {
+        rows = rows.map(({ linked_session_ids_json: _s, linked_question_ids_json: _q, ...rest }) => rest);
+      } else break;
+      ({ error } = await supabase.from("fixes").insert(rows));
     }
     if (error) throw new Error(`Failed to sync fixes for ${category.slug}: ${error.message}`);
   }
@@ -1111,7 +1135,9 @@ export async function getMetricsSnapshots(category: string, limit = 90): Promise
 export type FixStatus = "open" | "in_progress" | "done" | "ignored";
 
 export type ExecutionRoute = "agent" | "own_llm" | "activation";
-export type ChangeState = "none" | "draft_returned" | "implemented";
+export type ChangeState = "none" | "handoff_sent" | "draft_returned" | "implemented";
+
+const CHANGE_STATE_ORDER: Record<ChangeState, number> = { none: 0, handoff_sent: 1, draft_returned: 2, implemented: 3 };
 
 export interface FixStatusRow {
   status: FixStatus;
@@ -1196,6 +1222,36 @@ export async function setFixIssueUrl(category: string, fixTitle: string, issueUr
   if (error) throw new Error(`Failed to save issue link: ${error.message}`);
 }
 
+/** Tables keyed by (category, fix_title) that must follow a fix when its title
+ *  is edited. action_requests / action_audit_events are deliberately not here:
+ *  they are an audit trail and keep the title as it was at the time. */
+const TITLE_KEYED_TABLES = [
+  "fix_status",
+  "fix_status_history",
+  "fix_drafts",
+  "fix_retests",
+  "fix_revisions",
+  "activation_requests",
+  "fix_route_attempts",
+];
+
+/** Moves everything recorded against a fix's old title - including its status
+ *  and GitHub issue link - to the new title, so editing a title never orphans
+ *  the fix's work. Tables not yet migrated are skipped. Returns rows moved. */
+export async function renameFixTitle(category: string, oldTitle: string, newTitle: string): Promise<number> {
+  let moved = 0;
+  for (const table of TITLE_KEYED_TABLES) {
+    const { data, error } = await supabase
+      .from(table)
+      .update({ fix_title: newTitle })
+      .eq("category", category)
+      .eq("fix_title", oldTitle)
+      .select("fix_title");
+    if (!error) moved += data?.length ?? 0;
+  }
+  return moved;
+}
+
 /** Who on the team is accountable for this fix - independent of execution
  *  route, since an agent-draft or own-LLM fix still needs a human owner,
  *  not just activation-team tickets (which have their own owner_id). */
@@ -1237,17 +1293,270 @@ export async function setFixExecutionRoute(category: string, fixTitle: string, r
     .from("fix_status")
     .upsert({ category, fix_title: fixTitle, execution_route: route }, { onConflict: "category,fix_title" });
   if (error) throw new Error(`Failed to set execution route: ${error.message}`);
+  await recordRouteAttempt(category, fixTitle, route);
 }
 
-/** Moves a fix through draft_returned -> implemented, independent of the
- *  open/in_progress/done status - "done" alone can't tell a returned draft
- *  apart from a verified, shipped change. */
-export async function setFixChangeState(category: string, fixTitle: string, state: ChangeState): Promise<void> {
+/** Sets the workflow stage of a fix, independent of the open/in_progress/done
+ *  status: handoff_sent -> draft_returned -> implemented. "Done" alone can't
+ *  tell a returned draft from a shipped change, and neither says whether
+ *  visibility improved - that is the measured outcome of a retest. Also
+ *  stamps the stage on the current route attempt, with any output reference. */
+export async function setFixChangeState(
+  category: string,
+  fixTitle: string,
+  state: ChangeState,
+  output?: Record<string, unknown>
+): Promise<void> {
   const update: Record<string, unknown> = { category, fix_title: fixTitle, change_state: state };
   if (state === "draft_returned") update.draft_returned_at = new Date().toISOString();
   if (state === "implemented") update.implemented_at = new Date().toISOString();
   const { error } = await supabase.from("fix_status").upsert(update, { onConflict: "category,fix_title" });
   if (error) throw new Error(`Failed to set change state: ${error.message}`);
+  if (state !== "none") await recordAttemptStage(category, fixTitle, state, output);
+}
+
+/** Like setFixChangeState but never moves a fix backwards - for automatic
+ *  events (a handoff being fetched, a ticket raised) that can arrive after the
+ *  fix has already progressed. The attempt still records the event. */
+export async function advanceFixChangeState(
+  category: string,
+  fixTitle: string,
+  state: Exclude<ChangeState, "none">,
+  output?: Record<string, unknown>
+): Promise<void> {
+  const { data } = await supabase
+    .from("fix_status")
+    .select("change_state")
+    .eq("category", category)
+    .eq("fix_title", fixTitle)
+    .maybeSingle();
+  const current = ((data?.change_state as ChangeState | undefined) ?? "none") as ChangeState;
+  if (CHANGE_STATE_ORDER[state] > (CHANGE_STATE_ORDER[current] ?? 0)) await setFixChangeState(category, fixTitle, state, output);
+  else await recordAttemptStage(category, fixTitle, state, output);
+}
+
+// ---------------------------------------------------------------------------
+// Route attempts - every time a fix is worked through a route (agent draft,
+// own LLM, activation team): which route, who owned it, how far it got and
+// what it produced. Switching route closes the previous attempt as
+// "superseded" instead of overwriting it, so the history is kept. Requires the
+// fix_route_attempts migration; everything here is a no-op without it.
+// ---------------------------------------------------------------------------
+
+export type RouteAttemptStatus = "started" | "handoff_sent" | "draft_returned" | "implemented" | "superseded" | "abandoned";
+
+export interface FixRouteAttempt {
+  id: number;
+  category: string;
+  fix_title: string;
+  fix_id: string | null;
+  route: ExecutionRoute;
+  owner_id: string | null;
+  status: RouteAttemptStatus;
+  /** References produced by this attempt: draft id, issue URL, ticket id, implementation reference. */
+  output_json: string;
+  started_at: string;
+  handoff_sent_at: string | null;
+  draft_returned_at: string | null;
+  implemented_at: string | null;
+  ended_at: string | null;
+}
+
+const ATTEMPT_ORDER: Record<RouteAttemptStatus, number> = {
+  started: 0,
+  handoff_sent: 1,
+  draft_returned: 2,
+  implemented: 3,
+  superseded: -1,
+  abandoned: -1,
+};
+
+export async function getFixIdForTitle(category: string, fixTitle: string): Promise<string> {
+  const { data, error } = await supabase.from("fixes").select("fix_id").eq("category", category).eq("title", fixTitle).maybeSingle();
+  return !error && data?.fix_id ? (data.fix_id as string) : deriveFixId(category, fixTitle);
+}
+
+async function currentRouteAttempt(category: string, fixTitle: string): Promise<FixRouteAttempt | null> {
+  const { data, error } = await supabase
+    .from("fix_route_attempts")
+    .select("*")
+    .eq("category", category)
+    .eq("fix_title", fixTitle)
+    .is("ended_at", null)
+    .order("started_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  return error ? null : ((data as FixRouteAttempt | null) ?? null);
+}
+
+/** Starts an attempt on this route, closing a different open one as superseded.
+ *  Choosing the route that is already current changes nothing. */
+export async function recordRouteAttempt(category: string, fixTitle: string, route: ExecutionRoute): Promise<void> {
+  const current = await currentRouteAttempt(category, fixTitle);
+  if (current?.route === route) return;
+  const now = new Date().toISOString();
+  if (current) {
+    await supabase.from("fix_route_attempts").update({ status: "superseded", ended_at: now }).eq("id", current.id);
+  }
+  const { data: st } = await supabase.from("fix_status").select("owner_id").eq("category", category).eq("fix_title", fixTitle).maybeSingle();
+  await supabase.from("fix_route_attempts").insert({
+    category,
+    fix_title: fixTitle,
+    fix_id: await getFixIdForTitle(category, fixTitle),
+    route,
+    owner_id: (st?.owner_id as string | null | undefined) ?? null,
+    started_at: now,
+  });
+}
+
+/** Advances the current attempt to a stage and merges any output references. */
+export async function recordAttemptStage(
+  category: string,
+  fixTitle: string,
+  stage: "handoff_sent" | "draft_returned" | "implemented",
+  output?: Record<string, unknown>
+): Promise<void> {
+  let attempt = await currentRouteAttempt(category, fixTitle);
+  if (!attempt) {
+    const { data: st } = await supabase.from("fix_status").select("execution_route").eq("category", category).eq("fix_title", fixTitle).maybeSingle();
+    const route = st?.execution_route as ExecutionRoute | null | undefined;
+    if (!route) return;
+    await recordRouteAttempt(category, fixTitle, route);
+    attempt = await currentRouteAttempt(category, fixTitle);
+    if (!attempt) return;
+  }
+  const now = new Date().toISOString();
+  const update: Record<string, unknown> = {};
+  if (ATTEMPT_ORDER[stage] > ATTEMPT_ORDER[attempt.status]) update.status = stage;
+  const stamp = `${stage}_at` as "handoff_sent_at" | "draft_returned_at" | "implemented_at";
+  if (!attempt[stamp]) update[stamp] = now;
+  if (output && Object.keys(output).length > 0) {
+    let merged: Record<string, unknown> = {};
+    try {
+      merged = JSON.parse(attempt.output_json || "{}");
+    } catch {
+      merged = {};
+    }
+    update.output_json = JSON.stringify({ ...merged, ...output });
+  }
+  if (Object.keys(update).length > 0) await supabase.from("fix_route_attempts").update(update).eq("id", attempt.id);
+}
+
+/** Merges output references (e.g. `{ sample: true }`) into the current attempt
+ *  without moving its stage. */
+export async function tagCurrentAttempt(category: string, fixTitle: string, output: Record<string, unknown>): Promise<void> {
+  const attempt = await currentRouteAttempt(category, fixTitle);
+  if (!attempt) return;
+  let merged: Record<string, unknown> = {};
+  try {
+    merged = JSON.parse(attempt.output_json || "{}");
+  } catch {
+    merged = {};
+  }
+  await supabase.from("fix_route_attempts").update({ output_json: JSON.stringify({ ...merged, ...output }) }).eq("id", attempt.id);
+}
+
+// ---------------------------------------------------------------------------
+// Workflow metrics - how far initiated fixes get and where they wait. Built
+// from route attempts (started / handoff / draft / implemented stamps) and
+// retests. Sample walkthrough fixes (attempt output { sample: true }) are
+// counted separately, never mixed into the real numbers.
+// ---------------------------------------------------------------------------
+
+export type WorkflowStage = "started" | "handoff_sent" | "draft_returned" | "implemented" | "retested";
+
+export interface WorkflowMetrics {
+  initiated: number;
+  sampleExcluded: number;
+  reached: Record<WorkflowStage, number>;
+  /** Share of initiated fixes that reached an implemented change / a retest (0-1). */
+  implementedShare: number | null;
+  retestedShare: number | null;
+  /** Average days between consecutive stages, over fixes that reached both. */
+  avgDays: { toHandoff: number | null; toDraft: number | null; toImplemented: number | null; toRetest: number | null };
+  /** Fixes currently waiting at each stage (not yet at the next one). */
+  stalled: { stage: WorkflowStage; count: number; oldestDays: number }[];
+}
+
+const STAGE_ORDER: WorkflowStage[] = ["started", "handoff_sent", "draft_returned", "implemented", "retested"];
+
+export async function getWorkflowMetrics(category: string): Promise<WorkflowMetrics | null> {
+  const { data: attemptRows, error } = await supabase.from("fix_route_attempts").select("*").eq("category", category);
+  if (error) return null; // fix_route_attempts not migrated yet.
+  const { data: retestRows } = await supabase
+    .from("fix_retests")
+    .select("fix_title, retest_computed_at")
+    .eq("category", category)
+    .not("retest_computed_at", "is", null);
+
+  type Stamps = Partial<Record<WorkflowStage, number>>;
+  const byFix = new Map<string, { stamps: Stamps; sample: boolean }>();
+  const earliest = (cur: number | undefined, iso: string | null) => {
+    if (!iso) return cur;
+    const t = Date.parse(iso);
+    return cur === undefined || t < cur ? t : cur;
+  };
+  for (const a of (attemptRows ?? []) as FixRouteAttempt[]) {
+    const entry = byFix.get(a.fix_title) ?? { stamps: {}, sample: false };
+    entry.stamps.started = earliest(entry.stamps.started, a.started_at);
+    entry.stamps.handoff_sent = earliest(entry.stamps.handoff_sent, a.handoff_sent_at);
+    entry.stamps.draft_returned = earliest(entry.stamps.draft_returned, a.draft_returned_at);
+    entry.stamps.implemented = earliest(entry.stamps.implemented, a.implemented_at);
+    if (a.output_json.includes('"sample":true')) entry.sample = true;
+    byFix.set(a.fix_title, entry);
+  }
+  for (const r of retestRows ?? []) {
+    const entry = byFix.get(r.fix_title as string);
+    if (entry) entry.stamps.retested = earliest(entry.stamps.retested, r.retest_computed_at as string);
+  }
+
+  const real = [...byFix.values()].filter((f) => !f.sample);
+  const reached = Object.fromEntries(STAGE_ORDER.map((s) => [s, real.filter((f) => f.stamps[s] !== undefined).length])) as Record<WorkflowStage, number>;
+  const avg = (from: WorkflowStage, to: WorkflowStage): number | null => {
+    const gaps = real
+      .filter((f) => f.stamps[from] !== undefined && f.stamps[to] !== undefined)
+      .map((f) => Math.max(0, (f.stamps[to]! - f.stamps[from]!) / 86_400_000));
+    return gaps.length ? Math.round((gaps.reduce((a, b) => a + b, 0) / gaps.length) * 10) / 10 : null;
+  };
+
+  const now = Date.now();
+  // A fix waits at the furthest stage it has reached (stages can be skipped,
+  // e.g. an implemented change that never recorded a handoff).
+  const furthest = (f: { stamps: Stamps }): WorkflowStage => [...STAGE_ORDER].reverse().find((s) => f.stamps[s] !== undefined) ?? "started";
+  const stalled = STAGE_ORDER.slice(0, -1)
+    .map((stage) => {
+      const waiting = real.filter((f) => furthest(f) === stage);
+      const oldest = waiting.reduce((max, f) => Math.max(max, (now - f.stamps[stage]!) / 86_400_000), 0);
+      return { stage, count: waiting.length, oldestDays: Math.round(oldest) };
+    })
+    .filter((s) => s.count > 0);
+
+  return {
+    initiated: real.length,
+    sampleExcluded: byFix.size - real.length,
+    reached,
+    implementedShare: real.length ? reached.implemented / real.length : null,
+    retestedShare: real.length ? reached.retested / real.length : null,
+    avgDays: {
+      toHandoff: avg("started", "handoff_sent"),
+      toDraft: avg("handoff_sent", "draft_returned"),
+      toImplemented: avg("draft_returned", "implemented"),
+      toRetest: avg("implemented", "retested"),
+    },
+    stalled,
+  };
+}
+
+/** Every attempt on a fix, newest first. */
+export async function listRouteAttempts(category: string, fixTitle: string): Promise<FixRouteAttempt[]> {
+  const { data, error } = await supabase
+    .from("fix_route_attempts")
+    .select("*")
+    .eq("category", category)
+    .eq("fix_title", fixTitle)
+    .order("started_at", { ascending: false });
+  if (error) throw new Error(`Failed to list route attempts: ${error.message}`);
+  return (data ?? []) as FixRouteAttempt[];
 }
 
 // ---------------------------------------------------------------------------
@@ -1268,6 +1577,8 @@ export interface ActivationRequest {
   status: ActivationStatus;
   owner_id: string | null;
   deliverable_note: string | null;
+  /** Stable fix id, so a ticket still points at the right fix after the fix is retitled. */
+  fix_id: string | null;
   /** Observed evidence and what was already tried, captured when the request was made. */
   evidence: string | null;
   prior_attempts: string | null;
@@ -1282,7 +1593,7 @@ export interface ActivationRequest {
 
 const URGENCY_RANK: Record<"low" | "medium" | "high", number> = { low: 0, medium: 1, high: 2 };
 
-const ACTIVATION_EXTRA_COLUMNS = ["evidence", "prior_attempts", "blockers", "next_step", "completion_evidence"];
+const ACTIVATION_EXTRA_COLUMNS = ["fix_id", "evidence", "prior_attempts", "blockers", "next_step", "completion_evidence"];
 
 function mentionsExtraActivationColumn(message: string | undefined): boolean {
   return !!message && ACTIVATION_EXTRA_COLUMNS.some((c) => message.includes(c));
@@ -1315,6 +1626,7 @@ export async function createActivationRequest(input: {
   const extras: Record<string, unknown> = {};
   if (input.evidence) extras.evidence = input.evidence;
   if (input.priorAttempts) extras.prior_attempts = input.priorAttempts;
+  const fixId = await getFixIdForTitle(input.category, input.fixTitle);
 
   if (existing) {
     const mergedUrgency = URGENCY_RANK[input.urgency] > URGENCY_RANK[existing.urgency as "low" | "medium" | "high"] ? input.urgency : existing.urgency;
@@ -1327,6 +1639,7 @@ export async function createActivationRequest(input: {
       ({ error } = await supabase.from("activation_requests").update(base).eq("id", existing.id));
     }
     if (error) throw new Error(`Failed to update existing activation request: ${error.message}`);
+    await advanceFixChangeState(input.category, input.fixTitle, "handoff_sent", { activation_request_id: existing.id });
     return existing.id as number;
   }
 
@@ -1337,12 +1650,13 @@ export async function createActivationRequest(input: {
     urgency: input.urgency,
     message: input.message || null,
   };
-  let { data, error } = await supabase.from("activation_requests").insert({ ...baseRow, ...extras }).select("id").single();
+  let { data, error } = await supabase.from("activation_requests").insert({ ...baseRow, ...extras, fix_id: fixId }).select("id").single();
   if (error && mentionsExtraActivationColumn(error.message)) {
     ({ data, error } = await supabase.from("activation_requests").insert(baseRow).select("id").single());
   }
   if (error || !data) throw new Error(`Failed to create activation request: ${error?.message}`);
   await setFixExecutionRoute(input.category, input.fixTitle, "activation");
+  await advanceFixChangeState(input.category, input.fixTitle, "handoff_sent", { activation_request_id: data.id });
   return data.id as number;
 }
 
@@ -1474,17 +1788,20 @@ export async function startFixRetest(category: string, fixTitle: string): Promis
  *  swings are reported as "no_change" rather than implying false precision. */
 const RETEST_NOISE_FLOOR_PCT = 1;
 
-export async function compareFixRetest(retestId: number): Promise<FixRetest> {
+export async function compareFixRetest(retestId: number, expectedCategory?: string): Promise<FixRetest> {
   const { data: retest, error: fetchError } = await supabase.from("fix_retests").select("*").eq("id", retestId).single();
   if (fetchError) throw new Error(`Failed to load retest: ${fetchError.message}`);
   const row = retest as FixRetest;
+  // Same answer for "missing" and "another category's", so ids can't be probed.
+  if (expectedCategory && row.category !== expectedCategory) throw new Error("Retest not found");
 
   const snapshot = await getLatestMetricsSnapshot(row.category);
   if (!snapshot) throw new Error("No metrics snapshot available yet to compare against.");
 
   const baseline = row.baseline_brand_seen_pct ?? 0;
-  const delta = snapshot.brand_seen_pct - baseline;
-  const result: RetestResult = delta > RETEST_NOISE_FLOOR_PCT ? "improved" : delta < -RETEST_NOISE_FLOOR_PCT ? "regressed" : "no_change";
+  // brand_seen_pct is a 0-1 fraction; the noise floor is in percentage points.
+  const deltaPoints = (snapshot.brand_seen_pct - baseline) * 100;
+  const result: RetestResult = deltaPoints > RETEST_NOISE_FLOOR_PCT ? "improved" : deltaPoints < -RETEST_NOISE_FLOOR_PCT ? "regressed" : "no_change";
 
   const { data, error } = await supabase
     .from("fix_retests")
@@ -1800,7 +2117,11 @@ export async function recordDraftApplication(id: number, reference: string): Pro
     .single();
   if (error || !data) throw new Error(`Failed to record implementation: ${error?.message}`);
   const draft = data as FixDraft;
-  await setFixChangeState(draft.category, draft.fix_title, "implemented");
+  await setFixChangeState(draft.category, draft.fix_title, "implemented", {
+    implementation_reference: reference,
+    draft_id: draft.id,
+    draft_version: draft.version,
+  });
   return draft;
 }
 

@@ -58,7 +58,7 @@ export default async function FixesPage({
       charts[fix.id] = {
         title: `${overview?.brand_name ?? "Brand"} already leads ${vertical.name} - this fix protects it`,
         bars: [
-          { label: "Installed first", value: Math.round(brandEntity.first_pct * 100), highlight: true },
+          { label: "Recommended first", value: Math.round(brandEntity.first_pct * 100), highlight: true },
           { label: "Seen", value: Math.round(brandEntity.seen_pct * 100) },
         ],
       };

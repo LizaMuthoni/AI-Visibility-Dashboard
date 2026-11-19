@@ -14,7 +14,7 @@ const INCLUDED = [
   {
     icon: Radar,
     title: "The category radar",
-    text: "Every session plotted as one dot - five rings from installed first to never seen, across every vertical your buyers ask about.",
+    text: "Every session plotted as one dot - five rings from recommended first to never seen, across every vertical your buyers ask about.",
   },
   {
     icon: FileSearch,

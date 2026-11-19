@@ -120,6 +120,14 @@ export default function PutAgentOnItButton({
       await navigator.clipboard.writeText(copyText);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
+      if (handoff) {
+        // Copying the package is the handoff: record the route and stage.
+        fetch("/api/fixes/handoff", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ category, fixTitle }),
+        }).catch(() => {});
+      }
     } catch {
       // Clipboard API may be unavailable - no-op.
     }

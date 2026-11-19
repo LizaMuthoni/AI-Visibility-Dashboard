@@ -66,10 +66,10 @@ async function checkGithubCredential(): Promise<{ status: ActionCredentialStatus
     const response = await fetch(`https://api.github.com/repos/${repo}`, {
       headers: { Accept: "application/vnd.github+json", Authorization: `Bearer ${token}`, "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "agentsq-dashboard" },
     });
-    if (!response.ok) return { status: "fail", message: `AgentSq GitHub credential/repository check returned ${response.status}.` };
-    return { status: "pass", message: "AgentSq GitHub repository is reachable with the configured credential." };
+    if (!response.ok) return { status: "fail", message: `Agent Squared GitHub credential/repository check returned ${response.status}.` };
+    return { status: "pass", message: "Agent Squared GitHub repository is reachable with the configured credential." };
   } catch {
-    return { status: "warn", message: "Could not verify the AgentSq GitHub credential before execution." };
+    return { status: "warn", message: "Could not verify the Agent Squared GitHub credential before execution." };
   }
 }
 
@@ -138,7 +138,7 @@ const EXECUTORS: Record<string, ActionExecutor> = {
       // The target repository is fixed by GH_REPO; a payload may not name one.
       const unknownKeys = Object.keys(context.payload).filter((key) => !["title", "body", "labels"].includes(key));
       if (unknownKeys.length > 0) {
-        return { status: "fail", message: `GitHub issue payload has unsupported field(s): ${unknownKeys.join(", ")}. Issues are always created in the AgentSq repository.` };
+        return { status: "fail", message: `GitHub issue payload has unsupported field(s): ${unknownKeys.join(", ")}. Issues are always created in the Agent Squared repository.` };
       }
       const labels = context.payload.labels;
       const validLabels = labels === undefined || (Array.isArray(labels) && labels.length <= 10 && labels.every((label) => typeof label === "string" && label.length <= 50));
@@ -163,7 +163,7 @@ const EXECUTORS: Record<string, ActionExecutor> = {
       const repo = agentsqGithubRepo();
       if (!issueNumber || !token || !repo) throw new Error("GitHub issue reference, credential, or GH_REPO is unavailable.");
       // Only close issues the action created in the configured repository.
-      if (!url.startsWith(`https://github.com/${repo}/issues/`)) throw new Error("The recorded issue is not in the configured AgentSq repository.");
+      if (!url.startsWith(`https://github.com/${repo}/issues/`)) throw new Error("The recorded issue is not in the configured Agent Squared repository.");
       const response = await fetch(`https://api.github.com/repos/${repo}/issues/${issueNumber}`, {
         method: "PATCH",
         headers: { Accept: "application/vnd.github+json", Authorization: `Bearer ${token}`, "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "agentsq-dashboard", "Content-Type": "application/json" },
@@ -294,7 +294,7 @@ const EXECUTORS: Record<string, ActionExecutor> = {
       const payload = context.payload;
       const result = await sendEmail({
         to: TEAM_ESCALATION_EMAILS,
-        subject: String(payload.subject ?? "AgentSq client requested help"),
+        subject: String(payload.subject ?? "Agent Squared client requested help"),
         html: String(payload.html ?? ""),
       });
       if (!result.ok) throw new Error(result.error || "Help email failed.");
@@ -322,7 +322,7 @@ const EXECUTORS: Record<string, ActionExecutor> = {
     maxPayloadBytes: 10_000,
     validatePayload: emptyPayload,
     checkCredential: async () => getEnv("GH_DISPATCH_TOKEN")
-      ? { status: "pass", message: "AgentSq workflow credential is configured." }
+      ? { status: "pass", message: "Agent Squared workflow credential is configured." }
       : { status: "fail", message: "GH_DISPATCH_TOKEN is not configured." },
     capturePreChange: emptySnapshot,
     async execute(context) {

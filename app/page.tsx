@@ -51,7 +51,7 @@ const WORKFLOW = [
     step: "04",
     icon: GitBranch,
     title: "Choose a route",
-    text: "Have our agent draft it, hand a package to your own LLM, or ask the AgentSq team to do it. Nothing is published until you approve.",
+    text: "Have our agent draft it, hand a package to your own LLM, or ask the Agent Squared team to do it. Nothing is published until you approve.",
   },
   {
     step: "05",
@@ -62,7 +62,7 @@ const WORKFLOW = [
 ];
 
 const ASSISTANT_STEPS = [
-  "Connect ChatGPT or Claude from the AgentSq Plugin page. It uses a token you can revoke.",
+  "Connect ChatGPT or Claude from the Agent Squared Plugin page. It uses a token you can revoke.",
   "Your assistant lists your fixes and reads a handoff package: the evidence, your tone and publishing rules, and what done looks like.",
   "It drafts the change or does the work, then reports the draft or where it shipped back against the fix reference.",
   "You approve before anything is published, and the retest shows whether it moved.",
@@ -90,7 +90,7 @@ const REPORT_ANSWERS = [
   {
     icon: Radar,
     title: "Who wins, and where",
-    text: "One dot per session. Five rings from installed first to never seen, across every vertical your buyers ask about.",
+    text: "One dot per session. Five rings from recommended first to never seen, across every vertical your buyers ask about.",
     href: `/overview?category=${SAMPLE}`,
   },
   {
@@ -199,7 +199,7 @@ export default async function HomePage() {
     },
     {
       q: "Can I use this from my own ChatGPT or Claude?",
-      a: "Yes. Connect your assistant from the AgentSq Plugin page. It can read your fixes and a handoff package, draft or do the work, and report back against the fix. Approval to publish stays with you.",
+      a: "Yes. Connect your assistant from the Agent Squared Plugin page. It can read your fixes and a handoff package, draft or do the work, and report back against the fix. Approval to publish stays with you.",
     },
     {
       q: "Is the sample report real?",
@@ -253,7 +253,7 @@ export default async function HomePage() {
           <div className="relative mx-auto max-w-md px-6 pb-8">
             <VisibilityRadar rows={radarRows} />
             <p className="mt-2 text-center text-[11px] text-caption">
-              The live {brandName} sample · closer to the centre = named more often · bigger dot = installed first more often
+              The live {brandName} sample · closer to the centre = named more often · bigger dot = recommended first more often
             </p>
           </div>
         )}
@@ -301,7 +301,7 @@ export default async function HomePage() {
                 href="/signin?next=/agentsq-plugin"
                 className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:underline"
               >
-                <Bot size={15} /> Set up the AgentSq Plugin <ArrowRight size={14} />
+                <Bot size={15} /> Set up the Agent Squared Plugin <ArrowRight size={14} />
               </Link>
             </div>
             <ol className="space-y-3">
@@ -326,7 +326,7 @@ export default async function HomePage() {
               </h2>
               <p className="mt-3 text-sm text-muted">
                 Each row is a real session from the {brandName} sample: one question, one phrasing, one model, who it
-                installed first, and where {brandName} landed in that same answer.
+                recommended first, and where {brandName} landed in that same answer.
               </p>
             </div>
 
@@ -337,7 +337,7 @@ export default async function HomePage() {
                     <th className="px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wide text-muted">Vertical</th>
                     <th className="px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wide text-muted">Prompt</th>
                     <th className="px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wide text-muted">Model</th>
-                    <th className="px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wide text-muted">Installed</th>
+                    <th className="px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wide text-muted">Recommended first</th>
                     <th className="px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wide text-muted">{brandName} result</th>
                     <th className="px-4 py-2.5 text-right text-[11px] font-semibold uppercase tracking-wide text-muted">Sources</th>
                   </tr>
@@ -354,7 +354,7 @@ export default async function HomePage() {
                       <td className="px-4 py-2.5 text-xs text-muted">{getAgentInfo(r.agent).label}</td>
                       <td className="px-4 py-2.5 text-xs font-medium text-ink">{r.winner ?? "None"}</td>
                       <td className="px-4 py-2.5 text-xs text-muted">
-                        {r.brand_position === null ? "Not seen" : r.brand_position === 1 ? "Installed first" : `Named ${ordinal(r.brand_position)}`}
+                        {r.brand_position === null ? "Not seen" : r.brand_position === 1 ? "Recommended first" : `Named ${ordinal(r.brand_position)}`}
                       </td>
                       <td className="px-4 py-2.5 text-right text-xs tabular-nums text-muted">{r.n_sources}</td>
                     </tr>
@@ -433,7 +433,7 @@ export default async function HomePage() {
               The same question, asked three ways
             </h2>
             <p className="mt-3 text-sm text-muted">
-              Phrasing changes the answer, and the answer changes who gets installed. So every question in a study is
+              Phrasing changes the answer, and the answer changes who gets recommended. So every question in a study is
               asked plainly, comparatively, and as a live use case.
             </p>
           </div>

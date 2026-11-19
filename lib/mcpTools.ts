@@ -10,6 +10,7 @@ import { getOverview, getAgents, getVisibility, getSources } from "@/lib/metrics
 import { getOpenRouterClientForCategory, DEFAULT_OPENROUTER_MODEL } from "@/lib/openrouter";
 import { getEnv } from "@/lib/env";
 import { generateFixDraft } from "@/lib/fixDraft";
+import { parseFixReference } from "@/lib/fixId";
 
 export interface McpToolDef {
   name: string;
@@ -35,22 +36,29 @@ export function describeMcpToolCall(name: string, args: Record<string, unknown>)
     (typeof args.question === "string" && args.question) ||
     (typeof args.query === "string" && args.query) ||
     (typeof args.fixTitle === "string" && args.fixTitle) ||
+    (typeof args.fixId === "string" && args.fixId) ||
     (typeof args.fixRef === "string" && args.fixRef) ||
     null;
   return text ? `${name}: ${text}` : name;
 }
 
-/** A fix is addressed by its title or by the fix reference printed in the
- *  handoff package ("category:title"). */
+/** A fix is addressed by its stable id (fx_...), its title, or the reference
+ *  printed in a handoff package. Older "category:title" references still work. */
 function findFix(fixes: FixRow[], category: string, args: Record<string, unknown>): FixRow | null {
-  const title = typeof args.fixTitle === "string" ? args.fixTitle.trim().toLowerCase() : "";
-  const ref = typeof args.fixRef === "string" ? args.fixRef.trim().toLowerCase() : "";
-  if (!title && !ref) return null;
-  return (
-    fixes.find((f) => (title && f.title.toLowerCase() === title) || (ref && (ref === `${category}:${f.title.toLowerCase()}` || ref === f.title.toLowerCase()))) ?? null
-  );
+  const raw = [args.fixId, args.fixRef, args.fixTitle].find((v): v is string => typeof v === "string" && v.trim().length > 0);
+  if (!raw) return null;
+  const { fixId, title } = parseFixReference(raw);
+  if (fixId) return fixes.find((f) => f.fix_id === fixId) ?? null;
+  const wanted = (title ?? "").toLowerCase();
+  return fixes.find((f) => f.title.toLowerCase() === wanted || `${category}:${f.title.toLowerCase()}` === raw.trim().toLowerCase()) ?? null;
 }
 
+
+const FIX_ID_PROPS = {
+  fixId: { type: "string", description: "The stable fix id (fx_...) shown in the dashboard and handoff packages. Preferred: it survives re-ingest and edits." },
+  fixTitle: { type: "string", description: "Alternative to fixId" },
+  fixRef: { type: "string", description: "A fix reference from a handoff package, as an alternative to fixId" },
+};
 
 const VALID_STATUSES = ["open", "in_progress", "done", "ignored"] as const;
 const MIN_NOTE_LENGTH = 8;
@@ -59,12 +67,12 @@ export const MCP_TOOLS: McpToolDef[] = [
   {
     name: "get_visibility_overview",
     description:
-      "Get this brand's overall AI-visibility stats: how often AI coding agents install it first vs merely mention it, and session/question counts.",
+      "Get this brand's overall AI-visibility stats: how often AI coding agents recommend it first vs merely mention it, and session/question counts.",
     inputSchema: { type: "object", properties: {}, additionalProperties: false },
   },
   {
     name: "list_competitors",
-    description: "List tracked vendors ranked by share of voice - installed-first % and seen %.",
+    description: "List tracked vendors ranked by share of voice - recommended-first % and seen %.",
     inputSchema: {
       type: "object",
       properties: { limit: { type: "number", description: "Max rows to return, default 10" } },
@@ -99,13 +107,10 @@ export const MCP_TOOLS: McpToolDef[] = [
   },
   {
     name: "get_fix_detail",
-    description: "Get full detail for one fix by its title or fix reference: what to do, observed evidence, confidence, why, sources, current status, status-change history and stored drafts.",
+    description: "Get full detail for one fix by its id, title or fix reference: what to do, observed evidence, confidence, why, sources, current status, status-change history and stored drafts.",
     inputSchema: {
       type: "object",
-      properties: {
-        fixTitle: { type: "string" },
-        fixRef: { type: "string", description: "The fix reference from a handoff package, as an alternative to fixTitle" },
-      },
+      properties: { ...FIX_ID_PROPS },
       additionalProperties: false,
     },
   },
@@ -127,10 +132,9 @@ export const MCP_TOOLS: McpToolDef[] = [
     inputSchema: {
       type: "object",
       properties: {
-        fixTitle: { type: "string" },
+        ...FIX_ID_PROPS,
         feedback: { type: "string", description: "Optional extra instructions to steer the draft" },
       },
-      required: ["fixTitle"],
       additionalProperties: false,
     },
   },
@@ -140,22 +144,18 @@ export const MCP_TOOLS: McpToolDef[] = [
       "Get the full handoff package for a fix: intended change, observed evidence, the customer's context and publishing constraints, completion criteria, and the fix reference to quote when reporting back. Use this before drafting or implementing a fix yourself.",
     inputSchema: {
       type: "object",
-      properties: {
-        fixTitle: { type: "string" },
-        fixRef: { type: "string", description: "The fix reference from a handoff package, as an alternative to fixTitle" },
-      },
+      properties: { ...FIX_ID_PROPS },
       additionalProperties: false,
     },
   },
   {
     name: "submit_fix_result",
     description:
-      "Report back on a fix you worked on outside AgentSq. kind=draft stores your draft content as an unapproved version on the fix. kind=implementation records where the change was published (page URL, PR or commit). Nothing is published by this call, and a draft still needs a person's approval in the dashboard.",
+      "Report back on a fix you worked on outside Agent Squared. kind=draft stores your draft content as an unapproved version on the fix. kind=implementation records where the change was published (page URL, PR or commit). Nothing is published by this call, and a draft still needs a person's approval in the dashboard.",
     inputSchema: {
       type: "object",
       properties: {
-        fixTitle: { type: "string" },
-        fixRef: { type: "string", description: "The fix reference from a handoff package, as an alternative to fixTitle" },
+        ...FIX_ID_PROPS,
         kind: { type: "string", enum: ["draft", "implementation"] },
         content: { type: "string", description: "For draft: the full draft text. For implementation: optional text that was published." },
         reference: { type: "string", description: "For implementation: the page URL, PR or commit where it was applied" },
@@ -172,12 +172,12 @@ export const MCP_TOOLS: McpToolDef[] = [
     inputSchema: {
       type: "object",
       properties: {
-        fixTitle: { type: "string" },
+        ...FIX_ID_PROPS,
         status: { type: "string", enum: [...VALID_STATUSES] },
         note: { type: "string" },
-        changeState: { type: "string", enum: ["draft_returned", "implemented"] },
+        changeState: { type: "string", enum: ["handoff_sent", "draft_returned", "implemented"] },
       },
-      required: ["fixTitle", "status"],
+      required: ["status"],
       additionalProperties: false,
     },
   },
@@ -188,7 +188,7 @@ export const MCP_TOOLS: McpToolDef[] = [
       type: "object",
       properties: {
         actionType: { type: "string", enum: ["github_issue", "google_sheets_export", "airtable_export", "slack_message"] },
-        fixTitle: { type: "string" },
+        ...FIX_ID_PROPS,
         payload: { type: "object", description: "Action-specific content. Exports accept an empty object; Slack requires text; GitHub issue requires title and body." },
       },
       required: ["actionType", "payload"],
@@ -292,7 +292,7 @@ async function answerWithRag(category: string, question: string): Promise<string
     `Tracked vendors: ${entities.map((e) => `${e.name}${e.role === "brand" ? " (your brand)" : ""}`).join(", ")}`,
     "",
     overview
-      ? `Overview: brand installed first ${Math.round(overview.brand_first_pct * 100)}%, brand seen ${Math.round(overview.brand_seen_pct * 100)}%, ${overview.n_sessions} sessions across ${overview.n_questions} buyer questions, ${overview.n_sites_read} distinct sites read.`
+      ? `Overview: brand recommended first ${Math.round(overview.brand_first_pct * 100)}%, brand seen ${Math.round(overview.brand_seen_pct * 100)}%, ${overview.n_sessions} sessions across ${overview.n_questions} buyer questions, ${overview.n_sites_read} distinct sites read.`
       : "",
     agentBreakdown.length > 0 ? `Agents: ${agentBreakdown.map((a) => `${a.agent}: ${a.count} sessions`).join(", ")}` : "",
     visibility.length > 0
@@ -343,7 +343,7 @@ export async function callMcpTool(category: string, name: string, args: Record<s
           JSON.stringify(
             {
               brand: categoryRow?.brand,
-              brand_installed_first_pct: Math.round(overview.brand_first_pct * 100),
+              brand_recommended_first_pct: Math.round(overview.brand_first_pct * 100),
               brand_seen_pct: Math.round(overview.brand_seen_pct * 100),
               sessions: overview.n_sessions,
               buyer_questions: overview.n_questions,
@@ -360,7 +360,7 @@ export async function callMcpTool(category: string, name: string, args: Record<s
         const rows = (await getVisibility(category)).slice(0, limit);
         return textResult(
           JSON.stringify(
-            rows.map((v) => ({ name: v.name, installed_first_pct: Math.round(v.first_pct * 100), seen_pct: Math.round(v.seen_pct * 100) })),
+            rows.map((v) => ({ name: v.name, recommended_first_pct: Math.round(v.first_pct * 100), seen_pct: Math.round(v.seen_pct * 100) })),
             null,
             2
           )
@@ -398,7 +398,7 @@ export async function callMcpTool(category: string, name: string, args: Record<s
       case "get_fix_detail": {
         const fixes = await getFixes(category, { withEvidence: true });
         const fix = findFix(fixes, category, args);
-        if (!fix) return errorResult("No fix found - pass fixTitle or fixRef");
+        if (!fix) return errorResult("No fix found - pass fixId (or fixTitle)");
         let history: unknown[] = [];
         let drafts: unknown[] = [];
         try {
@@ -415,7 +415,7 @@ export async function callMcpTool(category: string, name: string, args: Record<s
         } catch {
           // fix_drafts table may not be migrated yet.
         }
-        return textResult(JSON.stringify({ ...fix, fix_ref: `${category}:${fix.title.toLowerCase()}`, history, drafts }, null, 2));
+        return textResult(JSON.stringify({ ...fix, fix_ref: fix.fix_id, history, drafts }, null, 2));
       }
 
       case "ask_agent_squared": {
@@ -426,12 +426,10 @@ export async function callMcpTool(category: string, name: string, args: Record<s
       }
 
       case "draft_fix_content": {
-        const title = typeof args.fixTitle === "string" ? args.fixTitle.trim() : "";
-        if (!title) return errorResult("fixTitle is required");
         if (!getEnv("OPENROUTER_API_KEY")) return errorResult("OPENROUTER_API_KEY is not configured on the server.");
         const fixes = await getFixes(category);
-        const fix = fixes.find((f) => f.title.toLowerCase() === title.toLowerCase());
-        if (!fix) return errorResult(`No fix found titled "${title}"`);
+        const fix = findFix(fixes, category, args);
+        if (!fix) return errorResult("No fix found - pass fixId (or fixTitle)");
         const categoryRow = await getCategory(category);
         const feedback = typeof args.feedback === "string" ? args.feedback : "";
         const { draft } = await generateFixDraft({
@@ -454,6 +452,12 @@ export async function callMcpTool(category: string, name: string, args: Record<s
         if (!fix) return errorResult("No fix found - pass fixTitle or fixRef");
         const { buildFixHandoff } = await import("@/lib/fixHandoff");
         const handoff = await buildFixHandoff(category, fix.title);
+        if (handoff) {
+          // An assistant pulling the package is the handoff to the customer's own LLM.
+          const { setFixExecutionRoute, advanceFixChangeState } = await import("@/lib/supabase");
+          await setFixExecutionRoute(category, fix.title, "own_llm").catch(() => {});
+          await advanceFixChangeState(category, fix.title, "handoff_sent", { handoff: "mcp" }).catch(() => {});
+        }
         return textResult(handoff?.markdown ?? "Handoff package unavailable.");
       }
 
@@ -473,7 +477,7 @@ export async function callMcpTool(category: string, name: string, args: Record<s
           if (content.length < 20) return errorResult("content (the draft text) is required for kind=draft");
           const stored = await sb.saveFixDraft(category, fix.title, content, { feedback: note || undefined, route: "own_llm", createdBy: "connected assistant" });
           await sb.setFixExecutionRoute(category, fix.title, "own_llm");
-          if (fix.change_state === "none") await sb.setFixChangeState(category, fix.title, "draft_returned");
+          await sb.advanceFixChangeState(category, fix.title, "draft_returned", { draft_id: stored.id, draft_version: stored.version });
           summary = `Stored as draft version ${stored.version}. It is not approved - a person must approve it in the dashboard before it is published.`;
         } else {
           if (reference.length < 3) return errorResult("reference (page URL, PR or commit) is required for kind=implementation");
@@ -505,19 +509,20 @@ export async function callMcpTool(category: string, name: string, args: Record<s
       }
 
       case "update_fix_status": {
-        const title = typeof args.fixTitle === "string" ? args.fixTitle.trim() : "";
         const status = typeof args.status === "string" ? args.status : "";
         const note = typeof args.note === "string" ? args.note.trim() : "";
         const changeState = typeof args.changeState === "string" ? args.changeState : "";
-        if (!title || !(VALID_STATUSES as readonly string[]).includes(status)) {
-          return errorResult("fixTitle and a valid status are required");
+        const target = findFix(await getFixes(category), category, args);
+        if (!target || !(VALID_STATUSES as readonly string[]).includes(status)) {
+          return errorResult("A known fix (fixId or fixTitle) and a valid status are required");
         }
+        const title = target.title;
         if ((status === "in_progress" || status === "done") && note.length < MIN_NOTE_LENGTH) {
           return errorResult(`A real note (at least ${MIN_NOTE_LENGTH} characters) is required to move a fix to in_progress or done`);
         }
         const { setFixStatus, setFixExecutionRoute, setFixChangeState } = await import("@/lib/supabase");
         await setFixStatus(category, title, status as FixRow["status"], note || undefined, { type: "assistant", label: "MCP assistant token" });
-        if (changeState === "draft_returned" || changeState === "implemented") {
+        if (changeState === "handoff_sent" || changeState === "draft_returned" || changeState === "implemented") {
           // A connected assistant updating this directly (rather than via the
           // dashboard or the auto-draft agent) is, by definition, the
           // customer's own-LLM route.
@@ -541,7 +546,7 @@ export async function callMcpTool(category: string, name: string, args: Record<s
         const payload = args.payload && typeof args.payload === "object" && !Array.isArray(args.payload)
           ? args.payload as Record<string, unknown>
           : null;
-        const fixTitle = typeof args.fixTitle === "string" ? args.fixTitle.trim() : null;
+        const fixTitle = findFix(await getFixes(category), category, args)?.title ?? null;
         if (!actionType || !payload) return errorResult("actionType and an object payload are required");
         const { requestAction } = await import("@/lib/actionService");
         const request = await requestAction({

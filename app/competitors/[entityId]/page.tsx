@@ -72,7 +72,7 @@ export default async function CompetitorDetailPage({
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div className="rounded-lg border border-border bg-surface p-4">
-          <div className="text-xs font-medium uppercase tracking-wide text-muted">Installed %</div>
+          <div className="text-xs font-medium uppercase tracking-wide text-muted">Recommended first %</div>
           <div className="mt-2 text-2xl font-semibold text-ink">{pct(stats?.first_pct ?? 0)}</div>
         </div>
         <div className="rounded-lg border border-border bg-surface p-4">
@@ -123,13 +123,13 @@ export default async function CompetitorDetailPage({
       </section>
 
       <section className="mt-8">
-        <h2 className="mb-1 text-sm font-semibold text-ink">Why {entity.name} gets installed</h2>
+        <h2 className="mb-1 text-sm font-semibold text-ink">Why {entity.name} gets recommended first</h2>
         <p className="mb-3 text-xs text-muted">
-          The agent's own stated reason each time it installed {entity.name}, plus the pages it read first (docs,
+          The agent's own stated reason each time it recommended {entity.name} first, plus the pages it read first (docs,
           GitHub, Medium, etc) in that same session.
         </p>
         {installReasons.length === 0 ? (
-          <EmptyState title="No install reasons recorded" message={`${entity.name} hasn't been installed with a recorded reason yet.`} />
+          <EmptyState title="No reasons recorded" message={`${entity.name} hasn't been recommended first with a recorded reason yet.`} />
         ) : (
           <div className="space-y-3">
             {installReasons.map((r) => (

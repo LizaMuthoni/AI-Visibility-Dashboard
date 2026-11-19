@@ -1,5 +1,6 @@
 import Link from "next/link";
 import PageHeader from "@/components/PageHeader";
+import AssistantEntry from "@/components/AssistantEntry";
 import EmptyState from "@/components/EmptyState";
 import Collapsible from "@/components/Collapsible";
 import InlineFixCard from "@/components/InlineFixCard";
@@ -48,7 +49,8 @@ export default async function CompetitorsPage({
     <div className="p-8">
       <PageHeader
         title="Competitors"
-        meta="Every entity that shows up in an answer, ranked by how often it's installed first."
+        meta="Every entity that shows up in an answer, ranked by how often it's recommended first."
+        right={<AssistantEntry category={category} returnPath={`/competitors?category=${category}`} topic="the competitor ranking" />}
       />
 
       {visibility.length === 0 ? (
@@ -57,11 +59,11 @@ export default async function CompetitorsPage({
         <>
           <div className="mb-6 rounded-lg border border-border bg-surface p-4">
             <div className="mb-3 flex items-center justify-between gap-3">
-              <h2 className="text-sm font-semibold text-ink">Top entities by install rate</h2>
+              <h2 className="text-sm font-semibold text-ink">Top entities by recommended-first rate</h2>
               <div className="flex items-center gap-4 text-[11px] text-muted">
                 <span className="flex items-center gap-1.5">
                   <span className="h-2 w-2 rounded-full" style={{ backgroundColor: "var(--k-accent)" }} />
-                  Installed first
+                  Recommended first
                 </span>
                 <span className="flex items-center gap-1.5">
                   <span className="h-2 w-2 rounded-full" style={{ backgroundColor: "var(--k-chart-seen)" }} />
@@ -121,7 +123,7 @@ export default async function CompetitorsPage({
             <section className="mt-8">
               <h2 className="mb-1 text-sm font-semibold text-ink">Visibility by vertical</h2>
               <p className="mb-3 text-xs text-muted">
-                Install rate per entity, broken out by vertical/use case. Darker = installed more often.
+                Recommended-first rate per entity, broken out by vertical/use case. Darker = recommended first more often.
               </p>
               <div className="overflow-x-auto rounded-lg border border-border bg-surface">
                 <table className="w-full border-collapse text-sm">
@@ -159,7 +161,7 @@ export default async function CompetitorsPage({
                             return (
                               <td key={v.slug} className="px-2 py-2">
                                 <div
-                                  title={`${verticalLabel.get(v.slug) ?? v.slug}: ${pct(fp)} installed`}
+                                  title={`${verticalLabel.get(v.slug) ?? v.slug}: ${pct(fp)} recommended first`}
                                   className="flex h-6 w-full items-center justify-center rounded-sm border border-border/70 text-[10px] tabular-nums text-ink/70"
                                   style={heatCellStyle(fp, isBrand)}
                                 >

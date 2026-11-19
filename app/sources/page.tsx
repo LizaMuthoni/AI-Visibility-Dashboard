@@ -1,4 +1,5 @@
 import PageHeader from "@/components/PageHeader";
+import AssistantEntry from "@/components/AssistantEntry";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import FilterChips from "@/components/FilterChips";
@@ -100,6 +101,7 @@ export default async function SourcesPage({
             ? `${allSources.length} sites were read across ${overview.n_sessions} sessions.`
             : undefined
         }
+        right={<AssistantEntry category={category} returnPath={`/sources?category=${category}`} topic="the sources agents read" />}
       />
 
       {allSources.length === 0 ? (

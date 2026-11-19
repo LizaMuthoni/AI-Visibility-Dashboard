@@ -9,21 +9,32 @@ import Link from "next/link";
 import { ArrowRight, FileSearch, Wrench, GitBranch, FlaskConical } from "lucide-react";
 import SiteFooter from "@/components/SiteFooter";
 import { getCategory, getFixes } from "@/lib/queries";
-import { listFixRetests, listActivationRequests } from "@/lib/supabase";
+import { listFixRetests, listActivationRequests, listRouteAttempts, type FixRouteAttempt } from "@/lib/supabase";
+import { CHANGE_STATE_LABELS as STAGE_LABELS } from "@/lib/fixWorkflow";
 
 const FIX_TITLE = "Give the video product pages something to win on";
 
 const ROUTE_LABELS: Record<string, string> = {
-  agent: "AgentSq optimization agent drafted a change",
+  agent: "Agent Squared optimization agent drafted a change",
   own_llm: "Handed to their own LLM / knowledge base",
-  activation: "AgentSq activation team took it on",
+  activation: "Agent Squared activation team took it on",
 };
 
 const CHANGE_STATE_LABELS: Record<string, string> = {
   none: "No change produced yet",
+  handoff_sent: "The handoff has been sent",
   draft_returned: "A draft has been returned for review",
   implemented: "The change has been implemented",
 };
+
+function isSampleAttempt(a: FixRouteAttempt): boolean {
+  return a.output_json.includes('"sample":true');
+}
+
+// Retest values are 0-1 fractions.
+function pctSeen(v: number | null): string | null {
+  return v === null ? null : `${(v * 100).toFixed(1)}%`;
+}
 
 export default async function CloudinaryVideoCaseStudyPage() {
   const category = "cloudinary";
@@ -33,6 +44,8 @@ export default async function CloudinaryVideoCaseStudyPage() {
     ? await Promise.all([listFixRetests(category, fix.title), listActivationRequests(category, fix.title)])
     : [[], []];
   const latestRetest = retests[0] ?? null;
+  const attempts = fix ? await listRouteAttempts(category, fix.title).catch(() => [] as FixRouteAttempt[]) : [];
+  const hasSample = attempts.some(isSampleAttempt);
   const brand = categoryRow?.brand ?? "Cloudinary";
 
   return (
@@ -44,9 +57,15 @@ export default async function CloudinaryVideoCaseStudyPage() {
           </div>
           <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">How {brand}&apos;s video pages lost to Mux - and what happens next</h1>
           <p className="mt-4 text-base text-muted">
-            This is a live view of one fix in {brand}&apos;s Agent Squared dashboard, not a mockup - every number and status below reflects
-            what&apos;s actually true right now.
+            This is a live view of one fix in {brand}&apos;s Agent Squared dashboard. Every status below is read from the same records the
+            dashboard uses.
           </p>
+          {hasSample && (
+            <p className="mt-3 rounded-md border border-warning/40 bg-warning/10 px-3 py-2 text-xs text-ink">
+              Sample walkthrough: the route, draft approval and implementation steps below were recorded to demonstrate the workflow. No change
+              was made to {brand}&apos;s real site. The study evidence and the retest comparison are real.
+            </p>
+          )}
         </div>
 
         {!fix ? (
@@ -98,6 +117,21 @@ export default async function CloudinaryVideoCaseStudyPage() {
                   Activation ticket #{activationRequests[0].id}: {activationRequests[0].status.replace("_", " ")}
                 </p>
               )}
+              {attempts.length > 0 && (
+                <ul className="mt-3 space-y-1.5 border-t border-border pt-3">
+                  {attempts.map((a) => (
+                    <li key={a.id} className="text-xs text-ink">
+                      <span className="font-medium">{ROUTE_LABELS[a.route]}</span>
+                      <span className="text-muted">
+                        {" - "}
+                        {a.status === "superseded" ? "switched away from" : (STAGE_LABELS[a.status as keyof typeof STAGE_LABELS] ?? "started")}
+                        {isSampleAttempt(a) ? " (sample)" : ""}
+                        {" · "}started {new Date(a.started_at).toLocaleDateString()}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </section>
 
             <section className="rounded-xl border border-border bg-surface p-6 shadow-sm">
@@ -112,10 +146,10 @@ export default async function CloudinaryVideoCaseStudyPage() {
               ) : (
                 <div className="mt-2 text-sm text-ink">
                   <p>
-                    Baseline: {latestRetest.baseline_brand_seen_pct !== null ? `${latestRetest.baseline_brand_seen_pct.toFixed(1)}% seen` : "—"}
+                    Baseline: {pctSeen(latestRetest.baseline_brand_seen_pct) ? `${pctSeen(latestRetest.baseline_brand_seen_pct)} seen` : "—"}
                   </p>
                   <p>
-                    Retest: {latestRetest.retest_brand_seen_pct !== null ? `${latestRetest.retest_brand_seen_pct.toFixed(1)}% seen` : "pending"}
+                    Retest: {pctSeen(latestRetest.retest_brand_seen_pct) ? `${pctSeen(latestRetest.retest_brand_seen_pct)} seen` : "pending"}
                   </p>
                   <p className="mt-1 font-medium">
                     Result: {latestRetest.result === "pending" ? "Waiting for the next run" : latestRetest.result.replace("_", " ")}

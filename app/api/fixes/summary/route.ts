@@ -7,7 +7,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getFixes } from "@/lib/queries";
 import { requireCategory, authErrorResponse } from "@/lib/auth/session";
-import { getFixRetestFunnel } from "@/lib/supabase";
+import { getFixRetestFunnel, getWorkflowMetrics } from "@/lib/supabase";
 
 export const dynamic = "force-dynamic";
 
@@ -27,7 +27,7 @@ export async function GET(req: NextRequest) {
 
   const byStatus = { open: 0, in_progress: 0, done: 0, ignored: 0 };
   const byRoute = { agent: 0, own_llm: 0, activation: 0, none: 0 };
-  const byChangeState = { none: 0, draft_returned: 0, implemented: 0 };
+  const byChangeState = { none: 0, handoff_sent: 0, draft_returned: 0, implemented: 0 };
   const now = Date.now();
   let stalledInProgress = 0;
   let oldestOpenDays = 0;
@@ -51,6 +51,8 @@ export async function GET(req: NextRequest) {
     // fix_retests table may not be migrated yet.
   }
 
+  const workflow = await getWorkflowMetrics(category).catch(() => null);
+
   return NextResponse.json({
     ok: true,
     total: fixes.length,
@@ -60,5 +62,6 @@ export async function GET(req: NextRequest) {
     stalledInProgress,
     oldestOpenDays: Math.round(oldestOpenDays),
     retestFunnel,
+    workflow,
   });
 }

@@ -30,13 +30,13 @@ function AboutThisTest({ session }: { session: SessionDetail }) {
 
   let outcome: string;
   if (!winnerMention) {
-    outcome = "No vendor was clearly installed first in this session.";
+    outcome = "No vendor was clearly recommended first in this session.";
   } else if (brandMention && brandMention.position === 1) {
-    outcome = `Your brand (${brandMention.raw_name}) was installed first.`;
+    outcome = `Your brand (${brandMention.raw_name}) was recommended first.`;
   } else if (brandMention) {
-    outcome = `${winnerMention.raw_name} was installed first; your brand (${brandMention.raw_name}) was named #${brandMention.position}.`;
+    outcome = `${winnerMention.raw_name} was recommended first; your brand (${brandMention.raw_name}) was named #${brandMention.position}.`;
   } else {
-    outcome = `${winnerMention.raw_name} was installed first; your brand was not mentioned in this session.`;
+    outcome = `${winnerMention.raw_name} was recommended first; your brand was not mentioned in this session.`;
   }
 
   return (

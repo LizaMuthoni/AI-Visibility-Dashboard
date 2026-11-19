@@ -9,6 +9,9 @@ import type { FixRow } from "@/lib/queries";
 import { buildFixPrompt, PLACEMENT_DESCRIPTIONS, PLACEMENT_LABELS } from "@/lib/fixPlacement";
 import ApprovalQueue from "./ApprovalQueue";
 import FixEvidenceSection from "./FixEvidenceSection";
+import FixWorkflowSection from "./FixWorkflowSection";
+import AssistantEntry from "./AssistantEntry";
+import { CHANGE_STATE_LABELS, ROUTE_LABELS } from "@/lib/fixWorkflow";
 import { useConnectionState } from "./useConnectionState";
 
 const STATUS_OPTIONS: { value: FixRow["status"]; label: string }[] = [
@@ -70,17 +73,6 @@ type StoredDraft = {
   applied_reference: string | null;
 };
 
-const CHANGE_STATE_LABELS: Record<FixRow["change_state"], string> = {
-  none: "No change yet",
-  draft_returned: "Draft returned",
-  implemented: "Change implemented",
-};
-
-const ROUTE_LABELS: Record<NonNullable<FixRow["execution_route"]>, string> = {
-  agent: "AgentSq optimization agent",
-  own_llm: "Your own LLM / knowledge base",
-  activation: "AgentSq activation team",
-};
 
 interface FixDetailPanelProps {
   fix: FixRow;
@@ -539,8 +531,8 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, readO
       <div className="flex items-start justify-between gap-3">
         <div>
           <h2 className="text-base font-semibold text-label">{fix.title}</h2>
-          <p className="mt-0.5 select-all font-mono text-[10px] text-caption" title="Quote this when reporting back from your own assistant">
-            Ref: {category}:{fix.title.toLowerCase()}
+          <p className="mt-0.5 select-all font-mono text-[10px] text-caption" title="Quote this when reporting back from your own assistant. It stays the same after edits and new studies.">
+            Fix ID: {fix.fix_id}
           </p>
           {fix.placement && (
             <p className="mt-1 text-xs text-muted">
@@ -549,10 +541,11 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, readO
           )}
         </div>
         {!readOnly && (
+        <div className="flex shrink-0 flex-col items-end gap-1.5">
         <a
           href={`/agentsq-plugin?category=${encodeURIComponent(category)}&returnTo=${encodeURIComponent(
-            `/fixes?category=${category}&fix=${fix.title}&tab=track`
-          )}&fixTitle=${encodeURIComponent(fix.title)}`}
+            `/fixes?category=${category}&fix=${fix.fix_id}&tab=track`
+          )}&fixTitle=${encodeURIComponent(fix.title)}&fixId=${encodeURIComponent(fix.fix_id)}`}
           className="shrink-0 whitespace-nowrap rounded-full border border-border px-2.5 py-1 text-[11px] font-medium text-muted transition hover:border-accent hover:text-ink"
         >
           {conn.assistant.state === "connected"
@@ -561,6 +554,14 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, readO
               ? "Assistant set up · waiting for first use"
               : "Connect your assistant"}
         </a>
+        {conn.assistant.state !== "none" && (
+          <AssistantEntry
+            category={category}
+            returnPath={`/fixes?category=${category}&fix=${fix.fix_id}&tab=track`}
+            fix={{ fixId: fix.fix_id, title: fix.title }}
+          />
+        )}
+        </div>
         )}
       </div>
 
@@ -1033,6 +1034,8 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, readO
             </div>
           </div>
 
+          <FixWorkflowSection fix={fix} category={category} />
+
           <div className="rounded-md border border-border bg-bg p-2.5">
             <div className="flex items-center justify-between">
               <div className="text-xs font-medium uppercase tracking-wide text-muted">Execution route</div>
@@ -1122,7 +1125,7 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, readO
                     <li key={r.id} className="rounded-md border border-border bg-surface p-2 text-[11px]">
                       <div className="flex items-center justify-between">
                         <span className="text-muted">
-                          Baseline {r.baseline_brand_seen_pct !== null ? `${r.baseline_brand_seen_pct.toFixed(1)}% seen` : "—"}
+                          Baseline {r.baseline_brand_seen_pct !== null ? `${(r.baseline_brand_seen_pct * 100).toFixed(1)}% seen` : "—"}
                           {r.baseline_computed_at ? ` (${new Date(r.baseline_computed_at).toLocaleDateString()})` : ""}
                         </span>
                         <span
@@ -1167,7 +1170,7 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, readO
                         </div>
                       ) : (
                         <p className="mt-1 text-muted">
-                          Retest {r.retest_brand_seen_pct !== null ? `${r.retest_brand_seen_pct.toFixed(1)}% seen` : "—"}
+                          Retest {r.retest_brand_seen_pct !== null ? `${(r.retest_brand_seen_pct * 100).toFixed(1)}% seen` : "—"}
                           {r.retest_computed_at ? ` (${new Date(r.retest_computed_at).toLocaleDateString()})` : ""}
                         </p>
                       )}

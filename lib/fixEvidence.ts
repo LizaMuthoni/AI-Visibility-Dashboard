@@ -10,11 +10,11 @@ export interface FixEvidence {
   sessions: number;
   questions: number;
   agents: string[];
-  /** Linked sessions where the brand was installed first / named but not first / not named. */
+  /** Linked sessions where the brand was recommended first / named but not first / not named. */
   brand_first: number;
   brand_named_not_first: number;
   brand_absent: number;
-  /** Who was installed first when the brand wasn't. */
+  /** Who was recommended first when the brand wasn't. */
   top_winners: { name: string; count: number }[];
   /** Pages the fix cites, and in how many linked sessions an agent actually read each. */
   sources: { url: string; sessions_read: number }[];
@@ -66,7 +66,7 @@ export async function computeFixEvidence(category: string, fixes: FixInput[]): P
   const allIds = [...new Set(fixes.flatMap((f) => f.linked_session_ids))];
 
   type SessionRow = { session_id: string; agent: string; question_id: string; asked_at: string | null; run_id?: string | null };
-  type MentionRow = { session_id: string; entity_id: string | null; raw_name: string; position: number };
+  type MentionRow = { session_id: string; entity_id: string | null; raw_name: string; position: number; framing: string | null };
   type SourceRow = { session_id: string; url: string };
 
   let sessions: SessionRow[] = [];
@@ -101,7 +101,7 @@ export async function computeFixEvidence(category: string, fixes: FixInput[]): P
     mentions = await inChunks(allIds, async (chunk) => {
       const { data } = await supabase
         .from("mentions")
-        .select("session_id, entity_id, raw_name, position")
+        .select("session_id, entity_id, raw_name, position, framing")
         .eq("category", category)
         .in("session_id", chunk);
       return (data ?? []) as MentionRow[];
@@ -166,12 +166,12 @@ export async function computeFixEvidence(category: string, fixes: FixInput[]): P
     for (const s of linked) {
       const ms = mentionsBySession.get(s.session_id) ?? [];
       const brandMention = brandId ? ms.find((m) => m.entity_id === brandId) : undefined;
-      if (brandMention && brandMention.position === 1) brandFirst++;
+      if (brandMention && brandMention.position === 1 && brandMention.framing === "recommended") brandFirst++;
       else {
         if (brandMention) brandNamed++;
         else brandAbsent++;
         const winner = ms.find((m) => m.position === 1);
-        if (winner) winners.set(winner.raw_name, (winners.get(winner.raw_name) ?? 0) + 1);
+        if (winner && winner.entity_id !== brandId) winners.set(winner.raw_name, (winners.get(winner.raw_name) ?? 0) + 1);
       }
     }
 

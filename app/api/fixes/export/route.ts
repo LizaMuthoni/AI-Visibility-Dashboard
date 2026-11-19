@@ -4,12 +4,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireCategory, authErrorResponse } from "@/lib/auth/session";
 import { buildFixHandoff } from "@/lib/fixHandoff";
+import { resolveFixTitle } from "@/lib/queries";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
-  const fixTitle = req.nextUrl.searchParams.get("fixTitle")?.trim() ?? "";
-  if (!fixTitle) return NextResponse.json({ ok: false, error: "fixTitle is required" }, { status: 400 });
+  const fixId = req.nextUrl.searchParams.get("fixId");
+  const requestedTitle = req.nextUrl.searchParams.get("fixTitle")?.trim() ?? "";
+  if (!fixId && !requestedTitle) return NextResponse.json({ ok: false, error: "fixId or fixTitle is required" }, { status: 400 });
 
   let category: string;
   try {
@@ -20,7 +22,8 @@ export async function GET(req: NextRequest) {
   }
 
   try {
-    const handoff = await buildFixHandoff(category, fixTitle);
+    const fixTitle = await resolveFixTitle(category, { fixId, fixTitle: requestedTitle });
+    const handoff = fixTitle ? await buildFixHandoff(category, fixTitle) : null;
     if (!handoff) return NextResponse.json({ ok: false, error: "Fix not found" }, { status: 404 });
     return NextResponse.json({ ok: true, ...handoff });
   } catch (err) {

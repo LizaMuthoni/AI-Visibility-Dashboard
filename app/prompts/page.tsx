@@ -1,5 +1,6 @@
 import Link from "next/link";
 import PageHeader from "@/components/PageHeader";
+import AssistantEntry from "@/components/AssistantEntry";
 import FilterChips from "@/components/FilterChips";
 import RankBadge from "@/components/RankBadge";
 import EmptyState from "@/components/EmptyState";
@@ -53,6 +54,7 @@ export default async function PromptsPage({
       <PageHeader
         title="Prompts"
         meta="Every buyer question, in its three phrasings, and who won each one."
+        right={<AssistantEntry category={category} returnPath={`/prompts?category=${category}`} topic="the buyer prompts and who won each" />}
       />
       <FilterChips items={chipItems} />
 
@@ -73,7 +75,7 @@ export default async function PromptsPage({
                   <h2 className="text-sm font-semibold text-ink">{meta?.name ?? slug}</h2>
                   {brand && (
                     <span className="text-xs text-muted">
-                      brand: {pct(brand.first_pct)} installed · {pct(brand.seen_pct)} seen
+                      brand: {pct(brand.first_pct)} recommended first · {pct(brand.seen_pct)} seen
                     </span>
                   )}
                 </div>
