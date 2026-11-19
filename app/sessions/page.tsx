@@ -8,6 +8,7 @@ import { TableContainer, THead, TBody, TR, TH, TD } from "@/components/Table";
 import { getSessionsList, getVerticals } from "@/lib/queries";
 import { getTechStack } from "@/lib/metrics";
 import { getCategoryRuns } from "@/lib/run-store";
+import { getSession } from "@/lib/auth/session";
 import RunsCompare from "@/components/RunsCompare";
 import { getAgentInfo, getRunnerLabel } from "@/lib/agents";
 import { truncate, pct } from "@/lib/format";
@@ -23,6 +24,7 @@ export default async function SessionsPage({
   const sessions = await getSessionsList(category, vertical);
   const techStack = await getTechStack(category);
   const runs = await getCategoryRuns(category, false).catch(() => []);
+  const viewer = await getSession();
 
   const chipItems = [
     { label: "All verticals", href: `/sessions?category=${category}`, active: !vertical },
@@ -40,7 +42,7 @@ export default async function SessionsPage({
         meta={`${sessions.length} recorded agent session${sessions.length === 1 ? "" : "s"}.`}
       />
 
-      <RunsCompare category={category} runs={runs} />
+      {viewer && <RunsCompare category={category} runs={runs} />}
 
       {techStack.length > 0 && (
         <section className="mb-6">

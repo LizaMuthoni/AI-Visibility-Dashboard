@@ -8,6 +8,8 @@ import RescueButton from "./RescueButton";
 import type { FixRow } from "@/lib/queries";
 import { buildFixPrompt, PLACEMENT_DESCRIPTIONS, PLACEMENT_LABELS } from "@/lib/fixPlacement";
 import ApprovalQueue from "./ApprovalQueue";
+import FixEvidenceSection from "./FixEvidenceSection";
+import { useConnectionState } from "./useConnectionState";
 
 const STATUS_OPTIONS: { value: FixRow["status"]; label: string }[] = [
   { value: "open", label: "Open" },
@@ -37,6 +39,9 @@ type ActivationRequest = {
   status: "open" | "in_progress" | "resolved";
   urgency: "low" | "medium" | "high";
   deliverable_note: string | null;
+  blockers?: string | null;
+  next_step?: string | null;
+  completion_evidence?: string | null;
   created_at: string;
 };
 type FixRetest = {
@@ -55,6 +60,10 @@ type Revision = { id: number; action: string; why: string | null; uplift_estimat
 type StoredDraft = {
   id: number;
   version: number;
+  body: string;
+  created_at: string;
+  created_by: string | null;
+  route: string | null;
   approved_at: string | null;
   approved_by: string | null;
   applied_at: string | null;
@@ -80,10 +89,11 @@ interface FixDetailPanelProps {
   chart: FixChartData | null;
   tab: FixDetailTab;
   readOnly?: boolean;
+  canOverrideConfidence?: boolean;
   onStatusChange: (status: FixRow["status"]) => void;
 }
 
-export default function FixDetailPanel({ fix, brand, category, chart, tab, readOnly = false, onStatusChange }: FixDetailPanelProps) {
+export default function FixDetailPanel({ fix, brand, category, chart, tab, readOnly = false, canOverrideConfidence = false, onStatusChange }: FixDetailPanelProps) {
   const [copied, setCopied] = useState(false);
   const [savingStatus, setSavingStatus] = useState(false);
   const [issueUrl, setIssueUrl] = useState(fix.issue_url);
@@ -104,8 +114,15 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, readO
   const [draftPushed, setDraftPushed] = useState(false);
   const [issuePending, setIssuePending] = useState(false);
   const [draftMeta, setDraftMeta] = useState<StoredDraft | null>(null);
+  const [draftHistory, setDraftHistory] = useState<StoredDraft[]>([]);
+  const [viewing, setViewing] = useState<StoredDraft | null>(null);
+  const [approvalPolicy, setApprovalPolicy] = useState<{ canApprove: boolean; reason: string | null } | null>(null);
   const [draftContext, setDraftContext] = useState<string[] | null>(null);
   const [approving, setApproving] = useState(false);
+  const conn = useConnectionState(category, !readOnly);
+  const [showPaste, setShowPaste] = useState(false);
+  const [pasteText, setPasteText] = useState("");
+  const [pasting, setPasting] = useState(false);
   const [showApplyBox, setShowApplyBox] = useState(false);
   const [applyReference, setApplyReference] = useState("");
   const [applying, setApplying] = useState(false);
@@ -172,7 +189,10 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, readO
     fetch(`/api/fixes/drafts?category=${encodeURIComponent(category)}&fixTitle=${encodeURIComponent(fix.title)}`)
       .then((res) => res.json())
       .then((json) => {
-        const latest: (StoredDraft & { body: string }) | undefined = json?.drafts?.[0];
+        setApprovalPolicy(json?.policy ?? null);
+        const all: StoredDraft[] = json?.drafts ?? [];
+        setDraftHistory((prev) => (prev.length > 0 ? prev : all));
+        const latest = all[0];
         if (!latest) return;
         setDraft((prev) => prev ?? latest.body);
         setDraftMeta((prev) => prev ?? latest);
@@ -283,6 +303,7 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, readO
   }
 
   const prompt = buildFixPrompt(fix, brand);
+  const shownMeta = viewing ?? draftMeta;
 
   async function handleDraft() {
     if (draftingAgent) return;
@@ -307,6 +328,8 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, readO
       } else {
         setDraft(json.draft);
         setDraftMeta(json.stored ?? null);
+        if (json.stored) setDraftHistory((prev) => [json.stored, ...prev]);
+        setViewing(null);
         setDraftContext(json.contextApplied ?? []);
         setChangeState("draft_returned");
         // The server records the route and draft_returned state itself.
@@ -319,9 +342,10 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, readO
   }
 
   async function handleCopyDraft() {
-    if (!draft) return;
+    const text = viewing?.body ?? draft;
+    if (!text) return;
     try {
-      await navigator.clipboard.writeText(draft);
+      await navigator.clipboard.writeText(text);
       setDraftCopied(true);
       setTimeout(() => setDraftCopied(false), 2000);
     } catch {
@@ -435,6 +459,8 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, readO
       } else {
         setDraft(json.draft);
         setDraftMeta(json.stored ?? null);
+        if (json.stored) setDraftHistory((prev) => [json.stored, ...prev]);
+        setViewing(null);
         setDraftContext(json.contextApplied ?? []);
         setShowRevisionBox(false);
         setRevisionFeedback("");
@@ -445,6 +471,36 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, readO
       setDraftError((err as Error).message);
     } finally {
       setRevising(false);
+    }
+  }
+
+  async function handlePasteDraft() {
+    if (pasting || pasteText.trim().length < 20) return;
+    setPasting(true);
+    setDraftError(null);
+    try {
+      const res = await fetch("/api/fixes/drafts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ category, fixTitle: fix.title, body: pasteText }),
+      });
+      const json = await res.json().catch(() => null);
+      if (!res.ok || !json?.ok) {
+        setDraftError(json?.error || "Failed to save the draft");
+      } else {
+        setDraft(json.stored.body);
+        setDraftMeta(json.stored);
+        setDraftHistory((prev) => [json.stored, ...prev]);
+        setViewing(null);
+        setDraftContext(null);
+        setChangeState((c) => (c === "none" ? "draft_returned" : c));
+        setPasteText("");
+        setShowPaste(false);
+      }
+    } catch (err) {
+      setDraftError((err as Error).message);
+    } finally {
+      setPasting(false);
     }
   }
 
@@ -464,6 +520,7 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, readO
         setDraftError(json?.error || `Failed to ${action} the draft`);
       } else {
         setDraftMeta(json.draft);
+        setDraftHistory((prev) => prev.map((d) => (d.id === json.draft.id ? json.draft : d)));
         if (action === "apply") {
           setChangeState("implemented");
           setShowApplyBox(false);
@@ -482,12 +539,14 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, readO
       <div className="flex items-start justify-between gap-3">
         <div>
           <h2 className="text-base font-semibold text-label">{fix.title}</h2>
+          <p className="mt-0.5 select-all font-mono text-[10px] text-caption" title="Quote this when reporting back from your own assistant">
+            Ref: {category}:{fix.title.toLowerCase()}
+          </p>
           {fix.placement && (
             <p className="mt-1 text-xs text-muted">
               <span className="font-medium text-ink">{PLACEMENT_LABELS[fix.placement]}.</span> {PLACEMENT_DESCRIPTIONS[fix.placement]}
             </p>
           )}
-          {fix.uplift_estimate && <p className="mt-1 text-xs text-caption">{fix.uplift_estimate}</p>}
         </div>
         {!readOnly && (
         <a
@@ -496,7 +555,11 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, readO
           )}&fixTitle=${encodeURIComponent(fix.title)}`}
           className="shrink-0 whitespace-nowrap rounded-full border border-border px-2.5 py-1 text-[11px] font-medium text-muted transition hover:border-accent hover:text-ink"
         >
-          Connect your assistant
+          {conn.assistant.state === "connected"
+            ? `Assistant connected${conn.assistant.lastUsedAt ? ` · used ${new Date(conn.assistant.lastUsedAt).toLocaleDateString()}` : ""}`
+            : conn.assistant.state === "waiting"
+              ? "Assistant set up · waiting for first use"
+              : "Connect your assistant"}
         </a>
         )}
       </div>
@@ -507,10 +570,17 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, readO
             <div className="text-xs font-medium uppercase tracking-wide text-muted">What to do</div>
             <p className="mt-1 text-sm leading-relaxed text-ink">{fix.action}</p>
           </div>
+          <FixEvidenceSection fix={fix} category={category} canOverride={canOverrideConfidence} />
           {fix.why && (
             <div>
               <div className="text-xs font-medium uppercase tracking-wide text-muted">Why it matters</div>
               <p className="mt-1 text-xs leading-relaxed text-muted">{fix.why}</p>
+            </div>
+          )}
+          {fix.uplift_estimate && (
+            <div>
+              <div className="text-xs font-medium uppercase tracking-wide text-muted">Expected benefit</div>
+              <p className="mt-1 text-xs leading-relaxed text-muted">{fix.uplift_estimate}</p>
             </div>
           )}
           {chart && (
@@ -617,7 +687,7 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, readO
           </p>
           {!draft && (
             <div className="mt-2">
-              <PutAgentOnItButton category={category} localPrompt={prompt} onRunPlatform={handleDraft} />
+              <PutAgentOnItButton category={category} localPrompt={prompt} fixTitle={fix.title} onRunPlatform={handleDraft} />
               {draftingAgent && (
                 <p className="mt-1.5 flex items-center gap-1.5 text-[11px] text-muted">
                   <Loader2 className="h-3 w-3 animate-spin" /> Agent is drafting…
@@ -626,24 +696,87 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, readO
             </div>
           )}
           {draftError && <p className="mt-1 text-[11px] text-warning">{draftError}</p>}
+          {!readOnly && (
+            <div className="mt-2">
+              {showPaste ? (
+                <div className="space-y-1.5 rounded-md border border-border bg-bg p-2.5">
+                  <label className="text-[11px] font-medium text-ink">Draft from your own LLM or coding agent</label>
+                  <textarea
+                    autoFocus
+                    value={pasteText}
+                    onChange={(e) => setPasteText(e.target.value)}
+                    rows={5}
+                    placeholder="Paste the content it produced. It is saved as a new version that still needs approval."
+                    className="w-full resize-none rounded-md border border-border bg-surface px-2 py-1.5 text-xs text-ink placeholder-muted outline-none focus:border-accent"
+                  />
+                  <div className="flex justify-end gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setShowPaste(false)}
+                      className="rounded-full border border-border px-2.5 py-1 text-[11px] text-muted hover:text-ink"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handlePasteDraft}
+                      disabled={pasting || pasteText.trim().length < 20}
+                      className="flex items-center gap-1 rounded-full bg-accent px-2.5 py-1 text-[11px] font-medium text-accent-ink hover:bg-accent/90 disabled:opacity-50"
+                    >
+                      {pasting && <Loader2 className="h-3 w-3 animate-spin" />}
+                      Save draft
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <button type="button" onClick={() => setShowPaste(true)} className="text-[11px] text-muted underline-offset-2 hover:text-accent hover:underline">
+                  Paste a draft from your own LLM
+                </button>
+              )}
+            </div>
+          )}
           {draft && (
             <>
               <pre className="mt-1.5 whitespace-pre-wrap rounded-md border border-border bg-bg p-3 font-mono text-[11px] leading-relaxed text-ink">
-                {draft}
+                {viewing ? viewing.body : draft}
               </pre>
-              {draftMeta && (
+              {shownMeta && (
                 <p className="mt-1.5 text-[11px] text-muted">
-                  Version {draftMeta.version} ·{" "}
-                  {draftMeta.applied_at ? (
-                    <span className="text-positive-ink">Applied: {draftMeta.applied_reference}</span>
-                  ) : draftMeta.approved_at ? (
+                  Version {shownMeta.version}{viewing ? " (older)" : ""} ·{" "}
+                  {shownMeta.applied_at ? (
                     <span className="text-positive-ink">
-                      Approved by {draftMeta.approved_by} on {new Date(draftMeta.approved_at).toLocaleDateString()}
+                      Applied: {shownMeta.applied_reference}
+                      {!shownMeta.approved_at && <span className="text-warning"> (reported without an approval on record)</span>}
+                    </span>
+                  ) : shownMeta.approved_at ? (
+                    <span className="text-positive-ink">
+                      Approved by {shownMeta.approved_by} on {new Date(shownMeta.approved_at).toLocaleDateString()}
                     </span>
                   ) : (
-                    "Awaiting your approval"
+                    "Awaiting approval"
                   )}
                 </p>
+              )}
+              {draftHistory.length > 1 && (
+                <div className="mt-1.5 flex flex-wrap items-center gap-1">
+                  <span className="text-[11px] text-muted">Versions:</span>
+                  {draftHistory.map((d, i) => (
+                    <button
+                      key={d.id}
+                      type="button"
+                      onClick={() => setViewing(i === 0 ? null : d)}
+                      className={`rounded-full border px-2 py-0.5 text-[11px] transition ${
+                        (viewing?.id ?? draftHistory[0].id) === d.id
+                          ? "border-accent text-accent"
+                          : "border-border text-muted hover:text-ink"
+                      }`}
+                      title={d.applied_at ? "Applied" : d.approved_at ? "Approved" : "Not approved"}
+                    >
+                      v{d.version}
+                      {d.applied_at ? " \u2713\u2713" : d.approved_at ? " \u2713" : ""}
+                    </button>
+                  ))}
+                </div>
               )}
               {draftContext && (
                 <p className="mt-0.5 text-[11px] text-muted">
@@ -653,7 +786,17 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, readO
                 </p>
               )}
 
-              {showRevisionBox ? (
+              {viewing ? (
+                <div className="mt-2">
+                  <button
+                    type="button"
+                    onClick={() => setViewing(null)}
+                    className="rounded-full border border-border px-2.5 py-1 text-[11px] font-medium text-muted transition hover:text-ink"
+                  >
+                    Back to latest version
+                  </button>
+                </div>
+              ) : showRevisionBox ? (
                 <div className="mt-2 space-y-1.5 rounded-md border border-border bg-bg p-2.5">
                   <label className="text-[11px] font-medium text-ink">What should change?</label>
                   <textarea
@@ -693,7 +836,10 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, readO
                     >
                       Request changes
                     </button>
-                    {draftMeta && !draftMeta.approved_at && (
+                    {draftMeta && !draftMeta.approved_at && approvalPolicy && !approvalPolicy.canApprove && (
+                      <span className="self-center text-[11px] text-muted">{approvalPolicy.reason}</span>
+                    )}
+                    {draftMeta && !draftMeta.approved_at && (!approvalPolicy || approvalPolicy.canApprove) && (
                       <button
                         type="button"
                         onClick={() => handleDraftAction("approve")}
@@ -919,18 +1065,23 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, readO
             {activationRequests.length > 0 && (
               <ul className="mt-2 space-y-1.5 border-t border-border pt-2">
                 {activationRequests.map((a) => (
-                  <li key={a.id} className="flex items-center justify-between text-[11px]">
-                    <span className="text-muted">
-                      Activation ticket #{a.id} · {new Date(a.created_at).toLocaleDateString()}
-                      {a.deliverable_note ? ` — ${a.deliverable_note}` : ""}
-                    </span>
-                    <span
-                      className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                        a.status === "resolved" ? "bg-positive-soft text-positive-ink" : a.status === "in_progress" ? "bg-accent-soft text-accent" : "bg-neutral-soft text-muted"
-                      }`}
-                    >
-                      {a.status.replace("_", " ")}
-                    </span>
+                  <li key={a.id} className="text-[11px]">
+                    <div className="flex items-center justify-between">
+                      <span className="text-muted">
+                        Activation ticket #{a.id} · {new Date(a.created_at).toLocaleDateString()}
+                      </span>
+                      <span
+                        className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                          a.status === "resolved" ? "bg-positive-soft text-positive-ink" : a.status === "in_progress" ? "bg-accent-soft text-accent" : "bg-neutral-soft text-muted"
+                        }`}
+                      >
+                        {a.status.replace("_", " ")}
+                      </span>
+                    </div>
+                    {a.next_step && <p className="mt-0.5 text-muted">Next step: {a.next_step}</p>}
+                    {a.blockers && <p className="mt-0.5 text-warning">Blocked: {a.blockers}</p>}
+                    {a.deliverable_note && <p className="mt-0.5 text-muted">Delivered: {a.deliverable_note}</p>}
+                    {a.completion_evidence && <p className="mt-0.5 text-positive-ink">Proof: {a.completion_evidence}</p>}
                   </li>
                 ))}
               </ul>

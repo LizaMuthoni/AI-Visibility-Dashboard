@@ -2,10 +2,11 @@
 // Slack is a real OAuth 2.0 connection - it needs an app registered on
 // Slack's developer console (Client ID/Secret + this app's callback URL
 // added as an allowed redirect URI).
-// Claude and Codex are model families this dashboard's chat/draft features
-// can call, both now routed through the single OPENROUTER_API_KEY (see
-// lib/openrouter.ts) instead of separate Anthropic/OpenAI keys, so they
-// show a live "connected" status based on whether that key is configured.
+// ChatGPT and Claude are model families this dashboard's chat/draft features
+// can call, both routed through the single OPENROUTER_API_KEY (see
+// lib/openrouter.ts) instead of separate vendor keys, so they show a live
+// "connected" status based on whether that key is configured. ChatGPT is the
+// priority environment. v1 supports OpenRouter-hosted models only.
 // VS Code and MCP are both token-based (see TokenIntegrationConfig below) -
 // no external app registration needed. MCP's token is used as a Bearer
 // token by a client's own Claude Desktop/Claude.ai/ChatGPT connector/Cursor
@@ -13,7 +14,7 @@
 // the reverse of "AgentSq Sandbox" (which pushes a prompt out to their LLM).
 import { getEnv } from "./env";
 
-export type IntegrationProvider = "claude" | "codex" | "mcp" | "vscode" | "slack" | "google_sheets" | "own_llm" | "airtable";
+export type IntegrationProvider = "chatgpt" | "claude" | "mcp" | "vscode" | "slack" | "google_sheets" | "own_llm" | "airtable";
 
 interface BaseIntegrationConfig {
   id: IntegrationProvider;
@@ -66,25 +67,25 @@ export interface ApiKeyIntegrationConfig extends BaseIntegrationConfig {
 export type IntegrationConfig = OAuthIntegrationConfig | StatusIntegrationConfig | ApiKeyIntegrationConfig | TokenIntegrationConfig;
 
 export const INTEGRATIONS: Record<IntegrationProvider, IntegrationConfig> = {
+  chatgpt: {
+    id: "chatgpt",
+    kind: "status",
+    name: "ChatGPT",
+    description: "Priority environment. OpenAI GPT models, available via OpenRouter.",
+    statusEnv: "OPENROUTER_API_KEY",
+  },
   claude: {
     id: "claude",
     kind: "status",
     name: "Claude",
-    description: "Claude models, available via OpenRouter.",
-    statusEnv: "OPENROUTER_API_KEY",
-  },
-  codex: {
-    id: "codex",
-    kind: "status",
-    name: "Codex",
-    description: "OpenAI/Codex models, available via OpenRouter.",
+    description: "Anthropic Claude models, available via OpenRouter.",
     statusEnv: "OPENROUTER_API_KEY",
   },
   mcp: {
     id: "mcp",
     kind: "token",
     name: "MCP",
-    description: "Generate a token so your own Claude Desktop, Claude.ai, ChatGPT connector, or Cursor can query and act on this category's Agent Squared data directly.",
+    description: "Generate a token so your own Claude or ChatGPT assistant can query and act on this category's Agent Squared data through MCP.",
   },
   vscode: {
     id: "vscode",

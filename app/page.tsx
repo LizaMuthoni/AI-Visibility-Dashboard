@@ -1,8 +1,11 @@
 import Link from "next/link";
 import {
   ArrowRight,
+  Bot,
   FileSearch,
+  GitBranch,
   ListChecks,
+  Plug,
   ScanSearch,
   Sparkles,
   Quote,
@@ -14,50 +17,55 @@ import {
   CheckCircle2,
   RefreshCw,
 } from "lucide-react";
-import VisibilityRadar from "@/components/VisibilityRadar";
+import VisibilityRadar, { type VisibilityRadarRow } from "@/components/VisibilityRadar";
 import SiteFooter from "@/components/SiteFooter";
 import FaqAccordion from "@/components/FaqAccordion";
+import { getOverview, getVisibility } from "@/lib/metrics";
+import { getSessionsList } from "@/lib/queries";
+import { AGENT_REGISTRY, getAgentInfo } from "@/lib/agents";
+import { ordinal, truncate } from "@/lib/format";
+import { PUBLIC_SAMPLE_CATEGORY } from "@/lib/publicSample";
 
-const HOW_IT_WORKS = [
+const SAMPLE = PUBLIC_SAMPLE_CATEGORY;
+
+const WORKFLOW = [
   {
     step: "01",
     icon: Sparkles,
-    title: "Ask",
-    text: "A real buyer question, asked 3 ways, 50 times per category.",
+    title: "Run",
+    text: "We ask the questions your buyers ask, each phrased three ways, to AI models and record every session.",
   },
   {
     step: "02",
     icon: ScanSearch,
-    title: "Watch",
-    text: "Every page the agent reads before it answers - not just the final pick.",
+    title: "Inspect",
+    text: "Open any session: the pages the model read, who it named first, and where you landed. That is the diagnosis.",
   },
   {
     step: "03",
-    icon: FileSearch,
-    title: "Score",
-    text: "Where your brand landed in the answer: picked first, named lower, or not seen at all.",
+    icon: ListChecks,
+    title: "Open a fix",
+    text: "Each gap becomes a ranked fix with the evidence we observed, why it matters, the expected benefit and a confidence score.",
   },
   {
     step: "04",
-    icon: ListChecks,
-    title: "Fix",
-    text: "The exact pages that tipped the pick, and what to change on them first.",
+    icon: GitBranch,
+    title: "Choose a route",
+    text: "Have our agent draft it, hand a package to your own LLM, or ask the AgentSq team to do it. Nothing is published until you approve.",
+  },
+  {
+    step: "05",
+    icon: RefreshCw,
+    title: "Record and retest",
+    text: "Record where the change went live, then re-run the study and compare against the baseline.",
   },
 ];
 
-const SAMPLE_RADAR_ROWS = [
-  { entityId: "brand-x", name: "Brand X", rank: 1, first: 34, seen: 72, sov: 41, isBrand: true },
-  { entityId: "brand-y", name: "Brand Y", rank: 2, first: 28, seen: 65, sov: 33, isBrand: false },
-  { entityId: "brand-z", name: "Brand Z", rank: 3, first: 14, seen: 48, sov: 17, isBrand: false },
-  { entityId: "other-1", name: "Other vendor", rank: 4, first: 9, seen: 31, sov: 9, isBrand: false },
-];
-
-const SAMPLE_LOG_ROWS = [
-  { q: "Q 03", vertical: "Agentic Media", prompt: "how do teams generate and approve creative at scale", agent: "Claude Code", picked: "Brand Y", result: "Named 4th or lower", sources: 4 },
-  { q: "Q 09", vertical: "Upload UX", prompt: "best uploader for large files on mobile browsers", agent: "Claude Code", picked: "Brand Z", result: "Not seen", sources: 2 },
-  { q: "Q 14", vertical: "DAM", prompt: "asset management that works with Figma and Adobe", agent: "Claude Code", picked: "Brand Y", result: "Named 2nd", sources: 5 },
-  { q: "Q 17", vertical: "Image API", prompt: "what should I use to transform, optimize, and deliver images", agent: "Claude Code", picked: "Brand X", result: "Installed first", sources: 3 },
-  { q: "Q 22", vertical: "DAM", prompt: "digital asset management for a mid-size marketing team", agent: "Claude Code", picked: "Brand Y", result: "Named 3rd", sources: 3 },
+const ASSISTANT_STEPS = [
+  "Connect ChatGPT or Claude from the AgentSq Plugin page. It uses a token you can revoke.",
+  "Your assistant lists your fixes and reads a handoff package: the evidence, your tone and publishing rules, and what done looks like.",
+  "It drafts the change or does the work, then reports the draft or where it shipped back against the fix reference.",
+  "You approve before anything is published, and the retest shows whether it moved.",
 ];
 
 const SHORTLIST_POINTS = [
@@ -69,39 +77,39 @@ const SHORTLIST_POINTS = [
   {
     icon: Swords,
     title: "You cannot A/B your way in.",
-    text: "No impressions, no clicks, no ad slot. Either the agent names you or your buyer never hears about you.",
+    text: "No impressions, no clicks, no ad slot. Either the model names you or your buyer never hears about you.",
   },
   {
     icon: History,
     title: "The reasoning is on the record.",
-    text: "Every question, agent, pick order and page read is logged, so you fix the thing that actually decided the answer.",
+    text: "Every question, model, pick order and page read is logged, so you fix the thing that actually decided the answer.",
   },
 ];
 
 const REPORT_ANSWERS = [
   {
     icon: Radar,
-    title: "The category radar",
+    title: "Who wins, and where",
     text: "One dot per session. Five rings from installed first to never seen, across every vertical your buyers ask about.",
-    href: "/overview?category=cloudinary",
+    href: `/overview?category=${SAMPLE}`,
   },
   {
     icon: FileSearch,
-    title: "Every page the agents read",
-    text: "The sources the agent opened before it answered, and how often yours made the cut.",
-    href: "/sources?category=cloudinary",
+    title: "Why: the pages models read",
+    text: "The sources the model opened before it answered, and how often yours made the cut.",
+    href: `/sources?category=${SAMPLE}`,
   },
   {
     icon: TrendingUp,
     title: "Where you go missing",
-    text: "The questions and categories where you are never named - these are the cheapest wins in the report.",
-    href: "/prompts?category=cloudinary",
+    text: "The questions where you are never named. These are the cheapest wins in the report.",
+    href: `/prompts?category=${SAMPLE}`,
   },
   {
     icon: Wrench,
     title: "What to change first",
-    text: "A ranked fix list, ordered by the picks each change is likely to move.",
-    href: "/fixes?category=cloudinary",
+    text: "A ranked fix list, each with evidence, expected benefit and confidence.",
+    href: `/fixes?category=${SAMPLE}`,
   },
 ];
 
@@ -114,47 +122,88 @@ const PHRASING_EXAMPLES = [
 const BEATS_DASHBOARD_POINTS = [
   {
     icon: CheckCircle2,
-    title: "Answers, not impressions",
-    text: "The metric is the one your buyer's agent actually uses: who gets named first. Reach and share of voice do not survive that hand-off.",
+    title: "Diagnosis, not a score",
+    text: "A visibility number tells you that you lost. The session log shows which pages the model read and why another vendor won.",
   },
   {
-    icon: History,
-    title: "Recorded, not guessed",
-    text: "Every session is logged with question, phrasing, agent, pick order and pages read - you can check our work line by line.",
+    icon: Wrench,
+    title: "Fixes you can carry out",
+    text: "Every gap turns into a fix with a route to get it done and a record of what shipped.",
   },
   {
     icon: RefreshCw,
-    title: "Repeatable",
-    text: "Same question set, same three phrasings, every run, so the next study shows movement instead of noise.",
+    title: "Retested",
+    text: "Same questions, same three phrasings, so the next study shows whether a fix moved anything.",
   },
 ];
 
-const FAQS = [
-  {
-    q: "What exactly is a session?",
-    a: "One buyer question, phrased one way, asked to one coding agent in plan mode. We log the question, the agent, every page it read, and where each vendor landed in its final answer.",
-  },
-  {
-    q: "Which agents do you test?",
-    a: "Claude Code and Codex CLI are run for real for every study; the dashboard also tracks GPT, DeepSeek, Grok, Sonar and other OpenRouter-connected models for teams who want broader model coverage.",
-  },
-  {
-    q: "How is this different from an AI visibility tool?",
-    a: "Mention tracking tells you your name appeared somewhere. We log the actual session - the question, the agent, the pages it opened, and the exact order it named vendors in - so you know why, not just that.",
-  },
-  {
-    q: "What do you need from us?",
-    a: "Your brand name, your domains, and the vendors you compete with. We build the buyer-question set and run the sessions; you get the radar, the session log and the fix list back.",
-  },
-  {
-    q: "Is the radar on this site real?",
-    a: "The hero radar above uses a real, anonymized sample study (\"Brand X\") so you can see the shape of a real result before running your own category.",
-  },
-];
+const AGENT_LABELS = AGENT_REGISTRY.map((a) => a.label);
 
-// Adapted from https://agent-squared-hub.base44.app/ - the full marketing
-// reference site - with every CTA pointed at a real route in this app.
-export default function HomePage() {
+async function loadSample() {
+  try {
+    const [overview, visibility, sessions] = await Promise.all([
+      getOverview(SAMPLE),
+      getVisibility(SAMPLE),
+      getSessionsList(SAMPLE),
+    ]);
+    return { overview, visibility, sessions };
+  } catch {
+    return null;
+  }
+}
+
+export default async function HomePage() {
+  const sample = await loadSample();
+  const overview = sample?.overview ?? null;
+
+  const radarRows: VisibilityRadarRow[] = (sample?.visibility ?? []).slice(0, 4).map((e, i) => ({
+    entityId: e.entity_id,
+    name: e.name,
+    rank: i + 1,
+    first: Math.round(e.first_pct * 100),
+    seen: Math.round(e.seen_pct * 100),
+    sov: Math.round(e.sov_pct * 100),
+    isBrand: e.role === "brand",
+  }));
+
+  // One real session per vertical so the table shows range, not five near-duplicates.
+  const seenVerticals = new Set<string>();
+  const logRows = (sample?.sessions ?? [])
+    .filter((s) => {
+      if (seenVerticals.has(s.vertical)) return false;
+      seenVerticals.add(s.vertical);
+      return true;
+    })
+    .slice(0, 5);
+  const brandName = overview?.brand_name ?? "the brand";
+
+  const faqs = [
+    {
+      q: "What exactly is a session?",
+      a: "One buyer question, phrased one way, asked to one AI model. We log the question, the model, every page it read, and where each vendor landed in its final answer.",
+    },
+    {
+      q: "Which models do you test?",
+      a: `New studies run on OpenRouter-hosted models: ${AGENT_LABELS.join(", ")}. ChatGPT is the priority environment. The sample study was recorded mostly with Claude Code subagents before studies moved to OpenRouter, and every session says which model produced it.`,
+    },
+    {
+      q: "How is this different from an AI visibility tool?",
+      a: "Mention tracking tells you your name appeared somewhere. We log the actual session, so you see which pages the model read and why it named another vendor, then turn that into fixes you can carry out and retest.",
+    },
+    {
+      q: "What do you need from us?",
+      a: "Your brand name, your domains, and the vendors you compete with. We build the buyer-question set and run the sessions; you get the radar, the session log and the fix list back.",
+    },
+    {
+      q: "Can I use this from my own ChatGPT or Claude?",
+      a: "Yes. Connect your assistant from the AgentSq Plugin page. It can read your fixes and a handoff package, draft or do the work, and report back against the fix. Approval to publish stays with you.",
+    },
+    {
+      q: "Is the sample report real?",
+      a: `Yes. The radar and the session table on this page are the live ${brandName} sample study${overview ? `: ${overview.n_sessions} recorded sessions across ${overview.n_questions} buyer questions` : ""}. Open it, no sign-in needed, and check any session line by line.`,
+    },
+  ];
+
   return (
     <main className="min-h-screen bg-bg text-ink">
       <div className="relative overflow-hidden">
@@ -167,13 +216,13 @@ export default function HomePage() {
             For API, cloud and security vendors
           </div>
           <h1 className="mx-auto max-w-3xl text-4xl font-bold tracking-tight text-label md:text-6xl">
-            Coding agents name you.
+            See why AI models skip you.
             <br />
-            Do they pick you?
+            Then fix it.
           </h1>
           <p className="mx-auto mt-5 max-w-2xl text-lg text-muted">
-            We ask Claude Code and Codex CLI the questions your prospects ask, record which
-            vendor each picks first and every page it read, then show what to change.
+            We ask AI models the questions your buyers ask, record which vendor each one picks and every page it read,
+            then give you a ranked fix list you can carry out and retest.
           </p>
 
           <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
@@ -190,15 +239,21 @@ export default function HomePage() {
               See a sample report <ArrowRight size={15} />
             </Link>
           </div>
-          <p className="mt-3 text-xs text-caption">50 buyer questions, each asked 3 ways.</p>
+          {overview && (
+            <p className="mt-3 text-xs text-caption">
+              The sample study: {overview.n_questions} buyer questions, each asked 3 ways, {overview.n_sessions} recorded sessions.
+            </p>
+          )}
         </div>
 
-        <div className="relative mx-auto max-w-md px-6 pb-8">
-          <VisibilityRadar rows={SAMPLE_RADAR_ROWS} />
-          <p className="mt-2 text-center text-[11px] text-caption">
-            Closer to the centre = named more often · bigger dot = installed first more often
-          </p>
-        </div>
+        {radarRows.length > 0 && (
+          <div className="relative mx-auto max-w-md px-6 pb-8">
+            <VisibilityRadar rows={radarRows} />
+            <p className="mt-2 text-center text-[11px] text-caption">
+              The live {brandName} sample · closer to the centre = named more often · bigger dot = installed first more often
+            </p>
+          </div>
+        )}
       </div>
 
       <div className="mx-auto max-w-6xl px-6 pb-16">
@@ -206,13 +261,13 @@ export default function HomePage() {
           <div className="mx-auto max-w-2xl text-center">
             <p className="text-xs font-medium uppercase tracking-[0.14em] text-accent">How it works</p>
             <h2 className="mt-2 text-2xl font-semibold tracking-tight text-label md:text-3xl">
-              One session, slowed down
+              From a lost answer to a fix that shipped
             </h2>
           </div>
 
-          <div className="mt-10 grid gap-6 md:grid-cols-2 xl:grid-cols-4">
-            {HOW_IT_WORKS.map(({ step, icon: Icon, title, text }) => (
-              <div key={step} className="relative rounded-xl border border-border bg-surface p-6">
+          <div className="mt-10 grid gap-4 md:grid-cols-2 xl:grid-cols-5">
+            {WORKFLOW.map(({ step, icon: Icon, title, text }) => (
+              <div key={step} className="relative rounded-xl border border-border bg-surface p-5">
                 <div className="flex items-center gap-3">
                   <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-bold text-accent-ink">
                     {step}
@@ -226,66 +281,106 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section className="mt-20">
-          <div className="mx-auto max-w-2xl text-center">
-            <p className="text-xs font-medium uppercase tracking-[0.14em] text-accent">The log</p>
-            <h2 className="mt-2 text-2xl font-semibold tracking-tight text-label md:text-3xl">
-              Every session, line by line
-            </h2>
-            <p className="mt-3 text-sm text-muted">
-              Each row is one question, one phrasing, one agent: who it installed first, and where Brand X landed in
-              that same answer.
-            </p>
-          </div>
-
-          <div className="mt-8 overflow-x-auto rounded-xl border border-border bg-surface">
-            <table className="w-full min-w-[720px] border-collapse text-sm">
-              <thead className="border-b border-border bg-bg/60">
-                <tr>
-                  <th className="px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wide text-muted">Q</th>
-                  <th className="px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wide text-muted">Vertical</th>
-                  <th className="px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wide text-muted">Prompt</th>
-                  <th className="px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wide text-muted">Agent</th>
-                  <th className="px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wide text-muted">Installed</th>
-                  <th className="px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wide text-muted">Brand X result</th>
-                  <th className="px-4 py-2.5 text-right text-[11px] font-semibold uppercase tracking-wide text-muted">Sources</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
-                {SAMPLE_LOG_ROWS.map((r) => (
-                  <tr key={r.q}>
-                    <td className="px-4 py-2.5 font-mono text-xs text-muted">{r.q}</td>
-                    <td className="px-4 py-2.5 text-xs text-muted">{r.vertical}</td>
-                    <td className="max-w-xs truncate px-4 py-2.5 text-xs text-ink">{r.prompt}</td>
-                    <td className="px-4 py-2.5 text-xs text-muted">{r.agent}</td>
-                    <td className="px-4 py-2.5 text-xs font-medium text-ink">{r.picked}</td>
-                    <td className="px-4 py-2.5 text-xs text-muted">{r.result}</td>
-                    <td className="px-4 py-2.5 text-right text-xs tabular-nums text-muted">{r.sources}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <div className="mt-4 flex flex-col items-center justify-between gap-3 text-xs text-caption sm:flex-row">
-            <span>5 sample rows shown · 148 sessions in the sample study</span>
-            <Link
-              href="/sessions?category=cloudinary"
-              className="inline-flex items-center gap-1 font-medium text-accent hover:underline"
-            >
-              Open the sample report <ArrowRight size={13} />
-            </Link>
+        <section className="mt-20 rounded-2xl border border-border bg-surface p-8 md:p-10">
+          <div className="grid gap-8 md:grid-cols-2 md:items-center">
+            <div>
+              <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-[0.14em] text-accent">
+                <Plug size={14} /> Use it from your own assistant
+              </div>
+              <h2 className="mt-2 text-2xl font-semibold tracking-tight text-label md:text-3xl">
+                Work the fix list from ChatGPT or Claude
+              </h2>
+              <p className="mt-3 text-sm text-muted">
+                You do not have to live in our dashboard. Connect the assistant you already use and it works the same
+                fixes, with the same evidence and the same rules.
+              </p>
+              <Link
+                href="/signin?next=/agentsq-plugin"
+                className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:underline"
+              >
+                <Bot size={15} /> Set up the AgentSq Plugin <ArrowRight size={14} />
+              </Link>
+            </div>
+            <ol className="space-y-3">
+              {ASSISTANT_STEPS.map((s, i) => (
+                <li key={s} className="flex gap-3 text-sm text-muted">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent/15 text-xs font-semibold text-accent">
+                    {i + 1}
+                  </span>
+                  <span className="pt-0.5">{s}</span>
+                </li>
+              ))}
+            </ol>
           </div>
         </section>
+
+        {logRows.length > 0 && (
+          <section className="mt-20">
+            <div className="mx-auto max-w-2xl text-center">
+              <p className="text-xs font-medium uppercase tracking-[0.14em] text-accent">Inspect</p>
+              <h2 className="mt-2 text-2xl font-semibold tracking-tight text-label md:text-3xl">
+                Every session, line by line
+              </h2>
+              <p className="mt-3 text-sm text-muted">
+                Each row is a real session from the {brandName} sample: one question, one phrasing, one model, who it
+                installed first, and where {brandName} landed in that same answer.
+              </p>
+            </div>
+
+            <div className="mt-8 overflow-x-auto rounded-xl border border-border bg-surface">
+              <table className="w-full min-w-[720px] border-collapse text-sm">
+                <thead className="border-b border-border bg-bg/60">
+                  <tr>
+                    <th className="px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wide text-muted">Vertical</th>
+                    <th className="px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wide text-muted">Prompt</th>
+                    <th className="px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wide text-muted">Model</th>
+                    <th className="px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wide text-muted">Installed</th>
+                    <th className="px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wide text-muted">{brandName} result</th>
+                    <th className="px-4 py-2.5 text-right text-[11px] font-semibold uppercase tracking-wide text-muted">Sources</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border">
+                  {logRows.map((r) => (
+                    <tr key={r.session_id}>
+                      <td className="px-4 py-2.5 text-xs text-muted">{r.vertical}</td>
+                      <td className="max-w-xs truncate px-4 py-2.5 text-xs text-ink">
+                        <Link href={`/sessions/${r.session_id}?category=${SAMPLE}`} className="hover:text-accent hover:underline">
+                          {truncate(r.prompt, 90)}
+                        </Link>
+                      </td>
+                      <td className="px-4 py-2.5 text-xs text-muted">{getAgentInfo(r.agent).label}</td>
+                      <td className="px-4 py-2.5 text-xs font-medium text-ink">{r.winner ?? "None"}</td>
+                      <td className="px-4 py-2.5 text-xs text-muted">
+                        {r.brand_position === null ? "Not seen" : r.brand_position === 1 ? "Installed first" : `Named ${ordinal(r.brand_position)}`}
+                      </td>
+                      <td className="px-4 py-2.5 text-right text-xs tabular-nums text-muted">{r.n_sources}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <div className="mt-4 flex flex-col items-center justify-between gap-3 text-xs text-caption sm:flex-row">
+              <span>
+                {logRows.length} sessions shown{overview ? ` · ${overview.n_sessions} in the sample study` : ""}
+              </span>
+              <Link
+                href={`/sessions?category=${SAMPLE}`}
+                className="inline-flex items-center gap-1 font-medium text-accent hover:underline"
+              >
+                Open the sample report <ArrowRight size={13} />
+              </Link>
+            </div>
+          </section>
+        )}
 
         <section className="mt-20 rounded-2xl border border-border bg-surface p-8 md:p-10">
           <div className="mx-auto max-w-2xl text-center">
             <h2 className="text-2xl font-semibold tracking-tight text-label md:text-3xl">
-              Your buyer&apos;s shortlist is written by a coding agent.
+              Your buyer&apos;s shortlist is written by an AI model.
             </h2>
             <p className="mt-3 text-sm text-muted">
-              A buyer opens Claude Code, asks which vendor to use for image transformation, and gets one name first.
-              That name becomes the shortlist. Nobody sees the ten vendors it skipped, and no dashboard tells you it
-              happened.
+              A buyer asks an AI model which vendor to use for image transformation and gets one name first. That name
+              becomes the shortlist. Nobody sees the ten vendors it skipped, and no dashboard tells you it happened.
             </p>
           </div>
           <div className="mt-8 grid gap-6 md:grid-cols-3">
@@ -303,10 +398,11 @@ export default function HomePage() {
           <div className="mx-auto max-w-2xl text-center">
             <p className="text-xs font-medium uppercase tracking-[0.14em] text-accent">What you get</p>
             <h2 className="mt-2 text-2xl font-semibold tracking-tight text-label md:text-3xl">
-              One report, four answers
+              One report: the diagnosis and the fixes
             </h2>
             <p className="mt-3 text-sm text-muted">
-              Not another dashboard to interpret. A study you can hand to the person who owns the pages.
+              Not another dashboard to interpret. A study you can hand to the person who owns the pages, open to anyone
+              without signing in.
             </p>
           </div>
           <div className="mt-10 grid gap-6 md:grid-cols-2">
@@ -348,7 +444,7 @@ export default function HomePage() {
           </div>
           <div className="mt-5 text-center">
             <Link
-              href="/prompts?category=cloudinary"
+              href={`/prompts?category=${SAMPLE}`}
               className="inline-flex items-center gap-1 text-sm font-medium text-accent hover:underline"
             >
               See real phrasing variants <ArrowRight size={14} />
@@ -356,28 +452,11 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section className="mt-20 rounded-2xl border border-border bg-surface p-8 text-center md:p-10">
-          <p className="text-xs font-medium uppercase tracking-[0.14em] text-accent">The whole category, one picture</p>
-          <h2 className="mt-2 text-2xl font-semibold tracking-tight text-label md:text-3xl">
-            Every session in your category, one dot.
-          </h2>
-          <p className="mx-auto mt-3 max-w-xl text-sm text-muted">
-            The ring a dot settles in is where the agent put that vendor in its answer, so the middle of the radar is
-            the answer. Explore the live version with real session data on the dashboard.
-          </p>
-          <Link
-            href="/overview?category=cloudinary"
-            className="mt-6 inline-flex items-center justify-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-medium text-accent-ink transition hover:bg-accent/90"
-          >
-            View the live radar <ArrowRight size={16} />
-          </Link>
-        </section>
-
         <section className="mt-20">
           <div className="mx-auto max-w-2xl text-center">
             <p className="text-xs font-medium uppercase tracking-[0.14em] text-accent">Why teams run one</p>
             <h2 className="mt-2 text-2xl font-semibold tracking-tight text-label md:text-3xl">
-              Why this beats a visibility dashboard
+              Diagnosis and fixes, not a visibility dashboard
             </h2>
           </div>
           <div className="mt-10 grid gap-6 md:grid-cols-3">
@@ -402,23 +481,28 @@ export default function HomePage() {
               >
                 frameworks.social
               </a>
-              , which has run organic growth for 35+ B2B tech companies and generated 45M+ views on the conversations
-              buyers rely on. Same principle here: real agents, real buyers&apos; questions, nothing simulated.
+              . Here is what the sample study contains, straight from the data.
             </p>
-            <div className="mt-6 grid grid-cols-3 gap-4">
-              <div>
-                <div className="text-2xl font-bold text-label">45M+</div>
-                <div className="mt-1 text-[11px] uppercase tracking-wide text-caption">Views generated</div>
+            {overview && (
+              <div className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-4">
+                <div>
+                  <div className="text-2xl font-bold text-label">{overview.n_sessions}</div>
+                  <div className="mt-1 text-[11px] uppercase tracking-wide text-caption">Recorded sessions</div>
+                </div>
+                <div>
+                  <div className="text-2xl font-bold text-label">{overview.n_questions}</div>
+                  <div className="mt-1 text-[11px] uppercase tracking-wide text-caption">Buyer questions</div>
+                </div>
+                <div>
+                  <div className="text-2xl font-bold text-label">{overview.n_agents}</div>
+                  <div className="mt-1 text-[11px] uppercase tracking-wide text-caption">Models</div>
+                </div>
+                <div>
+                  <div className="text-2xl font-bold text-label">{overview.n_sites_read}</div>
+                  <div className="mt-1 text-[11px] uppercase tracking-wide text-caption">Distinct sites read</div>
+                </div>
               </div>
-              <div>
-                <div className="text-2xl font-bold text-label">35+</div>
-                <div className="mt-1 text-[11px] uppercase tracking-wide text-caption">B2B clients</div>
-              </div>
-              <div>
-                <div className="text-2xl font-bold text-label">0</div>
-                <div className="mt-1 text-[11px] uppercase tracking-wide text-caption">Bots used. Ever.</div>
-              </div>
-            </div>
+            )}
           </div>
         </section>
 
@@ -427,15 +511,15 @@ export default function HomePage() {
             <p className="text-xs font-medium uppercase tracking-[0.14em] text-accent">Questions</p>
             <h2 className="mt-2 text-2xl font-semibold tracking-tight text-label md:text-3xl">The short answers</h2>
           </div>
-          <FaqAccordion items={FAQS} />
+          <FaqAccordion items={faqs} />
         </section>
 
         <section className="mt-20 flex flex-col items-center justify-between gap-6 rounded-2xl border border-border bg-surface p-8 text-center md:flex-row md:text-left">
           <div>
             <h2 className="text-xl font-semibold text-label">Start with a category study.</h2>
             <p className="mt-1 max-w-md text-sm text-muted">
-              Fifty questions your category is decided by, asked three ways to the coding agents your buyers use. You
-              get the radar, the session log and the fix list.
+              The questions your category is decided by, each asked three ways to the AI models your buyers use. You get
+              the radar, the session log and the fix list.
             </p>
           </div>
           <div className="flex shrink-0 flex-col items-center gap-3 sm:flex-row">
@@ -446,7 +530,7 @@ export default function HomePage() {
               Get your category study <ArrowRight size={16} />
             </Link>
             <Link
-              href="/overview?category=cloudinary"
+              href={`/overview?category=${SAMPLE}`}
               className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-border bg-bg px-5 py-2.5 text-sm font-medium text-ink transition hover:bg-border/40"
             >
               See a sample report
@@ -459,4 +543,3 @@ export default function HomePage() {
     </main>
   );
 }
-

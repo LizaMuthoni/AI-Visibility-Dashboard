@@ -1001,3 +1001,29 @@ ALTER TABLE fix_drafts ENABLE ROW LEVEL SECURITY;
 -- Customer constraints on what may be published (legal review, claims that
 -- must not be made, etc.) - injected into every draft prompt.
 ALTER TABLE category_preferences ADD COLUMN IF NOT EXISTS publishing_constraints TEXT;
+
+
+-- ---------------------------------------------------------------------------
+-- Confidence override, draft approval mode and richer activation tickets.
+-- The app degrades gracefully without these (calculated confidence only,
+-- approval limited to the customer's own users, tickets without the extra
+-- fields), so applying them turns the features on rather than fixing errors.
+-- ---------------------------------------------------------------------------
+
+-- A person's override of the calculated confidence score, kept on fix_status
+-- so it survives ingests (which delete and reinsert `fixes`).
+ALTER TABLE fix_status ADD COLUMN IF NOT EXISTS confidence_override INTEGER CHECK (confidence_override BETWEEN 0 AND 100);
+ALTER TABLE fix_status ADD COLUMN IF NOT EXISTS confidence_override_note TEXT;
+
+-- Who may approve a fix draft for publishing: the customer's own users, or
+-- also the AgentSq team on their behalf.
+ALTER TABLE category_preferences ADD COLUMN IF NOT EXISTS approval_mode TEXT NOT NULL DEFAULT 'customer'
+  CHECK (approval_mode IN ('customer', 'agentsq_team'));
+
+-- Activation tickets carry the evidence and prior attempts from the moment
+-- they are raised; the team records blockers, next step and completion proof.
+ALTER TABLE activation_requests ADD COLUMN IF NOT EXISTS evidence TEXT;
+ALTER TABLE activation_requests ADD COLUMN IF NOT EXISTS prior_attempts TEXT;
+ALTER TABLE activation_requests ADD COLUMN IF NOT EXISTS blockers TEXT;
+ALTER TABLE activation_requests ADD COLUMN IF NOT EXISTS next_step TEXT;
+ALTER TABLE activation_requests ADD COLUMN IF NOT EXISTS completion_evidence TEXT;

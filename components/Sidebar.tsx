@@ -23,6 +23,7 @@ import {
   ExternalLink,
   Plug,
   GitBranch,
+  LifeBuoy,
   CircleCheckBig,
 } from "lucide-react";
 import type { AuthSession } from "@/lib/auth/types";
@@ -220,6 +221,16 @@ export default function Sidebar({ categories, session }: { categories: SidebarCa
           {refreshing ? "Refreshing…" : "Refresh data"}
         </button>
         {refreshMsg && <div className="mt-2 text-[11px] leading-snug text-muted">{refreshMsg}</div>}
+
+        {(session?.role === "admin" || session?.role === "team") && (
+          <Link
+            href="/activation"
+            className="mt-2 flex w-full items-center justify-center gap-2 rounded-md border border-border bg-bg px-3 py-2 text-xs font-medium text-ink transition-colors hover:bg-border/40"
+          >
+            <LifeBuoy size={13} />
+            Activation queue
+          </Link>
+        )}
 
         {session?.role === "admin" && (
           <div className="mt-2 space-y-1.5">

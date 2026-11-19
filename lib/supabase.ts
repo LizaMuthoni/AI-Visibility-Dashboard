@@ -1206,6 +1206,29 @@ export async function setFixOwner(category: string, fixTitle: string, ownerId: s
   if (error) throw new Error(`Failed to set fix owner: ${error.message}`);
 }
 
+/** A person's override of the calculated confidence score (lib/fixEvidence.ts);
+ *  score null clears it. Needs the confidence_override migration. */
+export async function setFixConfidenceOverride(
+  category: string,
+  fixTitle: string,
+  score: number | null,
+  note: string | null
+): Promise<void> {
+  const { error } = await supabase
+    .from("fix_status")
+    .upsert(
+      { category, fix_title: fixTitle, confidence_override: score, confidence_override_note: score === null ? null : note },
+      { onConflict: "category,fix_title" }
+    );
+  if (error) {
+    throw new Error(
+      /confidence_override/.test(error.message)
+        ? "Confidence overrides need the latest database migration to be applied."
+        : `Failed to set confidence override: ${error.message}`
+    );
+  }
+}
+
 /** Records which of the three execution routes a fix is being worked
  *  through - distinct from `status` so analytics can answer "how many
  *  fixes chose each route" without that choice being implicit. */
@@ -1245,12 +1268,25 @@ export interface ActivationRequest {
   status: ActivationStatus;
   owner_id: string | null;
   deliverable_note: string | null;
+  /** Observed evidence and what was already tried, captured when the request was made. */
+  evidence: string | null;
+  prior_attempts: string | null;
+  blockers: string | null;
+  next_step: string | null;
+  /** Proof the team's deliverable is live (a URL, PR or commit), required to resolve. */
+  completion_evidence: string | null;
   created_at: string;
   updated_at: string;
   resolved_at: string | null;
 }
 
 const URGENCY_RANK: Record<"low" | "medium" | "high", number> = { low: 0, medium: 1, high: 2 };
+
+const ACTIVATION_EXTRA_COLUMNS = ["evidence", "prior_attempts", "blockers", "next_step", "completion_evidence"];
+
+function mentionsExtraActivationColumn(message: string | undefined): boolean {
+  return !!message && ACTIVATION_EXTRA_COLUMNS.some((c) => message.includes(c));
+}
 
 /** Idempotent on purpose: repeating "Call in the cavalry" on a fix that
  *  already has an open or in_progress ticket updates that same ticket
@@ -1263,6 +1299,8 @@ export async function createActivationRequest(input: {
   requesterEmail?: string;
   urgency: "low" | "medium" | "high";
   message?: string;
+  evidence?: string;
+  priorAttempts?: string;
 }): Promise<number> {
   const { data: existing } = await supabase
     .from("activation_requests")
@@ -1274,31 +1312,36 @@ export async function createActivationRequest(input: {
     .limit(1)
     .maybeSingle();
 
+  const extras: Record<string, unknown> = {};
+  if (input.evidence) extras.evidence = input.evidence;
+  if (input.priorAttempts) extras.prior_attempts = input.priorAttempts;
+
   if (existing) {
     const mergedUrgency = URGENCY_RANK[input.urgency] > URGENCY_RANK[existing.urgency as "low" | "medium" | "high"] ? input.urgency : existing.urgency;
     const mergedMessage = input.message
       ? [existing.message, input.message].filter(Boolean).join("\n---\n")
       : existing.message;
-    const { error } = await supabase
-      .from("activation_requests")
-      .update({ urgency: mergedUrgency, message: mergedMessage, updated_at: new Date().toISOString() })
-      .eq("id", existing.id);
+    const base = { urgency: mergedUrgency, message: mergedMessage, updated_at: new Date().toISOString() };
+    let { error } = await supabase.from("activation_requests").update({ ...base, ...extras }).eq("id", existing.id);
+    if (error && mentionsExtraActivationColumn(error.message)) {
+      ({ error } = await supabase.from("activation_requests").update(base).eq("id", existing.id));
+    }
     if (error) throw new Error(`Failed to update existing activation request: ${error.message}`);
     return existing.id as number;
   }
 
-  const { data, error } = await supabase
-    .from("activation_requests")
-    .insert({
-      category: input.category,
-      fix_title: input.fixTitle,
-      requester_email: input.requesterEmail || null,
-      urgency: input.urgency,
-      message: input.message || null,
-    })
-    .select("id")
-    .single();
-  if (error) throw new Error(`Failed to create activation request: ${error.message}`);
+  const baseRow = {
+    category: input.category,
+    fix_title: input.fixTitle,
+    requester_email: input.requesterEmail || null,
+    urgency: input.urgency,
+    message: input.message || null,
+  };
+  let { data, error } = await supabase.from("activation_requests").insert({ ...baseRow, ...extras }).select("id").single();
+  if (error && mentionsExtraActivationColumn(error.message)) {
+    ({ data, error } = await supabase.from("activation_requests").insert(baseRow).select("id").single());
+  }
+  if (error || !data) throw new Error(`Failed to create activation request: ${error?.message}`);
   await setFixExecutionRoute(input.category, input.fixTitle, "activation");
   return data.id as number;
 }
@@ -1313,8 +1356,15 @@ export async function listActivationRequests(category: string, fixTitle?: string
 
 export async function updateActivationRequest(
   id: number,
-  updates: { status?: ActivationStatus; ownerId?: string | null; deliverableNote?: string }
-): Promise<void> {
+  updates: {
+    status?: ActivationStatus;
+    ownerId?: string | null;
+    deliverableNote?: string;
+    blockers?: string;
+    nextStep?: string;
+    completionEvidence?: string;
+  }
+): Promise<ActivationRequest> {
   const update: Record<string, unknown> = { updated_at: new Date().toISOString() };
   if (updates.status) {
     update.status = updates.status;
@@ -1322,8 +1372,50 @@ export async function updateActivationRequest(
   }
   if (updates.ownerId !== undefined) update.owner_id = updates.ownerId;
   if (updates.deliverableNote !== undefined) update.deliverable_note = updates.deliverableNote;
-  const { error } = await supabase.from("activation_requests").update(update).eq("id", id);
-  if (error) throw new Error(`Failed to update activation request: ${error.message}`);
+  if (updates.blockers !== undefined) update.blockers = updates.blockers || null;
+  if (updates.nextStep !== undefined) update.next_step = updates.nextStep || null;
+  if (updates.completionEvidence !== undefined) update.completion_evidence = updates.completionEvidence || null;
+  const { data, error } = await supabase.from("activation_requests").update(update).eq("id", id).select("*").single();
+  if (error || !data) {
+    throw new Error(
+      mentionsExtraActivationColumn(error?.message)
+        ? "Blockers, next step and completion evidence need the latest database migration to be applied."
+        : `Failed to update activation request: ${error?.message}`
+    );
+  }
+  const request = data as ActivationRequest;
+  // A resolved ticket with proof the deliverable is live means the change is done.
+  if (updates.status === "resolved" && request.completion_evidence) {
+    await setFixChangeState(request.category, request.fix_title, "implemented");
+  }
+  return request;
+}
+
+export async function getActivationRequest(id: number): Promise<ActivationRequest | null> {
+  const { data, error } = await supabase.from("activation_requests").select("*").eq("id", id).maybeSingle();
+  if (error) throw new Error(`Failed to load activation request: ${error.message}`);
+  return (data as ActivationRequest | null) ?? null;
+}
+
+/** Every ticket across customers for the team's queue, open work first. */
+export async function listActivationQueue(): Promise<(ActivationRequest & { brand: string })[]> {
+  const { data, error } = await supabase
+    .from("activation_requests")
+    .select("*")
+    .order("created_at", { ascending: false })
+    .limit(300);
+  if (error) throw new Error(`Failed to load the activation queue: ${error.message}`);
+  const rows = (data ?? []) as ActivationRequest[];
+  const slugs = [...new Set(rows.map((r) => r.category))];
+  const brands = new Map<string, string>();
+  if (slugs.length > 0) {
+    const { data: cats } = await supabase.from("categories").select("slug, brand").in("slug", slugs);
+    for (const c of cats ?? []) brands.set(c.slug as string, c.brand as string);
+  }
+  const rank = { open: 0, in_progress: 1, resolved: 2 } as const;
+  return rows
+    .map((r) => ({ ...r, brand: brands.get(r.category) ?? r.category }))
+    .sort((a, b) => rank[a.status] - rank[b.status]);
 }
 
 // ---------------------------------------------------------------------------
@@ -1529,6 +1621,10 @@ export async function getDashboardPinCategory(id: string): Promise<string | null
 // Context Manager folds into every system prompt for a category.
 // ---------------------------------------------------------------------------
 
+/** Who may approve a fix draft for publishing: the customer's own users
+ *  (default), or also the AgentSq team on the customer's behalf. */
+export type ApprovalMode = "customer" | "agentsq_team";
+
 export interface CategoryPreferences {
   tone: string | null;
   priority_competitors: string | null;
@@ -1536,31 +1632,39 @@ export interface CategoryPreferences {
   /** Rules on what may be published (claims to avoid, review requirements).
    *  Always null until the publishing_constraints migration is applied. */
   publishing_constraints: string | null;
+  /** Always "customer" until the approval_mode migration is applied. */
+  approval_mode: ApprovalMode;
   updated_at: string;
 }
 
-export async function getCategoryPreferences(category: string): Promise<CategoryPreferences | null> {
-  const full = await supabase
-    .from("category_preferences")
-    .select("tone, priority_competitors, notes, publishing_constraints, updated_at")
-    .eq("category", category)
-    .maybeSingle();
-  if (!full.error) return full.data ? (full.data as CategoryPreferences) : null;
+const PREFERENCE_SELECTS = [
+  "tone, priority_competitors, notes, publishing_constraints, approval_mode, updated_at",
+  "tone, priority_competitors, notes, publishing_constraints, updated_at",
+  "tone, priority_competitors, notes, updated_at",
+];
 
-  // publishing_constraints isn't migrated yet - fall back to the columns
-  // that exist so tone/competitors/notes keep working.
-  const base = await supabase
-    .from("category_preferences")
-    .select("tone, priority_competitors, notes, updated_at")
-    .eq("category", category)
-    .maybeSingle();
-  if (base.error || !base.data) return null;
-  return { ...(base.data as Omit<CategoryPreferences, "publishing_constraints">), publishing_constraints: null };
+export async function getCategoryPreferences(category: string): Promise<CategoryPreferences | null> {
+  // Newest column set first, falling back to what an un-migrated database has.
+  for (const columns of PREFERENCE_SELECTS) {
+    const res = await supabase.from("category_preferences").select(columns).eq("category", category).maybeSingle();
+    if (res.error) continue;
+    if (!res.data) return null;
+    const row = res.data as unknown as Partial<CategoryPreferences> & { updated_at: string };
+    return {
+      tone: row.tone ?? null,
+      priority_competitors: row.priority_competitors ?? null,
+      notes: row.notes ?? null,
+      publishing_constraints: row.publishing_constraints ?? null,
+      approval_mode: row.approval_mode === "agentsq_team" ? "agentsq_team" : "customer",
+      updated_at: row.updated_at,
+    };
+  }
+  return null;
 }
 
 export async function saveCategoryPreferences(
   category: string,
-  prefs: { tone?: string; priorityCompetitors?: string; notes?: string; publishingConstraints?: string }
+  prefs: { tone?: string; priorityCompetitors?: string; notes?: string; publishingConstraints?: string; approvalMode?: ApprovalMode }
 ): Promise<void> {
   const row: Record<string, unknown> = {
     category,
@@ -1569,20 +1673,23 @@ export async function saveCategoryPreferences(
     notes: prefs.notes ?? null,
     updated_at: new Date().toISOString(),
   };
-  // Only written when supplied, so saving the other preferences keeps working
-  // before the publishing_constraints column exists, and a caller that omits
-  // it never wipes a stored value.
+  // Optional columns are only written when supplied, so saving the other
+  // preferences keeps working before their migration exists, and a caller
+  // that omits one never wipes a stored value.
   if (prefs.publishingConstraints !== undefined) row.publishing_constraints = prefs.publishingConstraints || null;
+  if (prefs.approvalMode !== undefined) row.approval_mode = prefs.approvalMode;
   const { error } = await supabase.from("category_preferences").upsert(row, { onConflict: "category" });
   if (!error) return;
 
-  if ("publishing_constraints" in row) {
-    // Column not migrated yet. Clearing an (necessarily empty) value is safe
-    // to skip; silently dropping real constraints is not.
-    if (row.publishing_constraints) {
-      throw new Error("Publishing constraints can't be saved until the latest database migration has been applied.");
+  const optional = ["publishing_constraints", "approval_mode"].filter((c) => c in row);
+  if (optional.length > 0) {
+    // Columns not migrated yet. Dropping an empty/default value is safe;
+    // silently dropping a real one is not.
+    const real = optional.filter((c) => (c === "approval_mode" ? row[c] !== "customer" : !!row[c]));
+    if (real.length > 0) {
+      throw new Error("That setting can't be saved until the latest database migration has been applied.");
     }
-    delete row.publishing_constraints;
+    for (const c of optional) delete row[c];
     const retry = await supabase.from("category_preferences").upsert(row, { onConflict: "category" });
     if (!retry.error) return;
     throw new Error(`Failed to save preferences: ${retry.error.message}`);

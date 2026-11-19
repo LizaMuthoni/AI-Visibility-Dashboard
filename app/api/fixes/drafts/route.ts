@@ -4,9 +4,22 @@
 //   apply:   records where the approved draft was actually implemented
 //            (URL / PR / commit / short description) and moves the fix to
 //            change_state=implemented.
+// POST  /api/fixes/drafts - { category, fixTitle, body, note? } stores a draft
+//   the customer produced in their own LLM as a new, unapproved version.
 import { NextRequest, NextResponse } from "next/server";
 import { requireSession, resolveCategory, authErrorResponse } from "@/lib/auth/session";
-import { listFixDrafts, getFixDraft, approveFixDraft, recordDraftApplication } from "@/lib/supabase";
+import {
+  listFixDrafts,
+  getFixDraft,
+  approveFixDraft,
+  recordDraftApplication,
+  saveFixDraft,
+  setFixExecutionRoute,
+  setFixChangeState,
+  getFixStatuses,
+} from "@/lib/supabase";
+import { getDraftApprovalPolicy, type DraftApprovalPolicy } from "@/lib/draftApproval";
+import type { AuthSession } from "@/lib/auth/types";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -20,19 +33,52 @@ export async function GET(req: NextRequest) {
   }
 
   let category: string;
+  let policy: DraftApprovalPolicy;
   try {
     const session = await requireSession();
     category = resolveCategory(session, req.nextUrl.searchParams.get("category"));
+    policy = await getDraftApprovalPolicy(session, category);
   } catch (err) {
     const auth = authErrorResponse(err);
     return NextResponse.json(auth?.body ?? { ok: false, error: "Unexpected error" }, { status: auth?.status ?? 500 });
   }
 
   try {
-    return NextResponse.json({ ok: true, available: true, drafts: await listFixDrafts(category, fixTitle) });
+    return NextResponse.json({ ok: true, available: true, drafts: await listFixDrafts(category, fixTitle), policy });
   } catch {
     // fix_drafts isn't migrated yet - the panel falls back to unstored drafts.
-    return NextResponse.json({ ok: true, available: false, drafts: [] });
+    return NextResponse.json({ ok: true, available: false, drafts: [], policy });
+  }
+}
+
+export async function POST(req: NextRequest) {
+  const body = await req.json().catch(() => null);
+  const fixTitle = typeof body?.fixTitle === "string" ? body.fixTitle.trim() : "";
+  const text = typeof body?.body === "string" ? body.body.trim().slice(0, 20000) : "";
+  const note = typeof body?.note === "string" ? body.note.trim().slice(0, 500) : "";
+  if (!fixTitle || text.length < 20) {
+    return NextResponse.json({ ok: false, error: "fixTitle and the draft text (at least 20 characters) are required" }, { status: 400 });
+  }
+
+  let category: string;
+  let email: string;
+  try {
+    const session = await requireSession();
+    category = resolveCategory(session, typeof body?.category === "string" ? body.category : null);
+    email = session.email || session.userId;
+  } catch (err) {
+    const auth = authErrorResponse(err);
+    return NextResponse.json(auth?.body ?? { ok: false, error: "Unexpected error" }, { status: auth?.status ?? 500 });
+  }
+
+  try {
+    const stored = await saveFixDraft(category, fixTitle, text, { feedback: note || undefined, route: "own_llm", createdBy: email });
+    await setFixExecutionRoute(category, fixTitle, "own_llm");
+    const current = (await getFixStatuses(category).catch(() => ({} as Record<string, { change_state: string }>)))[fixTitle];
+    if (!current || current.change_state === "none") await setFixChangeState(category, fixTitle, "draft_returned");
+    return NextResponse.json({ ok: true, stored });
+  } catch (err) {
+    return NextResponse.json({ ok: false, error: err instanceof Error ? err.message : String(err) }, { status: 500 });
   }
 }
 
@@ -46,8 +92,9 @@ export async function PATCH(req: NextRequest) {
 
   let category: string;
   let email: string;
+  let session: AuthSession;
   try {
-    const session = await requireSession();
+    session = await requireSession();
     category = resolveCategory(session, typeof body?.category === "string" ? body.category : null);
     email = session.email || session.userId;
   } catch (err) {
@@ -64,6 +111,10 @@ export async function PATCH(req: NextRequest) {
     }
 
     if (action === "approve") {
+      const policy = await getDraftApprovalPolicy(session, category);
+      if (!policy.canApprove) {
+        return NextResponse.json({ ok: false, error: policy.reason ?? "You can't approve drafts for this customer." }, { status: 403 });
+      }
       return NextResponse.json({ ok: true, draft: await approveFixDraft(draftId, email) });
     }
 

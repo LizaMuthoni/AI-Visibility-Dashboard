@@ -33,7 +33,7 @@ export default async function FixesPage({
   const { category = "cloudinary" } = await searchParams;
   const viewer = await getSession();
   const [fixes, verticals, overview, byVertical, computedAt] = await Promise.all([
-    getFixes(category),
+    getFixes(category, { withEvidence: true }),
     getVerticals(category),
     getOverview(category),
     getVisibilityByVertical(category),
@@ -94,6 +94,7 @@ export default async function FixesPage({
           charts={charts}
           verticalLabels={verticalLabels}
           readOnly={!viewer}
+          canOverrideConfidence={viewer?.role === "admin" || viewer?.role === "team"}
         />
       )}
     </div>

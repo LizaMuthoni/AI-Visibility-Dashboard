@@ -8,21 +8,11 @@
 // verticals/questions before it loads session JSON.
 
 export type AgentName =
+  // Legacy runs from before every study went through OpenRouter. Existing
+  // sessions keep these ids; no new ones are produced.
   | "claude-code"
   | "codex"
-  | "copilot-cli"
-  | "cursor"
-  | "antigravity"
-  | "gemini-cli"
-  | "windsurf"
-  | "amazon-q"
-  | "cline"
-  | "aider"
-  | "replit-agent"
-  | "devin"
-  // Current tracked models (see lib/agents.ts AGENT_REGISTRY), routed via
-  // OpenRouter. The entries above are kept for backwards compatibility with
-  // existing ingested session data tagged under the old coding-tool ids.
+  // Tracked models (see lib/agents.ts AGENT_REGISTRY), all routed via OpenRouter.
   | "deepseek-v4-flash"
   | "gpt-5.4-nano"
   | "gpt-5.4-mini"

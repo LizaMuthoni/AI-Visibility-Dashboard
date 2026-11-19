@@ -25,24 +25,23 @@ export function getAgentInfo(id: string): AgentInfo {
   return AGENT_REGISTRY.find((a) => a.id === id) ?? KNOWN_NON_TRACKED_AGENTS[id] ?? { id, label: id, vendor: "" };
 }
 
-/** Real (non-synthetic) coding agents that generated some of the earliest
- *  session data via runner/run.ts's Claude Agent SDK, or were the hardcoded
- *  default before run-openai.ts took an explicit --agent flag (see repo
- *  notes) - not part of the 8-model AGENT_REGISTRY comparison set, but
- *  still shown with a proper name instead of a raw id wherever sessions
- *  reference them (Sessions/Prompts pages, "About this test"). */
+/** Earlier sessions predate the OpenRouter-only studies. "claude-code" runs
+ *  were recorded with Claude Code subagents; "codex" is the id an untagged
+ *  OpenRouter run was filed under before run-openai.ts took an explicit
+ *  --agent flag, not the Codex CLI. Their data is kept and labelled as legacy. */
 const KNOWN_NON_TRACKED_AGENTS: Record<string, AgentInfo> = {
-  "claude-code": { id: "claude-code", label: "Claude Code", vendor: "Anthropic" },
-  codex: { id: "codex", label: "Codex", vendor: "OpenAI" },
+  "claude-code": { id: "claude-code", label: "Claude Code subagent (legacy run)", vendor: "Anthropic" },
+  codex: { id: "codex", label: "Untagged OpenRouter model (legacy run)", vendor: "OpenAI" },
 };
 
 /** Friendly label for the harness/tool that actually executed a session
  *  (session.runner) - distinct from the agent/model identity itself. */
 export function getRunnerLabel(runner: string): string {
   const known: Record<string, string> = {
-    "claude-code": "Claude Code (Claude Agent SDK)",
+    "claude-code": "Claude Code subagent (legacy)",
     "openai-sdk": "OpenAI SDK (OpenRouter)",
-    codex: "Codex CLI",
+    "cowork-subagent": "Claude Code subagent via Cowork (legacy)",
+    codex: "Codex CLI (legacy)",
   };
   return known[runner] ?? runner;
 }

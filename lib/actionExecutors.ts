@@ -307,6 +307,8 @@ const EXECUTORS: Record<string, ActionExecutor> = {
           requesterEmail: typeof payload.requester_email === "string" ? payload.requester_email : undefined,
           urgency: payload.urgency === "high" || payload.urgency === "low" ? payload.urgency : "medium",
           message: typeof payload.message === "string" ? payload.message : undefined,
+          evidence: typeof payload.evidence === "string" ? payload.evidence : undefined,
+          priorAttempts: typeof payload.prior_attempts === "string" ? payload.prior_attempts : undefined,
         });
       }
       return { result: { email_sent: true, activation_request_id: activationRequestId }, externalReference: { activation_request_id: activationRequestId }, rollbackSnapshot: { operation: "notify" } };

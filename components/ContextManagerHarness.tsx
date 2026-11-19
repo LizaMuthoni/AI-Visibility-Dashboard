@@ -190,6 +190,7 @@ export default function ContextManagerHarness({
   const [prefCompetitors, setPrefCompetitors] = useState("");
   const [prefNotes, setPrefNotes] = useState("");
   const [prefConstraints, setPrefConstraints] = useState("");
+  const [prefApprovalMode, setPrefApprovalMode] = useState<"customer" | "agentsq_team">("customer");
   const [prefSaving, setPrefSaving] = useState(false);
   const [prefMsg, setPrefMsg] = useState<string | null>(null);
 
@@ -449,6 +450,7 @@ export default function ContextManagerHarness({
         setPrefCompetitors(json?.preferences?.priority_competitors ?? "");
         setPrefNotes(json?.preferences?.notes ?? "");
         setPrefConstraints(json?.preferences?.publishing_constraints ?? "");
+        setPrefApprovalMode(json?.preferences?.approval_mode === "agentsq_team" ? "agentsq_team" : "customer");
       })
       .catch(() => {});
   }
@@ -466,6 +468,7 @@ export default function ContextManagerHarness({
           priorityCompetitors: prefCompetitors,
           notes: prefNotes,
           publishingConstraints: prefConstraints,
+          approvalMode: prefApprovalMode,
         }),
       });
       const json = await res.json();
@@ -1079,6 +1082,18 @@ export default function ContextManagerHarness({
                   className="w-full resize-none rounded-md border border-border bg-bg px-2.5 py-1.5 text-sm text-ink placeholder-muted outline-none focus:border-accent"
                 />
                 <p className="text-[11px] text-muted">Applied to fix drafts as hard rules.</p>
+              </div>
+              <div className="space-y-1">
+                <label className="text-xs font-medium text-ink">Who approves drafts</label>
+                <select
+                  value={prefApprovalMode}
+                  onChange={(e) => setPrefApprovalMode(e.target.value === "agentsq_team" ? "agentsq_team" : "customer")}
+                  className="w-full rounded-md border border-border bg-bg px-2.5 py-1.5 text-sm text-ink outline-none focus:border-accent"
+                >
+                  <option value="customer">Only our own team</option>
+                  <option value="agentsq_team">Our team, or the AgentSq team for us</option>
+                </select>
+                <p className="text-[11px] text-muted">A draft can only be pushed after someone with this permission approves it.</p>
               </div>
               {prefMsg && <p className="text-xs text-positive-ink">{prefMsg}</p>}
               <div className="flex justify-end gap-1.5 pt-1">

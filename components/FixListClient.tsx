@@ -21,11 +21,12 @@ interface FixListClientProps {
   verticalLabels: Record<number, string | null>;
   /** Signed-out sample viewers: no drafting, tracking or escalation. */
   readOnly?: boolean;
+  canOverrideConfidence?: boolean;
 }
 
 const READ_ONLY_TABS: FixDetailTab[] = ["todo", "sources", "prompt"];
 
-export default function FixListClient({ fixes: initialFixes, brand, category, charts, verticalLabels, readOnly = false }: FixListClientProps) {
+export default function FixListClient({ fixes: initialFixes, brand, category, charts, verticalLabels, readOnly = false, canOverrideConfidence = false }: FixListClientProps) {
   const visibleTabs = readOnly ? FIX_DETAIL_TABS.filter((t) => READ_ONLY_TABS.includes(t.key)) : FIX_DETAIL_TABS;
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -166,6 +167,7 @@ export default function FixListClient({ fixes: initialFixes, brand, category, ch
             chart={charts[openFix.id] ?? null}
             tab={tab}
             readOnly={readOnly}
+            canOverrideConfidence={canOverrideConfidence}
             onStatusChange={(status) => handleStatusChange(openFix.id, status)}
           />
         )}

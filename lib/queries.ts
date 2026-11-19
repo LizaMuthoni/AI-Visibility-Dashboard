@@ -10,6 +10,7 @@
 import { supabase, fetchAllRows } from "./supabase";
 import { findDomainMatch, roleToTag } from "./domains";
 import { fixPlacement, type FixPlacement } from "./fixPlacement";
+import type { FixEvidence, FixConfidence } from "./fixEvidence";
 
 // ---------------------------------------------------------------------------
 // categories / entities / verticals / questions
@@ -715,9 +716,12 @@ export interface FixRow {
   owner_id: string | null;
   linked_session_ids: string[];
   linked_question_ids: string[];
+  /** Only present when getFixes was called with { withEvidence: true }. */
+  evidence: FixEvidence | null;
+  confidence: FixConfidence | null;
 }
 
-export async function getFixes(category: string): Promise<FixRow[]> {
+export async function getFixes(category: string, opts: { withEvidence?: boolean } = {}): Promise<FixRow[]> {
   type RawFixRow = {
     id: number;
     rank: number;
@@ -779,7 +783,7 @@ export async function getFixes(category: string): Promise<FixRow[]> {
     // to "open" for everything rather than failing the whole page.
   }
 
-  return rows.map((r) => {
+  const mapped: FixRow[] = rows.map((r) => {
     const s = statuses[r.title];
     return {
       ...r,
@@ -797,8 +801,24 @@ export async function getFixes(category: string): Promise<FixRow[]> {
       owner_id: s?.owner_id ?? null,
       linked_session_ids: JSON.parse(r.linked_session_ids_json || "[]"),
       linked_question_ids: JSON.parse(r.linked_question_ids_json || "[]"),
+      evidence: null,
+      confidence: null,
     };
   });
+
+  if (opts.withEvidence) {
+    try {
+      const { computeFixEvidence } = await import("./fixEvidence");
+      const byTitle = await computeFixEvidence(category, mapped);
+      for (const fix of mapped) {
+        fix.evidence = byTitle[fix.title]?.evidence ?? null;
+        fix.confidence = byTitle[fix.title]?.confidence ?? null;
+      }
+    } catch {
+      // Evidence is additive - the fix list must still load without it.
+    }
+  }
+  return mapped;
 }
 
 // ---------------------------------------------------------------------------

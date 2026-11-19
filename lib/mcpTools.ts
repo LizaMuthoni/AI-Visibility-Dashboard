@@ -35,8 +35,20 @@ export function describeMcpToolCall(name: string, args: Record<string, unknown>)
     (typeof args.question === "string" && args.question) ||
     (typeof args.query === "string" && args.query) ||
     (typeof args.fixTitle === "string" && args.fixTitle) ||
+    (typeof args.fixRef === "string" && args.fixRef) ||
     null;
   return text ? `${name}: ${text}` : name;
+}
+
+/** A fix is addressed by its title or by the fix reference printed in the
+ *  handoff package ("category:title"). */
+function findFix(fixes: FixRow[], category: string, args: Record<string, unknown>): FixRow | null {
+  const title = typeof args.fixTitle === "string" ? args.fixTitle.trim().toLowerCase() : "";
+  const ref = typeof args.fixRef === "string" ? args.fixRef.trim().toLowerCase() : "";
+  if (!title && !ref) return null;
+  return (
+    fixes.find((f) => (title && f.title.toLowerCase() === title) || (ref && (ref === `${category}:${f.title.toLowerCase()}` || ref === f.title.toLowerCase()))) ?? null
+  );
 }
 
 
@@ -87,11 +99,13 @@ export const MCP_TOOLS: McpToolDef[] = [
   },
   {
     name: "get_fix_detail",
-    description: "Get full detail for one fix by its title: what to do, why, sources, current status, and status-change history.",
+    description: "Get full detail for one fix by its title or fix reference: what to do, observed evidence, confidence, why, sources, current status, status-change history and stored drafts.",
     inputSchema: {
       type: "object",
-      properties: { fixTitle: { type: "string" } },
-      required: ["fixTitle"],
+      properties: {
+        fixTitle: { type: "string" },
+        fixRef: { type: "string", description: "The fix reference from a handoff package, as an alternative to fixTitle" },
+      },
       additionalProperties: false,
     },
   },
@@ -117,6 +131,37 @@ export const MCP_TOOLS: McpToolDef[] = [
         feedback: { type: "string", description: "Optional extra instructions to steer the draft" },
       },
       required: ["fixTitle"],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "get_fix_handoff",
+    description:
+      "Get the full handoff package for a fix: intended change, observed evidence, the customer's context and publishing constraints, completion criteria, and the fix reference to quote when reporting back. Use this before drafting or implementing a fix yourself.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        fixTitle: { type: "string" },
+        fixRef: { type: "string", description: "The fix reference from a handoff package, as an alternative to fixTitle" },
+      },
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "submit_fix_result",
+    description:
+      "Report back on a fix you worked on outside AgentSq. kind=draft stores your draft content as an unapproved version on the fix. kind=implementation records where the change was published (page URL, PR or commit). Nothing is published by this call, and a draft still needs a person's approval in the dashboard.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        fixTitle: { type: "string" },
+        fixRef: { type: "string", description: "The fix reference from a handoff package, as an alternative to fixTitle" },
+        kind: { type: "string", enum: ["draft", "implementation"] },
+        content: { type: "string", description: "For draft: the full draft text. For implementation: optional text that was published." },
+        reference: { type: "string", description: "For implementation: the page URL, PR or commit where it was applied" },
+        note: { type: "string", description: "Optional short note about what you did" },
+      },
+      required: ["kind"],
       additionalProperties: false,
     },
   },
@@ -351,11 +396,9 @@ export async function callMcpTool(category: string, name: string, args: Record<s
       }
 
       case "get_fix_detail": {
-        const title = typeof args.fixTitle === "string" ? args.fixTitle.trim() : "";
-        if (!title) return errorResult("fixTitle is required");
-        const fixes = await getFixes(category);
-        const fix = fixes.find((f) => f.title.toLowerCase() === title.toLowerCase());
-        if (!fix) return errorResult(`No fix found titled "${title}"`);
+        const fixes = await getFixes(category, { withEvidence: true });
+        const fix = findFix(fixes, category, args);
+        if (!fix) return errorResult("No fix found - pass fixTitle or fixRef");
         let history: unknown[] = [];
         let drafts: unknown[] = [];
         try {
@@ -372,7 +415,7 @@ export async function callMcpTool(category: string, name: string, args: Record<s
         } catch {
           // fix_drafts table may not be migrated yet.
         }
-        return textResult(JSON.stringify({ ...fix, history, drafts }, null, 2));
+        return textResult(JSON.stringify({ ...fix, fix_ref: `${category}:${fix.title.toLowerCase()}`, history, drafts }, null, 2));
       }
 
       case "ask_agent_squared": {
@@ -403,6 +446,62 @@ export async function callMcpTool(category: string, name: string, args: Record<s
           createdBy: "connected assistant",
         });
         return textResult(draft);
+      }
+
+      case "get_fix_handoff": {
+        const fixes = await getFixes(category);
+        const fix = findFix(fixes, category, args);
+        if (!fix) return errorResult("No fix found - pass fixTitle or fixRef");
+        const { buildFixHandoff } = await import("@/lib/fixHandoff");
+        const handoff = await buildFixHandoff(category, fix.title);
+        return textResult(handoff?.markdown ?? "Handoff package unavailable.");
+      }
+
+      case "submit_fix_result": {
+        const kind = args.kind;
+        if (kind !== "draft" && kind !== "implementation") return errorResult("kind must be draft or implementation");
+        const fixes = await getFixes(category);
+        const fix = findFix(fixes, category, args);
+        if (!fix) return errorResult("No fix found - pass fixTitle or fixRef");
+        const content = typeof args.content === "string" ? args.content.trim().slice(0, 20000) : "";
+        const reference = typeof args.reference === "string" ? args.reference.trim().slice(0, 500) : "";
+        const note = typeof args.note === "string" ? args.note.trim().slice(0, 500) : "";
+        const sb = await import("@/lib/supabase");
+
+        let summary: string;
+        if (kind === "draft") {
+          if (content.length < 20) return errorResult("content (the draft text) is required for kind=draft");
+          const stored = await sb.saveFixDraft(category, fix.title, content, { feedback: note || undefined, route: "own_llm", createdBy: "connected assistant" });
+          await sb.setFixExecutionRoute(category, fix.title, "own_llm");
+          if (fix.change_state === "none") await sb.setFixChangeState(category, fix.title, "draft_returned");
+          summary = `Stored as draft version ${stored.version}. It is not approved - a person must approve it in the dashboard before it is published.`;
+        } else {
+          if (reference.length < 3) return errorResult("reference (page URL, PR or commit) is required for kind=implementation");
+          const latest = (await sb.listFixDrafts(category, fix.title, 1).catch(() => []))[0];
+          const target =
+            latest && latest.approved_at && !latest.applied_at
+              ? latest
+              : await sb.saveFixDraft(category, fix.title, content || "(Implementation reported without draft content.)", {
+                  feedback: note || undefined,
+                  route: "own_llm",
+                  createdBy: "connected assistant",
+                });
+          await sb.recordDraftApplication(target.id, reference);
+          await sb.setFixExecutionRoute(category, fix.title, "own_llm");
+          summary = target.approved_at
+            ? `Recorded the implementation against approved draft version ${target.version}.`
+            : `Recorded the implementation as version ${target.version}. It was reported by an assistant and has no approval on record.`;
+        }
+        const { auditInternalAction } = await import("@/lib/actionService");
+        await auditInternalAction({
+          category,
+          fixTitle: fix.title,
+          actionType: "mcp_submit_fix_result",
+          eventType: "internal_fix_result",
+          actor: { id: requesterId, role: "assistant", category, label: "MCP assistant token" },
+          details: { kind, reference: reference || null, content_length: content.length },
+        });
+        return textResult(summary);
       }
 
       case "update_fix_status": {
