@@ -21,7 +21,7 @@ import VisibilityRadar, { type VisibilityRadarRow } from "@/components/Visibilit
 import SiteFooter from "@/components/SiteFooter";
 import FaqAccordion from "@/components/FaqAccordion";
 import { getOverview, getVisibility } from "@/lib/metrics";
-import { getSessionsList } from "@/lib/queries";
+import { getSessionsList, getQuestions } from "@/lib/queries";
 import { AGENT_REGISTRY, getAgentInfo } from "@/lib/agents";
 import { ordinal, truncate } from "@/lib/format";
 import { PUBLIC_SAMPLE_CATEGORY } from "@/lib/publicSample";
@@ -141,12 +141,15 @@ const AGENT_LABELS = AGENT_REGISTRY.map((a) => a.label);
 
 async function loadSample() {
   try {
-    const [overview, visibility, sessions] = await Promise.all([
+    const [overview, visibility, sessions, questions] = await Promise.all([
       getOverview(SAMPLE),
       getVisibility(SAMPLE),
       getSessionsList(SAMPLE),
+      getQuestions(SAMPLE),
     ]);
-    return { overview, visibility, sessions };
+    // The study's question set, not distinct ids found in sessions: two older
+    // sessions carry ids that were never in the question list.
+    return { overview: overview && questions.length > 0 ? { ...overview, n_questions: questions.length } : overview, visibility, sessions };
   } catch {
     return null;
   }
