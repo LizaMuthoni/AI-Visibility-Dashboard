@@ -2,6 +2,7 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { getEnv } from "./env";
 import { deriveFixId } from "./fixId";
+import { classifyRetest } from "./retestResult";
 import { decryptSecret, encryptSecret, hashIssuedToken, isEncryptedSecret } from "./secretCrypto";
 
 // Lazily created on first use (not at module load) - on Cloudflare Workers,
@@ -1784,10 +1785,6 @@ export async function startFixRetest(category: string, fixTitle: string): Promis
   return data as FixRetest;
 }
 
-/** A 1 percentage-point move either way counts as a real change - smaller
- *  swings are reported as "no_change" rather than implying false precision. */
-const RETEST_NOISE_FLOOR_PCT = 1;
-
 export async function compareFixRetest(retestId: number, expectedCategory?: string): Promise<FixRetest> {
   const { data: retest, error: fetchError } = await supabase.from("fix_retests").select("*").eq("id", retestId).single();
   if (fetchError) throw new Error(`Failed to load retest: ${fetchError.message}`);
@@ -1799,9 +1796,7 @@ export async function compareFixRetest(retestId: number, expectedCategory?: stri
   if (!snapshot) throw new Error("No metrics snapshot available yet to compare against.");
 
   const baseline = row.baseline_brand_seen_pct ?? 0;
-  // brand_seen_pct is a 0-1 fraction; the noise floor is in percentage points.
-  const deltaPoints = (snapshot.brand_seen_pct - baseline) * 100;
-  const result: RetestResult = deltaPoints > RETEST_NOISE_FLOOR_PCT ? "improved" : deltaPoints < -RETEST_NOISE_FLOOR_PCT ? "regressed" : "no_change";
+  const result: RetestResult = classifyRetest(baseline, snapshot.brand_seen_pct);
 
   const { data, error } = await supabase
     .from("fix_retests")
