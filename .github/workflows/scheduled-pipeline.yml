@@ -50,6 +50,7 @@ jobs:
       - name: Run OpenRouter agents for every category
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          BRAVE_SEARCH_API_KEY: ${{ secrets.BRAVE_SEARCH_API_KEY }}
           REPEATS: ${{ github.event.inputs.repeats || '1' }}
         run: |
           for slug in ${{ steps.categories.outputs.slugs }}; do

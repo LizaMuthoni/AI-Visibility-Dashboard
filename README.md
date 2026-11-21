@@ -59,10 +59,18 @@ Two things can *produce* `data/sessions/<slug>/*.json`:
   order, captures the agent's final plan text, then makes a second
   tools-off `query()` call to extract a strict `{ vendors, answer_summary }`
   JSON object from that plan. It writes `runner: "agent-sdk"`.
+- **`runner/run-openai.ts`** - the OpenRouter runner used by the scheduled
+  pipeline. It offers the model `web_search` and `web_fetch` functions:
+  search goes to the Brave Search API and fetch opens the live page and
+  reduces it to text (`lib/webTools.ts`). It needs `OPENROUTER_API_KEY` and
+  `BRAVE_SEARCH_API_KEY`, and writes `runner: "openai-sdk"`. Sessions it
+  wrote before J-08 (21 Nov 2026) got placeholder text for every search
+  and fetch, so their sources are URLs the model asked for, not pages it
+  read; their config has no `web_search_backend`.
 - **Claude Code sub-agents run by hand in Cowork** - see the honesty note
   below. These write `runner: "cowork-subagent"`.
 
-Both write the exact same session shape, so the rest of the pipeline
+All of them write the exact same session shape, so the rest of the pipeline
 (ingest, aggregate, dashboard) doesn't know or care which one produced a
 given file.
 
