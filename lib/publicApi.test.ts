@@ -1,6 +1,14 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { allowedOrigin, buildSampleSummary, corsHeaders, studyRequestEmail, validateStudyRequest } from "./publicApi";
+import {
+  accessRequestEmail,
+  allowedOrigin,
+  buildSampleSummary,
+  corsHeaders,
+  studyRequestEmail,
+  validateAccessRequest,
+  validateStudyRequest,
+} from "./publicApi";
 import type { EntityVisibility, OverviewMetrics } from "./metrics";
 
 const FORM = {
@@ -75,6 +83,52 @@ test("the team email escapes everything the form sent", () => {
   assert.ok(!/[\r\n]/.test(email.subject), "subject must stay on one line");
   assert.match(email.html, /Line one\nLine two/);
   assert.match(studyRequestEmail({ ...FORM, competitors: "", questions: "" } as never).html, /pre-wrap">-<\/div>/);
+});
+
+test("an access request needs a name, email and company; website and note are optional", () => {
+  const result = validateAccessRequest({
+    full_name: " Grace Hopper ",
+    email: "grace@example.com",
+    company: "Compilers Inc",
+    website: "",
+    note: "We sell a video API.\r\nCan we see a sample? ",
+    category: "ignored: not an access form field",
+    trap: "",
+  });
+  assert.ok(result.ok);
+  assert.deepEqual(result.request, {
+    full_name: "Grace Hopper",
+    email: "grace@example.com",
+    company: "Compilers Inc",
+    website: "",
+    note: "We sell a video API.\nCan we see a sample?",
+  });
+  assert.ok(validateAccessRequest({ full_name: "A", email: "a@b.co", company: "C" }).ok);
+
+  const bad = validateAccessRequest({ full_name: "", email: "grace", company: "C", website: "nope", note: "x".repeat(2001) });
+  assert.ok(!bad.ok && !bad.spam);
+  assert.deepEqual(bad.fields, {
+    full_name: "Required",
+    note: "Keep it under 2000 characters",
+    email: "Enter a valid email address",
+    website: "Enter a valid website",
+  });
+  assert.equal(bad.error, "Please check: full name, note, email, website.");
+  assert.deepEqual(validateAccessRequest({ trap: "bot" }), { ok: false, spam: true });
+});
+
+test("the access request email escapes the form and keeps the subject on one line", () => {
+  const email = accessRequestEmail({
+    full_name: "Grace\r\nBcc: x@example.com",
+    email: "grace@example.com",
+    company: "<b>Compilers</b>",
+    website: "",
+    note: "",
+  });
+  assert.ok(!/[\r\n]/.test(email.subject));
+  assert.ok(!email.html.includes("<b>Compilers</b>"));
+  assert.match(email.html, /&lt;b&gt;Compilers&lt;\/b&gt;/);
+  assert.match(email.html, /pre-wrap">-<\/div>/);
 });
 
 test("the sample summary carries only aggregates: brand first, then the top five rivals", () => {
