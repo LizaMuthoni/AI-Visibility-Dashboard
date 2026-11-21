@@ -1973,3 +1973,44 @@ export async function markStudyRequestEmailed(id: number): Promise<void> {
   const { error } = await supabase.from("study_requests").update({ emailed_at: new Date().toISOString() }).eq("id", id);
   if (error) throw new Error(`Failed to mark study request ${id} emailed: ${error.message}`);
 }
+
+// ---------------------------------------------------------------------------
+// Access requests (J-05) - submitted from the public website's Request access
+// form through app/api/public/access-request.
+// ---------------------------------------------------------------------------
+
+/** How many access requests one IP may send per hour before being refused. */
+export const ACCESS_REQUESTS_PER_HOUR = 5;
+
+export async function countRecentAccessRequests(ipHash: string, sinceIso: string): Promise<number> {
+  const { count, error } = await supabase
+    .from("access_requests")
+    .select("id", { count: "exact", head: true })
+    .eq("ip_hash", ipHash)
+    .gte("created_at", sinceIso);
+  if (error) throw new Error(`Failed to count access requests: ${error.message}`);
+  return count ?? 0;
+}
+
+export async function insertAccessRequest(row: {
+  full_name: string;
+  email: string;
+  company: string;
+  website: string;
+  note: string;
+  origin: string | null;
+  ip_hash: string | null;
+}): Promise<number> {
+  const { data, error } = await supabase
+    .from("access_requests")
+    .insert({ ...row, website: row.website || null, note: row.note || null })
+    .select("id")
+    .single();
+  if (error) throw new Error(`Failed to store access request: ${error.message}`);
+  return data.id as number;
+}
+
+export async function markAccessRequestEmailed(id: number): Promise<void> {
+  const { error } = await supabase.from("access_requests").update({ emailed_at: new Date().toISOString() }).eq("id", id);
+  if (error) throw new Error(`Failed to mark access request ${id} emailed: ${error.message}`);
+}

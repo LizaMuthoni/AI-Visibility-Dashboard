@@ -1,9 +1,9 @@
 /** The public API the marketing website (LizaMuthoni/Agent-Squared-Website)
- *  calls (T-14): the sample report's headline numbers and the category study
- *  request form. Pure functions only - the routes under app/api/public/ add
+ *  calls (T-14): the sample report's headline numbers, the category study
+ *  request form and the request-access form (J-05). Pure functions only - the routes under app/api/public/ add
  *  storage, email and rate limiting.
  *
- *  Both endpoints are reachable without signing in (middleware.ts lets
+ *  These endpoints are reachable without signing in (middleware.ts lets
  *  /api/public/ through), so they only ever expose the public sample
  *  category and only accept a narrow, validated form. */
 import type { EntityVisibility, OverviewMetrics, VisibilityByVertical } from "./metrics";
@@ -38,73 +38,116 @@ export function corsHeaders(origin: string | null, configured?: string | null): 
   };
 }
 
-// ---- category study requests ---------------------------------------------
+// ---- public form validation ----------------------------------------------
 
-/** Field limits - generous for real requests, small enough that the form
- *  can't be used to store or email arbitrary payloads. */
-const FIELD_LIMITS = {
-  full_name: 120,
-  email: 254,
-  company: 160,
-  website: 300,
-  category: 160,
-  competitors: 1000,
-  questions: 2000,
-} as const;
-
-export type StudyRequestField = keyof typeof FIELD_LIMITS;
-export type StudyRequest = Record<StudyRequestField, string>;
-
-const REQUIRED: StudyRequestField[] = ["full_name", "email", "company", "category"];
-const MULTILINE: StudyRequestField[] = ["competitors", "questions"];
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const WEBSITE_RE = /^(https?:\/\/)?[^\s/]+\.[^\s]+$/i;
 
-export type StudyRequestValidation =
-  | { ok: true; request: StudyRequest }
+interface FormSpec<F extends string> {
+  /** Field limits - generous for real requests, small enough that the form
+   *  can't be used to store or email arbitrary payloads. */
+  limits: Record<F, number>;
+  required: F[];
+  /** Free-text fields that keep their line breaks. */
+  multiline: F[];
+}
+
+export type FormValidation<F extends string> =
+  | { ok: true; request: Record<F, string> }
   /** `spam` means the honeypot was filled: the route pretends to succeed. */
   | { ok: false; spam: true }
-  | { ok: false; spam: false; error: string; fields: Partial<Record<StudyRequestField, string>> };
+  | { ok: false; spam: false; error: string; fields: Partial<Record<F, string>> };
 
-/** Checks a submission from the website's study form, which sends the
- *  fields below plus a hidden `trap` field that only bots fill in. */
-export function validateStudyRequest(raw: unknown): StudyRequestValidation {
+/** Checks a submission from one of the website's forms. Every form sends its
+ *  fields plus a hidden `trap` field that only bots fill in; `email` and
+ *  `website`, when the form has them, must look like an email and a site. */
+function validateForm<F extends string>(raw: unknown, spec: FormSpec<F>): FormValidation<F> {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
     return { ok: false, spam: false, error: "The request must be a JSON object.", fields: {} };
   }
   const body = raw as Record<string, unknown>;
   if (typeof body.trap === "string" && body.trap.trim() !== "") return { ok: false, spam: true };
 
-  const request = {} as StudyRequest;
-  const fields: Partial<Record<StudyRequestField, string>> = {};
-  for (const [name, limit] of Object.entries(FIELD_LIMITS) as [StudyRequestField, number][]) {
+  const request = {} as Record<F, string>;
+  const fields: Partial<Record<F, string>> = {};
+  for (const [name, limit] of Object.entries(spec.limits) as [F, number][]) {
     const value = body[name];
     if (value !== undefined && value !== null && typeof value !== "string") {
       fields[name] = "Must be text";
       continue;
     }
-    // Single-line fields lose any line breaks; the two free-text fields keep them.
-    const text = MULTILINE.includes(name)
+    // Single-line fields lose any line breaks; free-text fields keep them.
+    const text = spec.multiline.includes(name)
       ? (value ?? "").trim().replace(/\r\n?/g, "\n")
       : (value ?? "").replace(/\s+/g, " ").trim();
-    if (REQUIRED.includes(name) && !text) fields[name] = "Required";
+    if (spec.required.includes(name) && !text) fields[name] = "Required";
     else if (text.length > limit) fields[name] = `Keep it under ${limit} characters`;
     request[name] = text;
   }
-  if (request.email && !fields.email && !EMAIL_RE.test(request.email)) fields.email = "Enter a valid email address";
-  if (request.website && !fields.website && !/^(https?:\/\/)?[^\s/]+\.[^\s]+$/i.test(request.website)) {
-    fields.website = "Enter a valid website";
-  }
+  const values = request as Record<string, string>;
+  const problems = fields as Record<string, string>;
+  if (values.email && !problems.email && !EMAIL_RE.test(values.email)) problems.email = "Enter a valid email address";
+  if (values.website && !problems.website && !WEBSITE_RE.test(values.website)) problems.website = "Enter a valid website";
 
-  const problems = Object.keys(fields);
-  if (problems.length > 0) {
+  const names = Object.keys(fields);
+  if (names.length > 0) {
     return {
       ok: false,
       spam: false,
-      error: `Please check: ${problems.map((p) => p.replace("_", " ")).join(", ")}.`,
+      error: `Please check: ${names.map((p) => p.replace("_", " ")).join(", ")}.`,
       fields,
     };
   }
   return { ok: true, request };
+}
+
+// ---- category study requests ---------------------------------------------
+
+const STUDY_FORM: FormSpec<"full_name" | "email" | "company" | "website" | "category" | "competitors" | "questions"> = {
+  limits: {
+    full_name: 120,
+    email: 254,
+    company: 160,
+    website: 300,
+    category: 160,
+    competitors: 1000,
+    questions: 2000,
+  },
+  required: ["full_name", "email", "company", "category"],
+  multiline: ["competitors", "questions"],
+};
+
+export type StudyRequestField = keyof typeof STUDY_FORM.limits;
+export type StudyRequest = Record<StudyRequestField, string>;
+export type StudyRequestValidation = FormValidation<StudyRequestField>;
+
+/** Checks a submission from the website's study form. */
+export function validateStudyRequest(raw: unknown): StudyRequestValidation {
+  return validateForm(raw, STUDY_FORM);
+}
+
+// ---- access requests (J-05) ----------------------------------------------
+
+const ACCESS_FORM: FormSpec<"full_name" | "email" | "company" | "website" | "note"> = {
+  limits: {
+    full_name: 120,
+    email: 254,
+    company: 160,
+    website: 300,
+    note: 2000,
+  },
+  required: ["full_name", "email", "company"],
+  multiline: ["note"],
+};
+
+export type AccessRequestField = keyof typeof ACCESS_FORM.limits;
+export type AccessRequest = Record<AccessRequestField, string>;
+export type AccessRequestValidation = FormValidation<AccessRequestField>;
+
+/** Checks a submission from the website's Request access form (J-04): name,
+ *  email, company, optional website and an optional note. */
+export function validateAccessRequest(raw: unknown): AccessRequestValidation {
+  return validateForm(raw, ACCESS_FORM);
 }
 
 function escapeHtml(value: string): string {
@@ -132,6 +175,27 @@ export function studyRequestEmail(request: StudyRequest): { subject: string; htm
       "</table>",
       block("Competitors", request.competitors),
       block("Questions they want asked", request.questions),
+    ].join("\n"),
+  };
+}
+
+/** The team email for a new access request. Every value comes from a
+ *  public form, so all of it is escaped. */
+export function accessRequestEmail(request: AccessRequest): { subject: string; html: string } {
+  const row = (label: string, value: string) =>
+    `<tr><td style="padding:2px 12px 2px 0;color:#666">${label}</td><td>${escapeHtml(value) || "-"}</td></tr>`;
+  return {
+    subject: `Access request: ${request.company} (${request.full_name})`.replace(/[\r\n]+/g, " "),
+    html: [
+      "<p>Someone asked for access to Agent Squared from the website.</p>",
+      "<table>",
+      row("Name", request.full_name),
+      row("Email", request.email),
+      row("Company", request.company),
+      row("Website", request.website),
+      "</table>",
+      `<p style="margin:16px 0 4px;color:#666">Note</p><div style="white-space:pre-wrap">${escapeHtml(request.note) || "-"}</div>`,
+      "<p style=\"margin-top:16px;color:#666\">Reply to this email to reach them. Accounts are still created by hand until the invite flow (J-07) is built.</p>",
     ].join("\n"),
   };
 }

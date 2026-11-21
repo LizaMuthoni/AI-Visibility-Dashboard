@@ -1043,3 +1043,29 @@ CREATE INDEX IF NOT EXISTS idx_study_requests_ip ON study_requests(ip_hash, crea
 CREATE INDEX IF NOT EXISTS idx_study_requests_created ON study_requests(created_at DESC);
 
 ALTER TABLE study_requests ENABLE ROW LEVEL SECURITY;
+
+-- ---------------------------------------------------------------------------
+-- Access requests from the public website's Request access form (J-05).
+-- Same handling as study_requests: ip_hash only for rate limiting, no raw IP,
+-- service-role only. status tracks the team's answer; 'invited' is set once
+-- an account is issued (the invite flow, J-07).
+-- ---------------------------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS access_requests (
+  id            BIGSERIAL PRIMARY KEY,
+  full_name     TEXT NOT NULL,
+  email         TEXT NOT NULL,
+  company       TEXT NOT NULL,
+  website       TEXT,
+  note          TEXT,
+  origin        TEXT,
+  ip_hash       TEXT,
+  status        TEXT NOT NULL DEFAULT 'new' CHECK (status IN ('new', 'approved', 'invited', 'declined')),
+  emailed_at    TIMESTAMPTZ,
+  created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_access_requests_ip ON access_requests(ip_hash, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_access_requests_created ON access_requests(created_at DESC);
+
+ALTER TABLE access_requests ENABLE ROW LEVEL SECURITY;
