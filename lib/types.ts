@@ -52,6 +52,8 @@ export interface SessionSource {
   title?: string;
   used_for?: string;
   cited_in_answer?: boolean;
+  /** Why the search or page could not be read; the agent saw an error note instead. */
+  fetch_error?: string;
 }
 
 export type RunnerName = "agent-sdk" | "openai-sdk" | "cowork-subagent" | "synthetic-demo";

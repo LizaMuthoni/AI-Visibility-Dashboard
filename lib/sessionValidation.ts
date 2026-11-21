@@ -135,7 +135,7 @@ export function validateSession(raw: unknown, context: SessionContext, fileName?
       if (src.cited_in_answer !== undefined && typeof src.cited_in_answer !== "boolean") {
         errors.push(`${where}cited_in_answer must be true or false.`);
       }
-      for (const key of ["query", "title", "used_for"]) optionalText(src, key, where, errors);
+      for (const key of ["query", "title", "used_for", "fetch_error"]) optionalText(src, key, where, errors);
     });
   }
 
