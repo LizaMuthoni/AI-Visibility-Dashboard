@@ -3,6 +3,10 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
+import { DEFAULT_PUBLIC_SITE_ORIGINS } from "@/lib/publicApi";
+
+// The website's Request access form (J-04); accounts are issued by the team.
+const REQUEST_ACCESS_URL = `${DEFAULT_PUBLIC_SITE_ORIGINS[0]}/request-access/`;
 
 function SignInForm() {
   const searchParams = useSearchParams();
@@ -43,15 +47,13 @@ function SignInForm() {
   return (
     <main className="min-h-screen bg-bg text-ink">
       <div className="mx-auto flex max-w-md flex-col items-center px-6 py-20">
-        <h1 className="text-2xl font-semibold tracking-tight text-ink">Sign in</h1>
-        <p className="mt-2 text-center text-sm text-muted">
-          Enter the client ID (or admin email) and password you were given.
-        </p>
+        <h1 className="text-2xl font-semibold tracking-tight text-ink">Sign in to Agent Squared</h1>
+        <p className="mt-2 text-center text-sm text-muted">Use the credentials we gave you.</p>
 
         <form onSubmit={handleSubmit} className="mt-8 w-full space-y-4">
           <div>
             <label htmlFor="identifier" className="mb-1 block text-xs font-medium text-muted">
-              Client ID or email
+              Email or client ID
             </label>
             <input
               id="identifier"
@@ -59,7 +61,7 @@ function SignInForm() {
               autoComplete="username"
               value={identifier}
               onChange={(e) => setIdentifier(e.target.value)}
-              placeholder="e.g. cloudinary@agentsquared.com"
+              placeholder="you@company.com"
               className="w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-ink outline-none focus:border-accent"
             />
           </div>
@@ -93,7 +95,14 @@ function SignInForm() {
           </button>
         </form>
 
-        <Link href="/" className="mt-6 text-xs text-muted hover:text-ink hover:underline">
+        <p className="mt-6 text-sm text-muted">
+          No account yet?{" "}
+          <a href={REQUEST_ACCESS_URL} className="font-medium text-ink underline-offset-2 hover:underline">
+            Request access
+          </a>
+        </p>
+
+        <Link href="/" className="mt-4 text-xs text-muted hover:text-ink hover:underline">
           Back to home
         </Link>
       </div>

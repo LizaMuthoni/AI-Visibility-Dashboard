@@ -17,14 +17,14 @@ export async function POST(req: NextRequest) {
   const password = typeof body?.password === "string" ? body.password : "";
 
   if (!identifier || !password) {
-    return NextResponse.json({ ok: false, error: "Enter your client ID (or email) and password." }, { status: 400 });
+    return NextResponse.json({ ok: false, error: "Enter your email (or client ID) and password." }, { status: 400 });
   }
 
   const email = identifier.includes("@") ? identifier : clientIdToEmail(identifier);
 
   const { data, error } = await getSupabaseAuthClient().auth.signInWithPassword({ email, password });
   if (error || !data?.session || !data.user) {
-    return NextResponse.json({ ok: false, error: "Incorrect client ID/email or password." }, { status: 401 });
+    return NextResponse.json({ ok: false, error: "Incorrect email/client ID or password." }, { status: 401 });
   }
 
   const session = sessionFromUser(data.user);
