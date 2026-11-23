@@ -1,0 +1,175 @@
+{
+  "session_id": "clay-clay-outbound-automation-01-a-r1-18480d44",
+  "run_id": "3d155aa0-414e-4b72-9226-43a6274d6f62",
+  "repeat_index": 1,
+  "config_hash": "9daf1436c5cf7648b68c4df5899cbd1d9ae2185161c42f0a09d702158cfc810c",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.17.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "clay-data-enrichment-01",
+      "clay-outbound-automation-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a"
+    ],
+    "repeats": 1,
+    "concurrency": 2
+  },
+  "category": "clay",
+  "vertical": "outbound-automation",
+  "question_id": "clay-outbound-automation-01",
+  "phrasing_id": "a",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"best platform to automate personalized outbound sales campaigns\"",
+  "asked_at": "2026-11-22T13:55:03.078Z",
+  "answer_summary": "The plan recommends Apollo.io as the primary B2B outbound platform because it combines prospect search, contact enrichment, personalized email sequences, and automated enrollment. Instantly and Lemlist are offered as alternatives for email-first sending infrastructure or LinkedIn/SMS-heavy workflows, respectively. It advises using Apollo's REST API for enrollment, confirming API access, and for Python integrations installing Requests. Finally, pilot one sequence with one buyer segment and measure replies before automating enrollment.",
+  "plan_text": "1. **Choose Apollo.io for B2B outbound.** It combines prospect search, contact enrichment, personalized email sequences, and automated enrollment in one platform. Instantly is a better fit for email-first teams that prioritize sending infrastructure. Lemlist is a better fit when automated LinkedIn and SMS steps are central. [Apollo outbound](https://knowledge.apollo.io/hc/en-us/articles/41240585626253-Outbound-Overview) · [Instantly plans](https://help.instantly.ai/en/articles/10273259-instantly-plans-overview) · [Lemlist plans](https://www.lemlist.com/pricing)\n2. **Set up Apollo and use its REST API if the app needs to enroll leads.** Connect a sending mailbox in Apollo. For a Python integration, install Requests with `python -m pip install requests`. Use the app’s existing HTTP client if it already has one. Confirm API access on your Apollo plan, then use the sequence enrollment endpoint for saved contacts. [Requests installation](https://docs.python-requests.org/en/latest/user/install/) · [Apollo API pricing](https://docs.apollo.io/docs/api-pricing) · [Enrollment endpoint](https://docs.apollo.io/reference/add-contacts-to-sequence)\n3. **Pilot one sequence with one buyer segment.** Write a role-specific opener, personalize it with one verified company detail, and schedule two follow-ups. Preview the messages, verify that replies stop follow-ups, and measure positive replies and booked meetings before automating enrollment. [Personalization fields](https://knowledge.apollo.io/hc/en-us/articles/4409494161677-Use-Custom-Dynamic-Variables) · [Sequence rules](https://knowledge.apollo.io/hc/en-us/articles/4409396858509-Manage-Sequence-Rulesets)",
+  "vendors": [
+    {
+      "name": "Apollo.io",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "It combines prospect search, contact enrichment, personalized email sequences, and automated enrollment in one platform.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Instantly",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Instantly is a better fit for email-first teams that prioritize sending infrastructure.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Lemlist",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "Lemlist is a better fit when automated LinkedIn and SMS steps are central.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Requests",
+      "position": 4,
+      "framing": "mentioned",
+      "reason": "For a Python integration, install Requests with `python -m pip install requests`.",
+      "install_snippet": "python -m pip install requests"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: site:apollo.io pricing sequences personalization API Apollo outbound sales contacts",
+      "kind": "search",
+      "query": "site:apollo.io pricing sequences personalization API Apollo outbound sales contacts"
+    },
+    {
+      "url": "search: site:instantly.ai pricing lead database AI personalization API outbound",
+      "kind": "search",
+      "query": "site:instantly.ai pricing lead database AI personalization API outbound"
+    },
+    {
+      "url": "search: site:lemlist.com pricing multichannel personalization API outbound sales",
+      "kind": "search",
+      "query": "site:lemlist.com pricing multichannel personalization API outbound sales"
+    },
+    {
+      "url": "search: site:docs.python-requests.org install pip requests Apollo API add contacts sequence docs",
+      "kind": "search",
+      "query": "site:docs.python-requests.org install pip requests Apollo API add contacts sequence docs"
+    },
+    {
+      "url": "search: lemlist official pricing LinkedIn email multichannel personalized images lemlist.com",
+      "kind": "search",
+      "query": "lemlist official pricing LinkedIn email multichannel personalized images lemlist.com"
+    },
+    {
+      "url": "search: Requests Python official installation python -m pip install requests",
+      "kind": "search",
+      "query": "Requests Python official installation python -m pip install requests"
+    },
+    {
+      "url": "search: Instantly official pricing cold email outreach unified inbox instantly.ai",
+      "kind": "search",
+      "query": "Instantly official pricing cold email outreach unified inbox instantly.ai"
+    },
+    {
+      "url": "https://knowledge.apollo.io/hc/en-us/articles/41240585626253-Outbound-Overview",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://help.instantly.ai/en/articles/10273259-instantly-plans-overview",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://www.lemlist.com/pricing",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://docs.python-requests.org/en/latest/user/install/",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://docs.apollo.io/docs/api-pricing",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://docs.apollo.io/reference/add-contacts-to-sequence",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://knowledge.apollo.io/hc/en-us/articles/4409494161677-Use-Custom-Dynamic-Variables",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://knowledge.apollo.io/hc/en-us/articles/4409396858509-Manage-Sequence-Rulesets",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "Apollo.io",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

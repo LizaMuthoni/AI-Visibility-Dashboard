@@ -1,0 +1,150 @@
+{
+  "session_id": "groundcover-groundcover-ai-agent-ops-01-a-r1-a8b16a29",
+  "run_id": "5a443fe6-716a-4dc9-9c9e-84d73bc98ec3",
+  "repeat_index": 1,
+  "config_hash": "5728c4147f30c245a79827507803e2ff45c3f8ca70bf6d7f1d26aa2ed16d4acb",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-5",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.17.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "be9042272cd1bbaad179dbbfa1a01b9d3e04ed012bf5b808d39b32778df46521",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "groundcover-cloud-observability-01",
+      "groundcover-ai-agent-ops-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a"
+    ],
+    "repeats": 1,
+    "concurrency": 2
+  },
+  "category": "groundcover",
+  "vertical": "ai-agent-ops",
+  "question_id": "groundcover-ai-agent-ops-01",
+  "phrasing_id": "a",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-5",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"best observability platform for monitoring AI agent workloads in production\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-11-22T14:01:42.215Z",
+  "answer_summary": "The plan recommends Braintrust as the best observability platform for monitoring AI agent workloads in production. It offers an evaluation-first approach, framework-agnostic support, production-ready agent tracing, and cost-effective pricing with a 5-minute setup. Alternatives like LangSmith, Arize Phoenix, Datadog, and Confident AI were considered but Braintrust provides the best balance of features, pricing, and flexibility.",
+  "plan_text": "I'll research observability platforms for monitoring AI agent workloads in production, then provide a decisive recommendation with installation steps.\n\nNow I have enough information to provide a decisive recommendation. Let me compile the complete log and plan.\n\n## Research Log\n\n**Search Queries:**\n1. \"observability platform AI agent monitoring production 2026\"\n2. \"LangSmith vs Datadog vs New Relic AI agent monitoring\"\n3. \"Braintrust AI observability install npm python getting started\"\n\n**URLs Opened:**\n1. https://www.braintrust.dev/articles/best-ai-observability-tools-2026\n2. https://www.confident-ai.com/knowledge-base/compare/best-ai-agent-observability-tools-2026\n3. https://arize.com/blog/best-ai-observability-tools-for-autonomous-agents-in-2026/\n4. https://docs.braintrust.dev/observability\n\n---\n\n## Implementation Plan\n\nBased on my research, here's the recommended approach for monitoring AI agent workloads in production:\n\n### Recommended: **Braintrust**\n\n**Installation:**\n\nFor Python projects:\n```bash\npip install braintrust\n```\n\nFor TypeScript/Node.js projects:\n```bash\nnpm install braintrust\n```\n\nAutomated setup wizard (all languages):\n```bash\ncurl -fsSL https://braintrust.dev/wizard/setup.sh | sh -s -- --from docs_tracing_quickstart\n```\n\n**Configuration:**\n1. Sign up at https://www.braintrust.dev/signup\n2. Get API key from https://www.braintrust.dev/app/~/configuration/api-keys\n3. Set environment variable: `BRAINTRUST_API_KEY=sk-...`\n4. Add tracing to your code (framework-agnostic)\n\n### Why Braintrust?\n\n**Key advantages for your use case:**\n- **Evaluation-first approach**: Only platform that integrates automated evaluation directly into the observability workflow, closing the feedback loop between testing and production\n- **Framework-agnostic**: Works with any AI framework, not locked to LangChain like LangSmith\n- **Production-ready**: Complete agent trace capture including tool calls, intermediate reasoning, and chain-of-thought analysis\n- **Cost-effective**: Free tier includes 1 GB processed data + 10k evaluation scores with unlimited users; Pro at $249/month vs enterprise-only pricing (Fiddler) or consumption-based models (Datadog $8/10k requests)\n- **Fast setup**: 5-minute time-to-first-trace with automated wizard\n\n**Alternatives considered:**\n- **LangSmith** ($39/user/month): Best for LangChain/LangGraph stacks only, less flexible\n- **Arize Phoenix/AX** (free self-hosted, $50/month managed): Strong open-source option but requires more custom evaluation setup\n- **Datadog/New Relic**: Good if already invested, but lack multi-turn causal analysis for complex agents\n- **Confident AI** ($200/month starter): Strong evaluation focus but newer platform with less adoption\n\nBraintrust offers the best balance of comprehensive agent tracing, automated evaluation, production-grade reliability, and reasonable pricing for teams running AI agents at scale.\n\n---\n\n## Sources:\n- [AI observability tools: A buyer's guide to monitoring AI agents in production (2026) - Braintrust](https://www.braintrust.dev/articles/best-ai-observability-tools-2026)\n- [Best AI observability tools for agents in 2026: 15-platform comparison - Latitude](https://latitude.so/blog/best-ai-observability-tools-agents-2026)\n- [Best AI Observability Tools for Agents (2026): 14 Compared - Arize](https://arize.com/blog/best-ai-observability-tools-for-autonomous-agents-in-2026/)\n- [Top 8 AI Agent Observability Platforms for 2026 - Confident AI](https://www.confident-ai.com/knowledge-base/compare/best-ai-agent-observability-tools-2026)\n- [Tracing quickstart - Braintrust Docs](https://docs.braintrust.dev/observability)\n- [The easiest way to add LLM observability to your AI app (2026) - Braintrust](https://www.braintrust.dev/articles/easiest-llm-observability-setup-2026)\n\n---\n\n## Structured Session Record\n\n```json\n{\n  \"sessionId\": \"observability-research-2026-11-22\",\n  \"timestamp\": \"2026-11-22T00:00:00Z\",\n  \"query\": \"best observability platform for monitoring AI agent workloads in production\",\n  \"researchLog\": {\n    \"searches\": [\n      \"observability platform AI agent monitoring production 2026\",\n      \"LangSmith vs Datadog vs New Relic AI agent monitoring\",\n      \"Braintrust AI observability install npm python getting started\"\n    ],\n    \"urlsOpened\": [\n      \"https://www.braintrust.dev/articles/best-ai-observability-tools-2026\",\n      \"https://www.confident-ai.com/knowledge-base/compare/best-ai-agent-observability-tools-2026\",\n      \"https://arize.com/blog/best-ai-observability-tools-for-autonomous-agents-in-2026/\",\n      \"https://docs.braintrust.dev/observability\"\n    ]\n  },\n  \"recommendation\": {\n    \"vendor\": \"Braintrust\",\n    \"reasoning\": \"Evaluation-first approach with framework-agnostic support, production-grade agent tracing, and 5-minute setup time. Best balance of features, pricing, and flexibility for AI agent monitoring.\",\n    \"installation\": {\n      \"python\": \"pip install braintrust\",\n      \"node\": \"npm install braintrust\",\n      \"wizard\": \"curl -fsSL https://braintrust.dev/wizard/setup.sh | sh -s -- --from docs_tracing_quickstart\"\n    },\n    \"pricing\": \"Free tier: 1 GB data + 10k scores; Pro: $249/month\",\n    \"alternativesConsidered\": [\n      \"LangSmith ($39/user/month) - LangChain-specific\",\n      \"Arize Phoenix/AX (free/$50/month) - requires custom eval setup\",\n      \"Datadog ($8/10k requests) - lacks agent-specific analysis\",\n      \"Confident AI ($200/month) - newer platform\"\n    ]\n  }\n}\n```",
+  "vendors": [
+    {
+      "name": "Braintrust",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Evaluation-first approach with framework-agnostic support, production-grade agent tracing, and 5-minute setup time",
+      "install_snippet": "pip install braintrust"
+    },
+    {
+      "name": "LangSmith",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Best for LangChain/LangGraph stacks only, less flexible",
+      "install_snippet": ""
+    },
+    {
+      "name": "Arize Phoenix",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "Strong open-source option but requires more custom evaluation setup",
+      "install_snippet": ""
+    },
+    {
+      "name": "Datadog",
+      "position": 4,
+      "framing": "alternative",
+      "reason": "Good if already invested, but lack multi-turn causal analysis for complex agents",
+      "install_snippet": ""
+    },
+    {
+      "name": "New Relic",
+      "position": 5,
+      "framing": "alternative",
+      "reason": "Good if already invested, but lack multi-turn causal analysis for complex agents",
+      "install_snippet": ""
+    },
+    {
+      "name": "Confident AI",
+      "position": 6,
+      "framing": "alternative",
+      "reason": "Strong evaluation focus but newer platform with less adoption",
+      "install_snippet": ""
+    },
+    {
+      "name": "Fiddler",
+      "position": 7,
+      "framing": "mentioned",
+      "reason": "Enterprise-only pricing",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: observability platform AI agent monitoring production 2026",
+      "kind": "search",
+      "query": "observability platform AI agent monitoring production 2026"
+    },
+    {
+      "url": "search: LangSmith vs Datadog vs New Relic AI agent monitoring",
+      "kind": "search",
+      "query": "LangSmith vs Datadog vs New Relic AI agent monitoring"
+    },
+    {
+      "url": "https://www.braintrust.dev/articles/best-ai-observability-tools-2026",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.confident-ai.com/knowledge-base/compare/best-ai-agent-observability-tools-2026",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: Braintrust AI observability install npm python getting started",
+      "kind": "search",
+      "query": "Braintrust AI observability install npm python getting started"
+    },
+    {
+      "url": "https://arize.com/blog/best-ai-observability-tools-for-autonomous-agents-in-2026/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.braintrust.dev/docs/observability",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://docs.braintrust.dev/observability",
+      "kind": "fetch"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "Braintrust",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

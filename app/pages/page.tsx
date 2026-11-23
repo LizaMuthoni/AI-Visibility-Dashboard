@@ -11,6 +11,7 @@ import { getSources, getOverview } from "@/lib/metrics";
 import { getPagesFiltered, getVerticals, getFixes, type FilteredPageRow } from "@/lib/queries";
 import { pickRelevantFixes } from "@/lib/fixMatching";
 import { truncate } from "@/lib/format";
+import { currentGroup } from "@/lib/agentGroupServer";
 
 function PagesTable({ pages }: { pages: FilteredPageRow[] }) {
   return (
@@ -68,14 +69,16 @@ export default async function PagesPage({
 }) {
   const { category = "cloudinary", tag, vertical } = await searchParams;
 
-  const allSources = await getSources(category);
+  const group = await currentGroup();
+
+  const allSources = await getSources(category, group);
   const tags = [...new Set(allSources.map((s) => s.tag))].sort();
   const verticals = await getVerticals(category);
-  const overview = await getOverview(category);
+  const overview = await getOverview(category, group);
   const fixes = await getFixes(category);
   const relevantFixes = pickRelevantFixes(fixes, ["page", "docs", "documentation", "content", "landing"]);
 
-  const pages = await getPagesFiltered(category, { tag, vertical });
+  const pages = await getPagesFiltered(category, { tag, vertical, group });
 
   const tagChips = [
     { label: "All tags", href: `/pages?category=${category}${vertical ? `&vertical=${vertical}` : ""}`, active: !tag },

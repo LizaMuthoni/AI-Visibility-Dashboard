@@ -12,6 +12,15 @@ import { findDomainMatch, roleToTag } from "./domains";
 import { fixPlacement, type FixPlacement } from "./fixPlacement";
 import type { FixEvidence, FixConfidence } from "./fixEvidence";
 import { deriveFixId } from "./fixId";
+import { getAgentTier, type AgentTier } from "./agents";
+
+/** Session ids of a category belonging to one agent group (coding agents / AI models). */
+async function sessionIdsInGroup(category: string, group: AgentTier): Promise<Set<string>> {
+  const rows = await fetchAllRows<{ session_id: string; agent: string }>((from, to) =>
+    supabase.from("sessions").select("session_id, agent").eq("category", category).range(from, to)
+  );
+  return new Set(rows.filter((r) => getAgentTier(r.agent) === group).map((r) => r.session_id));
+}
 
 // ---------------------------------------------------------------------------
 // categories / entities / verticals / questions
@@ -293,7 +302,8 @@ export async function getSessionsList(
   category: string,
   vertical?: string,
   fromDate?: string,
-  toDate?: string
+  toDate?: string,
+  group?: AgentTier
 ): Promise<SessionListRow[]> {
   const brandEntityId = await getBrandEntityId(category);
 
@@ -334,7 +344,7 @@ export async function getSessionsList(
     .order("question_id", { ascending: true })
     .order("phrasing_id", { ascending: true });
   if (error) throw new Error(`Failed to load sessions for ${category}: ${error.message}`);
-  const sessions = (sessionRows ?? []) as RawSessionRow[];
+  const sessions = ((sessionRows ?? []) as RawSessionRow[]).filter((s) => !group || getAgentTier(s.agent) === group);
 
   if (sessions.length === 0) return [];
   const sessionIds = sessions.map((s) => s.session_id);
@@ -530,7 +540,7 @@ export interface EntityDomainRow {
   tag: string;
 }
 
-export async function getEntityWins(category: string, entityId: string): Promise<EntityWinRow[]> {
+export async function getEntityWins(category: string, entityId: string, group?: AgentTier): Promise<EntityWinRow[]> {
   const winMentions = await fetchAllRows<{ session_id: string }>((from, to) =>
     supabase
       .from("mentions")
@@ -542,6 +552,7 @@ export async function getEntityWins(category: string, entityId: string): Promise
   );
   if (winMentions.length === 0) return [];
   const candidateSessionIds = [...new Set(winMentions.map((m) => m.session_id))];
+  const inGroup = group ? await sessionIdsInGroup(category, group) : null;
 
   const sessions = await fetchAllRows<{
     session_id: string;
@@ -570,6 +581,7 @@ export async function getEntityWins(category: string, entityId: string): Promise
   const intentById = new Map(questions.map((q) => [q.id, q.intent]));
 
   return sessions
+    .filter((s) => !inGroup || inGroup.has(s.session_id))
     .map((s) => ({
       session_id: s.session_id,
       question_id: s.question_id,
@@ -580,8 +592,8 @@ export async function getEntityWins(category: string, entityId: string): Promise
     .sort((a, b) => a.question_id.localeCompare(b.question_id) || a.phrasing_id.localeCompare(b.phrasing_id));
 }
 
-export async function getEntityWinDomains(category: string, entityId: string): Promise<EntityDomainRow[]> {
-  const wins = await getEntityWins(category, entityId);
+export async function getEntityWinDomains(category: string, entityId: string, group?: AgentTier): Promise<EntityDomainRow[]> {
+  const wins = await getEntityWins(category, entityId, group);
   if (wins.length === 0) return [];
   const sessionIds = wins.map((w) => w.session_id);
   const resolveTag = await buildDomainTagResolver(category);
@@ -626,12 +638,13 @@ export interface BrandOutcomeMetrics {
   taskCompletedMeasured: number;
 }
 
-export async function getBrandOutcomeMetrics(category: string): Promise<BrandOutcomeMetrics | null> {
+export async function getBrandOutcomeMetrics(category: string, group?: AgentTier): Promise<BrandOutcomeMetrics | null> {
   const brandId = await getBrandEntityId(category);
   if (!brandId) return null;
-  const sessions = await fetchAllRows<{ session_id: string }>((from, to) =>
-    supabase.from("sessions").select("session_id").eq("category", category).range(from, to)
+  const allSessions = await fetchAllRows<{ session_id: string; agent: string }>((from, to) =>
+    supabase.from("sessions").select("session_id, agent").eq("category", category).range(from, to)
   );
+  const sessions = allSessions.filter((s) => !group || getAgentTier(s.agent) === group);
   if (sessions.length === 0) return null;
   const ids = new Set(sessions.map((s) => s.session_id));
   const mentions = await fetchAllRows<{ session_id: string; position: number; framing: string; install_snippet: string | null }>(
@@ -652,7 +665,7 @@ export async function getBrandOutcomeMetrics(category: string): Promise<BrandOut
   return { sessions: ids.size, recommendedFirst: first.size, installReady: ready.size, installedMeasured: 0, taskCompletedMeasured: 0 };
 }
 
-export async function getEntityInstallSnippets(category: string, entityId: string): Promise<string[]> {
+export async function getEntityInstallSnippets(category: string, entityId: string, group?: AgentTier): Promise<string[]> {
   const mentions = await fetchAllRows<{ session_id: string; install_snippet: string }>((from, to) =>
     supabase
       .from("mentions")
@@ -665,10 +678,10 @@ export async function getEntityInstallSnippets(category: string, entityId: strin
   if (mentions.length === 0) return [];
 
   const sessionIds = [...new Set(mentions.map((m) => m.session_id))];
-  const sessions = await fetchAllRows<{ session_id: string }>((from, to) =>
-    supabase.from("sessions").select("session_id").eq("category", category).in("session_id", sessionIds).range(from, to)
+  const sessions = await fetchAllRows<{ session_id: string; agent: string }>((from, to) =>
+    supabase.from("sessions").select("session_id, agent").eq("category", category).in("session_id", sessionIds).range(from, to)
   );
-  const validSessionIds = new Set(sessions.map((s) => s.session_id));
+  const validSessionIds = new Set(sessions.filter((s) => !group || getAgentTier(s.agent) === group).map((s) => s.session_id));
 
   return [...new Set(mentions.filter((m) => validSessionIds.has(m.session_id)).map((m) => m.install_snippet))];
 }
@@ -684,19 +697,22 @@ export interface EntityInstallReasonRow {
  *  per session where this entity was actually installed (position 1,
  *  framing "recommended"), with the agent's stated reason and the top
  *  pages it read in that same session (docs/GitHub/Medium, etc). */
-export async function getEntityInstallReasons(category: string, entityId: string): Promise<EntityInstallReasonRow[]> {
-  const mentions = await fetchAllRows<{ session_id: string; reason: string | null }>((from, to) =>
-    supabase
-      .from("mentions")
-      .select("session_id, reason")
-      .eq("category", category)
-      .eq("entity_id", entityId)
-      .eq("position", 1)
-      .eq("framing", "recommended")
-      .not("reason", "is", null)
-      .neq("reason", "")
-      .range(from, to)
-  );
+export async function getEntityInstallReasons(category: string, entityId: string, group?: AgentTier): Promise<EntityInstallReasonRow[]> {
+  const inGroup = group ? await sessionIdsInGroup(category, group) : null;
+  const mentions = (
+    await fetchAllRows<{ session_id: string; reason: string | null }>((from, to) =>
+      supabase
+        .from("mentions")
+        .select("session_id, reason")
+        .eq("category", category)
+        .eq("entity_id", entityId)
+        .eq("position", 1)
+        .eq("framing", "recommended")
+        .not("reason", "is", null)
+        .neq("reason", "")
+        .range(from, to)
+    )
+  ).filter((m) => !inGroup || inGroup.has(m.session_id));
   if (mentions.length === 0) return [];
 
   const sessionIds = [...new Set(mentions.map((m) => m.session_id))];
@@ -917,18 +933,18 @@ export interface FilteredPageRow {
 
 export async function getPagesFiltered(
   category: string,
-  opts: { tag?: string; vertical?: string } = {}
+  opts: { tag?: string; vertical?: string; group?: AgentTier } = {}
 ): Promise<FilteredPageRow[]> {
   const [brandEntityId, resolveTag] = await Promise.all([
     getBrandEntityId(category),
     buildDomainTagResolver(category),
   ]);
 
-  let sessionsQuery = supabase.from("sessions").select("session_id").eq("category", category);
+  let sessionsQuery = supabase.from("sessions").select("session_id, agent").eq("category", category);
   if (opts.vertical) sessionsQuery = sessionsQuery.eq("vertical", opts.vertical);
-  const categorySessions = await fetchAllRows<{ session_id: string }>((from, to) =>
-    sessionsQuery.range(from, to)
-  );
+  const categorySessions = (
+    await fetchAllRows<{ session_id: string; agent: string }>((from, to) => sessionsQuery.range(from, to))
+  ).filter((s) => !opts.group || getAgentTier(s.agent) === opts.group);
   const categorySessionIds = categorySessions.map((s) => s.session_id);
   if (categorySessionIds.length === 0) return [];
 

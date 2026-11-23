@@ -12,6 +12,11 @@ export type AgentName =
   // sessions keep these ids; no new ones are produced.
   | "claude-code"
   | "codex"
+  // Real coding-agent products (see lib/agents.ts CODING_AGENT_REGISTRY).
+  | "claude-code-sdk"
+  | "codex-cli"
+  | "gemini-cli"
+  | "cursor"
   // Tracked models (see lib/agents.ts AGENT_REGISTRY), all routed via OpenRouter.
   | "deepseek-v4-flash"
   | "gpt-5.4-nano"
@@ -44,7 +49,7 @@ export interface SessionSource {
   cited_in_answer?: boolean;
 }
 
-export type RunnerName = "agent-sdk" | "openai-sdk" | "cowork-subagent" | "synthetic-demo";
+export type RunnerName = "agent-sdk" | "openai-sdk" | "codex-cli" | "gemini-cli" | "cursor" | "cowork-subagent" | "synthetic-demo";
 
 export interface SessionRunConfig {
   agent: AgentName;

@@ -12,6 +12,7 @@ import { getOverview, getVisibility, getVisibilityByVertical } from "@/lib/metri
 import { getVerticals, getEntities, getFixes } from "@/lib/queries";
 import { pickRelevantFixes } from "@/lib/fixMatching";
 import { pct } from "@/lib/format";
+import { currentGroup } from "@/lib/agentGroupServer";
 
 function heatCellStyle(firstPct: number, isBrand: boolean) {
   const alpha = firstPct > 0 ? Math.min(1, 0.12 + firstPct * 1.1) : 0;
@@ -25,10 +26,11 @@ export default async function CompetitorsPage({
   searchParams: Promise<{ category?: string }>;
 }) {
   const { category = "cloudinary" } = await searchParams;
+  const group = await currentGroup();
 
-  const overview = await getOverview(category);
-  const visibility = await getVisibility(category);
-  const byVertical = await getVisibilityByVertical(category);
+  const overview = await getOverview(category, group);
+  const visibility = await getVisibility(category, group);
+  const byVertical = await getVisibilityByVertical(category, group);
   const verticals = await getVerticals(category);
   const verticalLabel = new Map(verticals.map((v) => [v.slug, v.name]));
   const entities = await getEntities(category);

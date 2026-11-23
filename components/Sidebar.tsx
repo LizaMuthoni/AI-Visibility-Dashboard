@@ -6,6 +6,7 @@ import { useState, useTransition, useRef, useEffect } from "react";
 import {
   LayoutDashboard,
   Bot,
+  Cpu,
   MessageSquareText,
   Swords,
   Link2,
@@ -27,11 +28,14 @@ import {
   CircleCheckBig,
 } from "lucide-react";
 import type { AuthSession } from "@/lib/auth/types";
+import type { AgentTier } from "@/lib/agents";
+import { GROUP_COOKIE, GROUP_LABELS, availableGroups } from "@/lib/agentGroup";
 
 export const NAV_ITEMS = [
   { label: "Overview", href: "/overview", icon: LayoutDashboard },
   { label: "Context Manager", href: "/context-manager", icon: Sparkles },
-  { label: "Agents", href: "/agents", icon: Bot },
+  { label: "Coding agents", href: "/coding-agents", icon: Bot },
+  { label: "AI models", href: "/models", icon: Cpu },
   { label: "Agent Squared Sandbox", href: "/agentsq-sandbox", icon: ExternalLink },
   { label: "Agent Squared Plugin", href: "/agentsq-plugin", icon: Plug },
   { label: "Prompts", href: "/prompts", icon: MessageSquareText },
@@ -48,7 +52,17 @@ export interface SidebarCategory {
   brand: string;
 }
 
-export default function Sidebar({ categories, session }: { categories: SidebarCategory[]; session: AuthSession | null }) {
+export default function Sidebar({
+  categories,
+  session,
+  group: initialGroup,
+}: {
+  categories: SidebarCategory[];
+  session: AuthSession | null;
+  group: AgentTier;
+}) {
+  const [group, setGroup] = useState<AgentTier>(initialGroup);
+  const groups = availableGroups(session);
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -138,6 +152,13 @@ export default function Sidebar({ categories, session }: { categories: SidebarCa
     });
   }
 
+  function selectGroup(next: AgentTier) {
+    if (next === group) return;
+    document.cookie = `${GROUP_COOKIE}=${next}; path=/; max-age=31536000; samesite=lax`;
+    setGroup(next);
+    router.refresh();
+  }
+
   return (
     <aside className="flex h-full w-60 shrink-0 flex-col overflow-y-auto border-r border-border bg-surface">
       <div className="flex items-center gap-2 border-b border-border px-5 py-5">
@@ -192,6 +213,27 @@ export default function Sidebar({ categories, session }: { categories: SidebarCa
         </span>
         <kbd className="rounded border border-border px-1 py-0.5 text-[10px]">⌘K</kbd>
       </button>
+
+      {groups.length > 0 && (
+        <div className="mx-3 mt-2">
+          <div className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-muted">Viewing data from</div>
+          <div className="flex rounded-md border border-border bg-bg p-0.5">
+            {groups.map((g) => (
+              <button
+                key={g}
+                type="button"
+                disabled={groups.length === 1}
+                onClick={() => selectGroup(g)}
+                className={`flex-1 rounded px-2 py-1 text-xs font-medium transition ${
+                  g === group ? "bg-accent-soft text-accent" : "text-muted hover:text-ink"
+                }`}
+              >
+                {GROUP_LABELS[g]}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
       <nav className="mt-4 flex-1 space-y-0.5 px-3">
         {NAV_ITEMS.map(({ label, href, icon: Icon }) => (

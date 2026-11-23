@@ -16,7 +16,7 @@
 //   3. makes a second, tools-off query() call against that plan text asking
 //      for a strict-JSON { vendors, answer_summary } extraction
 //   4. writes data/sessions/<category>/<session_id>.json matching
-//      docs/session-schema.json, with runner: "agent-sdk", agent: "claude-code"
+//      docs/session-schema.json, with runner: "agent-sdk", agent: "claude-code-sdk"
 //
 // Requires ANTHROPIC_API_KEY in environment (or .env.local).
 //
@@ -345,7 +345,7 @@ async function runOne(
     vertical: question.vertical,
     question_id: question.id,
     phrasing_id: phrasing,
-    agent: "claude-code",
+    agent: "claude-code-sdk",
     model,
     prompt,
     asked_at: askedAt,
@@ -432,7 +432,7 @@ async function main() {
     extractionInstructions: EXTRACTION_INSTRUCTIONS,
   }));
   const runConfig: SessionRunConfig = {
-    agent: "claude-code",
+    agent: "claude-code-sdk",
     model: args.model,
     provider: "anthropic",
     runner: "agent-sdk",

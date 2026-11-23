@@ -5,6 +5,8 @@ import Script from "next/script";
 import AppShell from "@/components/AppShell";
 import { listCategories } from "@/lib/metrics";
 import { getSession } from "@/lib/auth/session";
+import { cookies } from "next/headers";
+import { GROUP_COOKIE, pickGroup } from "@/lib/agentGroup";
 import "./globals.css";
 
 const inter = Inter({
@@ -47,7 +49,8 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const [categories, session] = await Promise.all([listCategories(), getSession()]);
+  const [categories, session, cookieStore] = await Promise.all([listCategories(), getSession(), cookies()]);
+  const group = pickGroup(cookieStore.get(GROUP_COOKIE)?.value, session);
   return (
     <html lang="en" className={`${inter.variable} ${poppins.variable}`} suppressHydrationWarning>
       <body>
@@ -56,7 +59,7 @@ export default async function RootLayout({
         </Script>
         <div className="flex h-screen w-screen flex-col overflow-hidden bg-bg text-ink">
           <Suspense fallback={<div className="min-h-0 flex-1 bg-bg" />}>
-            <AppShell categories={session ? categories : []} session={session}>{children}</AppShell>
+            <AppShell categories={session ? categories : []} session={session} group={group}>{children}</AppShell>
           </Suspense>
         </div>
       </body>

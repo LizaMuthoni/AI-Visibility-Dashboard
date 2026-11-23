@@ -5,6 +5,7 @@ import { getSession } from "@/lib/auth/session";
 import DataFreshness from "@/components/DataFreshness";
 import { getFixes, getVerticals, getMetricsComputedAt, type FixRow, type VerticalRow } from "@/lib/queries";
 import { getOverview, getVisibilityByVertical } from "@/lib/metrics";
+import { currentGroup } from "@/lib/agentGroupServer";
 import type { FixChartData } from "@/components/FixImpactChart";
 
 /** Finds which vertical a fix is about by matching its own text against the
@@ -32,11 +33,12 @@ export default async function FixesPage({
 }) {
   const { category = "cloudinary" } = await searchParams;
   const viewer = await getSession();
+  const group = await currentGroup();
   const [fixes, verticals, overview, byVertical, computedAt] = await Promise.all([
     getFixes(category, { withEvidence: true }),
     getVerticals(category),
-    getOverview(category),
-    getVisibilityByVertical(category),
+    getOverview(category, group),
+    getVisibilityByVertical(category, group),
     getMetricsComputedAt(category),
   ]);
 

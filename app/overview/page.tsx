@@ -16,9 +16,12 @@ import {
   getVisibility,
   getVisibilityByVertical,
   getSources,
+  getAgents,
 } from "@/lib/metrics";
 import { getVerticals, getFixes, getMetricsComputedAt, getEntities, getBrandOutcomeMetrics } from "@/lib/queries";
 import { pct } from "@/lib/format";
+import { currentGroup } from "@/lib/agentGroupServer";
+import { GROUP_LABELS } from "@/lib/agentGroup";
 
 export default async function OverviewPage({
   searchParams,
@@ -26,30 +29,33 @@ export default async function OverviewPage({
   searchParams: Promise<{ category?: string }>;
 }) {
   const { category = "cloudinary" } = await searchParams;
+  const group = await currentGroup();
 
-  const overview = await getOverview(category);
-  const visibility = await getVisibility(category);
-  const byVertical = await getVisibilityByVertical(category);
+  const overview = await getOverview(category, group);
+  const visibility = await getVisibility(category, group);
+  const byVertical = await getVisibilityByVertical(category, group);
   const verticals = await getVerticals(category);
-  const sources = await getSources(category);
+  const sources = await getSources(category, group);
   const fixes = (await getFixes(category)).slice(0, 3);
   const runDate = await getMetricsComputedAt(category);
   const entities = await getEntities(category);
-  const outcomes = await getBrandOutcomeMetrics(category).catch(() => null);
+  const outcomes = await getBrandOutcomeMetrics(category, group).catch(() => null);
   const domainByName = new Map(entities.map((e) => [e.name, e.domains[0] ?? null]));
 
-  if (!overview) {
+  if (!overview || overview.n_sessions === 0) {
     return (
       <div className="p-8">
         <EmptyState
-          title={`No data for "${category}" yet`}
-          message="Run ingest + aggregate for this category to populate the dashboard."
+          title={`No ${GROUP_LABELS[group].toLowerCase()} data for "${category}" yet`}
+          message={`No sessions from ${GROUP_LABELS[group].toLowerCase()} have been ingested for this category. Use the group switch in the sidebar to view the other group, or run ingest + aggregate after a study.`}
         />
       </div>
     );
   }
 
-  const metaLine = `${overview.n_sessions} sessions · ${overview.n_questions} buyer questions · ${overview.n_sites_read} sites read`;
+  const legacyCount = group === "coding-agent" ? ((await getAgents(category)).find((a) => a.agent === "claude-code")?.count ?? 0) : 0;
+  const legacyNote = legacyCount > 0 ? ` · includes ${legacyCount} legacy Claude Code subagent sessions` : "";
+  const metaLine = `${GROUP_LABELS[group]} · ${overview.n_sessions} sessions · ${overview.n_questions} buyer questions · ${overview.n_sites_read} sites read${legacyNote}`;
 
   const verticalBySlug = new Map(verticals.map((v) => [v.slug, v]));
   const topEntities = visibility.slice(0, 14);

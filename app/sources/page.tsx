@@ -13,6 +13,7 @@ import { getOverview, getSources, getSearches, getTagSummary } from "@/lib/metri
 import { getFixes } from "@/lib/queries";
 import { pickRelevantFixes } from "@/lib/fixMatching";
 import { pct } from "@/lib/format";
+import { currentGroup } from "@/lib/agentGroupServer";
 
 function SourcesTable({ sources }: { sources: Awaited<ReturnType<typeof getSources>> }) {
   return (
@@ -70,11 +71,12 @@ export default async function SourcesPage({
   searchParams: Promise<{ category?: string; tag?: string }>;
 }) {
   const { category = "cloudinary", tag } = await searchParams;
+  const group = await currentGroup();
 
-  const overview = await getOverview(category);
-  const allSources = await getSources(category);
-  const searches = (await getSearches(category)).slice(0, 25);
-  const tagSummary = await getTagSummary(category);
+  const overview = await getOverview(category, group);
+  const allSources = await getSources(category, group);
+  const searches = (await getSearches(category, group)).slice(0, 25);
+  const tagSummary = await getTagSummary(category, group);
   const fixes = await getFixes(category);
   const relevantFixes = pickRelevantFixes(fixes, ["source", "citation", "domain", "cite", "backlink", "mention"]);
 

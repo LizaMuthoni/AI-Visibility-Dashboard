@@ -13,6 +13,7 @@ import {
   getEntityInstallReasons,
 } from "@/lib/queries";
 import { pct } from "@/lib/format";
+import { currentGroup } from "@/lib/agentGroupServer";
 
 export default async function CompetitorDetailPage({
   params,
@@ -23,10 +24,11 @@ export default async function CompetitorDetailPage({
 }) {
   const { entityId } = await params;
   const { category = "cloudinary" } = await searchParams;
+  const group = await currentGroup();
 
   const entity = await getEntity(category, entityId);
-  const overview = await getOverview(category);
-  const visibility = await getVisibility(category);
+  const overview = await getOverview(category, group);
+  const visibility = await getVisibility(category, group);
   const stats = visibility.find((v) => v.entity_id === entityId);
 
   if (!entity) {
@@ -44,10 +46,10 @@ export default async function CompetitorDetailPage({
   }
 
   const isBrand = entityId === overview?.brand_entity_id;
-  const wins = await getEntityWins(category, entityId);
-  const domains = await getEntityWinDomains(category, entityId);
-  const snippets = await getEntityInstallSnippets(category, entityId);
-  const installReasons = await getEntityInstallReasons(category, entityId);
+  const wins = await getEntityWins(category, entityId, group);
+  const domains = await getEntityWinDomains(category, entityId, group);
+  const snippets = await getEntityInstallSnippets(category, entityId, group);
+  const installReasons = await getEntityInstallReasons(category, entityId, group);
 
   return (
     <div className="p-8">

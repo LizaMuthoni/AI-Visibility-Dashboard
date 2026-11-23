@@ -11,6 +11,7 @@ import { getOverview, getVisibilityByVertical, getVisibilityByQuestion } from "@
 import { getVerticals, getQuestions, getFixes } from "@/lib/queries";
 import { pickRelevantFixes } from "@/lib/fixMatching";
 import { pct } from "@/lib/format";
+import { currentGroup } from "@/lib/agentGroupServer";
 
 const PHRASING_KEYS = ["a", "b", "c"] as const;
 
@@ -20,12 +21,13 @@ export default async function PromptsPage({
   searchParams: Promise<{ category?: string; vertical?: string }>;
 }) {
   const { category = "cloudinary", vertical } = await searchParams;
+  const group = await currentGroup();
 
-  const overview = await getOverview(category);
+  const overview = await getOverview(category, group);
   const verticals = await getVerticals(category);
-  const byVertical = await getVisibilityByVertical(category);
+  const byVertical = await getVisibilityByVertical(category, group);
   const byVerticalMap = new Map(byVertical.map((v) => [v.vertical, v]));
-  const byQuestion = await getVisibilityByQuestion(category);
+  const byQuestion = await getVisibilityByQuestion(category, group);
   const byQuestionMap = new Map(byQuestion.map((q) => [q.question_id, q]));
   const questions = await getQuestions(category, vertical);
 

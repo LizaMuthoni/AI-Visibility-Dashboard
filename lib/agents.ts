@@ -1,7 +1,7 @@
 // Registry of tracked AI models this product can track, surfaced via
 // OpenRouter (see lib/openrouter.ts). Only sessions with a matching `agent`
 // value in metrics_cache actually have data - the rest render as "no data
-// yet" until real (or synthetic) sessions exist for them. Keep `id` values
+// yet" until real sessions exist for them. Keep `id` values
 // in sync with the keys used in lib/openrouter.ts's OPENROUTER_MODELS.
 
 export interface AgentInfo {
@@ -10,6 +10,19 @@ export interface AgentInfo {
   vendor: string;
 }
 
+export type AgentTier = "coding-agent" | "model";
+
+/** Real coding-agent products, each run through its own runtime. Ids differ
+ *  from the legacy "claude-code"/"codex" ids, whose sessions are legacy
+ *  subagent runs or untagged OpenRouter runs and must not be credited to the real products. */
+export const CODING_AGENT_REGISTRY: AgentInfo[] = [
+  { id: "claude-code-sdk", label: "Claude Code", vendor: "Anthropic" },
+  { id: "codex-cli", label: "Codex", vendor: "OpenAI" },
+  { id: "gemini-cli", label: "Gemini CLI", vendor: "Google" },
+  { id: "cursor", label: "Cursor", vendor: "Anysphere" },
+];
+
+/** AI models run through OpenRouter, prompted to act as a coding assistant. */
 export const AGENT_REGISTRY: AgentInfo[] = [
   { id: "deepseek-v4-flash", label: "Deepseek V4 Flash", vendor: "DeepSeek" },
   { id: "gpt-5.4-nano", label: "GPT-5.4 Nano", vendor: "OpenAI" },
@@ -21,8 +34,18 @@ export const AGENT_REGISTRY: AgentInfo[] = [
   { id: "grok-4.3", label: "Grok 4.3", vendor: "xAI" },
 ];
 
+/** Every id an admin can grant to a client, across both tiers. */
+export const ALL_TRACKED_AGENTS: AgentInfo[] = [...CODING_AGENT_REGISTRY, ...AGENT_REGISTRY];
+
+/** Legacy "claude-code" sessions are real Claude Code subagent runs, so they count with the coding agents. */
+const LEGACY_CODING_AGENT_IDS = new Set(["claude-code"]);
+
+export function getAgentTier(id: string): AgentTier {
+  return CODING_AGENT_REGISTRY.some((a) => a.id === id) || LEGACY_CODING_AGENT_IDS.has(id) ? "coding-agent" : "model";
+}
+
 export function getAgentInfo(id: string): AgentInfo {
-  return AGENT_REGISTRY.find((a) => a.id === id) ?? KNOWN_NON_TRACKED_AGENTS[id] ?? { id, label: id, vendor: "" };
+  return ALL_TRACKED_AGENTS.find((a) => a.id === id) ?? KNOWN_NON_TRACKED_AGENTS[id] ?? { id, label: id, vendor: "" };
 }
 
 /** Earlier sessions predate the OpenRouter-only studies. "claude-code" runs
@@ -40,6 +63,10 @@ export function getRunnerLabel(runner: string): string {
   const known: Record<string, string> = {
     "claude-code": "Claude Code subagent (legacy)",
     "openai-sdk": "OpenAI SDK (OpenRouter)",
+    "agent-sdk": "Claude Agent SDK (Claude Code runtime)",
+    "codex-cli": "Codex CLI",
+    "gemini-cli": "Gemini CLI",
+    cursor: "Cursor Cloud Agents",
     "cowork-subagent": "Claude Code subagent via Cowork (legacy)",
     codex: "Codex CLI (legacy)",
   };

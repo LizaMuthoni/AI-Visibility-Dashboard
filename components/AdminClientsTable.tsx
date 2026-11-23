@@ -6,7 +6,7 @@ import { THead, TBody, TR, TH, TD } from "./Table";
 import { SkeletonLines } from "./Skeleton";
 import StatTile from "./StatTile";
 import RoleBadge from "./RoleBadge";
-import { AGENT_REGISTRY } from "@/lib/agents";
+import { AGENT_REGISTRY, CODING_AGENT_REGISTRY, type AgentInfo } from "@/lib/agents";
 
 interface ClientRow {
   category: string;
@@ -18,6 +18,11 @@ interface ClientRow {
   createdAt: string | null;
   ownLlmConnected: boolean;
   isDemo: boolean;
+}
+
+function countIn(granted: string[], registry: AgentInfo[]): number {
+  const ids = new Set(registry.map((a) => a.id));
+  return granted.filter((id) => ids.has(id)).length;
 }
 
 const STATUS_STYLES: Record<ClientRow["status"], string> = {
@@ -100,14 +105,16 @@ function PasswordReveal({ password, onDismiss }: { password: string; onDismiss: 
   );
 }
 
-/** Checkbox picker for which of the 8 tracked agents a client can access -
- *  starts pre-checked with whatever's already granted. */
+/** Checkbox picker for one tier (coding agents or AI models) - starts
+ *  pre-checked with whatever's already granted in that tier. */
 function AgentsForm({
+  registry,
   initial,
   busy,
   onCancel,
   onSubmit,
 }: {
+  registry: AgentInfo[];
   initial: string[];
   busy: boolean;
   onCancel: () => void;
@@ -127,7 +134,7 @@ function AgentsForm({
   return (
     <div className="w-56 rounded-md border border-border bg-popover p-2 shadow-md">
       <div className="space-y-1">
-        {AGENT_REGISTRY.map((a) => (
+        {registry.map((a) => (
           <label key={a.id} className="flex items-center gap-2 text-xs text-ink">
             <input type="checkbox" checked={selected.has(a.id)} onChange={() => toggle(a.id)} />
             {a.label}
@@ -281,9 +288,10 @@ export default function AdminClientsTable() {
   const stats = useMemo(() => {
     if (!clients) return null;
     const provisioned = clients.filter((c) => c.provisioned).length;
-    const agentsGranted = clients.reduce((sum, c) => sum + c.allowedAgents.length, 0);
+    const agentsGranted = clients.reduce((sum, c) => sum + countIn(c.allowedAgents, CODING_AGENT_REGISTRY), 0);
+    const modelsGranted = clients.reduce((sum, c) => sum + countIn(c.allowedAgents, AGENT_REGISTRY), 0);
     const ownLlmConnected = clients.filter((c) => c.ownLlmConnected).length;
-    return { total: clients.length, provisioned, pending: clients.length - provisioned, agentsGranted, ownLlmConnected };
+    return { total: clients.length, provisioned, pending: clients.length - provisioned, agentsGranted, modelsGranted, ownLlmConnected };
   }, [clients]);
 
   const filtered = useMemo(() => {
@@ -301,13 +309,53 @@ export default function AdminClientsTable() {
     return <SkeletonLines count={5} />;
   }
 
+  // Saves one tier while keeping the client's grants in the other tier.
+  function renderTierAccess(client: ClientRow, tier: "coding-agent" | "model", registry: AgentInfo[]) {
+    if (!client.provisioned) return <span className="text-muted">—</span>;
+    const key = `${client.category}:${tier}`;
+    const tierIds = new Set(registry.map((a) => a.id));
+    const granted = client.allowedAgents.filter((id) => tierIds.has(id));
+    if (agentsFormOpenFor === key) {
+      return (
+        <AgentsForm
+          registry={registry}
+          initial={granted}
+          busy={busy}
+          onCancel={() => setAgentsFormOpenFor(null)}
+          onSubmit={(picked) =>
+            handleUpdateAgents(client.category, [...client.allowedAgents.filter((id) => !tierIds.has(id)), ...picked])
+          }
+        />
+      );
+    }
+    const noun = tier === "coding-agent" ? "coding agent" : "AI model";
+    return (
+      <div>
+        <button
+          type="button"
+          onClick={() => setAgentsFormOpenFor(key)}
+          className="flex items-center gap-1 text-xs font-medium text-accent hover:underline"
+        >
+          <Bot className="h-3.5 w-3.5" />
+          {granted.length === 0 ? `No ${noun}s assigned` : `${granted.length} ${noun}${granted.length === 1 ? "" : "s"}`}
+        </button>
+        {granted.length > 0 && (
+          <p className="mt-0.5 max-w-[180px] text-[11px] text-muted">
+            {granted.map((id) => registry.find((a) => a.id === id)?.label ?? id).join(", ")}
+          </p>
+        )}
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-6">
         <StatTile label="Categories" value={String(stats.total)} />
         <StatTile label="Provisioned" value={String(stats.provisioned)} accent />
         <StatTile label="Pending setup" value={String(stats.pending)} />
-        <StatTile label="Agents granted" value={String(stats.agentsGranted)} />
+        <StatTile label="Coding agents granted" value={String(stats.agentsGranted)} />
+        <StatTile label="AI models granted" value={String(stats.modelsGranted)} />
         <StatTile label="Own LLM connected" value={String(stats.ownLlmConnected)} />
       </div>
 
@@ -333,7 +381,8 @@ export default function AdminClientsTable() {
               <TH className="!px-3">Client ID</TH>
               <TH className="!px-3">Password</TH>
               <TH className="!px-3">Status</TH>
-              <TH className="!px-3">Agents</TH>
+              <TH className="!px-3">Coding agents</TH>
+              <TH className="!px-3">AI models</TH>
               <TH className="!px-3">Created</TH>
               <TH className="!px-3 text-right">Actions</TH>
             </TR>
@@ -435,25 +484,10 @@ export default function AdminClientsTable() {
                   )}
                 </TD>
                 <TD className="!px-3">
-                  {!c.provisioned ? (
-                    <span className="text-muted">—</span>
-                  ) : agentsFormOpenFor === c.category ? (
-                    <AgentsForm
-                      initial={c.allowedAgents}
-                      busy={busy}
-                      onCancel={() => setAgentsFormOpenFor(null)}
-                      onSubmit={(allowedAgents) => handleUpdateAgents(c.category, allowedAgents)}
-                    />
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => setAgentsFormOpenFor(c.category)}
-                      className="flex items-center gap-1 text-xs font-medium text-accent hover:underline"
-                    >
-                      <Bot className="h-3.5 w-3.5" />
-                      {c.allowedAgents.length === 0 ? "No agents granted" : `${c.allowedAgents.length} agent${c.allowedAgents.length === 1 ? "" : "s"}`}
-                    </button>
-                  )}
+                  {renderTierAccess(c, "coding-agent", CODING_AGENT_REGISTRY)}
+                </TD>
+                <TD className="!px-3">
+                  {renderTierAccess(c, "model", AGENT_REGISTRY)}
                   {c.ownLlmConnected && (
                     <span className="ml-2 inline-flex items-center rounded-full bg-positive-soft px-1.5 py-0.5 text-[10px] font-medium text-positive-ink">
                       Own key

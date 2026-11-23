@@ -12,6 +12,7 @@ import { getSession } from "@/lib/auth/session";
 import RunsCompare from "@/components/RunsCompare";
 import { getAgentInfo, getRunnerLabel } from "@/lib/agents";
 import { truncate, pct } from "@/lib/format";
+import { currentGroup } from "@/lib/agentGroupServer";
 
 export default async function SessionsPage({
   searchParams,
@@ -19,10 +20,11 @@ export default async function SessionsPage({
   searchParams: Promise<{ category?: string; vertical?: string }>;
 }) {
   const { category = "cloudinary", vertical } = await searchParams;
+  const group = await currentGroup();
 
   const verticals = await getVerticals(category);
-  const sessions = await getSessionsList(category, vertical);
-  const techStack = await getTechStack(category);
+  const sessions = await getSessionsList(category, vertical, undefined, undefined, group);
+  const techStack = await getTechStack(category, group);
   const runs = await getCategoryRuns(category, false).catch(() => []);
   const viewer = await getSession();
 
