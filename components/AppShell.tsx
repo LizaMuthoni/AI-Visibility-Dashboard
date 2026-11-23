@@ -34,7 +34,7 @@ function AppShellInner({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const isHome = pathname === "/" || pathname === "/signin" || pathname === "/features" || pathname === "/study";
+  const isHome = pathname === "/" || pathname === "/signin" || pathname === "/set-password" || pathname === "/features" || pathname === "/study";
 
   if (isHome) {
     return (

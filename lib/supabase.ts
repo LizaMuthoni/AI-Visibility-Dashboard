@@ -4,6 +4,7 @@ import { getEnv } from "./env";
 import { decryptSecret, encryptSecret, hashIssuedToken, isEncryptedSecret } from "./secretCrypto";
 import { compareMeasurements, measureScope, pickMeasurementSessions, type CandidateSession, type RetestMeasurement, type SessionOutcome } from "./fixRetest";
 import type { RunMetrics } from "./run-metrics";
+import type { AccessRequestRow } from "./accessRequests";
 
 // Lazily created on first use (not at module load) - on Cloudflare Workers,
 // secrets/vars are only available once a request starts, not during
@@ -2013,4 +2014,32 @@ export async function insertAccessRequest(row: {
 export async function markAccessRequestEmailed(id: number): Promise<void> {
   const { error } = await supabase.from("access_requests").update({ emailed_at: new Date().toISOString() }).eq("id", id);
   if (error) throw new Error(`Failed to mark access request ${id} emailed: ${error.message}`);
+}
+
+// Admin side of access requests (J-07): list them, read one, and record what
+// the team did with it.
+const ACCESS_REQUEST_COLUMNS = "id, full_name, email, company, website, note, status, category, emailed_at, invited_at, created_at";
+
+export async function listAccessRequests(): Promise<AccessRequestRow[]> {
+  const { data, error } = await supabase
+    .from("access_requests")
+    .select(ACCESS_REQUEST_COLUMNS)
+    .order("created_at", { ascending: false })
+    .limit(200);
+  if (error) throw new Error(`Failed to list access requests: ${error.message}`);
+  return (data ?? []) as AccessRequestRow[];
+}
+
+export async function getAccessRequest(id: number): Promise<AccessRequestRow | null> {
+  const { data, error } = await supabase.from("access_requests").select(ACCESS_REQUEST_COLUMNS).eq("id", id).maybeSingle();
+  if (error) throw new Error(`Failed to read access request ${id}: ${error.message}`);
+  return (data as AccessRequestRow | null) ?? null;
+}
+
+export async function updateAccessRequest(
+  id: number,
+  patch: Partial<Pick<AccessRequestRow, "status" | "category" | "invited_at">>
+): Promise<void> {
+  const { error } = await supabase.from("access_requests").update(patch).eq("id", id);
+  if (error) throw new Error(`Failed to update access request ${id}: ${error.message}`);
 }

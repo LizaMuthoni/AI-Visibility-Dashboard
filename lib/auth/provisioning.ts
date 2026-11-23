@@ -136,3 +136,20 @@ export async function updateClientStatus(category: string, status: ClientAccount
   if (error) throw new Error(error.message);
 }
 
+
+/** Creates a category login for an invited client (J-07) with a random
+ *  password nobody sees; the client chooses their own through the
+ *  set-password link. */
+export async function createInvitedClientAccount(category: string): Promise<ClientAccountInfo> {
+  const { randomBytes } = await import("node:crypto");
+  return createClientAccount(category, randomBytes(24).toString("base64url"));
+}
+
+/** A one-time token that lets whoever holds it set the login's password.
+ *  generateLink only returns the token - it sends no email itself. */
+export async function createSetPasswordToken(clientId: string): Promise<string> {
+  const { data, error } = await supabase.auth.admin.generateLink({ type: "recovery", email: clientId });
+  const token = data?.properties?.hashed_token;
+  if (error || !token) throw new Error(error?.message || "Couldn't create a set-password link.");
+  return token;
+}

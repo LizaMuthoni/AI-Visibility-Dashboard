@@ -1069,3 +1069,8 @@ CREATE INDEX IF NOT EXISTS idx_access_requests_ip ON access_requests(ip_hash, cr
 CREATE INDEX IF NOT EXISTS idx_access_requests_created ON access_requests(created_at DESC);
 
 ALTER TABLE access_requests ENABLE ROW LEVEL SECURITY;
+
+-- The invite flow (J-07): which category login a request was turned into,
+-- and when the set-password email last went out.
+ALTER TABLE access_requests ADD COLUMN IF NOT EXISTS category TEXT;
+ALTER TABLE access_requests ADD COLUMN IF NOT EXISTS invited_at TIMESTAMPTZ;
