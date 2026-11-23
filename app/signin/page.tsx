@@ -47,13 +47,13 @@ function SignInForm() {
   return (
     <main className="min-h-screen bg-bg text-ink">
       <div className="mx-auto flex max-w-md flex-col items-center px-6 py-20">
-        <h1 className="text-2xl font-semibold tracking-tight text-ink">Sign in to Agent Squared</h1>
+        <h1 className="text-2xl font-semibold tracking-tight text-ink">Sign in to AgentSq</h1>
         <p className="mt-2 text-center text-sm text-muted">Use the credentials we gave you.</p>
 
         <form onSubmit={handleSubmit} className="mt-8 w-full space-y-4">
           <div>
             <label htmlFor="identifier" className="mb-1 block text-xs font-medium text-muted">
-              Email or client ID
+              Username
             </label>
             <input
               id="identifier"
@@ -61,7 +61,6 @@ function SignInForm() {
               autoComplete="username"
               value={identifier}
               onChange={(e) => setIdentifier(e.target.value)}
-              placeholder="you@company.com"
               className="w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-ink outline-none focus:border-accent"
             />
           </div>
@@ -91,7 +90,7 @@ function SignInForm() {
             disabled={loading || !identifier.trim() || !password}
             className="w-full rounded-lg bg-accent px-4 py-2.5 text-sm font-medium text-accent-ink transition hover:bg-accent/90 disabled:opacity-50"
           >
-            {loading ? "Signing in…" : "Continue"}
+            {loading ? "Signing in…" : "Sign in"}
           </button>
         </form>
 
