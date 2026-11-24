@@ -357,7 +357,10 @@ test("B5 other category cannot list, approve or roll back Cloudinary requests", 
 
 // ---------------------------------------------------------------- B7b / B8
 test("B7b + B8a GitHub issue: no approval needed, audited, rolled back by closing", async () => {
-  const res = await s.c1.post("/api/fixes/issue", { category: CAT, title: `${E2E_TAG} B7 issue`, body: "Created by the P-01/T-05 e2e suite." });
+  // A fresh title each run: a second request for the same fix returns the
+  // issue already created (duplicate protection, T-04), which would skip the
+  // create-and-roll-back path this test checks.
+  const res = await s.c1.post("/api/fixes/issue", { category: CAT, title: `${E2E_TAG} B7 issue ${Date.now()}`, body: "Created by the P-01/T-05 e2e suite." });
   const id = res.body.request?.id;
   track(id, "B7");
   const issue = (await providerState()).github.issues.find((i: any) => res.body.url?.endsWith(`/issues/${i.number}`));
@@ -375,7 +378,9 @@ test("B7b + B8a GitHub issue: no approval needed, audited, rolled back by closin
 
 test("B8b request-help email runs without approval and is logged", async () => {
   const before = (await providerState()).emails.length;
-  const res = await s.c1.post("/api/fixes/request-help", { category: CAT, fixTitle: `${E2E_TAG} B8 help`, message: "e2e-test help request", urgency: "low" });
+  // A fresh title each run: an identical request within 15 minutes returns the
+  // existing one (duplicate protection, T-04) and sends no email.
+  const res = await s.c1.post("/api/fixes/request-help", { category: CAT, fixTitle: `${E2E_TAG} B8 help ${Date.now()}`, message: "e2e-test help request", urgency: "low" });
   const id = res.body.request?.id;
   track(id, "B8");
   if (res.body.activationRequestId) recordCreated({ kind: "other", id: `activation_requests:${res.body.activationRequestId}`, scenario: "B8" });

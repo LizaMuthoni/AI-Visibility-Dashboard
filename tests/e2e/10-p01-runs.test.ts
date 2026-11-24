@@ -70,7 +70,7 @@ test("A0 existing node:test unit tests pass", () => {
 });
 
 // ---------------------------------------------------------------- A1
-test("A1 baseline on main matches this branch; one legacy run; ingest is idempotent", () => {
+test("A1 baseline on main matches this branch; one legacy run plus committed runs; ingest is idempotent", () => {
   const mainDir = worktree("main-baseline", "main", { fresh: true });
   const branchDir = worktree("branch-a1", headSha(), { fresh: true });
   // SQLite only: no Supabase vars, so neither ingest touches the e2e project.
@@ -92,7 +92,15 @@ test("A1 baseline on main matches this branch; one legacy run; ingest is idempot
   assert.deepEqual(branch.overview, baseline.overview, "overall visibility / first-pick rate differ from main");
   assert.deepEqual(branch.visibility_by_vertical, baseline.visibility_by_vertical, "per-vertical scores differ from main");
   assert.equal(first.legacy_runs, 1, "exactly one legacy run for the category");
-  assert.equal(first.runs, 1, "no other runs from committed sessions");
+  // Committed sessions from real runs keep their run ids; only sessions
+  // without one go into the legacy run.
+  const committedRunIds = new Set(
+    fs.readdirSync(path.join(branchDir, "data", "sessions", CAT))
+      .filter((f) => f.endsWith(".json"))
+      .map((f) => JSON.parse(fs.readFileSync(path.join(branchDir, "data", "sessions", CAT, f), "utf-8")).run_id as string | undefined)
+      .filter((id): id is string => !!id)
+  );
+  assert.equal(first.runs, 1 + committedRunIds.size, "one legacy run plus the committed real runs");
   assert.equal(first.sessions_without_run, 0, "every session linked to a run");
   assert.deepEqual(second, first, "re-ingest changed run/session counts");
   assert.equal(second.duplicate_sessions, 0);
@@ -278,6 +286,10 @@ test("A6 fix retest via API completes through scripts/retest-runner.ts", async (
   const fix = linked[0];
   sessionEstimate(`A6 (retest-runner reruns ${fix.ids.length} question(s) x 3 phrasings, default model)`, fix.ids.length * 3);
   const client = await AppClient.login("client1", env("E2E_CLIENT1_EMAIL"), env("E2E_CLIENT1_PASSWORD"));
+  // A retest measures before and after the change went live (T-04), so the
+  // fix is marked implemented first; that stamps the go-live time.
+  const implemented = await client.request("PATCH", "/api/fixes/status", { category: CAT, fixTitle: fix.title, changeState: "implemented" });
+  assert.equal(implemented.status, 200, String(implemented.body.error ?? ""));
   const started = await client.post("/api/fixes/retest", { category: CAT, fixTitle: fix.title, requestRerun: true });
   const runner = tsx(dir, "scripts/retest-runner.ts", [], { label: "retest-runner" });
   const after = await client.get(`/api/fixes/retest?category=${CAT}&fixTitle=${encodeURIComponent(fix.title)}`);
