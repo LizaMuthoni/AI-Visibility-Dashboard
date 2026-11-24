@@ -20,7 +20,7 @@ export const OUTCOME_LABELS: Record<FixRow["measured_outcome"], string> = {
 };
 
 export const ROUTE_LABELS: Record<NonNullable<FixRow["execution_route"]>, string> = {
-  agent: "Agent Squared optimization agent",
+  agent: "AgentSq optimization agent",
   own_llm: "Your own LLM / knowledge base",
-  activation: "Agent Squared activation team",
+  activation: "AgentSq activation team",
 };

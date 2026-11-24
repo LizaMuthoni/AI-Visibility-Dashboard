@@ -1195,7 +1195,7 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, readO
           <div className="space-y-2.5">
             <p className="text-lg font-semibold text-ink">Nobody in-house can handle this one?</p>
             <p className="mx-auto max-w-md text-sm leading-relaxed text-muted">
-              Pull the alarm on <span className="font-medium text-ink">&ldquo;{fix.title}&rdquo;</span> - the Agent Squared team gets
+              Pull the alarm on <span className="font-medium text-ink">&ldquo;{fix.title}&rdquo;</span> - the AgentSq team gets
               paged instantly (a real human gets emailed) and jumps in to get it handled.
             </p>
           </div>

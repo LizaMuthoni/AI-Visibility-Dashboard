@@ -2,7 +2,7 @@
 // personal access token scoped to this category, shown once, used as
 // `Authorization: Bearer <token>` by a client's own Claude Desktop/
 // Claude.ai/ChatGPT connector/Cursor when calling /api/mcp - the reverse
-// of "AgentSq Sandbox" (lets their own LLM pull Agent Squared data in,
+// of "AgentSq Sandbox" (lets their own LLM pull AgentSq data in,
 // instead of pushing a prompt out to their LLM). Mirrors
 // /api/integrations/vscode/token exactly, just a different provider id so
 // the two tokens can be revoked independently.

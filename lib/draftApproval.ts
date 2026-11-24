@@ -23,6 +23,6 @@ export async function getDraftApprovalPolicy(session: AuthSession, category: str
   return {
     canApprove: false,
     mode,
-    reason: "This customer reviews their own drafts. Only their users can approve, unless they allow the Agent Squared team to.",
+    reason: "This customer reviews their own drafts. Only their users can approve, unless they allow the AgentSq team to.",
   };
 }

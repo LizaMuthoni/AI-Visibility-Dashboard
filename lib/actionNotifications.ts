@@ -34,8 +34,8 @@ export async function notifyClientsOfAdminDelegation(
     const roles = delegation.roles.join(" and ");
     const result = await sendEmail({
       to,
-      subject: "Agent Squared: delegated approval was enabled for your account",
-      html: `<p>An Agent Squared admin (${escapeHtml(adminEmail)}) enabled delegated approval for <strong>${escapeHtml(category)}</strong>.</p>
+      subject: "AgentSq: delegated approval was enabled for your account",
+      html: `<p>An AgentSq admin (${escapeHtml(adminEmail)}) enabled delegated approval for <strong>${escapeHtml(category)}</strong>.</p>
 <p>The ${escapeHtml(roles)} role can now approve outbound actions (report exports and Slack alerts) on your behalf.</p>
 <p>Reference: ${escapeHtml(delegation.reference)}</p>
 <p>You can turn this off at any time in the Approvals page.</p>`,

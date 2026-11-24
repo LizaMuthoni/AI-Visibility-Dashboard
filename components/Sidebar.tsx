@@ -36,8 +36,8 @@ export const NAV_ITEMS = [
   { label: "Context Manager", href: "/context-manager", icon: Sparkles },
   { label: "Coding agents", href: "/coding-agents", icon: Bot },
   { label: "AI models", href: "/models", icon: Cpu },
-  { label: "Agent Squared Sandbox", href: "/agentsq-sandbox", icon: ExternalLink },
-  { label: "Agent Squared Plugin", href: "/agentsq-plugin", icon: Plug },
+  { label: "AgentSq Sandbox", href: "/agentsq-sandbox", icon: ExternalLink },
+  { label: "AgentSq Plugin", href: "/agentsq-plugin", icon: Plug },
   { label: "Prompts", href: "/prompts", icon: MessageSquareText },
   { label: "Competitors", href: "/competitors", icon: Swords },
   { label: "Sources", href: "/sources", icon: Link2 },
@@ -163,7 +163,7 @@ export default function Sidebar({
     <aside className="flex h-full w-60 shrink-0 flex-col overflow-y-auto border-r border-border bg-surface">
       <div className="flex items-center gap-2 border-b border-border px-5 py-5">
         <img src="/brand/agent2-app-dark.svg" alt="" className="h-6 w-6 shrink-0 rounded" />
-        <span className="text-[15px] font-semibold tracking-tight text-ink">Agent Squared</span>
+        <span className="text-[15px] font-semibold tracking-tight text-ink">AgentSq</span>
       </div>
 
       <div className="relative mx-3 mt-4">

@@ -1091,7 +1091,7 @@ export default function ContextManagerHarness({
                   className="w-full rounded-md border border-border bg-bg px-2.5 py-1.5 text-sm text-ink outline-none focus:border-accent"
                 >
                   <option value="customer">Only our own team</option>
-                  <option value="agentsq_team">Our team, or the Agent Squared team for us</option>
+                  <option value="agentsq_team">Our team, or the AgentSq team for us</option>
                 </select>
                 <p className="text-[11px] text-muted">A draft can only be pushed after someone with this permission approves it.</p>
               </div>

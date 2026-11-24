@@ -16,8 +16,8 @@ export default async function AgentSqPluginPage({
   return (
     <div className="p-8">
       <PageHeader
-        title="Agent Squared Plugin"
-        meta="Bring Agent Squared into your own ChatGPT or Claude."
+        title="AgentSq Plugin"
+        meta="Bring AgentSq into your own ChatGPT or Claude."
       />
 
       {!categoryRow ? (

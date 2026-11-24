@@ -1,6 +1,6 @@
-# Agent Squared
+# AgentSq
 
-Agent Squared measures how AI coding agents recommend vendors when developers
+AgentSq measures how AI coding agents recommend vendors when developers
 ask them to plan a build, and turns the gaps into fixes a team can work through
 to a measured result.
 
@@ -34,7 +34,7 @@ Four things are tracked separately, and none implies another:
 
 1. **Status**: open, in progress, done, ignored.
 2. **Workflow stage**: handoff sent, draft returned, change implemented.
-3. **Route attempts**: each try by a route (Agent Squared agent, your own
+3. **Route attempts**: each try by a route (AgentSq agent, your own
    LLM, activation team) with owner, stage timestamps and output references.
    Switching route keeps earlier attempts as "superseded".
 4. **Measured outcome**: from a linked retest: not measured, pending, improved,
@@ -65,7 +65,7 @@ app/ (Next.js 15, React 19)   dashboard, deployed to Cloudflare Workers via Open
 - `runner/run-openai.ts` (OpenRouter) and `runner/run.ts` (Claude Agent SDK)
   produce session files.
 - `scripts/aggregate.ts` computes metrics and appends a `metrics_snapshots` row.
-- `lib/mcpTools.ts` backs the Agent Squared Plugin (MCP): a connected assistant
+- `lib/mcpTools.ts` backs the AgentSq Plugin (MCP): a connected assistant
   can read fixes, fetch a handoff, return a draft and report status. Tokens are
   scoped to one category.
 - `lib/actionService.ts` runs outbound actions with approval, audit and
@@ -127,4 +127,4 @@ Deploying is independent of git. See `docs/CLOUDFLARE-DEPLOY.md`.
 - `docs/CLOUDFLARE-DEPLOY.md`: Workers deployment notes
 
 Some older files under `docs/` and the data file `data/kordi.db` use the
-earlier project name "Kordi". The product name is Agent Squared.
+earlier project name "Kordi". The product name is AgentSq.

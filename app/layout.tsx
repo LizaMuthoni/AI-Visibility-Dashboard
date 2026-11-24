@@ -23,7 +23,7 @@ const poppins = Poppins({
 });
 
 export const metadata: Metadata = {
-  title: "Agent Squared",
+  title: "AgentSq",
   description: "Track how AI coding agents recommend vendors, what they read, and where your visibility is strongest or weakest.",
   icons: {
     icon: [

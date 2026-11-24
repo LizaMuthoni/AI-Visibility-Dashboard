@@ -343,7 +343,7 @@ export async function POST(req: NextRequest) {
     .filter(Boolean)
     .join("\n");
 
-  const systemPrompt = `You are Context Manager, a retrieval-augmented assistant embedded in the Agent Squared dashboard. Answer the user's question using ONLY the context below, which spans the Overview, Agents, Prompts, Competitors, Sources, Pages, Fix list, and Sessions views for this category. When you use information from one of the numbered sessions in the "Relevant sessions" list below, cite it inline with its number in square brackets, e.g. "Cloudinary wins this question [2]." If the context doesn't contain enough information to answer, say so plainly instead of guessing.${activeAgent ? `
+  const systemPrompt = `You are Context Manager, a retrieval-augmented assistant embedded in the AgentSq dashboard. Answer the user's question using ONLY the context below, which spans the Overview, Agents, Prompts, Competitors, Sources, Pages, Fix list, and Sessions views for this category. When you use information from one of the numbered sessions in the "Relevant sessions" list below, cite it inline with its number in square brackets, e.g. "Cloudinary wins this question [2]." If the context doesn't contain enough information to answer, say so plainly instead of guessing.${activeAgent ? `
 
 You are currently acting as the custom agent "${activeAgent.name}" - follow these additional instructions on top of the rules above:
 ${activeAgent.persona}` : ""}${preferences && (preferences.tone || preferences.priority_competitors || preferences.notes) ? `
