@@ -6,6 +6,9 @@
 // ingest/aggregate/db-init scripts, which then push their output here.
 
 import { supabase } from "./supabase";
+import type { ExperimentReport } from "./experiments";
+import type { RegistryCoverage } from "./registries";
+import type { FixCandidates } from "./opportunities";
 import { groupCachePrefix } from "./agentGroup";
 import type { AgentTier } from "./agents";
 
@@ -119,6 +122,29 @@ export async function getVisibilityByQuestion(category: string, group?: AgentTie
 
 export async function getSources(category: string, group?: AgentTier): Promise<SourceDomainMetrics[]> {
   return (await readCache<SourceDomainMetrics[]>(category, "sources", group)) ?? [];
+}
+
+export async function getRegistryCoverage(category: string, group?: AgentTier): Promise<RegistryCoverage | null> {
+  return readCache<RegistryCoverage>(category, "registries", group);
+}
+
+/** Fix candidates generated from the sessions the brand lost (T-09). */
+export async function getFixCandidates(category: string): Promise<FixCandidates | null> {
+  return readCache<FixCandidates>(category, "fix_candidates");
+}
+
+/** Docs experiment reports for a category (scripts/experiment-report.ts),
+ *  newest first. */
+export async function listExperimentReports(category: string): Promise<(ExperimentReport & { run_ids?: string[] })[]> {
+  const { data, error } = await supabase
+    .from("metrics_cache")
+    .select("value_json")
+    .eq("category", category)
+    .like("key", "experiment:%");
+  if (error) throw new Error(`Failed to read experiment reports for ${category}: ${error.message}`);
+  return (data ?? [])
+    .map((row) => JSON.parse(row.value_json as string) as ExperimentReport & { run_ids?: string[] })
+    .sort((a, b) => b.generated_at.localeCompare(a.generated_at));
 }
 
 export async function getPages(category: string, group?: AgentTier): Promise<PageMetrics[]> {

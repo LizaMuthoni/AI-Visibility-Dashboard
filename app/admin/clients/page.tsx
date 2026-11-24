@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth/session";
 import PageHeader from "@/components/PageHeader";
-import AdminClientsTable from "@/components/AdminClientsTable";
+import AdminClientsSection from "@/components/AdminClientsSection";
 
 export default async function AdminClientsPage() {
   const session = await getSession();
@@ -12,10 +12,10 @@ export default async function AdminClientsPage() {
     <div className="p-8">
       <PageHeader
         title="Clients"
-        meta="Create and manage client logins. Each client can only sign in and see their own category's dashboard."
+        meta="Invite people who requested access, and create and manage client logins. Each client can only sign in and see their own category's dashboard."
       />
       <div className="mt-6">
-        <AdminClientsTable />
+        <AdminClientsSection />
       </div>
     </div>
   );

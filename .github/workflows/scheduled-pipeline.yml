@@ -50,6 +50,7 @@ jobs:
       - name: Run OpenRouter agents for every category
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          BRAVE_SEARCH_API_KEY: ${{ secrets.BRAVE_SEARCH_API_KEY }}
           REPEATS: ${{ github.event.inputs.repeats || '1' }}
         run: |
           for slug in ${{ steps.categories.outputs.slugs }}; do
@@ -66,6 +67,12 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: npm run transform
+
+      - name: Compare pending fix retests against the new runs
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: npx tsx scripts/retest-runner.ts --compare-only
 
       - name: Upload database as artifact
         if: always()
