@@ -35,7 +35,18 @@ export function sh(cmd: string, args: string[], opts: { cwd?: string; env?: Node
  *  a fresh SQLite file (data/kordi.db is per-worktree). */
 export function worktree(name: string, ref: string, { fresh = false } = {}): string {
   const dir = path.join(WORKTREES, name);
-  if (fresh && fs.existsSync(dir)) {
+  // A worktree left from an earlier run may be on another commit; rebuild it
+  // so the scenario tests the code it was asked to.
+  const stale = () => {
+    try {
+      const at = execFileSync("git", ["rev-parse", "HEAD"], { cwd: dir, encoding: "utf-8" }).trim();
+      const want = execFileSync("git", ["rev-parse", `${ref}^{commit}`], { cwd: ROOT, encoding: "utf-8" }).trim();
+      return at !== want;
+    } catch {
+      return true;
+    }
+  };
+  if ((fresh || stale()) && fs.existsSync(dir)) {
     execFileSync("git", ["worktree", "remove", "--force", dir], { cwd: ROOT });
   }
   if (!fs.existsSync(dir)) {
