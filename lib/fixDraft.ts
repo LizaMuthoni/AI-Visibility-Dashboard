@@ -124,7 +124,7 @@ export async function generateFixDraft(input: DraftFixInput): Promise<DraftFixRe
 
   let stored: FixDraft | null = null;
   if (draft && getEnv("SUPABASE_URL") && getEnv("SUPABASE_SERVICE_ROLE_KEY")) {
-    const { saveFixDraft, setFixExecutionRoute, setFixChangeState } = await import("@/lib/supabase");
+    const { saveFixDraft, setFixExecutionRoute, advanceFixChangeState } = await import("@/lib/supabase");
     try {
       stored = await saveFixDraft(input.category, input.title, draft, {
         feedback: input.feedback,
@@ -134,16 +134,14 @@ export async function generateFixDraft(input: DraftFixInput): Promise<DraftFixRe
     } catch {
       // fix_drafts not migrated yet, or DB unreachable - the draft is still returned.
     }
-    // A revision keeps whatever state the fix is already in; only the first
-    // draft moves it to draft_returned. Separate from storage so this still
-    // happens when fix_drafts isn't available.
-    if (!input.previousDraft) {
-      try {
-        await setFixExecutionRoute(input.category, input.title, input.route);
-        await setFixChangeState(input.category, input.title, "draft_returned");
-      } catch {
-        // Non-fatal.
-      }
+    // A revision never moves the fix backwards; it only updates what the
+    // attempt produced. Separate from storage so the state still advances
+    // when fix_drafts isn't available.
+    try {
+      await setFixExecutionRoute(input.category, input.title, input.route);
+      await advanceFixChangeState(input.category, input.title, "draft_returned", stored ? { draft_id: stored.id, draft_version: stored.version } : undefined);
+    } catch {
+      // Non-fatal.
     }
   }
 

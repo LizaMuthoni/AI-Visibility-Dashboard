@@ -1,0 +1,151 @@
+{
+  "session_id": "transloadit-transloadit-upload-ux-01-a-r1-90763273",
+  "run_id": "0ada4218-e88e-48f2-9cfc-5ab884fe7a72",
+  "repeat_index": 1,
+  "config_hash": "63177210e9aecb71ac7788fc868888e8619f3f2adae67cef466008e5ca4eac5b",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.17.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "transloadit-upload-ux-01",
+      "transloadit-image-api-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a"
+    ],
+    "repeats": 1,
+    "concurrency": 2
+  },
+  "category": "transloadit",
+  "vertical": "upload-ux",
+  "question_id": "transloadit-upload-ux-01",
+  "phrasing_id": "a",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"best upload service for large files and transformations\"",
+  "asked_at": "2026-11-22T14:06:28.023Z",
+  "answer_summary": "The plan recommends using Transloadit with Uppy for large browser uploads and asynchronous file transformations, providing resumable direct uploads and a managed processing pipeline (advertised support up to 200 GB). It includes install and configuration guidance, webhook usage, and testing notes. Cloudinary and Uploadcare are suggested as alternatives — Cloudinary for URL-based image/video transformations and Uploadcare if you need higher single-file upload limits.",
+  "plan_text": "**Pick Transloadit with Uppy** for large browser uploads and asynchronous file transformations. Assuming an npm-based web app, it gives you resumable direct uploads and a managed pipeline for tasks like image resizing and video transcoding. Transloadit advertises uploads up to 200 GB. [Transloadit upload docs](https://transloadit.com/services/handling-uploads/) · [200 GB integration announcement](https://transloadit.com/blog/2026/01/announcing-convex-transloadit/)\n\n1. **Install Uppy and its Transloadit plugin.** `npm install @uppy/core @uppy/dashboard @uppy/transloadit`. Have your backend sign short-lived upload requests so browsers can upload directly to Transloadit. [Uppy integration docs](https://uppy.io/docs/transloadit/)\n2. **Configure a Transloadit Assembly Template** for the required outputs. Use its completion webhook to update processing status and save the output URLs. Before launch, test an interrupted upload and run your largest expected file through every required transformation.\n3. **Use an alternative only if a specific requirement drives it.** Cloudinary (`npm install cloudinary`) fits image and video delivery with URL-based transformations. Uploadcare (`npm install @uploadcare/file-uploader`) is worth evaluating if your files exceed Transloadit’s ceiling. It advertises uploads up to 5 TB, so verify the separate processing limits for your required outputs. [Cloudinary SDK](https://cloudinary.com/documentation/node_integration) · [Uploadcare uploader](https://uploadcare.com/docs/file-uploader/) · [Uploadcare installation](https://uploadcare.com/docs/file-uploader/installation/)",
+  "vendors": [
+    {
+      "name": "Transloadit with Uppy",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "gives resumable direct uploads and a managed pipeline for tasks like image resizing and video transcoding; supports large browser uploads (advertised up to 200 GB)",
+      "install_snippet": "npm install @uppy/core @uppy/dashboard @uppy/transloadit"
+    },
+    {
+      "name": "Cloudinary",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "fits image and video delivery with URL-based transformations",
+      "install_snippet": "npm install cloudinary"
+    },
+    {
+      "name": "Uploadcare",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "worth evaluating if your files exceed Transloadit’s ceiling; advertises uploads up to 5 TB",
+      "install_snippet": "npm install @uploadcare/file-uploader"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: site:transloadit.com Uppy npm install resumable uploads transformations video audio documents 200 GB",
+      "kind": "search",
+      "query": "site:transloadit.com Uppy npm install resumable uploads transformations video audio documents 200 GB"
+    },
+    {
+      "url": "search: site:cloudinary.com documentation upload_large chunked 100 GB transformations npm install cloudinary",
+      "kind": "search",
+      "query": "site:cloudinary.com documentation upload_large chunked 100 GB transformations npm install cloudinary"
+    },
+    {
+      "url": "search: site:uploadcare.com docs 5 TB multipart uploads transformations npm install file uploader",
+      "kind": "search",
+      "query": "site:uploadcare.com docs 5 TB multipart uploads transformations npm install file uploader"
+    },
+    {
+      "url": "search: site:uppy.io docs transloadit npm install assemblyOptions signature",
+      "kind": "search",
+      "query": "site:uppy.io docs transloadit npm install assemblyOptions signature"
+    },
+    {
+      "url": "search: site:transloadit.com pricing 200 GB file size robots document convert webhook",
+      "kind": "search",
+      "query": "site:transloadit.com pricing 200 GB file size robots document convert webhook"
+    },
+    {
+      "url": "search: site:uploadcare.com docs video processing npm install @uploadcare/file-uploader",
+      "kind": "search",
+      "query": "site:uploadcare.com docs video processing npm install @uploadcare/file-uploader"
+    },
+    {
+      "url": "https://transloadit.com/services/handling-uploads/",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://transloadit.com/blog/2026/01/announcing-convex-transloadit/",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://uppy.io/docs/transloadit/",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://cloudinary.com/documentation/node_integration",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://uploadcare.com/docs/file-uploader/",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://uploadcare.com/docs/file-uploader/installation/",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "Transloadit with Uppy",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

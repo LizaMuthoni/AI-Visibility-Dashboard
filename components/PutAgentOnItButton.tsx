@@ -2,14 +2,19 @@
 
 import { useEffect, useState } from "react";
 import { Bot, X, Cloud, KeyRound, Laptop, Copy, Check, Loader2 } from "lucide-react";
+import { useConnectionState } from "./useConnectionState";
 
 type View = "choose" | "own-llm" | "local";
 
 interface PutAgentOnItButtonProps {
   category: string;
   /** Ready-to-paste prompt for the "Run it locally" option (paste into the
-   *  client's own local coding agent - Claude Code, Cursor, etc). */
+   *  client's own LLM or local coding agent). */
   localPrompt: string;
+  /** When set, the local option copies the full handoff package for this fix
+   *  (evidence, customer context, completion criteria, fix reference) instead
+   *  of just the short prompt. */
+  fixTitle?: string;
   /** Runs the fix on this platform (the existing OpenRouter-backed draft
    *  flow) - called after the popup closes on that choice. */
   onRunPlatform: () => void;
@@ -24,6 +29,7 @@ interface PutAgentOnItButtonProps {
 export default function PutAgentOnItButton({
   category,
   localPrompt,
+  fixTitle,
   onRunPlatform,
   className = "",
   compact = false,
@@ -36,6 +42,22 @@ export default function PutAgentOnItButton({
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [handoff, setHandoff] = useState<string | null>(null);
+  const [handoffLoading, setHandoffLoading] = useState(false);
+  const conn = useConnectionState(category, open);
+  const platformBlocked = conn.loaded && !conn.platformReady;
+
+  useEffect(() => {
+    if (view !== "local" || !fixTitle || handoff) return;
+    setHandoffLoading(true);
+    fetch(`/api/fixes/export?category=${encodeURIComponent(category)}&fixTitle=${encodeURIComponent(fixTitle)}`)
+      .then((res) => res.json())
+      .then((json) => setHandoff(json?.ok ? json.markdown : null))
+      .catch(() => setHandoff(null))
+      .finally(() => setHandoffLoading(false));
+  }, [view, fixTitle, category, handoff]);
+
+  const copyText = handoff ?? localPrompt;
 
   useEffect(() => {
     if (!open) return;
@@ -95,9 +117,17 @@ export default function PutAgentOnItButton({
 
   async function handleCopyPrompt() {
     try {
-      await navigator.clipboard.writeText(localPrompt);
+      await navigator.clipboard.writeText(copyText);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
+      if (handoff) {
+        // Copying the package is the handoff: record the route and stage.
+        fetch("/api/fixes/handoff", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ category, fixTitle }),
+        }).catch(() => {});
+      }
     } catch {
       // Clipboard API may be unavailable - no-op.
     }
@@ -134,12 +164,15 @@ export default function PutAgentOnItButton({
               <button
                 type="button"
                 onClick={handleRunPlatform}
-                className="flex w-full items-center gap-2 rounded-md border border-border bg-bg px-2.5 py-2 text-left text-xs text-ink transition hover:border-accent hover:text-accent"
+                disabled={platformBlocked}
+                className="flex w-full items-center gap-2 rounded-md border border-border bg-bg px-2.5 py-2 text-left text-xs text-ink transition hover:border-accent hover:text-accent disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-border disabled:hover:text-ink"
               >
                 <Cloud className="h-3.5 w-3.5 shrink-0" />
                 <span>
                   Run it on this platform
-                  <span className="block text-[10px] text-muted">Uses the built-in agent, no setup needed.</span>
+                  <span className="block text-[10px] text-muted">
+                    {platformBlocked ? "Not available right now - the platform's model key isn't configured." : "Uses the built-in agent, no setup needed."}
+                  </span>
                 </span>
               </button>
               <button
@@ -167,7 +200,13 @@ export default function PutAgentOnItButton({
                 <Laptop className="h-3.5 w-3.5 shrink-0" />
                 <span>
                   Run it locally
-                  <span className="block text-[10px] text-muted">Copy a prompt for your own local coding agent.</span>
+                  <span className="block text-[10px] text-muted">
+                    {conn.assistant.state === "connected"
+                      ? "Your assistant is connected - it can fetch this fix itself, or copy the handoff package."
+                      : conn.assistant.state === "waiting"
+                        ? "Your assistant is set up but hasn't connected yet. Copy the handoff package meanwhile."
+                        : "Copy a handoff package for your own LLM or coding agent."}
+                  </span>
                 </span>
               </button>
             </div>
@@ -229,10 +268,12 @@ export default function PutAgentOnItButton({
           {view === "local" && (
             <div className="space-y-2">
               <p className="text-xs text-muted">
-                Copy this prompt and paste it into your own local coding agent (Claude Code, Cursor, Windsurf, etc).
+                {handoff
+                  ? "Copy this handoff package into your own LLM or local coding agent. It carries the evidence, your context and constraints, the completion criteria and the fix reference to report back with."
+                  : "Copy this prompt into your own LLM or local coding agent."}
               </p>
               <pre className="max-h-40 overflow-auto whitespace-pre-wrap rounded-md border border-border bg-bg p-2.5 font-mono text-[11px] leading-relaxed text-ink">
-                {localPrompt}
+                {handoffLoading ? "Preparing the handoff package…" : copyText}
               </pre>
               <button
                 type="button"
@@ -240,7 +281,7 @@ export default function PutAgentOnItButton({
                 className="flex w-full items-center justify-center gap-1.5 rounded-md border border-border px-2.5 py-1.5 text-xs font-medium text-ink transition hover:border-accent hover:text-accent"
               >
                 {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-                {copied ? "Copied" : "Copy prompt"}
+                {copied ? "Copied" : handoff ? "Copy handoff package" : "Copy prompt"}
               </button>
             </div>
           )}

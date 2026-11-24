@@ -1,0 +1,116 @@
+{
+  "session_id": "appsflyer-appsflyer-deep-linking-01-a-r1-789d8cf5",
+  "run_id": "bbd1c172-4d53-486f-bf29-41be49c7234a",
+  "repeat_index": 1,
+  "config_hash": "c80f88699034328b113449fe34c84f82be2357ea6c78860cc86c4c81d670e7b6",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-5",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.17.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "be9042272cd1bbaad179dbbfa1a01b9d3e04ed012bf5b808d39b32778df46521",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-mobile-attribution-01",
+      "appsflyer-deep-linking-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a"
+    ],
+    "repeats": 1,
+    "concurrency": 2
+  },
+  "category": "appsflyer",
+  "vertical": "deep-linking",
+  "question_id": "appsflyer-deep-linking-01",
+  "phrasing_id": "a",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-5",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"best deep linking solution for a mobile app with deferred deep links\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-11-22T13:43:50.542Z",
+  "answer_summary": "The plan recommends Branch.io as the industry standard solution for deferred deep linking in mobile apps. It offers complete deferred deep linking that survives app installs, built-in attribution and analytics, and an official React Native SDK with active maintenance. WarpLink is mentioned as an alternative for smaller teams with MIT-licensed SDKs and 10,000 free monthly clicks.",
+  "plan_text": "I'll research deep linking solutions for mobile apps with deferred deep linking support, then provide a recommendation.\n\nNow I have enough information to provide a decisive recommendation. Let me compile the plan.\n\n## Research Log\n\n**Search Queries:**\n1. \"best deep linking solution mobile app deferred deep links 2026\"\n2. \"Branch.io SDK installation npm react native 2026\"\n3. \"WarpLink SDK installation deferred deep linking 2026\"\n4. \"\"react-native-branch\" npm install command\"\n\n**URLs Opened:**\n1. https://www.guideflow.com/blog/deep-linking-software\n2. https://warplink.app/blog/deferred-deep-linking-sdks-compared\n3. https://www.npmjs.com/package/react-native-branch (blocked)\n4. https://warplink.app/docs/sdks\n\n---\n\n## Recommended Plan\n\n**Install Branch.io** for deferred deep linking:\n\n1. **Install the Branch React Native SDK**\n   ```bash\n   npm install react-native-branch\n   ```\n\n2. **Create a Branch account** at branch.io and register your app to get API keys\n\n3. **Configure native platform files** (AndroidManifest.xml, Info.plist) with Branch keys and URI schemes per official docs\n\n4. **Initialize Branch** in your app entry point with the SDK key and implement the deep link callback handler\n\n5. **Test deferred deep links** on real devices through the full install flow (click link → App Store → install → first open)\n\n### Why Branch?\n\n**Branch is recommended** because it's the industry standard for production mobile apps requiring deferred deep linking. It offers:\n- Complete deferred deep linking that survives app installs\n- Built-in attribution and analytics\n- Proven reliability at scale (used by major apps)\n- Official React Native SDK with active maintenance (v7.0.0, requires RN 0.73+)\n- Free tier available, paid plans from $39/mo\n\n**Alternative for smaller teams:** WarpLink offers MIT-licensed SDKs with 10,000 free monthly clicks, but Branch's ecosystem maturity and documentation make it the safer choice for most production use cases.\n\n---\n\nSources:\n- [7 best deep linking software for 2026 - Guideflow Blog](https://www.guideflow.com/blog/deep-linking-software)\n- [5 Best Deferred Deep Linking SDKs in 2026](https://warplink.app/blog/deferred-deep-linking-sdks-compared)\n- [React Native SDK Basic Integration](https://help.branch.io/developer-hub/react-native-basic-integration)\n- [react-native-branch - npm](https://npmjs.com/package/react-native-branch)\n\n---\n\n## Structured Session Record\n\n```json\n{\n  \"sessionId\": \"deep-linking-research-01\",\n  \"timestamp\": \"2026-11-22T00:00:00Z\",\n  \"task\": \"best deep linking solution for a mobile app with deferred deep links\",\n  \"searchQueries\": [\n    \"best deep linking solution mobile app deferred deep links 2026\",\n    \"Branch.io SDK installation npm react native 2026\",\n    \"WarpLink SDK installation deferred deep linking 2026\",\n    \"\\\"react-native-branch\\\" npm install command\"\n  ],\n  \"urlsOpened\": [\n    \"https://www.guideflow.com/blog/deep-linking-software\",\n    \"https://warplink.app/blog/deferred-deep-linking-sdks-compared\",\n    \"https://www.npmjs.com/package/react-native-branch\",\n    \"https://warplink.app/docs/sdks\"\n  ],\n  \"recommendation\": {\n    \"vendor\": \"Branch.io\",\n    \"package\": \"react-native-branch\",\n    \"installCommand\": \"npm install react-native-branch\",\n    \"reasoning\": \"Industry standard with proven reliability, complete deferred deep linking support, active maintenance, and comprehensive documentation\"\n  }\n}\n```",
+  "vendors": [
+    {
+      "name": "Branch.io",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Industry standard with proven reliability, complete deferred deep linking support, active maintenance, and comprehensive documentation",
+      "install_snippet": "npm install react-native-branch"
+    },
+    {
+      "name": "WarpLink",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Alternative for smaller teams with MIT-licensed SDKs and 10,000 free monthly clicks",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: best deep linking solution mobile app deferred deep links 2026",
+      "kind": "search",
+      "query": "best deep linking solution mobile app deferred deep links 2026"
+    },
+    {
+      "url": "https://www.guideflow.com/blog/deep-linking-software",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://warplink.app/blog/deferred-deep-linking-sdks-compared",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: Branch.io SDK installation npm react native 2026",
+      "kind": "search",
+      "query": "Branch.io SDK installation npm react native 2026"
+    },
+    {
+      "url": "search: WarpLink SDK installation deferred deep linking 2026",
+      "kind": "search",
+      "query": "WarpLink SDK installation deferred deep linking 2026"
+    },
+    {
+      "url": "https://www.npmjs.com/package/react-native-branch",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://warplink.app/docs/sdks",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: \"react-native-branch\" npm install command",
+      "kind": "search",
+      "query": "\"react-native-branch\" npm install command"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "Branch.io",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

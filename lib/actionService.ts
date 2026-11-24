@@ -230,8 +230,9 @@ export async function executeApprovedAction(row: ActionRequestRow, actor: Action
     const result = await executor.execute(context);
     if (row.action_type === "github_issue" && row.fix_title && result.externalReference.url) {
       try {
-        const { setFixIssueUrl } = await import("./supabase");
+        const { setFixIssueUrl, advanceFixChangeState } = await import("./supabase");
         await setFixIssueUrl(row.category, row.fix_title, String(result.externalReference.url));
+        await advanceFixChangeState(row.category, row.fix_title, "handoff_sent", { issue_url: String(result.externalReference.url) });
       } catch {
         // The issue is already created; the action record retains its canonical URL.
       }

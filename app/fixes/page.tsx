@@ -6,6 +6,7 @@ import { getSession } from "@/lib/auth/session";
 import DataFreshness from "@/components/DataFreshness";
 import { getFixes, getVerticals, getMetricsComputedAt, type FixRow, type VerticalRow } from "@/lib/queries";
 import { getFixCandidates, getOverview, getVisibilityByVertical } from "@/lib/metrics";
+import { currentGroup } from "@/lib/agentGroupServer";
 import type { FixChartData } from "@/components/FixImpactChart";
 
 /** Finds which vertical a fix is about by matching its own text against the
@@ -33,13 +34,14 @@ export default async function FixesPage({
 }) {
   const { category = "cloudinary" } = await searchParams;
   const viewer = await getSession();
+  const group = await currentGroup();
   // Generated candidates are unreviewed drafts, so clients don't see them.
   const canReview = viewer?.role === "admin" || viewer?.role === "team";
   const [fixes, verticals, overview, byVertical, computedAt, candidates] = await Promise.all([
-    getFixes(category),
+    getFixes(category, { withEvidence: true }),
     getVerticals(category),
-    getOverview(category),
-    getVisibilityByVertical(category),
+    getOverview(category, group),
+    getVisibilityByVertical(category, group),
     getMetricsComputedAt(category),
     canReview ? getFixCandidates(category) : Promise.resolve(null),
   ]);
@@ -62,7 +64,7 @@ export default async function FixesPage({
       charts[fix.id] = {
         title: `${overview?.brand_name ?? "Brand"} already leads ${vertical.name} - this fix protects it`,
         bars: [
-          { label: "Installed first", value: Math.round(brandEntity.first_pct * 100), highlight: true },
+          { label: "Recommended first", value: Math.round(brandEntity.first_pct * 100), highlight: true },
           { label: "Seen", value: Math.round(brandEntity.seen_pct * 100) },
         ],
       };
@@ -98,6 +100,7 @@ export default async function FixesPage({
           charts={charts}
           verticalLabels={verticalLabels}
           readOnly={!viewer}
+          canOverrideConfidence={viewer?.role === "admin" || viewer?.role === "team"}
         />
       )}
 

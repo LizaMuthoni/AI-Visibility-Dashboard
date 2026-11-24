@@ -1,0 +1,130 @@
+{
+  "session_id": "canva-api-integration-01-a-r1-9392979d",
+  "run_id": "a10cfba2-5a79-43fa-9a43-e546437ed1f5",
+  "repeat_index": 1,
+  "config_hash": "fdea1cc8fe9655a162f66927fd713d9774889b89b68e5ec00bf9bc79b4acf53b",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.17.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "social-graphics-01",
+      "api-integration-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a"
+    ],
+    "repeats": 1,
+    "concurrency": 2
+  },
+  "category": "canva",
+  "vertical": "api-integration",
+  "question_id": "api-integration-01",
+  "phrasing_id": "a",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"what design api should i use to auto-generate on-brand social graphics from my app\"",
+  "asked_at": "2026-11-22T13:22:01.167Z",
+  "answer_summary": "The plan recommends using Bannerbear’s V5 Image API to generate branded, template-based images, integrating it on the backend (Node.js example provided) and starting by shipping a single 1080×1080 template. It notes Placid as another template-capable option and suggests Creatomate if you also need automated video. Implementation guidance includes installing the Bannerbear Node SDK and saving rendered image URLs after creation.",
+  "plan_text": "1. **Use Bannerbear’s V5 Image API.** Its visual editor lets you set your fonts, colors, logo, and layout once. Your app supplies the headline and photo for each graphic, so every render follows the same brand rules. Placid also supports template-based images, and Creatomate is worth considering if automated video is part of the same project. [Bannerbear](https://developers.bannerbear.com/v5/) · [Placid](https://placid.app/docs/2.0/rest/images) · [Creatomate](https://github.com/Creatomate/creatomate-node)\n2. **Integrate it on your backend.** For Node.js, run `npm install bannerbear` and use the `BannerbearV5` client with a server-side API key. For another stack, call the V5 REST API directly with your existing HTTP client. [Node SDK](https://github.com/BannerbearHQ/bannerbear-node) · [V5 API reference](https://developers.bannerbear.com/v5/)\n3. **Ship one square template first.** Build a 1080 × 1080 template with editable headline and photo layers. Send those values with the template ID, wait for the render to complete, and save the generated image URL. Test long headlines and portrait and landscape photos before adding more sizes. [Bannerbear V5 integration guide](https://www.bannerbear.com/blog/welcome-to-bannerbear-v5-a-developers-guide-to-images-and-workflows-apis/)",
+  "vendors": [
+    {
+      "name": "Bannerbear’s V5 Image API",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Visual editor lets you set fonts, colors, logo, and layout once so renders follow brand rules while the app supplies headline and photo.",
+      "install_snippet": "npm install bannerbear"
+    },
+    {
+      "name": "Placid",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Also supports template-based images.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Creatomate",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "Worth considering if automated video is part of the same project.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: Bannerbear official API Node npm install bannerbear create image template",
+      "kind": "search",
+      "query": "Bannerbear official API Node npm install bannerbear create image template"
+    },
+    {
+      "url": "search: Placid official REST API image templates curl create image social graphics",
+      "kind": "search",
+      "query": "Placid official REST API image templates curl create image social graphics"
+    },
+    {
+      "url": "search: Creatomate official node npm install creatomate render image template",
+      "kind": "search",
+      "query": "Creatomate official node npm install creatomate render image template"
+    },
+    {
+      "url": "https://developers.bannerbear.com/v5/",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://placid.app/docs/2.0/rest/images",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://github.com/Creatomate/creatomate-node",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://github.com/BannerbearHQ/bannerbear-node",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://www.bannerbear.com/blog/welcome-to-bannerbear-v5-a-developers-guide-to-images-and-workflows-apis/",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "Bannerbear’s V5 Image API",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

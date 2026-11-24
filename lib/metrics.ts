@@ -9,6 +9,8 @@ import { supabase } from "./supabase";
 import type { ExperimentReport } from "./experiments";
 import type { RegistryCoverage } from "./registries";
 import type { FixCandidates } from "./opportunities";
+import { groupCachePrefix } from "./agentGroup";
+import type { AgentTier } from "./agents";
 
 export interface OverviewMetrics {
   n_sessions: number;
@@ -88,40 +90,42 @@ export interface TagSummaryMetrics {
   pct_sessions: number;
 }
 
-async function readCache<T>(category: string, key: string): Promise<T | null> {
+/** `group` reads the copy aggregate.ts wrote for that agent group; omitted = pooled across all agents. */
+async function readCache<T>(category: string, key: string, group?: AgentTier): Promise<T | null> {
+  const fullKey = group ? `${groupCachePrefix(group)}${key}` : key;
   const { data, error } = await supabase
     .from("metrics_cache")
     .select("value_json")
     .eq("category", category)
-    .eq("key", key)
+    .eq("key", fullKey)
     .maybeSingle();
-  if (error) throw new Error(`Failed to read metrics_cache.${key} for ${category}: ${error.message}`);
+  if (error) throw new Error(`Failed to read metrics_cache.${fullKey} for ${category}: ${error.message}`);
   if (!data) return null;
   return JSON.parse(data.value_json as string) as T;
 }
 
-export async function getOverview(category: string): Promise<OverviewMetrics | null> {
-  return readCache<OverviewMetrics>(category, "overview");
+export async function getOverview(category: string, group?: AgentTier): Promise<OverviewMetrics | null> {
+  return readCache<OverviewMetrics>(category, "overview", group);
 }
 
-export async function getVisibility(category: string): Promise<EntityVisibility[]> {
-  return (await readCache<EntityVisibility[]>(category, "visibility")) ?? [];
+export async function getVisibility(category: string, group?: AgentTier): Promise<EntityVisibility[]> {
+  return (await readCache<EntityVisibility[]>(category, "visibility", group)) ?? [];
 }
 
-export async function getVisibilityByVertical(category: string): Promise<VisibilityByVertical[]> {
-  return (await readCache<VisibilityByVertical[]>(category, "visibility_by_vertical")) ?? [];
+export async function getVisibilityByVertical(category: string, group?: AgentTier): Promise<VisibilityByVertical[]> {
+  return (await readCache<VisibilityByVertical[]>(category, "visibility_by_vertical", group)) ?? [];
 }
 
-export async function getVisibilityByQuestion(category: string): Promise<VisibilityByQuestion[]> {
-  return (await readCache<VisibilityByQuestion[]>(category, "visibility_by_question")) ?? [];
+export async function getVisibilityByQuestion(category: string, group?: AgentTier): Promise<VisibilityByQuestion[]> {
+  return (await readCache<VisibilityByQuestion[]>(category, "visibility_by_question", group)) ?? [];
 }
 
-export async function getSources(category: string): Promise<SourceDomainMetrics[]> {
-  return (await readCache<SourceDomainMetrics[]>(category, "sources")) ?? [];
+export async function getSources(category: string, group?: AgentTier): Promise<SourceDomainMetrics[]> {
+  return (await readCache<SourceDomainMetrics[]>(category, "sources", group)) ?? [];
 }
 
-export async function getRegistryCoverage(category: string): Promise<RegistryCoverage | null> {
-  return readCache<RegistryCoverage>(category, "registries");
+export async function getRegistryCoverage(category: string, group?: AgentTier): Promise<RegistryCoverage | null> {
+  return readCache<RegistryCoverage>(category, "registries", group);
 }
 
 /** Fix candidates generated from the sessions the brand lost (T-09). */
@@ -143,20 +147,20 @@ export async function listExperimentReports(category: string): Promise<(Experime
     .sort((a, b) => b.generated_at.localeCompare(a.generated_at));
 }
 
-export async function getPages(category: string): Promise<PageMetrics[]> {
-  return (await readCache<PageMetrics[]>(category, "pages")) ?? [];
+export async function getPages(category: string, group?: AgentTier): Promise<PageMetrics[]> {
+  return (await readCache<PageMetrics[]>(category, "pages", group)) ?? [];
 }
 
-export async function getSearches(category: string): Promise<SearchMetrics[]> {
-  return (await readCache<SearchMetrics[]>(category, "searches")) ?? [];
+export async function getSearches(category: string, group?: AgentTier): Promise<SearchMetrics[]> {
+  return (await readCache<SearchMetrics[]>(category, "searches", group)) ?? [];
 }
 
 export async function getAgents(category: string): Promise<AgentMetrics[]> {
   return (await readCache<AgentMetrics[]>(category, "agents")) ?? [];
 }
 
-export async function getTagSummary(category: string): Promise<TagSummaryMetrics[]> {
-  return (await readCache<TagSummaryMetrics[]>(category, "tag_summary")) ?? [];
+export async function getTagSummary(category: string, group?: AgentTier): Promise<TagSummaryMetrics[]> {
+  return (await readCache<TagSummaryMetrics[]>(category, "tag_summary", group)) ?? [];
 }
 
 export interface TechStackItem {
@@ -173,9 +177,9 @@ export interface TechStackItem {
  *  agents picked first most often - same ranking Competitors/Overview use,
  *  no LLM call involved. Shared by the Context Manager sidebar, the Sessions
  *  page, and /api/context-manager/tech-stack. */
-export async function getTechStack(category: string): Promise<TechStackItem[]> {
+export async function getTechStack(category: string, group?: AgentTier): Promise<TechStackItem[]> {
   const { getVerticals } = await import("./queries");
-  const [byVertical, verticals] = await Promise.all([getVisibilityByVertical(category), getVerticals(category)]);
+  const [byVertical, verticals] = await Promise.all([getVisibilityByVertical(category, group), getVerticals(category)]);
   const labelBySlug = new Map(verticals.map((v) => [v.slug, v.name]));
 
   return byVertical

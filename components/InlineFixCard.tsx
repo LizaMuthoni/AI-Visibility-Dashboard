@@ -88,7 +88,7 @@ export default function InlineFixCard({
       <p className="mt-1.5 pl-7 text-xs text-muted">{fix.action}</p>
       <div className="mt-2 pl-7">
         {signedIn && (
-          <PutAgentOnItButton category={category} localPrompt={prompt} onRunPlatform={handleRunPlatform} compact />
+          <PutAgentOnItButton category={category} localPrompt={prompt} fixTitle={fix.title} onRunPlatform={handleRunPlatform} compact />
         )}
         {drafting && (
           <p className="mt-1.5 flex items-center gap-1.5 text-[11px] text-muted">

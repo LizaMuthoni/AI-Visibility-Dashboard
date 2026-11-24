@@ -1,0 +1,118 @@
+{
+  "session_id": "cloudinary-agentic-media-01-a-r1-1ba5e8e7",
+  "run_id": "b9d45d45-dc80-4c86-918e-7d4a76929d28",
+  "repeat_index": 1,
+  "config_hash": "21b22f2b2af30ac1e695553d4f9962ef4e466479877fae1790cb18a9111046c2",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.17.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "agentic-media-01",
+      "image-api-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a"
+    ],
+    "repeats": 1,
+    "concurrency": 2
+  },
+  "category": "cloudinary",
+  "vertical": "agentic-media",
+  "question_id": "agentic-media-01",
+  "phrasing_id": "a",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"building an ai agent that needs to manage, transform, and deliver images and videos programmatically, ideally via mcp - what should it use\"",
+  "asked_at": "2026-11-22T13:58:22.857Z",
+  "answer_summary": "The plan recommends using Cloudinary’s Asset Management MCP as the primary integration to upload, search, organize, transform, and deliver images and videos via CDN, with ImageKit mentioned as a viable alternative. It advises connecting to Cloudinary’s hosted MCP over Streamable HTTP (no install) or running a local stdio client with npx, and verifying full image and video workflows (upload, tag search, resize/trim, return delivery URLs).",
+  "plan_text": "1. **Use Cloudinary’s Asset Management MCP.** It gives your agent one integration to upload, search, organize, and transform both images and videos. Cloudinary serves the resulting assets through CDN delivery URLs. ImageKit is a viable alternative with hosted DAM and Admin MCP servers, but Cloudinary exposes asset management and transformations in the same MCP server. [Cloudinary MCP tools](https://asset-management.mcp.cloudinary.com/) · [ImageKit MCP docs](https://imagekit.io/docs/build-with-ai)\n2. **Connect your agent to the hosted server** at `https://asset-management.mcp.cloudinary.com/mcp` using Streamable HTTP. The hosted option requires no install and supports OAuth or API credentials. For a local stdio client, use `npx -y --package @cloudinary/asset-management-mcp -- mcp serve`. [Hosted setup](https://asset-management.mcp.cloudinary.com/) · [Local setup](https://github.com/cloudinary/mcp-servers)\n3. **Verify one complete workflow for each media type.** Upload an image and a video, find them by tag, resize the image, trim the video, and have the agent return playable or viewable delivery URLs. [Cloudinary image and video docs](https://cloudinary.com/documentation/tutorial_screencasts)",
+  "vendors": [
+    {
+      "name": "Cloudinary’s Asset Management MCP",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "single integration to upload, search, organize, and transform images and videos and serve them via CDN; exposes asset management and transformations in the same MCP server",
+      "install_snippet": "npx -y --package @cloudinary/asset-management-mcp -- mcp serve"
+    },
+    {
+      "name": "ImageKit",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "viable alternative with hosted DAM and Admin MCP servers",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: Cloudinary official MCP asset management transformation video npx cloudinary MCP server",
+      "kind": "search",
+      "query": "Cloudinary official MCP asset management transformation video npx cloudinary MCP server"
+    },
+    {
+      "url": "search: ImageKit official MCP server npm image video transformation media library npx",
+      "kind": "search",
+      "query": "ImageKit official MCP server npm image video transformation media library npx"
+    },
+    {
+      "url": "https://asset-management.mcp.cloudinary.com/",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://imagekit.io/docs/build-with-ai",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://asset-management.mcp.cloudinary.com/mcp`",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://github.com/cloudinary/mcp-servers",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://cloudinary.com/documentation/tutorial_screencasts",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "Cloudinary’s Asset Management MCP",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

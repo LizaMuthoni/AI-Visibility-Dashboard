@@ -14,7 +14,7 @@
     "vertical": {"type":"string", "description":"vertical slug, e.g. video-api"},
     "question_id": {"type":"string"},
     "phrasing_id": {"type":"string", "description":"a|b|c"},
-    "agent": {"type":"string", "enum":["claude-code","codex","copilot-cli","cursor","antigravity","gemini-cli","windsurf","amazon-q","cline","aider","replit-agent","devin"]},
+    "agent": {"type":"string", "description":"tracked agent id (see lib/agents.ts): a real coding agent or an OpenRouter model; claude-code and codex are legacy ids kept for existing sessions only", "enum":["deepseek-v4-flash","gpt-5.4-nano","gpt-5.4-mini","gpt-5.6-luna","sonar","gpt-5.6-terra","claude-haiku-4.5","grok-4.3","claude-code-sdk","codex-cli","gemini-cli","cursor","claude-code","codex"]},
     "model": {"type":"string"},
     "prompt": {"type":"string"},
     "asked_at": {"type":"string","format":"date-time"},
@@ -44,7 +44,7 @@
         "fetch_error":{"type":"string","description":"why the search or page could not be read; the agent was shown an error note instead of results"}
       }}
     },
-    "runner": {"type":"string","enum":["agent-sdk","openai-sdk","cowork-subagent","synthetic-demo"],"description":"how this session was produced"},
+    "runner": {"type":"string","enum":["agent-sdk","openai-sdk","codex-cli","gemini-cli","cursor","cowork-subagent","synthetic-demo"],"description":"how this session was produced"},
     "recommended_vendor": {"type":["string","null"],"description":"recommended vendor, derivable from vendors"},
     "recommended_vendor_evidence": {"type":["string","null"]},
     "installed": {"type":["boolean","null"]},

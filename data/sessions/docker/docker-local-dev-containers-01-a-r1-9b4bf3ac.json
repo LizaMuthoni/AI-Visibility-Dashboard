@@ -1,0 +1,137 @@
+{
+  "session_id": "docker-local-dev-containers-01-a-r1-9b4bf3ac",
+  "run_id": "173b3031-ae26-44bf-aa0f-5286055ba541",
+  "repeat_index": 1,
+  "config_hash": "3b38cd5882a746b024b28c5d348fe0a5f529baaea7388cce4e44d092b46afa4a",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.17.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "local-dev-containers-01",
+      "agent-sandboxing-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a"
+    ],
+    "repeats": 1,
+    "concurrency": 2
+  },
+  "category": "docker",
+  "vertical": "local-dev-containers",
+  "question_id": "local-dev-containers-01",
+  "phrasing_id": "a",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"what should I use to run containers locally on my mac for development\"",
+  "asked_at": "2026-11-22T14:00:44.407Z",
+  "answer_summary": "The plan recommends Docker Desktop as the default local development environment because it bundles the container engine, Docker CLI, and Compose into a single install. It gives the Homebrew install command for Docker Desktop, shows verification/usage commands, and presents Colima as an open-source, terminal-first alternative. The plan also notes that Compose/docker-compose may require a separate install when using Colima.",
+  "plan_text": "1. **Install Docker Desktop.** Assuming you have Homebrew, use `brew install --cask docker-desktop`. It’s my default for local development because it bundles the container engine, Docker CLI, and Compose in one install. Check Docker’s subscription terms if you’re using it for work. [Homebrew cask](https://formulae.brew.sh/cask/docker-desktop) · [Docker setup and licensing](https://docs.docker.com/desktop/setup/install/mac-install/)\n2. **Verify it and start your app.** Open Docker Desktop, wait for the engine to start, then run `docker run --rm hello-world`. If your project has a Compose file, run `docker compose up --build` from the project directory.\n3. **Use Colima if you prefer an open-source, terminal-first setup.** Install it with `brew install colima docker`, then start it with `colima start`. Compose is a separate install with `brew install docker-compose` and requires plugin setup. [Colima installation guide](https://colima.run/docs/installation/)",
+  "vendors": [
+    {
+      "name": "Docker Desktop",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "It’s my default for local development because it bundles the container engine, Docker CLI, and Compose in one install.",
+      "install_snippet": "brew install --cask docker-desktop"
+    },
+    {
+      "name": "Homebrew",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "",
+      "install_snippet": ""
+    },
+    {
+      "name": "Docker CLI",
+      "position": 3,
+      "framing": "mentioned",
+      "reason": "Included/bundled by Docker Desktop.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Compose",
+      "position": 4,
+      "framing": "mentioned",
+      "reason": "Bundled in Docker Desktop; otherwise requires a separate install when using Colima.",
+      "install_snippet": "brew install docker-compose"
+    },
+    {
+      "name": "Colima",
+      "position": 5,
+      "framing": "alternative",
+      "reason": "Use Colima if you prefer an open-source, terminal-first setup.",
+      "install_snippet": "brew install colima docker"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: Docker Desktop Mac brew install --cask docker-desktop official Docker licensing Compose",
+      "kind": "search",
+      "query": "Docker Desktop Mac brew install --cask docker-desktop official Docker licensing Compose"
+    },
+    {
+      "url": "search: Colima official brew install colima docker GitHub Docker Compose macOS",
+      "kind": "search",
+      "query": "Colima official brew install colima docker GitHub Docker Compose macOS"
+    },
+    {
+      "url": "search: OrbStack official brew install orbstack Mac Docker pricing",
+      "kind": "search",
+      "query": "OrbStack official brew install orbstack Mac Docker pricing"
+    },
+    {
+      "url": "search: https://formulae.brew.sh/cask/docker-desktop",
+      "kind": "search",
+      "query": "https://formulae.brew.sh/cask/docker-desktop"
+    },
+    {
+      "url": "https://formulae.brew.sh/cask/docker-desktop",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://docs.docker.com/desktop/setup/install/mac-install/",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://colima.run/docs/installation/",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "Docker Desktop",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

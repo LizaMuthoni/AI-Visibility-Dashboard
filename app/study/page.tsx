@@ -14,7 +14,7 @@ const INCLUDED = [
   {
     icon: Radar,
     title: "The category radar",
-    text: "Every session plotted as one dot - five rings from installed first to never seen, across every vertical your buyers ask about.",
+    text: "Every session plotted as one dot - five rings from recommended first to never seen, across every vertical your buyers ask about.",
   },
   {
     icon: FileSearch,
@@ -42,7 +42,7 @@ const PROCESS = [
   {
     step: "02",
     title: "We run the sessions",
-    text: "50 buyer questions, each asked 3 ways, to the coding agents your buyers actually use - every session recorded.",
+    text: "A question set built for your category (the Cloudinary sample has 48), each question asked 3 ways to the AI models your buyers use - every session recorded.",
   },
   {
     step: "03",
@@ -63,7 +63,7 @@ export default function StudyPage() {
             Start with a category study
           </h1>
           <p className="mt-4 text-lg text-muted">
-            Fifty questions your category is decided by, asked three ways to the coding agents your
+            The questions your category is decided by, asked three ways to the AI models your
             buyers use. You get the radar, the session log, and the fix list.
           </p>
           <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">

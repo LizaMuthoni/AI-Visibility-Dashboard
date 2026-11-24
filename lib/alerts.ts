@@ -54,7 +54,7 @@ export async function checkVisibilityAlerts(category: string): Promise<AlertChec
 
   const reason =
     firstDrop >= DROP_THRESHOLD
-      ? `installed-first rate dropped ${Math.round(firstDrop * 100)} points (${Math.round(previous.brand_first_pct * 100)}% -> ${Math.round(latest.brand_first_pct * 100)}%)`
+      ? `recommended-first rate dropped ${Math.round(firstDrop * 100)} points (${Math.round(previous.brand_first_pct * 100)}% -> ${Math.round(latest.brand_first_pct * 100)}%)`
       : `visibility (seen) dropped ${Math.round(seenDrop * 100)} points (${Math.round(previous.brand_seen_pct * 100)}% -> ${Math.round(latest.brand_seen_pct * 100)}%)`;
 
   const message = `Visibility alert for ${brand}: ${reason}. Check Context Manager for details.`;

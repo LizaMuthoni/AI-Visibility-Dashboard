@@ -1074,3 +1074,102 @@ ALTER TABLE access_requests ENABLE ROW LEVEL SECURITY;
 -- and when the set-password email last went out.
 ALTER TABLE access_requests ADD COLUMN IF NOT EXISTS category TEXT;
 ALTER TABLE access_requests ADD COLUMN IF NOT EXISTS invited_at TIMESTAMPTZ;
+
+-- ---------------------------------------------------------------------------
+-- Confidence override, draft approval mode and richer activation tickets.
+-- The app degrades gracefully without these (calculated confidence only,
+-- approval limited to the customer's own users, tickets without the extra
+-- fields), so applying them turns the features on rather than fixing errors.
+-- ---------------------------------------------------------------------------
+
+-- A person's override of the calculated confidence score, kept on fix_status
+-- so it survives ingests (which delete and reinsert `fixes`).
+ALTER TABLE fix_status ADD COLUMN IF NOT EXISTS confidence_override INTEGER CHECK (confidence_override BETWEEN 0 AND 100);
+ALTER TABLE fix_status ADD COLUMN IF NOT EXISTS confidence_override_note TEXT;
+
+-- Who may approve a fix draft for publishing: the customer's own users, or
+-- also the AgentSq team on their behalf.
+ALTER TABLE category_preferences ADD COLUMN IF NOT EXISTS approval_mode TEXT NOT NULL DEFAULT 'customer'
+  CHECK (approval_mode IN ('customer', 'agentsq_team'));
+
+-- Activation tickets carry the evidence and prior attempts from the moment
+-- they are raised; the team records blockers, next step and completion proof.
+ALTER TABLE activation_requests ADD COLUMN IF NOT EXISTS evidence TEXT;
+ALTER TABLE activation_requests ADD COLUMN IF NOT EXISTS prior_attempts TEXT;
+ALTER TABLE activation_requests ADD COLUMN IF NOT EXISTS blockers TEXT;
+ALTER TABLE activation_requests ADD COLUMN IF NOT EXISTS next_step TEXT;
+ALTER TABLE activation_requests ADD COLUMN IF NOT EXISTS completion_evidence TEXT;
+
+
+-- ---------------------------------------------------------------------------
+-- Stable fix ids, route attempt history and workflow states (T-01, T-02, T-04).
+-- The app works without these (ids are derived from the title, attempts are
+-- not recorded), so applying them turns the features on.
+-- ---------------------------------------------------------------------------
+
+-- A fix's stable id (pinned in data/fixes/<category>.json, written on ingest).
+ALTER TABLE fixes ADD COLUMN IF NOT EXISTS fix_id TEXT;
+CREATE UNIQUE INDEX IF NOT EXISTS idx_fixes_category_fix_id ON fixes(category, fix_id) WHERE fix_id IS NOT NULL;
+
+-- Activation tickets keep pointing at the right fix after it is retitled.
+ALTER TABLE activation_requests ADD COLUMN IF NOT EXISTS fix_id TEXT;
+UPDATE activation_requests a SET fix_id = f.fix_id
+  FROM fixes f WHERE f.category = a.category AND f.title = a.fix_title AND a.fix_id IS NULL AND f.fix_id IS NOT NULL;
+
+-- Every execution-route attempt on a fix. Switching route closes the previous
+-- attempt as 'superseded' instead of overwriting it. output_json holds what the
+-- attempt produced: draft id, issue URL, ticket id, implementation reference.
+CREATE TABLE IF NOT EXISTS fix_route_attempts (
+  id                 BIGSERIAL PRIMARY KEY,
+  category           TEXT NOT NULL REFERENCES categories(slug) ON DELETE CASCADE,
+  fix_title          TEXT NOT NULL,
+  fix_id             TEXT,
+  route              TEXT NOT NULL CHECK (route IN ('agent', 'own_llm', 'activation')),
+  owner_id           UUID REFERENCES team_members(id) ON DELETE SET NULL,
+  status             TEXT NOT NULL DEFAULT 'started'
+                       CHECK (status IN ('started', 'handoff_sent', 'draft_returned', 'implemented', 'superseded', 'abandoned')),
+  output_json        TEXT NOT NULL DEFAULT '{}',
+  started_at         TIMESTAMPTZ NOT NULL DEFAULT now(),
+  handoff_sent_at    TIMESTAMPTZ,
+  draft_returned_at  TIMESTAMPTZ,
+  implemented_at     TIMESTAMPTZ,
+  ended_at           TIMESTAMPTZ
+);
+
+CREATE INDEX IF NOT EXISTS idx_fix_route_attempts_fix ON fix_route_attempts(category, fix_title, started_at DESC);
+ALTER TABLE fix_route_attempts ENABLE ROW LEVEL SECURITY;
+-- No policies: service-role only.
+
+-- ---------------------------------------------------------------------------
+-- Lock down reads (T-07). Earlier versions of this file let anyone holding the
+-- project's public (anon) key read every customer's rows through the Supabase
+-- API: fixes, statuses, sessions, chat messages, MCP usage previews, retests.
+-- The app only ever reads with the service-role key on the server, so none of
+-- these tables need a public policy. With RLS enabled and no policy, the anon
+-- key sees nothing. Placed last so it also overrides the CREATE POLICY
+-- statements above when this file is re-run.
+-- ---------------------------------------------------------------------------
+
+DROP POLICY IF EXISTS "Enable read access for all users" ON metrics_cache;
+DROP POLICY IF EXISTS "Public read categories" ON categories;
+DROP POLICY IF EXISTS "Public read entities" ON entities;
+DROP POLICY IF EXISTS "Public read sessions" ON sessions;
+DROP POLICY IF EXISTS "Public read runs" ON runs;
+DROP POLICY IF EXISTS "Public read mentions" ON mentions;
+DROP POLICY IF EXISTS "Public read sources" ON sources;
+DROP POLICY IF EXISTS "Public read verticals" ON verticals;
+DROP POLICY IF EXISTS "Public read questions" ON questions;
+DROP POLICY IF EXISTS "Public read domain_tags" ON domain_tags;
+DROP POLICY IF EXISTS "Public read fixes" ON fixes;
+DROP POLICY IF EXISTS "Public read chat_sessions" ON chat_sessions;
+DROP POLICY IF EXISTS "Public read chat_messages" ON chat_messages;
+DROP POLICY IF EXISTS "Public read projects" ON projects;
+DROP POLICY IF EXISTS "Public read metrics_snapshots" ON metrics_snapshots;
+DROP POLICY IF EXISTS "Public read fix_status" ON fix_status;
+DROP POLICY IF EXISTS "Public read dashboard_pins" ON dashboard_pins;
+DROP POLICY IF EXISTS "Public read sheet_exports" ON sheet_exports;
+DROP POLICY IF EXISTS "Public read fix_status_history" ON fix_status_history;
+DROP POLICY IF EXISTS "Public read mcp_usage_log" ON mcp_usage_log;
+DROP POLICY IF EXISTS "Public read activation_requests" ON activation_requests;
+DROP POLICY IF EXISTS "Public read fix_retests" ON fix_retests;
+DROP POLICY IF EXISTS "Public read fix_revisions" ON fix_revisions;

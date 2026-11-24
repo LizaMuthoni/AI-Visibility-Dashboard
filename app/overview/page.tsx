@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
+import AssistantEntry from "@/components/AssistantEntry";
 import StatTile from "@/components/StatTile";
 import VisibilityBar from "@/components/VisibilityBar";
 import TagChip from "@/components/TagChip";
@@ -15,9 +16,12 @@ import {
   getVisibility,
   getVisibilityByVertical,
   getSources,
+  getAgents,
 } from "@/lib/metrics";
-import { getVerticals, getFixes, getMetricsComputedAt, getEntities } from "@/lib/queries";
+import { getVerticals, getFixes, getMetricsComputedAt, getEntities, getBrandOutcomeMetrics } from "@/lib/queries";
 import { pct } from "@/lib/format";
+import { currentGroup } from "@/lib/agentGroupServer";
+import { GROUP_LABELS } from "@/lib/agentGroup";
 
 export default async function OverviewPage({
   searchParams,
@@ -25,29 +29,33 @@ export default async function OverviewPage({
   searchParams: Promise<{ category?: string }>;
 }) {
   const { category = "cloudinary" } = await searchParams;
+  const group = await currentGroup();
 
-  const overview = await getOverview(category);
-  const visibility = await getVisibility(category);
-  const byVertical = await getVisibilityByVertical(category);
+  const overview = await getOverview(category, group);
+  const visibility = await getVisibility(category, group);
+  const byVertical = await getVisibilityByVertical(category, group);
   const verticals = await getVerticals(category);
-  const sources = await getSources(category);
+  const sources = await getSources(category, group);
   const fixes = (await getFixes(category)).slice(0, 3);
   const runDate = await getMetricsComputedAt(category);
   const entities = await getEntities(category);
+  const outcomes = await getBrandOutcomeMetrics(category, group).catch(() => null);
   const domainByName = new Map(entities.map((e) => [e.name, e.domains[0] ?? null]));
 
-  if (!overview) {
+  if (!overview || overview.n_sessions === 0) {
     return (
       <div className="p-8">
         <EmptyState
-          title={`No data for "${category}" yet`}
-          message="Run ingest + aggregate for this category to populate the dashboard."
+          title={`No ${GROUP_LABELS[group].toLowerCase()} data for "${category}" yet`}
+          message={`No sessions from ${GROUP_LABELS[group].toLowerCase()} have been ingested for this category. Use the group switch in the sidebar to view the other group, or run ingest + aggregate after a study.`}
         />
       </div>
     );
   }
 
-  const metaLine = `${overview.n_sessions} sessions · ${overview.n_questions} buyer questions · ${overview.n_sites_read} sites read`;
+  const legacyCount = group === "coding-agent" ? ((await getAgents(category)).find((a) => a.agent === "claude-code")?.count ?? 0) : 0;
+  const legacyNote = legacyCount > 0 ? ` · includes ${legacyCount} legacy Claude Code subagent sessions` : "";
+  const metaLine = `${GROUP_LABELS[group]} · ${overview.n_sessions} sessions · ${overview.n_questions} buyer questions · ${overview.n_sites_read} sites read${legacyNote}`;
 
   const verticalBySlug = new Map(verticals.map((v) => [v.slug, v]));
   const topEntities = visibility.slice(0, 14);
@@ -65,9 +73,9 @@ export default async function OverviewPage({
         ? `Your overall visibility is strong, but you are losing ${losingVerticals.length} competition${
             losingVerticals.length === 1 ? "" : "s"
           }: ${losingVerticals.join(", ")}.`
-        : `Your overall visibility is strong, and you're installed first across every vertical tracked.`;
+        : `Your overall visibility is strong, and you're recommended first across every vertical tracked.`;
   } else {
-    headline = `When developers ask coding agents which vendor to use, ${overview.brand_name} is installed first in ${pct(
+    headline = `When developers ask coding agents which vendor to use, ${overview.brand_name} is recommended first in ${pct(
       overview.brand_first_pct
     )} of sessions.`;
   }
@@ -78,7 +86,12 @@ export default async function OverviewPage({
         compact
         title={`${overview.brand_name} · AI coding agent visibility`}
         meta={metaLine}
-        right={<DataFreshness computedAt={runDate} />}
+        right={
+          <div className="flex items-center gap-3">
+            <AssistantEntry category={category} returnPath={`/overview?category=${category}`} topic="the visibility overview" />
+            <DataFreshness computedAt={runDate} />
+          </div>
+        }
       />
 
       <div className="mt-2">
@@ -87,10 +100,10 @@ export default async function OverviewPage({
 
       <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatTile
-          label="Brand installed first"
+          label="Brand recommended first"
           value={pct(overview.brand_first_pct)}
           accent
-          caption="How often the brand is the one installed - the recommended, position-1 vendor - across all sessions."
+          caption="How often the brand is the position-1 vendor and framed as the recommendation across all sessions. This is a recommendation, not an install."
         />
         <StatTile
           label="Brand seen"
@@ -110,6 +123,26 @@ export default async function OverviewPage({
       </div>
 
       <p className="mt-4 text-sm text-ink">{headline}</p>
+
+      {outcomes && (
+        <div className="mt-4 rounded-lg border border-border bg-surface p-4">
+          <h2 className="text-xs font-semibold uppercase tracking-wide text-muted">What counts as success</h2>
+          <dl className="mt-2 grid grid-cols-1 gap-3 text-xs sm:grid-cols-3">
+            <div>
+              <dt className="font-medium text-ink">Recommended first: {outcomes.recommendedFirst} of {outcomes.sessions} sessions</dt>
+              <dd className="mt-0.5 text-muted">The agent's plan puts the brand in position 1 and recommends it.</dd>
+            </div>
+            <div>
+              <dt className="font-medium text-ink">Install-ready: {outcomes.installReady} of {outcomes.sessions} sessions</dt>
+              <dd className="mt-0.5 text-muted">The answer gives a concrete install snippet for the brand. The plan says how to install; nothing was installed.</dd>
+            </div>
+            <div>
+              <dt className="font-medium text-ink">Installed / task completed: not measured</dt>
+              <dd className="mt-0.5 text-muted">Studies run in plan mode, so no agent executed the plan. These need an agent that carries out the task.</dd>
+            </div>
+          </dl>
+        </div>
+      )}
 
       <div className="mt-8 space-y-4">
         <Collapsible

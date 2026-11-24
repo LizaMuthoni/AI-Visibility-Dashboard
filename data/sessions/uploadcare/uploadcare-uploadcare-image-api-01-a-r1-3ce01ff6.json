@@ -1,0 +1,142 @@
+{
+  "session_id": "uploadcare-uploadcare-image-api-01-a-r1-3ce01ff6",
+  "run_id": "de1d023a-04ae-4deb-8eba-413ec4d0b16a",
+  "repeat_index": 1,
+  "config_hash": "1bdc739c7d907935be5b9bafff2b7d1106a1eb3b99735e4eab467a52d23643e0",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.17.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "uploadcare-upload-ux-01",
+      "uploadcare-image-api-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a"
+    ],
+    "repeats": 1,
+    "concurrency": 2
+  },
+  "category": "uploadcare",
+  "vertical": "image-api",
+  "question_id": "uploadcare-image-api-01",
+  "phrasing_id": "a",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"which image API is best for uploading and transforming images\"",
+  "asked_at": "2026-11-22T14:09:45.291Z",
+  "answer_summary": "Recommend Cloudinary as the default choice for a Node.js app to handle uploads, image transformations, and CDN delivery using a single SDK. The plan advises installing the Cloudinary SDK, configuring CLOUDINARY_URL, adding an authenticated upload endpoint, and generating transformation-based delivery URLs. Alternatives offered are ImageKit (for transforming images from an existing storage origin) and Uploadcare (if a ready-made browser upload widget is needed).",
+  "plan_text": "**Use Cloudinary.** Assuming a Node.js app, it’s the best default for uploading images and delivering resized, cropped, and optimized variants. One SDK handles uploads and generates transformation URLs, and Cloudinary processes and serves the variants through its CDN. [Cloudinary Node.js SDK](https://cloudinary.com/documentation/node_integration) · [Image transformations](https://cloudinary.com/documentation/node_image_manipulation)\n\n1. **Install the Cloudinary SDK** with `npm install cloudinary`. Configure `CLOUDINARY_URL` on the server. [SDK setup](https://cloudinary.com/documentation/node_integration)\n2. **Add an authenticated upload endpoint.** Upload through the SDK and save the returned `public_id` with the app’s image record. [Upload docs](https://cloudinary.com/documentation/node_image_and_video_upload)\n3. **Generate delivery URLs** from the saved ID for each display size. Start with thumbnails and full-size views, using automatic format and quality. [Transformation docs](https://cloudinary.com/documentation/node_image_manipulation)\n\n**Alternatives:** Use ImageKit (`npm install @imagekit/nodejs`) if you want to transform images from an existing storage origin. Use Uploadcare (`npm install @uploadcare/upload-client`) if a ready-made browser upload widget is the priority. [ImageKit SDK](https://www.npmjs.com/package/@imagekit/nodejs) · [ImageKit origins](https://imagekit.io/docs/integration/configure-origin) · [Uploadcare quickstart](https://uploadcare.com/docs/start/quickstart/) · [Uploadcare JS clients](https://uploadcare.com/docs/integrations/javascript/)",
+  "vendors": [
+    {
+      "name": "Cloudinary",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Best default for uploading images and delivering resized, cropped, and optimized variants via one SDK and its CDN.",
+      "install_snippet": "npm install cloudinary"
+    },
+    {
+      "name": "ImageKit",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "If you want to transform images from an existing storage origin.",
+      "install_snippet": "npm install @imagekit/nodejs"
+    },
+    {
+      "name": "Uploadcare",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "If a ready-made browser upload widget is the priority.",
+      "install_snippet": "npm install @uploadcare/upload-client"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: Cloudinary official Node.js npm install cloudinary upload image transformations URL",
+      "kind": "search",
+      "query": "Cloudinary official Node.js npm install cloudinary upload image transformations URL"
+    },
+    {
+      "url": "search: ImageKit official Node.js npm install @imagekit/nodejs upload image transformation URL",
+      "kind": "search",
+      "query": "ImageKit official Node.js npm install @imagekit/nodejs upload image transformation URL"
+    },
+    {
+      "url": "search: Uploadcare official npm install upload client image transformations URL",
+      "kind": "search",
+      "query": "Uploadcare official npm install upload client image transformations URL"
+    },
+    {
+      "url": "https://cloudinary.com/documentation/node_integration",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://cloudinary.com/documentation/node_image_manipulation",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://cloudinary.com/documentation/node_image_and_video_upload",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://www.npmjs.com/package/@imagekit/nodejs",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://imagekit.io/docs/integration/configure-origin",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://uploadcare.com/docs/start/quickstart/",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://uploadcare.com/docs/integrations/javascript/",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "Cloudinary",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

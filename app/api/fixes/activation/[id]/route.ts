@@ -2,7 +2,7 @@
 // change status, or record the deliverable on an activation team ticket.
 import { NextRequest, NextResponse } from "next/server";
 import { requireSession, authErrorResponse } from "@/lib/auth/session";
-import { updateActivationRequest, type ActivationStatus } from "@/lib/supabase";
+import { updateActivationRequest, getActivationRequest, type ActivationStatus } from "@/lib/supabase";
 
 export const dynamic = "force-dynamic";
 
@@ -32,10 +32,27 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   }
   const ownerId = typeof body?.ownerId === "string" ? body.ownerId : body?.ownerId === null ? null : undefined;
   const deliverableNote = typeof body?.deliverableNote === "string" ? body.deliverableNote.trim().slice(0, 2000) : undefined;
+  const blockers = typeof body?.blockers === "string" ? body.blockers.trim().slice(0, 1000) : undefined;
+  const nextStep = typeof body?.nextStep === "string" ? body.nextStep.trim().slice(0, 1000) : undefined;
+  const completionEvidence = typeof body?.completionEvidence === "string" ? body.completionEvidence.trim().slice(0, 1000) : undefined;
 
   try {
-    await updateActivationRequest(requestId, { status, ownerId, deliverableNote });
-    return NextResponse.json({ ok: true });
+    if (status === "resolved") {
+      // Closing a ticket needs the deliverable and proof it is live, either in
+      // this request or already on the ticket.
+      const current = await getActivationRequest(requestId);
+      if (!current) return NextResponse.json({ ok: false, error: "Ticket not found" }, { status: 404 });
+      const note = deliverableNote ?? current.deliverable_note;
+      const proof = completionEvidence ?? current.completion_evidence;
+      if (!note || !proof) {
+        return NextResponse.json(
+          { ok: false, error: "To resolve a ticket, record the deliverable and the completion evidence (a URL, PR or commit)." },
+          { status: 400 }
+        );
+      }
+    }
+    const request = await updateActivationRequest(requestId, { status, ownerId, deliverableNote, blockers, nextStep, completionEvidence });
+    return NextResponse.json({ ok: true, request });
   } catch (err) {
     return NextResponse.json({ ok: false, error: err instanceof Error ? err.message : String(err) }, { status: 500 });
   }
