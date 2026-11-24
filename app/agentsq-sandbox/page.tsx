@@ -42,7 +42,7 @@ export default async function AgentSqSandboxPage({
   return (
     <div className="p-8">
       <PageHeader
-        title="AgentSq Sandbox"
+        title="Agent Squared Sandbox"
         meta="Run this category's buyer questions in your own Claude, ChatGPT, or another LLM, and compare the answer."
       />
 

@@ -35,7 +35,7 @@ export function buildReportRows(data: ReportData): (string | number)[][] {
   const rows: (string | number)[][] = [];
 
   rows.push(["Overview"]);
-  rows.push(["Brand", "Installed first %", "Seen %", "Sessions", "Buyer questions", "Sites read"]);
+  rows.push(["Brand", "Recommended first %", "Seen %", "Sessions", "Buyer questions", "Sites read"]);
   if (overview) {
     rows.push([
       overview.brand_name,
@@ -49,7 +49,7 @@ export function buildReportRows(data: ReportData): (string | number)[][] {
   rows.push([]);
 
   rows.push(["Visibility by vendor"]);
-  rows.push(["Vendor", "Role", "Installed first %", "Seen %", "SOV %"]);
+  rows.push(["Vendor", "Role", "Recommended first %", "Seen %", "SOV %"]);
   for (const v of visibility) {
     rows.push([v.name, v.role, Math.round(v.first_pct * 100), Math.round(v.seen_pct * 100), Math.round(v.sov_pct * 100)]);
   }
@@ -70,7 +70,7 @@ export function buildReportRows(data: ReportData): (string | number)[][] {
   rows.push([]);
 
   rows.push(["Test results"]);
-  rows.push(["Session", "Vertical", "Agent", "Asked at", "Prompt", "Installed first", "Brand position", "Sources read"]);
+  rows.push(["Session", "Vertical", "Agent", "Asked at", "Prompt", "Recommended first", "Brand position", "Sources read"]);
   for (const s of sessions) {
     rows.push([
       s.session_id,

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import PageHeader from "@/components/PageHeader";
+import AssistantEntry from "@/components/AssistantEntry";
 import FilterChips from "@/components/FilterChips";
 import RankBadge from "@/components/RankBadge";
 import EmptyState from "@/components/EmptyState";
@@ -10,6 +11,7 @@ import { getOverview, getVisibilityByVertical, getVisibilityByQuestion } from "@
 import { getVerticals, getQuestions, getFixes } from "@/lib/queries";
 import { pickRelevantFixes } from "@/lib/fixMatching";
 import { pct } from "@/lib/format";
+import { currentGroup } from "@/lib/agentGroupServer";
 
 const PHRASING_KEYS = ["a", "b", "c"] as const;
 
@@ -19,12 +21,13 @@ export default async function PromptsPage({
   searchParams: Promise<{ category?: string; vertical?: string }>;
 }) {
   const { category = "cloudinary", vertical } = await searchParams;
+  const group = await currentGroup();
 
-  const overview = await getOverview(category);
+  const overview = await getOverview(category, group);
   const verticals = await getVerticals(category);
-  const byVertical = await getVisibilityByVertical(category);
+  const byVertical = await getVisibilityByVertical(category, group);
   const byVerticalMap = new Map(byVertical.map((v) => [v.vertical, v]));
-  const byQuestion = await getVisibilityByQuestion(category);
+  const byQuestion = await getVisibilityByQuestion(category, group);
   const byQuestionMap = new Map(byQuestion.map((q) => [q.question_id, q]));
   const questions = await getQuestions(category, vertical);
 
@@ -53,6 +56,7 @@ export default async function PromptsPage({
       <PageHeader
         title="Prompts"
         meta="Every buyer question, in its three phrasings, and who won each one."
+        right={<AssistantEntry category={category} returnPath={`/prompts?category=${category}`} topic="the buyer prompts and who won each" />}
       />
       <FilterChips items={chipItems} />
 
@@ -73,7 +77,7 @@ export default async function PromptsPage({
                   <h2 className="text-sm font-semibold text-ink">{meta?.name ?? slug}</h2>
                   {brand && (
                     <span className="text-xs text-muted">
-                      brand: {pct(brand.first_pct)} installed · {pct(brand.seen_pct)} seen
+                      brand: {pct(brand.first_pct)} recommended first · {pct(brand.seen_pct)} seen
                     </span>
                   )}
                 </div>

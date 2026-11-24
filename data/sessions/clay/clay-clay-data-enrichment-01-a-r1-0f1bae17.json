@@ -1,0 +1,139 @@
+{
+  "session_id": "clay-clay-data-enrichment-01-a-r1-0f1bae17",
+  "run_id": "3d155aa0-414e-4b72-9226-43a6274d6f62",
+  "repeat_index": 1,
+  "config_hash": "9daf1436c5cf7648b68c4df5899cbd1d9ae2185161c42f0a09d702158cfc810c",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.17.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "clay-data-enrichment-01",
+      "clay-outbound-automation-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a"
+    ],
+    "repeats": 1,
+    "concurrency": 2
+  },
+  "category": "clay",
+  "vertical": "data-enrichment",
+  "question_id": "clay-data-enrichment-01",
+  "phrasing_id": "a",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"best tool to enrich lead and company data automatically\"",
+  "asked_at": "2026-11-22T13:55:03.057Z",
+  "answer_summary": "The plan recommends integrating the Apollo.io Enrichment API to enrich leads with work contact, job, industry, and headcount data, using a Node.js HTTP client. It suggests triggering enrichment when a lead enters the app, reusing company results, and piloting on 50 leads to measure match rates and cost. If coverage is insufficient, the plan advises testing Clay’s multi-provider waterfall. Use npm install axios for the Node.js HTTP client.",
+  "plan_text": "1. **Integrate the Apollo.io Enrichment API.** I’d choose Apollo because one API provides work contact and job data for leads, plus industry and headcount for companies. For a Node.js app that needs an HTTP client, use `npm install axios`. Apollo itself requires a server-side API key. [People Enrichment](https://docs.apollo.io/reference/people-enrichment) · [Company Enrichment](https://docs.apollo.io/reference/organization-enrichment)\n2. **Trigger enrichment when a lead enters the app.** Match the person by work email or LinkedIn URL and the company by domain. Reuse company results across leads at the same domain and fill missing fields while preserving manually entered values.\n3. **Pilot on 50 representative leads.** Measure person and company match rates and cost per usable match before enabling it for all leads. If coverage is too low, test Clay’s multi-provider waterfall on the same sample. [Apollo API credits](https://docs.apollo.io/docs/api-pricing) · [Clay waterfall enrichment](https://www.clay.com/faq)",
+  "vendors": [
+    {
+      "name": "Apollo.io Enrichment API",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "one API provides work contact and job data for leads, plus industry and headcount for companies.",
+      "install_snippet": ""
+    },
+    {
+      "name": "axios",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "HTTP client for Node.js apps.",
+      "install_snippet": "npm install axios"
+    },
+    {
+      "name": "Clay",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "multi-provider waterfall to improve coverage if Apollo coverage is too low.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: site:docs.apollo.io people enrichment organization enrichment API email credits",
+      "kind": "search",
+      "query": "site:docs.apollo.io people enrichment organization enrichment API email credits"
+    },
+    {
+      "url": "search: site:docs.peopledatalabs.com person enrichment company enrichment npm peopledatalabs",
+      "kind": "search",
+      "query": "site:docs.peopledatalabs.com person enrichment company enrichment npm peopledatalabs"
+    },
+    {
+      "url": "search: site:clay.com waterfall enrichment API CRM lead company enrichment",
+      "kind": "search",
+      "query": "site:clay.com waterfall enrichment API CRM lead company enrichment"
+    },
+    {
+      "url": "search: site:docs.apollo.io organization enrichment domain Apollo",
+      "kind": "search",
+      "query": "site:docs.apollo.io organization enrichment domain Apollo"
+    },
+    {
+      "url": "search: site:docs.peopledatalabs.com company person enrichment API People Data Labs",
+      "kind": "search",
+      "query": "site:docs.peopledatalabs.com company person enrichment API People Data Labs"
+    },
+    {
+      "url": "search: site:axios-http.com npm install axios",
+      "kind": "search",
+      "query": "site:axios-http.com npm install axios"
+    },
+    {
+      "url": "https://docs.apollo.io/reference/people-enrichment",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://docs.apollo.io/reference/organization-enrichment",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://docs.apollo.io/docs/api-pricing",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://www.clay.com/faq",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "Apollo.io Enrichment API",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

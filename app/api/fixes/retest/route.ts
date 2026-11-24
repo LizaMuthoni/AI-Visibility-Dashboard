@@ -10,7 +10,7 @@
 // and reports improved/no_change/regressed against that baseline.
 import { NextRequest, NextResponse } from "next/server";
 import { requireCategory, authErrorResponse } from "@/lib/auth/session";
-import { listFixRetests, startFixRetest, compareFixRetest, requestFixRerun, getFixRetest, RetestUnavailableError, type FixRetest } from "@/lib/supabase";
+import { listFixRetests, startFixRetest, compareFixRetest, requestFixRerun, RetestUnavailableError, type FixRetest } from "@/lib/supabase";
 import type { RetestComparison, RetestMeasurement } from "@/lib/fixRetest";
 
 export const dynamic = "force-dynamic";
@@ -42,10 +42,10 @@ function presentRetest(row: FixRetest) {
 }
 
 function errorResponse(err: unknown) {
-  return NextResponse.json(
-    { ok: false, error: err instanceof Error ? err.message : String(err) },
-    { status: err instanceof RetestUnavailableError ? 409 : 500 }
-  );
+  const message = err instanceof Error ? err.message : String(err);
+  // compareFixRetest answers "Retest not found" for another category's retest too.
+  const status = err instanceof RetestUnavailableError ? 409 : message === "Retest not found" ? 404 : 500;
+  return NextResponse.json({ ok: false, error: message }, { status });
 }
 
 export async function GET(req: NextRequest) {
@@ -109,12 +109,7 @@ export async function PATCH(req: NextRequest) {
   }
 
   try {
-    // Same answer for "doesn't exist" and "belongs to another category".
-    const existing = await getFixRetest(retestId);
-    if (!existing || existing.category !== category) {
-      return NextResponse.json({ ok: false, error: "Retest not found" }, { status: 404 });
-    }
-    const retest = await compareFixRetest(retestId);
+    const retest = await compareFixRetest(retestId, category);
     return NextResponse.json({ ok: true, retest: presentRetest(retest) });
   } catch (err) {
     return errorResponse(err);

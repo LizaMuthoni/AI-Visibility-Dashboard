@@ -4,22 +4,20 @@ import { useState } from "react";
 import { Copy, Check, ExternalLink, ChevronDown } from "lucide-react";
 
 const PRIMARY_DESTINATIONS = [
-  { id: "claude", label: "Claude", url: "https://claude.ai/new" },
   { id: "chatgpt", label: "ChatGPT", url: "https://chat.openai.com/" },
+  { id: "claude", label: "Claude", url: "https://claude.ai/new" },
 ] as const;
 
 const MORE_DESTINATIONS = [
-  { id: "gemini", label: "Gemini", url: "https://gemini.google.com/app" },
   { id: "perplexity", label: "Perplexity", url: "https://www.perplexity.ai/" },
   { id: "grok", label: "Grok", url: "https://grok.com/" },
   { id: "deepseek", label: "DeepSeek", url: "https://chat.deepseek.com/" },
-  { id: "mistral", label: "Mistral", url: "https://chat.mistral.ai/chat" },
 ] as const;
 
 /** Copies a prompt to the clipboard and opens an LLM's chat in a new tab -
  *  none of these tools have a stable "pre-fill the first message" URL
- *  param, so this is the most reliable one-click flow available. Claude/
- *  ChatGPT are always visible; the rest sit behind a "More" toggle so the
+ *  param, so this is the most reliable one-click flow available. ChatGPT/
+ *  Claude are always visible; the rest sit behind a "More" toggle so the
  *  row doesn't default to a wall of buttons. Used both as a compact
  *  per-row action (AgentSq Sandbox page) and, with `compact` omitted, as a
  *  standalone block with its own heading/instructions. */

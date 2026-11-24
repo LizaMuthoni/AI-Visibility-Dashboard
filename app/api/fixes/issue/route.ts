@@ -3,7 +3,8 @@
 // Body: { category, title, body, draftId? }. When draftId is given, that stored
 // draft must belong to the category and have been approved by a person first.
 import { NextRequest, NextResponse } from "next/server";
-import { setFixIssueUrl, getFixDraft } from "@/lib/supabase";
+import { setFixIssueUrl, getFixDraft, getFixStatuses } from "@/lib/supabase";
+import { findOpenIssueRequest } from "@/lib/actionDuplicates";
 import { requireCategory, authErrorResponse, requireSession } from "@/lib/auth/session";
 import { requestAction } from "@/lib/actionService";
 
@@ -18,7 +19,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: false, error: "title is required" }, { status: 400 });
   }
   if (body && "repo" in body) {
-    return NextResponse.json({ ok: false, error: "Issues are always created in the AgentSq repository; a repo cannot be chosen." }, { status: 400 });
+    return NextResponse.json({ ok: false, error: "Issues are always created in the Agent Squared repository; a repo cannot be chosen." }, { status: 400 });
   }
 
   let category: string;
@@ -51,6 +52,17 @@ export async function POST(req: NextRequest) {
   }
 
   const session = await requireSession();
+
+  // A second click must not open a second issue for the same fix.
+  try {
+    const existingUrl = (await getFixStatuses(category))[title]?.issue_url;
+    if (existingUrl) return NextResponse.json({ ok: true, url: existingUrl, alreadyCreated: true });
+    const open = await findOpenIssueRequest(category, title);
+    if (open) return NextResponse.json({ ok: true, pendingApproval: true, alreadyRequested: true, request: open }, { status: 202 });
+  } catch {
+    // Fall through to the action service, which also refuses identical duplicates.
+  }
+
   const result = await requestAction({
     category,
     fixTitle: title,

@@ -51,10 +51,19 @@ interface FixSummary {
   total: number;
   byStatus: { open: number; in_progress: number; done: number; ignored: number };
   byRoute: { agent: number; own_llm: number; activation: number; none: number };
-  byChangeState: { none: number; draft_returned: number; implemented: number };
+  byChangeState: { none: number; handoff_sent: number; draft_returned: number; implemented: number };
   stalledInProgress: number;
   oldestOpenDays: number;
   retestFunnel: { pending: number; improved: number; no_change: number; regressed: number };
+  workflow: {
+    initiated: number;
+    sampleExcluded: number;
+    reached: Record<"started" | "handoff_sent" | "draft_returned" | "implemented" | "retested", number>;
+    implementedShare: number | null;
+    retestedShare: number | null;
+    avgDays: { toHandoff: number | null; toDraft: number | null; toImplemented: number | null; toRetest: number | null };
+    stalled: { stage: string; count: number; oldestDays: number }[];
+  } | null;
 }
 
 interface MetricsSnapshot {
@@ -168,7 +177,7 @@ export default function AnalyticsView({ category }: { category: string }) {
   const topVisibility = visibility.slice(0, 6);
   const visibilityChartData = topVisibility.map((e) => ({
     name: e.name.length > 14 ? `${e.name.slice(0, 13)}…` : e.name,
-    Installed: Math.round(e.first_pct * 100),
+    "Recommended first": Math.round(e.first_pct * 100),
     Seen: Math.round(e.seen_pct * 100),
     isBrand: e.entity_id === overview.brand_entity_id,
   }));
@@ -269,7 +278,7 @@ export default function AnalyticsView({ category }: { category: string }) {
                         formatter={(value) => `${value}%`}
                       />
                       <Bar dataKey="Seen" fill="var(--k-chart-seen)" radius={[0, 4, 4, 0]} />
-                      <Bar dataKey="Installed" fill="var(--k-accent)" radius={[0, 4, 4, 0]} />
+                      <Bar dataKey="Recommended first" fill="var(--k-accent)" radius={[0, 4, 4, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -476,6 +485,7 @@ export default function AnalyticsView({ category }: { category: string }) {
                 <div className="rounded-lg border border-border bg-surface p-3">
                   <div className="text-[11px] font-medium uppercase tracking-wide text-muted">Change state</div>
                   <ul className="mt-1.5 space-y-0.5 text-xs text-ink">
+                    <li>Handoff sent: {fixSummary.byChangeState.handoff_sent}</li>
                     <li>Draft returned: {fixSummary.byChangeState.draft_returned}</li>
                     <li>Implemented: {fixSummary.byChangeState.implemented}</li>
                     <li className="text-muted">No change yet: {fixSummary.byChangeState.none}</li>
@@ -502,6 +512,39 @@ export default function AnalyticsView({ category }: { category: string }) {
                       : "No implemented changes to retest yet"}
                   </p>
                 </div>
+              </div>
+            )}
+            {fixSummary && fixSummary.total > 0 && fixSummary.workflow && (
+              <div className="mt-3 rounded-lg border border-border bg-surface p-3">
+                <div className="text-[11px] font-medium uppercase tracking-wide text-muted">Workflow</div>
+                {fixSummary.workflow.initiated === 0 ? (
+                  <p className="mt-1.5 text-xs text-muted">
+                    No fixes have been started yet.
+                    {fixSummary.workflow.sampleExcluded > 0 && ` ${fixSummary.workflow.sampleExcluded} sample walkthrough fix excluded from these numbers.`}
+                  </p>
+                ) : (
+                  <div className="mt-1.5 grid grid-cols-1 gap-3 text-xs text-ink sm:grid-cols-3">
+                    <div>
+                      <p>{fixSummary.workflow.initiated} fixes started</p>
+                      <p>{fixSummary.workflow.reached.implemented} reached an implemented change ({Math.round((fixSummary.workflow.implementedShare ?? 0) * 100)}%)</p>
+                      <p>{fixSummary.workflow.reached.retested} retested ({Math.round((fixSummary.workflow.retestedShare ?? 0) * 100)}%)</p>
+                    </div>
+                    <div className="text-muted">
+                      <p>Avg days to handoff: {fixSummary.workflow.avgDays.toHandoff ?? "-"}</p>
+                      <p>Handoff to draft: {fixSummary.workflow.avgDays.toDraft ?? "-"}</p>
+                      <p>Draft to implemented: {fixSummary.workflow.avgDays.toImplemented ?? "-"}</p>
+                      <p>Implemented to retest: {fixSummary.workflow.avgDays.toRetest ?? "-"}</p>
+                    </div>
+                    <div>
+                      <p className="text-muted">Where work waits</p>
+                      {fixSummary.workflow.stalled.map((s) => (
+                        <p key={s.stage}>
+                          {s.count} at {s.stage.replace("_", " ")} (oldest {s.oldestDays}d)
+                        </p>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
             )}
           </Collapsible>

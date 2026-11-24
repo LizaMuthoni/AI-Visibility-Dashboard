@@ -7,7 +7,7 @@
 import { cookies } from "next/headers";
 import type { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAuthClient } from "./supabaseAuth";
-import { AGENT_REGISTRY } from "../agents";
+import { ALL_TRACKED_AGENTS } from "../agents";
 import type { AuthRole, AuthSession } from "./types";
 
 export const ACCESS_COOKIE = "sb_at";
@@ -91,11 +91,11 @@ export function resolveCategory(session: AuthSession, requested: string | null |
   return session.category || fallback;
 }
 
-/** Which agent ids this session is allowed to see - every tracked agent for
- *  an admin/team member, or only the ones explicitly granted for a client
- *  (none until an admin grants some via /admin/clients). */
+/** Which agent ids this session is allowed to see - every tracked coding
+ *  agent and AI model for an admin/team member, or only the ones explicitly
+ *  granted for a client (none until an admin grants some via /admin/clients). */
 export function resolveAllowedAgents(session: AuthSession): string[] {
-  if (session.role === "admin" || session.role === "team") return AGENT_REGISTRY.map((a) => a.id);
+  if (session.role === "admin" || session.role === "team") return ALL_TRACKED_AGENTS.map((a) => a.id);
   return session.allowedAgents ?? [];
 }
 

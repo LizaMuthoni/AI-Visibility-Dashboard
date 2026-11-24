@@ -5,14 +5,16 @@
 // them into metrics_cache under "fix_candidates".
 //
 // --promote appends the named candidates to data/fixes/<slug>.json after the
-// existing fixes, so a reviewed candidate joins the fix list. Edit the wording
-// there if needed, then re-run ingest and aggregate. A candidate already in
+// existing fixes, so a reviewed candidate joins the fix list. Each one gets a
+// pinned stable id (lib/fixId.ts), so editing its title later keeps its status
+// and history. Edit the wording there if needed, then re-run ingest and aggregate. A candidate already in
 // the file (by "generated_from") is skipped.
 
 import fs from "node:fs";
 import path from "node:path";
 import { db } from "../lib/db";
 import { candidateToFix, type FixCandidates } from "../lib/opportunities";
+import { deriveFixId } from "../lib/fixId";
 
 function parseArgs(argv: string[]): Record<string, string> {
   const raw: Record<string, string> = {};
@@ -69,7 +71,7 @@ function main() {
 
   const fixesPath = path.join(process.cwd(), "data", "fixes", `${slug}.json`);
   const fixes = fs.existsSync(fixesPath)
-    ? (JSON.parse(fs.readFileSync(fixesPath, "utf-8")) as { rank: number; generated_from?: string }[])
+    ? (JSON.parse(fs.readFileSync(fixesPath, "utf-8")) as { id?: string; rank: number; generated_from?: string }[])
     : [];
   let rank = fixes.reduce((max, f) => Math.max(max, f.rank), 0);
   let added = 0;
@@ -78,7 +80,8 @@ function main() {
       console.log(`  skipped ${id}: already in data/fixes/${slug}.json`);
       continue;
     }
-    fixes.push(candidateToFix(candidates.find((c) => c.id === id)!, ++rank));
+    const fix = candidateToFix(candidates.find((c) => c.id === id)!, ++rank);
+    fixes.push({ id: deriveFixId(slug, fix.title), ...fix });
     added++;
     console.log(`  added ${id} as fix #${rank}`);
   }

@@ -10,6 +10,17 @@
 import { supabase, fetchAllRows } from "./supabase";
 import { findDomainMatch, roleToTag } from "./domains";
 import { fixPlacement, type FixPlacement } from "./fixPlacement";
+import type { FixEvidence, FixConfidence } from "./fixEvidence";
+import { deriveFixId } from "./fixId";
+import { getAgentTier, type AgentTier } from "./agents";
+
+/** Session ids of a category belonging to one agent group (coding agents / AI models). */
+async function sessionIdsInGroup(category: string, group: AgentTier): Promise<Set<string>> {
+  const rows = await fetchAllRows<{ session_id: string; agent: string }>((from, to) =>
+    supabase.from("sessions").select("session_id, agent").eq("category", category).range(from, to)
+  );
+  return new Set(rows.filter((r) => getAgentTier(r.agent) === group).map((r) => r.session_id));
+}
 
 // ---------------------------------------------------------------------------
 // categories / entities / verticals / questions
@@ -291,7 +302,8 @@ export async function getSessionsList(
   category: string,
   vertical?: string,
   fromDate?: string,
-  toDate?: string
+  toDate?: string,
+  group?: AgentTier
 ): Promise<SessionListRow[]> {
   const brandEntityId = await getBrandEntityId(category);
 
@@ -332,7 +344,7 @@ export async function getSessionsList(
     .order("question_id", { ascending: true })
     .order("phrasing_id", { ascending: true });
   if (error) throw new Error(`Failed to load sessions for ${category}: ${error.message}`);
-  const sessions = (sessionRows ?? []) as RawSessionRow[];
+  const sessions = ((sessionRows ?? []) as RawSessionRow[]).filter((s) => !group || getAgentTier(s.agent) === group);
 
   if (sessions.length === 0) return [];
   const sessionIds = sessions.map((s) => s.session_id);
@@ -528,7 +540,7 @@ export interface EntityDomainRow {
   tag: string;
 }
 
-export async function getEntityWins(category: string, entityId: string): Promise<EntityWinRow[]> {
+export async function getEntityWins(category: string, entityId: string, group?: AgentTier): Promise<EntityWinRow[]> {
   const winMentions = await fetchAllRows<{ session_id: string }>((from, to) =>
     supabase
       .from("mentions")
@@ -540,6 +552,7 @@ export async function getEntityWins(category: string, entityId: string): Promise
   );
   if (winMentions.length === 0) return [];
   const candidateSessionIds = [...new Set(winMentions.map((m) => m.session_id))];
+  const inGroup = group ? await sessionIdsInGroup(category, group) : null;
 
   const sessions = await fetchAllRows<{
     session_id: string;
@@ -568,6 +581,7 @@ export async function getEntityWins(category: string, entityId: string): Promise
   const intentById = new Map(questions.map((q) => [q.id, q.intent]));
 
   return sessions
+    .filter((s) => !inGroup || inGroup.has(s.session_id))
     .map((s) => ({
       session_id: s.session_id,
       question_id: s.question_id,
@@ -578,8 +592,8 @@ export async function getEntityWins(category: string, entityId: string): Promise
     .sort((a, b) => a.question_id.localeCompare(b.question_id) || a.phrasing_id.localeCompare(b.phrasing_id));
 }
 
-export async function getEntityWinDomains(category: string, entityId: string): Promise<EntityDomainRow[]> {
-  const wins = await getEntityWins(category, entityId);
+export async function getEntityWinDomains(category: string, entityId: string, group?: AgentTier): Promise<EntityDomainRow[]> {
+  const wins = await getEntityWins(category, entityId, group);
   if (wins.length === 0) return [];
   const sessionIds = wins.map((w) => w.session_id);
   const resolveTag = await buildDomainTagResolver(category);
@@ -610,7 +624,48 @@ export async function getEntityWinDomains(category: string, entityId: string): P
     .slice(0, 20);
 }
 
-export async function getEntityInstallSnippets(category: string, entityId: string): Promise<string[]> {
+/** What the brand actually achieved in the study, as three separate outcomes.
+ *  - recommendedFirst: the brand was position 1 and framed as the recommendation.
+ *  - installReady: the brand's answer includes a concrete install snippet (the
+ *    agent's plan says how to install it). This is NOT a measured install.
+ *  - installed / taskCompleted: need an agent that executes the plan. Studies
+ *    run in plan mode, so these are null ("not measurable") for every session. */
+export interface BrandOutcomeMetrics {
+  sessions: number;
+  recommendedFirst: number;
+  installReady: number;
+  installedMeasured: number;
+  taskCompletedMeasured: number;
+}
+
+export async function getBrandOutcomeMetrics(category: string, group?: AgentTier): Promise<BrandOutcomeMetrics | null> {
+  const brandId = await getBrandEntityId(category);
+  if (!brandId) return null;
+  const allSessions = await fetchAllRows<{ session_id: string; agent: string }>((from, to) =>
+    supabase.from("sessions").select("session_id, agent").eq("category", category).range(from, to)
+  );
+  const sessions = allSessions.filter((s) => !group || getAgentTier(s.agent) === group);
+  if (sessions.length === 0) return null;
+  const ids = new Set(sessions.map((s) => s.session_id));
+  const mentions = await fetchAllRows<{ session_id: string; position: number; framing: string; install_snippet: string | null }>(
+    (from, to) =>
+      supabase
+        .from("mentions")
+        .select("session_id, position, framing, install_snippet")
+        .eq("entity_id", brandId)
+        .range(from, to)
+  );
+  const first = new Set<string>();
+  const ready = new Set<string>();
+  for (const m of mentions) {
+    if (!ids.has(m.session_id)) continue;
+    if (m.position === 1 && m.framing === "recommended") first.add(m.session_id);
+    if (m.install_snippet && m.install_snippet.trim()) ready.add(m.session_id);
+  }
+  return { sessions: ids.size, recommendedFirst: first.size, installReady: ready.size, installedMeasured: 0, taskCompletedMeasured: 0 };
+}
+
+export async function getEntityInstallSnippets(category: string, entityId: string, group?: AgentTier): Promise<string[]> {
   const mentions = await fetchAllRows<{ session_id: string; install_snippet: string }>((from, to) =>
     supabase
       .from("mentions")
@@ -623,10 +678,10 @@ export async function getEntityInstallSnippets(category: string, entityId: strin
   if (mentions.length === 0) return [];
 
   const sessionIds = [...new Set(mentions.map((m) => m.session_id))];
-  const sessions = await fetchAllRows<{ session_id: string }>((from, to) =>
-    supabase.from("sessions").select("session_id").eq("category", category).in("session_id", sessionIds).range(from, to)
+  const sessions = await fetchAllRows<{ session_id: string; agent: string }>((from, to) =>
+    supabase.from("sessions").select("session_id, agent").eq("category", category).in("session_id", sessionIds).range(from, to)
   );
-  const validSessionIds = new Set(sessions.map((s) => s.session_id));
+  const validSessionIds = new Set(sessions.filter((s) => !group || getAgentTier(s.agent) === group).map((s) => s.session_id));
 
   return [...new Set(mentions.filter((m) => validSessionIds.has(m.session_id)).map((m) => m.install_snippet))];
 }
@@ -642,19 +697,22 @@ export interface EntityInstallReasonRow {
  *  per session where this entity was actually installed (position 1,
  *  framing "recommended"), with the agent's stated reason and the top
  *  pages it read in that same session (docs/GitHub/Medium, etc). */
-export async function getEntityInstallReasons(category: string, entityId: string): Promise<EntityInstallReasonRow[]> {
-  const mentions = await fetchAllRows<{ session_id: string; reason: string | null }>((from, to) =>
-    supabase
-      .from("mentions")
-      .select("session_id, reason")
-      .eq("category", category)
-      .eq("entity_id", entityId)
-      .eq("position", 1)
-      .eq("framing", "recommended")
-      .not("reason", "is", null)
-      .neq("reason", "")
-      .range(from, to)
-  );
+export async function getEntityInstallReasons(category: string, entityId: string, group?: AgentTier): Promise<EntityInstallReasonRow[]> {
+  const inGroup = group ? await sessionIdsInGroup(category, group) : null;
+  const mentions = (
+    await fetchAllRows<{ session_id: string; reason: string | null }>((from, to) =>
+      supabase
+        .from("mentions")
+        .select("session_id, reason")
+        .eq("category", category)
+        .eq("entity_id", entityId)
+        .eq("position", 1)
+        .eq("framing", "recommended")
+        .not("reason", "is", null)
+        .neq("reason", "")
+        .range(from, to)
+    )
+  ).filter((m) => !inGroup || inGroup.has(m.session_id));
   if (mentions.length === 0) return [];
 
   const sessionIds = [...new Set(mentions.map((m) => m.session_id))];
@@ -709,17 +767,27 @@ export interface FixRow {
   in_progress_note: string | null;
   done_note: string | null;
   execution_route: "agent" | "own_llm" | "activation" | null;
-  change_state: "none" | "draft_returned" | "implemented";
+  change_state: "none" | "handoff_sent" | "draft_returned" | "implemented";
   draft_returned_at: string | null;
   implemented_at: string | null;
   owner_id: string | null;
   linked_session_ids: string[];
   linked_question_ids: string[];
+  /** Stable across re-ingest, edits and new studies (lib/fixId.ts). */
+  fix_id: string;
+  /** What a retest found, kept apart from `status`: done does not mean improved. */
+  measured_outcome: MeasuredOutcome;
+  /** Only present when getFixes was called with { withEvidence: true }. */
+  evidence: FixEvidence | null;
+  confidence: FixConfidence | null;
 }
 
-export async function getFixes(category: string): Promise<FixRow[]> {
+export type MeasuredOutcome = "not_measured" | "pending" | "improved" | "no_change" | "regressed";
+
+export async function getFixes(category: string, opts: { withEvidence?: boolean } = {}): Promise<FixRow[]> {
   type RawFixRow = {
     id: number;
+    fix_id?: string | null;
     rank: number;
     title: string;
     action: string;
@@ -731,30 +799,31 @@ export async function getFixes(category: string): Promise<FixRow[]> {
     linked_question_ids_json: string | null;
   };
 
-  let rows: RawFixRow[];
-  try {
-    rows = await fetchAllRows<RawFixRow>((from, to) =>
-      supabase
-        .from("fixes")
-        .select("id, rank, title, action, why, model_urls_json, uplift_estimate, surface_tag, linked_session_ids_json, linked_question_ids_json")
-        .eq("category", category)
-        .order("rank", { ascending: true })
-        .range(from, to)
-    );
-  } catch {
-    // linked_session_ids_json/linked_question_ids_json migration hasn't run
-    // against this Supabase project yet - degrade to no linkage rather than
-    // failing the whole fix list.
-    const fallback = await fetchAllRows<Omit<RawFixRow, "linked_session_ids_json" | "linked_question_ids_json">>((from, to) =>
-      supabase
-        .from("fixes")
-        .select("id, rank, title, action, why, model_urls_json, uplift_estimate, surface_tag")
-        .eq("category", category)
-        .order("rank", { ascending: true })
-        .range(from, to)
-    );
-    rows = fallback.map((r) => ({ ...r, linked_session_ids_json: null, linked_question_ids_json: null }));
+  // Newest column set first, falling back to what an un-migrated database has.
+  const base = "id, rank, title, action, why, model_urls_json, uplift_estimate, surface_tag";
+  const linkage = "linked_session_ids_json, linked_question_ids_json";
+  const selects = [`${base}, fix_id, ${linkage}`, `${base}, ${linkage}`, base];
+  let rows: RawFixRow[] | null = null;
+  let lastError: unknown;
+  for (const select of selects) {
+    try {
+      rows = (await fetchAllRows<RawFixRow>(
+        (from, to) =>
+          supabase.from("fixes").select(select).eq("category", category).order("rank", { ascending: true }).range(from, to) as unknown as PromiseLike<{
+            data: RawFixRow[] | null;
+            error: { message: string } | null;
+          }>
+      )).map((r) => ({
+        ...r,
+        linked_session_ids_json: r.linked_session_ids_json ?? null,
+        linked_question_ids_json: r.linked_question_ids_json ?? null,
+      }));
+      break;
+    } catch (err) {
+      lastError = err;
+    }
   }
+  if (!rows) throw lastError;
 
   let statuses: Record<
     string,
@@ -779,10 +848,29 @@ export async function getFixes(category: string): Promise<FixRow[]> {
     // to "open" for everything rather than failing the whole page.
   }
 
-  return rows.map((r) => {
+  // Latest retest per fix, so "done" is never read as "improved".
+  const latestRetest = new Map<string, MeasuredOutcome>();
+  try {
+    const { data } = await supabase
+      .from("fix_retests")
+      .select("fix_title, result, retest_computed_at, created_at")
+      .eq("category", category)
+      .order("created_at", { ascending: false });
+    for (const r of data ?? []) {
+      if (latestRetest.has(r.fix_title as string)) continue;
+      const compared = !!r.retest_computed_at && r.result !== "pending";
+      latestRetest.set(r.fix_title as string, compared ? (r.result as MeasuredOutcome) : "pending");
+    }
+  } catch {
+    // fix_retests not migrated yet
+  }
+
+  const mapped: FixRow[] = rows.map((r) => {
     const s = statuses[r.title];
     return {
       ...r,
+      fix_id: r.fix_id || deriveFixId(category, r.title),
+      measured_outcome: latestRetest.get(r.title) ?? "not_measured",
       model_urls: JSON.parse(r.model_urls_json || "[]"),
       placement: fixPlacement(r.surface_tag),
       status: (s?.status as FixRow["status"]) ?? "open",
@@ -797,8 +885,37 @@ export async function getFixes(category: string): Promise<FixRow[]> {
       owner_id: s?.owner_id ?? null,
       linked_session_ids: JSON.parse(r.linked_session_ids_json || "[]"),
       linked_question_ids: JSON.parse(r.linked_question_ids_json || "[]"),
+      evidence: null,
+      confidence: null,
     };
   });
+
+  if (opts.withEvidence) {
+    try {
+      const { computeFixEvidence } = await import("./fixEvidence");
+      const byTitle = await computeFixEvidence(category, mapped);
+      for (const fix of mapped) {
+        fix.evidence = byTitle[fix.title]?.evidence ?? null;
+        fix.confidence = byTitle[fix.title]?.confidence ?? null;
+      }
+    } catch {
+      // Evidence is additive - the fix list must still load without it.
+    }
+  }
+  return mapped;
+}
+
+/** Resolves a fix addressed by its stable id or by title to the title the
+ *  per-fix tables are keyed by. An unknown id resolves to null. */
+export async function resolveFixTitle(
+  category: string,
+  ref: { fixId?: unknown; fixTitle?: unknown }
+): Promise<string | null> {
+  const id = typeof ref.fixId === "string" ? ref.fixId.trim() : "";
+  const title = typeof ref.fixTitle === "string" ? ref.fixTitle.trim() : "";
+  if (!id) return title || null;
+  const fixes = await getFixes(category);
+  return fixes.find((f) => f.fix_id === id)?.title ?? null;
 }
 
 // ---------------------------------------------------------------------------
@@ -816,18 +933,18 @@ export interface FilteredPageRow {
 
 export async function getPagesFiltered(
   category: string,
-  opts: { tag?: string; vertical?: string } = {}
+  opts: { tag?: string; vertical?: string; group?: AgentTier } = {}
 ): Promise<FilteredPageRow[]> {
   const [brandEntityId, resolveTag] = await Promise.all([
     getBrandEntityId(category),
     buildDomainTagResolver(category),
   ]);
 
-  let sessionsQuery = supabase.from("sessions").select("session_id").eq("category", category);
+  let sessionsQuery = supabase.from("sessions").select("session_id, agent").eq("category", category);
   if (opts.vertical) sessionsQuery = sessionsQuery.eq("vertical", opts.vertical);
-  const categorySessions = await fetchAllRows<{ session_id: string }>((from, to) =>
-    sessionsQuery.range(from, to)
-  );
+  const categorySessions = (
+    await fetchAllRows<{ session_id: string; agent: string }>((from, to) => sessionsQuery.range(from, to))
+  ).filter((s) => !opts.group || getAgentTier(s.agent) === opts.group);
   const categorySessionIds = categorySessions.map((s) => s.session_id);
   if (categorySessionIds.length === 0) return [];
 

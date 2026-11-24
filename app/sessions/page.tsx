@@ -8,9 +8,11 @@ import { TableContainer, THead, TBody, TR, TH, TD } from "@/components/Table";
 import { getSessionsList, getVerticals } from "@/lib/queries";
 import { getTechStack } from "@/lib/metrics";
 import { getCategoryRuns } from "@/lib/run-store";
+import { getSession } from "@/lib/auth/session";
 import RunsCompare from "@/components/RunsCompare";
 import { getAgentInfo, getRunnerLabel } from "@/lib/agents";
 import { truncate, pct } from "@/lib/format";
+import { currentGroup } from "@/lib/agentGroupServer";
 
 export default async function SessionsPage({
   searchParams,
@@ -18,11 +20,13 @@ export default async function SessionsPage({
   searchParams: Promise<{ category?: string; vertical?: string }>;
 }) {
   const { category = "cloudinary", vertical } = await searchParams;
+  const group = await currentGroup();
 
   const verticals = await getVerticals(category);
-  const sessions = await getSessionsList(category, vertical);
-  const techStack = await getTechStack(category);
+  const sessions = await getSessionsList(category, vertical, undefined, undefined, group);
+  const techStack = await getTechStack(category, group);
   const runs = await getCategoryRuns(category, false).catch(() => []);
+  const viewer = await getSession();
 
   const chipItems = [
     { label: "All verticals", href: `/sessions?category=${category}`, active: !vertical },
@@ -40,7 +44,7 @@ export default async function SessionsPage({
         meta={`${sessions.length} recorded agent session${sessions.length === 1 ? "" : "s"}.`}
       />
 
-      <RunsCompare category={category} runs={runs} />
+      {viewer && <RunsCompare category={category} runs={runs} />}
 
       {techStack.length > 0 && (
         <section className="mb-6">
@@ -52,7 +56,7 @@ export default async function SessionsPage({
             {techStack.map((t) => (
               <div
                 key={t.vertical}
-                title={`${t.label}: ${t.vendor} (${pct(t.first_pct)} installed first, ${t.n_sessions} sessions)`}
+                title={`${t.label}: ${t.vendor} (${pct(t.first_pct)} recommended first, ${t.n_sessions} sessions)`}
                 className="rounded-lg border border-border bg-surface px-3 py-2"
               >
                 <div className="text-[11px] text-muted">{t.label}</div>
@@ -79,7 +83,7 @@ export default async function SessionsPage({
               <TH>Prompt</TH>
               <TH className="w-28">Agent</TH>
               <TH className="w-32">Runner</TH>
-              <TH className="w-36">Installed first</TH>
+              <TH className="w-36">Recommended first</TH>
               <TH className="w-28">Brand position</TH>
               <TH className="w-20 text-right">Sources</TH>
             </TR>

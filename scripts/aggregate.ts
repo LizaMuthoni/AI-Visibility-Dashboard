@@ -16,6 +16,8 @@ import { domainMatchesAny, findDomainMatch, roleToTag } from "../lib/domains";
 import { computeRunMetrics, type RunMetricMention, type RunMetricSession } from "../lib/run-metrics";
 import { computeRegistryCoverage, readPackageInventory, type RegistryEntity } from "../lib/registries";
 import { generateFixCandidates, type CandidateSession } from "../lib/opportunities";
+import { getAgentTier, type AgentTier } from "../lib/agents";
+import { groupCachePrefix } from "../lib/agentGroup";
 
 // Load .env.local if it exists (for Supabase credentials)
 import fs from "node:fs";
@@ -163,7 +165,16 @@ function computeEntityVisibility(
   return stats;
 }
 
+// Writes the pooled metrics (unprefixed keys, used by the API/MCP/chat) and
+// one copy per agent group under "coding-agent:" / "model:" prefixes, which
+// the dashboard pages read.
 export async function aggregateCategory(slug: string) {
+  await aggregateScope(slug, null);
+  await aggregateScope(slug, "coding-agent");
+  await aggregateScope(slug, "model");
+}
+
+async function aggregateScope(slug: string, group: AgentTier | null) {
   // Idempotent - also called directly by callers that skip main() (API
   // refresh route, build-db/transform scripts), so Supabase sync/snapshot
   // works regardless of entry point.
@@ -179,16 +190,16 @@ export async function aggregateCategory(slug: string) {
     );
   }
 
-  console.log(`Aggregating metrics for "${slug}"...`);
+  console.log(`Aggregating metrics for "${slug}"${group ? ` (${group})` : ""}...`);
 
   const entities = db
     .prepare(`SELECT * FROM entities WHERE category = ?`)
     .all(slug) as EntityRow[];
   const brandEntity = entities.find((e) => e.role === "brand");
 
-  const sessions = db
+  const sessions = (db
     .prepare(`SELECT * FROM sessions WHERE category = ?`)
-    .all(slug) as SessionRow[];
+    .all(slug) as SessionRow[]).filter((s) => group === null || getAgentTier(s.agent) === group);
   const sessionIds = sessions.map((s) => s.session_id);
   const total = sessionIds.length;
 
@@ -206,7 +217,7 @@ export async function aggregateCategory(slug: string) {
     .prepare(`SELECT run_id, control_set, control_question_ids_json FROM runs WHERE category = ?`)
     .all(slug) as { run_id: string; control_set: string | null; control_question_ids_json: string }[];
   const mentionRows = mentions as MentionRow[];
-  for (const run of runRows) {
+  for (const run of group === null ? runRows : []) {
     const runSessions = sessions.filter((session) => session.run_id === run.run_id);
     const runSessionIds = new Set(runSessions.map((session) => session.session_id));
     const runMentions = mentionRows.filter((mention) => runSessionIds.has(mention.session_id));
@@ -265,7 +276,8 @@ export async function aggregateCategory(slug: string) {
   );
 
   // Helper to write locally and sync to Supabase
-  const writeAndSync = async (key: string, value: unknown) => {
+  const writeAndSync = async (baseKey: string, value: unknown) => {
+    const key = group ? `${groupCachePrefix(group)}${baseKey}` : baseKey;
     const valueStr = JSON.stringify(value);
     write.run(slug, key, valueStr, now);
     if (syncMetricToSupabase) {
@@ -309,7 +321,7 @@ export async function aggregateCategory(slug: string) {
   };
   await writeAndSync("overview", overview);
 
-  if (insertMetricsSnapshot) {
+  if (insertMetricsSnapshot && group === null) {
     try {
       await insertMetricsSnapshot(slug, {
         computed_at: now,
@@ -547,7 +559,13 @@ export async function aggregateCategory(slug: string) {
   // ---- fix_candidates -----------------------------------------------------
   // Fix candidates generated from the sessions the brand lost (T-09,
   // lib/opportunities.ts). Reviewed ones are promoted into the fix list with
-  // scripts/generate-fixes.ts.
+  // scripts/generate-fixes.ts. The fix list belongs to the category, not to an
+  // agent group, so they are only computed in the pooled pass.
+
+  if (group !== null) {
+    console.log(`  wrote metrics_cache (${group}): overview, visibility, sources, registries, pages, searches, agents`);
+    return;
+  }
 
   const verticalNames = Object.fromEntries(
     (db.prepare(`SELECT slug, name FROM verticals WHERE category = ?`).all(slug) as { slug: string; name: string }[]).map((v) => [

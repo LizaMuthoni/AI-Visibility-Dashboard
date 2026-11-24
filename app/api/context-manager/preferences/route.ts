@@ -51,10 +51,11 @@ export async function POST(req: NextRequest) {
   const notes = typeof body?.notes === "string" ? body.notes.trim().slice(0, 1000) : undefined;
   const publishingConstraints =
     typeof body?.publishingConstraints === "string" ? body.publishingConstraints.trim().slice(0, 1000) : undefined;
+  const approvalMode = body?.approvalMode === "agentsq_team" ? "agentsq_team" : body?.approvalMode === "customer" ? "customer" : undefined;
 
   try {
     const { saveCategoryPreferences } = await import("@/lib/supabase");
-    await saveCategoryPreferences(category, { tone, priorityCompetitors, notes, publishingConstraints });
+    await saveCategoryPreferences(category, { tone, priorityCompetitors, notes, publishingConstraints, approvalMode });
     return NextResponse.json({ ok: true });
   } catch (err) {
     return NextResponse.json({ ok: false, error: err instanceof Error ? err.message : String(err) }, { status: 500 });

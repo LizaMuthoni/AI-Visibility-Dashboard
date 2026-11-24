@@ -1,5 +1,6 @@
 import TagChip from "./TagChip";
 import type { FixRow } from "@/lib/queries";
+import { CHANGE_STATE_LABELS, OUTCOME_LABELS } from "@/lib/fixWorkflow";
 
 const STATUS_STYLES: Record<FixRow["status"], string> = {
   done: "border-positive/30 bg-positive/10 text-positive",
@@ -41,6 +42,12 @@ export default function FixListRow({ fix, verticalLabel, onOpen }: FixListRowPro
           {fix.uplift_estimate}
         </span>
       )}
+      {fix.change_state !== "none" && (
+        <span className="hidden shrink-0 text-[11px] text-caption lg:block">{CHANGE_STATE_LABELS[fix.change_state]}</span>
+      )}
+      <span className="hidden shrink-0 text-[11px] text-caption md:block">
+        Outcome: {OUTCOME_LABELS[fix.measured_outcome]}
+      </span>
       <span className={`shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-medium ${STATUS_STYLES[fix.status]}`}>
         {STATUS_LABELS[fix.status]}
       </span>

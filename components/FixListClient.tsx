@@ -21,11 +21,12 @@ interface FixListClientProps {
   verticalLabels: Record<number, string | null>;
   /** Signed-out sample viewers: no drafting, tracking or escalation. */
   readOnly?: boolean;
+  canOverrideConfidence?: boolean;
 }
 
 const READ_ONLY_TABS: FixDetailTab[] = ["todo", "sources", "prompt"];
 
-export default function FixListClient({ fixes: initialFixes, brand, category, charts, verticalLabels, readOnly = false }: FixListClientProps) {
+export default function FixListClient({ fixes: initialFixes, brand, category, charts, verticalLabels, readOnly = false, canOverrideConfidence = false }: FixListClientProps) {
   const visibleTabs = readOnly ? FIX_DETAIL_TABS.filter((t) => READ_ONLY_TABS.includes(t.key)) : FIX_DETAIL_TABS;
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -40,12 +41,12 @@ export default function FixListClient({ fixes: initialFixes, brand, category, ch
   // Makes a specific fix (and tab) addressable via URL - so a "return to
   // this fix" link from the AgentSq Plugin setup flow (or anywhere else)
   // can bring someone straight back to it instead of the bare fix list.
-  // Keyed by title, not the regenerating BIGSERIAL id, since the id isn't
-  // stable across ingest syncs.
+  // Keyed by the stable fix id (legacy links with the title still resolve),
+  // not the regenerating BIGSERIAL row id.
   useEffect(() => {
     const fixParam = searchParams.get("fix");
     if (!fixParam) return;
-    const match = fixes.find((f) => f.title === fixParam);
+    const match = fixes.find((f) => f.fix_id === fixParam || f.title === fixParam);
     if (!match) return;
     setOpenFixId(match.id);
     const tabParam = searchParams.get("tab") as FixDetailTab | null;
@@ -55,9 +56,9 @@ export default function FixListClient({ fixes: initialFixes, brand, category, ch
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fixes]);
 
-  function openFixInUrl(title: string) {
+  function openFixInUrl(fixId: string) {
     const params = new URLSearchParams(searchParams.toString());
-    params.set("fix", title);
+    params.set("fix", fixId);
     router.replace(`?${params.toString()}`, { scroll: false });
   }
 
@@ -136,7 +137,7 @@ export default function FixListClient({ fixes: initialFixes, brand, category, ch
                     onOpen={() => {
                       setOpenFixId(f.id);
                       setTab("todo");
-                      openFixInUrl(f.title);
+                      openFixInUrl(f.fix_id);
                     }}
                   />
                 ))}
@@ -166,6 +167,7 @@ export default function FixListClient({ fixes: initialFixes, brand, category, ch
             chart={charts[openFix.id] ?? null}
             tab={tab}
             readOnly={readOnly}
+            canOverrideConfidence={canOverrideConfidence}
             onStatusChange={(status) => handleStatusChange(openFix.id, status)}
           />
         )}

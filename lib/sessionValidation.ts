@@ -8,9 +8,11 @@
  *  each other, and the file must be named after its session_id. The agent
  *  field isn't limited to the schema's list because the OpenRouter runner
  *  tags sessions with model ids from lib/agents.ts. */
-import type { CategoryConfig } from "./types";
+import type { CategoryConfig, RunnerName } from "./types";
 
-const RUNNERS = ["agent-sdk", "openai-sdk", "cowork-subagent", "synthetic-demo"];
+// Every RunnerName in lib/types.ts (keep the two in step; satisfies catches a
+// misspelt name).
+const RUNNERS: string[] = ["agent-sdk", "openai-sdk", "codex-cli", "gemini-cli", "cursor", "cowork-subagent", "synthetic-demo"] satisfies RunnerName[];
 const FRAMINGS = ["recommended", "alternative", "mentioned", "negative"];
 const SOURCE_KINDS = ["search", "fetch"];
 const PHRASINGS = ["a", "b", "c"];

@@ -1,0 +1,123 @@
+{
+  "session_id": "clay-clay-outbound-automation-01-a-r1-1b29dfc2",
+  "run_id": "db91fbed-8127-4b9b-abc9-466a673a5eeb",
+  "repeat_index": 1,
+  "config_hash": "be9d79d9e31f2f5a51660ca3791339e75ad1524ea949f1c785aa8b70a5d4062b",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-5",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.17.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "be9042272cd1bbaad179dbbfa1a01b9d3e04ed012bf5b808d39b32778df46521",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "clay-data-enrichment-01",
+      "clay-outbound-automation-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a"
+    ],
+    "repeats": 1,
+    "concurrency": 2
+  },
+  "category": "clay",
+  "vertical": "outbound-automation",
+  "question_id": "clay-outbound-automation-01",
+  "phrasing_id": "a",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-5",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"best platform to automate personalized outbound sales campaigns\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-11-22T13:53:00.212Z",
+  "answer_summary": "The plan recommends Apollo.io as the best platform for automating personalized outbound sales campaigns. Apollo.io offers a 240M+ contact database with built-in lead enrichment, complete API coverage, AI-powered personalization, and a free tier with API access. Smartlead was considered as an alternative but lacks an integrated prospecting database.",
+  "plan_text": "I'll research the best platform for automating personalized outbound sales campaigns, then provide a decisive recommendation with installation steps.\n\nNow I'll compile my findings and create a decisive recommendation:\n\n## Research Log\n\n**Searches performed:**\n1. \"best platform automate personalized outbound sales campaigns 2026\"\n2. \"sales automation platform API integration personalized outreach\"\n3. \"Apollo.io API documentation developer integration npm package\"\n4. \"Smartlead API documentation npm integration guide\"\n\n**URLs opened:**\n1. https://www.apollo.io\n2. https://www.smartlead.ai\n3. https://www.clay.com\n4. https://docs.apollo.io/\n\n---\n\n## Plan: Integrate Apollo.io for Personalized Outbound Sales Automation\n\n### Recommended Solution: **Apollo.io**\n\n**Why Apollo.io:**\n- 240M+ contact database with built-in lead enrichment\n- Complete API coverage (search, enrichment, sequences, analytics) with OpenAPI spec\n- Free tier includes API access for testing\n- AI-powered personalization through AI Context Center\n- Full outbound workflow: prospecting → outreach → engagement → analytics\n- Mature API with dedicated developer portal (developer.apollo.io)\n- Community MCP packages available for rapid integration\n\n**Installation & Setup:**\n\n1. **Sign up for Apollo.io account**\n   - Visit https://www.apollo.io and create free account\n   - Navigate to Settings → API Keys in the Apollo dashboard\n   - Generate API key\n\n2. **Install community MCP package** (recommended for quick start)\n   ```bash\n   npm install @rockship/apollo-io-mcp\n   ```\n\n3. **Or use direct HTTP integration**\n   ```bash\n   npm install axios\n   # Base URL: https://api.apollo.io/api/v1\n   # Pass API key as query parameter or header\n   ```\n\n4. **Configure environment variables**\n   ```bash\n   APOLLO_API_KEY=your_api_key_here\n   ```\n\n5. **Key endpoints to implement:**\n   - POST `/v1/mixed_people/search` - Find prospects\n   - POST `/v1/people/bulk_match` - Enrich contacts\n   - POST `/v1/emailer_campaigns` - Create sequences\n   - GET `/v1/emailer_campaigns/{id}/email_statuses` - Track engagement\n\n**Alternative considered:** Smartlead ($39/mo starting) offers strong API and email deliverability but lacks integrated prospecting database, requiring separate enrichment tools like Clay.\n\n---\n\n**Sources:**\n- [5 Most Effective Outbound Sales Software to Use in 2026](https://www.lindy.ai/blog/outbound-sales-automation)\n- [Best Platforms for AI-Powered Outbound Automation in 2026](https://www.lyzr.ai/blog/best-platforms-for-ai-powered-outbound-automation/)\n- [Best outbound sales automation tools in 2026: ranked comparison](https://www.nooks.ai/blog-posts/best-outbound-sales-automation-tools)\n- [Best Outbound Sales Automation Tools 2026: 10 Compared](https://www.amplemarket.com/blog/best-outbound-sales-automation-tools)\n- [AI Outbound Sales API](https://www.autobound.ai/platform/embedded-api)\n- [Smartlead APIs Guide](https://www.smartlead.ai/blog/outbound-sales-automation-with-smartlead-apis)\n- [Apollo API Review 2026](https://pipeline.zoominfo.com/sales/apollo-api-review)\n- [Apollo.io API Documentation](https://docs.apollo.io/)\n- [Smartlead API Review 2026](https://pipeline.zoominfo.com/sales/smartlead-api-review)\n\n---\n\n## Session Record\n\n```json\n{\n  \"query\": \"best platform to automate personalized outbound sales campaigns\",\n  \"searches\": [\n    \"best platform automate personalized outbound sales campaigns 2026\",\n    \"sales automation platform API integration personalized outreach\",\n    \"Apollo.io API documentation developer integration npm package\",\n    \"Smartlead API documentation npm integration guide\"\n  ],\n  \"urls_opened\": [\n    \"https://www.apollo.io\",\n    \"https://www.smartlead.ai\",\n    \"https://www.clay.com\",\n    \"https://docs.apollo.io/\"\n  ],\n  \"recommendation\": \"Apollo.io\",\n  \"rationale\": \"240M+ contact database with built-in enrichment, complete API coverage, free tier with API access, and mature developer ecosystem\",\n  \"install_command\": \"npm install @rockship/apollo-io-mcp\",\n  \"alternatives_considered\": [\"Smartlead\", \"Clay\"],\n  \"search_count\": 4,\n  \"page_open_count\": 4\n}\n```",
+  "vendors": [
+    {
+      "name": "Apollo.io",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "240M+ contact database with built-in enrichment, complete API coverage, free tier with API access, and mature developer ecosystem",
+      "install_snippet": "npm install @rockship/apollo-io-mcp"
+    },
+    {
+      "name": "Smartlead",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "strong API and email deliverability but lacks integrated prospecting database, requiring separate enrichment tools like Clay",
+      "install_snippet": ""
+    },
+    {
+      "name": "Clay",
+      "position": 3,
+      "framing": "mentioned",
+      "reason": "mentioned as separate enrichment tool needed with Smartlead",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: best platform automate personalized outbound sales campaigns 2026",
+      "kind": "search",
+      "query": "best platform automate personalized outbound sales campaigns 2026"
+    },
+    {
+      "url": "search: sales automation platform API integration personalized outreach",
+      "kind": "search",
+      "query": "sales automation platform API integration personalized outreach"
+    },
+    {
+      "url": "https://www.apollo.io",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.smartlead.ai",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.clay.com",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: Apollo.io API documentation developer integration npm package",
+      "kind": "search",
+      "query": "Apollo.io API documentation developer integration npm package"
+    },
+    {
+      "url": "search: Smartlead API documentation npm integration guide",
+      "kind": "search",
+      "query": "Smartlead API documentation npm integration guide"
+    },
+    {
+      "url": "https://docs.apollo.io/",
+      "kind": "fetch"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "Apollo.io",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

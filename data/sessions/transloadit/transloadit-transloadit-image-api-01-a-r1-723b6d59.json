@@ -1,0 +1,158 @@
+{
+  "session_id": "transloadit-transloadit-image-api-01-a-r1-723b6d59",
+  "run_id": "0ada4218-e88e-48f2-9cfc-5ab884fe7a72",
+  "repeat_index": 1,
+  "config_hash": "63177210e9aecb71ac7788fc868888e8619f3f2adae67cef466008e5ca4eac5b",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.17.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "transloadit-upload-ux-01",
+      "transloadit-image-api-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a"
+    ],
+    "repeats": 1,
+    "concurrency": 2
+  },
+  "category": "transloadit",
+  "vertical": "image-api",
+  "question_id": "transloadit-image-api-01",
+  "phrasing_id": "a",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"what image processing service should I use for large uploads\"",
+  "asked_at": "2026-11-22T14:06:28.042Z",
+  "answer_summary": "The plan recommends using Uploadcare for client-side uploads, image transformations, and CDN delivery to let large files bypass your app server. It warns that Cloudinary’s non-enterprise plans cap upload sizes and recommends testing large images against plan limits. For images above Uploadcare’s 75 MP processing limit it suggests using Amazon S3 multipart uploads with a Sharp worker as an alternative.",
+  "plan_text": "1. **Use Uploadcare.** Assuming an npm-based web app, install `npm install @uploadcare/upload-client`. It combines direct multipart uploads, image resizing and compression, and CDN delivery, so large files can bypass your app server. Cloudinary is also managed, but its published non-enterprise plans cap image uploads at 10–40 MB. [Uploadcare JavaScript SDK](https://uploadcare.com/docs/integrations/javascript/) · [Cloudinary plan limits](https://cloudinary.com/pricing/compare-plans)\n2. **Upload directly from the browser.** Have your backend issue short-lived upload signatures, show upload progress in the UI, and save the returned file UUID. Use Uploadcare’s transformation URLs to serve thumbnails and optimized previews. [Uploadcare upload guide](https://uploadcare.com/docs/uploads/)\n3. **Test your largest real images before choosing a plan.** Check both file size against the plan’s upload limit and resolution against Uploadcare’s 75 MP ceiling for on-the-fly processing. If you routinely need to transform images above 75 MP, use Amazon S3 multipart uploads with a Sharp worker instead. Install with `npm install @aws-sdk/client-s3 @aws-sdk/s3-request-presigner sharp`. [Uploadcare file size limits](https://uploadcare.com/about/faq/) · [Image processing limits](https://uploadcare.com/docs/api/url/image-processing-limitations/) · [S3 multipart uploads](https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html)",
+  "vendors": [
+    {
+      "name": "Uploadcare",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Combines direct multipart uploads, image resizing and compression, and CDN delivery, so large files can bypass your app server.",
+      "install_snippet": "npm install @uploadcare/upload-client"
+    },
+    {
+      "name": "Cloudinary",
+      "position": 2,
+      "framing": "negative",
+      "reason": "Its published non-enterprise plans cap image uploads at 10–40 MB.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Amazon S3",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "Use Amazon S3 multipart uploads with a Sharp worker if you routinely need to transform images above Uploadcare’s 75 MP ceiling for on-the-fly processing.",
+      "install_snippet": "npm install @aws-sdk/client-s3 @aws-sdk/s3-request-presigner sharp"
+    },
+    {
+      "name": "Sharp",
+      "position": 4,
+      "framing": "alternative",
+      "reason": "Use Sharp as a worker for processing very large images alongside S3 multipart uploads.",
+      "install_snippet": "npm install @aws-sdk/client-s3 @aws-sdk/s3-request-presigner sharp"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: site:cloudinary.com documentation chunked upload upload_large 100 MB maximum image upload cloudinary node",
+      "kind": "search",
+      "query": "site:cloudinary.com documentation chunked upload upload_large 100 MB maximum image upload cloudinary node"
+    },
+    {
+      "url": "search: site:docs.aws.amazon.com s3 multipart upload presigned url 100 MB image processing sharp lambda",
+      "kind": "search",
+      "query": "site:docs.aws.amazon.com s3 multipart upload presigned url 100 MB image processing sharp lambda"
+    },
+    {
+      "url": "search: site:uploadcare.com docs multipart upload 5 TB image processing uploadcare javascript uploader",
+      "kind": "search",
+      "query": "site:uploadcare.com docs multipart upload 5 TB image processing uploadcare javascript uploader"
+    },
+    {
+      "url": "search: site:uploadcare.com docs image transformations 75 megapixels input limits Uploadcare 100 megapixels",
+      "kind": "search",
+      "query": "site:uploadcare.com docs image transformations 75 megapixels input limits Uploadcare 100 megapixels"
+    },
+    {
+      "url": "search: site:cloudinary.com pricing maximum image file size 10 20 40 MB Cloudinary",
+      "kind": "search",
+      "query": "site:cloudinary.com pricing maximum image file size 10 20 40 MB Cloudinary"
+    },
+    {
+      "url": "search: site:docs.aws.amazon.com Amazon S3 multipart upload overview 100 MB site:docs.aws.amazon.com",
+      "kind": "search",
+      "query": "site:docs.aws.amazon.com Amazon S3 multipart upload overview 100 MB site:docs.aws.amazon.com"
+    },
+    {
+      "url": "https://uploadcare.com/docs/integrations/javascript/",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://cloudinary.com/pricing/compare-plans",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://uploadcare.com/docs/uploads/",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://uploadcare.com/about/faq/",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://uploadcare.com/docs/api/url/image-processing-limitations/",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "Uploadcare",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

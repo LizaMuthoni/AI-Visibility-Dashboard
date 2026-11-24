@@ -37,6 +37,7 @@ declare module "lucide-react" {
   export const ScanSearch: any;
   export const Sparkles: any;
   export const Bot: any;
+  export const Cpu: any;
   export const Calendar: any;
   export const CalendarIcon: any;
   export const Send: any;

@@ -1,11 +1,12 @@
 // PATCH /api/admin/clients/[category] - body can include `password` (resets
-// it), `allowedAgents` (replaces the client's full agent access list), and/or
+// it), `allowedAgents` (replaces the client's full access list of coding
+// agent and AI model ids), and/or
 // `status` (active/suspended/canceled). DELETE - removes the client's login
 // entirely.
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin, authErrorResponse } from "@/lib/auth/session";
 import { resetClientPassword, removeClientAccount, updateClientAgents, updateClientStatus } from "@/lib/auth/provisioning";
-import { AGENT_REGISTRY } from "@/lib/agents";
+import { ALL_TRACKED_AGENTS } from "@/lib/agents";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -30,7 +31,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ ca
       if (!Array.isArray(body.allowedAgents) || !body.allowedAgents.every((a: unknown) => typeof a === "string")) {
         return NextResponse.json({ ok: false, error: "allowedAgents must be an array of agent ids." }, { status: 400 });
       }
-      const validIds = new Set(AGENT_REGISTRY.map((a) => a.id));
+      const validIds = new Set(ALL_TRACKED_AGENTS.map((a) => a.id));
       const allowedAgents = (body.allowedAgents as string[]).filter((id) => validIds.has(id));
       await updateClientAgents(category, allowedAgents);
     }

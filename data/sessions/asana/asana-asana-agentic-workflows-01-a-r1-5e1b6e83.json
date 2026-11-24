@@ -1,0 +1,137 @@
+{
+  "session_id": "asana-asana-agentic-workflows-01-a-r1-5e1b6e83",
+  "run_id": "fc21b3e0-750b-4d79-b233-c8ef522020c3",
+  "repeat_index": 1,
+  "config_hash": "f1c5247ead9d07508c93d80e37547e0e6cd5db685122c98d152edeb4745d9968",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.17.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "asana-project-management-01",
+      "asana-agentic-workflows-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a"
+    ],
+    "repeats": 1,
+    "concurrency": 2
+  },
+  "category": "asana",
+  "vertical": "agentic-workflows",
+  "question_id": "asana-agentic-workflows-01",
+  "phrasing_id": "a",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"best work management platform for an AI agent to create and track tasks\"",
+  "asked_at": "2026-11-22T13:49:20.077Z",
+  "answer_summary": "The plan recommends using Linear with its official hosted MCP server as the primary integration for tracking software work because it supports searching, creating, updating issues and adding comments through one integration without a custom API wrapper. It instructs connecting Linear to the agent via Codex using a provided codex mcp add command and verifying the task lifecycle. Jira (Atlassian Rovo MCP) and Asana MCP are offered as alternatives depending on existing team tooling.",
+  "plan_text": "1. **Choose Linear with its official hosted MCP server.** Assuming the agent is tracking software work, Linear is my pick. The agent can search, create, and update issues and add comments through one integration, with no custom API wrapper to maintain. [Linear MCP docs](https://linear.app/docs/mcp)\n2. **Connect it to Codex.** Run `codex mcp add linear --url https://mcp.linear.app/mcp` and authorize your Linear workspace in the browser. [Linear’s Codex setup](https://linear.app/docs/mcp#codex)\n3. **Verify the task lifecycle.** Have the agent search for an existing issue, create a test issue and return its ID and link, then update its status and read it back by ID.\n\nI’d choose **Jira with Atlassian Rovo MCP** if the team already tracks work in Jira, or **Asana MCP** if the agent primarily supports cross-functional projects. [Atlassian Rovo MCP](https://developer.atlassian.com/cloud/rovo-mcp/guides/getting-started/) · [Asana MCP tools](https://developers.asana.com/docs/mcp-tools-reference)",
+  "vendors": [
+    {
+      "name": "Linear",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Supports search/create/update issues and comments through one integration, avoiding a custom API wrapper.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Codex",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "Used to connect the agent to Linear via MCP.",
+      "install_snippet": "codex mcp add linear --url https://mcp.linear.app/mcp"
+    },
+    {
+      "name": "Jira with Atlassian Rovo MCP",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "Recommended if the team already tracks work in Jira.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Asana MCP",
+      "position": 4,
+      "framing": "alternative",
+      "reason": "Recommended if the agent primarily supports cross-functional projects.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: Linear official MCP create update issues mcp.linear.app npx mcp-remote",
+      "kind": "search",
+      "query": "Linear official MCP create update issues mcp.linear.app npx mcp-remote"
+    },
+    {
+      "url": "search: Asana official MCP create tasks update status Asana MCP Atlassian Rovo Jira MCP create issues",
+      "kind": "search",
+      "query": "Asana official MCP create tasks update status Asana MCP Atlassian Rovo Jira MCP create issues"
+    },
+    {
+      "url": "search: 'codex mcp add'",
+      "kind": "search",
+      "query": "'codex mcp add'"
+    },
+    {
+      "url": "https://linear.app/docs/mcp",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://mcp.linear.app/mcp`",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://linear.app/docs/mcp#codex",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://developer.atlassian.com/cloud/rovo-mcp/guides/getting-started/",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://developers.asana.com/docs/mcp-tools-reference",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "Linear",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

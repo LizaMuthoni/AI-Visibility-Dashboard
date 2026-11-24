@@ -1,4 +1,5 @@
 import PageHeader from "@/components/PageHeader";
+import AssistantEntry from "@/components/AssistantEntry";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import FilterChips from "@/components/FilterChips";
@@ -13,6 +14,7 @@ import { getOverview, getSources, getSearches, getTagSummary, getRegistryCoverag
 import { getFixes } from "@/lib/queries";
 import { pickRelevantFixes } from "@/lib/fixMatching";
 import { pct } from "@/lib/format";
+import { currentGroup } from "@/lib/agentGroupServer";
 
 function SourcesTable({ sources }: { sources: Awaited<ReturnType<typeof getSources>> }) {
   return (
@@ -70,12 +72,13 @@ export default async function SourcesPage({
   searchParams: Promise<{ category?: string; tag?: string }>;
 }) {
   const { category = "cloudinary", tag } = await searchParams;
+  const group = await currentGroup();
 
-  const overview = await getOverview(category);
-  const allSources = await getSources(category);
-  const searches = (await getSearches(category)).slice(0, 25);
-  const tagSummary = await getTagSummary(category);
-  const registryCoverage = await getRegistryCoverage(category);
+  const overview = await getOverview(category, group);
+  const allSources = await getSources(category, group);
+  const searches = (await getSearches(category, group)).slice(0, 25);
+  const tagSummary = await getTagSummary(category, group);
+  const registryCoverage = await getRegistryCoverage(category, group);
   const fixes = await getFixes(category);
   const relevantFixes = pickRelevantFixes(fixes, ["source", "citation", "domain", "cite", "backlink", "mention"]);
 
@@ -102,6 +105,7 @@ export default async function SourcesPage({
             ? `${allSources.length} sites were read across ${overview.n_sessions} sessions.`
             : undefined
         }
+        right={<AssistantEntry category={category} returnPath={`/sources?category=${category}`} topic="the sources agents read" />}
       />
 
       {allSources.length === 0 ? (
