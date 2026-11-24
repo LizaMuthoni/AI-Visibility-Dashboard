@@ -12,7 +12,7 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { db, ensureSchema } from "../lib/db";
-import { domainMatchesAny, findDomainMatch, roleToTag } from "../lib/domains";
+import { domainMatchesAny, findDomainMatch, resolveSourceTag, isPlaceholderDomain } from "../lib/domains";
 import { computeRunMetrics, type RunMetricMention, type RunMetricSession } from "../lib/run-metrics";
 import { getAgentTier, type AgentTier } from "../lib/agents";
 import { groupCachePrefix } from "../lib/agentGroup";
@@ -287,7 +287,7 @@ async function aggregateScope(slug: string, group: AgentTier | null) {
 
   // ---- overview -----------------------------------------------------------
 
-  const fetchSources = sources.filter((s) => s.kind === "fetch");
+  const fetchSources = sources.filter((s) => s.kind === "fetch" && !isPlaceholderDomain(s.domain));
   const distinctFetchDomains = new Set(fetchSources.map((s) => s.domain).filter(Boolean));
   const brandDomains = new Set(
     [categoryRow.brand_domain, ...(brandEntity ? (JSON.parse(brandEntity.domains_json) as string[]) : [])]
@@ -375,17 +375,42 @@ async function aggregateScope(slug: string, group: AgentTier | null) {
     const qSessions = sessions.filter((s) => s.question_id === questionId);
     const phrasings: Record<
       string,
-      { session_id: string; winner: string | null; brand_position: number | null } | null
+      {
+        session_id: string;
+        winner: string | null;
+        brand_position: number | null;
+        n_sessions: number;
+        winner_count: number;
+        brand_first_count: number;
+      } | null
     > = { a: null, b: null, c: null };
 
-    for (const s of qSessions) {
-      const ms = (mentionsBySession.get(s.session_id) ?? []).slice().sort((a, b) => a.position - b.position);
-      const winnerMention = ms.find((m) => m.position === 1 && m.framing === "recommended") ?? ms[0];
-      const brandMention = brandEntity ? ms.find((m) => m.entity_id === brandEntity.id) : undefined;
-      phrasings[s.phrasing_id] = {
-        session_id: s.session_id,
-        winner: winnerMention ? winnerMention.raw_name : null,
-        brand_position: brandMention ? brandMention.position : null,
+    // Every session for this phrasing counts: the cell reports the most common
+    // winner, how many sessions picked it, and how often the brand was first.
+    // session_id is one session that picked that winner, for drill-down.
+    for (const phrasingId of new Set(qSessions.map((s) => s.phrasing_id))) {
+      const pSessions = qSessions.filter((s) => s.phrasing_id === phrasingId);
+      const perSession = pSessions.map((s) => {
+        const ms = (mentionsBySession.get(s.session_id) ?? []).slice().sort((a, b) => a.position - b.position);
+        const winnerMention = ms.find((m) => m.position === 1 && m.framing === "recommended") ?? ms[0];
+        const brandMention = brandEntity ? ms.find((m) => m.entity_id === brandEntity.id) : undefined;
+        return {
+          session_id: s.session_id,
+          winner: winnerMention ? winnerMention.raw_name : null,
+          brand_position: brandMention ? brandMention.position : null,
+        };
+      });
+      const winnerCounts = new Map<string, number>();
+      for (const r of perSession) if (r.winner) winnerCounts.set(r.winner, (winnerCounts.get(r.winner) ?? 0) + 1);
+      const topWinner = [...winnerCounts.entries()].sort((a, b) => b[1] - a[1])[0];
+      const rep = perSession.find((r) => r.winner === topWinner?.[0]) ?? perSession[0];
+      phrasings[phrasingId] = {
+        session_id: rep.session_id,
+        winner: topWinner?.[0] ?? null,
+        brand_position: rep.brand_position,
+        n_sessions: perSession.length,
+        winner_count: topWinner?.[1] ?? 0,
+        brand_first_count: perSession.filter((r) => r.brand_position === 1).length,
       };
     }
 
@@ -408,7 +433,8 @@ async function aggregateScope(slug: string, group: AgentTier | null) {
   //      diy -> "diy". Other roles (e.g. "platform") don't produce a tag
   //      here and fall through to domain_hints.
   //   2. domain_hints from the category file (exact or subdomain match).
-  //   3. "unclassified".
+  //   3. built-in source type from lib/domains.ts (code host, docs,
+  //      community, comparison, ...), so no domain is left unclassified.
   const tagSessions = new Map<string, Set<string>>();
 
   const sourcesOut = [...fetchByDomain.entries()]
@@ -431,7 +457,7 @@ async function aggregateScope(slug: string, group: AgentTier | null) {
 
       const tagRow = findDomainMatch(domain, domainTagMap);
       const matchedEntity = findDomainMatch(domain, entityByDomain);
-      const tag = roleToTag(matchedEntity?.role) ?? tagRow?.tag ?? "unclassified";
+      const tag = resolveSourceTag(matchedEntity?.role, tagRow?.tag, domain);
 
       if (!tagSessions.has(tag)) tagSessions.set(tag, new Set());
       for (const sid of sessionsWithDomain) tagSessions.get(tag)!.add(sid);

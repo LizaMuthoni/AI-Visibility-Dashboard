@@ -8,7 +8,7 @@
 // shape of work, just client-side.
 
 import { supabase, fetchAllRows } from "./supabase";
-import { findDomainMatch, roleToTag } from "./domains";
+import { findDomainMatch, roleToTag, resolveSourceTag } from "./domains";
 import { fixPlacement, type FixPlacement } from "./fixPlacement";
 import type { FixEvidence, FixConfidence } from "./fixEvidence";
 import { deriveFixId } from "./fixId";
@@ -168,7 +168,7 @@ export async function getDomainTags(category: string): Promise<Map<string, Domai
  * Resolves a source domain to a tag using the same precedence as
  * scripts/aggregate.ts: entity match (subdomain-aware; brand -> "yours",
  * competitor -> "rival", diy -> "diy") beats domain_hints (also
- * subdomain-aware) beats "unclassified".
+ * subdomain-aware) beats the built-in source type from lib/domains.ts.
  */
 export async function buildDomainTagResolver(category: string): Promise<(domain: string | null) => string> {
   const [domainTags, entities] = await Promise.all([getDomainTags(category), getEntities(category)]);
@@ -179,10 +179,10 @@ export async function buildDomainTagResolver(category: string): Promise<(domain:
     }
   }
   return (domain: string | null) => {
-    if (!domain) return "unclassified";
+    if (!domain) return resolveSourceTag(null, null, domain);
     const matchedEntity = findDomainMatch(domain, entityByDomain);
     const tagRow = findDomainMatch(domain, domainTags);
-    return roleToTag(matchedEntity?.role) ?? tagRow?.tag ?? "unclassified";
+    return resolveSourceTag(matchedEntity?.role, tagRow?.tag, domain);
   };
 }
 

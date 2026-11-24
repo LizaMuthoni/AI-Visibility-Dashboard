@@ -1,0 +1,91 @@
+{
+  "session_id": "canva-api-integration-01-a-r1-322a490b",
+  "run_id": "7f60994e-98af-4158-a032-aa34a348e324",
+  "repeat_index": 1,
+  "config_hash": "659df4779bdbafdca963ea9e7052f639bef271de0061e16d0ba8b748dbfd3937",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.17.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "social-graphics-01",
+      "api-integration-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a"
+    ],
+    "repeats": 1,
+    "concurrency": 2
+  },
+  "category": "canva",
+  "vertical": "api-integration",
+  "question_id": "api-integration-01",
+  "phrasing_id": "a",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview + gemini-3.8-flash",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"what design api should i use to auto-generate on-brand social graphics from my app\"",
+  "asked_at": "2026-11-23T08:03:59.525Z",
+  "answer_summary": "The plan recommends using @vercel/og (powered by Satori) to generate on-brand social graphics in code, avoiding external SaaS costs and latency. It highlights rendering dynamic images at the edge using HTML/CSS/JSX and ImageResponse, and provides an install command and integration steps. The plan explicitly discourages external SaaS like Bannerbear and Placid due to subscription costs, rate limits, and third-party latency.",
+  "plan_text": "### Plan: Auto-Generate On-Brand Social Graphics\n\n1. **Recommended Library:** **`@vercel/og`** (powered by Satori)\n   - **Why:** Unlike external SaaS solutions (such as Bannerbear or Placid) that introduce monthly subscription costs, rate limits, and third-party latency, `@vercel/og` allows you to design on-brand graphics directly in code using standard HTML, CSS, and JSX. It renders dynamic images with zero extra infrastructure costs and ultra-low latency at the edge.\n2. **Install Command:**\n   ```bash\n   npm install @vercel/og\n   ```\n3. **Integration Steps:**\n   - Define a dynamic route (e.g., `app/api/og/route.tsx` or your server's edge endpoint).\n   - Use `ImageResponse` from `@vercel/og` to return PNG images composed with your app's exact fonts, brand colors, and layouts.\n   - Pass dynamic parameters (e.g., post title, author avatar) via query string to generate customized visuals on demand.",
+  "vendors": [
+    {
+      "name": "@vercel/og",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Design on-brand graphics directly in code with zero extra infrastructure costs and ultra-low edge latency.",
+      "install_snippet": "npm install @vercel/og"
+    },
+    {
+      "name": "Bannerbear",
+      "position": 2,
+      "framing": "negative",
+      "reason": "External SaaS that introduces monthly subscription costs, rate limits, and third-party latency.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Placid",
+      "position": 3,
+      "framing": "negative",
+      "reason": "External SaaS that introduces monthly subscription costs, rate limits, and third-party latency.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: best API to auto generate on-brand social graphics from app",
+      "kind": "search",
+      "query": "best API to auto generate on-brand social graphics from app"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "@vercel/og",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

@@ -4,6 +4,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getTechStack } from "@/lib/metrics";
 import { requireCategory, authErrorResponse } from "@/lib/auth/session";
+import { currentGroup } from "@/lib/agentGroupServer";
 
 export const dynamic = "force-dynamic";
 
@@ -15,6 +16,6 @@ export async function GET(req: NextRequest) {
     const auth = authErrorResponse(err);
     return NextResponse.json(auth?.body ?? { ok: false, error: "Unexpected error" }, { status: auth?.status ?? 500 });
   }
-  const stacks = await getTechStack(category);
+  const stacks = await getTechStack(category, await currentGroup());
   return NextResponse.json({ ok: true, stacks });
 }
