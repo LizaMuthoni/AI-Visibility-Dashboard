@@ -1,10 +1,11 @@
 import PageHeader from "@/components/PageHeader";
 import EmptyState from "@/components/EmptyState";
 import FixListClient from "@/components/FixListClient";
+import FixCandidates from "@/components/FixCandidates";
 import { getSession } from "@/lib/auth/session";
 import DataFreshness from "@/components/DataFreshness";
 import { getFixes, getVerticals, getMetricsComputedAt, type FixRow, type VerticalRow } from "@/lib/queries";
-import { getOverview, getVisibilityByVertical } from "@/lib/metrics";
+import { getFixCandidates, getOverview, getVisibilityByVertical } from "@/lib/metrics";
 import { currentGroup } from "@/lib/agentGroupServer";
 import type { FixChartData } from "@/components/FixImpactChart";
 
@@ -34,12 +35,15 @@ export default async function FixesPage({
   const { category = "cloudinary" } = await searchParams;
   const viewer = await getSession();
   const group = await currentGroup();
-  const [fixes, verticals, overview, byVertical, computedAt] = await Promise.all([
+  // Generated candidates are unreviewed drafts, so clients don't see them.
+  const canReview = viewer?.role === "admin" || viewer?.role === "team";
+  const [fixes, verticals, overview, byVertical, computedAt, candidates] = await Promise.all([
     getFixes(category, { withEvidence: true }),
     getVerticals(category),
     getOverview(category, group),
     getVisibilityByVertical(category, group),
     getMetricsComputedAt(category),
+    canReview ? getFixCandidates(category) : Promise.resolve(null),
   ]);
 
   const charts: Record<number, FixChartData | null> = {};
@@ -99,6 +103,8 @@ export default async function FixesPage({
           canOverrideConfidence={viewer?.role === "admin" || viewer?.role === "team"}
         />
       )}
+
+      {canReview && <FixCandidates data={candidates} category={category} />}
     </div>
   );
 }

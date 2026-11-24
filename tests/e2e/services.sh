@@ -16,14 +16,19 @@ load_env() { set -a; source "$ENV_FILE"; set +a; }
 
 wait_for() { for _ in $(seq 1 120); do curl -s -o /dev/null "$1" && return 0; sleep 1; done; echo "timeout waiting for $1" >&2; return 1; }
 
-stop_pid() { [ -f "$PIDS/$1" ] && kill "$(cat "$PIDS/$1")" 2>/dev/null; rm -f "$PIDS/$1"; }
+# A PID file can outlive its process (killed terminal, reboot), so check the
+# process is really alive before trusting it, and never let a failed kill
+# under `set -e` leave the stale file behind.
+running() { [ -f "$PIDS/$1" ] && kill -0 "$(cat "$PIDS/$1")" 2>/dev/null; }
+
+stop_pid() { if [ -f "$PIDS/$1" ]; then kill "$(cat "$PIDS/$1")" 2>/dev/null || true; fi; rm -f "$PIDS/$1"; }
 
 start_mocks() {
   load_env
-  if [ ! -f "$PIDS/anthropic" ]; then
+  if ! running anthropic; then
     nohup node "$ROOT/tests/e2e/mocks/anthropic-server.mjs" "$MOCK_ANTHROPIC_PORT" >"$LOGS/mock-anthropic.log" 2>&1 & echo $! >"$PIDS/anthropic"
   fi
-  if [ ! -f "$PIDS/providers" ]; then
+  if ! running providers; then
     MOCK_GH_REPO="$GH_REPO" MOCK_GH_TOKEN="$GH_DISPATCH_TOKEN" MOCK_AIRTABLE_TOKENS="$E2E_AIRTABLE_PAT" \
     MOCK_AIRTABLE_BASE="$E2E_AIRTABLE_BASE_ID" MOCK_RESEND_KEY="$RESEND_API_KEY" MOCK_GOOGLE_ACCOUNT="$E2E_GOOGLE_ACCOUNT" \
       nohup node "$ROOT/tests/e2e/mocks/providers-server.mjs" >"$LOGS/mock-providers.log" 2>&1 & echo $! >"$PIDS/providers"

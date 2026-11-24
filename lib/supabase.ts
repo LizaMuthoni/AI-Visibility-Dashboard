@@ -4,6 +4,9 @@ import { getEnv } from "./env";
 import { deriveFixId } from "./fixId";
 import { classifyRetest } from "./retestResult";
 import { decryptSecret, encryptSecret, hashIssuedToken, isEncryptedSecret } from "./secretCrypto";
+import { compareMeasurements, measureScope, pickMeasurementSessions, type CandidateSession, type RetestMeasurement, type SessionOutcome } from "./fixRetest";
+import type { RunMetrics } from "./run-metrics";
+import type { AccessRequestRow } from "./accessRequests";
 
 // Lazily created on first use (not at module load) - on Cloudflare Workers,
 // secrets/vars are only available once a request starts, not during
@@ -1735,9 +1738,13 @@ export async function listActivationQueue(): Promise<(ActivationRequest & { bran
 
 // ---------------------------------------------------------------------------
 // Fix retests - before/after visibility comparison linked to a fix (see
-// db/supabase-migration.sql). Manual for now: "baseline" captures the
-// latest metrics_snapshots row when work starts, "compare" captures the
-// latest row again later and computes improved/no_change/regressed.
+// db/supabase-migration.sql and lib/fixRetest.ts). Starting a retest
+// snapshots the fix's questions as measured before the change went live
+// (fix_status.implemented_at); comparing measures the same questions from
+// the latest run after it went live - scheduled or an on-demand rerun - and
+// reports improved / no_change / regressed against that baseline.
+// Retests started before baseline_json existed keep the old category-wide
+// metrics_snapshots comparison.
 // ---------------------------------------------------------------------------
 
 export type RetestResult = "pending" | "improved" | "no_change" | "regressed";
@@ -1754,7 +1761,19 @@ export interface FixRetest {
   notes: string | null;
   created_at: string;
   rerun_requested_at: string | null;
+  question_ids_json: string | null;
+  change_live_at: string | null;
+  change_reference: string | null;
+  baseline_run_id: string | null;
+  retest_run_id: string | null;
+  baseline_json: string | null;
+  retest_json: string | null;
+  comparison_json: string | null;
 }
+
+/** A retest request that can't go ahead for a reason the caller can fix
+ *  (nothing measured yet, change not live yet) - routes answer 409. */
+export class RetestUnavailableError extends Error {}
 
 async function getLatestMetricsSnapshot(category: string): Promise<MetricsSnapshot | null> {
   const { data, error } = await supabase
@@ -1768,16 +1787,157 @@ async function getLatestMetricsSnapshot(category: string): Promise<MetricsSnapsh
   return data ?? null;
 }
 
+/** Measures the fix's questions on one side of the moment the change went
+ *  live, from whatever sessions are synced right now. */
+async function measureFixQuestions(
+  category: string,
+  questionIds: string[],
+  liveAt: string,
+  side: "before" | "after"
+): Promise<RetestMeasurement | null> {
+  const sessions = await fetchAllRows<CandidateSession>((from, to) => {
+    let query = supabase
+      .from("sessions")
+      .select("session_id, question_id, vertical, repeat_index, run_id, asked_at")
+      .eq("category", category);
+    if (questionIds.length > 0) query = query.in("question_id", questionIds);
+    return query.order("session_id").range(from, to);
+  });
+  const picked = pickMeasurementSessions(sessions, questionIds, liveAt, side);
+  if (!picked) return null;
+
+  const { data: brand, error: brandError } = await supabase
+    .from("entities")
+    .select("id")
+    .eq("category", category)
+    .eq("role", "brand")
+    .maybeSingle();
+  if (brandError) throw new Error(`Failed to load the brand entity for ${category}: ${brandError.message}`);
+  const brandId = (brand?.id as string | undefined) ?? null;
+
+  const sessionIds = picked.sessions.map((session) => session.session_id);
+  const mentions: { session_id: string; entity_id: string | null; position: number; framing: string }[] = [];
+  for (let i = 0; i < sessionIds.length; i += 200) {
+    const { data, error } = await supabase
+      .from("mentions")
+      .select("session_id, entity_id, position, framing")
+      .eq("category", category)
+      .in("session_id", sessionIds.slice(i, i + 200));
+    if (error) throw new Error(`Failed to load mentions for the retest: ${error.message}`);
+    mentions.push(...((data ?? []) as typeof mentions));
+  }
+
+  const { data: run, error: runError } = await supabase
+    .from("runs")
+    .select("run_id, is_legacy, config_json, control_set, control_question_ids_json")
+    .eq("run_id", picked.run_id)
+    .maybeSingle();
+  if (runError) throw new Error(`Failed to load run ${picked.run_id}: ${runError.message}`);
+
+  let control: RetestMeasurement["control"] = null;
+  const controlIds: string[] = JSON.parse((run?.control_question_ids_json as string) || "[]");
+  if (run?.control_set && controlIds.length > 0) {
+    const { data: cached } = await supabase
+      .from("metrics_cache")
+      .select("value_json")
+      .eq("category", category)
+      .eq("key", `run:${picked.run_id}`)
+      .maybeSingle();
+    const mean = cached ? (JSON.parse(cached.value_json as string) as RunMetrics).control.overall?.brand_seen.mean : null;
+    if (typeof mean === "number") control = { set_name: run.control_set as string, question_ids: controlIds, brand_seen_mean: mean };
+  }
+
+  const outcomes: SessionOutcome[] = picked.sessions.map((session) => {
+    const rows = mentions.filter((mention) => mention.session_id === session.session_id && brandId !== null && mention.entity_id === brandId);
+    return {
+      session_id: session.session_id,
+      question_id: session.question_id,
+      vertical: session.vertical,
+      repeat_index: session.repeat_index ?? 1,
+      asked_at: session.asked_at,
+      seen: rows.length > 0,
+      first: rows.some((mention) => mention.position === 1 && mention.framing === "recommended"),
+    };
+  });
+  const askedTimes = outcomes.map((o) => o.asked_at).sort();
+  let config: Record<string, unknown> = {};
+  try {
+    config = JSON.parse((run?.config_json as string) || "{}");
+  } catch {
+    config = {};
+  }
+  return {
+    run_id: picked.run_id,
+    is_legacy: Boolean(run?.is_legacy),
+    config,
+    measured_from: askedTimes[0],
+    measured_to: askedTimes[askedTimes.length - 1],
+    control,
+    outcomes,
+  };
+}
+
+/** When the change went live and where, from the fix's implementation record. */
+async function getChangeLive(category: string, fixTitle: string): Promise<{ liveAt: string; reference: string | null }> {
+  const { data: status, error } = await supabase
+    .from("fix_status")
+    .select("implemented_at, issue_url")
+    .eq("category", category)
+    .eq("fix_title", fixTitle)
+    .maybeSingle();
+  if (error) throw new Error(`Failed to load the fix's change state: ${error.message}`);
+  if (!status?.implemented_at) {
+    throw new RetestUnavailableError("Mark the change as implemented first, so the retest knows when it went live.");
+  }
+  let reference = (status.issue_url as string | null) ?? null;
+  const { data: applied } = await supabase
+    .from("fix_drafts")
+    .select("applied_reference")
+    .eq("category", category)
+    .eq("fix_title", fixTitle)
+    .not("applied_at", "is", null)
+    .order("applied_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (applied?.applied_reference) reference = applied.applied_reference as string;
+  return { liveAt: status.implemented_at as string, reference };
+}
+
+async function getFixQuestionIds(category: string, fixTitle: string): Promise<string[]> {
+  const { data, error } = await supabase
+    .from("fixes")
+    .select("linked_question_ids_json")
+    .eq("category", category)
+    .eq("title", fixTitle)
+    .maybeSingle();
+  if (error) throw new Error(`Failed to load the fix's linked questions: ${error.message}`);
+  return JSON.parse((data?.linked_question_ids_json as string) || "[]");
+}
+
+
 export async function startFixRetest(category: string, fixTitle: string): Promise<FixRetest> {
-  const snapshot = await getLatestMetricsSnapshot(category);
+  const { liveAt, reference } = await getChangeLive(category, fixTitle);
+  const questionIds = await getFixQuestionIds(category, fixTitle);
+  const baseline = await measureFixQuestions(category, questionIds, liveAt, "before");
+  if (!baseline) {
+    throw new RetestUnavailableError(
+      `Nothing measured ${questionIds.length > 0 ? "this fix's questions" : "this category"} before the change went live on ${new Date(liveAt).toLocaleDateString()}, so there's no baseline to compare against.`
+    );
+  }
   const { data, error } = await supabase
     .from("fix_retests")
     .insert({
       category,
       fix_title: fixTitle,
-      baseline_computed_at: snapshot?.computed_at ?? null,
-      baseline_brand_seen_pct: snapshot?.brand_seen_pct ?? null,
+      baseline_computed_at: baseline.measured_to,
+      // A 0-1 fraction, like metrics snapshots and every screen that shows it.
+      baseline_brand_seen_pct: measureScope("baseline", baseline.outcomes).brand_seen.mean,
       result: "pending",
+      question_ids_json: JSON.stringify(questionIds),
+      change_live_at: liveAt,
+      change_reference: reference,
+      baseline_run_id: baseline.run_id,
+      baseline_json: JSON.stringify(baseline),
     })
     .select("*")
     .single();
@@ -1785,15 +1945,12 @@ export async function startFixRetest(category: string, fixTitle: string): Promis
   return data as FixRetest;
 }
 
-export async function compareFixRetest(retestId: number, expectedCategory?: string): Promise<FixRetest> {
-  const { data: retest, error: fetchError } = await supabase.from("fix_retests").select("*").eq("id", retestId).single();
-  if (fetchError) throw new Error(`Failed to load retest: ${fetchError.message}`);
-  const row = retest as FixRetest;
-  // Same answer for "missing" and "another category's", so ids can't be probed.
-  if (expectedCategory && row.category !== expectedCategory) throw new Error("Retest not found");
-
+/** The old category-wide comparison, for retests started before the fix's
+ *  own questions were recorded. classifyRetest applies the 1-point noise
+ *  floor. */
+async function compareCategorySnapshot(row: FixRetest): Promise<FixRetest> {
   const snapshot = await getLatestMetricsSnapshot(row.category);
-  if (!snapshot) throw new Error("No metrics snapshot available yet to compare against.");
+  if (!snapshot) throw new RetestUnavailableError("No metrics snapshot available yet to compare against.");
 
   const baseline = row.baseline_brand_seen_pct ?? 0;
   const result: RetestResult = classifyRetest(baseline, snapshot.brand_seen_pct);
@@ -1801,6 +1958,44 @@ export async function compareFixRetest(retestId: number, expectedCategory?: stri
   const { data, error } = await supabase
     .from("fix_retests")
     .update({ retest_computed_at: snapshot.computed_at, retest_brand_seen_pct: snapshot.brand_seen_pct, result })
+    .eq("id", row.id)
+    .select("*")
+    .single();
+  if (error) throw new Error(`Failed to record retest comparison: ${error.message}`);
+  return data as FixRetest;
+}
+
+export async function getFixRetest(retestId: number): Promise<FixRetest | null> {
+  const { data, error } = await supabase.from("fix_retests").select("*").eq("id", retestId).maybeSingle();
+  if (error) throw new Error(`Failed to load retest: ${error.message}`);
+  return (data as FixRetest | null) ?? null;
+}
+
+export async function compareFixRetest(retestId: number, expectedCategory?: string): Promise<FixRetest> {
+  const row = await getFixRetest(retestId);
+  // Same answer for "missing" and "another category's", so ids can't be probed.
+  if (!row || (expectedCategory && row.category !== expectedCategory)) throw new Error("Retest not found");
+  if (!row.baseline_json || !row.change_live_at) return compareCategorySnapshot(row);
+
+  const baseline = JSON.parse(row.baseline_json) as RetestMeasurement;
+  const questionIds: string[] = JSON.parse(row.question_ids_json || "[]");
+  const retest = await measureFixQuestions(row.category, questionIds, row.change_live_at, "after");
+  if (!retest) {
+    throw new RetestUnavailableError(
+      `No run has measured this fix's questions since the change went live on ${new Date(row.change_live_at).toLocaleDateString()}. Request an on-demand rerun or wait for the next scheduled run.`
+    );
+  }
+  const comparison = compareMeasurements(baseline, retest);
+  const { data, error } = await supabase
+    .from("fix_retests")
+    .update({
+      retest_computed_at: retest.measured_to,
+      retest_brand_seen_pct: comparison.retest.brand_seen.mean,
+      result: comparison.result,
+      retest_run_id: retest.run_id,
+      retest_json: JSON.stringify(retest),
+      comparison_json: JSON.stringify(comparison),
+    })
     .eq("id", retestId)
     .select("*")
     .single();
@@ -1820,10 +2015,10 @@ export async function listFixRetests(category: string, fixTitle: string): Promis
 }
 
 /** Flags the fix's current pending retest (starting one if none exists)
- *  as waiting on a real rerun of just its linked sessions - scripts/
+ *  as waiting on a real rerun of just its linked questions - scripts/
  *  retest-runner.ts polls for rows with rerun_requested_at set and
  *  retest_computed_at still null, runs runner/run.ts --questions <ids>
- *  for exactly this fix, then clears the flag via compareFixRetest(). */
+ *  for exactly this fix, then compares via compareFixRetest(). */
 export async function requestFixRerun(category: string, fixTitle: string): Promise<FixRetest> {
   const existing = await listFixRetests(category, fixTitle);
   const pending = existing.find((r) => r.result === "pending" && !r.retest_computed_at);
@@ -1848,6 +2043,20 @@ export async function listPendingRerunRequests(): Promise<FixRetest[]> {
     .is("retest_computed_at", null)
     .order("rerun_requested_at", { ascending: true });
   if (error) throw new Error(`Failed to load pending rerun requests: ${error.message}`);
+  return (data ?? []) as FixRetest[];
+}
+
+/** Every retest still waiting on a comparison that has a stored baseline -
+ *  what the scheduled pipeline compares after each run, so a scheduled
+ *  rerun that covers a fix's questions completes its retest too. */
+export async function listPendingRetests(): Promise<FixRetest[]> {
+  const { data, error } = await supabase
+    .from("fix_retests")
+    .select("*")
+    .eq("result", "pending")
+    .not("baseline_json", "is", null)
+    .order("created_at", { ascending: true });
+  if (error) throw new Error(`Failed to load pending retests: ${error.message}`);
   return (data ?? []) as FixRetest[];
 }
 
@@ -2140,3 +2349,120 @@ export async function setChatSessionProject(sessionId: string, projectId: string
   if (error) throw new Error(`Failed to link session to project: ${error.message}`);
 }
 
+
+// ---------------------------------------------------------------------------
+// Category study requests (T-14) - submitted from the public website's form
+// through app/api/public/study-request.
+// ---------------------------------------------------------------------------
+
+/** How many study requests one IP may send per hour before being refused. */
+export const STUDY_REQUESTS_PER_HOUR = 5;
+
+export async function countRecentStudyRequests(ipHash: string, sinceIso: string): Promise<number> {
+  const { count, error } = await supabase
+    .from("study_requests")
+    .select("id", { count: "exact", head: true })
+    .eq("ip_hash", ipHash)
+    .gte("created_at", sinceIso);
+  if (error) throw new Error(`Failed to count study requests: ${error.message}`);
+  return count ?? 0;
+}
+
+export async function insertStudyRequest(row: {
+  full_name: string;
+  email: string;
+  company: string;
+  website: string;
+  category: string;
+  competitors: string;
+  questions: string;
+  origin: string | null;
+  ip_hash: string | null;
+}): Promise<number> {
+  const { data, error } = await supabase
+    .from("study_requests")
+    .insert({
+      ...row,
+      website: row.website || null,
+      competitors: row.competitors || null,
+      questions: row.questions || null,
+    })
+    .select("id")
+    .single();
+  if (error) throw new Error(`Failed to store study request: ${error.message}`);
+  return data.id as number;
+}
+
+export async function markStudyRequestEmailed(id: number): Promise<void> {
+  const { error } = await supabase.from("study_requests").update({ emailed_at: new Date().toISOString() }).eq("id", id);
+  if (error) throw new Error(`Failed to mark study request ${id} emailed: ${error.message}`);
+}
+
+// ---------------------------------------------------------------------------
+// Access requests (J-05) - submitted from the public website's Request access
+// form through app/api/public/access-request.
+// ---------------------------------------------------------------------------
+
+/** How many access requests one IP may send per hour before being refused. */
+export const ACCESS_REQUESTS_PER_HOUR = 5;
+
+export async function countRecentAccessRequests(ipHash: string, sinceIso: string): Promise<number> {
+  const { count, error } = await supabase
+    .from("access_requests")
+    .select("id", { count: "exact", head: true })
+    .eq("ip_hash", ipHash)
+    .gte("created_at", sinceIso);
+  if (error) throw new Error(`Failed to count access requests: ${error.message}`);
+  return count ?? 0;
+}
+
+export async function insertAccessRequest(row: {
+  full_name: string;
+  email: string;
+  company: string;
+  website: string;
+  note: string;
+  origin: string | null;
+  ip_hash: string | null;
+}): Promise<number> {
+  const { data, error } = await supabase
+    .from("access_requests")
+    .insert({ ...row, website: row.website || null, note: row.note || null })
+    .select("id")
+    .single();
+  if (error) throw new Error(`Failed to store access request: ${error.message}`);
+  return data.id as number;
+}
+
+export async function markAccessRequestEmailed(id: number): Promise<void> {
+  const { error } = await supabase.from("access_requests").update({ emailed_at: new Date().toISOString() }).eq("id", id);
+  if (error) throw new Error(`Failed to mark access request ${id} emailed: ${error.message}`);
+}
+
+// Admin side of access requests (J-07): list them, read one, and record what
+// the team did with it.
+const ACCESS_REQUEST_COLUMNS = "id, full_name, email, company, website, note, status, category, emailed_at, invited_at, created_at";
+
+export async function listAccessRequests(): Promise<AccessRequestRow[]> {
+  const { data, error } = await supabase
+    .from("access_requests")
+    .select(ACCESS_REQUEST_COLUMNS)
+    .order("created_at", { ascending: false })
+    .limit(200);
+  if (error) throw new Error(`Failed to list access requests: ${error.message}`);
+  return (data ?? []) as AccessRequestRow[];
+}
+
+export async function getAccessRequest(id: number): Promise<AccessRequestRow | null> {
+  const { data, error } = await supabase.from("access_requests").select(ACCESS_REQUEST_COLUMNS).eq("id", id).maybeSingle();
+  if (error) throw new Error(`Failed to read access request ${id}: ${error.message}`);
+  return (data as AccessRequestRow | null) ?? null;
+}
+
+export async function updateAccessRequest(
+  id: number,
+  patch: Partial<Pick<AccessRequestRow, "status" | "category" | "invited_at">>
+): Promise<void> {
+  const { error } = await supabase.from("access_requests").update(patch).eq("id", id);
+  if (error) throw new Error(`Failed to update access request ${id}: ${error.message}`);
+}

@@ -1,0 +1,81 @@
+// POST /api/admin/access-requests/[id] - what the team does with one access
+// request (J-07). Body:
+//   { action: "invite", category } - creates the category's client login with
+//     a random password and emails the requester a one-time link to set
+//     their own. Only categories without a login can be used: a category
+//     login is shared, so a second invite would reset someone else's password.
+//   { action: "resend" } - a new set-password link for an invited request.
+//   { action: "decline" }
+// If the email can't be sent, the link is returned so the admin can pass it
+// on another way.
+import { NextRequest, NextResponse } from "next/server";
+import { requireAdmin, authErrorResponse } from "@/lib/auth/session";
+import { listCategories } from "@/lib/metrics";
+import { clientIdToEmail, createInvitedClientAccount, createSetPasswordToken, listClientAccounts } from "@/lib/auth/provisioning";
+import { allowedActions, inviteEmail, setPasswordUrl, usernameFor, type AccessRequestRow } from "@/lib/accessRequests";
+import { getEnv } from "@/lib/env";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+function appUrl(req: NextRequest): string {
+  return (getEnv("APP_URL") || req.nextUrl.origin).replace(/\/+$/, "");
+}
+
+async function sendInvite(req: NextRequest, request: AccessRequestRow, category: string) {
+  const token = await createSetPasswordToken(clientIdToEmail(category));
+  const link = setPasswordUrl(appUrl(req), token);
+  const email = inviteEmail({ fullName: request.full_name, username: usernameFor(category), link, signInUrl: `${appUrl(req)}/signin` });
+  const { sendEmail, TEAM_ESCALATION_EMAILS } = await import("@/lib/email");
+  const sent = await sendEmail({ to: [request.email], subject: email.subject, html: email.html, replyTo: TEAM_ESCALATION_EMAILS[0] });
+  return sent.ok ? { emailed: true as const } : { emailed: false as const, error: sent.error, link };
+}
+
+export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  try {
+    await requireAdmin();
+    const id = Number.parseInt((await params).id, 10);
+    const body = await req.json().catch(() => null);
+    const action = typeof body?.action === "string" ? body.action : "";
+    const { getAccessRequest, updateAccessRequest } = await import("@/lib/supabase");
+
+    const request = Number.isInteger(id) ? await getAccessRequest(id) : null;
+    if (!request) return NextResponse.json({ ok: false, error: "No such access request." }, { status: 404 });
+    if (!(allowedActions(request.status) as string[]).includes(action)) {
+      return NextResponse.json({ ok: false, error: `Can't ${action || "do that"} for a request that is ${request.status}.` }, { status: 409 });
+    }
+
+    if (action === "decline") {
+      await updateAccessRequest(id, { status: "declined" });
+      return NextResponse.json({ ok: true, status: "declined" });
+    }
+
+    if (action === "resend") {
+      if (!request.category) return NextResponse.json({ ok: false, error: "This request has no category to resend for." }, { status: 409 });
+      const result = await sendInvite(req, request, request.category);
+      if (result.emailed) await updateAccessRequest(id, { invited_at: new Date().toISOString() });
+      return NextResponse.json({ ok: true, status: "invited", ...result });
+    }
+
+    // invite
+    const category = typeof body?.category === "string" ? body.category.trim() : "";
+    const [categories, accounts] = await Promise.all([listCategories(), listClientAccounts()]);
+    if (!categories.some((c) => c.slug === category)) {
+      return NextResponse.json({ ok: false, error: "Pick a category that has a study set up." }, { status: 400 });
+    }
+    if (accounts.some((a) => a.category === category)) {
+      return NextResponse.json(
+        { ok: false, error: "That category already has a login. Share it, or reset its password from the table below." },
+        { status: 409 }
+      );
+    }
+    await createInvitedClientAccount(category);
+    const result = await sendInvite(req, request, category);
+    await updateAccessRequest(id, { status: "invited", category, invited_at: result.emailed ? new Date().toISOString() : null });
+    return NextResponse.json({ ok: true, status: "invited", category, ...result });
+  } catch (err) {
+    const auth = authErrorResponse(err);
+    if (auth) return NextResponse.json(auth.body, { status: auth.status });
+    return NextResponse.json({ ok: false, error: err instanceof Error ? err.message : String(err) }, { status: 500 });
+  }
+}

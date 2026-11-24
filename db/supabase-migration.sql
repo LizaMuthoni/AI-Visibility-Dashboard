@@ -918,6 +918,20 @@ CREATE POLICY "Service role writes fix_retests" ON fix_retests FOR ALL
 -- produce. Cleared once that script finishes and calls compareFixRetest().
 ALTER TABLE fix_retests ADD COLUMN IF NOT EXISTS rerun_requested_at TIMESTAMPTZ;
 
+-- Per-fix retests (T-04): the questions the fix affects, when and where the
+-- change went live, and a per-session snapshot of those questions measured
+-- before it (baseline) and after it (retest). The baseline is stored here,
+-- not re-read later, because every sync replaces a category's sessions.
+-- comparison_json holds the before/after result from lib/fixRetest.ts.
+ALTER TABLE fix_retests ADD COLUMN IF NOT EXISTS question_ids_json TEXT;
+ALTER TABLE fix_retests ADD COLUMN IF NOT EXISTS change_live_at TIMESTAMPTZ;
+ALTER TABLE fix_retests ADD COLUMN IF NOT EXISTS change_reference TEXT;
+ALTER TABLE fix_retests ADD COLUMN IF NOT EXISTS baseline_run_id TEXT;
+ALTER TABLE fix_retests ADD COLUMN IF NOT EXISTS retest_run_id TEXT;
+ALTER TABLE fix_retests ADD COLUMN IF NOT EXISTS baseline_json TEXT;
+ALTER TABLE fix_retests ADD COLUMN IF NOT EXISTS retest_json TEXT;
+ALTER TABLE fix_retests ADD COLUMN IF NOT EXISTS comparison_json TEXT;
+
 -- ---------------------------------------------------------------------------
 -- Fix session/question linkage - which sessions and buyer questions a fix's
 -- cited sources actually came from, computed at sync time (see
@@ -1002,6 +1016,64 @@ ALTER TABLE fix_drafts ENABLE ROW LEVEL SECURITY;
 -- must not be made, etc.) - injected into every draft prompt.
 ALTER TABLE category_preferences ADD COLUMN IF NOT EXISTS publishing_constraints TEXT;
 
+-- ---------------------------------------------------------------------------
+-- Category study requests from the public website's /study form (T-14),
+-- replacing the Base44 submitStudyRequest function. ip_hash is a SHA-256 of
+-- the sender's IP, kept only to rate-limit repeat submissions; the raw IP is
+-- never stored. Service-role only (no policies): these are prospects' details.
+-- ---------------------------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS study_requests (
+  id            BIGSERIAL PRIMARY KEY,
+  full_name     TEXT NOT NULL,
+  email         TEXT NOT NULL,
+  company       TEXT NOT NULL,
+  website       TEXT,
+  category      TEXT NOT NULL,
+  competitors   TEXT,
+  questions     TEXT,
+  origin        TEXT,
+  ip_hash       TEXT,
+  status        TEXT NOT NULL DEFAULT 'new' CHECK (status IN ('new', 'contacted', 'scoped', 'declined')),
+  emailed_at    TIMESTAMPTZ,
+  created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_study_requests_ip ON study_requests(ip_hash, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_study_requests_created ON study_requests(created_at DESC);
+
+ALTER TABLE study_requests ENABLE ROW LEVEL SECURITY;
+
+-- ---------------------------------------------------------------------------
+-- Access requests from the public website's Request access form (J-05).
+-- Same handling as study_requests: ip_hash only for rate limiting, no raw IP,
+-- service-role only. status tracks the team's answer; 'invited' is set once
+-- an account is issued (the invite flow, J-07).
+-- ---------------------------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS access_requests (
+  id            BIGSERIAL PRIMARY KEY,
+  full_name     TEXT NOT NULL,
+  email         TEXT NOT NULL,
+  company       TEXT NOT NULL,
+  website       TEXT,
+  note          TEXT,
+  origin        TEXT,
+  ip_hash       TEXT,
+  status        TEXT NOT NULL DEFAULT 'new' CHECK (status IN ('new', 'approved', 'invited', 'declined')),
+  emailed_at    TIMESTAMPTZ,
+  created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_access_requests_ip ON access_requests(ip_hash, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_access_requests_created ON access_requests(created_at DESC);
+
+ALTER TABLE access_requests ENABLE ROW LEVEL SECURITY;
+
+-- The invite flow (J-07): which category login a request was turned into,
+-- and when the set-password email last went out.
+ALTER TABLE access_requests ADD COLUMN IF NOT EXISTS category TEXT;
+ALTER TABLE access_requests ADD COLUMN IF NOT EXISTS invited_at TIMESTAMPTZ;
 
 -- ---------------------------------------------------------------------------
 -- Confidence override, draft approval mode and richer activation tickets.

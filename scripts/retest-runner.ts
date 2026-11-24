@@ -21,6 +21,12 @@
 //      a fresh metrics_snapshots row
 //   4. calls compareFixRetest() to report improved/no_change/regressed
 //      against the baseline captured when the retest was started
+//
+// Then it compares every other pending retest whose questions have been
+// measured since its change went live - so a scheduled run that covers a
+// fix's questions completes its retest without anyone asking. With
+// --compare-only it skips the reruns (no ANTHROPIC_API_KEY needed); the
+// scheduled pipeline runs it that way after each refresh.
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
@@ -71,9 +77,31 @@ async function latestRunFlags(
   return flags;
 }
 
+async function comparePendingRetests() {
+  const { listPendingRetests, compareFixRetest, RetestUnavailableError } = await import("../lib/supabase");
+  const pending = await listPendingRetests();
+  console.log(`\nComparing ${pending.length} pending retest(s) against the latest runs...`);
+  for (const retest of pending) {
+    try {
+      const compared = await compareFixRetest(retest.id);
+      console.log(`  retest #${retest.id} "${retest.fix_title}" (${retest.category}): ${compared.result}`);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      if (err instanceof RetestUnavailableError) console.log(`  retest #${retest.id} "${retest.fix_title}": waiting - ${message}`);
+      else console.error(`  retest #${retest.id} "${retest.fix_title}" failed: ${message}`);
+    }
+  }
+}
+
 async function main() {
+  const compareOnly = process.argv.includes("--compare-only");
+  if (!compareOnly) await runRequestedReruns();
+  await comparePendingRetests();
+}
+
+async function runRequestedReruns() {
   if (!process.env.ANTHROPIC_API_KEY) {
-    console.error("ANTHROPIC_API_KEY is required - set it in .env.local or the environment.");
+    console.error("ANTHROPIC_API_KEY is required for reruns - set it in .env.local, or pass --compare-only.");
     process.exit(1);
   }
 
