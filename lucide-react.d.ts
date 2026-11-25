@@ -38,6 +38,7 @@ declare module "lucide-react" {
   export const Sparkles: any;
   export const Bot: any;
   export const Cpu: any;
+  export const Compass: any;
   export const Calendar: any;
   export const CalendarIcon: any;
   export const Send: any;

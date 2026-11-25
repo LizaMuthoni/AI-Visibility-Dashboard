@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { FRAMEWORKS_URL, REQUEST_ACCESS_URL } from "@/lib/marketingSite";
 
-/** Shared footer for the marketing home page: Home, Request access and the Frameworks parent company. */
+/** Shared footer for the marketing home page: this-site links and the Frameworks parent company. */
 export default function SiteFooter() {
   return (
     <footer className="border-t border-border bg-surface">
@@ -37,7 +37,27 @@ export default function SiteFooter() {
             <ul className="mt-3 space-y-2 text-sm">
               <li>
                 <a href={FRAMEWORKS_URL} target="_blank" rel="noreferrer noopener" className="text-muted transition hover:text-ink">
-                  Frameworks
+                  frameworks.social
+                </a>
+              </li>
+              <li>
+                <a
+                  href={`${FRAMEWORKS_URL}Services`}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="text-muted transition hover:text-ink"
+                >
+                  Services
+                </a>
+              </li>
+              <li>
+                <a
+                  href={`${FRAMEWORKS_URL}Contact`}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="text-muted transition hover:text-ink"
+                >
+                  Contact Frameworks
                 </a>
               </li>
             </ul>

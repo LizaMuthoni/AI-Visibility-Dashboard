@@ -7,7 +7,7 @@ import VisibilityBar from "@/components/VisibilityBar";
 import TagChip from "@/components/TagChip";
 import EmptyState from "@/components/EmptyState";
 import Collapsible from "@/components/Collapsible";
-import OverviewRagPanel from "@/components/OverviewRagPanel";
+import WelcomeBanner from "@/components/WelcomeBanner";
 import DataFreshness from "@/components/DataFreshness";
 import VisibilityRadar from "@/components/VisibilityRadar";
 import InlineFixCard from "@/components/InlineFixCard";
@@ -21,6 +21,7 @@ import {
 import { getVerticals, getFixes, getMetricsComputedAt, getEntities, getBrandOutcomeMetrics } from "@/lib/queries";
 import { pct } from "@/lib/format";
 import { currentGroup } from "@/lib/agentGroupServer";
+import { getSession } from "@/lib/auth/session";
 import { GROUP_LABELS } from "@/lib/agentGroup";
 
 export default async function OverviewPage({
@@ -30,6 +31,7 @@ export default async function OverviewPage({
 }) {
   const { category = "cloudinary" } = await searchParams;
   const group = await currentGroup();
+  const signedIn = !!(await getSession());
 
   const overview = await getOverview(category, group);
   const visibility = await getVisibility(category, group);
@@ -82,20 +84,20 @@ export default async function OverviewPage({
 
   return (
     <div className="p-8">
-      <PageHeader
-        compact
-        title={`${overview.brand_name} · AI coding agent visibility`}
-        meta={metaLine}
-        right={
-          <div className="flex items-center gap-3">
-            <AssistantEntry category={category} returnPath={`/overview?category=${category}`} topic="the visibility overview" />
-            <DataFreshness computedAt={runDate} />
-          </div>
-        }
-      />
+      <WelcomeBanner category={category} brand={overview.brand_name} signedIn={signedIn} />
 
-      <div className="mt-2">
-        <OverviewRagPanel category={category} brand={overview.brand_name} />
+      <div className="mt-6">
+        <PageHeader
+          compact
+          title={`${overview.brand_name} · AI coding agent visibility`}
+          meta={metaLine}
+          right={
+            <div className="flex items-center gap-3">
+              <AssistantEntry category={category} returnPath={`/overview?category=${category}`} topic="the visibility overview" />
+              <DataFreshness computedAt={runDate} />
+            </div>
+          }
+        />
       </div>
 
       <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">

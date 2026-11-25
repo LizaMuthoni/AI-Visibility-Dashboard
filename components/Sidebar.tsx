@@ -27,12 +27,14 @@ import {
   GitBranch,
   LifeBuoy,
   CircleCheckBig,
+  Compass,
 } from "lucide-react";
 import type { AuthSession } from "@/lib/auth/types";
 import type { AgentTier } from "@/lib/agents";
 import { GROUP_COOKIE, GROUP_LABELS, availableGroups } from "@/lib/agentGroup";
 
 export const NAV_ITEMS = [
+  { label: "Get started", href: "/get-started", icon: Compass },
   { label: "Overview", href: "/overview", icon: LayoutDashboard },
   { label: "Context Manager", href: "/context-manager", icon: Sparkles },
   { label: "Coding agents", href: "/coding-agents", icon: Bot },
