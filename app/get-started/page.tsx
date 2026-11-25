@@ -1,27 +1,7 @@
-import Link from "next/link";
-import { ArrowRight, Sparkles } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
+import ThemeToggle from "@/components/ThemeToggle";
+import { LearnSections, type DocSection } from "@/components/LearnLayout";
 import { getCategory } from "@/lib/queries";
-
-interface DocLink {
-  label: string;
-  /** Path without the category query; it is added when rendering. */
-  href: string;
-  /** When set, opens the Context Manager with this question already asked. */
-  ask?: string;
-}
-
-interface DocSection {
-  id: string;
-  title: string;
-  /** One-sentence summary shown under the title. */
-  lead: string;
-  paragraphs: string[];
-  seeHeading?: string;
-  see?: string[];
-  tryIt?: string;
-  links: DocLink[];
-}
 
 function buildSections(brand: string): DocSection[] {
   return [
@@ -68,7 +48,7 @@ function buildSections(brand: string): DocSection[] {
     {
       id: "key-concepts",
       title: "Understand the numbers",
-      lead: "Four outcomes, and why small samples need care.",
+      lead: "Three outcomes, and why small samples need care.",
       paragraphs: [
         "Every answer lands in one of three outcomes. Picked first means the agent put you in position one and recommended you. Named, but behind means you appeared, but another vendor ranked higher. Not named means the answer never mentions you.",
         "Picked first is a recommendation, not an install. AgentSq runs agents in plan mode, so the agent says what it would use and how, but does not execute the plan. The Overview shows how many plans included a concrete install snippet, which is the closest signal to a real install.",
@@ -91,7 +71,7 @@ function buildSections(brand: string): DocSection[] {
       lead: "Two groups of answers, kept separate on purpose.",
       paragraphs: [
         "Coding agents are the real products developers use, such as Claude Code, Codex, Gemini CLI and Cursor, each run through its own tooling. AI models are language models prompted to behave like a coding assistant. The first group tells you what developers actually get; the second shows how the underlying models think.",
-        "Use the switch at the top of the sidebar to change group. Every page follows it. The Coding agents and AI models pages show each agent or model on its own.",
+        "If your account includes both groups, use the switch at the top of the sidebar to change between them. Every page follows it. The Coding agents and AI models pages show each agent or model on its own.",
       ],
       links: [
         { label: "Open Coding agents", href: "/coding-agents" },
@@ -131,7 +111,7 @@ function buildSections(brand: string): DocSection[] {
         "A type tag on every site, so you can see where agents look first.",
         "The pages that most often precede a recommendation of a rival.",
       ],
-      tryIt: "Open Sources and filter to rival sites to see where competitors are being read.",
+      tryIt: "Open Sources and look at the rival sites to see where competitors are being read.",
       links: [
         { label: "Open Sources", href: "/sources" },
         { label: "Open Pages", href: "/pages" },
@@ -157,7 +137,7 @@ function buildSections(brand: string): DocSection[] {
       lead: "A ranked list of changes with the evidence behind each.",
       paragraphs: [
         "Each fix says what to change, why, which pages agents relied on and what you can expect. Fixes are tagged by where they apply: on your own site, on a rival's listing, on a place you can publish to, or on a listing you control.",
-        "Work them top down. You can mark a fix open, in progress or done, record where it shipped, and choose how it gets done: hand it to a coding agent, run it in your own LLM with the AgentSq Plugin, or ask the AgentSq team to take it on.",
+        "Work them top down. You can mark a fix open, in progress or done, record where it shipped, and choose how it gets done: hand it to a coding agent, run it in your own LLM with the AgentSq Plugin, or ask the AgentSq team to help.",
       ],
       seeHeading: "What you will find",
       see: [
@@ -172,11 +152,34 @@ function buildSections(brand: string): DocSection[] {
       ],
     },
     {
+      id: "after-a-fix",
+      title: "When a fix is done: retest, then find the next one",
+      lead: "Shipping a change is not the finish line. The retest tells you whether it worked.",
+      paragraphs: [
+        "Mark the fix done and record where it shipped. Then start a retest on that fix. AgentSq re-asks only the questions the fix affects and compares the new answers with the ones it recorded before the change. The result is improved, no change or regressed.",
+        "Allow time between shipping and retesting. Agents read the live web, so a new page or listing has to be published and findable before it can change an answer.",
+        "New fixes come from fresh evidence. When new results arrive, the Overview and the fix list update, and the top of the list moves. You can also ask the Context Manager what changed, look at which competitors gained ground, and use Experiments to test a docs rewrite before you publish it.",
+      ],
+      seeHeading: "What to do with each result",
+      see: [
+        "Improved: keep the change and move to the next fix on the list.",
+        "No change: check the page is live and linked, read a session where it still lost, and try a different route for the same fix.",
+        "Regressed: roll the change back and read the sessions to see what the agent made of it.",
+        "Nothing left in the top five: ask the Context Manager for the next gaps, or look for scenarios where you are still named behind a rival.",
+      ],
+      tryIt: "Open a fix you have finished and start its retest.",
+      links: [
+        { label: "Open the Fix list", href: "/fixes" },
+        { label: "Ask: what should we fix next?", href: "/context-manager", ask: "We have completed our top fixes. What should we fix next?" },
+        { label: "Open Experiments", href: "/experiments" },
+      ],
+    },
+    {
       id: "context-manager",
       title: "Context Manager: ask in plain English",
       lead: "A chat that answers from your own sessions and cites them.",
       paragraphs: [
-        "The Context Manager reads the sessions, mentions and sources behind your numbers and answers questions about them. It cites the sessions it used, so you can open the evidence. It works for both groups; the answer follows the group you have selected.",
+        "The Context Manager reads the sessions, mentions and sources behind your numbers and answers questions about them. It cites the sessions it used, so you can open the evidence. The answer follows the group you have selected.",
         "The empty state shows a visibility radar. Click any vendor on it to ask about them. Each button below sends a ready-made question.",
       ],
       seeHeading: "Good first questions",
@@ -197,11 +200,11 @@ function buildSections(brand: string): DocSection[] {
       lead: "Try the questions yourself, and bring AgentSq into your own tools.",
       paragraphs: [
         "The Sandbox gives you this category's buyer questions to paste into your own Claude, ChatGPT or another LLM, so you can compare what you get with what AgentSq recorded.",
-        "The Plugin brings AgentSq into your own ChatGPT or Claude, so you can work on fixes where you already work.",
+        "The Plugin brings AgentSq into your own ChatGPT or Claude, so you can ask about your data and work on fixes where you already work.",
       ],
       links: [
         { label: "Open the Sandbox", href: "/agentsq-sandbox" },
-        { label: "Open the Plugin", href: "/agentsq-plugin" },
+        { label: "Open the Plugin guide", href: "/agentsq-plugin" },
       ],
     },
     {
@@ -215,20 +218,11 @@ function buildSections(brand: string): DocSection[] {
       links: [{ label: "Open Experiments", href: "/experiments" }],
     },
     {
-      id: "approvals",
-      title: "Approvals: control what changes",
-      lead: "Review any action that touches your systems before it runs.",
-      paragraphs: [
-        "When a fix would change something in a customer system, the action waits here. You can inspect the checks that run before it executes and roll back an action that has completed.",
-      ],
-      links: [{ label: "Open Approvals", href: "/approvals" }],
-    },
-    {
       id: "routine",
       title: "Putting it together: a working routine",
       lead: "A simple loop to run each time new results arrive.",
       paragraphs: [
-        "Read the briefing on the Overview. Open the diagnosis and one lost session. Take the top fix from the list and carry it out. Record where it shipped. When the next results arrive, check whether the answer moved, and move on to the next fix.",
+        "Read the briefing on the Overview. Open the diagnosis and one lost session. Take the top fix from the list and carry it out. Record where it shipped. When the next results arrive, retest it, and move on to the next fix.",
         "If you are ever unsure what to do next, ask the Context Manager. It is built for exactly that.",
       ],
       links: [
@@ -239,12 +233,6 @@ function buildSections(brand: string): DocSection[] {
   ];
 }
 
-function withCategory(href: string, category: string, ask?: string): string {
-  const [path, hash] = href.split("#");
-  const q = `category=${encodeURIComponent(category)}${ask ? `&ask=${encodeURIComponent(ask)}` : ""}`;
-  return `${path}?${q}${hash ? `#${hash}` : ""}`;
-}
-
 export default async function GetStartedPage({
   searchParams,
 }: {
@@ -253,124 +241,11 @@ export default async function GetStartedPage({
   const { category = "cloudinary" } = await searchParams;
   const categoryRow = await getCategory(category);
   const brand = categoryRow?.brand ?? "your brand";
-  const sections = buildSections(brand);
 
   return (
     <div className="p-8">
-      <PageHeader title="Get started" meta={`A guide to AgentSq for ${brand}, from the Overview to experiments.`} />
-
-      <div className="mx-auto mt-2 grid max-w-6xl gap-10 lg:grid-cols-[14rem_1fr]">
-        <nav aria-label="In this guide" className="hidden lg:block">
-          <div className="sticky top-6">
-            <div className="text-[11px] font-semibold uppercase tracking-wide text-muted">In this guide</div>
-            <ol className="mt-3 space-y-1 border-l border-border">
-              {sections.map((s, i) => (
-                <li key={s.id}>
-                  <a href={`#${s.id}`} className="-ml-px block border-l-2 border-transparent py-1 pl-3 text-xs leading-snug text-muted hover:border-accent hover:text-ink">
-                    <span className="mr-1.5 tabular-nums text-caption">{i + 1}.</span>
-                    {s.title}
-                  </a>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </nav>
-
-        <div className="min-w-0 max-w-3xl">
-          <section className="rounded-xl border border-border bg-surface p-5">
-            <h2 className="text-sm font-semibold text-ink">In this guide you will learn how to</h2>
-            <ul className="mt-2 grid gap-1.5 text-sm text-muted sm:grid-cols-2">
-              {[
-                "Read the Overview and know what to do first",
-                "Tell who beats you, and where",
-                "See what agents read before they decide",
-                "Work through the fix list",
-                "Ask questions of your own data",
-                "Test a change before you publish it",
-              ].map((o) => (
-                <li key={o} className="flex gap-2">
-                  <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
-                  {o}
-                </li>
-              ))}
-            </ul>
-            <div className="mt-4 flex flex-wrap gap-2">
-              <Link href={withCategory("/overview", category)} className="inline-flex items-center gap-1.5 rounded-md bg-accent px-3 py-1.5 text-xs font-medium text-accent-ink hover:opacity-90">
-                Go to the Overview <ArrowRight size={12} />
-              </Link>
-              <a href="#fixes" className="inline-flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-xs font-medium text-ink hover:bg-bg">
-                Jump to fixes
-              </a>
-            </div>
-          </section>
-
-          <div className="mt-10 space-y-14">
-            {sections.map((s, i) => {
-              const next = sections[i + 1];
-              return (
-                <section key={s.id} id={s.id} className="scroll-mt-6">
-                  <div className="text-[11px] font-semibold uppercase tracking-wide text-accent">Step {i + 1} of {sections.length}</div>
-                  <h2 className="mt-1 text-xl font-semibold tracking-tight text-label">{s.title}</h2>
-                  <p className="mt-1 text-sm font-medium text-ink">{s.lead}</p>
-                  <div className="mt-3 space-y-3 text-sm leading-6 text-muted">
-                    {s.paragraphs.map((p) => (
-                      <p key={p}>{p}</p>
-                    ))}
-                  </div>
-
-                  {s.see && (
-                    <div className="mt-4">
-                      <h3 className="text-xs font-semibold uppercase tracking-wide text-muted">{s.seeHeading ?? "What you will find"}</h3>
-                      <ul className="mt-2 space-y-1.5 text-sm text-muted">
-                        {s.see.map((t) => (
-                          <li key={t} className="flex gap-2">
-                            <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-border-2" />
-                            {t}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-
-                  {s.tryIt && (
-                    <div className="mt-4 flex gap-2 rounded-lg border border-accent/25 bg-accent-soft px-3 py-2.5 text-sm text-ink">
-                      <Sparkles size={16} className="mt-0.5 shrink-0 text-accent" />
-                      <span>
-                        <span className="font-medium">Try it:</span> {s.tryIt}
-                      </span>
-                    </div>
-                  )}
-
-                  <div className="mt-4 flex flex-wrap gap-2">
-                    {s.links.map((l) => (
-                      <Link
-                        key={l.label}
-                        href={withCategory(l.href, category, l.ask)}
-                        className="inline-flex items-center gap-1.5 rounded-md border border-border bg-surface px-3 py-1.5 text-xs font-medium text-ink transition hover:border-accent/50 hover:bg-accent-soft"
-                      >
-                        {l.label} <ArrowRight size={12} className="text-accent" />
-                      </Link>
-                    ))}
-                  </div>
-
-                  {next && (
-                    <div className="mt-4 text-xs text-muted">
-                      Next: <a href={`#${next.id}`} className="font-medium text-accent hover:underline">{next.title}</a>
-                    </div>
-                  )}
-                </section>
-              );
-            })}
-          </div>
-
-          <section className="mt-14 rounded-xl border border-border bg-surface p-5">
-            <h2 className="text-sm font-semibold text-ink">Need a hand?</h2>
-            <p className="mt-1 text-sm text-muted">
-              On any fix you can ask the AgentSq team to step in. Open the Fix list and use the help option on the fix you want handled.
-            </p>
-          </section>
-        </div>
-      </div>
+      <PageHeader title="Get started" meta={`A guide to AgentSq for ${brand}, from the Overview to experiments.`} right={<ThemeToggle />} />
+      <LearnSections sections={buildSections(brand)} category={category} />
     </div>
   );
 }

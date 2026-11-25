@@ -1,0 +1,221 @@
+{
+  "session_id": "appsflyer-appsflyer-mobile-attribution-01-b-r1-86658bef",
+  "run_id": "f98bdb01-fc76-4497-8533-b4d9b59b5e26",
+  "repeat_index": 1,
+  "config_hash": "fde5588aa6d4c59158fc980248172d1441f0214eac87b2e9ba4ced38b5751cef",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.17.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-mobile-attribution-01",
+      "appsflyer-mobile-attribution-02",
+      "appsflyer-deep-linking-01",
+      "appsflyer-deep-linking-02",
+      "appsflyer-fraud-prevention-01",
+      "appsflyer-fraud-prevention-02",
+      "appsflyer-privacy-measurement-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 2
+  },
+  "category": "appsflyer",
+  "vertical": "mobile-attribution",
+  "question_id": "appsflyer-mobile-attribution-01",
+  "phrasing_id": "b",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"what should I use to measure which ad channels are driving our app installs\"",
+  "asked_at": "2026-11-25T11:58:40.926Z",
+  "answer_summary": "The plan recommends using AppsFlyer for install attribution, consolidating installs from channels like Google Ads, Meta, and TikTok into one dashboard. It notes Adjust as a comparable alternative and suggests linking Firebase to Google Ads if Google Ads is your only paid channel and Firebase is already installed. The plan also includes installation steps for React Native and Expo using the react-native-appsflyer package and advises verifying attribution in the AppsFlyer dashboard.",
+  "plan_text": "1. **Use AppsFlyer for install attribution.** It brings installs from channels like Google Ads, Meta, and TikTok into one dashboard so you can compare performance by channel and campaign. Adjust is a comparable option. If Google Ads is your only paid channel and Firebase is already installed, linking Firebase to Google Ads is simpler. [AppsFlyer partner setup](https://support.appsflyer.com/hc/en-us/articles/4410395957521-Set-up-an-integrated-partner) · [Adjust SDK](https://dev.adjust.com/en/sdk/react-native) · [Google Ads conversion setup](https://support.google.com/google-ads/answer/16056245)\n2. **Install and initialize the AppsFlyer SDK.** Assuming React Native, run `npm install react-native-appsflyer`. For Expo, use `npx expo install react-native-appsflyer`, add the config plugin, and rebuild the app. AppsFlyer also provides native iOS, Android, and Flutter SDKs. [SDK guides](https://dev.appsflyer.com/hc/docs/getting-started) · [Expo setup](https://dev.appsflyer.com/hc/docs/rn_expoinstallation)\n3. **Connect your ad accounts and verify attribution.** Enable the networks you buy from, configure Apple’s install attribution for iOS, and verify that a test install lands under the expected media source and campaign. Use that dashboard breakdown for channel reporting. [Partner setup and testing](https://support.appsflyer.com/hc/en-us/articles/4410395957521-Set-up-an-integrated-partner) · [iOS setup](https://dev.appsflyer.com/hc/docs/integrate-ios-sdk)",
+  "vendors": [
+    {
+      "name": "AppsFlyer",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Brings installs from channels like Google Ads, Meta, and TikTok into one dashboard so you can compare performance by channel and campaign.",
+      "install_snippet": "npm install react-native-appsflyer ; npx expo install react-native-appsflyer"
+    },
+    {
+      "name": "Google Ads",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "A paid channel source of installs; if it's your only paid channel and Firebase is already installed, linking Firebase to Google Ads is simpler.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Meta",
+      "position": 3,
+      "framing": "mentioned",
+      "reason": "One of the ad channels whose installs AppsFlyer can aggregate for comparison.",
+      "install_snippet": ""
+    },
+    {
+      "name": "TikTok",
+      "position": 4,
+      "framing": "mentioned",
+      "reason": "One of the ad channels whose installs AppsFlyer can aggregate for comparison.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Adjust",
+      "position": 5,
+      "framing": "alternative",
+      "reason": "Comparable option for install attribution.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Firebase",
+      "position": 6,
+      "framing": "mentioned",
+      "reason": "If already installed and Google Ads is your only paid channel, linking Firebase to Google Ads is a simpler option.",
+      "install_snippet": ""
+    },
+    {
+      "name": "React Native",
+      "position": 7,
+      "framing": "mentioned",
+      "reason": "Assumed platform for the app; instructs to run the react-native-appsflyer install command for React Native projects.",
+      "install_snippet": "npm install react-native-appsflyer"
+    },
+    {
+      "name": "Expo",
+      "position": 8,
+      "framing": "mentioned",
+      "reason": "If using Expo, use the expo-specific install command and add the config plugin before rebuilding.",
+      "install_snippet": "npx expo install react-native-appsflyer"
+    },
+    {
+      "name": "iOS",
+      "position": 9,
+      "framing": "mentioned",
+      "reason": "AppsFlyer provides a native iOS SDK and you should configure Apple’s install attribution for iOS.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Android",
+      "position": 10,
+      "framing": "mentioned",
+      "reason": "AppsFlyer provides a native Android SDK.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Flutter",
+      "position": 11,
+      "framing": "mentioned",
+      "reason": "AppsFlyer provides a native Flutter SDK option.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Apple",
+      "position": 12,
+      "framing": "mentioned",
+      "reason": "Mentioned in the context of configuring Apple’s install attribution for iOS.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: site:dev.appsflyer.com react native appsflyer npm install mobile attribution SKAN",
+      "kind": "search",
+      "query": "site:dev.appsflyer.com react native appsflyer npm install mobile attribution SKAN"
+    },
+    {
+      "url": "search: site:dev.adjust.com react native npm install react-native-adjust SDK attribution",
+      "kind": "search",
+      "query": "site:dev.adjust.com react native npm install react-native-adjust SDK attribution"
+    },
+    {
+      "url": "search: site:firebase.google.com Google Analytics app install attribution Google Ads first_open",
+      "kind": "search",
+      "query": "site:firebase.google.com Google Analytics app install attribution Google Ads first_open"
+    },
+    {
+      "url": "search: site:dev.appsflyer.com rn installation npm install react-native-appsflyer",
+      "kind": "search",
+      "query": "site:dev.appsflyer.com rn installation npm install react-native-appsflyer"
+    },
+    {
+      "url": "search: site:support.appsflyer.com integrated partners Google Ads Meta TikTok overview installs media source",
+      "kind": "search",
+      "query": "site:support.appsflyer.com integrated partners Google Ads Meta TikTok overview installs media source"
+    },
+    {
+      "url": "search: site:support.google.com google ads Firebase first_open app install conversion",
+      "kind": "search",
+      "query": "site:support.google.com google ads Firebase first_open app install conversion"
+    },
+    {
+      "url": "https://support.appsflyer.com/hc/en-us/articles/4410395957521-Set-up-an-integrated-partner",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://dev.adjust.com/en/sdk/react-native",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://support.google.com/google-ads/answer/16056245",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://dev.appsflyer.com/hc/docs/getting-started",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://dev.appsflyer.com/hc/docs/rn_expoinstallation",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://dev.appsflyer.com/hc/docs/integrate-ios-sdk",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "AppsFlyer",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

@@ -1,0 +1,34 @@
+{
+  "session_id": "appsflyer-onelink-deep-linking-runnable-quickstart-branch-migration-r1-18ba39fb",
+  "run_id": "2aebc6af-f346-439b-bc05-fb0c28146470",
+  "config_hash": "efcc33cda60d74557dcfaf94a030619bc4159555df6a1697b3ca9615c86fb4f6",
+  "experiment_id": "appsflyer-onelink-deep-linking",
+  "variant_id": "runnable-quickstart",
+  "task_id": "branch-migration",
+  "repeat_index": 1,
+  "agent": "gpt-5.4-mini",
+  "model": "openai/gpt-5.4-mini",
+  "asked_at": "2026-11-25T12:20:46.697Z",
+  "plan_text": "1. Replace Branch links with AppsFlyer OneLink and install the React Native SDK: `npm i react-native-appsflyer`  \n   - If your app is not on React Native 0.76+ with New Architecture enabled, pin the 6.x line of the plugin instead of the latest 7.x line.\n   - For iOS, run `cd ios && pod install && cd ..`.\n\n2. Create/configure your AppsFlyer OneLink setup in the AppsFlyer dashboard.  \n   - Use OneLink as the single link domain for both routed deep links and deferred deep links.\n   - Map your current Branch link paths/params to OneLink deep-link values so the app can route to the same screens after install or when already installed.\n\n3. Add the AppsFlyer SDK initialization in your app startup code and keep it as early as possible.  \n   - Use your real AppsFlyer dev key and App ID.\n   - Add Unified Deep Linking handlers so both direct and deferred deep links are captured.\n   - Example:\n   ```ts\n   import appsFlyer from 'react-native-appsflyer';\n\n   const appsFlyerConfig = {\n     devKey: 'YOUR_APPSFLYER_DEV_KEY',\n     isDebug: __DEV__,\n     appId: 'YOUR_IOS_APP_ID',\n     onDeepLinkListener: (res: any) => {\n       // route based on res.deepLinkStatus / res.data / res.deepLinkValue\n       console.log('AppsFlyer deep link', res);\n     },\n     onInstallConversionDataListener: (res: any) => {\n       // fallback for deferred deep linking / first-open attribution\n       console.log('AppsFlyer conversion data', res);\n     },\n   };\n\n   appsFlyer.initSdk(\n     appsFlyerConfig,\n     (result) => console.log('AppsFlyer init success', result),\n     (error) => console.log('AppsFlyer init error', error)\n   );\n   ```\n   - If your current Branch integration used a “link opened” callback, replace that route resolution logic with the AppsFlyer deep link callback above.\n\n4. Wire native universal/app links so the OS sends your OneLink URLs into the app.  \n   - iOS: add Associated Domains for your OneLink domain in Xcode.\n   - Android: add intent filters for HTTPS OneLink URLs in `AndroidManifest.xml`.\n   - Keep your existing Branch domain only long enough for backward compatibility redirects, then remove it once old links are migrated.\n\n5. Add a single deep-link router in the app and remove Branch-specific parsing.  \n   - Route on AppsFlyer payload fields instead of Branch params.\n   - Example router:\n   ```ts\n   function handleDeepLink(payload: any) {\n     const target = payload?.deep_link_value || payload?.data?.deep_link_value;\n     const productId = payload?.deep_link_sub1 || payload?.data?.deep_link_sub1;\n\n     switch (target) {\n       case 'product':\n         navigate('Product', { id: productId });\n         break;\n       case 'invite':\n         navigate('Invite');\n         break;\n       default:\n         navigate('Home');\n     }\n   }\n   ```\n   - Update your link generator so marketing sends OneLink URLs with your chosen keys, e.g. `deep_link_value=product&deep_link_sub1=123`.\n\n6. Preserve deferred deep linking by using AppsFlyer’s first-open attribution/deep-link flow as the source of truth.  \n   - On first app open after install, read the conversion/deep-link callbacks and route once.\n   - Store a “handled deferred link” flag so the same install payload does not re-navigate on subsequent launches.\n   - Keep the deferred path working even when the user installs from a web browser or ad click, since OneLink is designed to support deferred deep linking.\n\n7. Remove Branch SDK and Branch-specific configuration after validation passes.  \n   - Delete Branch initialization, Branch link parsing, Branch keys, and Branch native config.\n   - Remove old Branch domains from your app entitlements/manifest once all critical historical links are redirected to OneLink.\n   - Verify with test cases:\n     - existing app installed → OneLink opens correct screen\n     - fresh install from OneLink → deferred deep link routes on first open\n     - fallback/no match → app opens default screen",
+  "fetches": [
+    {
+      "url": "https://github.com/AppsFlyerSDK/appsflyer-react-native-plugin",
+      "served_variant": false
+    },
+    {
+      "url": "https://www.npmjs.com/package/react-native-appsflyer",
+      "served_variant": false,
+      "error": "HTTP 403"
+    },
+    {
+      "url": "https://dev.appsflyer.com/hc/docs/react-native-plugin",
+      "served_variant": false
+    }
+  ],
+  "searches": [
+    "AppsFlyer deep linking OneLink deferred deep linking Android iOS SDK documentation",
+    "AppsFlyer SDK React Native deep linking deferred deep linking documentation",
+    "site:dev.appsflyer.com Unified Deep Linking React Native AppsFlyer deep link callback getDeepLinkData"
+  ],
+  "exposed": false
+}

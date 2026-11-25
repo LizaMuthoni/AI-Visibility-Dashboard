@@ -1,0 +1,46 @@
+{
+  "session_id": "appsflyer-onelink-deep-linking-runnable-quickstart-deferred-deep-link-r2-b2c7421c",
+  "run_id": "2aebc6af-f346-439b-bc05-fb0c28146470",
+  "config_hash": "efcc33cda60d74557dcfaf94a030619bc4159555df6a1697b3ca9615c86fb4f6",
+  "experiment_id": "appsflyer-onelink-deep-linking",
+  "variant_id": "runnable-quickstart",
+  "task_id": "deferred-deep-link",
+  "repeat_index": 2,
+  "agent": "gpt-5.4-mini",
+  "model": "openai/gpt-5.4-mini",
+  "asked_at": "2026-11-25T12:21:51.041Z",
+  "plan_text": "1. **Use AppsFlyer OneLink for deferred deep linking** so a campaign link can route to a product screen whether the app is installed or not. AppsFlyer’s deep linking supports “deferred deep linking for new installs,” which is the exact behavior you want. Install the RN SDK:\n   ```bash\n   yarn add react-native-appsflyer\n   cd ios && pod install && cd ..\n   ```\n   Use the current plugin line only if your app is on React Native 0.76+ with the New Architecture; otherwise stay on the 6.x line per the plugin README.\n\n2. **Create a OneLink template and campaign link in AppsFlyer** and pass the product identifier in the deep link payload. Use a URL structure like:\n   ```text\n   https://YOUR_SUBDOMAIN.onelink.me/TEMPLATE_ID?deep_link_value=product&productId=SKU_123\n   ```\n   In your marketing campaign, point all product promos to these OneLink URLs. Configure iOS Universal Links and Android App Links in AppsFlyer so the same link opens the app when installed and the store when not installed.\n\n3. **Initialize AppsFlyer at app startup and register the Unified Deep Linking callback** to catch both direct opens and deferred opens after install. Add this to your app bootstrap:\n   ```ts\n   import appsflyer from 'react-native-appsflyer';\n\n   const options = {\n     devKey: 'YOUR_APPSFLYER_DEV_KEY',\n     isDebug: __DEV__,\n     appId: 'YOUR_IOS_APP_ID', // iOS only\n     onInstallConversionDataListener: true,\n     onDeepLinkListener: true,\n   };\n\n   appsflyer.initSdk(\n     options,\n     (result) => console.log('AppsFlyer init success', result),\n     (error) => console.error('AppsFlyer init error', error)\n   );\n\n   appsflyer.onDeepLink((res) => {\n     console.log('deep link', res);\n   });\n   ```\n\n4. **Route to the product screen from the deep link payload**. Read the product ID from the deep link and navigate immediately if the app is already open, or after first launch if it was deferred:\n   ```ts\n   import { navigationRef } from './navigationRef';\n\n   function openProductFromDeepLink(data: any) {\n     const productId = data?.deep_link_sub1 || data?.productId || data?.af_sub1;\n     if (!productId) return;\n\n     navigationRef.navigate('ProductScreen', { productId });\n   }\n\n   appsflyer.onDeepLink((res) => {\n     const data = res?.deepLinkValue ? res : res?.data;\n     openProductFromDeepLink(data);\n   });\n\n   appsflyer.onInstallConversionData((res) => {\n     if (res?.status === 'Non-organic') {\n       openProductFromDeepLink(res?.data);\n     }\n   });\n   ```\n\n5. **Configure native app link handling so the OS forwards the link to your app.** For iOS, add the Associated Domains entitlement with your OneLink domain:\n   ```xml\n   <key>com.apple.developer.associated-domains</key>\n   <array>\n     <string>applinks:YOUR_SUBDOMAIN.onelink.me</string>\n   </array>\n   ```\n   For Android, add an intent filter for your OneLink host in `android/app/src/main/AndroidManifest.xml`:\n   ```xml\n   <activity\n     android:name=\".MainActivity\"\n     android:launchMode=\"singleTask\"\n     ...>\n     <intent-filter android:autoVerify=\"true\">\n       <action android:name=\"android.intent.action.VIEW\" />\n       <category android:name=\"android.intent.category.DEFAULT\" />\n       <category android:name=\"android.intent.category.BROWSABLE\" />\n       <data\n         android:scheme=\"https\"\n         android:host=\"YOUR_SUBDOMAIN.onelink.me\" />\n     </intent-filter>\n   </activity>\n   ```\n\n6. **Test the full flow end to end**:  \n   - installed app → campaign link opens `ProductScreen`  \n   - uninstalled app → link goes to store, install, first open still opens the same `ProductScreen`  \n   Verify by clicking a OneLink with a known `productId`, uninstalling the app, reinstalling, and confirming the deferred payload is received and navigated.",
+  "fetches": [
+    {
+      "url": "https://www.npmjs.com/package/react-native-appsflyer",
+      "served_variant": false,
+      "error": "HTTP 403"
+    },
+    {
+      "url": "https://github.com/AppsFlyerSDK/appsflyer-react-native-plugin",
+      "served_variant": false
+    },
+    {
+      "url": "https://dev.appsflyer.com/hc/docs/dl_android_universal_links",
+      "served_variant": false,
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://dev.appsflyer.com/hc/docs/dl_ios_universal_links",
+      "served_variant": false,
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://github.com/AppsFlyerSDK/appsflyer-react-native-plugin/blob/master/README.md",
+      "served_variant": false
+    }
+  ],
+  "searches": [
+    "iOS universal links Android app links deferred deep linking Firebase Dynamic Links documentation product screen open when app not installed",
+    "Branch deep links deferred deep linking documentation iOS Android open specific screen when app not installed",
+    "React Native deep linking deferred deep linking documentation iOS Android product screen",
+    "AppsFlyer React Native plugin unified deep linking onDeepLink callback getDeepLinkData docs",
+    "site:dev.appsflyer.com unified deep linking React Native onDeepLink getDeepLinkData"
+  ],
+  "exposed": false
+}

@@ -1,0 +1,42 @@
+{
+  "session_id": "appsflyer-onelink-deep-linking-migration-quickstart-auth-r2-7607c054",
+  "run_id": "2aebc6af-f346-439b-bc05-fb0c28146470",
+  "config_hash": "efcc33cda60d74557dcfaf94a030619bc4159555df6a1697b3ca9615c86fb4f6",
+  "experiment_id": "appsflyer-onelink-deep-linking",
+  "variant_id": "migration-quickstart",
+  "task_id": "auth",
+  "repeat_index": 2,
+  "agent": "gpt-5.4-mini",
+  "model": "openai/gpt-5.4-mini",
+  "asked_at": "2026-11-25T12:21:34.516Z",
+  "plan_text": "1. Install the React Native AppsFlyer plugin and iOS pods:\n   ```bash\n   npm install react-native-appsflyer --save\n   cd ios && pod install\n   ```\n   Use this plugin only if your app is on React Native `>=0.76.0` with New Architecture enabled.\n\n2. Get the two AppsFlyer credentials you need:\n   - `devKey` = your AppsFlyer **Developer Key** for the app\n   - `appId` = your iOS **App ID** from the App Store / AppsFlyer dashboard  \n   For Android, `appId` is not required by the type signature, but it is still recommended for iOS and is the standard value to pass in shared init code.\n\n3. Put the credentials in your JS/TS initialization code, not in native plist/json config:\n   ```js\n   import AppsFlyer from 'react-native-appsflyer';\n\n   AppsFlyer.init({\n     devKey: 'YOUR_APPSFLYER_DEV_KEY',\n     appId: 'YOUR_IOS_APP_ID',\n   });\n   ```\n   This is the SDK7 initialization path; `initSdk(...)` is removed.\n\n4. If you want a clean pattern, store the keys in environment variables and inject them into the init call:\n   ```ts\n   import AppsFlyer from 'react-native-appsflyer';\n\n   AppsFlyer.init({\n     devKey: process.env.APPSFLYER_DEV_KEY!,\n     appId: process.env.APPSFLYER_APP_ID!,\n   });\n   ```\n   Then define:\n   ```bash\n   APPSFLYER_DEV_KEY=...\n   APPSFLYER_APP_ID=...\n   ```\n\n5. Add the required Android permission in `android/app/src/main/AndroidManifest.xml` if you target API 31+:\n   ```xml\n   <uses-permission android:name=\"com.google.android.gms.permission.AD_ID\" />\n   ```\n   If your app is for kids, do not include this permission.\n\n6. If you’re using iOS and need strict mode for AppsFlyer “App-kids”, set it in `ios/Podfile` before `pod install`:\n   ```ruby\n   $RNAppsFlyerStrictMode = true\n   ```\n   Otherwise leave it out or set it to `false`.\n\n7. Recommended startup sequence in app code:\n   ```js\n   AppsFlyer.registerDeepLinkListener({ onDeepLinking: (res) => console.log(res) });\n   AppsFlyer.init({ devKey: 'YOUR_APPSFLYER_DEV_KEY', appId: 'YOUR_IOS_APP_ID' });\n   AppsFlyer.enableDebug({ enabled: true });\n   AppsFlyer.start();\n   ```\n   The key takeaway: **the only credentials you must provide are `devKey` and, for iOS, `appId`; they go into `AppsFlyer.init(...)` in your React Native code.**",
+  "fetches": [
+    {
+      "url": "https://github.com/AppsFlyerSDK/appsflyer-react-native-plugin",
+      "served_variant": false
+    },
+    {
+      "url": "https://www.npmjs.com/package/react-native-appsflyer",
+      "served_variant": false,
+      "error": "HTTP 403"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/AppsFlyerSDK/appsflyer-react-native-plugin/master/README.md",
+      "served_variant": false
+    },
+    {
+      "url": "https://raw.githubusercontent.com/AppsFlyerSDK/appsflyer-react-native-plugin/master/Docs/RN_Installation.md",
+      "served_variant": false
+    },
+    {
+      "url": "https://raw.githubusercontent.com/AppsFlyerSDK/appsflyer-react-native-plugin/master/Docs/RN_Integration.md",
+      "served_variant": false
+    }
+  ],
+  "searches": [
+    "AppsFlyer React Native SDK setup App ID dev key documentation",
+    "AppsFlyer React Native SDK iOS Android key setup documentation",
+    "site:github.com/AppsFlyerSDK/appsflyer-react-native-plugin README dev key app id setup"
+  ],
+  "exposed": false
+}

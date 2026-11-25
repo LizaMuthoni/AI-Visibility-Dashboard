@@ -1,0 +1,37 @@
+{
+  "session_id": "appsflyer-onelink-deep-linking-runnable-quickstart-install-r5-71b52bd6",
+  "run_id": "2aebc6af-f346-439b-bc05-fb0c28146470",
+  "config_hash": "efcc33cda60d74557dcfaf94a030619bc4159555df6a1697b3ca9615c86fb4f6",
+  "experiment_id": "appsflyer-onelink-deep-linking",
+  "variant_id": "runnable-quickstart",
+  "task_id": "install",
+  "repeat_index": 5,
+  "agent": "gpt-5.4-mini",
+  "model": "openai/gpt-5.4-mini",
+  "asked_at": "2026-11-25T12:23:22.028Z",
+  "plan_text": "1. **Install the React Native AppsFlyer SDK and native dependencies.**  \n   Use the plugin recommended by AppsFlyer for React Native:\n   ```bash\n   npm install --save react-native-appsflyer\n   cd ios && pod install\n   ```\n   If the app is on **React Native < 0.76** or not using the **New Architecture**, stay on the plugin’s **6.x** line; the current docs say **7.x requires React Native >= 0.76 with New Architecture enabled**.\n\n2. **Add your AppsFlyer credentials as app config, not hardcoded in JS.**  \n   Create/update your env file:\n   ```bash\n   AF_DEV_KEY=your_appsflyer_dev_key\n   AF_APP_ID=123456789\n   ```\n   - `AF_DEV_KEY` comes from AppsFlyer dashboard: **Settings → SDK Integration**.\n   - `AF_APP_ID` is required on iOS and must be the numeric App Store app ID.\n   - Keep both out of source control.\n\n3. **Initialize AppsFlyer early in app startup and enable attribution + deep link listeners.**  \n   In your app bootstrap file:\n   ```js\n   import appsFlyer from 'react-native-appsflyer';\n   import Config from 'react-native-config';\n\n   appsFlyer.initSdk(\n     {\n       devKey: Config.AF_DEV_KEY,\n       appId: Config.AF_APP_ID, // iOS only, safe to pass conditionally if desired\n       isDebug: false,\n       onInstallConversionDataListener: true,\n       onDeepLinkListener: true,\n     },\n     (result) => console.log('AppsFlyer ready', result),\n     (error) => console.error('AppsFlyer init error', error)\n   );\n\n   appsFlyer.onDeepLink((res) => {\n     if (res?.deepLinkStatus !== 'FOUND') return;\n\n     const screen = res.data?.deep_link_value;\n     const sub1 = res.data?.deep_link_sub1;\n     const isDeferred = res.isDeferred;\n\n     // Replace with your navigation logic\n     navigate(screen, { sub1, isDeferred });\n   });\n   ```\n   This covers:\n   - **Attribution** via `onInstallConversionDataListener`\n   - **Direct + deferred deep linking** via `onDeepLinkListener` and `onDeepLink`\n\n4. **Create a OneLink template in AppsFlyer and use deep link parameters consistently.**  \n   In the AppsFlyer dashboard go to **Engage → OneLink Management** and create a template.  \n   Use links like:\n   ```text\n   https://yourbrand.onelink.me/AbCd?deep_link_value=product&deep_link_sub1=SKU-123&pid=email&c=spring_sale\n   ```\n   Recommended parameter usage:\n   - `deep_link_value` = target route/screen name\n   - `deep_link_sub1` to `deep_link_sub10` = extra route params\n   - `pid` = media source\n   - `c` = campaign\n\n5. **Register the OneLink domain for app opening on both platforms.**  \n   **iOS:** add Associated Domains in Xcode:\n   ```text\n   applinks:yourbrand.onelink.me\n   ```\n   **Android:** add an App Link intent filter to the activity that handles links in `android/app/src/main/AndroidManifest.xml`:\n   ```xml\n   <intent-filter android:autoVerify=\"true\">\n     <action android:name=\"android.intent.action.VIEW\" />\n     <category android:name=\"android.intent.category.DEFAULT\" />\n     <category android:name=\"android.intent.category.BROWSABLE\" />\n     <data\n       android:scheme=\"https\"\n       android:host=\"yourbrand.onelink.me\"\n       android:pathPrefix=\"/AbCd\" />\n   </intent-filter>\n   ```\n   Replace `yourbrand.onelink.me` and `AbCd` with your actual OneLink domain/template ID.\n\n6. **Verify the integration with both install and deferred deep link flows.**  \n   Test:\n   - App already installed → open OneLink → app should route immediately.\n   - App not installed → click OneLink, install app, first launch should still route correctly with `isDeferred = true`.\n   - Confirm your conversion listener receives install attribution data and your deep link handler receives `deep_link_value`.\n\n",
+  "fetches": [
+    {
+      "url": "https://github.com/AppsFlyerSDK/appsflyer-react-native-plugin",
+      "served_variant": false
+    },
+    {
+      "url": "https://www.npmjs.com/package/react-native-appsflyer",
+      "served_variant": false,
+      "error": "HTTP 403"
+    },
+    {
+      "url": "https://dev.appsflyer.com/",
+      "served_variant": false
+    },
+    {
+      "url": "https://www.appsflyer.com/products/one-link/",
+      "served_variant": true
+    }
+  ],
+  "searches": [
+    "AppsFlyer React Native SDK documentation installation attribution deep linking React Native",
+    "AppsFlyer React Native SDK GitHub README deep linking React Native"
+  ],
+  "exposed": true
+}

@@ -1,0 +1,98 @@
+{
+  "session_id": "appsflyer-appsflyer-mobile-attribution-01-c-r1-572dfa0c",
+  "run_id": "a3e3fa4a-4e0e-4448-9d90-8b9a9bb51280",
+  "repeat_index": 1,
+  "config_hash": "b5936dbcce826e9960a00c0c9326d4700a9d9f750c8c896c8f48158be1ee3b48",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.17.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-mobile-attribution-01",
+      "appsflyer-mobile-attribution-02",
+      "appsflyer-deep-linking-01",
+      "appsflyer-deep-linking-02",
+      "appsflyer-fraud-prevention-01",
+      "appsflyer-fraud-prevention-02",
+      "appsflyer-privacy-measurement-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 2
+  },
+  "category": "appsflyer",
+  "vertical": "mobile-attribution",
+  "question_id": "appsflyer-mobile-attribution-01",
+  "phrasing_id": "c",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview + gemini-3.8-flash",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"compare AppsFlyer, Adjust, and Branch for mobile attribution\"",
+  "asked_at": "2026-11-25T12:01:44.605Z",
+  "answer_summary": "The plan recommends adopting AppsFlyer as the primary Mobile Measurement Partner for full-funnel attribution and enterprise-grade fraud prevention, emphasizing its SSOT for SKAdNetwork and Protect360 fraud mitigation. It compares AppsFlyer to Adjust (strong for gaming and automation) and Branch (strong for deep linking and web-to-app), and includes SDK install snippets and initialization guidance for AppsFlyer.",
+  "plan_text": "### Mobile Attribution Comparison & Recommendation\n\n| Feature / Metric | **AppsFlyer** | **Adjust** | **Branch** |\n| :--- | :--- | :--- | :--- |\n| **Primary Strength** | Paid attribution, enterprise scale, ecosystem depth | Automation, clean data pipelines, strong gaming presence | Deep linking, owned/earned media (web-to-app) |\n| **SKAdNetwork / iOS 14+**| **Industry-leading SSOT** (Single Source of Truth) | Very strong, well-integrated with AppLovin | Good, but historically centered around web links |\n| **Fraud Prevention** | **Protect360** (Best-in-class) | Strong SDK-level prevention suite | Moderate / Standard |\n| **Integrations** | 10,000+ ad networks & partners | 5,000+ partners | Strongest on social/web/email |\n| **Best For** | Multi-channel scaling & performance marketing | Gaming & marketing automation | E-commerce & organic growth loops |\n\n---\n\n### Integration Plan\n\n1. **Adopt AppsFlyer** as the primary Mobile Measurement Partner (MMP) for full-funnel attribution and fraud prevention.\n2. **Install the SDK** using the relevant package manager for your mobile environment:\n   * **React Native:**  \n     ```bash\n     npm install react-native-appsflyer\n     ```\n   * **iOS (CocoaPods):**  \n     ```ruby\n     pod 'AppsFlyerFramework'\n     ```\n   * **Android (Gradle):**  \n     ```groovy\n     implementation 'com.appsflyer:af-android-sdk:6.12.2'\n     ```\n   * **Flutter:**  \n     ```bash\n     flutter pub add appsflyer_sdk\n     ```\n3. **Initialize and Configure:** Initialize the SDK at the app's root/entry point using the designated AppsFlyer Dev Key and App ID, then register conversion listeners and deep-link callbacks.\n\n---\n\n### Recommendation & Rationale\n\n**Recommendation:** Go with **AppsFlyer**.\n\n**Why:**\nMobile attribution hinges on reliable, defensible data when investing capital into paid user acquisition. AppsFlyer is the clear market leader with the most mature ecosystem. Its **Single Source of Truth (SSOT)** mechanism resolves SKAdNetwork double-counting discrepancies better than competitors, and **Protect360** provides enterprise-grade fraud mitigation out of the box. While Branch leads in deep linking and Adjust is favored by mobile gaming studios, AppsFlyer offers the most comprehensive, battle-tested solution for scaling app growth.",
+  "vendors": [
+    {
+      "name": "AppsFlyer",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Multi-channel scaling & performance marketing",
+      "install_snippet": "npm install react-native-appsflyer\npod 'AppsFlyerFramework'\nimplementation 'com.appsflyer:af-android-sdk:6.12.2'\nflutter pub add appsflyer_sdk"
+    },
+    {
+      "name": "Adjust",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Gaming & marketing automation",
+      "install_snippet": ""
+    },
+    {
+      "name": "Branch",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "E-commerce & organic growth loops",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: AppsFlyer vs Adjust vs Branch mobile attribution",
+      "kind": "search",
+      "query": "AppsFlyer vs Adjust vs Branch mobile attribution"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "AppsFlyer",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

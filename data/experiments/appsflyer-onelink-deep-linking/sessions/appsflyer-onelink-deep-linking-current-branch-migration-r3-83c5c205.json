@@ -1,0 +1,37 @@
+{
+  "session_id": "appsflyer-onelink-deep-linking-current-branch-migration-r3-83c5c205",
+  "run_id": "2aebc6af-f346-439b-bc05-fb0c28146470",
+  "config_hash": "efcc33cda60d74557dcfaf94a030619bc4159555df6a1697b3ca9615c86fb4f6",
+  "experiment_id": "appsflyer-onelink-deep-linking",
+  "variant_id": "current",
+  "task_id": "branch-migration",
+  "repeat_index": 3,
+  "agent": "gpt-5.4-mini",
+  "model": "openai/gpt-5.4-mini",
+  "asked_at": "2026-11-25T12:20:26.846Z",
+  "plan_text": "1. **Replace Branch with AppsFlyer SDK + OneLink, and keep deferred deep linking via UDL.**  \n   Install the React Native SDK if you’re on the new architecture:  \n   ```bash\n   npm install react-native-appsflyer\n   # or\n   yarn add react-native-appsflyer\n   ```  \n   This plugin is the official AppsFlyer React Native SDK; its docs explicitly include **Deep Linking** and **Unified Deep Linking (UDL)** support. AppsFlyer requires **OneLink** for deep links and deferred deep links.\n\n2. **Create and configure a OneLink template in AppsFlyer, then move all marketing links to OneLink URLs.**  \n   Use a OneLink domain/template like:  \n   ```text\n   https://your-brand.onelink.me/AbCd\n   ```  \n   For routing, standardize on `deep_link_value` and optional `deep_link_sub1-10` parameters. Example test link:  \n   ```text\n   https://your-brand.onelink.me/AbCd?pid=your_media_source&deep_link_value=product&deep_link_sub1=123\n   ```  \n   AppsFlyer’s UDL docs say deferred deep linking returns `deep_link_value` and `deep_link_sub1-10` for new users, and these should drive in-app routing.\n\n3. **Wire AppsFlyer initialization early in app startup and enable debug logging during rollout.**  \n   Use the AppsFlyer init config from your existing app bootstrap. In React Native, initialize the SDK before you need link handling, and turn on debug in non-prod to validate the migration. Example configuration pattern:  \n   ```ts\n   import appsFlyer from 'react-native-appsflyer';\n\n   appsFlyer.initSdk(\n     {\n       devKey: 'YOUR_APPSFLYER_DEV_KEY',\n       isDebug: __DEV__,\n       appId: Platform.OS === 'ios' ? 'YOUR_IOS_APP_ID' : undefined,\n       onInstallConversionDataListener: true,\n       onDeepLinkListener: true,\n     },\n     (res) => console.log('AppsFlyer init ok', res),\n     (err) => console.log('AppsFlyer init err', err)\n   );\n   ```  \n   The documentation shows UDL is the mechanism that resolves both direct and deferred deep links.\n\n4. **Implement UDL handling for both direct and deferred deep links, and route from `deep_link_value`.**  \n   Add a deep link listener and handle only the AppsFlyer payload, not Branch. Example React Native code:  \n   ```ts\n   import { Linking, Platform } from 'react-native';\n   import appsFlyer from 'react-native-appsflyer';\n\n   const routeFromDeepLink = (deepLinkObj: any) => {\n     const value =\n       deepLinkObj?.deepLinkValue ||\n       deepLinkObj?.deep_link_value ||\n       deepLinkObj?.clickEvent?.deep_link_value;\n\n     if (!value) return;\n\n     const sub1 =\n       deepLinkObj?.clickEvent?.deep_link_sub1 ||\n       deepLinkObj?.deep_link_sub1;\n\n     // Replace with your app router\n     switch (value) {\n       case 'product':\n         navigationRef.navigate('Product', { id: sub1 });\n         break;\n       case 'offer':\n         navigationRef.navigate('Offer', { code: sub1 });\n         break;\n       default:\n         navigationRef.navigate('Home');\n     }\n   };\n\n   appsFlyer.onDeepLink((res) => {\n     // AppsFlyer UDL can surface found/not-found/error states\n     const payload = res?.deepLink || res;\n\n     if (!payload) return;\n\n     routeFromDeepLink(payload);\n   });\n   ```  \n   AppsFlyer’s UDL docs specifically say:\n   - subscribe/register the deep link listener **before start/init flow**\n   - use the callback result status to detect found/not found/error\n   - read `deep_link_value` and `deep_link_sub1-10`\n   - use that data to drive in-app routing and personalization\n\n5. **Keep deferred deep linking working by also handling conversion data for legacy/extended flows during the migration window.**  \n   Because some installs may still come from older Branch-like campaign behavior or legacy OneLink formats, keep a fallback conversion-data listener until all links are converted:  \n   ```ts\n   appsFlyer.onInstallConversionData((res) => {\n     const data = res?.data;\n     if (!data) return;\n\n     // If UDL didn’t route yet, support legacy/extended deferred deep link values here\n     const deepLinkValue = data.deep_link_value || data.af_dp || data.deep_link_sub1;\n     if (deepLinkValue) {\n       routeFromDeepLink({\n         deepLinkValue,\n         clickEvent: data,\n       });\n     }\n   });\n   ```  \n   AppsFlyer’s docs note that **legacy OneLink links** can still be supported while migrating, and new users on legacy links may be handled via conversion-data flow while UDL handles existing-user deep linking.\n\n6. **Remove Branch link handling and OS-level Branch config after AppsFlyer parity is verified.**  \n   Delete/disable:\n   - Branch SDK initialization\n   - Branch universal link / intent filters\n   - Branch event listeners and routing code\n   - Branch short link generation in marketing/backend  \n   Replace them with AppsFlyer OneLink URLs and AppsFlyer app-link/universal-link handling. For Android/iOS, make sure the app accepts OneLink URLs at the OS level so AppsFlyer can receive the open and resolve it through UDL.\n\n7. **Validate with explicit test cases before switching production traffic.**  \n   Test these cases with AppsFlyer debug logs enabled:\n   - app installed, click OneLink → direct deep link routes correctly\n   - app not installed, click OneLink, install, first open → deferred deep link routes correctly\n   - legacy link path still resolves via fallback conversion data\n   - bad/missing params gracefully fall back to home  \n   Use test links like:  \n   ```text\n   https://your-brand.onelink.me/AbCd?pid=test&deep_link_value=product&deep_link_sub1=42\n   ```  \n   AppsFlyer docs show UDL should return `deep_link_value` and `deep_link_sub1-10` for deferred cases, which is the key behavior to confirm before cutting over fully.",
+  "fetches": [
+    {
+      "url": "https://github.com/AppsFlyerSDK/appsflyer-react-native-plugin",
+      "served_variant": false
+    },
+    {
+      "url": "https://www.npmjs.com/package/react-native-appsflyer",
+      "served_variant": false,
+      "error": "HTTP 403"
+    },
+    {
+      "url": "https://dev.appsflyer.com/hc/docs/dl_android_unified_deep_linking",
+      "served_variant": false
+    },
+    {
+      "url": "https://dev.appsflyer.com/hc/docs/dl_ios_unified_deep_linking",
+      "served_variant": false
+    }
+  ],
+  "searches": [
+    "AppsFlyer deep linking OneLink UDL deferred deep linking SDK documentation iOS Android install",
+    "Branch deep linking to AppsFlyer migration deep linking deferred deep linking documentation"
+  ],
+  "exposed": false
+}

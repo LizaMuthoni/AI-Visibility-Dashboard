@@ -1,0 +1,136 @@
+{
+  "session_id": "appsflyer-appsflyer-fraud-prevention-01-a-r1-5fa9aa68",
+  "run_id": "f98bdb01-fc76-4497-8533-b4d9b59b5e26",
+  "repeat_index": 1,
+  "config_hash": "fde5588aa6d4c59158fc980248172d1441f0214eac87b2e9ba4ced38b5751cef",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.17.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-mobile-attribution-01",
+      "appsflyer-mobile-attribution-02",
+      "appsflyer-deep-linking-01",
+      "appsflyer-deep-linking-02",
+      "appsflyer-fraud-prevention-01",
+      "appsflyer-fraud-prevention-02",
+      "appsflyer-privacy-measurement-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 2
+  },
+  "category": "appsflyer",
+  "vertical": "fraud-prevention",
+  "question_id": "appsflyer-fraud-prevention-01",
+  "phrasing_id": "a",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"best tool to detect and block mobile install fraud\"",
+  "asked_at": "2026-11-25T12:08:24.844Z",
+  "answer_summary": "The plan recommends using AppsFlyer Protect360 to prevent paid mobile install fraud by blocking fraudulent attribution in real time and reconciling post-attribution fraud. It advises installing the AppsFlyer SDK (React Native example) and verifying attribution with test installs before full rollout. Adjust and Singular are suggested as alternatives depending on existing tooling or need for custom rules.",
+  "plan_text": "1. **Choose AppsFlyer Protect360 for paid mobile install fraud.** It blocks fraudulent attribution in real time and flags fraud discovered after attribution for reconciliation. Blocking applies to campaign credit, so legitimate users can still install the app. Adjust Fraud Prevention Suite is a good option if you already use Adjust, and Singular Fraud Prevention is worth considering if you need custom rules you can test in report-only mode. [AppsFlyer](https://support.appsflyer.com/hc/en-us/articles/218254203-Protect360-anti-fraud-guide) · [Adjust](https://www.help.adjust.com/en/article/fraud-prevention-features) · [Singular](https://support.singular.net/hc/en-us/articles/360003141571-How-to-Set-Up-Singular-Fraud-Protection)\n2. **Install the AppsFlyer SDK and activate Protect360.** The app stack wasn’t specified. For React Native 0.76+ with the New Architecture, use `npm install react-native-appsflyer`. Protect360 is a premium feature enabled on the AppsFlyer account. [React Native SDK](https://dev.appsflyer.com/hc/docs/react-native-plugin) · [Protect360 setup](https://support.appsflyer.com/hc/en-us/articles/218254203-Protect360-anti-fraud-guide)\n3. **Verify attribution before rolling out.** Run a test install from a campaign link, confirm it credits the expected source, then pilot with one paid channel. Review blocked and post-attribution fraud reports separately and use the latter to reconcile partner invoices. [Protect360 reporting](https://support.appsflyer.com/hc/en-us/articles/218254203-Protect360-anti-fraud-guide)",
+  "vendors": [
+    {
+      "name": "AppsFlyer Protect360",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Blocks fraudulent attribution in real time and flags post-attribution fraud for reconciliation.",
+      "install_snippet": "npm install react-native-appsflyer"
+    },
+    {
+      "name": "Adjust Fraud Prevention Suite",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "A good option if you already use Adjust.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Singular Fraud Prevention",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "Worth considering if you need custom rules you can test in report-only mode.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: AppsFlyer Protect360 real time block install fraud Android iOS RN npm react-native-appsflyer official",
+      "kind": "search",
+      "query": "AppsFlyer Protect360 real time block install fraud Android iOS RN npm react-native-appsflyer official"
+    },
+    {
+      "url": "search: Adjust Fraud Prevention Suite reject installs real time official SDK npm react native adjust",
+      "kind": "search",
+      "query": "Adjust Fraud Prevention Suite reject installs real time official SDK npm react native adjust"
+    },
+    {
+      "url": "search: Singular fraud prevention real time reject install attribution official",
+      "kind": "search",
+      "query": "Singular fraud prevention real time reject install attribution official"
+    },
+    {
+      "url": "search: site:dev.appsflyer.com react native npm install react-native-appsflyer installation",
+      "kind": "search",
+      "query": "site:dev.appsflyer.com react native npm install react-native-appsflyer installation"
+    },
+    {
+      "url": "https://support.appsflyer.com/hc/en-us/articles/218254203-Protect360-anti-fraud-guide",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://www.help.adjust.com/en/article/fraud-prevention-features",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://support.singular.net/hc/en-us/articles/360003141571-How-to-Set-Up-Singular-Fraud-Protection",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://dev.appsflyer.com/hc/docs/react-native-plugin",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "AppsFlyer Protect360",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

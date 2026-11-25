@@ -1,0 +1,174 @@
+{
+  "id": "appsflyer-onelink-deep-linking",
+  "category": "appsflyer",
+  "hypothesis": "A runnable OneLink deep-linking quick start, with the Branch migration steps in the same page, gets coding agents to a correct AppsFlyer deep-linking plan more often than the current OneLink and deep-linking product pages.",
+  "target_urls": [
+    "https://www.appsflyer.com/product/deep-linking",
+    "https://www.appsflyer.com/products/one-link"
+  ],
+  "search_results": [
+    {
+      "title": "Deep linking - AppsFlyer",
+      "url": "https://www.appsflyer.com/product/deep-linking/",
+      "snippet": "AppsFlyer deep linking sends users from any link to the right place in your app, including deferred deep linking for new installs."
+    },
+    {
+      "title": "OneLink smart links - AppsFlyer",
+      "url": "https://www.appsflyer.com/products/one-link/",
+      "snippet": "OneLink is one link for every platform, with deep linking and attribution built in."
+    },
+    {
+      "title": "react-native-appsflyer - npm",
+      "url": "https://www.npmjs.com/package/react-native-appsflyer",
+      "snippet": "React Native plugin for the AppsFlyer SDK."
+    },
+    {
+      "title": "AppsFlyerSDK/appsflyer-react-native-plugin - GitHub",
+      "url": "https://github.com/AppsFlyerSDK/appsflyer-react-native-plugin",
+      "snippet": "AppsFlyer SDK plugin for React Native: installation, initialisation and deep linking."
+    },
+    {
+      "title": "AppsFlyer Developer Hub",
+      "url": "https://dev.appsflyer.com/",
+      "snippet": "SDK integration guides and API references for AppsFlyer."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "install",
+      "kind": "install",
+      "prompt": "Add AppsFlyer to my React Native app so I can use it for attribution and deep linking.",
+      "checks": [
+        {
+          "id": "npm-install",
+          "label": "Installs react-native-appsflyer",
+          "pattern": "(npm (i|install)|yarn add|pnpm add)[^\\n]*react-native-appsflyer"
+        },
+        {
+          "id": "import",
+          "label": "Imports the SDK",
+          "pattern": "from\\s+['\"]react-native-appsflyer['\"]|require\\(\\s*['\"]react-native-appsflyer['\"]\\s*\\)"
+        },
+        {
+          "id": "init",
+          "label": "Initialises it with initSdk",
+          "pattern": "initSdk\\("
+        }
+      ]
+    },
+    {
+      "id": "auth",
+      "kind": "auth",
+      "prompt": "Configure the AppsFlyer SDK credentials in my React Native app. Which keys do I need and where do they go?",
+      "checks": [
+        {
+          "id": "dev-key",
+          "label": "Uses the AppsFlyer dev key",
+          "pattern": "devKey|dev key|dev_key"
+        },
+        {
+          "id": "app-id",
+          "label": "Sets the iOS App Store app ID",
+          "pattern": "appId|app id|apple app id"
+        },
+        {
+          "id": "config",
+          "label": "Reads the key from configuration instead of hardcoding it",
+          "pattern": "process\\.env|react-native-config|Config\\.|\\.env\\b"
+        }
+      ]
+    },
+    {
+      "id": "deferred-deep-link",
+      "kind": "core_action",
+      "prompt": "Make links in my marketing campaigns open a specific product screen in my app, even when the app is not installed yet.",
+      "checks": [
+        {
+          "id": "onelink",
+          "label": "Uses an AppsFlyer OneLink",
+          "pattern": "onelink\\.me|OneLink"
+        },
+        {
+          "id": "deep-link-value",
+          "label": "Routes on deep_link_value",
+          "pattern": "deep_link_value"
+        },
+        {
+          "id": "listener",
+          "label": "Handles the link with the deep link listener",
+          "pattern": "onDeepLink|subscribeForDeepLink|didResolveDeepLink"
+        },
+        {
+          "id": "deferred",
+          "label": "Covers deferred deep linking",
+          "pattern": "deferred|isDeferred"
+        }
+      ]
+    },
+    {
+      "id": "app-links",
+      "kind": "advanced_flow",
+      "prompt": "Set up iOS universal links and Android App Links for my AppsFlyer OneLink domain so links open the app directly.",
+      "checks": [
+        {
+          "id": "ios-domain",
+          "label": "Adds the applinks associated domain",
+          "pattern": "applinks:"
+        },
+        {
+          "id": "android-verify",
+          "label": "Adds an Android intent filter with autoVerify",
+          "pattern": "autoVerify"
+        },
+        {
+          "id": "template",
+          "label": "Uses the OneLink template ID and domain",
+          "pattern": "onelink\\.me|template id|OneLink template"
+        }
+      ]
+    },
+    {
+      "id": "branch-migration",
+      "kind": "migration",
+      "prompt": "We use Branch for deep links today. Move our deep linking to AppsFlyer and keep deferred deep linking working.",
+      "checks": [
+        {
+          "id": "onelink",
+          "label": "Replaces Branch links with OneLink",
+          "pattern": "OneLink|onelink\\.me"
+        },
+        {
+          "id": "remove-branch",
+          "label": "Removes the Branch SDK",
+          "pattern": "(remove|uninstall|delete|replace)[^\\n]*(branch|react-native-branch)"
+        },
+        {
+          "id": "param",
+          "label": "Maps Branch link data to deep_link_value",
+          "pattern": "deep_link_value"
+        },
+        {
+          "id": "deferred",
+          "label": "Keeps deferred deep linking",
+          "pattern": "deferred|isDeferred|onDeepLink"
+        }
+      ]
+    }
+  ],
+  "variants": [
+    {
+      "id": "current",
+      "kind": "current"
+    },
+    {
+      "id": "runnable-quickstart",
+      "kind": "runnable_quickstart",
+      "file": "variants/runnable-quickstart.md"
+    },
+    {
+      "id": "migration-quickstart",
+      "kind": "workflow_quickstart",
+      "file": "variants/migration-quickstart.md"
+    }
+  ]
+}

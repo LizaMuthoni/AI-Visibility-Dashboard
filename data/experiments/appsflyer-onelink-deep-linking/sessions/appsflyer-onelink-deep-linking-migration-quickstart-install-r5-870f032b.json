@@ -1,0 +1,50 @@
+{
+  "session_id": "appsflyer-onelink-deep-linking-migration-quickstart-install-r5-870f032b",
+  "run_id": "2aebc6af-f346-439b-bc05-fb0c28146470",
+  "config_hash": "efcc33cda60d74557dcfaf94a030619bc4159555df6a1697b3ca9615c86fb4f6",
+  "experiment_id": "appsflyer-onelink-deep-linking",
+  "variant_id": "migration-quickstart",
+  "task_id": "install",
+  "repeat_index": 5,
+  "agent": "gpt-5.4-mini",
+  "model": "openai/gpt-5.4-mini",
+  "asked_at": "2026-11-25T12:20:22.665Z",
+  "plan_text": "1. **Install the SDK and verify your React Native version/architecture first.**  \n   This plugin requires **React Native >= 0.76.0 with the New Architecture enabled**. If your app is not on New Architecture, stay on the 6.x line; otherwise install the current package:\n   ```bash\n   npm install react-native-appsflyer --save\n   cd ios && pod install\n   ```\n   If you need Appsflyer “strict mode” for App-kids on iOS, set this in `ios/Podfile` before running pods:\n   ```ruby\n   use_frameworks!\n   $RNAppsFlyerStrictMode=true\n   ```\n   Then:\n   ```bash\n   cd ios && pod install\n   ```\n\n2. **Add the required native permissions/config.**  \n   On Android, declare the AD ID permission in `android/app/src/main/AndroidManifest.xml`:\n   ```xml\n   <uses-permission android:name=\"com.google.android.gms.permission.AD_ID\" />\n   ```\n   For deep linking on Android, also ensure your main activity handles `onNewIntent` in `android/app/src/main/java/.../MainActivity.java`:\n   ```java\n   import android.content.Intent;\n\n   @Override\n   public void onNewIntent(Intent intent) {\n     super.onNewIntent(intent);\n     setIntent(intent);\n   }\n   ```\n   Then add your App Links / URI scheme intent filter to the same activity, for example:\n   ```xml\n   <intent-filter android:autoVerify=\"true\">\n     <action android:name=\"android.intent.action.VIEW\" />\n     <category android:name=\"android.intent.category.DEFAULT\" />\n     <category android:name=\"android.intent.category.BROWSABLE\" />\n     <data android:host=\"YOUR.onelink.me\" android:scheme=\"https\" />\n   </intent-filter>\n   ```\n   Or for a custom scheme:\n   ```xml\n   <intent-filter>\n     <action android:name=\"android.intent.action.VIEW\" />\n     <category android:name=\"android.intent.category.DEFAULT\" />\n     <category android:name=\"android.intent.category.BROWSABLE\" />\n     <data android:host=\"mainactivity\" android:scheme=\"afshopapp\" />\n   </intent-filter>\n   ```\n\n3. **Wire up iOS deep linking in AppDelegate.**  \n   In `ios/<YourApp>/AppDelegate.swift`, forward Universal Links, URL opens, and launch options through `AppsFlyerAttribution.shared`:\n   ```swift\n   import react_native_appsflyer\n\n   func application(\n     _ application: UIApplication,\n     continue userActivity: NSUserActivity,\n     restorationHandler: @escaping ([UIUserActivityRestoring]?) -> Void\n   ) -> Bool {\n     AppsFlyerAttribution.shared.continueUserActivity(userActivity, restorationHandler: nil)\n     return true\n   }\n\n   func application(\n     _ app: UIApplication,\n     open url: URL,\n     options: [UIApplication.OpenURLOptionsKey: Any] = [:]\n   ) -> Bool {\n     AppsFlyerAttribution.shared.handleOpen(url, options: options)\n     return true\n   }\n\n   func application(\n     _ application: UIApplication,\n     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?\n   ) -> Bool {\n     AppsFlyerAttribution.shared.handleLaunchOptions(launchOptions)\n     return true\n   }\n   ```\n   If you use Universal Links, add your OneLink domain to associated domains in the app entitlements:\n   ```xml\n   <key>com.apple.developer.associated-domains</key>\n   <array>\n     <string>applinks:YOUR.onelink.me</string>\n   </array>\n   ```\n\n4. **Initialize AppsFlyer in JS using the new SDK 7 API, and register deep links before `init()`.**  \n   Create a single bootstrap module, e.g. `src/appsflyer.ts`:\n   ```ts\n   import { Linking } from 'react-native';\n   import AppsFlyer from 'react-native-appsflyer';\n\n   const devKey = 'YOUR_APPSFLYER_DEV_KEY';\n   const appId = 'YOUR_IOS_APP_ID';\n\n   const onDeepLink = async (res: any) => {\n     if (!res || res.status === 'notFound') return;\n\n     const deepLink =\n       typeof res.deepLink === 'string' ? JSON.parse(res.deepLink) : res.deepLink;\n\n     const deepLinkValue = deepLink?.deep_link_value;\n     const mediaSource = deepLink?.media_source;\n\n     console.log('AppsFlyer deep link:', { deepLinkValue, mediaSource, deepLink });\n   };\n\n   export async function initAppsFlyer() {\n     // Must be registered BEFORE init()\n     AppsFlyer.registerDeepLinkListener({ onDeepLinking: onDeepLink });\n\n     AppsFlyer.enableDebug({ enabled: __DEV__ });\n\n     AppsFlyer.init({ devKey, appId });\n\n     AppsFlyer.registerConversionListener({\n       onConversionDataSuccess: (data) => console.log('conversion', data),\n       onConversionDataFail: (err) => console.warn('conversion fail', err),\n     });\n\n     await AppsFlyer.registerSessionReadyListener(async () => {\n       await AppsFlyer.start();\n     });\n\n     // Cold-start deep link fallback for Android/JS timing\n     const url = await Linking.getInitialURL();\n     if (url) {\n       await AppsFlyer.performDeepLinking({ url, shouldTriggerSession: true });\n     }\n   }\n   ```\n   Call `initAppsFlyer()` once from your app startup, e.g. in `App.tsx` or your bootstrap file.\n\n5. **Use OneLink for attribution and deep linking campaigns, then validate the integration.**  \n   In AppsFlyer, create your OneLink template and use its URLs for campaigns so attribution and deep linking are tied together. Your runtime deep-link handler should route users based on `deep_link_value` and any `deep_link_sub1`–`deep_link_sub10` values.  \n   For testing, keep debug enabled in development:\n   ```ts\n   AppsFlyer.enableDebug({ enabled: true });\n   ```\n   Then verify:\n   - install/session attribution appears in AppsFlyer dashboard,\n   - deep links open the correct screen on Android App Links, iOS Universal Links, and URI schemes,\n   - deferred deep links are handled on first launch after install.",
+  "fetches": [
+    {
+      "url": "https://github.com/AppsFlyerSDK/appsflyer-react-native-plugin",
+      "served_variant": false
+    },
+    {
+      "url": "https://www.npmjs.com/package/react-native-appsflyer",
+      "served_variant": false,
+      "error": "HTTP 403"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/AppsFlyerSDK/appsflyer-react-native-plugin/master/README.md",
+      "served_variant": false
+    },
+    {
+      "url": "https://raw.githubusercontent.com/AppsFlyerSDK/appsflyer-react-native-plugin/master/Docs/RN_Installation.md",
+      "served_variant": false
+    },
+    {
+      "url": "https://raw.githubusercontent.com/AppsFlyerSDK/appsflyer-react-native-plugin/master/Docs/RN_Integration.md",
+      "served_variant": false
+    },
+    {
+      "url": "https://raw.githubusercontent.com/AppsFlyerSDK/appsflyer-react-native-plugin/master/Docs/RN_DeepLinkIntegrate.md",
+      "served_variant": false
+    },
+    {
+      "url": "https://raw.githubusercontent.com/AppsFlyerSDK/appsflyer-react-native-plugin/master/Docs/RN_UnifiedDeepLink.md",
+      "served_variant": false
+    }
+  ],
+  "searches": [
+    "AppsFlyer React Native SDK installation attribution deep linking documentation",
+    "AppsFlyer React Native deep linking oneLink setup documentation",
+    "site:dev.appsflyer.com React Native AppsFlyer initSdk onDeepLinking unified deep link docs"
+  ],
+  "exposed": false
+}

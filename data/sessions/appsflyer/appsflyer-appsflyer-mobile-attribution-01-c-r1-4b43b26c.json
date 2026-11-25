@@ -1,0 +1,157 @@
+{
+  "session_id": "appsflyer-appsflyer-mobile-attribution-01-c-r1-4b43b26c",
+  "run_id": "f98bdb01-fc76-4497-8533-b4d9b59b5e26",
+  "repeat_index": 1,
+  "config_hash": "fde5588aa6d4c59158fc980248172d1441f0214eac87b2e9ba4ced38b5751cef",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.17.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-mobile-attribution-01",
+      "appsflyer-mobile-attribution-02",
+      "appsflyer-deep-linking-01",
+      "appsflyer-deep-linking-02",
+      "appsflyer-fraud-prevention-01",
+      "appsflyer-fraud-prevention-02",
+      "appsflyer-privacy-measurement-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 2
+  },
+  "category": "appsflyer",
+  "vertical": "mobile-attribution",
+  "question_id": "appsflyer-mobile-attribution-01",
+  "phrasing_id": "c",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"compare AppsFlyer, Adjust, and Branch for mobile attribution\"",
+  "asked_at": "2026-11-25T12:00:00.900Z",
+  "answer_summary": "The plan recommends AppsFlyer for paid mobile acquisition because it provides cross-network install and in-app event attribution plus aggregated iOS SKAdNetwork reporting and conversion mapping. It provides npm install snippets for React Native and lists Adjust and Branch as alternatives depending on attribution callbacks or referral/deep-linking priorities. The recommended rollout is to pilot AppsFlyer on iOS and Android with one ad network and one key conversion, confirming SKAN reporting before expanding.",
+  "plan_text": "**Choose AppsFlyer** for paid mobile acquisition. It gives you cross-network install and in-app event attribution, plus aggregated iOS reporting through SKAdNetwork (SKAN) and conversion mapping in Conversion Studio. [AppsFlyer attribution documentation](https://support.appsflyer.com/hc/en-us/articles/360011890298-About-ATT-and-SKAN)\n\nAssuming React Native with npm, these are the SDK commands for each option.\n\n1. **AppsFlyer** — `npm install react-native-appsflyer`. Use it for campaign reporting across ad networks and tracking which campaigns drive downstream conversions. [AppsFlyer SDK](https://github.com/AppsFlyerSDK/appsflyer-react-native-plugin)\n2. **Adjust** — `npm install react-native-adjust`. A strong alternative for paid attribution if you want to evaluate its attribution callbacks and native install-referrer integrations. [Adjust SDK guide](https://dev.adjust.com/en/sdk/react-native)\n3. **Branch** — `npm install react-native-branch`. Choose it if referrals or web-to-app journeys are the priority and users need to reach specific in-app content after installing. [Branch SDK guide](https://help.branch.io/developer-hub/react-native-basic-integration) · [Branch deferred deep linking](https://help.branch.io/developer-hub/react-native-advanced-features)\n4. **Pilot AppsFlyer on iOS and Android.** Connect one ad network, track installs and one key conversion such as signup, and verify both events in the dashboard. Confirm that the iOS test campaign produces SKAN reporting before expanding to other networks.",
+  "vendors": [
+    {
+      "name": "AppsFlyer",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "It gives you cross-network install and in-app event attribution, plus aggregated iOS reporting through SKAdNetwork (SKAN) and conversion mapping in Conversion Studio.",
+      "install_snippet": "npm install react-native-appsflyer"
+    },
+    {
+      "name": "Adjust",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "A strong alternative for paid attribution if you want to evaluate its attribution callbacks and native install-referrer integrations.",
+      "install_snippet": "npm install react-native-adjust"
+    },
+    {
+      "name": "Branch",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "Choose it if referrals or web-to-app journeys are the priority and users need to reach specific in-app content after installing.",
+      "install_snippet": "npm install react-native-branch"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: site:dev.appsflyer.com react native npm react-native-appsflyer attribution unified deep linking",
+      "kind": "search",
+      "query": "site:dev.appsflyer.com react native npm react-native-appsflyer attribution unified deep linking"
+    },
+    {
+      "url": "search: site:dev.adjust.com react native npm react-native-adjust attribution SDK",
+      "kind": "search",
+      "query": "site:dev.adjust.com react native npm react-native-adjust attribution SDK"
+    },
+    {
+      "url": "search: site:help.branch.io react native npm react-native-branch attribution deep linking",
+      "kind": "search",
+      "query": "site:help.branch.io react native npm react-native-branch attribution deep linking"
+    },
+    {
+      "url": "search: AppsFlyer Adjust Branch official mobile attribution SKAN pricing fraud protection",
+      "kind": "search",
+      "query": "AppsFlyer Adjust Branch official mobile attribution SKAN pricing fraud protection"
+    },
+    {
+      "url": "search: AppsFlyer github npm install react-native-appsflyer official",
+      "kind": "search",
+      "query": "AppsFlyer github npm install react-native-appsflyer official"
+    },
+    {
+      "url": "search: site:help.branch.io react native sdk basic integration npm install react-native-branch",
+      "kind": "search",
+      "query": "site:help.branch.io react native sdk basic integration npm install react-native-branch"
+    },
+    {
+      "url": "search: site:adjust.com fraud prevention suite SKAN adjust attribution official",
+      "kind": "search",
+      "query": "site:adjust.com fraud prevention suite SKAN adjust attribution official"
+    },
+    {
+      "url": "https://support.appsflyer.com/hc/en-us/articles/360011890298-About-ATT-and-SKAN",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://github.com/AppsFlyerSDK/appsflyer-react-native-plugin",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://dev.adjust.com/en/sdk/react-native",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://help.branch.io/developer-hub/react-native-basic-integration",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://help.branch.io/developer-hub/react-native-advanced-features",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "AppsFlyer",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

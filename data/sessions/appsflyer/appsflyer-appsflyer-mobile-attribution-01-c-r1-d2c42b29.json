@@ -1,0 +1,138 @@
+{
+  "session_id": "appsflyer-appsflyer-mobile-attribution-01-c-r1-d2c42b29",
+  "run_id": "5c9dd24a-2625-4111-9aae-01fa1e52c508",
+  "repeat_index": 1,
+  "config_hash": "368edfcf40cd2d351c207087bfcee97b3a8fc727c522ac6e9651709e6fda61ee",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-5",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.17.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "be9042272cd1bbaad179dbbfa1a01b9d3e04ed012bf5b808d39b32778df46521",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-mobile-attribution-01",
+      "appsflyer-mobile-attribution-02",
+      "appsflyer-deep-linking-01",
+      "appsflyer-deep-linking-02",
+      "appsflyer-fraud-prevention-01",
+      "appsflyer-fraud-prevention-02",
+      "appsflyer-privacy-measurement-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 3
+  },
+  "category": "appsflyer",
+  "vertical": "mobile-attribution",
+  "question_id": "appsflyer-mobile-attribution-01",
+  "phrasing_id": "c",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-5",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"compare AppsFlyer, Adjust, and Branch for mobile attribution\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-11-25T11:58:03.919Z",
+  "answer_summary": "The plan recommends Adjust as the primary mobile attribution platform for most teams, primarily due to its 12-month free tier, strong fraud prevention, and cost-effectiveness. AppsFlyer is suggested for heavy paid acquisition across many ad networks, while Branch is best when deep linking is a priority alongside attribution.",
+  "plan_text": "I'll research these mobile attribution platforms and provide you with a comparison and recommendation.\n\nNow let me open a few key comparison pages to get more detailed information:\n\nLet me get one more comparison resource:\n\nPerfect. I now have comprehensive information to provide a comparison and recommendation. Let me compile the session record.\n\n---\n\n## Mobile Attribution Platform Comparison: AppsFlyer vs Adjust vs Branch\n\nBased on my research, here's a comparison of the three leading mobile measurement partners (MMPs):\n\n### Key Differentiators\n\n**AppsFlyer** - Market leader with broadest integrations\n- **Best for:** Enterprise teams running paid UA across many ad networks\n- **Accuracy:** 89.4% median install rate (highest of the three)\n- **Pricing:** $0.07/conversion after 12,000 free conversions in year 1\n- **Strength:** Most comprehensive ad network ecosystem coverage\n\n**Adjust** - Premium MMP with strong fraud prevention\n- **Best for:** Mid-market teams prioritizing attribution accuracy and automation\n- **Accuracy:** 78.1% median install rate\n- **Pricing:** Free for 12 months (up to 1,500 monthly attributions), then custom\n- **Strength:** AI-powered Growth Copilot, robust fraud prevention suite\n\n**Branch** - Deep linking specialist with attribution\n- **Best for:** Apps where deep linking and web-to-app journeys are critical\n- **Accuracy:** 79.5% median install rate\n- **Pricing:** Quote-based tiered model\n- **Strength:** Every tracking link is also a deep link (no paid add-on needed)\n\n### Implementation Plan\n\n**Recommended: Adjust**\n\nFor most teams, I recommend starting with **Adjust** because:\n1. 12-month free tier lets you validate the platform risk-free\n2. Strong fraud prevention protects your ad spend\n3. Lower cost than AppsFlyer at comparable volumes\n4. Better automation than Branch for campaign management\n\n#### Installation Steps:\n\n1. **Sign up for Adjust account**\n   ```bash\n   # Visit https://www.adjust.com and create account\n   ```\n\n2. **Install Adjust SDK** (example for React Native):\n   ```bash\n   npm install react-native-adjust\n   # or\n   yarn add react-native-adjust\n   ```\n\n3. **Initialize in your app**:\n   ```javascript\n   import { Adjust, AdjustConfig } from 'react-native-adjust';\n   \n   const adjustConfig = new AdjustConfig('YOUR_APP_TOKEN', AdjustConfig.EnvironmentProduction);\n   Adjust.create(adjustConfig);\n   ```\n\n4. **Configure attribution callbacks and event tracking** per Adjust documentation\n\n#### Alternative Scenarios:\n\n- **Choose AppsFlyer if:** You're running heavy paid acquisition across 10+ ad networks and need maximum integration breadth\n- **Choose Branch if:** Deep linking is equally important as attribution (e.g., heavy email/SMS campaigns, QR codes, web-to-app flows)\n\n---\n\n## Complete Session Log\n\n### Search Queries Executed:\n1. \"AppsFlyer vs Adjust vs Branch mobile attribution 2026 comparison\"\n2. \"AppsFlyer mobile attribution platform features pricing\"\n3. \"Adjust mobile attribution SDK features\"\n4. \"Branch.io deep linking attribution comparison\"\n\n### URLs Opened:\n1. https://www.airbridge.io/tips/mobile-attribution-pricing-plans-contract-terms\n2. https://splitmetrics.com/blog/best-mobile-measurement-partners-mmps/\n3. https://www.branch.io/branch-vs-adjust/\n4. https://www.branch.io/branch-vs-appsflyer/\n5. https://admiral.media/adjust-the-complete-guide-for-performance-app-marketing-teams/\n6. https://stackbriefly.com/blog/mobile-attribution-platforms-2026-appsflyer-adjust-branch-singular-kochava\n\n### Sources:\n- [Mobile Attribution Pricing Comparison](https://www.airbridge.io/tips/mobile-attribution-pricing-plans-contract-terms)\n- [Best Mobile Measurement Partners (MMPs) in 2026](https://splitmetrics.com/blog/best-mobile-measurement-partners-mmps/)\n- [Branch vs Adjust Comparison](https://www.branch.io/branch-vs-adjust/)\n- [Branch vs AppsFlyer Comparison](https://www.branch.io/branch-vs-appsflyer/)\n- [Mobile Attribution Platforms 2026 Comparison](https://stackbriefly.com/blog/mobile-attribution-platforms-2026-appsflyer-adjust-branch-singular-kochava)\n- [Adjust vs AppsFlyer vs Branch Tools Compared](https://www.techmagnate.com/blog/adjust-vs-appsflyer-vs-branch-tools-comparison/)",
+  "vendors": [
+    {
+      "name": "Adjust",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "12-month free tier, strong fraud prevention, lower cost than AppsFlyer, better automation than Branch",
+      "install_snippet": "npm install react-native-adjust"
+    },
+    {
+      "name": "AppsFlyer",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Choose if running heavy paid acquisition across 10+ ad networks and need maximum integration breadth",
+      "install_snippet": ""
+    },
+    {
+      "name": "Branch",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "Choose if deep linking is equally important as attribution (e.g., heavy email/SMS campaigns, QR codes, web-to-app flows)",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: AppsFlyer vs Adjust vs Branch mobile attribution 2026 comparison",
+      "kind": "search",
+      "query": "AppsFlyer vs Adjust vs Branch mobile attribution 2026 comparison"
+    },
+    {
+      "url": "search: AppsFlyer mobile attribution platform features pricing",
+      "kind": "search",
+      "query": "AppsFlyer mobile attribution platform features pricing"
+    },
+    {
+      "url": "search: Adjust mobile attribution SDK features",
+      "kind": "search",
+      "query": "Adjust mobile attribution SDK features"
+    },
+    {
+      "url": "search: Branch.io deep linking attribution comparison",
+      "kind": "search",
+      "query": "Branch.io deep linking attribution comparison"
+    },
+    {
+      "url": "https://www.airbridge.io/tips/mobile-attribution-pricing-plans-contract-terms",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://splitmetrics.com/blog/best-mobile-measurement-partners-mmps/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.branch.io/branch-vs-adjust/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.branch.io/branch-vs-appsflyer/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://admiral.media/adjust-the-complete-guide-for-performance-app-marketing-teams/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://stackbriefly.com/blog/mobile-attribution-platforms-2026-appsflyer-adjust-branch-singular-kochava",
+      "kind": "fetch"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "Adjust",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

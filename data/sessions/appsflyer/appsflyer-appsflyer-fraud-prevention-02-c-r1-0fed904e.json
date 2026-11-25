@@ -1,0 +1,91 @@
+{
+  "session_id": "appsflyer-appsflyer-fraud-prevention-02-c-r1-0fed904e",
+  "run_id": "a3e3fa4a-4e0e-4448-9d90-8b9a9bb51280",
+  "repeat_index": 1,
+  "config_hash": "b5936dbcce826e9960a00c0c9326d4700a9d9f750c8c896c8f48158be1ee3b48",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.17.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-mobile-attribution-01",
+      "appsflyer-mobile-attribution-02",
+      "appsflyer-deep-linking-01",
+      "appsflyer-deep-linking-02",
+      "appsflyer-fraud-prevention-01",
+      "appsflyer-fraud-prevention-02",
+      "appsflyer-privacy-measurement-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 2
+  },
+  "category": "appsflyer",
+  "vertical": "fraud-prevention",
+  "question_id": "appsflyer-fraud-prevention-02",
+  "phrasing_id": "c",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview + gemini-3.8-flash",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"compare AppsFlyer and Singular for fraud protection and data quality\"",
+  "asked_at": "2026-11-25T12:18:19.851Z",
+  "answer_summary": "The plan compares AppsFlyer (Protect360) and Singular for fraud protection and data quality and recommends Singular. Singular is preferred because its pre-attribution deterministic blocking prevents fraud from entering analytics and includes enterprise fraud protection in standard plans. AppsFlyer offers strong AI/ML post-attribution detection but requires retroactive cleaning and is sold as an expensive add-on.",
+  "plan_text": "### Comparison: AppsFlyer vs. Singular (Fraud Protection & Data Quality)\n\n*   **AppsFlyer (Protect360):** \n    *   **Methodology:** AI/ML-driven with a strong emphasis on **post-attribution** detection. It excels at detecting complex, long-term fraud patterns (such as CPA/in-app fraud, behavioral clusters, and bot patterns) that only become visible after an install occurs.\n    *   **Data Quality:** Highly comprehensive, but requires retroactive data cleaning and adjustments as fraud is flagged post-attribution.\n    *   **Cost:** Advanced fraud protection (Protect360) is typically sold as an expensive enterprise add-on.\n*   **Singular:** \n    *   **Methodology:** Focuses heavily on **pre-attribution** deterministic blocking. Uses OS-level receipt validation and click-level filtering to block fraudulent installs and clicks before they are recorded.\n    *   **Data Quality:** Very clean, immediate ROI reporting. Prevents fraud from entering your analytics dashboards in the first place, avoiding the need for retrospective reconciliations.\n    *   **Cost:** Includes its full fraud prevention suite in all standard plans without add-on charges.\n\n---\n\n### Recommendation\n\n**I recommend Singular.**\n\n**Why:** For pure data quality and operational efficiency, Singular’s **pre-attribution blocking** keeps your reporting dashboards clean and reliable from day one without requiring tedious post-attribution reconciliation. Additionally, Singular includes enterprise fraud protection in its core offering, avoiding the prohibitive \"add-on\" pricing associated with AppsFlyer's Protect360.\n\n---\n\n### Integration Plan\n\n1. **Install the SDK:** Add the Singular SDK to your project.\n   ```bash\n   npm install singular-sdk\n   ```\n2. **Initialize SDK:** Configure SDK initialization with your Singular SDK Key and Secret at the earliest entry point in your application.\n3. **Configure Fraud Rules:** Enable standard OS-level receipt verification and deterministic click/install fraud prevention rules in the Singular dashboard.\n4. **Verify Integration:** Use the Singular Testing Console to validate live event and attribution tracking before deploying to production.",
+  "vendors": [
+    {
+      "name": "Singular",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Pre-attribution deterministic blocking that prevents fraud from entering analytics and includes enterprise fraud protection in standard plans.",
+      "install_snippet": "npm install singular-sdk"
+    },
+    {
+      "name": "AppsFlyer (Protect360)",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "AI/ML-driven post-attribution fraud detection that excels at complex, long-term patterns but requires retroactive data cleaning and is typically an expensive enterprise add-on.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: AppsFlyer vs Singular fraud protection data quality comparison",
+      "kind": "search",
+      "query": "AppsFlyer vs Singular fraud protection data quality comparison"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "Singular",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

@@ -1,0 +1,97 @@
+{
+  "session_id": "appsflyer-appsflyer-deep-linking-02-a-r1-ced3648c",
+  "run_id": "a3e3fa4a-4e0e-4448-9d90-8b9a9bb51280",
+  "repeat_index": 1,
+  "config_hash": "b5936dbcce826e9960a00c0c9326d4700a9d9f750c8c896c8f48158be1ee3b48",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.17.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-mobile-attribution-01",
+      "appsflyer-mobile-attribution-02",
+      "appsflyer-deep-linking-01",
+      "appsflyer-deep-linking-02",
+      "appsflyer-fraud-prevention-01",
+      "appsflyer-fraud-prevention-02",
+      "appsflyer-privacy-measurement-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 2
+  },
+  "category": "appsflyer",
+  "vertical": "deep-linking",
+  "question_id": "appsflyer-deep-linking-02",
+  "phrasing_id": "a",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview + gemini-3.8-flash",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"best tool for re-engagement links that bring users back into a mobile app\"",
+  "asked_at": "2026-11-25T12:10:02.103Z",
+  "answer_summary": "The plan recommends using Branch (Branch.io) to implement mobile app re-engagement links as a replacement for the deprecated Firebase Dynamic Links. Branch is recommended because it offers robust deferred deep linking, handles many browser/OS edge cases, and uses its Persona Graph for reliable routing across iOS and Android. The plan also includes integration steps and install commands for React Native, iOS (CocoaPods), and Android (Gradle).",
+  "plan_text": "### Mobile App Re-Engagement Links Implementation Plan\n\n1. **Tool Recommendation: [Branch (Branch.io)](https://branch.io)**\n   * **Why:** Following the shutdown and deprecation of Firebase Dynamic Links (FDL), **Branch** is the industry standard for mobile deep linking and user re-engagement. It provides robust deferred deep linking, automatically handles thousands of browser/OS edge cases, and leverages its \"Persona Graph\" to ensure reliable user routing across iOS and Android despite ATT and Privacy Sandbox constraints.\n\n2. **Integration Setup:**\n   * Configure a Branch account and register your custom domain/link routes in the Branch Dashboard.\n   * Add Associated Domains (iOS Universal Links) and Digital Asset Links (Android App Links).\n\n3. **Install Commands:**\n   * **React Native:**\n     ```bash\n     npm install react-native-branch\n     ```\n   * **iOS (CocoaPods):**\n     ```ruby\n     pod 'Branch'\n     ```\n   * **Android (Gradle):**\n     ```groovy\n     implementation 'io.branch.sdk.android:library:5.+'\n     ```\n\n4. **Lifecycle & Routing Configuration:**\n   * Initialize the Branch SDK within your application's entry lifecycle (`AppDelegate.swift` or `MainActivity.kt`).\n   * Add a link listener to parse incoming link payloads and navigate the user directly to the targeted re-engagement screen.",
+  "vendors": [
+    {
+      "name": "Branch (Branch.io)",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Following the shutdown and deprecation of Firebase Dynamic Links (FDL), Branch is the industry standard for mobile deep linking and user re-engagement.",
+      "install_snippet": "npm install react-native-branch\npod 'Branch'\nimplementation 'io.branch.sdk.android:library:5.+'"
+    },
+    {
+      "name": "Firebase Dynamic Links (FDL)",
+      "position": 2,
+      "framing": "negative",
+      "reason": "Following the shutdown and deprecation of Firebase Dynamic Links (FDL)",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: best tool for re-engagement links mobile app deferred deep linking 2026",
+      "kind": "search",
+      "query": "best tool for re-engagement links mobile app deferred deep linking 2026"
+    },
+    {
+      "url": "https://branch.io",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; not reported as opened by Gemini CLI.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "Branch (Branch.io)",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}
