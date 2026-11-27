@@ -10,6 +10,10 @@
 // Needs OPENAI_API_KEY (passed to the CLI as CODEX_API_KEY, also used for the
 // tools-off vendor extraction call). Writes data/sessions/<category>/*.json
 // tagged agent "codex-cli", runner "codex-cli".
+//
+// --profile <id|id1,id2|all> runs each question inside that stack profile's
+// project folder (lib/stackProfiles.ts) instead of an empty one, and writes to
+// data/profile-sessions/<category>/ instead (runner/profiles.ts).
 
 import fs from "node:fs";
 import os from "node:os";
@@ -27,6 +31,8 @@ import type {
   SessionVendor,
 } from "../lib/types";
 import { hashEffectiveConfig, sha256 } from "../lib/runs";
+import { resolveProfileArg, type StackProfile } from "../lib/stackProfiles";
+import { createProfileWorkspace, runOutDir, sessionOutDir } from "./profiles";
 
 if (fs.existsSync(path.join(process.cwd(), ".env.local"))) {
   for (const line of fs.readFileSync(path.join(process.cwd(), ".env.local"), "utf-8").split("\n")) {
@@ -54,6 +60,8 @@ interface RunArgs {
   concurrency: number;
   model: string | null;
   repeats: number;
+  /** --profile: run inside each profile's project folder; null = the usual empty folder. */
+  profiles: StackProfile[] | null;
 }
 
 function parseArgs(argv: string[]): RunArgs {
@@ -70,7 +78,7 @@ function parseArgs(argv: string[]): RunArgs {
     }
   }
   if (!raw.category) {
-    console.error("Usage: tsx runner/run-codex.ts --category <slug> [--questions id1,id2] [--phrasings a,b,c] [--repeats 1] [--concurrency 2] [--model id]");
+    console.error("Usage: tsx runner/run-codex.ts --category <slug> [--questions id1,id2] [--phrasings a,b,c] [--repeats 1] [--concurrency 2] [--model id] [--profile id1,id2|all]");
     process.exit(1);
   }
   const phrasings = (raw.phrasings ? raw.phrasings.split(",") : [...PHRASING_KEYS])
@@ -88,6 +96,7 @@ function parseArgs(argv: string[]): RunArgs {
     concurrency: raw.concurrency ? Math.max(1, parseInt(raw.concurrency, 10)) : 2,
     model: raw.model ?? null,
     repeats,
+    profiles: raw.profile ? resolveProfileArg(raw.profile) : null,
   };
 }
 
@@ -116,8 +125,8 @@ interface CodexResult {
 }
 
 /** Runs one `codex exec` session in a fresh empty directory and parses its JSONL events. */
-async function runCodex(prompt: string, model: string | null): Promise<CodexResult> {
-  const workDir = fs.mkdtempSync(path.join(os.tmpdir(), "codex-session-"));
+async function runCodex(prompt: string, model: string | null, profile: StackProfile | null): Promise<CodexResult> {
+  const workDir = profile ? createProfileWorkspace(profile, "codex-session") : fs.mkdtempSync(path.join(os.tmpdir(), "codex-session-"));
   const args = ["-y", CODEX_PACKAGE, "exec", "--json", "--skip-git-repo-check", "-s", "read-only", "-C", workDir, "-c", "web_search=live"];
   if (model) args.push("-m", model);
   args.push("-");
@@ -229,7 +238,8 @@ async function runOne(
   runId: string,
   repeatIndex: number,
   configHash: string,
-  runConfig: SessionRunConfig
+  runConfig: SessionRunConfig,
+  profile: StackProfile | null
 ): Promise<void> {
   const developerRequest = phrasingText(question, phrasing);
   if (!developerRequest) {
@@ -237,11 +247,11 @@ async function runOne(
     return;
   }
   const prompt = buildPrompt(developerRequest);
-  const sessionId = `${category}-${question.id}-${phrasing}-r${repeatIndex}-${crypto.randomUUID().slice(0, 8)}`;
+  const sessionId = `${category}-${profile ? `${profile.id}-` : ""}${question.id}-${phrasing}-r${repeatIndex}-${crypto.randomUUID().slice(0, 8)}`;
   const askedAt = new Date().toISOString();
   console.log(`  -> ${sessionId}`);
 
-  const { planText, sources, usage } = await runCodex(prompt, model);
+  const { planText, sources, usage } = await runCodex(prompt, model, profile);
   const { answer_summary, vendors } = await extractVendors(planText);
   console.log(`     ${sources.filter((s) => s.kind === "search").length} searches, ${sources.filter((s) => s.kind === "fetch").length} cited URLs, tokens ${JSON.stringify(usage)}`);
 
@@ -272,9 +282,10 @@ async function runOne(
     configured_correctly_evidence: "Not measurable in plan mode.",
     task_completed: null,
     task_completed_evidence: "Not measurable in plan mode.",
+    ...(profile ? { stack_profile: profile.id } : {}),
   };
 
-  const outDir = path.join(process.cwd(), "data", "sessions", category);
+  const outDir = sessionOutDir(category, profile);
   fs.mkdirSync(outDir, { recursive: true });
   fs.writeFileSync(path.join(outDir, `${sessionId}.json`), JSON.stringify(session, null, 2));
 }
@@ -330,6 +341,7 @@ async function main() {
     phrasings: args.phrasings,
     repeats: args.repeats,
     concurrency: args.concurrency,
+    stack_profiles: args.profiles?.map((p) => p.id) ?? null,
   };
   const configHash = hashEffectiveConfig(runConfig);
   const runId = crypto.randomUUID();
@@ -348,19 +360,21 @@ async function main() {
     control_set: null,
     control_question_ids: [],
   };
-  const runDir = path.join(process.cwd(), "data", "runs", args.category);
+  const runDir = runOutDir(args.category, args.profiles !== null);
   fs.mkdirSync(runDir, { recursive: true });
   const runPath = path.join(runDir, `${runId}.json`);
   fs.writeFileSync(runPath, JSON.stringify(runRecord, null, 2));
 
-  const jobs = questions.flatMap((question) =>
-    args.phrasings.flatMap((phrasing) => Array.from({ length: args.repeats }, (_, i) => ({ question, phrasing, repeatIndex: i + 1 })))
+  const jobs = (args.profiles ?? [null]).flatMap((profile) =>
+    questions.flatMap((question) =>
+      args.phrasings.flatMap((phrasing) => Array.from({ length: args.repeats }, (_, i) => ({ question, phrasing, repeatIndex: i + 1, profile })))
+    )
   );
   console.log(`Running ${jobs.length} Codex sessions for "${args.category}" (concurrency ${args.concurrency})`);
 
   try {
-    await runWithConcurrency(jobs, args.concurrency, ({ question, phrasing, repeatIndex }) =>
-      runOne(args.category, question, phrasing, args.model, runId, repeatIndex, configHash, runConfig)
+    await runWithConcurrency(jobs, args.concurrency, ({ question, phrasing, repeatIndex, profile }) =>
+      runOne(args.category, question, phrasing, args.model, runId, repeatIndex, configHash, runConfig, profile)
     );
   } finally {
     runRecord.finished_at = new Date().toISOString();

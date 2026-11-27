@@ -9,6 +9,7 @@ import { supabase } from "./supabase";
 import type { ExperimentReport } from "./experiments";
 import type { RegistryCoverage } from "./registries";
 import type { FixCandidates } from "./opportunities";
+import type { StackProfileMetrics } from "./profileMetrics";
 import { groupCachePrefix } from "./agentGroup";
 import type { AgentTier } from "./agents";
 
@@ -165,6 +166,11 @@ export async function getAgents(category: string): Promise<AgentMetrics[]> {
 
 export async function getTagSummary(category: string, group?: AgentTier): Promise<TagSummaryMetrics[]> {
   return (await readCache<TagSummaryMetrics[]>(category, "tag_summary", group)) ?? [];
+}
+
+/** Per-profile results for the Context Manager; null until aggregate has run since profiles were added. */
+export async function getStackProfiles(category: string): Promise<StackProfileMetrics | null> {
+  return readCache<StackProfileMetrics>(category, "stack_profiles");
 }
 
 export interface TechStackItem {

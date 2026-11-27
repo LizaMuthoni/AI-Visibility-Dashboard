@@ -3,7 +3,8 @@
 // Reads sessions/mentions/sources for a category out of data/kordi.db and
 // writes a set of precomputed metrics into metrics_cache, keyed by:
 //   overview, visibility, visibility_by_vertical, visibility_by_question,
-//   sources, registries, pages, searches, agents, fix_candidates
+//   sources, registries, pages, searches, agents, fix_candidates,
+//   stack_profiles (from data/profile-sessions/<category>/, see runner/profiles.ts)
 //
 // Also syncs metrics to Supabase if configured.
 //
@@ -16,8 +17,12 @@ import { domainMatchesAny, findDomainMatch, resolveSourceTag, isPlaceholderDomai
 import { computeRunMetrics, type RunMetricMention, type RunMetricSession } from "../lib/run-metrics";
 import { computeRegistryCoverage, readPackageInventory, type RegistryEntity } from "../lib/registries";
 import { generateFixCandidates, type CandidateSession } from "../lib/opportunities";
-import { getAgentTier, type AgentTier } from "../lib/agents";
+import { CODING_AGENT_REGISTRY, getAgentTier, type AgentTier } from "../lib/agents";
 import { groupCachePrefix } from "../lib/agentGroup";
+import { computeStackProfileMetrics, type ProfileEntity, type ProfileSessionInput } from "../lib/profileMetrics";
+import { activeProfiles } from "../lib/stackProfiles";
+import { sessionContext, validateSession } from "../lib/sessionValidation";
+import type { CategoryConfig, KordiSession } from "../lib/types";
 
 // Load .env.local if it exists (for Supabase credentials)
 import fs from "node:fs";
@@ -172,6 +177,80 @@ export async function aggregateCategory(slug: string) {
   await aggregateScope(slug, null);
   await aggregateScope(slug, "coding-agent");
   await aggregateScope(slug, "model");
+  await aggregateStackProfiles(slug);
+}
+
+// Older Claude Code sessions carry the legacy id; they count as Claude Code here.
+const PROFILE_AGENT_ALIASES: Record<string, string> = { "claude-code": "claude-code-sdk" };
+
+/** Profile runs (data/profile-sessions/<slug>/) against the same coding agents' runs with no profile. */
+async function aggregateStackProfiles(slug: string) {
+  await loadSupabaseIfAvailable();
+  const categoryRow = db.prepare(`SELECT config_json FROM categories WHERE slug = ?`).get(slug) as { config_json: string } | undefined;
+  if (!categoryRow) return;
+  const context = sessionContext(JSON.parse(categoryRow.config_json) as CategoryConfig);
+
+  const toInput = (s: KordiSession, profile: string | null): ProfileSessionInput => ({
+    session_id: s.session_id,
+    agent: PROFILE_AGENT_ALIASES[s.agent] ?? s.agent,
+    question_id: s.question_id,
+    answer_summary: s.answer_summary,
+    vendors: s.vendors,
+    installed: s.installed ?? null,
+    stack_profile: profile,
+  });
+
+  const baseline = (db.prepare(`SELECT agent, raw_json FROM sessions WHERE category = ?`).all(slug) as { agent: string; raw_json: string }[])
+    .filter((row) => getAgentTier(row.agent) === "coding-agent")
+    .map((row) => toInput(JSON.parse(row.raw_json) as KordiSession, null));
+
+  const dir = path.join(process.cwd(), "data", "profile-sessions", slug);
+  const profiled: ProfileSessionInput[] = [];
+  const files = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort() : [];
+  for (const file of files) {
+    let raw: unknown;
+    try {
+      raw = JSON.parse(fs.readFileSync(path.join(dir, file), "utf-8"));
+    } catch (err) {
+      console.warn(`  skipping profile session ${file}: invalid JSON (${(err as Error).message})`);
+      continue;
+    }
+    const errors = validateSession(raw, context, file);
+    const session = raw as KordiSession;
+    if (!session.stack_profile) errors.push("stack_profile is missing; sessions with no profile belong in data/sessions/.");
+    if (errors.length > 0) {
+      console.warn(`  skipping profile session ${file}:\n${errors.map((e) => `    - ${e}`).join("\n")}`);
+      continue;
+    }
+    if (getAgentTier(session.agent) !== "coding-agent") continue;
+    profiled.push(toInput(session, session.stack_profile ?? null));
+  }
+
+  const entities = (db.prepare(`SELECT id, name, role, domains_json, aliases_json FROM entities WHERE category = ?`).all(slug) as {
+    id: string;
+    name: string;
+    role: string;
+    domains_json: string;
+    aliases_json: string | null;
+  }[]).map((e): ProfileEntity => ({ id: e.id, name: e.name, role: e.role, domains: JSON.parse(e.domains_json), aliases: JSON.parse(e.aliases_json ?? "[]") }));
+
+  const metrics = computeStackProfileMetrics({
+    sessions: [...baseline, ...profiled],
+    entities,
+    profileIds: activeProfiles().map((p) => p.id),
+    agentOrder: CODING_AGENT_REGISTRY.map((a) => a.id),
+  });
+
+  const value = JSON.stringify(metrics);
+  db.prepare(`INSERT OR REPLACE INTO metrics_cache (category, key, value_json, computed_at) VALUES (?, ?, ?, ?)`).run(slug, "stack_profiles", value, new Date().toISOString());
+  if (syncMetricToSupabase) {
+    try {
+      await syncMetricToSupabase(slug, "stack_profiles", metrics);
+    } catch (err) {
+      console.error(`  Failed to sync stack_profiles to Supabase:`, (err as Error).message);
+    }
+  }
+  console.log(`  wrote metrics_cache: stack_profiles (${profiled.length} profile sessions, ${baseline.length} baseline)`);
 }
 
 async function aggregateScope(slug: string, group: AgentTier | null) {
