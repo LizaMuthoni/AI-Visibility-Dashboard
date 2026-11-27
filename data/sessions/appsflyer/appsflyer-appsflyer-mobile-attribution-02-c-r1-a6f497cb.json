@@ -1,0 +1,128 @@
+{
+  "session_id": "appsflyer-appsflyer-mobile-attribution-02-c-r1-a6f497cb",
+  "run_id": "5c9dd24a-2625-4111-9aae-01fa1e52c508",
+  "repeat_index": 1,
+  "config_hash": "368edfcf40cd2d351c207087bfcee97b3a8fc727c522ac6e9651709e6fda61ee",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-5",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.17.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "be9042272cd1bbaad179dbbfa1a01b9d3e04ed012bf5b808d39b32778df46521",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-mobile-attribution-01",
+      "appsflyer-mobile-attribution-02",
+      "appsflyer-deep-linking-01",
+      "appsflyer-deep-linking-02",
+      "appsflyer-fraud-prevention-01",
+      "appsflyer-fraud-prevention-02",
+      "appsflyer-privacy-measurement-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 3
+  },
+  "category": "appsflyer",
+  "vertical": "mobile-attribution",
+  "question_id": "appsflyer-mobile-attribution-02",
+  "phrasing_id": "c",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-5",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"compare AppsFlyer and Singular for marketing analytics and incrementality\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-11-25T12:00:17.441Z",
+  "answer_summary": "The plan recommends AppsFlyer over Singular for marketing analytics with incrementality testing. AppsFlyer offers a purpose-built incrementality testing tool with automated experiment management and cross-network testing across 60+ partners, while Singular serves as a data foundation layer requiring custom development for incrementality testing.",
+  "plan_text": "I'll research AppsFlyer and Singular for marketing analytics and incrementality, then provide a recommendation with an integration plan.\n\nNow I have enough information to provide a comprehensive comparison and recommendation. Let me compile the research log and deliver the plan.\n\n---\n\n## Research Log\n\n**Searches performed:**\n1. \"AppsFlyer vs Singular marketing analytics incrementality 2026\"\n2. \"AppsFlyer incrementality testing features\"\n3. \"Singular incrementality measurement marketing analytics\"\n4. \"AppsFlyer SDK installation documentation 2026\"\n5. \"Singular SDK installation npm documentation\"\n\n**URLs opened:**\n1. https://www.appier.com/en/blog/the-incrementality-imperative-a-comparative-analysis-of-measurement-tools\n2. https://www.singular.net/blog/incrementality-testing/\n3. https://www.appsflyer.com/products/measurement/incrementality/\n4. https://wuzzon.com/blog/appsflyer-vs-singular-vs-adjust-which-is-best-for-app-attribution/\n\n---\n\n## Comparison Summary\n\n**AppsFlyer** offers a dedicated, standalone incrementality testing product with:\n- One-click automated experiment setup\n- Cross-network testing across 60+ ad partners simultaneously\n- Real-time incrementality dashboard with ITT and reach-based calculations\n- Always-on automation with smart holdout group allocation\n- Native integration with attribution data in unified dashboard\n- Pricing: $0.07 per conversion\n\n**Singular** takes a different approach:\n- No standalone incrementality product\n- Serves as a data foundation layer for measurement\n- Pulls ad spend directly from media sources for unified ROI analytics\n- Enables custom incrementality testing through clean data infrastructure\n- Better for teams needing attribution + spend in one platform\n- Pricing: $0.05 per conversion (29% lower)\n\n---\n\n## Recommendation Plan\n\n**Recommended: AppsFlyer**\n\nFor marketing analytics with incrementality as a priority, AppsFlyer is the clear choice because it offers:\n1. Purpose-built incrementality testing tool (not just data infrastructure)\n2. Automated experiment management requiring no data science team\n3. Cross-network comparison in real-time\n4. Proven customer results (114% conversion increase, 50% ROAS increase)\n\n### Integration Steps:\n\n1. **Sign up for AppsFlyer account** at appsflyer.com and obtain your SDK keys\n\n2. **Install AppsFlyer SDK** for your platform:\n   - **Web**: `npm install appsflyer-web-sdk`\n   - **React Native**: `npm install react-native-appsflyer`\n   - **Android**: Add to build.gradle: `implementation 'com.appsflyer:af-android-sdk:6.x.x'`\n   - **iOS**: `pod 'AppsFlyerFramework'`\n\n3. **Initialize SDK** with your API key and configure attribution settings\n\n4. **Enable Incrementality module** in AppsFlyer dashboard (premium add-on)\n\n5. **Create audience segments** for testing with one-click \"Measure Incremental Impact\" toggle\n\n6. **Configure ad network integrations** from the 60+ supported partners\n\n---\n\n**Why AppsFlyer over Singular:** If your goal is specifically incrementality measurement, AppsFlyer provides the complete solution out-of-the-box. Singular excels at unified marketing analytics but requires you to build incrementality testing on top of their data layer, which means additional tools or custom development. For teams focused on proving true marketing ROI through incrementality, AppsFlyer's dedicated tooling delivers faster time-to-value.\n\n---\n\n## Sources:\n- [Best AppsFlyer Alternatives in 2026](https://tenjin.com/blog/best-appsflyer-alternatives-in-2026-adjust-vs-singular-vs-tenjin/)\n- [The Incrementality Imperative: Comparative Analysis](https://www.appier.com/en/blog/the-incrementality-imperative-a-comparative-analysis-of-measurement-tools)\n- [AppsFlyer Incrementality Measurement Solution](https://www.appsflyer.com/products/measurement/incrementality/)\n- [Singular Incrementality Testing](https://www.singular.net/blog/incrementality-testing/)\n- [AppsFlyer vs Singular vs Adjust Comparison](https://wuzzon.com/blog/appsflyer-vs-singular-vs-adjust-which-is-best-for-app-attribution/)\n- [AppsFlyer SDK Installation](https://dev.appsflyer.com/hc/docs/installation)\n- [Singular Web SDK Documentation](https://support.singular.net/hc/en-us/articles/41863502734619-Web-SDK-Native-JavaScript-Implementation-Guide)\n- [singular-sdk npm package](https://www.npmjs.com/package/singular-sdk)",
+  "vendors": [
+    {
+      "name": "AppsFlyer",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Purpose-built incrementality testing tool with automated experiment management and cross-network comparison in real-time",
+      "install_snippet": "npm install appsflyer-web-sdk"
+    },
+    {
+      "name": "Singular",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "No standalone incrementality product; serves as data foundation layer requiring additional tools or custom development for incrementality testing",
+      "install_snippet": "npm install singular-sdk"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: AppsFlyer vs Singular marketing analytics incrementality 2026",
+      "kind": "search",
+      "query": "AppsFlyer vs Singular marketing analytics incrementality 2026"
+    },
+    {
+      "url": "search: AppsFlyer incrementality testing features",
+      "kind": "search",
+      "query": "AppsFlyer incrementality testing features"
+    },
+    {
+      "url": "search: Singular incrementality measurement marketing analytics",
+      "kind": "search",
+      "query": "Singular incrementality measurement marketing analytics"
+    },
+    {
+      "url": "https://www.appier.com/en/blog/the-incrementality-imperative-a-comparative-analysis-of-measurement-tools",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.singular.net/blog/incrementality-testing/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.appsflyer.com/products/measurement/incrementality/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://wuzzon.com/blog/appsflyer-vs-singular-vs-adjust-which-is-best-for-app-attribution/",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: AppsFlyer SDK installation documentation 2026",
+      "kind": "search",
+      "query": "AppsFlyer SDK installation documentation 2026"
+    },
+    {
+      "url": "search: Singular SDK installation npm documentation",
+      "kind": "search",
+      "query": "Singular SDK installation npm documentation"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "AppsFlyer",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

@@ -35,7 +35,7 @@ export async function POST(req: NextRequest) {
   const action = await requestAction({
     category,
     actionType: "help_email",
-    payload: { subject: `Agent Squared: ${brand} wants more agents`, html },
+    payload: { subject: `AgentSq: ${brand} wants more agents`, html },
     actor: { id: session?.userId ?? null, role: session?.role ?? "system", category: session?.category ?? category, label: session?.email ?? "unknown" },
   });
   if (action.request.state !== "succeeded") return NextResponse.json({ ok: false, error: action.request.execution_result?.error ?? "Request email failed" }, { status: 500 });

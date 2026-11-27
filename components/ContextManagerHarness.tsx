@@ -145,10 +145,13 @@ export default function ContextManagerHarness({
   category,
   brand,
   allowedAgentIds = [],
+  initialPrompt,
 }: {
   category: string;
   brand: string;
   allowedAgentIds?: string[];
+  /** A question to send as soon as the chat opens (from a ?ask= link). */
+  initialPrompt?: string;
 }) {
   const [overlayOpen, setOverlayOpen] = useState<"workspace" | "analytics" | null>(null);
   const [recent, setRecent] = useState<RecentSession[]>([]);
@@ -178,7 +181,7 @@ export default function ContextManagerHarness({
   const [agentLoading, setAgentLoading] = useState(false);
   const [agentSaving, setAgentSaving] = useState(false);
   const [agentError, setAgentError] = useState<string | null>(null);
-  const [pendingPrompt, setPendingPrompt] = useState<string | null>(null);
+  const [pendingPrompt, setPendingPrompt] = useState<string | null>(initialPrompt?.trim() || null);
   const [sheets, setSheets] = useState<SheetItem[]>([]);
   // Mutually exclusive "what is this chat scoped to" - a custom agent
   // persona, or a project. Shown as a dismissible pill above the chatbox;
@@ -1091,7 +1094,7 @@ export default function ContextManagerHarness({
                   className="w-full rounded-md border border-border bg-bg px-2.5 py-1.5 text-sm text-ink outline-none focus:border-accent"
                 >
                   <option value="customer">Only our own team</option>
-                  <option value="agentsq_team">Our team, or the Agent Squared team for us</option>
+                  <option value="agentsq_team">Our team, or the AgentSq team for us</option>
                 </select>
                 <p className="text-[11px] text-muted">A draft can only be pushed after someone with this permission approves it.</p>
               </div>

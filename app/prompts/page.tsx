@@ -84,42 +84,46 @@ export default async function PromptsPage({
                 <TableContainer>
                   <THead>
                     <TR>
-                      <TH className="w-40">Question</TH>
-                      <TH>Prompt</TH>
-                      <TH className="w-52">Phrasing A</TH>
-                      <TH className="w-52">Phrasing B</TH>
-                      <TH className="w-52">Phrasing C</TH>
+                      <TH className="w-36">Question</TH>
+                      <TH>Phrasing A</TH>
+                      <TH>Phrasing B</TH>
+                      <TH>Phrasing C</TH>
                     </TR>
                   </THead>
                   <TBody>
                     {qs.map((q) => {
                       const result = byQuestionMap.get(q.id);
+                      const texts = { a: q.phrasing_a, b: q.phrasing_b, c: q.phrasing_c } as const;
                       return (
                         <TR key={q.id}>
-                          <TD className="font-mono text-xs text-muted">{q.id}</TD>
-                          <TD className="max-w-xs text-xs text-ink" title={q.phrasing_a ?? undefined}>
-                            <span className="line-clamp-2">{q.phrasing_a ?? "-"}</span>
-                          </TD>
+                          <TD className="align-top font-mono text-xs text-muted">{q.id}</TD>
                           {PHRASING_KEYS.map((k) => {
                             const cell = result?.phrasings[k];
-                            if (!cell) {
-                              return (
-                                <TD key={k} className="text-xs text-muted">
-                                  no session
-                                </TD>
-                              );
-                            }
+                            const text = texts[k];
+                            const many = (cell?.n_sessions ?? 1) > 1;
                             return (
-                              <TD key={k}>
-                                <Link
-                                  href={`/sessions/${cell.session_id}?category=${category}`}
-                                  className="block space-y-1 hover:underline"
-                                >
-                                  <div className="truncate text-xs font-medium text-ink">
-                                    {cell.winner ?? "-"}
-                                  </div>
-                                  <RankBadge position={cell.brand_position} />
-                                </Link>
+                              <TD key={k} className="max-w-[260px] align-top">
+                                <div className="mb-1.5 line-clamp-3 text-xs text-ink" title={text ?? undefined}>
+                                  {text ?? "-"}
+                                </div>
+                                {!cell ? (
+                                  <span className="text-xs text-muted">no session</span>
+                                ) : (
+                                  <Link
+                                    href={`/sessions/${cell.session_id}?category=${category}`}
+                                    className="block space-y-1 hover:underline"
+                                  >
+                                    <div className="truncate text-xs font-medium text-ink">{cell.winner ?? "-"}</div>
+                                    {many ? (
+                                      <div className="text-[11px] text-muted">
+                                        top pick in {cell.winner_count}/{cell.n_sessions} sessions · brand first {cell.brand_first_count}/
+                                        {cell.n_sessions}
+                                      </div>
+                                    ) : (
+                                      <RankBadge position={cell.brand_position} />
+                                    )}
+                                  </Link>
+                                )}
                               </TD>
                             );
                           })}

@@ -1,0 +1,251 @@
+import PageHeader from "@/components/PageHeader";
+import ThemeToggle from "@/components/ThemeToggle";
+import { LearnSections, type DocSection } from "@/components/LearnLayout";
+import { getCategory } from "@/lib/queries";
+
+function buildSections(brand: string): DocSection[] {
+  return [
+    {
+      id: "what-is-agentsq",
+      title: "What AgentSq measures",
+      lead: "Whether coding agents name your brand when a developer asks which service to use, and why or why not.",
+      paragraphs: [
+        `When a developer asks a coding agent for a service to use, the agent names one first, and that name becomes the shortlist. AgentSq asks coding agents the same questions your buyers ask, records which vendor each one picks, and keeps every page the agent read on the way. It then turns the gaps into a ranked list of fixes for ${brand}.`,
+        "The product follows one loop: ask, record, diagnose, fix, retest. Every page in the sidebar belongs to one step of that loop.",
+      ],
+      seeHeading: "The loop",
+      see: [
+        "Ask: real buyer questions, each asked three ways, to real coding agents.",
+        "Record: who each agent named, in what order, and every page it opened.",
+        "Diagnose: who wins instead of you, what they read, and where you are missing.",
+        "Fix: a ranked list of changes, each with evidence from the sessions.",
+        "Retest: run the same questions again to see whether the answer moved.",
+      ],
+      links: [{ label: "Open the Overview", href: "/overview" }],
+    },
+    {
+      id: "overview",
+      title: "Start with the Overview",
+      lead: "One page that tells you where you win, where you lose and what to do first.",
+      paragraphs: [
+        "The Overview opens with a short briefing written from your data: a one-line verdict, the scenarios you are winning, the scenarios you need to fix, and the three fixes to start with. Below it, the scoreboard shows how often you were picked first, named behind someone else, or not named at all.",
+        "The diagnosis section explains why you were not picked: who was picked instead, what type of pages the agent read in those answers, and whether it ever opened your own site. Each lost question links straight to the session so you can read the agent's reasoning.",
+      ],
+      seeHeading: "What you will find",
+      see: [
+        "The briefing: verdict, winning scenarios, losing scenarios and the first three fixes.",
+        "The scoreboard: picked first, named at all, not named, split by coding agent.",
+        "The diagnosis: who wins instead of you, what agents read, which questions you lost.",
+        "The top five fixes inline, with a link to the full fix list.",
+        "Visibility detail: the full ranking, scenario by scenario, and the pages read.",
+      ],
+      tryIt: "Read the briefing, then open the diagnosis and click one lost question.",
+      links: [
+        { label: "Open the Overview", href: "/overview" },
+        { label: "Ask: why are we not picked first?", href: "/context-manager", ask: `Why are coding agents not picking ${brand} first, and what should we fix first?` },
+      ],
+    },
+    {
+      id: "key-concepts",
+      title: "Understand the numbers",
+      lead: "Three outcomes, and why small samples need care.",
+      paragraphs: [
+        "Every answer lands in one of three outcomes. Picked first means the agent put you in position one and recommended you. Named, but behind means you appeared, but another vendor ranked higher. Not named means the answer never mentions you.",
+        "Picked first is a recommendation, not an install. AgentSq runs agents in plan mode, so the agent says what it would use and how, but does not execute the plan. The Overview shows how many plans included a concrete install snippet, which is the closest signal to a real install.",
+        "Percentages depend on how many answers sit behind them. With only a handful of answers, one answer moves a figure a lot. The Overview flags small samples and the per-agent table shows how many answers each row has.",
+      ],
+      seeHeading: "Terms",
+      see: [
+        "Session: one question, asked one way, to one agent. It holds the answer, the vendors named and every page read.",
+        "Picked first / Recommended first: position one, framed as the recommendation.",
+        "Named at all (Seen): the brand appears anywhere in the answer.",
+        "Share of voice: your share of all first-place recommendations.",
+        "Fix: a specific change, with evidence, that should move you up.",
+        "Retest: run the same questions again after a change.",
+      ],
+      links: [{ label: "See the scoreboard", href: "/overview#scoreboard" }],
+    },
+    {
+      id: "agents-and-models",
+      title: "Coding agents and AI models",
+      lead: "Two groups of answers, kept separate on purpose.",
+      paragraphs: [
+        "Coding agents are the real products developers use, such as Claude Code, Codex, Gemini CLI and Cursor, each run through its own tooling. AI models are language models prompted to behave like a coding assistant. The first group tells you what developers actually get; the second shows how the underlying models think.",
+        "If your account includes both groups, use the switch at the top of the sidebar to change between them. Every page follows it. The Coding agents and AI models pages show each agent or model on its own.",
+      ],
+      links: [
+        { label: "Open Coding agents", href: "/coding-agents" },
+        { label: "Open AI models", href: "/models" },
+      ],
+    },
+    {
+      id: "competitors",
+      title: "Competitors: who is picked instead",
+      lead: "The vendors that win the answers you lose.",
+      paragraphs: [
+        `Open a competitor to see which questions they win, how often agents name them, and the pages that led agents to them. Comparing a winner's profile with ${brand}'s shows what the agent had to go on.`,
+      ],
+      seeHeading: "What you will find",
+      see: [
+        "A ranking of every tracked vendor by how often it is picked first.",
+        "Per competitor: wins by scenario, sources that mention them, and sessions to read.",
+        "Roles: your brand, competitors, do-it-yourself options and platforms that agents mention.",
+      ],
+      tryIt: "Open the top competitor and compare the sources agents read for them with yours.",
+      links: [
+        { label: "Open Competitors", href: "/competitors" },
+        { label: "Ask: who beats us and where?", href: "/context-manager", ask: "Which questions are we losing, and to whom?" },
+      ],
+    },
+    {
+      id: "sources-and-pages",
+      title: "Sources and Pages: what agents read",
+      lead: "The sites and exact pages behind each recommendation.",
+      paragraphs: [
+        "Sources groups the sites agents opened by type: your own site, rival sites, docs, code hosts, package registries, community sites, comparison articles and more. A source you are missing from is a place where an agent can learn about a rival and not about you.",
+        "Pages goes one level down to the exact URLs fetched most often and who the agent recommended after reading them. The relevant fixes for each page sit beside it.",
+      ],
+      seeHeading: "What you will find",
+      see: [
+        "Share of sessions in which each site was opened.",
+        "A type tag on every site, so you can see where agents look first.",
+        "The pages that most often precede a recommendation of a rival.",
+      ],
+      tryIt: "Open Sources and look at the rival sites to see where competitors are being read.",
+      links: [
+        { label: "Open Sources", href: "/sources" },
+        { label: "Open Pages", href: "/pages" },
+        { label: "Ask: what do agents read before they pick a rival?", href: "/context-manager", ask: "What pages did agents read before they picked a competitor?" },
+      ],
+    },
+    {
+      id: "prompts-and-sessions",
+      title: "Prompts and Sessions: the evidence",
+      lead: "Every question we asked and every answer we got.",
+      paragraphs: [
+        "Prompts lists every buyer question in its three phrasings and shows who won each one. Sessions lists each individual agent run. Open one to read the plan, the vendors named in order, the searches the agent made and the pages it opened.",
+        "When a number on the Overview surprises you, a session is where you check it. Every claim in the product traces back to one.",
+      ],
+      links: [
+        { label: "Open Prompts", href: "/prompts" },
+        { label: "Open Sessions", href: "/sessions" },
+      ],
+    },
+    {
+      id: "fixes",
+      title: "Fix list: what to change",
+      lead: "A ranked list of changes with the evidence behind each.",
+      paragraphs: [
+        "Each fix says what to change, why, which pages agents relied on and what you can expect. Fixes are tagged by where they apply: on your own site, on a rival's listing, on a place you can publish to, or on a listing you control.",
+        "Work them top down. You can mark a fix open, in progress or done, record where it shipped, and choose how it gets done: hand it to a coding agent, run it in your own LLM with the AgentSq Plugin, or ask the AgentSq team to help.",
+      ],
+      seeHeading: "What you will find",
+      see: [
+        "A rank, a title, the action, the reason and the pages behind it.",
+        "A status and a place to record where the change shipped.",
+        "A measured outcome after a retest. Done does not mean improved until a retest says so.",
+      ],
+      tryIt: "Open the first fix, read the evidence, then choose how to carry it out.",
+      links: [
+        { label: "Open the Fix list", href: "/fixes" },
+        { label: "Ask: which fix should we start with?", href: "/context-manager", ask: "Which fix should we start with, and what would it change?" },
+      ],
+    },
+    {
+      id: "after-a-fix",
+      title: "When a fix is done: retest, then find the next one",
+      lead: "Shipping a change is not the finish line. The retest tells you whether it worked.",
+      paragraphs: [
+        "Mark the fix done and record where it shipped. Then start a retest on that fix. AgentSq re-asks only the questions the fix affects and compares the new answers with the ones it recorded before the change. The result is improved, no change or regressed.",
+        "Allow time between shipping and retesting. Agents read the live web, so a new page or listing has to be published and findable before it can change an answer.",
+        "New fixes come from fresh evidence. When new results arrive, the Overview and the fix list update, and the top of the list moves. You can also ask the Context Manager what changed, look at which competitors gained ground, and use Experiments to test a docs rewrite before you publish it.",
+      ],
+      seeHeading: "What to do with each result",
+      see: [
+        "Improved: keep the change and move to the next fix on the list.",
+        "No change: check the page is live and linked, read a session where it still lost, and try a different route for the same fix.",
+        "Regressed: roll the change back and read the sessions to see what the agent made of it.",
+        "Nothing left in the top five: ask the Context Manager for the next gaps, or look for scenarios where you are still named behind a rival.",
+      ],
+      tryIt: "Open a fix you have finished and start its retest.",
+      links: [
+        { label: "Open the Fix list", href: "/fixes" },
+        { label: "Ask: what should we fix next?", href: "/context-manager", ask: "We have completed our top fixes. What should we fix next?" },
+        { label: "Open Experiments", href: "/experiments" },
+      ],
+    },
+    {
+      id: "context-manager",
+      title: "Context Manager: ask in plain English",
+      lead: "A chat that answers from your own sessions and cites them.",
+      paragraphs: [
+        "The Context Manager reads the sessions, mentions and sources behind your numbers and answers questions about them. It cites the sessions it used, so you can open the evidence. The answer follows the group you have selected.",
+        "The empty state shows a visibility radar. Click any vendor on it to ask about them. Each button below sends a ready-made question.",
+      ],
+      seeHeading: "Good first questions",
+      see: [
+        "Which vendor do coding agents recommend first, and where do we rank?",
+        "What sources do agents cite most often when answering?",
+        "What are the top fixes to improve our visibility?",
+      ],
+      links: [
+        { label: "Which vendor is recommended first?", href: "/context-manager", ask: "Which vendor do coding agents recommend first, and where do we rank?" },
+        { label: "What do agents cite?", href: "/context-manager", ask: "What sources do agents cite most often when answering?" },
+        { label: "What are the top fixes?", href: "/context-manager", ask: "What are the top fixes to improve our visibility?" },
+      ],
+    },
+    {
+      id: "sandbox-and-plugin",
+      title: "AgentSq Sandbox and Plugin",
+      lead: "Try the questions yourself, and bring AgentSq into your own tools.",
+      paragraphs: [
+        "The Sandbox gives you this category's buyer questions to paste into your own Claude, ChatGPT or another LLM, so you can compare what you get with what AgentSq recorded.",
+        "The Plugin brings AgentSq into your own ChatGPT or Claude, so you can ask about your data and work on fixes where you already work.",
+      ],
+      links: [
+        { label: "Open the Sandbox", href: "/agentsq-sandbox" },
+        { label: "Open the Plugin guide", href: "/agentsq-plugin" },
+      ],
+    },
+    {
+      id: "experiments",
+      title: "Experiments: test a change",
+      lead: "Check that a change moves the answer before you roll it out.",
+      paragraphs: [
+        "Experiments test versions of your docs and quick-starts with coding agents. Each version gets the same tasks and the same search results, and only the docs differ, so any change in the outcome comes from the docs.",
+        "Use this to compare a rewrite with what you have now before you publish it.",
+      ],
+      links: [{ label: "Open Experiments", href: "/experiments" }],
+    },
+    {
+      id: "routine",
+      title: "Putting it together: a working routine",
+      lead: "A simple loop to run each time new results arrive.",
+      paragraphs: [
+        "Read the briefing on the Overview. Open the diagnosis and one lost session. Take the top fix from the list and carry it out. Record where it shipped. When the next results arrive, retest it, and move on to the next fix.",
+        "If you are ever unsure what to do next, ask the Context Manager. It is built for exactly that.",
+      ],
+      links: [
+        { label: "Start at the Overview", href: "/overview" },
+        { label: "Ask the Context Manager", href: "/context-manager" },
+      ],
+    },
+  ];
+}
+
+export default async function GetStartedPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ category?: string }>;
+}) {
+  const { category = "cloudinary" } = await searchParams;
+  const categoryRow = await getCategory(category);
+  const brand = categoryRow?.brand ?? "your brand";
+
+  return (
+    <div className="p-8">
+      <PageHeader title="Get started" meta={`A guide to AgentSq for ${brand}, from the Overview to experiments.`} right={<ThemeToggle />} />
+      <LearnSections sections={buildSections(brand)} category={category} />
+    </div>
+  );
+}

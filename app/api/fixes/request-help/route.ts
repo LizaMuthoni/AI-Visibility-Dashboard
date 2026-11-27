@@ -1,5 +1,5 @@
 // POST /api/fixes/request-help - Fix list's "Call in the cavalry" button.
-// Lets a client ask the Agent Squared team to step in and handle something
+// Lets a client ask the AgentSq team to step in and handle something
 // outside their own org (e.g. no engineer available to ship a fix).
 // Emails the team inbox - see lib/email.ts.
 import { NextRequest, NextResponse } from "next/server";
@@ -80,7 +80,7 @@ export async function POST(req: NextRequest) {
     fixTitle: fixTitle || null,
     actionType: "help_email",
     payload: {
-      subject: `${urgency === "high" ? "🚨" : "🆘"} Agent Squared: ${brand} needs a rescue (${urgencyLabel})`,
+      subject: `${urgency === "high" ? "🚨" : "🆘"} AgentSq: ${brand} needs a rescue (${urgencyLabel})`,
       html,
       requester_email: session?.email,
       urgency,

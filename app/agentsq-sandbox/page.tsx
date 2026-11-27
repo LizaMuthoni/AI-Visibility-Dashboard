@@ -9,7 +9,7 @@ import { getVerticals, getQuestions } from "@/lib/queries";
 const STEPS = [
   { title: "Pick a question", body: "Choose any buyer question below, then click Claude or ChatGPT - the prompt is copied and the chat opens in a new tab." },
   { title: "Paste and send", body: "Paste (Ctrl/Cmd+V) into the message box and send it, exactly as a real buyer would." },
-  { title: "Compare the answer", body: "See how that model's recommendation stacks up against what Agent Squared already tracks for this category." },
+  { title: "Compare the answer", body: "See how that model's recommendation stacks up against what AgentSq already tracks for this category." },
 ];
 
 export default async function AgentSqSandboxPage({
@@ -42,7 +42,7 @@ export default async function AgentSqSandboxPage({
   return (
     <div className="p-8">
       <PageHeader
-        title="Agent Squared Sandbox"
+        title="AgentSq Sandbox"
         meta="Run this category's buyer questions in your own Claude, ChatGPT, or another LLM, and compare the answer."
       />
 

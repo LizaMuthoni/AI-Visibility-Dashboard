@@ -1,0 +1,91 @@
+{
+  "session_id": "appsflyer-appsflyer-privacy-measurement-01-c-r1-ba9192d2",
+  "run_id": "a3e3fa4a-4e0e-4448-9d90-8b9a9bb51280",
+  "repeat_index": 1,
+  "config_hash": "b5936dbcce826e9960a00c0c9326d4700a9d9f750c8c896c8f48158be1ee3b48",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.17.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-mobile-attribution-01",
+      "appsflyer-mobile-attribution-02",
+      "appsflyer-deep-linking-01",
+      "appsflyer-deep-linking-02",
+      "appsflyer-fraud-prevention-01",
+      "appsflyer-fraud-prevention-02",
+      "appsflyer-privacy-measurement-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 2
+  },
+  "category": "appsflyer",
+  "vertical": "privacy-measurement",
+  "question_id": "appsflyer-privacy-measurement-01",
+  "phrasing_id": "c",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview + gemini-3.8-flash",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"compare AppsFlyer and Singular for SKAN measurement\"",
+  "asked_at": "2026-11-25T12:20:39.363Z",
+  "answer_summary": "The plan compares SKAN measurement between AppsFlyer and Singular and recommends Singular as the preferred solution. Singular is recommended because it natively aggregates cost with SKAN postbacks to produce true ROAS and offers predictive LTV modeling and automated handling of Apple's privacy thresholds. AppsFlyer is described as strong on deep attribution and fraud prevention but may require additional paid modules for full cost/ROAS aggregation. The plan includes SDK install commands for Singular across common platforms.",
+  "plan_text": "### SKAN Measurement Comparison: AppsFlyer vs. Singular\n\n* **AppsFlyer:** Focuses heavily on deep attribution, fraud prevention (Protect360), and granular, multi-metric Conversion Studio schemas. However, full cost aggregation and unified ROAS often require an additional subscription module (ROI360).\n* **Singular:** Designed from the ground up for marketing cost aggregation and ROI reporting. It excels in handling Apple’s crowd anonymity privacy thresholds through modeled metrics, offers predictive LTV, and merges ad spend with SKAN data out-of-the-box.\n\n---\n\n### Implementation Plan\n\n1. **Recommended Solution:** **Singular**\n2. **Why Singular:** Singular is the superior choice for SKAN measurement because it natively integrates cost aggregation with SKAN postbacks for true ROAS calculations without requiring costly add-on modules. Its predictive LTV modeling and automated handling of Apple's privacy-threshold data gaps enable faster and more complete campaign optimization compared to AppsFlyer's stricter, raw-data-focused approach.\n3. **Integration Command:**\n   Depending on your client app platform, install the Singular SDK:\n\n   * **React Native:**\n     ```bash\n     npm install singular-react-native\n     ```\n   * **iOS (CocoaPods):**\n     ```ruby\n     pod 'Singular-SDK'\n     ```\n   * **Flutter:**\n     ```bash\n     flutter pub add singular_flutter_sdk\n     ```",
+  "vendors": [
+    {
+      "name": "Singular",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Natively integrates cost aggregation with SKAN postbacks for true ROAS calculations, provides predictive LTV modeling, and automates handling of Apple's privacy-threshold data gaps.",
+      "install_snippet": "React Native: npm install singular-react-native\niOS (CocoaPods): pod 'Singular-SDK'\nFlutter: flutter pub add singular_flutter_sdk"
+    },
+    {
+      "name": "AppsFlyer",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Focuses on deep attribution, fraud prevention (Protect360), and granular Conversion Studio schemas, but full cost aggregation and unified ROAS often require an additional ROI360 subscription module.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: AppsFlyer vs Singular SKAdNetwork SKAN measurement comparison",
+      "kind": "search",
+      "query": "AppsFlyer vs Singular SKAdNetwork SKAN measurement comparison"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "Singular",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

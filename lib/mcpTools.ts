@@ -117,7 +117,7 @@ export const MCP_TOOLS: McpToolDef[] = [
   {
     name: "ask_agent_squared",
     description:
-      "Ask Agent Squared's own retrieval-augmented assistant a free-form question, grounded in this category's real sessions, metrics, and fix list.",
+      "Ask AgentSq's own retrieval-augmented assistant a free-form question, grounded in this category's real sessions, metrics, and fix list.",
     inputSchema: {
       type: "object",
       properties: { question: { type: "string" } },
@@ -151,7 +151,7 @@ export const MCP_TOOLS: McpToolDef[] = [
   {
     name: "submit_fix_result",
     description:
-      "Report back on a fix you worked on outside Agent Squared. kind=draft stores your draft content as an unapproved version on the fix. kind=implementation records where the change was published (page URL, PR or commit). Nothing is published by this call, and a draft still needs a person's approval in the dashboard.",
+      "Report back on a fix you worked on outside AgentSq. kind=draft stores your draft content as an unapproved version on the fix. kind=implementation records where the change was published (page URL, PR or commit). Nothing is published by this call, and a draft still needs a person's approval in the dashboard.",
     inputSchema: {
       type: "object",
       properties: {
@@ -310,7 +310,7 @@ async function answerWithRag(category: string, question: string): Promise<string
     .filter(Boolean)
     .join("\n");
 
-  const systemPrompt = `You are Agent Squared's retrieval-augmented assistant, being called as a tool from an external LLM client (not the Agent Squared dashboard itself). Answer the question using ONLY the context below. If the context doesn't contain enough information, say so plainly instead of guessing.${
+  const systemPrompt = `You are AgentSq's retrieval-augmented assistant, being called as a tool from an external LLM client (not the AgentSq dashboard itself). Answer the question using ONLY the context below. If the context doesn't contain enough information, say so plainly instead of guessing.${
     preferences && (preferences.tone || preferences.priority_competitors || preferences.notes)
       ? `
 

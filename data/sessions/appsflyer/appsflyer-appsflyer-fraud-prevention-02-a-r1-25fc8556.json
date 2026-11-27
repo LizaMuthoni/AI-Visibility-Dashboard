@@ -1,0 +1,146 @@
+{
+  "session_id": "appsflyer-appsflyer-fraud-prevention-02-a-r1-25fc8556",
+  "run_id": "f98bdb01-fc76-4497-8533-b4d9b59b5e26",
+  "repeat_index": 1,
+  "config_hash": "fde5588aa6d4c59158fc980248172d1441f0214eac87b2e9ba4ced38b5751cef",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.17.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-mobile-attribution-01",
+      "appsflyer-mobile-attribution-02",
+      "appsflyer-deep-linking-01",
+      "appsflyer-deep-linking-02",
+      "appsflyer-fraud-prevention-01",
+      "appsflyer-fraud-prevention-02",
+      "appsflyer-privacy-measurement-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 2
+  },
+  "category": "appsflyer",
+  "vertical": "fraud-prevention",
+  "question_id": "appsflyer-fraud-prevention-02",
+  "phrasing_id": "a",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"best mobile measurement SDK with strong fraud and data integrity protections\"",
+  "asked_at": "2026-11-25T12:10:00.836Z",
+  "answer_summary": "The plan recommends integrating AppsFlyer with its Protect360 product to provide SDK authentication, real-time fraud blocking, post-attribution detection, and custom validation rules. Adjust is mentioned as a credible alternative if enforcing SDK signatures on installs and post-install events is the primary requirement; the plan also outlines installing the AppsFlyer React Native SDK and validating rules against backend records before enabling blocking.",
+  "plan_text": "1. **Choose AppsFlyer with Protect360.** It combines SDK authentication, real-time fraud blocking, post-attribution detection, and custom validation rules for installs and in-app events. Adjust is a credible alternative if enforcing SDK signatures on installs and post-install events is your top priority. [AppsFlyer Protect360 guide](https://support.appsflyer.com/hc/en-us/articles/218254203-Protect360-anti-fraud-guide) · [Adjust signature enforcement](https://dev.adjust.com/en/api/app-automation-api/app-endpoint/)\n2. **Install the AppsFlyer SDK.** Assuming React Native, use `npm install react-native-appsflyer`, then run `npx pod-install` for iOS. For Expo, use `npx expo install react-native-appsflyer` and configure the plugin in your development build. [React Native SDK](https://dev.appsflyer.com/hc/docs/react-native-plugin) · [Expo setup](https://dev.appsflyer.com/hc/docs/rn_expoinstallation)\n3. **Validate the data before enforcing custom rules.** Test installs and key conversion events on iOS and Android. Compare Protect360’s raw fraud reports and reported purchase events against your backend records, then enable blocking once you’ve checked the rules for false positives. [Validation rules](https://support.appsflyer.com/hc/en-us/articles/115004703926-Implement-validation-rules-to-prevent-fraud) · [Raw fraud reports](https://support.appsflyer.com/hc/en-us/articles/360015179337-Protect360-raw-data-reports)",
+  "vendors": [
+    {
+      "name": "AppsFlyer with Protect360",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "It combines SDK authentication, real-time fraud blocking, post-attribution detection, and custom validation rules for installs and in-app events.",
+      "install_snippet": "npm install react-native-appsflyer; npx pod-install (iOS); npx expo install react-native-appsflyer (Expo)"
+    },
+    {
+      "name": "Adjust",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Adjust is a credible alternative if enforcing SDK signatures on installs and post-install events is your top priority.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: site:dev.appsflyer.com react native npm install react-native-appsflyer SDK Protect360 validation rules site:appsflyer.com",
+      "kind": "search",
+      "query": "site:dev.appsflyer.com react native npm install react-native-appsflyer SDK Protect360 validation rules site:appsflyer.com"
+    },
+    {
+      "url": "search: site:dev.adjust.com react native npm install react-native-adjust SDK signature fraud prevention Adjust",
+      "kind": "search",
+      "query": "site:dev.adjust.com react native npm install react-native-adjust SDK signature fraud prevention Adjust"
+    },
+    {
+      "url": "search: site:support.appsflyer.com Protect360 real time post attribution validation rules SDK authentication",
+      "kind": "search",
+      "query": "site:support.appsflyer.com Protect360 real time post attribution validation rules SDK authentication"
+    },
+    {
+      "url": "search: site:dev.appsflyer.com npm install react-native-appsflyer installation",
+      "kind": "search",
+      "query": "site:dev.appsflyer.com npm install react-native-appsflyer installation"
+    },
+    {
+      "url": "search: site:dev.adjust.com react native v5 npm install react-native-adjust fraud prevention suite Adjust",
+      "kind": "search",
+      "query": "site:dev.adjust.com react native v5 npm install react-native-adjust fraud prevention suite Adjust"
+    },
+    {
+      "url": "https://support.appsflyer.com/hc/en-us/articles/218254203-Protect360-anti-fraud-guide",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://dev.adjust.com/en/api/app-automation-api/app-endpoint/",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://dev.appsflyer.com/hc/docs/react-native-plugin",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://dev.appsflyer.com/hc/docs/rn_expoinstallation",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://support.appsflyer.com/hc/en-us/articles/115004703926-Implement-validation-rules-to-prevent-fraud",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://support.appsflyer.com/hc/en-us/articles/360015179337-Protect360-raw-data-reports",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "AppsFlyer with Protect360",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

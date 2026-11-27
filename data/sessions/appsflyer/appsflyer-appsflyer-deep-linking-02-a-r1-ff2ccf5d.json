@@ -1,0 +1,113 @@
+{
+  "session_id": "appsflyer-appsflyer-deep-linking-02-a-r1-ff2ccf5d",
+  "run_id": "f98bdb01-fc76-4497-8533-b4d9b59b5e26",
+  "repeat_index": 1,
+  "config_hash": "fde5588aa6d4c59158fc980248172d1441f0214eac87b2e9ba4ced38b5751cef",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.17.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-mobile-attribution-01",
+      "appsflyer-mobile-attribution-02",
+      "appsflyer-deep-linking-01",
+      "appsflyer-deep-linking-02",
+      "appsflyer-fraud-prevention-01",
+      "appsflyer-fraud-prevention-02",
+      "appsflyer-privacy-measurement-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 2
+  },
+  "category": "appsflyer",
+  "vertical": "deep-linking",
+  "question_id": "appsflyer-deep-linking-02",
+  "phrasing_id": "a",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"best tool for re-engagement links that bring users back into a mobile app\"",
+  "asked_at": "2026-11-25T12:05:43.538Z",
+  "answer_summary": "The plan recommends using Branch Links for win-back campaigns because a single HTTPS link can open the correct screen on iOS/Android and fallback to a website or the app store when the app is missing. It describes installing the Branch SDK for React Native/Expo and piloting one campaign. AppsFlyer OneLink is mentioned as the closest alternative if you already use AppsFlyer for attribution.",
+  "plan_text": "1. **Use Branch Links.** I’d pick Branch for win-back campaigns because one HTTPS link can open the relevant screen on iOS or Android and fall back to your website or the app store when the app is missing. If you already use AppsFlyer for attribution, OneLink is the closest alternative. [Branch integration guide](https://help.branch.io/developer-hub/react-native-basic-integration), [AppsFlyer OneLink guide](https://support.appsflyer.com/hc/en-us/articles/115005248543-OneLink-guide)\n2. **Install the SDK and configure the link domain.** Assuming React Native, run `npm install react-native-branch`. For Expo, use `npx expo install react-native-branch` and follow Branch’s Expo plugin setup. Configure iOS Universal Links and Android App Links, then map the link payload to the intended screen. [React Native setup](https://help.branch.io/developer-hub/react-native-basic-integration), [Expo setup](https://help.branch.io/developer-hub/react-native-expo-integration)\n3. **Pilot one campaign.** Send a test link through your actual email or SMS provider. Verify on both platforms that it opens the intended screen with the app installed, lands on the configured fallback without it, and records the campaign open.",
+  "vendors": [
+    {
+      "name": "Branch",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "one HTTPS link can open the relevant screen on iOS or Android and fall back to your website or the app store when the app is missing.",
+      "install_snippet": "npm install react-native-branch ; npx expo install react-native-branch"
+    },
+    {
+      "name": "AppsFlyer OneLink",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "closest alternative if you already use AppsFlyer for attribution.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: Branch Expo React Native react-native-branch npm install deep links re engagement official",
+      "kind": "search",
+      "query": "Branch Expo React Native react-native-branch npm install deep links re engagement official"
+    },
+    {
+      "url": "search: AppsFlyer OneLink re engagement deep linking official Firebase Dynamic Links shutdown",
+      "kind": "search",
+      "query": "AppsFlyer OneLink re engagement deep linking official Firebase Dynamic Links shutdown"
+    },
+    {
+      "url": "https://help.branch.io/developer-hub/react-native-basic-integration",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://support.appsflyer.com/hc/en-us/articles/115005248543-OneLink-guide",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://help.branch.io/developer-hub/react-native-expo-integration",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "Branch",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

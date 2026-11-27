@@ -12,6 +12,15 @@ const TAG_COLORS: Record<string, string> = {
   standard: "var(--k-chart-seen)",
   news: "var(--k-chart-seen)",
   diy: "var(--k-chart-seen)",
+  "code-host": "#4f7cff",
+  "package-registry": "#8b5cf6",
+  docs: "#0ea5a4",
+  community: "#f59e0b",
+  "open-source": "#22a06b",
+  comparison: "#ec6f8b",
+  blog: "#a3a3a3",
+  video: "#ef4444",
+  vendor: "#94a3b8",
   unclassified: "var(--k-border)",
 };
 

@@ -2,18 +2,24 @@
 // for the Overview/Analytics trend chart.
 import { NextRequest, NextResponse } from "next/server";
 import { getMetricsSnapshots } from "@/lib/supabase";
-import { requireCategory, authErrorResponse } from "@/lib/auth/session";
+import { requireSession, resolveCategory, authErrorResponse } from "@/lib/auth/session";
+import { availableGroups } from "@/lib/agentGroup";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
   let category: string;
+  let seesBothGroups: boolean;
   try {
-    category = await requireCategory(req.nextUrl.searchParams.get("category"));
+    const session = await requireSession();
+    category = resolveCategory(session, req.nextUrl.searchParams.get("category"));
+    seesBothGroups = availableGroups(session).length === 2;
   } catch (err) {
     const auth = authErrorResponse(err);
     return NextResponse.json(auth?.body ?? { ok: false, error: "Unexpected error" }, { status: auth?.status ?? 500 });
   }
+  // Snapshots are recorded across all agents, so a client limited to one group must not see them.
+  if (!seesBothGroups) return NextResponse.json({ ok: true, snapshots: [] });
   try {
     const snapshots = await getMetricsSnapshots(category);
     return NextResponse.json({ ok: true, snapshots });

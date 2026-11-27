@@ -12,7 +12,7 @@ export default async function AdminTeamPage() {
     <div className="p-8">
       <PageHeader
         title="Management"
-        meta="The internal team roster - who has access to manage Agent Squared and their role."
+        meta="The internal team roster - who has access to manage AgentSq and their role."
       />
       <div className="mt-6">
         <AdminTeamTable />

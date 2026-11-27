@@ -5,6 +5,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCategory, getEntities, getSessionsForContext, getFixes } from "@/lib/queries";
 import { getOverview, getAgents, getVisibility, getSources } from "@/lib/metrics";
+import { currentGroup } from "@/lib/agentGroupServer";
+import { GROUP_LABELS } from "@/lib/agentGroup";
+import { getAgentTier, type AgentTier } from "@/lib/agents";
 import { getEnv } from "@/lib/env";
 import { getOpenRouterClientForCategory, DEFAULT_OPENROUTER_MODEL, OPENROUTER_MODELS } from "@/lib/openrouter";
 import { requireCategory, authErrorResponse, requireSession } from "@/lib/auth/session";
@@ -100,8 +103,9 @@ async function getPreferences(category: string): Promise<{ tone: string | null; 
 /** Naive keyword-overlap retrieval - scores each session by how many of the
  *  question's keywords appear in its prompt/answer/vendor names, no vector
  *  index required given the small per-category session counts. */
-function retrieveRelevantSessions(category: string, question: string, limit = 8) {
-  return getSessionsForContext(category).then((sessions) => {
+function retrieveRelevantSessions(category: string, question: string, group?: AgentTier, limit = 8) {
+  return getSessionsForContext(category).then((all) => {
+    const sessions = group ? all.filter((s) => getAgentTier(s.agent) === group) : all;
     const keywords = keywordsOf(question);
     if (keywords.length === 0) return sessions.slice(0, limit);
 
@@ -163,6 +167,8 @@ export async function POST(req: NextRequest) {
   let category: string;
   let actionActor: ActionActor;
   let assistantRequest = false;
+  // Set for browser sessions only: answers follow the Coding agents / AI models switch. Token clients stay pooled.
+  let dataGroup: AgentTier | undefined;
   const bearer = req.headers.get("authorization")?.match(/^Bearer\s+(.+)$/i)?.[1];
   if (bearer) {
     // VS Code (or any HTTP client) authenticating with a personal access
@@ -181,6 +187,7 @@ export async function POST(req: NextRequest) {
       category = await requireCategory(requestedCategory);
       const session = await requireSession();
       actionActor = { id: session.userId, role: session.role, category: session.category, label: session.email };
+      dataGroup = await currentGroup();
     } catch (err) {
       const auth = authErrorResponse(err);
       return NextResponse.json(auth?.body ?? { ok: false, error: "Unexpected error" }, { status: auth?.status ?? 500 });
@@ -298,11 +305,11 @@ export async function POST(req: NextRequest) {
 
   const [entities, relevant, overview, agentBreakdown, visibilityFull, sourcesFull, fixesFull, activeAgent, preferences] = await Promise.all([
     getEntities(category),
-    retrieveRelevantSessions(category, message),
-    getOverview(category),
-    getAgents(category),
-    getVisibility(category),
-    getSources(category),
+    retrieveRelevantSessions(category, message, dataGroup),
+    getOverview(category, dataGroup),
+    getAgents(category).then((a) => (dataGroup ? a.filter((x) => getAgentTier(x.agent) === dataGroup) : a)),
+    getVisibility(category, dataGroup),
+    getSources(category, dataGroup),
     getFixes(category),
     getActiveAgent(category, agentId),
     getPreferences(category),
@@ -313,6 +320,7 @@ export async function POST(req: NextRequest) {
 
   const contextBlock = [
     `Category: ${categoryRow.brand} (${categoryRow.brand_domain})`,
+    dataGroup ? `Data scope: ${GROUP_LABELS[dataGroup]} only (the group the user is viewing).` : "",
     `Tracked vendors: ${entities.map((e) => `${e.name}${e.role === "brand" ? " (your brand)" : ""}`).join(", ")}`,
     "",
     overview
@@ -343,7 +351,7 @@ export async function POST(req: NextRequest) {
     .filter(Boolean)
     .join("\n");
 
-  const systemPrompt = `You are Context Manager, a retrieval-augmented assistant embedded in the Agent Squared dashboard. Answer the user's question using ONLY the context below, which spans the Overview, Agents, Prompts, Competitors, Sources, Pages, Fix list, and Sessions views for this category. When you use information from one of the numbered sessions in the "Relevant sessions" list below, cite it inline with its number in square brackets, e.g. "Cloudinary wins this question [2]." If the context doesn't contain enough information to answer, say so plainly instead of guessing.${activeAgent ? `
+  const systemPrompt = `You are Context Manager, a retrieval-augmented assistant embedded in the AgentSq dashboard. Answer the user's question using ONLY the context below, which spans the Overview, Agents, Prompts, Competitors, Sources, Pages, Fix list, and Sessions views for this category. When you use information from one of the numbered sessions in the "Relevant sessions" list below, cite it inline with its number in square brackets, e.g. "Cloudinary wins this question [2]." If the context doesn't contain enough information to answer, say so plainly instead of guessing.${activeAgent ? `
 
 You are currently acting as the custom agent "${activeAgent.name}" - follow these additional instructions on top of the rules above:
 ${activeAgent.persona}` : ""}${preferences && (preferences.tone || preferences.priority_competitors || preferences.notes) ? `

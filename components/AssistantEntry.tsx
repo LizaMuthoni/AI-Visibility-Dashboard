@@ -17,14 +17,14 @@ interface AssistantEntryProps {
 function buildPrompt(category: string, fix: AssistantEntryProps["fix"], topic: string | undefined): string {
   if (fix) {
     return [
-      `Use the Agent Squared tools for the "${category}" category.`,
+      `Use the AgentSq tools for the "${category}" category.`,
       `1. Call get_fix_handoff with fixId "${fix.fixId}" (${fix.title}) to get the evidence and completion criteria.`,
       `2. Propose the change and return it with submit_fix_result (fixId "${fix.fixId}").`,
       `3. Report progress with update_fix_status (fixId "${fix.fixId}") and include the URL, PR or commit once the change is live.`,
     ].join("\n");
   }
   return [
-    `Use the Agent Squared tools for the "${category}" category.`,
+    `Use the AgentSq tools for the "${category}" category.`,
     `I am looking at ${topic ?? "this view"}. Start with get_visibility_overview and list_fixes, explain what stands out, and tell me which fix to work on first.`,
     `When I pick one, call get_fix_handoff with its fixId.`,
   ].join("\n");

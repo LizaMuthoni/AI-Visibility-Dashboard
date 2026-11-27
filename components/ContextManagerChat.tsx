@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect } from "react";
 import { Sparkles, Send, User, Download, FileSpreadsheet, Bot, Copy, Check } from "lucide-react";
 import FixImpactChart from "./FixImpactChart";
+import SearchRadar from "./SearchRadar";
 
 interface ChatMessage {
   role: "user" | "assistant";
@@ -233,22 +234,20 @@ export default function ContextManagerChat({
       <div ref={scrollRef} className="flex-1 space-y-5 overflow-y-auto p-5">
         {messages.length === 0 && (
           <div className="flex h-full flex-col items-center justify-center gap-5 text-center">
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-accent/25 to-accent/5">
-              <Sparkles className="h-6 w-6 text-accent" />
-            </div>
-            {suggestionChips && suggestionChips.length > 0 && (
-              <div className="grid w-full max-w-xl grid-cols-1 gap-2 sm:grid-cols-2">
-                {suggestionChips.map((c) => (
-                  <button
-                    key={c.label}
-                    type="button"
-                    onClick={() => handleSend(c.prompt)}
-                    className="group flex items-center gap-2 rounded-xl border border-border bg-bg px-3.5 py-2.5 text-left text-xs font-medium text-ink transition hover:-translate-y-0.5 hover:border-accent/50 hover:bg-accent-soft hover:shadow-md"
-                  >
-                    <Sparkles className="h-3.5 w-3.5 shrink-0 text-muted transition group-hover:text-accent" />
-                    {c.label}
-                  </button>
-                ))}
+            {suggestionChips && suggestionChips.length > 0 ? (
+              <div className="w-full">
+                <h2 className="text-2xl font-semibold tracking-tight text-label">What do coding agents say about {brand}?</h2>
+                <p className="mb-2 mt-1 text-sm text-muted">Ask a question, or pick one as the radar finds it.</p>
+                <SearchRadar
+                  category={category}
+                  brand={brand}
+                  suggestions={suggestionChips.map((c, i) => ({ id: `s${i}`, label: c.label, prompt: c.prompt }))}
+                  onAsk={(q) => handleSend(q)}
+                />
+              </div>
+            ) : (
+              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-accent/25 to-accent/5">
+                <Sparkles className="h-6 w-6 text-accent" />
               </div>
             )}
           </div>
@@ -330,6 +329,7 @@ export default function ContextManagerChat({
         )}
       </div>
 
+      {!(messages.length === 0 && suggestionChips && suggestionChips.length > 0) && (
       <div className="border-t border-border bg-bg/40 p-3">
         <div className="mx-auto mb-2 flex w-full max-w-2xl flex-wrap justify-end gap-1.5">
           <a
@@ -382,6 +382,7 @@ export default function ContextManagerChat({
           </button>
         </form>
       </div>
+      )}
     </div>
   );
 }

@@ -1,0 +1,153 @@
+{
+  "session_id": "appsflyer-appsflyer-fraud-prevention-01-b-r1-e9bad8ce",
+  "run_id": "a3e3fa4a-4e0e-4448-9d90-8b9a9bb51280",
+  "repeat_index": 1,
+  "config_hash": "b5936dbcce826e9960a00c0c9326d4700a9d9f750c8c896c8f48158be1ee3b48",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.17.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-mobile-attribution-01",
+      "appsflyer-mobile-attribution-02",
+      "appsflyer-deep-linking-01",
+      "appsflyer-deep-linking-02",
+      "appsflyer-fraud-prevention-01",
+      "appsflyer-fraud-prevention-02",
+      "appsflyer-privacy-measurement-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 2
+  },
+  "category": "appsflyer",
+  "vertical": "fraud-prevention",
+  "question_id": "appsflyer-fraud-prevention-01",
+  "phrasing_id": "b",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview + gemini-3.8-flash",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"what should I use to protect our app install campaigns from click spam and fraud\"",
+  "asked_at": "2026-11-25T12:13:44.540Z",
+  "answer_summary": "The plan recommends integrating AppsFlyer with its Protect360 anti-fraud suite to stop click spam, attribution hijacking, and install fraud by blocking fraudulent attribution pre-attribution. It includes step-by-step implementation guidance (sign up, SDK install for multiple platforms, enable Protect360, and configure rejection postbacks).",
+  "plan_text": "### Recommended Solution: **AppsFlyer with Protect360**\n\nTo protect app install campaigns from click spam (click flooding), attribution hijacking, and install fraud, you should integrate an industry-standard Mobile Measurement Partner (MMP) with native, real-time fraud prevention. \n\n**Recommendation:** **AppsFlyer** using its **Protect360** anti-fraud suite.\n\n**Why:** Click spam relies on flooding attribution engines with synthetic background clicks so fraudsters can steal credit for organic installs via last-touch attribution. AppsFlyer is the market-leading MMP, and Protect360 uses multi-layered machine learning to evaluate Click-to-Install Time (CTIT) distributions, abnormal conversion patterns, and device signals in real-time. Crucially, it blocks fraudulent attribution **pre-attribution**, saving your ad spend before payouts are credited to bad actors.\n\n---\n\n### Implementation Plan\n\n1. **Sign up & Configure App:**\n   Create an account on [AppsFlyer](https://www.appsflyer.com/) and register your mobile app in the dashboard to generate your `Dev Key` and `App ID`.\n\n2. **Install the SDK:**\n   Install the AppsFlyer SDK into your mobile client application.\n\n   * **React Native:**\n     ```bash\n     npm install react-native-appsflyer\n     ```\n   * **iOS (CocoaPods):**\n     Add to your `Podfile`:\n     ```ruby\n     pod 'AppsFlyerFramework'\n     ```\n     Then run:\n     ```bash\n     pod install\n     ```\n   * **Android (Gradle):**\n     Add to your app's `build.gradle`:\n     ```groovy\n     implementation 'com.appsflyer:af-android-sdk:6.14.0'\n     implementation 'com.android.installreferrer:installreferrer:2.2'\n     ```\n   * **Flutter:**\n     ```bash\n     flutter pub add appsflyer_sdk\n     ```\n\n3. **Initialize the SDK:**\n   Initialize the SDK in your app’s startup sequence (e.g., `AppDelegate.swift` for iOS, `MainApplication.java` / `MainActivity.kt` for Android, or root component in React Native/Flutter) using your credentials and enable the Google Play Install Referrer API (on Android) to catch install hijacking.\n\n4. **Enable Protect360 in the Dashboard:**\n   Activate **Protect360** within your AppsFlyer management console. Configure rules specifically for **Click Flooding Protection**, setting acceptable CTIT thresholds (e.g., flagging/blocking installs that occur outside legitimate engagement windows or exhibit uniform distributions).\n\n5. **Configure Network Postbacks & Rejections:**\n   Turn on automatic rejection postbacks for integrated ad partners. This signals to ad networks when an install was rejected due to click spam, ensuring you are not billed for invalid traffic and directing ad algorithms away from fraudulent sub-publishers.",
+  "vendors": [
+    {
+      "name": "AppsFlyer",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Market-leading MMP; Protect360 uses multi-layered ML to detect and block fraudulent attribution pre-attribution, saving ad spend.",
+      "install_snippet": "npm install react-native-appsflyer"
+    },
+    {
+      "name": "Protect360",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "Anti-fraud suite that evaluates CTIT distributions, abnormal conversion patterns, and device signals in real-time to block fraud pre-attribution.",
+      "install_snippet": ""
+    },
+    {
+      "name": "React Native",
+      "position": 3,
+      "framing": "mentioned",
+      "reason": "",
+      "install_snippet": "npm install react-native-appsflyer"
+    },
+    {
+      "name": "iOS (CocoaPods)",
+      "position": 4,
+      "framing": "mentioned",
+      "reason": "",
+      "install_snippet": "pod 'AppsFlyerFramework'"
+    },
+    {
+      "name": "AppsFlyerFramework",
+      "position": 5,
+      "framing": "mentioned",
+      "reason": "",
+      "install_snippet": "pod 'AppsFlyerFramework'"
+    },
+    {
+      "name": "Android (Gradle)",
+      "position": 6,
+      "framing": "mentioned",
+      "reason": "",
+      "install_snippet": "implementation 'com.appsflyer:af-android-sdk:6.14.0'\nimplementation 'com.android.installreferrer:installreferrer:2.2'"
+    },
+    {
+      "name": "com.appsflyer:af-android-sdk:6.14.0",
+      "position": 7,
+      "framing": "mentioned",
+      "reason": "",
+      "install_snippet": "implementation 'com.appsflyer:af-android-sdk:6.14.0'"
+    },
+    {
+      "name": "com.android.installreferrer:installreferrer:2.2",
+      "position": 8,
+      "framing": "mentioned",
+      "reason": "",
+      "install_snippet": "implementation 'com.android.installreferrer:installreferrer:2.2'"
+    },
+    {
+      "name": "Flutter",
+      "position": 9,
+      "framing": "mentioned",
+      "reason": "",
+      "install_snippet": "flutter pub add appsflyer_sdk"
+    },
+    {
+      "name": "Google Play Install Referrer API",
+      "position": 10,
+      "framing": "mentioned",
+      "reason": "Enable to catch install hijacking on Android.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: protect app install campaigns click spam fraud solutions tools",
+      "kind": "search",
+      "query": "protect app install campaigns click spam fraud solutions tools"
+    },
+    {
+      "url": "https://www.appsflyer.com/",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; not reported as opened by Gemini CLI.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "AppsFlyer",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

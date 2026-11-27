@@ -83,7 +83,7 @@ export async function buildFixHandoff(category: string, fixTitle: string): Promi
   if (prefs?.publishing_constraints) context.push(`Publishing constraints (hard rules): ${prefs.publishing_constraints}`);
   const approvalLine =
     prefs?.approval_mode === "agentsq_team"
-      ? "Drafts need approval from the customer's team or the Agent Squared team before publishing."
+      ? "Drafts need approval from the customer's team or the AgentSq team before publishing."
       : "Drafts need approval from the customer's own team before publishing.";
 
   const sources = fix.model_urls.map((u) => `- ${u.url}${u.note ? ` - ${u.note}` : ""}`);
@@ -91,7 +91,7 @@ export async function buildFixHandoff(category: string, fixTitle: string): Promi
   const linkedQuestions = fix.linked_question_ids.length;
 
   const markdown = [
-    `# Agent Squared fix handoff: ${fix.title}`,
+    `# AgentSq fix handoff: ${fix.title}`,
     "",
     `Fix ID: \`${fixRef}\` (stable: it does not change when the fix is edited or a new study arrives)`,
     `Brand: ${brand}  |  Category: ${category}${fix.placement ? `  |  ${PLACEMENT_LABELS[fix.placement]}` : ""}`,
@@ -122,13 +122,13 @@ export async function buildFixHandoff(category: string, fixTitle: string): Promi
     "- The change matches the intended change above and breaks none of the constraints.",
     "- A person has approved the final text before it is published.",
     "- You report where it was published (page URL, PR or commit) back against the fix reference.",
-    `- Agent Squared re-runs the study${linkedQuestions > 0 ? ` for the ${linkedQuestions} linked buyer question(s)` : ""} and compares brand visibility with the baseline.`,
+    `- AgentSq re-runs the study${linkedQuestions > 0 ? ` for the ${linkedQuestions} linked buyer question(s)` : ""} and compares brand visibility with the baseline.`,
     "",
     "## Report back",
-    `Use the Agent Squared MCP tool \`submit_fix_result\` with fixId \`${fixRef}\`:`,
+    `Use the AgentSq MCP tool \`submit_fix_result\` with fixId \`${fixRef}\`:`,
     "- kind: draft, with the content you produced; or",
     "- kind: implementation, with the page URL, PR or commit and a short note.",
-    "If you are not connected to Agent Squared, paste the draft into the fix's Draft tab or record the implementation there.",
+    "If you are not connected to AgentSq, paste the draft into the fix's Draft tab or record the implementation there.",
   ].join("\n");
 
   return { fixRef, title: fix.title, markdown };

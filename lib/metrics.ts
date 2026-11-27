@@ -47,6 +47,10 @@ export interface QuestionPhrasingResult {
   session_id: string;
   winner: string | null;
   brand_position: number | null;
+  /** Sessions behind this cell; absent on metrics written before sessions were summarised. */
+  n_sessions?: number;
+  winner_count?: number;
+  brand_first_count?: number;
 }
 
 export interface VisibilityByQuestion {

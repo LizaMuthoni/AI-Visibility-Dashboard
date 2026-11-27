@@ -7,8 +7,45 @@ const TAG_STYLES: Record<string, string> = {
   standard: "bg-bg text-muted border-border",
   news: "bg-bg text-muted border-border",
   diy: "bg-bg text-muted border-border",
+  "code-host": "bg-info-soft text-info-ink border-border",
+  "package-registry": "bg-info-soft text-info-ink border-border",
+  docs: "bg-info-soft text-info-ink border-border",
+  community: "bg-info-soft text-info-ink border-border",
+  "open-source": "bg-info-soft text-info-ink border-border",
+  comparison: "bg-neutral-soft text-muted border-border",
+  blog: "bg-neutral-soft text-muted border-border",
+  video: "bg-neutral-soft text-muted border-border",
+  vendor: "bg-neutral-soft text-muted border-border",
   unclassified: "bg-transparent text-muted border-border",
 };
+
+/** Display order on the Sources page: your/rival first, then developer sources, then the rest. */
+export const TAG_ORDER = [
+  "yours",
+  "rival",
+  "your-listing",
+  "publish-here",
+  "request-mention",
+  "diy",
+  "code-host",
+  "package-registry",
+  "docs",
+  "community",
+  "open-source",
+  "comparison",
+  "blog",
+  "video",
+  "news",
+  "standard",
+  "vendor",
+  "unclassified",
+];
+
+export function compareTags(a: string, b: string): number {
+  const ia = TAG_ORDER.indexOf(a);
+  const ib = TAG_ORDER.indexOf(b);
+  return (ia === -1 ? TAG_ORDER.length : ia) - (ib === -1 ? TAG_ORDER.length : ib) || a.localeCompare(b);
+}
 
 export const TAG_LABELS: Record<string, string> = {
   yours: "Yours",
@@ -19,6 +56,15 @@ export const TAG_LABELS: Record<string, string> = {
   standard: "Standard",
   news: "News",
   diy: "DIY",
+  "code-host": "Code hosts",
+  "package-registry": "Package registries",
+  docs: "Docs & references",
+  community: "Q&A & community",
+  "open-source": "Open-source projects",
+  comparison: "Comparison & reviews",
+  blog: "Blogs & newsletters",
+  video: "Video",
+  vendor: "Vendor & product sites",
   unclassified: "Unclassified",
 };
 

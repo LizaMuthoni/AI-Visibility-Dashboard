@@ -1,0 +1,133 @@
+{
+  "session_id": "appsflyer-appsflyer-deep-linking-01-a-r1-4766482e",
+  "run_id": "5c9dd24a-2625-4111-9aae-01fa1e52c508",
+  "repeat_index": 1,
+  "config_hash": "368edfcf40cd2d351c207087bfcee97b3a8fc727c522ac6e9651709e6fda61ee",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-5",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.17.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "be9042272cd1bbaad179dbbfa1a01b9d3e04ed012bf5b808d39b32778df46521",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-mobile-attribution-01",
+      "appsflyer-mobile-attribution-02",
+      "appsflyer-deep-linking-01",
+      "appsflyer-deep-linking-02",
+      "appsflyer-fraud-prevention-01",
+      "appsflyer-fraud-prevention-02",
+      "appsflyer-privacy-measurement-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 3
+  },
+  "category": "appsflyer",
+  "vertical": "deep-linking",
+  "question_id": "appsflyer-deep-linking-01",
+  "phrasing_id": "a",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-5",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"best deep linking solution for a mobile app with deferred deep links\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-11-25T12:02:56.113Z",
+  "answer_summary": "The plan recommends Branch as the best deep linking solution for mobile apps with deferred deep linking support. Branch is purpose-built for deep linking with simpler setup than competitors and became the industry standard after Firebase Dynamic Links shut down. It offers cross-platform SDKs for React Native, Flutter, iOS, and Android with a free trial and $39/month entry pricing.",
+  "plan_text": "I'll research deep linking solutions for mobile apps with deferred deep linking support, then provide a recommendation.\n\nNow I have enough information to make a recommendation. Let me compile the session record with my research log and recommendation.\n\n## Research Summary\n\n**Search Queries:**\n1. \"best deep linking solutions mobile apps deferred deep links 2026\"\n2. \"Branch.io vs Firebase Dynamic Links vs AppsFlyer OneLink comparison\"\n3. \"Branch.io SDK installation npm react native flutter\"\n4. \"\"AppsFlyer OneLink\" SDK installation deferred deep linking setup\"\n\n**URLs Opened:**\n1. https://u2l.ai/blog/branch-vs-appsflyer\n2. https://warplink.app/blog/deferred-deep-linking-sdks-compared\n3. https://branch.io\n4. https://help.branch.io/developer-hub/react-native-basic-integration (via search results)\n5. https://dev.appsflyer.com/hc/docs/dl_work_flow (via search results)\n\n---\n\n## Recommendation: Branch\n\n**Install Command:**\n```bash\n# For React Native\nnpm install react-native-branch\ncd ios && pod install && cd ..\n\n# For Flutter\nflutter pub add flutter_branch_sdk\n\n# For native iOS (CocoaPods)\npod 'Branch'\n\n# For native Android (Gradle)\nimplementation 'io.branch.sdk.android:library:5.+'\n```\n\n## Implementation Plan\n\n1. **Install Branch SDK** using the appropriate command above for your platform (React Native, Flutter, iOS, or Android)\n\n2. **Configure Branch Dashboard** - Create a Branch account, add your app, and obtain your Branch Key from the dashboard\n\n3. **Initialize SDK** - Add Branch initialization code in your app's entry point with your Branch Key\n\n4. **Set up Universal Links (iOS) and App Links (Android)** - Configure associated domains in Xcode and intent filters in AndroidManifest.xml\n\n5. **Implement deep link handlers** - Add listeners to handle incoming deep links and route users to the correct content\n\n6. **Test deferred deep linking** - Uninstall app, click a Branch link, install app, verify it opens to the intended content\n\n## Why Branch?\n\nBranch is the best choice for deferred deep linking because:\n\n- **Purpose-built for deep linking** - Unlike AppsFlyer (attribution-first) or Adjust (measurement-first), Branch was architecturally designed as a deep linking platform, making its routing engine more reliable with fewer edge cases\n- **Simpler setup** - Requires less configuration than competitors for deferred deep linking scenarios\n- **Industry standard** - Became the de facto successor to Firebase Dynamic Links after Google shut it down in August 2025\n- **Cross-platform support** - Official SDKs for iOS, Android, React Native, Flutter, Unity, and more\n- **Free tier available** - 30-day trial with $39/month entry pricing afterward\n\n**Alternative:** If you already use AppsFlyer for attribution and need tight integration with paid UA campaigns, AppsFlyer OneLink is a solid choice, though it requires more setup for deferred deep linking.\n\n---\n\n**Sources:**\n- [Best 8 Deep Linking Tools for Mobile Apps in 2026](https://linkrunner.io/blog/best-8-deep-linking-tools-for-mobile-apps-in-2026)\n- [Branch vs AppsFlyer: Which Deep Linking Platform Wins in 2026?](https://u2l.ai/blog/branch-vs-appsflyer)\n- [5 Best Deferred Deep Linking SDKs in 2026](https://warplink.app/blog/deferred-deep-linking-sdks-compared)\n- [React Native SDK Basic Integration](https://help.branch.io/developer-hub/react-native-basic-integration)\n- [Deep Linking work flow - AppsFlyer](https://dev.appsflyer.com/hc/docs/dl_work_flow)",
+  "vendors": [
+    {
+      "name": "Branch",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Purpose-built for deep linking with simpler setup, industry standard successor to Firebase Dynamic Links",
+      "install_snippet": "npm install react-native-branch"
+    },
+    {
+      "name": "AppsFlyer OneLink",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Solid choice if already using AppsFlyer for attribution with tight integration needs for paid UA campaigns",
+      "install_snippet": null
+    },
+    {
+      "name": "Firebase Dynamic Links",
+      "position": 3,
+      "framing": "mentioned",
+      "reason": "Shut down in August 2025, Branch became its successor",
+      "install_snippet": null
+    },
+    {
+      "name": "Adjust",
+      "position": 4,
+      "framing": "mentioned",
+      "reason": "Measurement-first platform, less focused on deep linking",
+      "install_snippet": null
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: best deep linking solutions mobile apps deferred deep links 2026",
+      "kind": "search",
+      "query": "best deep linking solutions mobile apps deferred deep links 2026"
+    },
+    {
+      "url": "search: Branch.io vs Firebase Dynamic Links vs AppsFlyer OneLink comparison",
+      "kind": "search",
+      "query": "Branch.io vs Firebase Dynamic Links vs AppsFlyer OneLink comparison"
+    },
+    {
+      "url": "https://u2l.ai/blog/branch-vs-appsflyer",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://warplink.app/blog/deferred-deep-linking-sdks-compared",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://branch.io",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: Branch.io SDK installation npm react native flutter",
+      "kind": "search",
+      "query": "Branch.io SDK installation npm react native flutter"
+    },
+    {
+      "url": "search: \"AppsFlyer OneLink\" SDK installation deferred deep linking setup",
+      "kind": "search",
+      "query": "\"AppsFlyer OneLink\" SDK installation deferred deep linking setup"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "Branch",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

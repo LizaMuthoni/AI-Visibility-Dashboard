@@ -27,24 +27,26 @@ import {
   GitBranch,
   LifeBuoy,
   CircleCheckBig,
+  Compass,
 } from "lucide-react";
 import type { AuthSession } from "@/lib/auth/types";
 import type { AgentTier } from "@/lib/agents";
 import { GROUP_COOKIE, GROUP_LABELS, availableGroups } from "@/lib/agentGroup";
 
-export const NAV_ITEMS = [
+export const NAV_ITEMS: { label: string; href: string; icon: typeof Compass; staffOnly?: boolean }[] = [
+  { label: "Get started", href: "/get-started", icon: Compass },
   { label: "Overview", href: "/overview", icon: LayoutDashboard },
   { label: "Context Manager", href: "/context-manager", icon: Sparkles },
   { label: "Coding agents", href: "/coding-agents", icon: Bot },
   { label: "AI models", href: "/models", icon: Cpu },
-  { label: "Agent Squared Sandbox", href: "/agentsq-sandbox", icon: ExternalLink },
-  { label: "Agent Squared Plugin", href: "/agentsq-plugin", icon: Plug },
+  { label: "AgentSq Sandbox", href: "/agentsq-sandbox", icon: ExternalLink },
+  { label: "AgentSq Plugin", href: "/agentsq-plugin", icon: Plug },
   { label: "Prompts", href: "/prompts", icon: MessageSquareText },
   { label: "Competitors", href: "/competitors", icon: Swords },
   { label: "Sources", href: "/sources", icon: Link2 },
   { label: "Pages", href: "/pages", icon: FileText },
   { label: "Fix list", href: "/fixes", icon: Wrench },
-  { label: "Approvals", href: "/approvals", icon: CircleCheckBig },
+  { label: "Approvals", href: "/approvals", icon: CircleCheckBig, staffOnly: true },
   { label: "Sessions", href: "/sessions", icon: History },
   { label: "Experiments", href: "/experiments", icon: FlaskConical },
 ];
@@ -165,7 +167,7 @@ export default function Sidebar({
     <aside className="flex h-full w-60 shrink-0 flex-col overflow-y-auto border-r border-border bg-surface">
       <div className="flex items-center gap-2 border-b border-border px-5 py-5">
         <img src="/brand/agent2-app-dark.svg" alt="" className="h-6 w-6 shrink-0 rounded" />
-        <span className="text-[15px] font-semibold tracking-tight text-ink">Agent Squared</span>
+        <span className="text-[15px] font-semibold tracking-tight text-ink">AgentSq</span>
       </div>
 
       <div className="relative mx-3 mt-4">
@@ -238,7 +240,7 @@ export default function Sidebar({
       )}
 
       <nav className="mt-4 flex-1 space-y-0.5 px-3">
-        {NAV_ITEMS.map(({ label, href, icon: Icon }) => (
+        {NAV_ITEMS.filter((item) => !(isClient && item.staffOnly)).map(({ label, href, icon: Icon }) => (
           <Link
             key={label}
             href={withCategory(href)}

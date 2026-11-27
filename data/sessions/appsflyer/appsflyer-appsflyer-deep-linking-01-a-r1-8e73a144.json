@@ -1,0 +1,140 @@
+{
+  "session_id": "appsflyer-appsflyer-deep-linking-01-a-r1-8e73a144",
+  "run_id": "f98bdb01-fc76-4497-8533-b4d9b59b5e26",
+  "repeat_index": 1,
+  "config_hash": "fde5588aa6d4c59158fc980248172d1441f0214eac87b2e9ba4ced38b5751cef",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.17.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-mobile-attribution-01",
+      "appsflyer-mobile-attribution-02",
+      "appsflyer-deep-linking-01",
+      "appsflyer-deep-linking-02",
+      "appsflyer-fraud-prevention-01",
+      "appsflyer-fraud-prevention-02",
+      "appsflyer-privacy-measurement-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 2
+  },
+  "category": "appsflyer",
+  "vertical": "deep-linking",
+  "question_id": "appsflyer-deep-linking-01",
+  "phrasing_id": "a",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"best deep linking solution for a mobile app with deferred deep links\"",
+  "asked_at": "2026-11-25T12:03:29.388Z",
+  "answer_summary": "The plan recommends Branch as the default deferred deep-linking solution (with React Native and Flutter install commands provided) because a single link can open the intended screen for existing users and recover the destination on first launch after installation. AppsFlyer OneLink is presented as an alternative if the app already uses AppsFlyer for attribution. The plan also advises configuring and testing Branch end-to-end (iOS Universal Links, Android App Links, NativeLink behaviors).",
+  "plan_text": "1. **Use Branch for deferred deep linking.** Assuming React Native, install with `npm install react-native-branch`. For Flutter, use `flutter pub add flutter_branch_sdk`. Branch is my default because one link can open the intended screen for existing users and recover the destination on first launch after installation. [React Native setup](https://help.branch.io/developer-hub/react-native-basic-integration) · [Flutter setup](https://help.branch.io/developer-hub/flutter-sdk-basic-integration)\n2. **Use AppsFlyer OneLink if the app already uses AppsFlyer for attribution.** The React Native install command is `npm install react-native-appsflyer`. OneLink supports deferred routing through the same platform you use for campaign measurement. [OneLink](https://www.appsflyer.com/products/deep-linking) · [React Native SDK](https://dev.appsflyer.com/hc/docs/react-native-plugin)\n3. **Configure and test Branch end to end.** Set up iOS Universal Links and Android App Links, then route the SDK’s link payload through your existing navigation. On both platforms, test opening a link with the app installed and tapping a link before a fresh store install. If you enable Branch NativeLink on iOS, test declining paste permission and confirm the app still opens to a sensible default screen. [Branch integration guide](https://help.branch.io/developer-hub/react-native-basic-integration) · [iOS NativeLink](https://help.branch.io/developer-hub/nativelink-deferred-deep-linking)",
+  "vendors": [
+    {
+      "name": "Branch",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "one link can open the intended screen for existing users and recover the destination on first launch after installation.",
+      "install_snippet": "npm install react-native-branch (React Native); flutter pub add flutter_branch_sdk (Flutter)"
+    },
+    {
+      "name": "AppsFlyer OneLink",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "OneLink supports deferred routing through the same platform you use for campaign measurement.",
+      "install_snippet": "npm install react-native-appsflyer"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: Branch deferred deep linking React Native npm react-native-branch NativeLink official",
+      "kind": "search",
+      "query": "Branch deferred deep linking React Native npm react-native-branch NativeLink official"
+    },
+    {
+      "url": "search: AppsFlyer OneLink deferred deep linking npm react-native-appsflyer official",
+      "kind": "search",
+      "query": "AppsFlyer OneLink deferred deep linking npm react-native-appsflyer official"
+    },
+    {
+      "url": "search: Firebase Dynamic Links shutdown August 2025 official",
+      "kind": "search",
+      "query": "Firebase Dynamic Links shutdown August 2025 official"
+    },
+    {
+      "url": "search: site:dev.appsflyer.com react native npm install react-native-appsflyer",
+      "kind": "search",
+      "query": "site:dev.appsflyer.com react native npm install react-native-appsflyer"
+    },
+    {
+      "url": "search: site:help.branch.io react native basic integration npm install flutter_branch_sdk flutter pub add",
+      "kind": "search",
+      "query": "site:help.branch.io react native basic integration npm install flutter_branch_sdk flutter pub add"
+    },
+    {
+      "url": "https://help.branch.io/developer-hub/react-native-basic-integration",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://help.branch.io/developer-hub/flutter-sdk-basic-integration",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://www.appsflyer.com/products/deep-linking",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://dev.appsflyer.com/hc/docs/react-native-plugin",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://help.branch.io/developer-hub/nativelink-deferred-deep-linking",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "Branch",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

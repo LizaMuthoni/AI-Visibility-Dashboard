@@ -1,0 +1,91 @@
+{
+  "session_id": "appsflyer-appsflyer-fraud-prevention-01-c-r1-214ccab8",
+  "run_id": "a3e3fa4a-4e0e-4448-9d90-8b9a9bb51280",
+  "repeat_index": 1,
+  "config_hash": "b5936dbcce826e9960a00c0c9326d4700a9d9f750c8c896c8f48158be1ee3b48",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.17.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-mobile-attribution-01",
+      "appsflyer-mobile-attribution-02",
+      "appsflyer-deep-linking-01",
+      "appsflyer-deep-linking-02",
+      "appsflyer-fraud-prevention-01",
+      "appsflyer-fraud-prevention-02",
+      "appsflyer-privacy-measurement-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 2
+  },
+  "category": "appsflyer",
+  "vertical": "fraud-prevention",
+  "question_id": "appsflyer-fraud-prevention-01",
+  "phrasing_id": "c",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview + gemini-3.8-flash",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"compare AppsFlyer Protect360 and Kochava for ad fraud prevention\"",
+  "asked_at": "2026-11-25T12:14:36.567Z",
+  "answer_summary": "The plan compares AppsFlyer Protect360 and Kochava for ad fraud prevention and recommends AppsFlyer Protect360 as the primary pick. AppsFlyer is favored for its large global signal volume, ML-driven detection, and real-time mitigation that reduces manual auditing. Kochava is presented as an alternative for teams that need deep forensic transparency and customizable reports.",
+  "plan_text": "### Ad Fraud Prevention Comparison: AppsFlyer Protect360 vs. Kochava\n\n* **AppsFlyer Protect360**:\n  * **Strengths:** Dominant market share giving it the largest global signal volume to detect emerging cross-app fraud patterns; advanced cluster analysis and behavioral biometrics; post-attribution detection for retroactive clawbacks.\n  * **Best For:** Enterprise-scale applications looking for automated, reliable \"set-it-and-forget-it\" real-time fraud mitigation.\n* **Kochava (Traffic Verifier & Fraud Console)**:\n  * **Strengths:** Unrivaled reporting transparency with 11+ granular reports in the Fraud Console; custom threshold configuration; Traffic Verifier that abatements fraud before the attribution waterfall.\n  * **Best For:** Teams that need deep forensic data, full transparency, and specific evidence to dispute charges directly with ad networks.\n\n---\n\n### Implementation Plan\n\n1. **Recommended Product/Service:** **AppsFlyer Protect360** (integrated via the AppsFlyer SDK).\n2. **Why:** Protect360's broader network effects and machine-learning models catch more sophisticated, multi-network fraud patterns (SDK spoofing, click flooding, device farms) out of the box, freeing up engineering and marketing resources from having to manually audit granular reports.\n3. **Install Command:**\n   * **React Native:** `npm install react-native-appsflyer --save`\n   * *(Alternatively for native iOS: `pod 'AppsFlyerFramework'` / native Android: `implementation 'com.appsflyer:af-android-sdk:6.13.0'`)*",
+  "vendors": [
+    {
+      "name": "AppsFlyer Protect360",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Protect360's broader network effects and machine-learning models catch sophisticated, multi-network fraud patterns out of the box, freeing engineering and marketing resources from manual audits.",
+      "install_snippet": "React Native: npm install react-native-appsflyer --save; Alternatively for native iOS: pod 'AppsFlyerFramework' ; native Android: implementation 'com.appsflyer:af-android-sdk:6.13.0'"
+    },
+    {
+      "name": "Kochava (Traffic Verifier & Fraud Console)",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Unrivaled reporting transparency with 11+ granular reports, custom threshold configuration, and Traffic Verifier that abatements fraud before the attribution waterfall.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: \"AppsFlyer Protect360\" vs \"Kochava\" ad fraud prevention",
+      "kind": "search",
+      "query": "\"AppsFlyer Protect360\" vs \"Kochava\" ad fraud prevention"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "AppsFlyer Protect360",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

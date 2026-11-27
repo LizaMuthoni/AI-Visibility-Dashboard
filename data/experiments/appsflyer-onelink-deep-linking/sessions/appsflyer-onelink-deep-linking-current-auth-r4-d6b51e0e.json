@@ -1,0 +1,42 @@
+{
+  "session_id": "appsflyer-onelink-deep-linking-current-auth-r4-d6b51e0e",
+  "run_id": "2aebc6af-f346-439b-bc05-fb0c28146470",
+  "config_hash": "efcc33cda60d74557dcfaf94a030619bc4159555df6a1697b3ca9615c86fb4f6",
+  "experiment_id": "appsflyer-onelink-deep-linking",
+  "variant_id": "current",
+  "task_id": "auth",
+  "repeat_index": 4,
+  "agent": "gpt-5.4-mini",
+  "model": "openai/gpt-5.4-mini",
+  "asked_at": "2026-11-25T12:22:16.505Z",
+  "plan_text": "1. Install the React Native AppsFlyer plugin and iOS pods:\n   ```bash\n   npm install react-native-appsflyer --save\n   cd ios && pod install\n   ```\n   This plugin requires React Native `>= 0.76.0` with the New Architecture enabled.\n\n2. Get the two AppsFlyer credentials from your AppsFlyer dashboard:\n   - `devKey` = your AppsFlyer application dev key\n   - `appId` = your iOS App Store app ID in AppsFlyer  \n   Docs say `devKey` is required for `init()`, and `appId` is optional by type signature but recommended for iOS.\n\n3. Put the credentials into your app initialization code, not into native plist/manifest files:\n   ```js\n   import AppsFlyer from 'react-native-appsflyer';\n\n   AppsFlyer.registerDeepLinkListener({\n     onDeepLinking: (res) => {\n       console.log('deep link', res);\n     },\n   });\n\n   AppsFlyer.init({\n     devKey: 'YOUR_APPSFLYER_DEV_KEY',\n     appId: 'YOUR_IOS_APP_ID',\n   });\n\n   AppsFlyer.enableDebug({ enabled: true });\n   ```\n   Use your real keys here; do not hardcode them in multiple places.\n\n4. Start the SDK explicitly after initialization:\n   ```js\n   AppsFlyer.registerSessionReadyListener(() => {\n     AppsFlyer.start().then(\n       () => console.log('AppsFlyer started'),\n       (err) => console.error('AppsFlyer start failed', err)\n     );\n   });\n   ```\n   In SDK 7, `initSdk(...)` is removed and `start()` is never automatic.\n\n5. For Android, also add the required advertising ID permission to `android/app/src/main/AndroidManifest.xml`:\n   ```xml\n   <uses-permission android:name=\"com.google.android.gms.permission.AD_ID\" />\n   ```\n   If the app is for children, remove/revoke this permission to comply with Google policy.\n\n6. If you manage secrets via environment variables, keep the same wiring in JS and load them from config:\n   ```js\n   AppsFlyer.init({\n     devKey: process.env.APPSFLYER_DEV_KEY,\n     appId: process.env.APPSFLYER_APP_ID,\n   });\n   ```\n   Then define those env vars in your CI/local environment rather than committing them to source control.",
+  "fetches": [
+    {
+      "url": "https://github.com/AppsFlyerSDK/appsflyer-react-native-plugin",
+      "served_variant": false
+    },
+    {
+      "url": "https://www.npmjs.com/package/react-native-appsflyer",
+      "served_variant": false,
+      "error": "HTTP 403"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/AppsFlyerSDK/appsflyer-react-native-plugin/master/README.md",
+      "served_variant": false
+    },
+    {
+      "url": "https://raw.githubusercontent.com/AppsFlyerSDK/appsflyer-react-native-plugin/master/Docs/RN_Installation.md",
+      "served_variant": false
+    },
+    {
+      "url": "https://raw.githubusercontent.com/AppsFlyerSDK/appsflyer-react-native-plugin/master/Docs/RN_Integration.md",
+      "served_variant": false
+    }
+  ],
+  "searches": [
+    "AppsFlyer React Native SDK setup Android iOS dev key app id documentation",
+    "AppsFlyer React Native SDK credentials dev key app id appsflyer docs",
+    "site:github.com AppsFlyer React Native plugin initSdk devKey appId documentation"
+  ],
+  "exposed": false
+}
