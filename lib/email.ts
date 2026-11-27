@@ -20,7 +20,7 @@ export async function sendEmail(input: SendEmailInput): Promise<{ ok: true } | {
   if (!apiKey) {
     return { ok: false, error: "Email isn't configured on the server yet (RESEND_API_KEY missing)." };
   }
-  const from = getEnv("RESEND_FROM") || "Agent Squared <notifications@app.agentsq.co>";
+  const from = getEnv("RESEND_FROM") || "AgentSq <notifications@app.agentsq.co>";
 
   try {
     const res = await fetch(RESEND_API_URL, {

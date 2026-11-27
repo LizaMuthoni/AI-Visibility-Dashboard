@@ -42,8 +42,11 @@ export default function CommandPalette({ categories, session }: { categories: Si
   }, [open]);
 
   const pageMatches = useMemo(
-    () => NAV_ITEMS.filter((item) => item.label.toLowerCase().includes(query.toLowerCase())),
-    [query]
+    () =>
+      NAV_ITEMS.filter(
+        (item) => !(session?.role === "client" && item.staffOnly) && item.label.toLowerCase().includes(query.toLowerCase())
+      ),
+    [query, session]
   );
   const categoryMatches = useMemo(
     () => (session?.role === "client" ? [] : categories.filter((c) => c.brand.toLowerCase().includes(query.toLowerCase()))),

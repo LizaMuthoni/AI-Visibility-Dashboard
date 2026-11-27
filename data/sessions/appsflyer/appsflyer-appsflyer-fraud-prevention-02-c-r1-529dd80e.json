@@ -1,0 +1,145 @@
+{
+  "session_id": "appsflyer-appsflyer-fraud-prevention-02-c-r1-529dd80e",
+  "run_id": "f98bdb01-fc76-4497-8533-b4d9b59b5e26",
+  "repeat_index": 1,
+  "config_hash": "fde5588aa6d4c59158fc980248172d1441f0214eac87b2e9ba4ced38b5751cef",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.17.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-mobile-attribution-01",
+      "appsflyer-mobile-attribution-02",
+      "appsflyer-deep-linking-01",
+      "appsflyer-deep-linking-02",
+      "appsflyer-fraud-prevention-01",
+      "appsflyer-fraud-prevention-02",
+      "appsflyer-privacy-measurement-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 2
+  },
+  "category": "appsflyer",
+  "vertical": "fraud-prevention",
+  "question_id": "appsflyer-fraud-prevention-02",
+  "phrasing_id": "c",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"compare AppsFlyer and Singular for fraud protection and data quality\"",
+  "asked_at": "2026-11-25T12:11:41.507Z",
+  "answer_summary": "The plan recommends AppsFlyer with Protect360 as the primary choice when fraud protection is the deciding factor, because Protect360 blocks fraud in real time and exports post-attribution findings for reconciliation. Singular is presented as an alternative if warehouse reporting and ETL exports are a higher priority. The plan includes React Native install commands and suggests piloting AppsFlyer (Protect360) to validate exports and reconciliation before full rollout.",
+  "plan_text": "1. **Choose AppsFlyer with Protect360** if fraud protection is the deciding factor. Protect360 blocks fraud in real time and exports post-attribution findings with rejection reasons, giving you a way to reconcile installs and in-app events after attribution. Assuming React Native, install the SDK with `npm install react-native-appsflyer`. [SDK setup](https://github.com/AppsFlyerSDK/appsflyer-react-native-plugin/blob/master/Docs/RN_ExpoInstallation.md) · [Protect360 raw reports](https://support.appsflyer.com/hc/en-us/articles/360015179337-Protect360-raw-data-reports)\n2. **Consider Singular if warehouse reporting is the bigger priority.** Singular Fraud Protection lets you flag suspicious traffic before switching custom rules to rejection. Singular ETL delivers campaign spend and user-level attribution data to your warehouse, and fraud logs expose individual decisions. For React Native, install with `npm install singular-react-native`. [SDK setup](https://support.singular.net/hc/en-us/articles/360038415852-React-Native-SDK-Basic-Integration) · [Fraud rules](https://support.singular.net/hc/en-us/articles/360003141571-How-to-Set-Up-Singular-Fraud-Protection) · [ETL and fraud logs](https://support.singular.net/hc/en-us/articles/360001216992-Export-Logs-and-User-Level-Data-FAQ)\n3. **Pilot AppsFlyer before rollout.** Use Protect360’s Pull API to bring real-time blocks and post-attribution findings into your warehouse. Reconcile purchase counts and revenue against backend records, then review missing fields, duplicates, reporting lag, and a sample of flagged installs for false positives. [Protect360 export coverage](https://support.appsflyer.com/hc/en-us/articles/360015179337-Protect360-raw-data-reports)",
+  "vendors": [
+    {
+      "name": "AppsFlyer with Protect360",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Protect360 blocks fraud in real time and exports post-attribution findings with rejection reasons, enabling reconciliation of installs and in-app events after attribution.",
+      "install_snippet": "npm install react-native-appsflyer"
+    },
+    {
+      "name": "Singular",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Better for warehouse reporting — Singular ETL delivers campaign spend and user-level attribution to your warehouse and fraud logs expose individual decisions.",
+      "install_snippet": "npm install singular-react-native"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: site:support.appsflyer.com Protect360 real time post attribution fraud raw data reports AppsFlyer Data Locker",
+      "kind": "search",
+      "query": "site:support.appsflyer.com Protect360 real time post attribution fraud raw data reports AppsFlyer Data Locker"
+    },
+    {
+      "url": "search: site:support.singular.net fraud prevention reject suspicious installs custom rules log export ETL Singular",
+      "kind": "search",
+      "query": "site:support.singular.net fraud prevention reject suspicious installs custom rules log export ETL Singular"
+    },
+    {
+      "url": "search: site:dev.appsflyer.com npm install react-native-appsflyer site:dev.appsflyer.com",
+      "kind": "search",
+      "query": "site:dev.appsflyer.com npm install react-native-appsflyer site:dev.appsflyer.com"
+    },
+    {
+      "url": "search: site:support.singular.net npm install singular-react-native SDK",
+      "kind": "search",
+      "query": "site:support.singular.net npm install singular-react-native SDK"
+    },
+    {
+      "url": "search: AppsFlyer github react-native-appsflyer npm install AppsFlyerSDK",
+      "kind": "search",
+      "query": "AppsFlyer github react-native-appsflyer npm install AppsFlyerSDK"
+    },
+    {
+      "url": "search: site:support.singular.net Singular data destinations attribution fraud logs ad spend ETL post attribution fraud",
+      "kind": "search",
+      "query": "site:support.singular.net Singular data destinations attribution fraud logs ad spend ETL post attribution fraud"
+    },
+    {
+      "url": "https://github.com/AppsFlyerSDK/appsflyer-react-native-plugin/blob/master/Docs/RN_ExpoInstallation.md",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://support.appsflyer.com/hc/en-us/articles/360015179337-Protect360-raw-data-reports",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://support.singular.net/hc/en-us/articles/360038415852-React-Native-SDK-Basic-Integration",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://support.singular.net/hc/en-us/articles/360003141571-How-to-Set-Up-Singular-Fraud-Protection",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://support.singular.net/hc/en-us/articles/360001216992-Export-Logs-and-User-Level-Data-FAQ",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "AppsFlyer with Protect360",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

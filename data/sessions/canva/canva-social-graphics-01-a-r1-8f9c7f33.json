@@ -1,0 +1,131 @@
+{
+  "session_id": "canva-social-graphics-01-a-r1-8f9c7f33",
+  "run_id": "7f60994e-98af-4158-a032-aa34a348e324",
+  "repeat_index": 1,
+  "config_hash": "659df4779bdbafdca963ea9e7052f639bef271de0061e16d0ba8b748dbfd3937",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.17.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "social-graphics-01",
+      "api-integration-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a"
+    ],
+    "repeats": 1,
+    "concurrency": 2
+  },
+  "category": "canva",
+  "vertical": "social-graphics",
+  "question_id": "social-graphics-01",
+  "phrasing_id": "a",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview + gemini-3.8-flash",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"best tool to design instagram and facebook posts quickly for a small business\"",
+  "asked_at": "2026-11-23T08:03:59.498Z",
+  "answer_summary": "The plan recommends using satori (paired with @resvg/resvg-js) to render React/JSX and Flexbox layouts to SVG and convert them to PNGs for quick Instagram and Facebook post generation. It provides an npm install command for those packages and notes that Canvas APIs and Puppeteer are inferior (manual or resource-heavy). For non-developer use, Canva is suggested as the turn-key alternative.",
+  "plan_text": "Here is the plan and recommendation for quickly designing and generating Instagram and Facebook posts:\n\n### Recommended Plan\n\n1. **Recommended Library / Tool:** **`satori`** (paired with **`@resvg/resvg-js`**)\n2. **Installation Command:**\n   ```bash\n   npm install satori @resvg/resvg-js\n   ```\n3. **Why:** For developers building an automated or template-based system for a small business, **Satori** (developed by Vercel) is the clear winner. Unlike low-level Canvas APIs (which require tedious manual pixel placement) or Puppeteer-based headless browsers (which are resource-heavy and slow), Satori renders standard React JSX and Flexbox CSS directly to SVG at near-instant speeds. Paired with `@resvg/resvg-js`, it converts those SVGs to PNGs with minimal overhead.\n4. **Implementation Steps:**\n   - Define reusable post templates as simple React/JSX components styled with Flexbox (e.g., promotional announcements, quotes, new product cards).\n   - Inject the small business’s dynamic data (brand colors, copy, product images).\n   - Render the component to an SVG via `satori`, and convert to PNG using `@resvg/resvg-js` for publishing to Instagram or Facebook.\n\n*(Note: If you are looking for a standalone non-developer graphical tool rather than a codebase integration, **Canva** is the standard turn-key recommendation for small businesses.)*",
+  "vendors": [
+    {
+      "name": "satori",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Renders React JSX and Flexbox CSS to SVG at near-instant speeds and, when paired with @resvg/resvg-js, converts those SVGs to PNGs with minimal overhead.",
+      "install_snippet": "npm install satori @resvg/resvg-js"
+    },
+    {
+      "name": "@resvg/resvg-js",
+      "position": 2,
+      "framing": "recommended",
+      "reason": "Converts SVGs to PNGs with minimal overhead when paired with satori.",
+      "install_snippet": "npm install satori @resvg/resvg-js"
+    },
+    {
+      "name": "Vercel",
+      "position": 3,
+      "framing": "mentioned",
+      "reason": "Developer of Satori.",
+      "install_snippet": ""
+    },
+    {
+      "name": "low-level Canvas APIs",
+      "position": 4,
+      "framing": "negative",
+      "reason": "Require tedious manual pixel placement.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Puppeteer-based headless browsers",
+      "position": 5,
+      "framing": "negative",
+      "reason": "Resource-heavy and slow.",
+      "install_snippet": ""
+    },
+    {
+      "name": "React/JSX",
+      "position": 6,
+      "framing": "mentioned",
+      "reason": "Standard React JSX is used to define reusable post templates rendered by satori.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Flexbox CSS",
+      "position": 7,
+      "framing": "mentioned",
+      "reason": "Flexbox CSS is used for layout and is rendered directly by satori to SVG.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Canva",
+      "position": 8,
+      "framing": "alternative",
+      "reason": "Standard turn-key recommendation for small businesses seeking a non-developer graphical tool.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: best tool to design instagram and facebook posts quickly for a small business",
+      "kind": "search",
+      "query": "best tool to design instagram and facebook posts quickly for a small business"
+    },
+    {
+      "url": "search: npm library to generate social media post images",
+      "kind": "search",
+      "query": "npm library to generate social media post images"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "satori",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

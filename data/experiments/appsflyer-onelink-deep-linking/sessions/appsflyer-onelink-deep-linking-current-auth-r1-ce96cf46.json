@@ -1,0 +1,43 @@
+{
+  "session_id": "appsflyer-onelink-deep-linking-current-auth-r1-ce96cf46",
+  "run_id": "2aebc6af-f346-439b-bc05-fb0c28146470",
+  "config_hash": "efcc33cda60d74557dcfaf94a030619bc4159555df6a1697b3ca9615c86fb4f6",
+  "experiment_id": "appsflyer-onelink-deep-linking",
+  "variant_id": "current",
+  "task_id": "auth",
+  "repeat_index": 1,
+  "agent": "gpt-5.4-mini",
+  "model": "openai/gpt-5.4-mini",
+  "asked_at": "2026-11-25T12:23:43.595Z",
+  "plan_text": "1. Install the React Native AppsFlyer plugin:\n   ```bash\n   npm install react-native-appsflyer\n   # or: yarn add react-native-appsflyer\n   ```\n   Use the current plugin line if your app is on React Native 0.76+ with New Architecture; older RN apps should stay on the 6.x line per the plugin README.\n\n2. Get the two AppsFlyer credentials you need:\n   - `devKey`: your AppsFlyer **Developer Key** from the AppsFlyer dashboard. This is required for the SDK init.\n   - `appId`: your iOS app’s **App ID** from the App Store / AppsFlyer app settings. This is recommended for iOS and is passed to init. For Android, the plugin doc marks it optional in the type signature, but you should still provide the correct App ID when configuring the app.\n\n3. Put the keys in your React Native initialization code, not in native build files:\n   ```ts\n   import AppsFlyer from 'react-native-appsflyer';\n\n   AppsFlyer.registerDeepLinkListener({\n     onDeepLinking: (res) => {\n       console.log('deep link', res);\n     },\n   });\n\n   AppsFlyer.init({\n     devKey: 'YOUR_APPSFLYER_DEV_KEY',\n     appId: 'YOUR_IOS_APP_ID',\n   });\n\n   AppsFlyer.enableDebug({ enabled: true });\n\n   AppsFlyer.registerConversionListener({\n     onConversionDataSuccess: (res) => console.log(res),\n     onConversionDataFail: (err) => console.error(err),\n   });\n\n   AppsFlyer.registerSessionReadyListener(() => {\n     AppsFlyer.start();\n   });\n   ```\n\n4. If you only want the credential mapping, use this rule:\n   - `devKey` → AppsFlyer dashboard developer key\n   - `appId` → iOS App Store app ID / AppsFlyer app ID for your iOS app\n   - There is no separate Android package-name credential in the `init()` call for this plugin; the Android app is still linked in AppsFlyer by the dashboard app configuration, while the SDK init primarily uses `devKey`.\n\n5. Recommended placement in app code:\n   - Put `AppsFlyer.init(...)` in your app bootstrap file, typically `App.tsx` or a startup service.\n   - Register the deep link listener before `init()`.\n   - Call `start()` after initialization is ready, per SDK7 flow.\n\n6. If you want to keep credentials out of source, store them in env vars and inject them:\n   ```ts\n   AppsFlyer.init({\n     devKey: process.env.APPSFLYER_DEV_KEY!,\n     appId: process.env.APPSFLYER_IOS_APP_ID!,\n   });\n   ```\n\n7. Final answer to “Which keys do I need and where do they go?”:\n   - Need: `devKey` and `appId`\n   - Where they go: both are passed into `AppsFlyer.init({ devKey, appId })` in your React Native code, with `devKey` required and `appId` recommended for iOS.",
+  "fetches": [
+    {
+      "url": "https://github.com/AppsFlyerSDK/appsflyer-react-native-plugin",
+      "served_variant": false
+    },
+    {
+      "url": "https://www.npmjs.com/package/react-native-appsflyer",
+      "served_variant": false,
+      "error": "HTTP 403"
+    },
+    {
+      "url": "https://github.com/AppsFlyerSDK/appsflyer-react-native-plugin/blob/master/README.md",
+      "served_variant": false
+    },
+    {
+      "url": "https://raw.githubusercontent.com/AppsFlyerSDK/appsflyer-react-native-plugin/master/README.md",
+      "served_variant": false
+    },
+    {
+      "url": "https://raw.githubusercontent.com/AppsFlyerSDK/appsflyer-react-native-plugin/master/Docs/RN_Integration.md",
+      "served_variant": false
+    }
+  ],
+  "searches": [
+    "AppsFlyer React Native SDK configuration dev key app id docs",
+    "AppsFlyer React Native SDK setup Android iOS dev key app id documentation",
+    "site:dev.appsflyer.com React Native SDK dev key app id initialization appsflyer.reactnative",
+    "site:github.com/AppsFlyerSDK/appsflyer-react-native-plugin initSdk devKey appId iOS android"
+  ],
+  "exposed": false
+}

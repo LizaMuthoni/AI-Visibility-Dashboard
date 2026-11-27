@@ -82,7 +82,7 @@ export default function AdminIntegrationsTable() {
         {rows.length === 0 && (
           <div className="flex flex-col items-center gap-2 py-10 text-center">
             <Activity className="h-6 w-6 text-muted" />
-            <p className="text-sm text-muted">No category has connected Agent Squared Plugin yet.</p>
+            <p className="text-sm text-muted">No category has connected AgentSq Plugin yet.</p>
           </div>
         )}
       </div>

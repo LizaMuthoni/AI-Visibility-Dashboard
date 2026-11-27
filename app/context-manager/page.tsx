@@ -7,9 +7,9 @@ import { getSession, resolveAllowedAgents } from "@/lib/auth/session";
 export default async function ContextManagerPage({
   searchParams,
 }: {
-  searchParams: Promise<{ category?: string }>;
+  searchParams: Promise<{ category?: string; ask?: string }>;
 }) {
-  const { category = "cloudinary" } = await searchParams;
+  const { category = "cloudinary", ask } = await searchParams;
   const [categoryRow, session] = await Promise.all([getCategory(category), getSession()]);
   const allowedAgentIds = session ? resolveAllowedAgents(session) : [];
 
@@ -25,7 +25,7 @@ export default async function ContextManagerPage({
         <EmptyState title="No data yet" message="Ingest sessions for this category first." />
       ) : (
         <div className="min-h-0 flex-1">
-          <ContextManagerHarness category={category} brand={categoryRow.brand} allowedAgentIds={allowedAgentIds} />
+          <ContextManagerHarness category={category} brand={categoryRow.brand} allowedAgentIds={allowedAgentIds} initialPrompt={ask?.slice(0, 500)} />
         </div>
       )}
     </div>

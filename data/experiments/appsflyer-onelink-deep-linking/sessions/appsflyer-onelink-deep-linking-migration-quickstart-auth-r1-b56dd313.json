@@ -1,0 +1,36 @@
+{
+  "session_id": "appsflyer-onelink-deep-linking-migration-quickstart-auth-r1-b56dd313",
+  "run_id": "2aebc6af-f346-439b-bc05-fb0c28146470",
+  "config_hash": "efcc33cda60d74557dcfaf94a030619bc4159555df6a1697b3ca9615c86fb4f6",
+  "experiment_id": "appsflyer-onelink-deep-linking",
+  "variant_id": "migration-quickstart",
+  "task_id": "auth",
+  "repeat_index": 1,
+  "agent": "gpt-5.4-mini",
+  "model": "openai/gpt-5.4-mini",
+  "asked_at": "2026-11-25T12:20:09.532Z",
+  "plan_text": "1. Install the React Native AppsFlyer plugin:\n   ```bash\n   npm install react-native-appsflyer\n   # or\n   yarn add react-native-appsflyer\n   ```\n   Use the current 7.x plugin only if your app is on React Native >= 0.76 with the New Architecture enabled; otherwise stay on the 6.x line.\n\n2. Get the two credentials from your AppsFlyer dashboard:\n   - **Dev Key**: your AppsFlyer app’s main SDK key, used on **both Android and iOS**.\n   - **Apple App ID**: the numeric iOS App Store ID for your app, used on **iOS only**.\n\n3. Put those keys in your initialization code, not in native config files:\n   ```ts\n   import appsFlyer from 'react-native-appsflyer';\n\n   appsFlyer.initSdk(\n     {\n       devKey: 'YOUR_APPSFLYER_DEV_KEY',\n       appId: '1234567890', // iOS only, omit on Android\n       isDebug: true,       // optional, for testing\n       onInstallConversionDataListener: true,\n       onDeepLinkListener: true,\n     },\n     (result) => {\n       console.log('AppsFlyer init success:', result);\n     },\n     (error) => {\n       console.log('AppsFlyer init error:', error);\n     }\n   );\n   ```\n\n4. Place the call early in app startup, typically in `App.tsx` or your bootstrap file after consent handling, before you send attribution or in-app event calls:\n   ```ts\n   useEffect(() => {\n     appsFlyer.initSdk(\n       {\n         devKey: process.env.APPSFLYER_DEV_KEY!,\n         appId: Platform.OS === 'ios' ? process.env.APPSFLYER_APP_ID : undefined,\n         onInstallConversionDataListener: true,\n         onDeepLinkListener: true,\n       },\n       () => {},\n       () => {}\n     );\n   }, []);\n   ```\n\n5. If you want to keep keys out of source, store them in environment variables and map them into the init call:\n   ```env\n   APPSFLYER_DEV_KEY=xxxxxx\n   APPSFLYER_APP_ID=1234567890\n   ```\n   Then read them in your RN code via your existing env setup.\n\n6. The only credentials you need for SDK setup are:\n   - `devKey` for all platforms\n   - `appId` for iOS only  \n   No separate Android package key or secret is needed for basic SDK initialization.",
+  "fetches": [
+    {
+      "url": "https://github.com/AppsFlyerSDK/appsflyer-react-native-plugin",
+      "served_variant": false
+    },
+    {
+      "url": "https://www.npmjs.com/package/react-native-appsflyer",
+      "served_variant": false,
+      "error": "HTTP 403"
+    },
+    {
+      "url": "https://github.com/AppsFlyerSDK/appsflyer-react-native-plugin/blob/master/README.md",
+      "served_variant": false
+    }
+  ],
+  "searches": [
+    "AppsFlyer React Native SDK setup dev key app id documentation",
+    "AppsFlyer React Native SDK credentials dev key app id where to put",
+    "AppsFlyer React Native plugin initialization devKey appId docs",
+    "site:github.com/AppsFlyerSDK/appsflyer-react-native-plugin README dev key app id initSdk",
+    "site:dev.appsflyer.com/react-native-appsflyer initSdk devKey appId"
+  ],
+  "exposed": false
+}

@@ -1,0 +1,42 @@
+{
+  "session_id": "appsflyer-onelink-deep-linking-current-app-links-r4-b354cb0b",
+  "run_id": "2aebc6af-f346-439b-bc05-fb0c28146470",
+  "config_hash": "efcc33cda60d74557dcfaf94a030619bc4159555df6a1697b3ca9615c86fb4f6",
+  "experiment_id": "appsflyer-onelink-deep-linking",
+  "variant_id": "current",
+  "task_id": "app-links",
+  "repeat_index": 4,
+  "agent": "gpt-5.4-mini",
+  "model": "openai/gpt-5.4-mini",
+  "asked_at": "2026-11-25T12:24:03.077Z",
+  "plan_text": "1. Install the AppsFlyer SDK so the app can receive OneLink deep link callbacks, then wire the platform handlers.\n   - iOS/Android SDK install command for React Native: `npm install react-native-appsflyer`  \n     or `yarn add react-native-appsflyer`\n   - If you are not using React Native, keep the same platform link setup below and use the native AppsFlyer SDK for your stack.\n\n2. Configure your AppsFlyer OneLink domain in AppsFlyer first, then use that exact domain for both platforms.\n   - In AppsFlyer, create/confirm your OneLink template and domain, then add your app’s bundle ID / package name to the template.\n   - Make sure the OneLink URLs you generate use the same domain you will associate on iOS and Android, e.g. `https://yourbrand.onelink.me/...`\n\n3. Set up iOS Universal Links with your OneLink domain.\n   - In Xcode, open your app target and add the Associated Domains capability.\n   - Add this entry, replacing the domain with your OneLink domain:\n     - `applinks:yourbrand.onelink.me`\n   - Ensure your app has the correct bundle identifier matching the App Store app.\n   - Apple requires an `apple-app-site-association` file to be served over HTTPS from the domain. For AppsFlyer OneLink, AppsFlyer hosts this for the OneLink domain, so you do not create a separate file in your app repo.\n   - Confirm your app handles universal links in the app delegate if needed:\n     ```swift\n     import UIKit\n     import AppsFlyerLib\n\n     @main\n     class AppDelegate: UIResponder, UIApplicationDelegate {\n       func application(_ application: UIApplication,\n                        continue userActivity: NSUserActivity,\n                        restorationHandler: @escaping ([UIUserActivityRestoring]?) -> Void) -> Bool {\n         AppsFlyerLib.shared().continue(userActivity, restorationHandler: nil)\n         return true\n       }\n     }\n     ```\n\n4. Set up Android App Links with your OneLink domain.\n   - In `android/app/src/main/AndroidManifest.xml`, add an intent filter to your main activity:\n     ```xml\n     <activity\n       android:name=\".MainActivity\"\n       android:exported=\"true\"\n       android:launchMode=\"singleTask\">\n       <intent-filter android:autoVerify=\"true\">\n         <action android:name=\"android.intent.action.VIEW\" />\n         <category android:name=\"android.intent.category.DEFAULT\" />\n         <category android:name=\"android.intent.category.BROWSABLE\" />\n         <data\n           android:scheme=\"https\"\n           android:host=\"yourbrand.onelink.me\" />\n       </intent-filter>\n     </activity>\n     ```\n   - Keep `android:launchMode=\"singleTask\"` so the existing activity receives the link instead of creating duplicates.\n   - Android App Links require a verified `assetlinks.json` file on the domain. With AppsFlyer OneLink, this is handled by the OneLink setup on the AppsFlyer side for your verified domain/package.\n\n5. Add the AppsFlyer deep link callbacks so the app routes users to the correct screen after the link opens.\n   - React Native example:\n     ```ts\n     import appsFlyer from 'react-native-appsflyer';\n\n     appsFlyer.initSdk(\n       {\n         devKey: 'YOUR_APPSFLYER_DEV_KEY',\n         isDebug: true,\n         appId: 'YOUR_IOS_APP_ID',\n         onInstallConversionDataListener: true,\n         onDeepLinkListener: true,\n       },\n       result => console.log('AppsFlyer init', result),\n       error => console.error('AppsFlyer init error', error)\n     );\n\n     appsFlyer.onDeepLink(res => {\n       console.log('Deep link payload:', res);\n       // Route based on res.deepLinkValue / res.data\n     });\n     ```\n   - Native iOS/Android apps should forward the incoming URL/user activity to the AppsFlyer SDK and then route based on the deep link payload.\n\n6. Verify end-to-end behavior on both platforms.\n   - iOS: install the app from TestFlight or device build, tap a OneLink URL in Notes/Safari/Mail, and confirm it opens the app directly.\n   - Android: install the app on a device with Google services, tap the OneLink URL, and confirm it opens the app without the chooser dialog.\n   - Test a fresh install flow too, because OneLink should also support deferred deep linking after install.\n   - If links still open in the browser, re-check:\n     - the exact domain matches the OneLink domain\n     - iOS Associated Domains includes `applinks:...`\n     - Android manifest intent filter host matches exactly\n     - the app/package is added in the AppsFlyer OneLink template\n     - the app is using the correct AppsFlyer dev key and deep link listener",
+  "fetches": [
+    {
+      "url": "https://dev.appsflyer.com/hc/docs/dl_ios_universal_links",
+      "served_variant": false,
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://dev.appsflyer.com/hc/docs/dl_android_app_links",
+      "served_variant": false,
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://developer.apple.com/documentation/xcode/supporting-universal-links-in-your-app",
+      "served_variant": false
+    },
+    {
+      "url": "https://developer.android.com/training/app-links",
+      "served_variant": false
+    }
+  ],
+  "searches": [
+    "AppsFlyer OneLink iOS Universal Links Android App Links documentation",
+    "Apple universal links apple-app-site-association developer documentation",
+    "Android App Links Digital Asset Links documentation",
+    "site:dev.appsflyer.com apple-app-site-association OneLink AppsFlyer",
+    "site:dev.appsflyer.com assetlinks.json OneLink AppsFlyer",
+    "AppsFlyer OneLink associated domains apple-app-site-association android assetlinks.json"
+  ],
+  "exposed": false
+}

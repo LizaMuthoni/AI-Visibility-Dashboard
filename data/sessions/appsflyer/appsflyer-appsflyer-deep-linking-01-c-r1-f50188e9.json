@@ -1,0 +1,118 @@
+{
+  "session_id": "appsflyer-appsflyer-deep-linking-01-c-r1-f50188e9",
+  "run_id": "5c9dd24a-2625-4111-9aae-01fa1e52c508",
+  "repeat_index": 1,
+  "config_hash": "368edfcf40cd2d351c207087bfcee97b3a8fc727c522ac6e9651709e6fda61ee",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-5",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.17.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "be9042272cd1bbaad179dbbfa1a01b9d3e04ed012bf5b808d39b32778df46521",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-mobile-attribution-01",
+      "appsflyer-mobile-attribution-02",
+      "appsflyer-deep-linking-01",
+      "appsflyer-deep-linking-02",
+      "appsflyer-fraud-prevention-01",
+      "appsflyer-fraud-prevention-02",
+      "appsflyer-privacy-measurement-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 3
+  },
+  "category": "appsflyer",
+  "vertical": "deep-linking",
+  "question_id": "appsflyer-deep-linking-01",
+  "phrasing_id": "c",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-5",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"compare AppsFlyer OneLink and Branch for deep linking\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-11-25T12:04:06.087Z",
+  "answer_summary": "The plan recommends Branch over AppsFlyer OneLink for deep linking implementation. Branch is a deep-linking-first platform with superior routing capabilities (94% vs 87% success rate), better edge case handling (6,000+ cases), and simpler implementation for routing-focused use cases. AppsFlyer OneLink is suggested as an alternative only if comprehensive mobile attribution and fraud detection are needed alongside deep linking.",
+  "plan_text": "I'll research AppsFlyer OneLink and Branch for deep linking, then provide a comparison and recommendation.\n\nNow let me check the project context to understand what's already in place.\n\nBased on my research, I now have a comprehensive understanding of both platforms. Let me provide the comparison and recommendation.\n\n## Complete Session Log\n\n**Search Queries:**\n1. \"AppsFlyer OneLink deep linking 2026\"\n2. \"Branch deep linking mobile attribution 2026\"\n3. \"AppsFlyer OneLink vs Branch comparison deep linking\"\n\n**URLs Opened:**\n1. https://www.appsflyer.com/zero-update-2026/\n2. https://u2l.ai/blog/branch-vs-appsflyer\n3. https://www.branch.io/products/\n4. https://ulink.ly/blog/appsflyer-vs-branch\n\n---\n\n## Comparison: AppsFlyer OneLink vs Branch for Deep Linking\n\n### Core Positioning\n- **Branch**: Deep-linking-first platform that added attribution later. Built reputation on routing and link management.\n- **AppsFlyer OneLink**: Attribution-first platform (MMP) that added deep linking as part of a broader suite.\n\n### Deep Linking Capabilities\n\n**Branch Advantages:**\n- Superior web-to-app journey design with Journeys product\n- Handles 6,000+ edge cases including in-app browser escapes, referrer preservation, session context\n- Better deferred deep linking context preservation (94% success rate vs AppsFlyer's 87% in real-world tests)\n- More flexible for non-standard routing without heavy configuration\n\n**AppsFlyer OneLink:**\n- Solid deep linking integrated with attribution platform\n- OneLink Standalone Deep Linking Suite available\n- Covers standard use cases (email-to-app, web-to-app, QR-to-app, SMS, social)\n- Requires heavier configuration for custom routing logic\n- Updated Zero plan (Aug 2026) limits advanced features like branded domains and smart banners\n\n### Pricing\n\n**Branch:**\n- Self-serve: $199/month (Activation tier), $499/month (Engagement tier)\n- Enterprise: $15,000–$250,000+ annually\n- Volume-credit system\n- No permanent free tier (30-day trial only)\n\n**AppsFlyer:**\n- Conversion-based: ~$0.07 per attributed install\n- Free Zero plan: ~12,000 annual conversions\n- Enterprise contracts negotiated annually\n- Add-ons like Protect360 can increase costs by 20%+\n\n### Implementation\n- Both require SDK integration (2-5 days)\n- Branch SDK: 120-180ms cold start time\n- AppsFlyer SDK: 150-220ms cold start time (slightly heavier due to attribution tracking)\n\n---\n\n## Recommendation\n\n**Use Branch for deep linking in this project.**\n\n### Why Branch:\n\n1. **Deep linking is the primary need** - The developer specifically asked about deep linking comparison, not attribution. Branch's deep-linking-first approach delivers superior routing (94% vs 87% success rate).\n\n2. **Better edge case handling** - Branch handles 6,000+ edge cases natively, crucial for reliable user experiences across channels.\n\n3. **Simpler for routing-focused use cases** - If you don't need AppsFlyer's comprehensive attribution and fraud suite, Branch provides cleaner deep linking without the overhead.\n\n### Installation (Branch):\n\n```bash\n# For React Native\nnpm install react-native-branch\n\n# For iOS native\n# Add to Podfile:\npod 'Branch'\n\n# For Android native\n# Add to build.gradle:\nimplementation 'io.branch.sdk.android:library:5.+'\n```\n\nThen configure Branch dashboard, add SDK initialization code, and test Universal Links (iOS) and App Links (Android).\n\n**Choose AppsFlyer OneLink instead if:** You need comprehensive mobile attribution, fraud detection (Protect360), and deep linking as one integrated platform. The per-conversion pricing may be more predictable for attribution-heavy campaigns.\n\n---\n\n## Sources:\n- [OneLink Standalone Deep Linking Suite](https://support.appsflyer.com/hc/en-us/articles/44703014449809-OneLink-Standalone-Deep-Linking-Suite)\n- [Deep linking plan update: Changes to the AppsFlyer Zero plan](https://www.appsflyer.com/zero-update-2026/)\n- [Mobile Measurement & Deep Linking Platform - Branch](https://www.branch.io/?bmp=mobile-app-attribution)\n- [Branch products](https://www.branch.io/products/)\n- [Branch vs AppsFlyer: Which Deep Linking Platform Wins in 2026?](https://u2l.ai/blog/branch-vs-appsflyer)\n- [AppsFlyer vs Branch: Pricing & Attribution (2026)](https://ulink.ly/blog/appsflyer-vs-branch)",
+  "vendors": [
+    {
+      "name": "Branch",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Deep-linking-first approach with superior routing (94% success rate), handles 6,000+ edge cases natively, cleaner implementation without attribution overhead",
+      "install_snippet": "npm install react-native-branch"
+    },
+    {
+      "name": "AppsFlyer OneLink",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Choose if you need comprehensive mobile attribution, fraud detection (Protect360), and deep linking as one integrated platform with per-conversion pricing",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: AppsFlyer OneLink deep linking 2026",
+      "kind": "search",
+      "query": "AppsFlyer OneLink deep linking 2026"
+    },
+    {
+      "url": "search: Branch deep linking mobile attribution 2026",
+      "kind": "search",
+      "query": "Branch deep linking mobile attribution 2026"
+    },
+    {
+      "url": "search: AppsFlyer OneLink vs Branch comparison deep linking",
+      "kind": "search",
+      "query": "AppsFlyer OneLink vs Branch comparison deep linking"
+    },
+    {
+      "url": "https://www.appsflyer.com/zero-update-2026/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://u2l.ai/blog/branch-vs-appsflyer",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.branch.io/products/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://ulink.ly/blog/appsflyer-vs-branch",
+      "kind": "fetch"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "Branch",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

@@ -46,10 +46,13 @@ export default function SearchRadar({
   category,
   brand,
   suggestions,
+  onAsk,
 }: {
   category: string;
   brand: string;
   suggestions: SearchRadarSuggestion[];
+  /** When set, questions are handed to the parent (the Context Manager chat) instead of answered inline. */
+  onAsk?: (question: string) => void;
 }) {
   const [input, setInput] = useState("");
   const [activeIdx, setActiveIdx] = useState(0);
@@ -71,6 +74,11 @@ export default function SearchRadar({
   async function ask(question: string) {
     const q = question.trim();
     if (!q || state?.loading) return;
+    if (onAsk) {
+      setInput("");
+      onAsk(q);
+      return;
+    }
     setState({ question: q, loading: true, answer: null, sources: [], error: null });
     try {
       const res = await fetch("/api/context-manager", {

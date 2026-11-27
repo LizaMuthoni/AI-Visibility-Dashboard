@@ -19,7 +19,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: false, error: "title is required" }, { status: 400 });
   }
   if (body && "repo" in body) {
-    return NextResponse.json({ ok: false, error: "Issues are always created in the Agent Squared repository; a repo cannot be chosen." }, { status: 400 });
+    return NextResponse.json({ ok: false, error: "Issues are always created in the AgentSq repository; a repo cannot be chosen." }, { status: 400 });
   }
 
   let category: string;

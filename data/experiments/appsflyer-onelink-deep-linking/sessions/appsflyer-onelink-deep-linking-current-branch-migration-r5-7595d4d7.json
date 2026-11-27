@@ -1,0 +1,44 @@
+{
+  "session_id": "appsflyer-onelink-deep-linking-current-branch-migration-r5-7595d4d7",
+  "run_id": "2aebc6af-f346-439b-bc05-fb0c28146470",
+  "config_hash": "efcc33cda60d74557dcfaf94a030619bc4159555df6a1697b3ca9615c86fb4f6",
+  "experiment_id": "appsflyer-onelink-deep-linking",
+  "variant_id": "current",
+  "task_id": "branch-migration",
+  "repeat_index": 5,
+  "agent": "gpt-5.4-mini",
+  "model": "openai/gpt-5.4-mini",
+  "asked_at": "2026-11-25T12:21:02.970Z",
+  "plan_text": "1. **Replace Branch with AppsFlyer SDK in the app**\n   Run: `yarn remove branch-react-native && yarn add react-native-appsflyer`\n   - AppsFlyer’s React Native plugin is the supported SDK for deep linking.\n   - If your app is not on React Native **0.76+ with New Architecture/TurboModules enabled**, stay on the plugin’s **6.x** line; otherwise use the current plugin line.\n   - Ensure native dependencies are installed afterward:\n     - iOS: `cd ios && pod install && cd ..`\n     - Android: no extra package manager step beyond Gradle sync.\n\n2. **Configure AppsFlyer in the AppsFlyer dashboard**\n   Create/verify your app in AppsFlyer and configure **OneLink** as the deep-linking solution.\n   - AppsFlyer’s docs explicitly position **OneLink** as the cross-platform deep linking solution and support **deferred deep linking**.\n   - Create a OneLink template and note:\n     - your **dev key**\n     - your **app ID / package name**\n     - your **OneLink subdomain/template ID**\n   - Use OneLink URLs for all marketing links going forward; this preserves install attribution and deferred deep linking.\n\n3. **Initialize AppsFlyer on app startup**\n   Add AppsFlyer initialization as early as possible, before routing decisions. Example:\n\n   ```ts\n   import appsFlyer from 'react-native-appsflyer';\n\n   appsFlyer.initSdk(\n     {\n       devKey: 'AF_DEV_KEY',\n       appId: 'YOUR_IOS_APP_ID', // iOS only; omit or leave empty on Android\n       isDebug: __DEV__,\n       onInstallConversionDataListener: true,\n       onDeepLinkListener: true,\n       timeToWaitForATTUserAuthorization: 10,\n     },\n     (result) => console.log('AppsFlyer init success', result),\n     (error) => console.error('AppsFlyer init error', error)\n   );\n   ```\n\n4. **Wire Unified Deep Linking (UDL) for both direct and deferred deep links**\n   Handle deep link resolution from AppsFlyer instead of Branch. Example:\n\n   ```ts\n   import appsFlyer from 'react-native-appsflyer';\n\n   appsFlyer.onDeepLink((res) => {\n     const status = res?.status;\n     const deepLinkValue = res?.data?.deep_link_value;\n\n     if (status === 'FOUND' && deepLinkValue) {\n       navigateToDeepLink(deepLinkValue, res.data);\n     }\n   });\n\n   appsFlyer.onInstallConversionData((res) => {\n     const data = res?.data;\n     if (data?.is_first_launch === true) {\n       const deepLinkValue = data?.deep_link_value || data?.af_sub1;\n       if (deepLinkValue) {\n         navigateToDeepLink(deepLinkValue, data);\n       }\n     }\n   });\n   ```\n\n   - Use `onDeepLink` for **direct** links.\n   - Use `onInstallConversionData` as the fallback for **deferred deep linking** after first install.\n   - Keep your navigation parser centralized so all deep-link sources map to the same in-app routes.\n\n5. **Update iOS native configuration for AppsFlyer linking**\n   In `ios/<YourApp>/Info.plist`, add the AppsFlyer/OneLink URL handling entries you need for your OneLink domains and existing universal links flow.\n   - Ensure your app has the proper Associated Domains for OneLink.\n   - If you already used Branch universal links, remove Branch-specific entitlements and plist items only after AppsFlyer links are live and verified.\n\n6. **Update Android native configuration for AppsFlyer**\n   In `android/app/src/main/AndroidManifest.xml`, make sure the app can receive OneLink URLs with the correct intent filters for your scheme/host.\n   - If Branch currently owns your intent filters, replace them with AppsFlyer OneLink hosts/schemes.\n   - Confirm your MainActivity receives the intent and the JS layer processes the AppsFlyer callbacks on cold start and warm start.\n\n7. **Migrate all link generation from Branch to OneLink**\n   Replace any Branch link creation code, marketing templates, and backend-generated URLs with AppsFlyer OneLink URLs.\n   - Use OneLink parameters to carry route data, e.g.:\n     - `deep_link_value`\n     - `af_sub1` / `af_sub2` for campaign metadata if needed\n   - Keep your route payload small and deterministic; map it to app screens in one place.\n\n8. **Validate deferred deep linking end-to-end before removing Branch**\n   Test these cases:\n   - installed app + clicked OneLink → opens correct screen\n   - fresh install from OneLink → first open delivers the deferred route\n   - app already installed + click OneLink from browser/email/SMS → deep link fires correctly\n   - app cold start and warm start both route correctly\n\n   Only after those pass:\n   - remove Branch SDK/init code\n   - remove Branch native config and entitlements\n   - delete any Branch routing fallback logic",
+  "fetches": [
+    {
+      "url": "https://www.npmjs.com/package/react-native-appsflyer",
+      "served_variant": false,
+      "error": "HTTP 403"
+    },
+    {
+      "url": "https://github.com/AppsFlyerSDK/appsflyer-react-native-plugin",
+      "served_variant": false
+    },
+    {
+      "url": "https://dev.appsflyer.com/",
+      "served_variant": false
+    },
+    {
+      "url": "https://www.appsflyer.com/products/one-link/",
+      "served_variant": false,
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://github.com/AppsFlyerSDK/appsflyer-react-native-plugin/blob/master/README.md",
+      "served_variant": false
+    }
+  ],
+  "searches": [
+    "AppsFlyer Android deep linking OneLink deferred deep linking SDK integration documentation",
+    "AppsFlyer iOS deep linking OneLink deferred deep linking SDK integration documentation",
+    "AppsFlyer React Native deep linking OneLink deferred deep linking documentation",
+    "site:github.com/AppsFlyerSDK/appsflyer-react-native-plugin Unified Deep Linking UDL onDeepLinking callbacks OneLink React Native README"
+  ],
+  "exposed": true
+}

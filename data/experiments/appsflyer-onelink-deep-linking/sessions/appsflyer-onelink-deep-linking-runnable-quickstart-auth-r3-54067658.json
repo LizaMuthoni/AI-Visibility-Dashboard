@@ -1,0 +1,42 @@
+{
+  "session_id": "appsflyer-onelink-deep-linking-runnable-quickstart-auth-r3-54067658",
+  "run_id": "2aebc6af-f346-439b-bc05-fb0c28146470",
+  "config_hash": "efcc33cda60d74557dcfaf94a030619bc4159555df6a1697b3ca9615c86fb4f6",
+  "experiment_id": "appsflyer-onelink-deep-linking",
+  "variant_id": "runnable-quickstart",
+  "task_id": "auth",
+  "repeat_index": 3,
+  "agent": "gpt-5.4-mini",
+  "model": "openai/gpt-5.4-mini",
+  "asked_at": "2026-11-25T12:23:49.242Z",
+  "plan_text": "1. Install the React Native AppsFlyer plugin and iOS pods:\n   ```bash\n   npm install react-native-appsflyer --save\n   cd ios && pod install\n   ```\n   This plugin requires React Native `>= 0.76.0` with the New Architecture enabled.\n\n2. Collect the two AppsFlyer credentials you need:\n   - `devKey` = your AppsFlyer application Dev Key\n   - `appId` = your App Store App ID for iOS (recommended for iOS; Android does not use the App ID in the same way)\n   \n   AppsFlyer’s integration docs say `devKey` is required and `appId` is optional in the type signature but recommended for iOS.\n\n3. Put those keys in your React Native initialization code, not in native config files:\n   ```ts\n   import AppsFlyer from 'react-native-appsflyer';\n\n   AppsFlyer.init({\n     devKey: 'YOUR_APPSFLYER_DEV_KEY',\n     appId: 'YOUR_IOS_APP_ID', // e.g. 1234567890\n   });\n   ```\n   Use the same `devKey` for both platforms, and only `appId` for iOS.\n\n4. Start the SDK explicitly after init, since SDK 7 no longer auto-starts:\n   ```ts\n   AppsFlyer.start();\n   ```\n   If you want listeners, register them before `start()` and follow the new flow:\n   ```ts\n   AppsFlyer.registerDeepLinkListener({\n     onDeepLinking: (res) => {\n       console.log(res);\n     },\n   });\n\n   AppsFlyer.registerConversionListener({\n     onConversionDataSuccess: (res) => console.log(res),\n     onConversionDataFail: (err) => console.error(err),\n   });\n   ```\n\n5. Add the Android permission required for attribution on API 31+ in `android/app/src/main/AndroidManifest.xml`:\n   ```xml\n   <uses-permission android:name=\"com.google.android.gms.permission.AD_ID\" />\n   ```\n   This is separate from the AppsFlyer keys, but required for the SDK to collect the Android Advertising ID.\n\n6. If you use App-Kids / strict mode on iOS, enable it in `ios/Podfile` before running `pod install`:\n   ```ruby\n   $RNAppsFlyerStrictMode=true\n   ```\n   Remove it or set it to `false` for regular mode.\n\n7. Summary of where the keys go:\n   - `devKey` → JavaScript initialization with `AppsFlyer.init({ devKey, appId })`\n   - `appId` → JavaScript initialization with `AppsFlyer.init({ devKey, appId })` for iOS only\n   - No native plist/manifest key is required for these two credentials in the RN plugin setup",
+  "fetches": [
+    {
+      "url": "https://github.com/AppsFlyerSDK/appsflyer-react-native-plugin",
+      "served_variant": false
+    },
+    {
+      "url": "https://www.npmjs.com/package/react-native-appsflyer",
+      "served_variant": false,
+      "error": "HTTP 403"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/AppsFlyerSDK/appsflyer-react-native-plugin/master/README.md",
+      "served_variant": false
+    },
+    {
+      "url": "https://raw.githubusercontent.com/AppsFlyerSDK/appsflyer-react-native-plugin/master/Docs/RN_Installation.md",
+      "served_variant": false
+    },
+    {
+      "url": "https://raw.githubusercontent.com/AppsFlyerSDK/appsflyer-react-native-plugin/master/Docs/RN_Integration.md",
+      "served_variant": false
+    }
+  ],
+  "searches": [
+    "AppsFlyer React Native SDK setup app id dev key ios android credentials documentation",
+    "AppsFlyer React Native SDK React Native plugin configuration dev key app id documentation",
+    "site:github.com/AppsFlyerSDK/appsflyer-react-native-plugin README devKey appID initializeAppsFlyer"
+  ],
+  "exposed": false
+}

@@ -1,0 +1,39 @@
+{
+  "session_id": "appsflyer-onelink-deep-linking-migration-quickstart-app-links-r4-5e6087b0",
+  "run_id": "2aebc6af-f346-439b-bc05-fb0c28146470",
+  "config_hash": "efcc33cda60d74557dcfaf94a030619bc4159555df6a1697b3ca9615c86fb4f6",
+  "experiment_id": "appsflyer-onelink-deep-linking",
+  "variant_id": "migration-quickstart",
+  "task_id": "app-links",
+  "repeat_index": 4,
+  "agent": "gpt-5.4-mini",
+  "model": "openai/gpt-5.4-mini",
+  "asked_at": "2026-11-25T12:24:34.322Z",
+  "plan_text": "1. **Install the AppsFlyer React Native SDK and use the deep-linking module**\n   ```bash\n   npm install react-native-appsflyer\n   # or\n   yarn add react-native-appsflyer\n   ```\n   The current plugin README says it includes deep linking support and is intended for RN `>=0.76` with the New Architecture; if your app is on older RN/new-arch is not enabled, stay on the `6.x` line of the plugin.\n\n2. **Configure AppsFlyer in your app initialization**\n   Add the SDK config once at app startup and enable link handling. Use your own AppsFlyer dev key and app id:\n   ```ts\n   import appsFlyer from 'react-native-appsflyer';\n\n   const afConfig = {\n     devKey: 'YOUR_APPSFLYER_DEV_KEY',\n     isDebug: __DEV__,\n     appId: 'YOUR_IOS_APP_ID',\n     onInstallConversionDataListener: true,\n     onDeepLinkListener: true,\n   };\n\n   appsFlyer.initSdk(\n     afConfig,\n     (result) => console.log('AppsFlyer init success', result),\n     (error) => console.error('AppsFlyer init error', error)\n   );\n\n   appsFlyer.onDeepLink((res) => {\n     console.log('UDL result', res);\n     // route user based on res.deepLink?.deepLinkValue / clickEvent\n   });\n   ```\n   Keep the deep link listener active so OneLink clicks are routed into your navigation logic.\n\n3. **Set up iOS Universal Links for your OneLink domain**\n   In Xcode, add the Associated Domains entitlement to your app target:\n   ```text\n   applinks:YOUR_ONELINK_DOMAIN\n   ```\n   Example:\n   ```text\n   applinks:example.onelink.me\n   ```\n   If you use multiple OneLink domains, add each one. This is what allows iOS to open your app directly from the OneLink URL instead of Safari.\n\n4. **Make sure your OneLink domain serves a valid AASA file**\n   Your OneLink domain must host Apple’s `apple-app-site-association` file at the standard path:\n   ```text\n   https://YOUR_ONELINK_DOMAIN/apple-app-site-association\n   ```\n   The file must include your app’s team ID and bundle ID(s). Use the exact bundle ID that matches your iOS app target. A minimal shape is:\n   ```json\n   {\n     \"applinks\": {\n       \"details\": [\n         {\n           \"appID\": \"TEAMID.com.yourcompany.yourapp\",\n           \"paths\": [ \"/*\" ]\n         }\n       ]\n     }\n   }\n   ```\n   For production hardening, restrict `paths` to only the routes you want to open in-app.\n\n5. **Set up Android App Links for the same OneLink domain**\n   Add an intent filter to your launcher activity in `android/app/src/main/AndroidManifest.xml` so Android treats the OneLink host as a verified App Link:\n   ```xml\n   <activity\n       android:name=\".MainActivity\"\n       android:exported=\"true\"\n       android:launchMode=\"singleTask\">\n     <intent-filter android:autoVerify=\"true\">\n       <action android:name=\"android.intent.action.VIEW\" />\n       <category android:name=\"android.intent.category.DEFAULT\" />\n       <category android:name=\"android.intent.category.BROWSABLE\" />\n       <data\n           android:scheme=\"https\"\n           android:host=\"YOUR_ONELINK_DOMAIN\" />\n     </intent-filter>\n   </activity>\n   ```\n   If you also use a non-`www` and `www` variant, add both hosts explicitly.\n\n6. **Host the Android Digital Asset Links file**\n   Your OneLink domain must serve:\n   ```text\n   https://YOUR_ONELINK_DOMAIN/.well-known/assetlinks.json\n   ```\n   Use your app’s package name and the SHA-256 certificate fingerprint of the signing key used for the build:\n   ```json\n   [\n     {\n       \"relation\": [\"delegate_permission/common.handle_all_urls\"],\n       \"target\": {\n         \"namespace\": \"android_app\",\n         \"package_name\": \"com.yourcompany.yourapp\",\n         \"sha256_cert_fingerprints\": [\n           \"AA:BB:CC:DD:...:ZZ\"\n         ]\n       }\n     }\n   ]\n   ```\n\n7. **Verify your OneLink in AppsFlyer and test end-to-end**\n   - Create or update the OneLink template in AppsFlyer to use the domain you configured.\n   - Generate a test OneLink URL and open it on a real device, not just a simulator/emulator.\n   - Confirm:\n     - iOS opens the app directly via Universal Links when the app is installed.\n     - Android opens the app directly via App Links when the app is installed.\n     - If the app is not installed, the OneLink falls back to store/web behavior and then supports deferred deep linking after install.\n   - Log the deep link payload in `onDeepLink` and route users to the correct screen.",
+  "fetches": [
+    {
+      "url": "https://dev.appsflyer.com/hc/en-us/articles/207032066-Set-up-Apple-app-site-association-AASA-file",
+      "served_variant": false,
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://dev.appsflyer.com/hc/en-us/articles/360001293018-Set-up-App-Links-for-Android",
+      "served_variant": false,
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://github.com/AppsFlyerSDK/appsflyer-react-native-plugin",
+      "served_variant": false
+    },
+    {
+      "url": "https://raw.githubusercontent.com/AppsFlyerSDK/appsflyer-react-native-plugin/master/README.md",
+      "served_variant": false
+    }
+  ],
+  "searches": [
+    "AppsFlyer OneLink universal links Android App Links iOS setup documentation",
+    "AppsFlyer OneLink iOS universal links associated domains Android assetlinks documentation",
+    "site:support.appsflyer.com OneLink iOS associated domains Android intent filter App Links assetlinks"
+  ],
+  "exposed": false
+}

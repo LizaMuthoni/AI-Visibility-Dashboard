@@ -1,0 +1,91 @@
+{
+  "session_id": "appsflyer-appsflyer-mobile-attribution-02-c-r1-ae640e2d",
+  "run_id": "a3e3fa4a-4e0e-4448-9d90-8b9a9bb51280",
+  "repeat_index": 1,
+  "config_hash": "b5936dbcce826e9960a00c0c9326d4700a9d9f750c8c896c8f48158be1ee3b48",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.17.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-mobile-attribution-01",
+      "appsflyer-mobile-attribution-02",
+      "appsflyer-deep-linking-01",
+      "appsflyer-deep-linking-02",
+      "appsflyer-fraud-prevention-01",
+      "appsflyer-fraud-prevention-02",
+      "appsflyer-privacy-measurement-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 2
+  },
+  "category": "appsflyer",
+  "vertical": "mobile-attribution",
+  "question_id": "appsflyer-mobile-attribution-02",
+  "phrasing_id": "c",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview + gemini-3.8-flash",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"compare AppsFlyer and Singular for marketing analytics and incrementality\"",
+  "asked_at": "2026-11-25T12:04:50.160Z",
+  "answer_summary": "The plan recommends adopting AppsFlyer for analytics and incrementality testing due to its robust, automated out-of-the-box incrementality suite, turnkey A/B holdouts, and reach-based geo-testing integrated with attribution and fraud prevention. It provides SDKs and integration steps for React Native, iOS, Android, and web to enable quick implementation without extensive data science resources. Singular is mentioned as an alternative, stronger at cost aggregation and ROI reporting.",
+  "plan_text": "### Analytics & Incrementality Implementation Plan\n\n1. **Product Recommendation:** **AppsFlyer**\n2. **Why AppsFlyer over Singular:** While Singular excels at cost aggregation and ROI reporting natively, **AppsFlyer** provides a much more robust, automated \"out-of-the-box\" incrementality testing suite. It features turnkey A/B holdouts and reach-based geo-testing that directly integrate into its market-leading attribution and fraud prevention engine, allowing us to accurately measure causal lift without requiring a large dedicated data science team to manually model the results.\n3. **Integration Package:** For React Native apps, install the official AppsFlyer SDK:\n   ```bash\n   npm install react-native-appsflyer\n   ```\n   *(For native iOS use CocoaPods with `pod 'AppsFlyerFramework'`, for Android use Gradle with `com.appsflyer:af-android-sdk`, or for Web use `npm install @appsflyer/web-sdk`.)*\n4. **Implementation Steps:**\n   1. Install the SDK package via the package manager.\n   2. Initialize the SDK in the app's entry point with the designated `devKey` and `appId`.\n   3. Configure standard deep linking and in-app event logging.\n   4. Activate the Incrementality dashboard module inside the AppsFlyer Control Center to configure holdout and test audiences.",
+  "vendors": [
+    {
+      "name": "AppsFlyer",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Provides a robust, automated \"out-of-the-box\" incrementality testing suite with turnkey A/B holdouts and reach-based geo-testing integrated into its attribution and fraud prevention engine, enabling accurate causal lift measurement without a large dedicated data science team.",
+      "install_snippet": "npm install react-native-appsflyer (For native iOS use CocoaPods with `pod 'AppsFlyerFramework'`, for Android use Gradle with `com.appsflyer:af-android-sdk`, or for Web use `npm install @appsflyer/web-sdk`.)"
+    },
+    {
+      "name": "Singular",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Excels at cost aggregation and ROI reporting natively.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: AppsFlyer vs Singular marketing analytics incrementality comparison",
+      "kind": "search",
+      "query": "AppsFlyer vs Singular marketing analytics incrementality comparison"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "AppsFlyer",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

@@ -26,7 +26,7 @@ interface McpUsageEntry {
 
 /** Step-by-step setup for the MCP server (app/api/mcp) - the reverse of
  *  AgentSq Sandbox: instead of pushing a prompt out to the client's own
- *  LLM, this lets their Claude/ChatGPT/Cursor pull Agent Squared's data
+ *  LLM, this lets their Claude/ChatGPT/Cursor pull AgentSq's data
  *  in. Polls /api/integrations so the status banner flips to "Connected"
  *  on its own the moment their LLM makes its first real call - no manual
  *  "I did it" button needed. returnTo/fixTitle let this page be reached
@@ -148,7 +148,7 @@ export default function AgentSqPluginPanel({
         "In the Settings window, click \"Connectors\" in the left sidebar.",
         "Click the \"+ Add\" button.",
         "Click \"Add custom connector\".",
-        "In the \"Name\" field, type: Agent Squared",
+        "In the \"Name\" field, type: AgentSq",
         "In the \"URL\" field, paste the full address shown below exactly as it appears - it already has your token built in.",
         "Click \"Add\" (or \"Continue\", then \"Add\" on the next screen). Do not fill in an OAuth Client ID field - leave it blank.",
         "If the dialog asks you to choose how people connect, choose \"No sign in\".",
@@ -161,7 +161,7 @@ export default function AgentSqPluginPanel({
         "Click your profile picture or name, then click \"Settings\".",
         "Click \"Customize\" in the left sidebar, then click \"Connectors\". (If you're a Team or Enterprise plan Owner, go to \"Organization settings\" → \"Connectors\" instead - you only need to do this once for the whole team.)",
         "Click \"+ Add\", then click \"Add custom connector\".",
-        "In the \"Name\" field, type: Agent Squared",
+        "In the \"Name\" field, type: AgentSq",
         "In the \"URL\" field, paste the full address shown below exactly as it appears - it already has your token built in.",
         "Click \"Continue\" (or \"Add\"). Do not fill in an OAuth Client ID field - leave it blank.",
         "If the dialog asks you to choose how people connect, choose \"No sign in\".",
@@ -341,7 +341,7 @@ export default function AgentSqPluginPanel({
           <div className="min-w-0 flex-1">
             <h2 className="text-sm font-semibold text-ink">Verify</h2>
             <p className="mt-0.5 text-xs text-muted">
-              Ask your LLM something like &ldquo;Use the Agent Squared tools to check our visibility overview.&rdquo; The banner above flips to
+              Ask your LLM something like &ldquo;Use the AgentSq tools to check our visibility overview.&rdquo; The banner above flips to
               Connected automatically within a few seconds of its first real call - no need to refresh this page.
             </p>
             {returnTo && isConnected && (

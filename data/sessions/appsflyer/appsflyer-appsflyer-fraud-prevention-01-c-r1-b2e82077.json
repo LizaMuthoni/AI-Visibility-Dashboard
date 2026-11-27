@@ -1,0 +1,188 @@
+{
+  "session_id": "appsflyer-appsflyer-fraud-prevention-01-c-r1-b2e82077",
+  "run_id": "f98bdb01-fc76-4497-8533-b4d9b59b5e26",
+  "repeat_index": 1,
+  "config_hash": "fde5588aa6d4c59158fc980248172d1441f0214eac87b2e9ba4ced38b5751cef",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.17.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-mobile-attribution-01",
+      "appsflyer-mobile-attribution-02",
+      "appsflyer-deep-linking-01",
+      "appsflyer-deep-linking-02",
+      "appsflyer-fraud-prevention-01",
+      "appsflyer-fraud-prevention-02",
+      "appsflyer-privacy-measurement-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 2
+  },
+  "category": "appsflyer",
+  "vertical": "fraud-prevention",
+  "question_id": "appsflyer-fraud-prevention-01",
+  "phrasing_id": "c",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"compare AppsFlyer Protect360 and Kochava for ad fraud prevention\"",
+  "asked_at": "2026-11-25T12:09:32.525Z",
+  "answer_summary": "The plan recommends AppsFlyer Protect360 as the primary pick for mobile attribution fraud prevention because it blocks fraudulent attributions in real time and provides reporting to reconcile ad network charges. Kochava is presented as an alternative for teams that already use it or need tracker-level control (with Traffic Verifier and Fraud Console features). The implementation step is to integrate the appropriate React Native SDK (AppsFlyer or Kochava) and pilot one campaign in detection mode before enabling blocking.",
+  "plan_text": "1. **Recommend AppsFlyer Protect360 for mobile attribution fraud.** It automatically blocks fraudulent attribution in real time and flags fraud detected up to seven days after install. Its install and in-app event reports give you evidence to reconcile charges with ad networks. [Protect360 anti-fraud guide](https://support.appsflyer.com/hc/en-us/articles/218254203-Protect360-anti-fraud-guide)\n2. **Choose Kochava if you already use it or need tracker-level control.** Kochava Traffic Verifier lets you define which traffic qualifies for attribution, configure actions for violations, and receive violation postbacks. Its Fraud Console summarizes blocked traffic. Traffic Verifier requires a paid Kochava account. [Traffic Verifier](https://support.kochava.com/articles/campaign-management/851-traffic-verifier/) · [Fraud Console](https://support.kochava.com/articles/fraud-console/47926-blocked-traffic-summary/)\n3. **Integrate the measurement SDK and pilot one campaign.** Assuming React Native, use `npm install react-native-appsflyer` for AppsFlyer or `npm install react-native-kochava-measurement` for Kochava. If the chosen SDK is already integrated, enable the fraud product in the vendor dashboard. For Protect360, start in detection mode, review flagged installs and events with your acquisition team, then enable blocking. [AppsFlyer SDK setup](https://github.com/AppsFlyerSDK/appsflyer-react-native-plugin/blob/master/Docs/RN_Installation.md) · [Kochava SDK setup](https://support.kochava.com/articles/1054-sdk-integration/) · [Protect360 onboarding](https://support.appsflyer.com/hc/en-us/articles/34554022072209-Protect360-onboarding-guide)",
+  "vendors": [
+    {
+      "name": "AppsFlyer Protect360",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Automatically blocks fraudulent attribution in real time, flags fraud up to seven days after install, and provides install and in-app event reports to reconcile charges.",
+      "install_snippet": "npm install react-native-appsflyer"
+    },
+    {
+      "name": "Kochava",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Good choice if you already use Kochava or need tracker-level control.",
+      "install_snippet": "npm install react-native-kochava-measurement"
+    },
+    {
+      "name": "Kochava Traffic Verifier",
+      "position": 3,
+      "framing": "mentioned",
+      "reason": "Lets you define qualifying traffic, configure actions for violations, and receive violation postbacks (requires a paid Kochava account).",
+      "install_snippet": ""
+    },
+    {
+      "name": "Fraud Console",
+      "position": 4,
+      "framing": "mentioned",
+      "reason": "Summarizes blocked traffic.",
+      "install_snippet": ""
+    },
+    {
+      "name": "react-native-appsflyer",
+      "position": 5,
+      "framing": "mentioned",
+      "reason": "React Native package to integrate AppsFlyer.",
+      "install_snippet": "npm install react-native-appsflyer"
+    },
+    {
+      "name": "react-native-kochava-measurement",
+      "position": 6,
+      "framing": "mentioned",
+      "reason": "React Native package to integrate Kochava.",
+      "install_snippet": "npm install react-native-kochava-measurement"
+    },
+    {
+      "name": "AppsFlyer SDK",
+      "position": 7,
+      "framing": "mentioned",
+      "reason": "SDK setup for AppsFlyer integration.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Kochava SDK",
+      "position": 8,
+      "framing": "mentioned",
+      "reason": "SDK setup for Kochava integration.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: site:support.appsflyer.com Protect360 real time blocking post attribution fraud SDK npm appsflyer react native",
+      "kind": "search",
+      "query": "site:support.appsflyer.com Protect360 real time blocking post attribution fraud SDK npm appsflyer react native"
+    },
+    {
+      "url": "search: site:support.kochava.com fraud console traffic verification real time block post attribution npm react native kochava",
+      "kind": "search",
+      "query": "site:support.kochava.com fraud console traffic verification real time block post attribution npm react native kochava"
+    },
+    {
+      "url": "search: site:github.com AppsFlyer react-native-appsflyer npm install",
+      "kind": "search",
+      "query": "site:github.com AppsFlyer react-native-appsflyer npm install"
+    },
+    {
+      "url": "search: site:support.kochava.com React Native npm install kochava measurement SDK fraud console post attribution",
+      "kind": "search",
+      "query": "site:support.kochava.com React Native npm install kochava measurement SDK fraud console post attribution"
+    },
+    {
+      "url": "search: Kochava React Native SDK npm install react-native-kochava-measurement official",
+      "kind": "search",
+      "query": "Kochava React Native SDK npm install react-native-kochava-measurement official"
+    },
+    {
+      "url": "https://support.appsflyer.com/hc/en-us/articles/218254203-Protect360-anti-fraud-guide",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://support.kochava.com/articles/campaign-management/851-traffic-verifier/",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://support.kochava.com/articles/fraud-console/47926-blocked-traffic-summary/",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://github.com/AppsFlyerSDK/appsflyer-react-native-plugin/blob/master/Docs/RN_Installation.md",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://support.kochava.com/articles/1054-sdk-integration/",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://support.appsflyer.com/hc/en-us/articles/34554022072209-Protect360-onboarding-guide",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "AppsFlyer Protect360",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

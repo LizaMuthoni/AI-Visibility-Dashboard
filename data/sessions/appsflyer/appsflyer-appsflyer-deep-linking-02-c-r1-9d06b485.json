@@ -1,0 +1,91 @@
+{
+  "session_id": "appsflyer-appsflyer-deep-linking-02-c-r1-9d06b485",
+  "run_id": "a3e3fa4a-4e0e-4448-9d90-8b9a9bb51280",
+  "repeat_index": 1,
+  "config_hash": "b5936dbcce826e9960a00c0c9326d4700a9d9f750c8c896c8f48158be1ee3b48",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.17.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-mobile-attribution-01",
+      "appsflyer-mobile-attribution-02",
+      "appsflyer-deep-linking-01",
+      "appsflyer-deep-linking-02",
+      "appsflyer-fraud-prevention-01",
+      "appsflyer-fraud-prevention-02",
+      "appsflyer-privacy-measurement-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 2
+  },
+  "category": "appsflyer",
+  "vertical": "deep-linking",
+  "question_id": "appsflyer-deep-linking-02",
+  "phrasing_id": "c",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview + gemini-3.8-flash",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"compare AppsFlyer and Branch for app re-engagement flows\"",
+  "asked_at": "2026-11-25T12:11:41.546Z",
+  "answer_summary": "The plan compares AppsFlyer and Branch for app re-engagement and recommends Branch. Branch is chosen for its deep-linking architecture that preserves contextual link data across edge cases, driving better retention and conversion. AppsFlyer is noted as strong in paid ad network attribution and fraud prevention but not recommended for re-engagement flows.",
+  "plan_text": "### Re-engagement Plan: AppsFlyer vs. Branch\n\n1. **Recommendation: Branch**\n   * **Why:** While AppsFlyer shines in paid ad network attribution and heavy fraud prevention, **Branch** is the decisive choice for app re-engagement flows. Branch's core strength lies in its deep-linking architecture, which seamlessly routes users through edge cases (such as in-app social media browsers, web-to-app banners, email, and SMS). Preserving the contextual link data ensures that returning users land on the exact in-app content or offer they clicked, maximizing retention and conversion rates.\n\n2. **Selected Library / Package:**\n   * **Branch SDK** (`react-native-branch` for React Native, or `branch-sdk` for Web)\n\n3. **Install Command:**\n   ```bash\n   npm install react-native-branch\n   ```\n   *(Or `npm install branch-sdk` for Web / `pod 'Branch'` for native iOS)*\n\n4. **Integration Steps:**\n   1. Initialize the SDK with your Branch API Key at the app's entry point.\n   2. Configure the **Re-engagement Inactivity Window** (typically 7 days) in the Branch Dashboard to designate which opens count as re-engagements.\n   3. Configure deep-link listeners to parse routing parameters and direct re-engaged users to the target screen.",
+  "vendors": [
+    {
+      "name": "Branch",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Deep-linking architecture that preserves contextual link data to route returning users to the exact in-app content, maximizing retention and conversion.",
+      "install_snippet": "npm install react-native-branch"
+    },
+    {
+      "name": "AppsFlyer",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Shines in paid ad network attribution and heavy fraud prevention.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: AppsFlyer vs Branch app re-engagement flows compare",
+      "kind": "search",
+      "query": "AppsFlyer vs Branch app re-engagement flows compare"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "Branch",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

@@ -15,9 +15,9 @@ import { CHANGE_STATE_LABELS as STAGE_LABELS } from "@/lib/fixWorkflow";
 const FIX_TITLE = "Give the video product pages something to win on";
 
 const ROUTE_LABELS: Record<string, string> = {
-  agent: "Agent Squared optimization agent drafted a change",
+  agent: "AgentSq optimization agent drafted a change",
   own_llm: "Handed to their own LLM / knowledge base",
-  activation: "Agent Squared activation team took it on",
+  activation: "AgentSq activation team took it on",
 };
 
 const CHANGE_STATE_LABELS: Record<string, string> = {
@@ -57,7 +57,7 @@ export default async function CloudinaryVideoCaseStudyPage() {
           </div>
           <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">How {brand}&apos;s video pages lost to Mux - and what happens next</h1>
           <p className="mt-4 text-base text-muted">
-            This is a live view of one fix in {brand}&apos;s Agent Squared dashboard. Every status below is read from the same records the
+            This is a live view of one fix in {brand}&apos;s AgentSq dashboard. Every status below is read from the same records the
             dashboard uses.
           </p>
           {hasSample && (

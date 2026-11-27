@@ -56,7 +56,7 @@ async function main() {
     return;
   }
 
-  step(1, "Route chosen: Agent Squared optimization agent (draft generated)");
+  step(1, "Route chosen: AgentSq optimization agent (draft generated)");
   await setFixExecutionRoute(CATEGORY, FIX_TITLE, "agent");
   await tagCurrentAttempt(CATEGORY, FIX_TITLE, { sample: true });
   let drafts = await listFixDrafts(CATEGORY, FIX_TITLE);

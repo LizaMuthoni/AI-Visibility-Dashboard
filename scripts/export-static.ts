@@ -14,6 +14,7 @@
 import Database from "better-sqlite3";
 import fs from "node:fs";
 import path from "node:path";
+import { resolveSourceTag } from "../lib/domains";
 
 // ---------------------------------------------------------------------------
 // domain matching (mirrors lib/domains.ts)
@@ -164,10 +165,10 @@ for (const e of entities) {
   }
 }
 function resolveTag(domain: string | null): string {
-  if (!domain) return "unclassified";
+  if (!domain) return resolveSourceTag(null, null, domain);
   const matchedEntity = findDomainMatch(domain, entityByDomain);
   const tagRow = findDomainMatch(domain, domainTagMap);
-  return roleToTag(matchedEntity?.role) ?? tagRow?.tag ?? "unclassified";
+  return resolveSourceTag(matchedEntity?.role, tagRow?.tag, domain);
 }
 function resolveLabel(domain: string | null): string | null {
   if (!domain) return null;

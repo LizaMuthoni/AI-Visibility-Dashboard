@@ -23,6 +23,8 @@ import VerticalRadar, { type VerticalRadarPoint } from "./VerticalRadar";
 import { Skeleton, SkeletonLines } from "./Skeleton";
 import type { OverviewMetrics, EntityVisibility, AgentMetrics, SourceDomainMetrics, PageMetrics, VisibilityByVertical } from "@/lib/metrics";
 import type { VerticalRow } from "@/lib/queries";
+import { getAgentInfo, type AgentTier } from "@/lib/agents";
+import { GROUP_LABELS } from "@/lib/agentGroup";
 
 function pct(n: number): string {
   return `${Math.round(n * 100)}%`;
@@ -38,6 +40,8 @@ const PIE_COLORS = [
 ];
 
 interface AnalyticsData {
+  group?: AgentTier;
+  canSeeTrend?: boolean;
   overview: OverviewMetrics | null;
   visibility: EntityVisibility[];
   agents: AgentMetrics[];
@@ -174,6 +178,10 @@ export default function AnalyticsView({ category }: { category: string }) {
   }
 
   const { overview, visibility, agents, pages, byVertical, verticals } = data;
+  const group: AgentTier = data.group ?? "coding-agent";
+  const groupLabel = GROUP_LABELS[group];
+  const noun = group === "coding-agent" ? "coding agent" : "AI model";
+  const canSeeTrend = data.canSeeTrend !== false;
   const topVisibility = visibility.slice(0, 6);
   const visibilityChartData = topVisibility.map((e) => ({
     name: e.name.length > 14 ? `${e.name.slice(0, 13)}…` : e.name,
@@ -181,7 +189,7 @@ export default function AnalyticsView({ category }: { category: string }) {
     Seen: Math.round(e.seen_pct * 100),
     isBrand: e.entity_id === overview.brand_entity_id,
   }));
-  const agentChartData = agents.map((a) => ({ name: a.agent, value: a.count }));
+  const agentChartData = agents.map((a) => ({ name: getAgentInfo(a.agent).label, value: a.count }));
   const topPages = pages.slice(0, 6);
 
   const labelBySlug = new Map(verticals.map((v) => [v.slug, v.name]));
@@ -214,12 +222,15 @@ export default function AnalyticsView({ category }: { category: string }) {
 
   return (
     <div>
+      <p className="mb-3 text-xs text-muted">
+        Showing <span className="font-medium text-ink">{groupLabel}</span> only. Use the switch in the sidebar to change group.
+      </p>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatTile
           label="Brand first-pick"
           value={pct(overview.brand_first_pct)}
           accent
-          caption="How often the brand is the recommended, position-1 vendor across all sessions."
+          caption="How often the brand is the recommended, position-1 vendor across the sessions shown."
         />
         <StatTile
           label="Brand seen"
@@ -291,7 +302,7 @@ export default function AnalyticsView({ category }: { category: string }) {
           <Collapsible
             title="Agent analytics"
             defaultOpen
-            meta={<span className="text-xs text-muted">Which coding agent ran each session</span>}
+            meta={<span className="text-xs text-muted">Which {noun} ran each session</span>}
           >
             {agentChartData.length === 0 ? (
               <EmptyState title="No agent data yet" />
@@ -342,9 +353,14 @@ export default function AnalyticsView({ category }: { category: string }) {
           <Collapsible
             title="Visibility trends"
             defaultOpen
-            meta={<span className="text-xs text-muted">{snapshots.length} data point{snapshots.length === 1 ? "" : "s"}</span>}
+            meta={<span className="text-xs text-muted">All agents combined · {snapshots.length} data point{snapshots.length === 1 ? "" : "s"}</span>}
           >
-            {snapshots.length < 2 ? (
+            {!canSeeTrend ? (
+              <EmptyState
+                title="Trend not available for your agents"
+                message="History is recorded across every coding agent and AI model together, so it is only shown to accounts with access to both."
+              />
+            ) : snapshots.length < 2 ? (
               <EmptyState
                 title="Not enough history yet"
                 message="Each ingest + aggregate run adds one data point here - check back after the next run to see a trend."

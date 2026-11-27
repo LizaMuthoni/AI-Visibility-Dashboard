@@ -1,0 +1,39 @@
+{
+  "session_id": "appsflyer-onelink-deep-linking-current-deferred-deep-link-r4-6c9509c4",
+  "run_id": "2aebc6af-f346-439b-bc05-fb0c28146470",
+  "config_hash": "efcc33cda60d74557dcfaf94a030619bc4159555df6a1697b3ca9615c86fb4f6",
+  "experiment_id": "appsflyer-onelink-deep-linking",
+  "variant_id": "current",
+  "task_id": "deferred-deep-link",
+  "repeat_index": 4,
+  "agent": "gpt-5.4-mini",
+  "model": "openai/gpt-5.4-mini",
+  "asked_at": "2026-11-25T12:21:02.097Z",
+  "plan_text": "1. Use AppsFlyer OneLink for deferred deep linking. It’s the right fit for “open a specific product screen even when the app is not installed yet,” because OneLink supports deep linking plus deferred deep linking on first install. Install the React Native SDK if you’re on RN 0.76+ with the New Architecture:\n   ```bash\n   npm i react-native-appsflyer\n   ```\n   If your app is not on the New Architecture yet, stay on the 6.x line of the plugin per the repo README.\n\n2. Configure your OneLink template in AppsFlyer and create campaign links that carry product context. Use a link structure like:\n   ```text\n   https://YOUR-ONELINK-DOMAIN.onelink.me/TEMPLATE_ID?pid=marketing_campaign&c=summer_sale&deep_link_value=product&af_sub1=SKU_123\n   ```\n   Where:\n   - `deep_link_value=product` identifies the in-app destination\n   - `af_sub1=SKU_123` (or another parameter you standardize on) carries the product ID\n\n3. Add platform deep-link plumbing so the link can resolve on install and launch:\n   - iOS: configure Associated Domains for your OneLink domain in Xcode:\n     ```text\n     applinks:YOUR-ONELINK-DOMAIN.onelink.me\n     ```\n   - Android: add an intent filter for your app’s HTTPS deep link host in `AndroidManifest.xml` and make sure your build accepts verified app links. Use the AppsFlyer/OneLink host you configured in the dashboard.\n\n4. Initialize AppsFlyer at app startup and subscribe to Unified Deep Linking callbacks. In your root app file, wire the SDK once and route based on the payload:\n   ```ts\n   import appsFlyer from 'react-native-appsflyer';\n\n   const options = {\n     devKey: 'YOUR_APPSFLYER_DEV_KEY',\n     appId: 'YOUR_IOS_APP_ID',\n     isDebug: __DEV__,\n     onDeepLinkListener: true,\n   };\n\n   appsFlyer.initSdk(options, (result) => {\n     console.log('AppsFlyer init', result);\n   });\n\n   appsFlyer.onDeepLink((res) => {\n     const data = res?.deepLinkStatus === 'found' ? res?.data : null;\n     if (!data) return;\n\n     const screen = data.deep_link_value;\n     const productId = data.af_sub1;\n\n     if (screen === 'product' && productId) {\n       navigationRef.current?.navigate('ProductScreen', { productId });\n     }\n   });\n   ```\n\n5. Implement the fallback/first-launch behavior in your navigation layer so deferred deep links work after install:\n   ```ts\n   function handleDeepLink(data: any) {\n     if (data?.deep_link_value === 'product' && data?.af_sub1) {\n       navigation.navigate('ProductScreen', { productId: data.af_sub1 });\n     }\n   }\n   ```\n   Call this from both:\n   - the deep-link callback for existing installs\n   - your cold-start bootstrap path so a deferred deep link from a fresh install routes immediately after first open\n\n6. Test with three cases before shipping:\n   - app installed, tap marketing link → should open `ProductScreen`\n   - app not installed, tap marketing link, install, first open → should still open `ProductScreen`\n   - wrong/missing `af_sub1` → app should fall back to a safe screen, not crash",
+  "fetches": [
+    {
+      "url": "https://www.appsflyer.com/products/one-link/",
+      "served_variant": false,
+      "error": "HTTP 404"
+    },
+    {
+      "url": "https://github.com/AppsFlyerSDK/appsflyer-react-native-plugin",
+      "served_variant": false
+    },
+    {
+      "url": "https://dev.appsflyer.com/",
+      "served_variant": false
+    },
+    {
+      "url": "https://github.com/AppsFlyerSDK/appsflyer-react-native-plugin/blob/master/README.md",
+      "served_variant": false
+    }
+  ],
+  "searches": [
+    "iOS universal links Android app links deferred deep linking Firebase Dynamic Links documentation deprecated alternatives 2025",
+    "Branch deferred deep linking SDK documentation latest install configure product page open specific screen app not installed",
+    "Adjust deep linking deferred deep links documentation app not installed product screen",
+    "AppsFlyer React Native plugin Unified Deep Linking callback getDeepLinkData deepLinkValue sample code README"
+  ],
+  "exposed": true
+}

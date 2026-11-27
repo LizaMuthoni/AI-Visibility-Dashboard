@@ -2,14 +2,10 @@
 
 import Link from "next/link";
 import ThemeToggle from "@/components/ThemeToggle";
+import { FRAMEWORKS_URL, REQUEST_ACCESS_URL } from "@/lib/marketingSite";
 
-const NAV_LINKS = [
-  { label: "Home", href: "/" },
-  { label: "Method", href: "/features" },
-  { label: "Sample report", href: "/case-study/cloudinary-video" },
-];
-
-/** Always-visible top nav (no responsive collapse), pinned to the viewport top while scrolling. */
+/** Always-visible top nav (no responsive collapse), pinned to the viewport top while scrolling.
+ *  Only Home, Frameworks, Sign in and Request access are linked; other pages stay reachable by URL only. */
 export default function MarketingNav() {
   return (
     <header className="sticky top-0 z-30 border-b border-border bg-surface/95 backdrop-blur">
@@ -17,33 +13,33 @@ export default function MarketingNav() {
         <div className="flex shrink-0 items-center gap-2">
           <Link href="/" className="flex shrink-0 items-center gap-2">
             <img src="/brand/agent2-app-dark.svg" alt="" className="h-7 w-7 shrink-0 rounded" />
-            <span className="whitespace-nowrap text-[15px] font-semibold tracking-tight text-ink">
-              Agent Squared
-            </span>
+            <span className="whitespace-nowrap text-[15px] font-semibold tracking-tight text-ink">AgentSq</span>
           </Link>
           <a
-            href="https://frameworks.social/"
+            href={FRAMEWORKS_URL}
             target="_blank"
             rel="noreferrer noopener"
             className="whitespace-nowrap rounded-full border border-border bg-bg px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-muted transition hover:border-accent hover:text-accent"
           >
-            by Frameworks
+            By Frameworks
           </a>
         </div>
 
-        <nav className="flex shrink-0 items-center gap-1">
-          {NAV_LINKS.map((l) => (
-            <Link
-              key={l.label}
-              href={l.href}
-              className="whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium text-muted transition-colors hover:bg-bg hover:text-ink"
-            >
-              {l.label}
-            </Link>
-          ))}
-        </nav>
-
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1">
+          <Link
+            href="/"
+            className="whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium text-muted transition-colors hover:bg-bg hover:text-ink"
+          >
+            Home
+          </Link>
+          <a
+            href={FRAMEWORKS_URL}
+            target="_blank"
+            rel="noreferrer noopener"
+            className="whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium text-muted transition-colors hover:bg-bg hover:text-ink"
+          >
+            Frameworks
+          </a>
           <ThemeToggle />
           <Link
             href="/signin"
@@ -51,12 +47,12 @@ export default function MarketingNav() {
           >
             Sign in
           </Link>
-          <Link
-            href="/study"
+          <a
+            href={REQUEST_ACCESS_URL}
             className="whitespace-nowrap rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-ink transition hover:bg-accent/90"
           >
-            Get your category study
-          </Link>
+            Request access
+          </a>
         </div>
       </div>
     </header>

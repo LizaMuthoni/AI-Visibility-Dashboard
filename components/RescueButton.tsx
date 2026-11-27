@@ -10,7 +10,7 @@ const URGENCY_OPTIONS = [
 ] as const;
 
 /** Fun "Call in the cavalry" button for when a client needs help outside
- *  their own org - fires a help request straight to the Agent Squared team
+ *  their own org - fires a help request straight to the AgentSq team
  *  (see /api/fixes/request-help). Rendered three ways: a floating button on
  *  the Fix list page, inline inside a fix's Track tab, and a big glowing
  *  "neon" CTA for the Stuck tab (already scoped to that fix, so it feels
@@ -118,7 +118,7 @@ export default function RescueButton({
             ) : (
               <>
                 <p className="mb-2 text-xs text-muted">
-                  No one in-house to ship this fix? Tell us what is going on and the Agent Squared team will step
+                  No one in-house to ship this fix? Tell us what is going on and the AgentSq team will step
                   in.
                 </p>
                 {fixTitle && <p className="mb-2 text-[11px] text-muted">Re: {fixTitle}</p>}

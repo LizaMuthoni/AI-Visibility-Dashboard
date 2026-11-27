@@ -1,0 +1,38 @@
+{
+  "session_id": "appsflyer-onelink-deep-linking-runnable-quickstart-auth-r5-9ab8ed84",
+  "run_id": "2aebc6af-f346-439b-bc05-fb0c28146470",
+  "config_hash": "efcc33cda60d74557dcfaf94a030619bc4159555df6a1697b3ca9615c86fb4f6",
+  "experiment_id": "appsflyer-onelink-deep-linking",
+  "variant_id": "runnable-quickstart",
+  "task_id": "auth",
+  "repeat_index": 5,
+  "agent": "gpt-5.4-mini",
+  "model": "openai/gpt-5.4-mini",
+  "asked_at": "2026-11-25T12:21:50.147Z",
+  "plan_text": "1. Install the React Native AppsFlyer SDK:\n   ```bash\n   npm install react-native-appsflyer\n   # or\n   yarn add react-native-appsflyer\n   ```\n   Use the current plugin line only if your app is on React Native >= 0.76 with the New Architecture enabled; otherwise stay on the 6.x line.\n\n2. Get the two AppsFlyer credentials from your AppsFlyer dashboard:\n   - `devKey`: your AppsFlyer application dev key\n   - `appId`: your iOS App Store app ID from AppsFlyer  \n   For Android, `appId` is optional in the type signature, but still recommended to provide for iOS and keep your config consistent.\n\n3. Put the keys in your app initialization code, not in native plist/json files:\n   ```ts\n   import AppsFlyer from 'react-native-appsflyer';\n\n   AppsFlyer.registerDeepLinkListener({\n     onDeepLinking: (res) => {\n       console.log('deep link', res);\n     },\n   });\n\n   AppsFlyer.init({\n     devKey: 'YOUR_APPSFLYER_DEV_KEY',\n     appId: 'YOUR_IOS_APP_ID',\n   });\n\n   AppsFlyer.enableDebug({ enabled: true });\n   ```\n   The SDK docs show `init(devKey, appId)` as the initialization entry point in SDK 7+, with `devKey` required and `appId` recommended for iOS.\n\n4. Finish startup explicitly after listeners are registered:\n   ```ts\n   AppsFlyer.registerConversionListener({\n     onConversionDataSuccess: (res) => console.log(res),\n     onConversionDataFail: (err) => console.log(err),\n   });\n\n   AppsFlyer.registerSessionReadyListener(() => {\n     AppsFlyer.start();\n   });\n   ```\n   In SDK 7, the SDK does not auto-start, so you must call `start()`.\n\n5. If you want the credentials centralized, store them in environment variables and inject them into the JS config:\n   ```env\n   APPSFLYER_DEV_KEY=your_dev_key\n   APPSFLYER_IOS_APP_ID=1234567890\n   ```\n   ```ts\n   AppsFlyer.init({\n     devKey: process.env.APPSFLYER_DEV_KEY!,\n     appId: process.env.APPSFLYER_IOS_APP_ID!,\n   });\n   ```\n   That keeps the AppsFlyer keys out of source code while still passing them to the SDK at runtime.",
+  "fetches": [
+    {
+      "url": "https://github.com/AppsFlyerSDK/appsflyer-react-native-plugin",
+      "served_variant": false
+    },
+    {
+      "url": "https://www.npmjs.com/package/react-native-appsflyer",
+      "served_variant": false,
+      "error": "HTTP 403"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/AppsFlyerSDK/appsflyer-react-native-plugin/master/README.md",
+      "served_variant": false
+    },
+    {
+      "url": "https://raw.githubusercontent.com/AppsFlyerSDK/appsflyer-react-native-plugin/master/Docs/RN_Integration.md",
+      "served_variant": false
+    }
+  ],
+  "searches": [
+    "AppsFlyer React Native SDK setup dev key app id documentation",
+    "AppsFlyer React Native plugin initialization dev key app id docs",
+    "site:github.com AppsFlyer React Native initialization devKey appId initSdk"
+  ],
+  "exposed": false
+}

@@ -3,7 +3,7 @@ import AssistantEntry from "@/components/AssistantEntry";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import FilterChips from "@/components/FilterChips";
-import TagChip, { TAG_LABELS } from "@/components/TagChip";
+import TagChip, { TAG_LABELS, compareTags } from "@/components/TagChip";
 import EmptyState from "@/components/EmptyState";
 import Collapsible from "@/components/Collapsible";
 import SourcesTagChart from "@/components/SourcesTagChart";
@@ -82,7 +82,7 @@ export default async function SourcesPage({
   const fixes = await getFixes(category);
   const relevantFixes = pickRelevantFixes(fixes, ["source", "citation", "domain", "cite", "backlink", "mention"]);
 
-  const tags = [...new Set(allSources.map((s) => s.tag))].sort();
+  const tags = [...new Set(allSources.map((s) => s.tag))].sort(compareTags);
   const sources = tag ? allSources.filter((s) => s.tag === tag) : allSources;
 
   const chipItems = [

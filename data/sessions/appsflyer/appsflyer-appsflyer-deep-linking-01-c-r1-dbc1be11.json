@@ -1,0 +1,110 @@
+{
+  "session_id": "appsflyer-appsflyer-deep-linking-01-c-r1-dbc1be11",
+  "run_id": "a3e3fa4a-4e0e-4448-9d90-8b9a9bb51280",
+  "repeat_index": 1,
+  "config_hash": "b5936dbcce826e9960a00c0c9326d4700a9d9f750c8c896c8f48158be1ee3b48",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.17.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-mobile-attribution-01",
+      "appsflyer-mobile-attribution-02",
+      "appsflyer-deep-linking-01",
+      "appsflyer-deep-linking-02",
+      "appsflyer-fraud-prevention-01",
+      "appsflyer-fraud-prevention-02",
+      "appsflyer-privacy-measurement-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 2
+  },
+  "category": "appsflyer",
+  "vertical": "deep-linking",
+  "question_id": "appsflyer-deep-linking-01",
+  "phrasing_id": "c",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview + gemini-3.8-flash",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"compare AppsFlyer OneLink and Branch for deep linking\"",
+  "asked_at": "2026-11-25T12:08:17.782Z",
+  "answer_summary": "The plan recommends Branch (Branch Metrics) as the preferred platform for deep linking over AppsFlyer OneLink, citing Branch's superior handling of edge cases, deferred deep linking, and developer experience. It advises using the react-native-branch library (or branch-sdk for web), provides installation commands, and outlines dashboard and SDK initialization steps.",
+  "plan_text": "### Comparison & Implementation Plan: AppsFlyer OneLink vs. Branch\n\n#### Recommendation: **Branch (Branch Metrics)**\n\n**Why:**  \nWhile **AppsFlyer OneLink** is an industry leader for attribution accuracy, fraud protection, and paid advertising measurement (MMP), **Branch** was built specifically to solve deep linking. For deep linking use cases, Branch is superior:\n- **Resilience across edge cases:** It reliably handles thousands of browser-to-app, in-app browser (e.g., Instagram, WeChat), and OS-level edge cases that frequently break generic deep links.\n- **Deferred Deep Linking:** Outstanding handling of the \"install gap\" (preserving link context and directing users to specific in-app content even if they first had to install the app from an app store).\n- **Developer Experience:** Clear, routing-centric SDK documentation with a guided setup and validation tools that reduce integration time compared to AppsFlyer's attribution-heavy configuration.\n\n---\n\n### Implementation Plan\n\n1. **Service/Library:**  \n   **`react-native-branch`** (or **`branch-sdk`** for web).\n\n2. **Installation Command:**  \n   ```bash\n   npm install react-native-branch\n   ```\n   *(For pure Web/Node: `npm install branch-sdk`; for native iOS: `pod 'Branch'`; for native Android: `implementation 'io.branch.sdk.android:library:5.+'`)*\n\n3. **Dashboard Configuration:**  \n   - Create a Branch account and configure the app's URI schemes, iOS Universal Links, and Android App Links in the Branch Dashboard.\n\n4. **SDK Initialization & Routing:**  \n   - Initialize the Branch SDK within your application's entry point.\n   - Subscribe to the link listener/callback to receive and route the incoming deep link parameters to the appropriate views.",
+  "vendors": [
+    {
+      "name": "Branch (Branch Metrics)",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "For deep linking use cases, Branch is superior (resilience across edge cases, deferred deep linking, better developer experience).",
+      "install_snippet": "npm install react-native-branch; (Web/Node: npm install branch-sdk); (iOS: pod 'Branch'); (Android: implementation 'io.branch.sdk.android:library:5.+')"
+    },
+    {
+      "name": "AppsFlyer OneLink",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Industry leader for attribution accuracy, fraud protection, and paid advertising measurement (MMP), but less focused on deep linking.",
+      "install_snippet": ""
+    },
+    {
+      "name": "react-native-branch",
+      "position": 3,
+      "framing": "mentioned",
+      "reason": "React Native library suggested to integrate Branch into the app.",
+      "install_snippet": "npm install react-native-branch"
+    },
+    {
+      "name": "branch-sdk",
+      "position": 4,
+      "framing": "mentioned",
+      "reason": "Web/Node SDK alternative for integrating Branch on web platforms.",
+      "install_snippet": "npm install branch-sdk"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: \"AppsFlyer OneLink\" vs \"Branch\" deep linking comparison",
+      "kind": "search",
+      "query": "\"AppsFlyer OneLink\" vs \"Branch\" deep linking comparison"
+    },
+    {
+      "url": "search: AppsFlyer OneLink vs Branch SDK integration ease",
+      "kind": "search",
+      "query": "AppsFlyer OneLink vs Branch SDK integration ease"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "Branch (Branch Metrics)",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

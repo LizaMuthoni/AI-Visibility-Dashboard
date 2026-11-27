@@ -10,7 +10,7 @@
 // VS Code and MCP are both token-based (see TokenIntegrationConfig below) -
 // no external app registration needed. MCP's token is used as a Bearer
 // token by a client's own Claude Desktop/Claude.ai/ChatGPT connector/Cursor
-// calling /api/mcp - letting their own LLM pull Agent Squared data in,
+// calling /api/mcp - letting their own LLM pull AgentSq data in,
 // the reverse of "AgentSq Sandbox" (which pushes a prompt out to their LLM).
 import { getEnv } from "./env";
 
@@ -85,7 +85,7 @@ export const INTEGRATIONS: Record<IntegrationProvider, IntegrationConfig> = {
     id: "mcp",
     kind: "token",
     name: "MCP",
-    description: "Generate a token so your own Claude or ChatGPT assistant can query and act on this category's Agent Squared data through MCP.",
+    description: "Generate a token so your own Claude or ChatGPT assistant can query and act on this category's AgentSq data through MCP.",
   },
   vscode: {
     id: "vscode",
