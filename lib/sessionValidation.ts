@@ -9,6 +9,7 @@
  *  field isn't limited to the schema's list because the OpenRouter runner
  *  tags sessions with model ids from lib/agents.ts. */
 import type { CategoryConfig, RunnerName } from "./types";
+import { getProfile } from "./stackProfiles";
 
 // Every RunnerName in lib/types.ts (keep the two in step; satisfies catches a
 // misspelt name).
@@ -98,6 +99,9 @@ export function validateSession(raw: unknown, context: SessionContext, fileName?
   }
   if (s.config !== undefined && s.config !== null && !isObject(s.config)) errors.push("config must be an object.");
   optionalText(s, "plan_text", "", errors);
+  if (s.stack_profile !== undefined && s.stack_profile !== null && !(isText(s.stack_profile) && getProfile(s.stack_profile))) {
+    errors.push(`stack_profile "${String(s.stack_profile)}" isn't a profile in lib/stackProfiles.ts.`);
+  }
 
   if (!Array.isArray(s.vendors)) {
     errors.push("vendors must be an array.");
