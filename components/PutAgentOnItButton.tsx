@@ -151,7 +151,7 @@ export default function PutAgentOnItButton({
           <div className="mb-2 flex items-center justify-between">
             <p className="text-xs font-semibold text-ink">
               {view === "choose" && "How should this run?"}
-              {view === "own-llm" && "Use your OpenRouter key"}
+              {view === "own-llm" && "Connect your own LLM"}
               {view === "local" && "Run it locally"}
             </p>
             <button type="button" onClick={close} aria-label="Close" className="text-muted hover:text-ink">
@@ -182,13 +182,13 @@ export default function PutAgentOnItButton({
               >
                 <KeyRound className="h-3.5 w-3.5 shrink-0" />
                 <span>
-                  Use your OpenRouter key
+                  Connect your own LLM
                   {connected && !checkingConnection ? (
                     <span className="ml-1.5 rounded-full bg-positive/15 px-1.5 py-0.5 text-[10px] text-positive">
                       Connected
                     </span>
                   ) : (
-                    <span className="block text-[10px] text-muted">Fixes run on your own OpenRouter account.</span>
+                    <span className="block text-[10px] text-muted">Fixes run on your own LLM.</span>
                   )}
                 </span>
               </button>
