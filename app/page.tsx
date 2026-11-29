@@ -122,7 +122,7 @@ export default async function HomePage() {
             </a>
           </div>
           <p className="mt-3 text-xs uppercase tracking-wide text-caption">
-            50 buyer questions, each asked 3 ways · delivered as one report
+            48 buyer questions, each asked 3 ways · delivered as one report
           </p>
         </div>
 
@@ -234,7 +234,7 @@ export default async function HomePage() {
           <div>
             <h2 className="text-xl font-semibold text-label">Start with a category study.</h2>
             <p className="mt-1 max-w-md text-sm text-muted">
-              Fifty questions your category is decided by, asked three ways to the coding agents your buyers use. You get
+              48 questions your category is decided by, asked three ways to the coding agents your buyers use. You get
               the radar, the session log and the fix list.
             </p>
           </div>
