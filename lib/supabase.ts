@@ -894,6 +894,8 @@ export interface IssuedTokenSummary {
   expires_at: string;
   last_used_at: string | null;
   revoked_at: string | null;
+  /** User who generated it; null for tokens moved over from before this was recorded. */
+  created_by: string | null;
 }
 
 export async function createIssuedToken(
@@ -926,7 +928,7 @@ export async function createIssuedToken(
 
 export async function listIssuedTokens(category: string): Promise<IssuedTokenSummary[]> {
   const { data, error } = await supabase.from("issued_tokens")
-    .select("id, provider, created_at, expires_at, last_used_at, revoked_at")
+    .select("id, provider, created_at, expires_at, last_used_at, revoked_at, created_by")
     .eq("category", category)
     .order("created_at", { ascending: false });
   if (error) throw new Error(`Failed to list issued tokens: ${error.message}`);

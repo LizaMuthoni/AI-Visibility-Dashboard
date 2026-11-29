@@ -6,6 +6,11 @@ import type { AuthSession } from "./auth/types";
 
 export const GROUP_COOKIE = "aq_group";
 
+/** "AI models" stays hidden (menu item, sidebar switch, its page) until GEO
+ *  Radar is ready to sit alongside AgentSq. Set NEXT_PUBLIC_SHOW_AI_MODELS=1
+ *  at build time to bring it back; the data and client grants are untouched. */
+export const AI_MODELS_VISIBLE = process.env.NEXT_PUBLIC_SHOW_AI_MODELS === "1";
+
 export const GROUP_LABELS: Record<AgentTier, string> = {
   "coding-agent": "Coding agents",
   model: "AI models",
@@ -19,6 +24,7 @@ export function groupCachePrefix(group: AgentTier): string {
 /** Groups this session may view: both for admin/team (and the public
  *  sample), otherwise only groups with at least one assigned agent. */
 export function availableGroups(session: AuthSession | null): AgentTier[] {
+  if (!AI_MODELS_VISIBLE) return ["coding-agent"];
   if (!session || session.role !== "client") return ["coding-agent", "model"];
   const granted = new Set(session.allowedAgents ?? []);
   const out: AgentTier[] = [];
