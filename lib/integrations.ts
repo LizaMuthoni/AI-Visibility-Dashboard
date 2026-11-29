@@ -84,7 +84,7 @@ export const INTEGRATIONS: Record<IntegrationProvider, IntegrationConfig> = {
   mcp: {
     id: "mcp",
     kind: "token",
-    name: "Your Claude or ChatGPT (MCP)",
+    name: "MCP",
     description: "Generate a token so your own Claude or ChatGPT assistant can query and act on this category's AgentSq data through MCP.",
   },
   vscode: {
@@ -122,8 +122,8 @@ export const INTEGRATIONS: Record<IntegrationProvider, IntegrationConfig> = {
   own_llm: {
     id: "own_llm",
     kind: "apikey",
-    name: "Your OpenRouter key",
-    description: "Run chat and fix drafts on your own OpenRouter account instead of ours, so the models and usage are yours.",
+    name: "Your own LLM",
+    description: "Use your own LLM for chat and fixes.",
     placeholder: "sk-or-v1-…",
   },
   airtable: {
