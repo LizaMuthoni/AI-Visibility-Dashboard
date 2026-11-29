@@ -31,7 +31,7 @@ import {
 } from "lucide-react";
 import type { AuthSession } from "@/lib/auth/types";
 import type { AgentTier } from "@/lib/agents";
-import { GROUP_COOKIE, GROUP_LABELS, availableGroups } from "@/lib/agentGroup";
+import { AI_MODELS_VISIBLE, GROUP_COOKIE, GROUP_LABELS, availableGroups } from "@/lib/agentGroup";
 
 export const NAV_ITEMS: { label: string; href: string; icon: typeof Compass; staffOnly?: boolean }[] = [
   { label: "Get started", href: "/get-started", icon: Compass },
@@ -49,7 +49,7 @@ export const NAV_ITEMS: { label: string; href: string; icon: typeof Compass; sta
   { label: "Approvals", href: "/approvals", icon: CircleCheckBig, staffOnly: true },
   { label: "Sessions", href: "/sessions", icon: History },
   { label: "Experiments", href: "/experiments", icon: FlaskConical },
-];
+].filter((item) => AI_MODELS_VISIBLE || item.href !== "/models");
 
 export interface SidebarCategory {
   slug: string;
@@ -218,7 +218,7 @@ export default function Sidebar({
         <kbd className="rounded border border-border px-1 py-0.5 text-[10px]">⌘K</kbd>
       </button>
 
-      {groups.length > 0 && (
+      {groups.length > 1 && (
         <div className="mx-3 mt-2">
           <div className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-muted">Viewing data from</div>
           <div className="flex rounded-md border border-border bg-bg p-0.5">

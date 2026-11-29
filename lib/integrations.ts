@@ -84,7 +84,7 @@ export const INTEGRATIONS: Record<IntegrationProvider, IntegrationConfig> = {
   mcp: {
     id: "mcp",
     kind: "token",
-    name: "MCP",
+    name: "Your Claude or ChatGPT (MCP)",
     description: "Generate a token so your own Claude or ChatGPT assistant can query and act on this category's AgentSq data through MCP.",
   },
   vscode: {
@@ -122,8 +122,8 @@ export const INTEGRATIONS: Record<IntegrationProvider, IntegrationConfig> = {
   own_llm: {
     id: "own_llm",
     kind: "apikey",
-    name: "Your own LLM",
-    description: "Use your own OpenRouter API key for chat and fixes.",
+    name: "Your OpenRouter key",
+    description: "Run chat and fix drafts on your own OpenRouter account instead of ours, so the models and usage are yours.",
     placeholder: "sk-or-v1-…",
   },
   airtable: {
@@ -135,6 +135,17 @@ export const INTEGRATIONS: Record<IntegrationProvider, IntegrationConfig> = {
     extraField: { label: "Base ID", placeholder: "app…" },
   },
 };
+
+/** The issued tokens a viewer should see as theirs. A client sees only the
+ *  tokens they generated, not ones our team made while setting up the
+ *  category; admin and team see every token. */
+export function tokensVisibleTo<T extends { created_by: string | null }>(
+  tokens: T[],
+  viewer: { role: string; userId: string }
+): Omit<T, "created_by">[] {
+  const mine = viewer.role === "client" ? tokens.filter((token) => token.created_by === viewer.userId) : tokens;
+  return mine.map(({ created_by: _createdBy, ...token }) => token);
+}
 
 export function isIntegrationProvider(value: string): value is IntegrationProvider {
   return value in INTEGRATIONS;

@@ -4,7 +4,7 @@
 // Body: { category?: string }.
 
 import { NextRequest, NextResponse } from "next/server";
-import { canIngestLocally, dispatchRefreshWorkflow } from "@/lib/githubDispatch";
+import { canIngestLocally, dispatchRefreshWorkflow, refreshFailedMessage } from "@/lib/githubDispatch";
 import { requireCategory, authErrorResponse, requireSession } from "@/lib/auth/session";
 import { auditInternalAction, requestAction } from "@/lib/actionService";
 
@@ -39,7 +39,11 @@ export async function POST(req: NextRequest) {
   if (!canIngestLocally()) {
     const session = await requireSession();
     const result = await requestAction({ category, actionType: "refresh_dispatch", payload: {}, actor: { id: session.userId, role: session.role, category: session.category, label: session.email } });
-    if (result.request.state !== "succeeded") return NextResponse.json({ ok: false, error: result.request.execution_result?.error ?? "Refresh dispatch failed" }, { status: 500 });
+    if (result.request.state !== "succeeded") {
+      const rawError = String(result.request.execution_result?.error ?? "Refresh dispatch failed");
+      console.error(`Refresh dispatch failed for ${category}: ${rawError}`);
+      return NextResponse.json({ ok: false, error: refreshFailedMessage(rawError, session.role) }, { status: 500 });
+    }
     return NextResponse.json({ ok: true, category, queued: true, request: result.request });
   }
 
