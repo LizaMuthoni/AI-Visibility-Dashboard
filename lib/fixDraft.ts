@@ -2,7 +2,7 @@
 // (app/api/fixes/draft) and the MCP draft_fix_content tool, so the customer's
 // tone and publishing constraints are applied - and the draft is stored for
 // review - no matter which surface asked for it.
-import { getOpenRouterClientForCategory, DEFAULT_OPENROUTER_MODEL } from "@/lib/openrouter";
+import { getTextLlmForCategory } from "@/lib/llm";
 import { getEnv } from "@/lib/env";
 import type { FixDraft } from "@/lib/supabase";
 
@@ -114,13 +114,8 @@ export async function generateFixDraft(input: DraftFixInput): Promise<DraftFixRe
   const context = await loadCustomerContext(input.category);
   const prompt = buildPrompt(input, context.block);
 
-  const client = await getOpenRouterClientForCategory(input.category);
-  const response = await client.chat.completions.create({
-    model: DEFAULT_OPENROUTER_MODEL,
-    messages: [{ role: "user", content: prompt }],
-    max_tokens: 700,
-  });
-  const draft = response.choices[0]?.message?.content ?? "";
+  const llm = await getTextLlmForCategory(input.category);
+  const draft = await llm.complete({ messages: [{ role: "user", content: prompt }], maxTokens: 700 });
 
   let stored: FixDraft | null = null;
   if (draft && getEnv("SUPABASE_URL") && getEnv("SUPABASE_SERVICE_ROLE_KEY")) {

@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Bot, X, Cloud, KeyRound, Laptop, Copy, Check, Loader2 } from "lucide-react";
+import { Bot, X, Cloud, KeyRound, Laptop, Copy, Check } from "lucide-react";
 import { useConnectionState } from "./useConnectionState";
+import OwnLlmForm from "./OwnLlmForm";
 
 type View = "choose" | "own-llm" | "local";
 
@@ -15,7 +16,7 @@ interface PutAgentOnItButtonProps {
    *  (evidence, customer context, completion criteria, fix reference) instead
    *  of just the short prompt. */
   fixTitle?: string;
-  /** Runs the fix on this platform (the existing OpenRouter-backed draft
+  /** Runs the fix on this platform (the existing LLM-backed draft
    *  flow) - called after the popup closes on that choice. */
   onRunPlatform: () => void;
   className?: string;
@@ -38,9 +39,6 @@ export default function PutAgentOnItButton({
   const [view, setView] = useState<View>("choose");
   const [connected, setConnected] = useState(false);
   const [checkingConnection, setCheckingConnection] = useState(false);
-  const [apiKey, setApiKey] = useState("");
-  const [saving, setSaving] = useState(false);
-  const [saveError, setSaveError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [handoff, setHandoff] = useState<string | null>(null);
   const [handoffLoading, setHandoffLoading] = useState(false);
@@ -72,38 +70,11 @@ export default function PutAgentOnItButton({
   function close() {
     setOpen(false);
     setView("choose");
-    setSaveError(null);
   }
 
   function handleRunPlatform() {
     setView("choose");
     onRunPlatform();
-  }
-
-  async function handleSaveOwnLlm() {
-    if (!apiKey.trim() || saving) return;
-    setSaving(true);
-    setSaveError(null);
-    try {
-      const res = await fetch("/api/fixes/own-llm", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ category, apiKey: apiKey.trim() }),
-      });
-      const json = await res.json();
-      if (!res.ok || !json.ok) {
-        setSaveError(json?.error || "Failed to save key");
-        return;
-      }
-      setConnected(true);
-      setApiKey("");
-      setView("choose");
-      onRunPlatform();
-    } catch (err) {
-      setSaveError((err as Error).message);
-    } finally {
-      setSaving(false);
-    }
   }
 
   async function handleDisconnect() {
@@ -217,7 +188,7 @@ export default function PutAgentOnItButton({
               {connected ? (
                 <>
                   <p className="text-xs text-muted">
-                    This category already has its own OpenRouter key connected - fixes here run on it instead of the
+                    This category already has its own LLM connected - fixes here run on it instead of the
                     platform&apos;s shared agent.
                   </p>
                   <div className="flex gap-1.5">
@@ -240,26 +211,18 @@ export default function PutAgentOnItButton({
               ) : (
                 <>
                   <p className="text-xs text-muted">
-                    Paste an OpenRouter API key (openrouter.ai/keys). Future &quot;Put an agent on it&quot; runs for this
-                    category will use it instead of the shared platform key.
+                    Connect your own LLM. Future &quot;Put an agent on it&quot; runs for this category will use it
+                    instead of the shared platform model.
                   </p>
-                  <input
-                    type="password"
-                    value={apiKey}
-                    onChange={(e) => setApiKey(e.target.value)}
-                    placeholder="sk-or-v1-…"
-                    className="w-full rounded-md border border-border bg-bg px-2.5 py-1.5 text-xs text-ink outline-none focus:border-accent"
+                  <OwnLlmForm
+                    category={category}
+                    submitLabel="Connect & run"
+                    onConnected={() => {
+                      setConnected(true);
+                      setView("choose");
+                      onRunPlatform();
+                    }}
                   />
-                  {saveError && <p className="text-[11px] text-warning">{saveError}</p>}
-                  <button
-                    type="button"
-                    onClick={handleSaveOwnLlm}
-                    disabled={!apiKey.trim() || saving}
-                    className="flex w-full items-center justify-center gap-1.5 rounded-md bg-accent px-2.5 py-1.5 text-xs font-medium text-accent-ink transition hover:bg-accent/90 disabled:opacity-50"
-                  >
-                    {saving && <Loader2 className="h-3 w-3 animate-spin" />}
-                    {saving ? "Connecting…" : "Connect & run"}
-                  </button>
                 </>
               )}
             </div>
