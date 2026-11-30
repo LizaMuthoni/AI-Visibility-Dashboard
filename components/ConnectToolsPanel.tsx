@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Plug, CheckCircle2, X, Loader2 } from "lucide-react";
+import OwnLlmForm from "./OwnLlmForm";
 
 interface Provider {
   id: string;
@@ -366,7 +367,18 @@ Content-Type: application/json
                         Disconnect
                       </button>
                     ) : p.kind === "apikey" ? (
-                      apiKeyFormOpenFor === p.id ? (
+                      apiKeyFormOpenFor === p.id && p.id === "own_llm" ? (
+                        <OwnLlmForm
+                          category={category}
+                          submitLabel="Save"
+                          onConnected={(label) => {
+                            setApiKeyFormOpenFor(null);
+                            setFlash({ type: "success", message: `Connected your own LLM (${label})!` });
+                            loadProviders();
+                          }}
+                          onCancel={() => setApiKeyFormOpenFor(null)}
+                        />
+                      ) : apiKeyFormOpenFor === p.id ? (
                         <div className="space-y-1.5">
                           <input
                             type="password"

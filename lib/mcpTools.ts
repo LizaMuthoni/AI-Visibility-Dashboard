@@ -7,7 +7,7 @@
 // the dashboard so tone/publishing constraints and draft storage can't drift.
 import { getCategory, getEntities, getSessionsForContext, getFixes, type FixRow, type ContextSession } from "@/lib/queries";
 import { getOverview, getAgents, getVisibility, getSources } from "@/lib/metrics";
-import { getOpenRouterClientForCategory, DEFAULT_OPENROUTER_MODEL } from "@/lib/openrouter";
+import { getTextLlmForCategory } from "@/lib/llm";
 import { getEnv } from "@/lib/env";
 import { generateFixDraft } from "@/lib/fixDraft";
 import { parseFixReference } from "@/lib/fixId";
@@ -321,16 +321,9 @@ Team preferences for this category (apply to the answer):${preferences.tone ? `\
 CONTEXT:
 ${contextBlock}`;
 
-  const client = await getOpenRouterClientForCategory(category);
-  const response = await client.chat.completions.create({
-    model: DEFAULT_OPENROUTER_MODEL,
-    messages: [
-      { role: "system", content: systemPrompt },
-      { role: "user", content: question },
-    ],
-    max_tokens: 700,
-  });
-  return response.choices[0]?.message?.content ?? "No answer generated.";
+  const llm = await getTextLlmForCategory(category);
+  const answer = await llm.complete({ system: systemPrompt, messages: [{ role: "user", content: question }], maxTokens: 700 });
+  return answer || "No answer generated.";
 }
 
 export async function callMcpTool(category: string, name: string, args: Record<string, unknown>, requesterId: string | null = null): Promise<McpToolResult> {

@@ -1,11 +1,14 @@
-// POST/DELETE /api/fixes/own-llm - lets a client "Connect your own LLM" for
-// the "Put an agent on it" flow. Stores the pasted OpenRouter API key via
-// the existing integrations table (provider "own_llm") - never returned to
-// the browser once saved, only used server-side by /api/fixes/draft and
-// /api/context-manager to run that category's agent calls on the client's
-// own key instead of the platform's shared OPENROUTER_API_KEY.
+// POST/DELETE /api/fixes/own-llm - lets a client "Connect your own LLM" (Connect
+// Tools, and "Put an agent on it" on a fix). Body: { category, provider,
+// apiKey, model? } where provider is openrouter, openai, anthropic or gemini.
+// The key is checked with the provider, then stored in the integrations table
+// (provider "own_llm", with { provider, model } as its config) - never returned
+// to the browser once saved, only used server-side (lib/llm.ts) to run that
+// category's chat and fix drafts instead of the platform's shared OpenRouter key.
 import { NextRequest, NextResponse } from "next/server";
 import { getEnv } from "@/lib/env";
+import { parseOwnLlmConfig, verifyOwnLlmKey } from "@/lib/llm";
+import { OWN_LLM_PROVIDERS, isOwnLlmProvider } from "@/lib/ownLlmProviders";
 import { requireCategory, authErrorResponse } from "@/lib/auth/session";
 
 export const runtime = "nodejs";
@@ -30,10 +33,25 @@ export async function POST(req: NextRequest) {
   if (!apiKey) {
     return NextResponse.json({ ok: false, error: "apiKey is required" }, { status: 400 });
   }
+  // Older forms sent only a key, which was always an OpenRouter one.
+  const provider = body?.provider === undefined ? "openrouter" : body.provider;
+  if (!isOwnLlmProvider(provider)) {
+    return NextResponse.json({ ok: false, error: "Choose OpenRouter, OpenAI, Anthropic or Gemini." }, { status: 400 });
+  }
+  const requestedModel = typeof body?.model === "string" ? body.model.trim() : "";
+
+  const verified = await verifyOwnLlmKey(provider, apiKey, requestedModel || null);
+  if (!verified.ok) {
+    return NextResponse.json({ ok: false, error: verified.error }, { status: 400 });
+  }
 
   try {
     const { saveIntegration } = await import("@/lib/supabase");
-    await saveIntegration(category, "own_llm", apiKey, undefined, "OpenRouter");
+    const label = OWN_LLM_PROVIDERS[provider].label;
+    await saveIntegration(category, "own_llm", apiKey, undefined, verified.model ? `${label} · ${verified.model}` : label, {
+      provider,
+      model: verified.model,
+    });
     return NextResponse.json({ ok: true });
   } catch (err) {
     return NextResponse.json({ ok: false, error: err instanceof Error ? err.message : String(err) }, { status: 500 });
@@ -56,7 +74,10 @@ export async function GET(req: NextRequest) {
   try {
     const { listConnectedProviders } = await import("@/lib/supabase");
     const providers = await listConnectedProviders(category);
-    return NextResponse.json({ ok: true, connected: !!providers["own_llm"] });
+    const own = providers["own_llm"];
+    if (!own) return NextResponse.json({ ok: true, connected: false });
+    const config = parseOwnLlmConfig(own.config);
+    return NextResponse.json({ ok: true, connected: true, provider: config.provider, model: config.model, label: own.account_label });
   } catch {
     return NextResponse.json({ ok: true, connected: false });
   }
