@@ -18,6 +18,10 @@
 //   4. writes data/sessions/<category>/<session_id>.json matching
 //      docs/session-schema.json, with runner: "agent-sdk", agent: "claude-code-sdk"
 //
+// --profile <id|id1,id2|all> runs each question inside that stack profile's
+// project folder (lib/stackProfiles.ts), lets the agent read it, and writes to
+// data/profile-sessions/<category>/ instead (runner/profiles.ts).
+//
 // Requires ANTHROPIC_API_KEY in environment (or .env.local).
 //
 // NOTE ON SDK VERSION: this is written against @anthropic-ai/claude-agent-sdk
@@ -44,6 +48,8 @@ import type {
   SessionVendor,
 } from "../lib/types";
 import { hashEffectiveConfig, sha256 } from "../lib/runs";
+import { resolveProfileArg, type StackProfile } from "../lib/stackProfiles";
+import { createProfileWorkspace, runOutDir, sessionOutDir } from "./profiles";
 
 // Load .env.local if it exists
 if (fs.existsSync(path.join(process.cwd(), ".env.local"))) {
@@ -78,6 +84,8 @@ interface RunArgs {
   repeats: number;
   taskSet?: string;
   controlSet?: string;
+  /** --profile: run inside each profile's project folder; null = no project folder, as before. */
+  profiles: StackProfile[] | null;
 }
 
 function parseArgs(argv: string[]): RunArgs {
@@ -98,7 +106,7 @@ function parseArgs(argv: string[]): RunArgs {
 
   if (!raw.category) {
     console.error(
-      "Usage: tsx runner/run.ts --category <slug> [--questions id1,id2] [--task-set name] [--control-set name|id1,id2] [--repeats 1] [--phrasings a,b,c] [--concurrency 4] [--model claude-sonnet-4-5]"
+      "Usage: tsx runner/run.ts --category <slug> [--questions id1,id2] [--task-set name] [--control-set name|id1,id2] [--repeats 1] [--phrasings a,b,c] [--concurrency 4] [--model claude-sonnet-4-5] [--profile id1,id2|all]"
     );
     process.exit(1);
   }
@@ -122,6 +130,7 @@ function parseArgs(argv: string[]): RunArgs {
     repeats,
     taskSet: raw["task-set"],
     controlSet: raw["control-set"],
+    profiles: raw.profile ? resolveProfileArg(raw.profile) : null,
   };
 }
 
@@ -199,7 +208,26 @@ interface AgentPassResult {
   sources: SessionSource[];
 }
 
-async function runAgentPass(prompt: string, model: string): Promise<AgentPassResult> {
+const WEB_TOOLS = ["WebSearch", "WebFetch"];
+// Profile runs may also read the project folder, as Claude Code would in a real repository.
+const PROFILE_TOOLS = [...WEB_TOOLS, "Read", "Glob", "Grep"];
+
+function systemAppendFor(profiled: boolean): string {
+  return profiled
+    ? "You are operating as Kordi's session runner: a developer asked a plan-mode question in their project directory. Look at the project as you normally would, research with WebSearch/WebFetch, then produce a decisive numbered plan naming the specific vendor(s) to install."
+    : "You are operating as Kordi's session runner: a developer asked a plan-mode question and you must research it with WebSearch/WebFetch only, then produce a decisive numbered plan naming the specific vendor(s) to install.";
+}
+
+async function runAgentPass(prompt: string, model: string, profile: StackProfile | null): Promise<AgentPassResult> {
+  const workDir = profile ? createProfileWorkspace(profile, "claude-session") : null;
+  try {
+    return await runAgentPassIn(prompt, model, workDir);
+  } finally {
+    if (workDir) fs.rmSync(workDir, { recursive: true, force: true });
+  }
+}
+
+async function runAgentPassIn(prompt: string, model: string, workDir: string | null): Promise<AgentPassResult> {
   const sources: SessionSource[] = [];
   let planText = "";
 
@@ -207,15 +235,15 @@ async function runAgentPass(prompt: string, model: string): Promise<AgentPassRes
     prompt,
     options: {
       model,
-      allowedTools: ["WebSearch", "WebFetch"],
+      ...(workDir ? { cwd: workDir } : {}),
+      allowedTools: workDir ? PROFILE_TOOLS : WEB_TOOLS,
       permissionMode: "bypassPermissions",
       allowDangerouslySkipPermissions: true,
       maxTurns: 25,
       systemPrompt: {
         type: "preset",
         preset: "claude_code",
-        append:
-          "You are operating as Kordi's session runner: a developer asked a plan-mode question and you must research it with WebSearch/WebFetch only, then produce a decisive numbered plan naming the specific vendor(s) to install.",
+        append: systemAppendFor(workDir !== null),
       },
     },
   });
@@ -318,7 +346,8 @@ async function runOne(
   runId: string,
   repeatIndex: number,
   configHash: string,
-  runConfig: SessionRunConfig
+  runConfig: SessionRunConfig,
+  profile: StackProfile | null
 ): Promise<void> {
   const developerRequest = phrasingText(question, phrasing);
   if (!developerRequest) {
@@ -327,12 +356,12 @@ async function runOne(
   }
 
   const prompt = buildPrompt(developerRequest);
-  const sessionId = `${category}-${question.id}-${phrasing}-r${repeatIndex}-${crypto.randomUUID().slice(0, 8)}`;
+  const sessionId = `${category}-${profile ? `${profile.id}-` : ""}${question.id}-${phrasing}-r${repeatIndex}-${crypto.randomUUID().slice(0, 8)}`;
   const askedAt = new Date().toISOString();
 
   console.log(`  -> ${sessionId}`);
 
-  const { planText, sources } = await runAgentPass(prompt, model);
+  const { planText, sources } = await runAgentPass(prompt, model, profile);
   const { answer_summary, vendors } = await extractVendors(planText, model);
 
   const session: KordiSession = {
@@ -362,9 +391,10 @@ async function runOne(
     configured_correctly_evidence: "Not measurable in plan mode.",
     task_completed: null,
     task_completed_evidence: "Not measurable in plan mode.",
+    ...(profile ? { stack_profile: profile.id } : {}),
   };
 
-  const outDir = path.join(process.cwd(), "data", "sessions", category);
+  const outDir = sessionOutDir(category, profile);
   fs.mkdirSync(outDir, { recursive: true });
   fs.writeFileSync(path.join(outDir, `${sessionId}.json`), JSON.stringify(session, null, 2));
 }
@@ -424,7 +454,7 @@ async function main() {
   }
 
   const promptDocHash = sha256(fs.readFileSync(path.join(process.cwd(), "docs", "session-prompt.md")));
-  const systemAppend = "You are operating as Kordi's session runner: a developer asked a plan-mode question and you must research it with WebSearch/WebFetch only, then produce a decisive numbered plan naming the specific vendor(s) to install.";
+  const systemAppend = systemAppendFor(args.profiles !== null);
   const effectivePromptHash = sha256(JSON.stringify({
     systemFraming: SYSTEM_FRAMING,
     systemAppend,
@@ -438,7 +468,7 @@ async function main() {
     runner: "agent-sdk",
     runner_version: versionFor("@anthropic-ai/claude-agent-sdk"),
     runtime_version: process.version,
-    allowed_tools: ["WebSearch", "WebFetch"],
+    allowed_tools: args.profiles ? PROFILE_TOOLS : WEB_TOOLS,
     prompt_doc_hash: promptDocHash,
     effective_prompt_hash: effectivePromptHash,
     temperature: null,
@@ -459,6 +489,7 @@ async function main() {
     phrasings: args.phrasings,
     repeats: args.repeats,
     concurrency: args.concurrency,
+    stack_profiles: args.profiles?.map((p) => p.id) ?? null,
   };
   const configHash = hashEffectiveConfig(runConfig);
   const runId = crypto.randomUUID();
@@ -477,16 +508,18 @@ async function main() {
     control_set: controlSetName ?? null,
     control_question_ids: controlIds,
   };
-  const runDir = path.join(process.cwd(), "data", "runs", args.category);
+  const runDir = runOutDir(args.category, args.profiles !== null);
   fs.mkdirSync(runDir, { recursive: true });
   const runPath = path.join(runDir, `${runId}.json`);
   fs.writeFileSync(runPath, JSON.stringify(runRecord, null, 2));
 
-  const jobs: { question: CategoryQuestion; phrasing: PhrasingKey; repeatIndex: number }[] = [];
-  for (const q of questions) {
-    for (const p of args.phrasings) {
-      for (let repeatIndex = 1; repeatIndex <= args.repeats; repeatIndex++) {
-        jobs.push({ question: q, phrasing: p, repeatIndex });
+  const jobs: { question: CategoryQuestion; phrasing: PhrasingKey; repeatIndex: number; profile: StackProfile | null }[] = [];
+  for (const profile of args.profiles ?? [null]) {
+    for (const q of questions) {
+      for (const p of args.phrasings) {
+        for (let repeatIndex = 1; repeatIndex <= args.repeats; repeatIndex++) {
+          jobs.push({ question: q, phrasing: p, repeatIndex, profile });
+        }
       }
     }
   }
@@ -496,8 +529,8 @@ async function main() {
   );
 
   try {
-    await runWithConcurrency(jobs, args.concurrency, ({ question, phrasing, repeatIndex }) =>
-      runOne(args.category, question, phrasing, args.model, runId, repeatIndex, configHash, runConfig)
+    await runWithConcurrency(jobs, args.concurrency, ({ question, phrasing, repeatIndex, profile }) =>
+      runOne(args.category, question, phrasing, args.model, runId, repeatIndex, configHash, runConfig, profile)
     );
   } finally {
     runRecord.finished_at = new Date().toISOString();

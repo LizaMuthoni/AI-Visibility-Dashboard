@@ -123,7 +123,7 @@ export const INTEGRATIONS: Record<IntegrationProvider, IntegrationConfig> = {
     id: "own_llm",
     kind: "apikey",
     name: "Your own LLM",
-    description: "Use your own OpenRouter API key for chat and fixes.",
+    description: "Use your own LLM for chat and fixes.",
     placeholder: "sk-or-v1-…",
   },
   airtable: {
@@ -135,6 +135,17 @@ export const INTEGRATIONS: Record<IntegrationProvider, IntegrationConfig> = {
     extraField: { label: "Base ID", placeholder: "app…" },
   },
 };
+
+/** The issued tokens a viewer should see as theirs. A client sees only the
+ *  tokens they generated, not ones our team made while setting up the
+ *  category; admin and team see every token. */
+export function tokensVisibleTo<T extends { created_by: string | null }>(
+  tokens: T[],
+  viewer: { role: string; userId: string }
+): Omit<T, "created_by">[] {
+  const mine = viewer.role === "client" ? tokens.filter((token) => token.created_by === viewer.userId) : tokens;
+  return mine.map(({ created_by: _createdBy, ...token }) => token);
+}
 
 export function isIntegrationProvider(value: string): value is IntegrationProvider {
   return value in INTEGRATIONS;

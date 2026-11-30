@@ -9,7 +9,8 @@ import { currentGroup } from "@/lib/agentGroupServer";
 import { GROUP_LABELS } from "@/lib/agentGroup";
 import { getAgentTier, type AgentTier } from "@/lib/agents";
 import { getEnv } from "@/lib/env";
-import { getOpenRouterClientForCategory, DEFAULT_OPENROUTER_MODEL, OPENROUTER_MODELS } from "@/lib/openrouter";
+import { DEFAULT_OPENROUTER_MODEL, OPENROUTER_MODELS } from "@/lib/openrouter";
+import { getTextLlmForCategory } from "@/lib/llm";
 import { requireCategory, authErrorResponse, requireSession } from "@/lib/auth/session";
 import { requestAction } from "@/lib/actionService";
 import type { ActionActor } from "@/lib/actionAudit";
@@ -394,7 +395,7 @@ ${contextBlock}`;
   }
 
   try {
-    const client = await getOpenRouterClientForCategory(category);
+    const llm = await getTextLlmForCategory(category);
     const model =
       activeAgent?.model && activeAgent.model in OPENROUTER_MODELS
         ? OPENROUTER_MODELS[activeAgent.model as keyof typeof OPENROUTER_MODELS]
@@ -403,24 +404,17 @@ ${contextBlock}`;
     const sources = relevant.map((s, i) => ({ n: i + 1, session_id: s.session_id, agent: s.agent }));
 
     return ndjsonResponse(async (write) => {
-      const completionStream = await client.chat.completions.create({
-        model,
-        messages: [
-          { role: "system", content: systemPrompt },
-          ...history,
-          { role: "user", content: message },
-        ],
-        max_tokens: 800,
-        stream: true,
+      const completionStream = llm.stream({
+        system: systemPrompt,
+        messages: [...history, { role: "user", content: message }],
+        maxTokens: 800,
+        openRouterModel: model,
       });
 
       let answer = "";
-      for await (const chunk of completionStream) {
-        const delta = chunk.choices[0]?.delta?.content ?? "";
-        if (delta) {
-          answer += delta;
-          write({ type: "token", value: delta });
-        }
+      for await (const delta of completionStream) {
+        answer += delta;
+        write({ type: "token", value: delta });
       }
 
       let fixAction: { title: string; draft: string } | null = null;
@@ -438,12 +432,8 @@ ${matchedFix.why ? `Why it matters: ${matchedFix.why}` : ""}
 ${sourceList ? `Sources to reference:\n${sourceList}` : ""}
 
 Write the ready-to-paste content: a short headline, 2-4 sentences of body copy implementing the change, and (if relevant) a brief comparison table in markdown naming the specific competitors mentioned above. Be concrete and specific to this fix, not generic advice.`;
-          const draftResponse = await client.chat.completions.create({
-            model: DEFAULT_OPENROUTER_MODEL,
-            messages: [{ role: "user", content: draftPrompt }],
-            max_tokens: 700,
-          });
-          fixAction = { title: matchedFix.title, draft: draftResponse.choices[0]?.message?.content ?? "" };
+          const draft = await llm.complete({ messages: [{ role: "user", content: draftPrompt }], maxTokens: 700 });
+          fixAction = { title: matchedFix.title, draft };
         } catch {
           // Non-fatal - the main chat answer still succeeded without the fix draft.
         }

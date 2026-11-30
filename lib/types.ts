@@ -115,6 +115,8 @@ export interface KordiSession {
   configured_correctly_evidence?: string | null;
   task_completed?: boolean | null;
   task_completed_evidence?: string | null;
+  /** Stack profile id (lib/stackProfiles.ts) the session ran under; absent = no profile, the baseline. */
+  stack_profile?: string | null;
 }
 
 export const REQUIRED_SESSION_KEYS: (keyof KordiSession)[] = [

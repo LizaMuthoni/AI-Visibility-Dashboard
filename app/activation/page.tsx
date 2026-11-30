@@ -14,7 +14,7 @@ export default async function ActivationPage() {
     <div className="p-8">
       <PageHeader
         title="Activation queue"
-        meta="Fixes customers asked the AgentSq team to carry out. Each ticket carries the evidence and what was already tried; resolving one needs the deliverable and proof it is live."
+        meta="Team only. Fixes clients have asked us to carry out, with the evidence and what they already tried. Resolve one once the change is live and you have proof."
       />
       <div className="mt-6">
         <ActivationQueue />

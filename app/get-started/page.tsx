@@ -2,6 +2,7 @@ import PageHeader from "@/components/PageHeader";
 import ThemeToggle from "@/components/ThemeToggle";
 import { LearnSections, type DocSection } from "@/components/LearnLayout";
 import { getCategory } from "@/lib/queries";
+import { AI_MODELS_VISIBLE } from "@/lib/agentGroup";
 
 function buildSections(brand: string): DocSection[] {
   return [
@@ -65,19 +66,29 @@ function buildSections(brand: string): DocSection[] {
       ],
       links: [{ label: "See the scoreboard", href: "/overview#scoreboard" }],
     },
-    {
-      id: "agents-and-models",
-      title: "Coding agents and AI models",
-      lead: "Two groups of answers, kept separate on purpose.",
-      paragraphs: [
-        "Coding agents are the real products developers use, such as Claude Code, Codex, Gemini CLI and Cursor, each run through its own tooling. AI models are language models prompted to behave like a coding assistant. The first group tells you what developers actually get; the second shows how the underlying models think.",
-        "If your account includes both groups, use the switch at the top of the sidebar to change between them. Every page follows it. The Coding agents and AI models pages show each agent or model on its own.",
-      ],
-      links: [
-        { label: "Open Coding agents", href: "/coding-agents" },
-        { label: "Open AI models", href: "/models" },
-      ],
-    },
+    AI_MODELS_VISIBLE
+      ? {
+          id: "agents-and-models",
+          title: "Coding agents and AI models",
+          lead: "Two groups of answers, kept separate on purpose.",
+          paragraphs: [
+            "Coding agents are the real products developers use, such as Claude Code, Codex, Gemini CLI and Cursor, each run through its own tooling. AI models are language models prompted to behave like a coding assistant. The first group tells you what developers actually get; the second shows how the underlying models think.",
+            "If your account includes both groups, use the switch at the top of the sidebar to change between them. Every page follows it. The Coding agents and AI models pages show each agent or model on its own.",
+          ],
+          links: [
+            { label: "Open Coding agents", href: "/coding-agents" },
+            { label: "Open AI models", href: "/models" },
+          ],
+        }
+      : {
+          id: "agents-and-models",
+          title: "Coding agents",
+          lead: "The answers developers actually get.",
+          paragraphs: [
+            "Coding agents are the real products developers use, such as Claude Code, Codex, Gemini CLI and Cursor, each run through its own tooling. The Coding agents page shows each one on its own.",
+          ],
+          links: [{ label: "Open Coding agents", href: "/coding-agents" }],
+        },
     {
       id: "competitors",
       title: "Competitors: who is picked instead",

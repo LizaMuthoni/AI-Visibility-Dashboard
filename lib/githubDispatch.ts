@@ -50,6 +50,18 @@ export async function dispatchRefreshWorkflow(
   }
 }
 
+/** What the person who pressed Refresh sees when the workflow can't start.
+ *  Admin and team get the reason, with what to check for a GitHub 404/401;
+ *  clients get a plain message, since the details are about our server. */
+export function refreshFailedMessage(rawError: string | null | undefined, role: string): string {
+  if (role === "client") return "Couldn't start a refresh right now. Please try again later.";
+  const status = rawError?.match(/GitHub API returned (\d{3})/)?.[1];
+  if (status === "404" || status === "401" || status === "403") {
+    return `Couldn't start the refresh: GitHub refused the request (${status}). Check that GH_REPO names the right repository and that GH_DISPATCH_TOKEN can run its workflows.`;
+  }
+  return `Couldn't start the refresh: ${rawError || "unknown error"}`;
+}
+
 /** True when running somewhere with a real local filesystem + native
  *  modules (local dev, Vercel's Node Functions) - false on Cloudflare
  *  Workers, where ingest/aggregate must be dispatched to GitHub Actions
