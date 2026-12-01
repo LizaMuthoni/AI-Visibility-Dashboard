@@ -42,21 +42,24 @@ function SetPasswordForm() {
   }
 
   return (
-    <main className="min-h-screen bg-bg text-ink">
-      <div className="mx-auto flex max-w-md flex-col items-center px-6 py-20">
-        <h1 className="text-2xl font-semibold tracking-tight text-ink">Set your password</h1>
-        <p className="mt-2 text-center text-sm text-muted">
+    <main className="site-theme min-h-[calc(100vh-4rem)]">
+      <div className="mx-auto flex max-w-xl flex-col px-6 py-16 md:py-24">
+        <span className="site-tag self-start">Invite</span>
+        <h1 className="mt-6 text-4xl font-extrabold leading-[1.05] tracking-[-0.03em] text-label md:text-5xl">
+          Set your <span className="site-hl">password</span>
+        </h1>
+        <p className="mt-4 text-base leading-relaxed text-muted">
           Choose the password you&apos;ll use to sign in to AgentSq.
         </p>
 
         {!tokenHash ? (
-          <div className="mt-8 w-full rounded-lg border border-warning/30 bg-warning/10 px-3 py-2 text-sm text-warning">
+          <div className="site-error mt-8 w-full">
             This page needs the link from your invite email. Open the email and use its button.
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="mt-8 w-full space-y-4">
+          <form onSubmit={handleSubmit} className="site-card mt-8 w-full space-y-5 p-6 md:p-8">
             <div>
-              <label htmlFor="password" className="mb-1 block text-xs font-medium text-muted">
+              <label htmlFor="password" className="site-mono mb-2 block text-[11px] text-caption">
                 New password
               </label>
               <input
@@ -65,12 +68,12 @@ function SetPasswordForm() {
                 autoComplete="new-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-ink outline-none focus:border-accent"
+                className="site-input"
               />
-              <p className="mt-1 text-[11px] text-muted">At least {MIN_PASSWORD_LENGTH} characters.</p>
+              <p className="mt-1.5 text-[11px] text-muted">At least {MIN_PASSWORD_LENGTH} characters.</p>
             </div>
             <div>
-              <label htmlFor="confirm" className="mb-1 block text-xs font-medium text-muted">
+              <label htmlFor="confirm" className="site-mono mb-2 block text-[11px] text-caption">
                 Confirm password
               </label>
               <input
@@ -79,26 +82,24 @@ function SetPasswordForm() {
                 autoComplete="new-password"
                 value={confirm}
                 onChange={(e) => setConfirm(e.target.value)}
-                className="w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-ink outline-none focus:border-accent"
+                className="site-input"
               />
             </div>
 
-            {error && (
-              <div className="rounded-lg border border-warning/30 bg-warning/10 px-3 py-2 text-sm text-warning">{error}</div>
-            )}
+            {error && <div className="site-error">{error}</div>}
 
             <button
               type="submit"
               disabled={loading || password.length < MIN_PASSWORD_LENGTH || !confirm}
-              className="w-full rounded-lg bg-accent px-4 py-2.5 text-sm font-medium text-accent-ink transition hover:bg-accent/90 disabled:opacity-50"
+              className="site-btn site-btn-primary w-full"
             >
               {loading ? "Saving…" : "Set password and sign in"}
             </button>
           </form>
         )}
 
-        <Link href="/signin" className="mt-6 text-xs text-muted hover:text-ink hover:underline">
-          Back to sign in
+        <Link href="/signin" className="site-mono mt-8 text-[11px] text-caption hover:text-ink">
+          &larr; Back to sign in
         </Link>
       </div>
     </main>

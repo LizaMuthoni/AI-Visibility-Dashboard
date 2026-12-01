@@ -45,14 +45,17 @@ function SignInForm() {
   }
 
   return (
-    <main className="min-h-screen bg-bg text-ink">
-      <div className="mx-auto flex max-w-md flex-col items-center px-6 py-20">
-        <h1 className="text-2xl font-semibold tracking-tight text-ink">Sign in to AgentSq</h1>
-        <p className="mt-2 text-center text-sm text-muted">Use the credentials we gave you.</p>
+    <main className="site-theme min-h-[calc(100vh-4rem)]">
+      <div className="mx-auto flex max-w-xl flex-col px-6 py-16 md:py-24">
+        <span className="site-tag self-start">Client sign in</span>
+        <h1 className="mt-6 text-4xl font-extrabold leading-[1.05] tracking-[-0.03em] text-label md:text-5xl">
+          Sign in to <span className="site-hl">AgentSq</span>
+        </h1>
+        <p className="mt-4 text-base leading-relaxed text-muted">Use the credentials we gave you.</p>
 
-        <form onSubmit={handleSubmit} className="mt-8 w-full space-y-4">
+        <form onSubmit={handleSubmit} className="site-card mt-8 w-full space-y-5 p-6 md:p-8">
           <div>
-            <label htmlFor="identifier" className="mb-1 block text-xs font-medium text-muted">
+            <label htmlFor="identifier" className="site-mono mb-2 block text-[11px] text-caption">
               Username
             </label>
             <input
@@ -61,11 +64,11 @@ function SignInForm() {
               autoComplete="username"
               value={identifier}
               onChange={(e) => setIdentifier(e.target.value)}
-              className="w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-ink outline-none focus:border-accent"
+              className="site-input"
             />
           </div>
           <div>
-            <label htmlFor="password" className="mb-1 block text-xs font-medium text-muted">
+            <label htmlFor="password" className="site-mono mb-2 block text-[11px] text-caption">
               Password
             </label>
             <input
@@ -75,34 +78,30 @@ function SignInForm() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
-              className="w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-ink outline-none focus:border-accent"
+              className="site-input"
             />
           </div>
 
-          {error && (
-            <div className="rounded-lg border border-warning/30 bg-warning/10 px-3 py-2 text-sm text-warning">
-              {error}
-            </div>
-          )}
+          {error && <div className="site-error">{error}</div>}
 
           <button
             type="submit"
             disabled={loading || !identifier.trim() || !password}
-            className="w-full rounded-lg bg-accent px-4 py-2.5 text-sm font-medium text-accent-ink transition hover:bg-accent/90 disabled:opacity-50"
+            className="site-btn site-btn-primary w-full"
           >
             {loading ? "Signing in…" : "Sign in"}
           </button>
         </form>
 
-        <p className="mt-6 text-sm text-muted">
+        <p className="mt-8 text-sm text-muted">
           No account yet?{" "}
-          <a href={REQUEST_ACCESS_URL} className="font-medium text-ink underline-offset-2 hover:underline">
+          <a href={REQUEST_ACCESS_URL} className="font-semibold text-ink underline underline-offset-4">
             Request access
           </a>
         </p>
 
-        <Link href="/" className="mt-4 text-xs text-muted hover:text-ink hover:underline">
-          Back to home
+        <Link href="/" className="site-mono mt-4 text-[11px] text-caption hover:text-ink">
+          &larr; Back to home
         </Link>
       </div>
     </main>
