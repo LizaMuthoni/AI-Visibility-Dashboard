@@ -203,6 +203,117 @@
   }
 }
 
+/* agentsquared.co look (thick black borders, hard offset shadows, cyan and purple
+   accents, mono labels). Scoped to the marketing nav and home page by adding
+   `site-theme` to their wrapper, so the app itself keeps its own tokens. */
+.site-theme {
+  --k-bg: #fcfcff;
+  --k-surface: #ffffff;
+  --k-cream: #f4f5fa;
+  --k-border: #111111;
+  --k-border-2: #111111;
+  --k-ink: #111111;
+  --k-label: #111111;
+  --k-muted: #55555f;
+  --k-caption: #6b6b75;
+  --k-accent: #5d5fef;
+  --k-accent-ink: #ffffff;
+  --k-radar-ring: rgba(17, 17, 17, 0.28);
+  --k-radar-fill: #ffffff;
+  --k-radar-sweep: rgba(93, 95, 239, 0.18);
+  --k-radar-sweep-end: rgba(93, 95, 239, 0.04);
+  --k-bg-gradient: none;
+  --k-site-shadow: #111111;
+  --k-site-cyan: #6cfcfc;
+  --k-site-purple: #5d5fef;
+  --font-heading: var(--font-sans);
+  --font-mono: var(--font-plex), ui-monospace, monospace;
+  background: var(--k-bg);
+  color: var(--k-ink);
+}
+
+.dark .site-theme {
+  --k-bg: #000000;
+  --k-surface: #0a0a0a;
+  --k-cream: #111111;
+  --k-border: #e8e8e8;
+  --k-border-2: #e8e8e8;
+  --k-ink: #f5f5f5;
+  --k-label: #ffffff;
+  --k-muted: #a3a3a3;
+  --k-caption: #8a8a8a;
+  --k-accent: #6cfcfc;
+  --k-accent-ink: #111111;
+  --k-radar-ring: rgba(255, 255, 255, 0.25);
+  --k-radar-fill: #0a0a0a;
+  --k-radar-sweep: rgba(108, 252, 252, 0.2);
+  --k-radar-sweep-end: rgba(108, 252, 252, 0.03);
+  --k-site-shadow: #6cfcfc;
+}
+
+@layer components {
+  .site-card {
+    border: 2px solid var(--k-border);
+    background: var(--k-surface);
+    box-shadow: 5px 5px 0 var(--k-site-shadow);
+  }
+  .site-box {
+    border: 2px solid var(--k-border);
+    background: var(--k-surface);
+  }
+  .site-mono {
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+  }
+  .site-tag {
+    display: inline-flex;
+    align-items: center;
+    border: 2px solid var(--k-border);
+    background: var(--k-site-cyan);
+    color: #111111;
+    padding: 6px 12px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .site-hl {
+    background: var(--k-site-cyan);
+    color: #111111;
+    padding: 0 0.12em;
+  }
+  .site-btn {
+    display: inline-flex;
+    height: 44px;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 0 20px;
+    border: 2px solid var(--k-border);
+    box-shadow: 5px 5px 0 var(--k-site-shadow);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    transition: transform 0.1s, box-shadow 0.1s, background-color 0.15s;
+  }
+  .site-btn:hover {
+    transform: translate(3px, 3px);
+    box-shadow: 2px 2px 0 var(--k-site-shadow);
+  }
+  .site-btn-primary {
+    background: var(--k-site-purple);
+    color: #ffffff;
+  }
+  .site-btn-secondary {
+    background: var(--k-surface);
+    color: var(--k-ink);
+  }
+}
+
 /* GEO Radar motif: circular visibility radar + spider (vertical) radar.
    Sweeps once on load; every blip is clickable/focusable. See
    "geo-radar app frontend/geo-radar" reference for the original spec. */

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import VisibilityRadar, { type VisibilityRadarRow } from "@/components/VisibilityRadar";
 import SiteFooter from "@/components/SiteFooter";
 import FaqAccordion from "@/components/FaqAccordion";
@@ -78,6 +79,12 @@ async function loadSample() {
   }
 }
 
+function SectionLabel({ children }: { children: string }) {
+  return <p className="site-mono text-xs text-caption">{children}</p>;
+}
+
+const H2 = "mt-3 text-3xl font-extrabold leading-[1.05] tracking-[-0.03em] text-label md:text-5xl";
+
 export default async function HomePage() {
   const sample = await loadSample();
   const overview = sample?.overview ?? null;
@@ -92,129 +99,138 @@ export default async function HomePage() {
     isBrand: e.role === "brand",
   }));
 
+  const stats = [
+    { value: overview ? String(overview.n_sessions) : "148", label: "sessions in the sample study", note: "Asked to real coding agents" },
+    { value: overview ? String(overview.n_questions) : "48", label: "buyer questions per study", note: "Written in the words people type" },
+    { value: "3", label: "ways each question is asked", note: "Plain, comparative, use case" },
+    { value: "0", label: "guesses. Every pick is logged.", note: "Question, agent, order, pages read" },
+  ];
+
   return (
-    <main className="min-h-screen bg-bg text-ink">
-      <div className="relative overflow-hidden">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -top-32 left-1/2 h-96 w-[64rem] -translate-x-1/2 rounded-full bg-accent/10 blur-3xl"
-        />
-        <div className="relative mx-auto max-w-5xl px-6 pb-4 pt-16 text-center">
-          <div className="mx-auto mb-5 inline-flex items-center rounded-full border border-accent/30 bg-accent-soft px-3 py-1 text-xs font-medium text-accent">
-            For API, cloud and security vendors
+    <main className="site-theme min-h-screen">
+      <section className="border-b-2 border-border">
+        <div className="mx-auto grid max-w-[1360px] items-center gap-10 px-6 py-14 md:px-10 lg:grid-cols-[1.15fr_0.85fr] lg:py-20">
+          <div>
+            <span className="site-tag">For API, cloud and security vendors</span>
+            <h1 className="mt-7 text-5xl font-extrabold leading-[1.02] tracking-[-0.035em] text-label md:text-7xl">
+              Coding agents name you.
+              <br />
+              Do they <span className="site-hl">pick</span> you?
+            </h1>
+            <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted">
+              We ask Claude Code, Codex CLI and Gemini CLI the questions your prospects ask, record which vendor each
+              picks first and every page it read, then show what to change.
+            </p>
+            <div className="mt-9 flex flex-col gap-4 sm:flex-row">
+              <a href={REQUEST_ACCESS_URL} className="site-btn site-btn-primary">
+                Request access
+              </a>
+              <Link href={`/overview?category=${SAMPLE}`} className="site-btn site-btn-secondary">
+                See a sample report
+              </Link>
+            </div>
+            <p className="site-mono mt-6 text-[11px] text-caption">48 buyer questions, each asked 3 ways · delivered as one report</p>
           </div>
-          <h1 className="mx-auto max-w-3xl text-4xl font-bold tracking-tight text-label md:text-6xl">
-            Coding agents name you.
-            <br />
-            Do they pick you?
-          </h1>
-          <p className="mx-auto mt-5 max-w-2xl text-lg text-muted">
-            We ask Claude Code, Codex CLI and Gemini CLI the questions your prospects ask, record which vendor each
-            picks first and every page it read, then show what to change.
-          </p>
 
-          <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <a
-              href={REQUEST_ACCESS_URL}
-              className="inline-flex items-center justify-center rounded-lg bg-accent px-5 py-2.5 text-sm font-medium text-accent-ink transition hover:bg-accent/90"
-            >
-              Request access
-            </a>
-          </div>
-          <p className="mt-3 text-xs uppercase tracking-wide text-caption">
-            48 buyer questions, each asked 3 ways · delivered as one report
-          </p>
+          {radarRows.length > 0 && (
+            <div className="site-card p-5">
+              <VisibilityRadar rows={radarRows} />
+              <p className="site-mono mt-3 text-center text-[10px] leading-relaxed text-caption">
+                Sample study{overview ? ` · ${overview.n_sessions} sessions` : ""}
+                <br />
+                Closer to the centre = named more often · bigger dot = picked first more often
+              </p>
+            </div>
+          )}
         </div>
+      </section>
 
-        {radarRows.length > 0 && (
-          <div className="relative mx-auto max-w-md px-6 pb-8">
-            <VisibilityRadar rows={radarRows} />
-            <p className="mt-2 text-center text-[11px] text-caption">
-              Sample study{overview ? ` · ${overview.n_sessions} sessions` : ""} · closer to the centre = named more often ·
-              bigger dot = picked first more often
-            </p>
-          </div>
-        )}
-      </div>
+      <section className="border-b-2 border-border bg-surface">
+        <div className="mx-auto grid max-w-[1360px] grid-cols-2 lg:grid-cols-4">
+          {stats.map((s, i) => (
+            <div
+              key={s.label}
+              className={`border-border p-6 md:p-8 ${i < 2 ? "border-b-2 lg:border-b-0" : ""} ${i % 2 === 0 ? "border-r-2" : ""} ${i < 3 ? "lg:border-r-2" : "lg:border-r-0"}`}
+            >
+              <div className="text-5xl font-extrabold tracking-[-0.03em] text-label md:text-6xl">{s.value}</div>
+              <div className="mt-2 text-sm font-semibold text-ink">{s.label}</div>
+              <div className="site-mono mt-1 text-[10px] text-caption">{s.note}</div>
+            </div>
+          ))}
+        </div>
+      </section>
 
-      <div className="mx-auto max-w-6xl px-6 pb-16">
-        <section className="mt-4">
-          <div className="mx-auto max-w-2xl text-center">
-            <h2 className="text-2xl font-semibold tracking-tight text-label md:text-3xl">One session, slowed down.</h2>
-          </div>
-          <div className="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-            {STEPS.map(({ step, title, text }) => (
-              <div key={step} className="rounded-xl border border-border bg-surface p-5">
-                <p className="text-[11px] font-semibold uppercase tracking-wide text-accent">
-                  {step} · {title}
-                </p>
-                <p className="mt-2 text-sm leading-6 text-muted">{text}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section className="mt-20 rounded-2xl border border-border bg-surface p-8 md:p-10">
-          <div className="mx-auto max-w-2xl text-center">
-            <h2 className="text-2xl font-semibold tracking-tight text-label md:text-3xl">
-              Your buyer&apos;s shortlist is written by a coding agent.
-            </h2>
-            <p className="mt-3 text-sm text-muted">
-              A buyer asks Claude Code which vendor to use and gets one name first. That name becomes the shortlist.
-              Nobody sees the ten vendors it skipped, and no dashboard tells you it happened.
-            </p>
-          </div>
-          <div className="mt-8 grid gap-6 md:grid-cols-3">
+      <div className="mx-auto max-w-[1360px] px-6 pb-20 md:px-10">
+        <section className="mt-20">
+          <SectionLabel>The shift</SectionLabel>
+          <h2 className={`${H2} max-w-3xl`}>Your buyer&apos;s shortlist is written by a coding agent.</h2>
+          <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted">
+            A buyer opens Claude Code, asks which vendor to use, and gets one name first. That name becomes the shortlist.
+            Nobody sees the ten vendors it skipped, and no dashboard tells you it happened.
+          </p>
+          <div className="mt-10 grid gap-6 md:grid-cols-3">
             {SHIFT_POINTS.map(({ title, text }) => (
-              <div key={title}>
-                <h3 className="text-sm font-semibold text-label">{title}</h3>
-                <p className="mt-2 text-xs leading-6 text-muted">{text}</p>
+              <div key={title} className="site-card p-6">
+                <h3 className="text-xl font-extrabold tracking-tight text-label">{title}</h3>
+                <p className="mt-3 text-sm leading-6 text-muted">{text}</p>
               </div>
             ))}
           </div>
         </section>
 
-        <section className="mt-20">
-          <div className="mx-auto max-w-2xl text-center">
-            <h2 className="text-2xl font-semibold tracking-tight text-label md:text-3xl">One report, four answers.</h2>
-            <p className="mt-3 text-sm text-muted">
-              Not another dashboard to interpret. A study you can hand to the person who owns the pages.
-            </p>
+        <section className="mt-24">
+          <SectionLabel>A real session</SectionLabel>
+          <h2 className={H2}>One session, slowed down.</h2>
+          <div className="mt-10 grid gap-6 md:grid-cols-2 xl:grid-cols-4">
+            {STEPS.map(({ step, title, text }) => (
+              <div key={step} className="site-box p-6">
+                <p className="site-mono text-xs text-ink">
+                  <span className="mr-2 bg-[var(--k-site-cyan)] px-1.5 py-0.5 text-[#111]">{step}</span>
+                  {title}
+                </p>
+                <p className="mt-4 text-sm leading-6 text-muted">{text}</p>
+              </div>
+            ))}
           </div>
-          <div className="mt-8 grid gap-4 md:grid-cols-2">
+        </section>
+
+        <section className="mt-24">
+          <SectionLabel>What you get</SectionLabel>
+          <h2 className={H2}>One report, four answers.</h2>
+          <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted">
+            Not another dashboard to interpret. A study you can hand to the person who owns the pages.
+          </p>
+          <div className="mt-10 grid gap-6 md:grid-cols-2">
             {REPORT_ANSWERS.map(({ title, text }) => (
-              <div key={title} className="rounded-xl border border-border bg-surface p-5">
-                <h3 className="text-base font-semibold text-label">{title}</h3>
+              <div key={title} className="site-card p-6">
+                <h3 className="text-xl font-extrabold tracking-tight text-label">{title}</h3>
                 <p className="mt-2 text-sm leading-6 text-muted">{text}</p>
               </div>
             ))}
           </div>
         </section>
 
-        <section className="mt-20">
-          <div className="mx-auto max-w-2xl text-center">
-            <h2 className="text-2xl font-semibold tracking-tight text-label md:text-3xl">
-              Why this beats a visibility dashboard.
-            </h2>
-            <p className="mt-3 text-sm text-muted">
-              Mention tracking tells you that your name appeared. A category study tells you what the agent decided, why,
-              and which page was holding you back.
-            </p>
-          </div>
-          <div className="mt-8 grid gap-6 md:grid-cols-3">
+        <section className="mt-24">
+          <SectionLabel>Why it is different</SectionLabel>
+          <h2 className={`${H2} max-w-3xl`}>Why this beats a visibility dashboard.</h2>
+          <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted">
+            Mention tracking tells you that your name appeared. A category study tells you what the agent decided, why,
+            and which page was holding you back.
+          </p>
+          <div className="mt-10 grid gap-6 md:grid-cols-3">
             {BEATS_DASHBOARD_POINTS.map(({ title, text }) => (
-              <div key={title}>
-                <h3 className="text-sm font-semibold text-label">{title}</h3>
-                <p className="mt-2 text-xs leading-6 text-muted">{text}</p>
+              <div key={title} className="border-l-4 border-[var(--k-site-cyan)] pl-5">
+                <h3 className="text-lg font-extrabold tracking-tight text-label">{title}</h3>
+                <p className="mt-2 text-sm leading-6 text-muted">{text}</p>
               </div>
             ))}
           </div>
 
-          <div className="mt-10 rounded-2xl border border-border bg-surface p-8 text-center">
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-caption">Built by Frameworks</p>
-            <p className="mx-auto mt-2 max-w-xl text-sm text-muted">
+          <div className="site-box mt-12 p-8 md:p-10">
+            <p className="site-mono text-[11px] text-caption">Built by Frameworks</p>
+            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted">
               AgentSq comes from the team behind{" "}
-              <a href={FRAMEWORKS_URL} target="_blank" rel="noreferrer noopener" className="font-medium text-accent hover:underline">
+              <a href={FRAMEWORKS_URL} target="_blank" rel="noreferrer noopener" className="font-semibold text-ink underline underline-offset-4">
                 frameworks.social
               </a>
               , which has run organic growth for 35+ B2B tech companies and generated 45M+ views. Real agents, real
@@ -223,28 +239,28 @@ export default async function HomePage() {
           </div>
         </section>
 
-        <section className="mt-20">
-          <div className="mx-auto max-w-2xl text-center">
-            <h2 className="text-2xl font-semibold tracking-tight text-label md:text-3xl">The short answers.</h2>
-          </div>
+        <section className="mt-24">
+          <SectionLabel>Questions</SectionLabel>
+          <h2 className={H2}>The short answers.</h2>
           <FaqAccordion items={FAQS} />
         </section>
 
-        <section className="mt-20 flex flex-col items-center justify-between gap-6 rounded-2xl border border-border bg-surface p-8 text-center md:flex-row md:text-left">
+        <section className="mt-24 flex flex-col items-start justify-between gap-8 border-2 border-border bg-[var(--k-site-cyan)] p-8 text-[#111] shadow-[8px_8px_0_var(--k-site-shadow)] md:flex-row md:items-center md:p-12">
           <div>
-            <h2 className="text-xl font-semibold text-label">Start with a category study.</h2>
-            <p className="mt-1 max-w-md text-sm text-muted">
-              48 questions your category is decided by, asked three ways to the coding agents your buyers use. You get
-              the radar, the session log and the fix list.
+            <h2 className="text-3xl font-extrabold leading-tight tracking-[-0.03em] md:text-5xl">Start with a category study.</h2>
+            <p className="mt-3 max-w-xl text-sm leading-relaxed">
+              48 questions your category is decided by, asked three ways to the coding agents your buyers use. You get the
+              radar, the session log and the fix list.
             </p>
+            <p className="site-mono mt-4 text-[10px]">A person reads every request · we reply within 3 working days</p>
           </div>
-          <div className="flex shrink-0 flex-col items-center gap-3 sm:flex-row">
-            <a
-              href={REQUEST_ACCESS_URL}
-              className="inline-flex shrink-0 items-center justify-center rounded-lg bg-accent px-5 py-2.5 text-sm font-medium text-accent-ink transition hover:bg-accent/90"
-            >
+          <div className="flex shrink-0 flex-col gap-4 sm:flex-row">
+            <a href={REQUEST_ACCESS_URL} className="site-btn site-btn-primary">
               Request access
             </a>
+            <Link href={`/overview?category=${SAMPLE}`} className="site-btn !bg-white !text-[#111]">
+              See a sample report
+            </Link>
           </div>
         </section>
       </div>

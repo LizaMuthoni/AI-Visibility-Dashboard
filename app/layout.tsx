@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { Inter, Poppins } from "next/font/google";
+import { Inter, Poppins, IBM_Plex_Mono } from "next/font/google";
 import Script from "next/script";
 import AppShell from "@/components/AppShell";
 import { listCategories } from "@/lib/metrics";
@@ -19,6 +19,13 @@ const poppins = Poppins({
   subsets: ["latin"],
   weight: ["500", "600", "700"],
   variable: "--font-heading",
+  display: "swap",
+});
+
+const plexMono = IBM_Plex_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  variable: "--font-plex",
   display: "swap",
 });
 
@@ -52,7 +59,7 @@ export default async function RootLayout({
   const [categories, session, cookieStore] = await Promise.all([listCategories(), getSession(), cookies()]);
   const group = pickGroup(cookieStore.get(GROUP_COOKIE)?.value, session);
   return (
-    <html lang="en" className={`${inter.variable} ${poppins.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${inter.variable} ${poppins.variable} ${plexMono.variable}`} suppressHydrationWarning>
       <body>
         <Script id="theme-init" strategy="beforeInteractive">
           {THEME_INIT_SCRIPT}
