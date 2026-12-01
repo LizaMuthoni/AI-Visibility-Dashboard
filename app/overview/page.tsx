@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { ArrowRight, MessageSquareText, Users, Globe2, ListChecks, FlaskConical, Compass, FileText } from "lucide-react";
 import AssistantEntry from "@/components/AssistantEntry";
 import StatTile from "@/components/StatTile";
@@ -10,7 +11,8 @@ import WelcomeBanner from "@/components/WelcomeBanner";
 import DataFreshness from "@/components/DataFreshness";
 import VisibilityRadar from "@/components/VisibilityRadar";
 import InlineFixCard from "@/components/InlineFixCard";
-import { OverviewBriefing, ResultSplit, AgentScorecard, WhyNotPicked, type ScoreRow } from "@/components/OverviewSections";
+import { OverviewBriefing } from "@/components/OverviewSections";
+import { ScoreboardInsights, DiagnosisInsights, InsightsSkeleton } from "@/components/OverviewInsightsBlocks";
 import {
   getOverview,
   getVisibility,
@@ -20,8 +22,6 @@ import {
   getTagSummary,
 } from "@/lib/metrics";
 import { getVerticals, getFixes, getMetricsComputedAt, getEntities, getBrandOutcomeMetrics } from "@/lib/queries";
-import { getOverviewInsights } from "@/lib/overviewInsights";
-import { CODING_AGENT_REGISTRY, AGENT_REGISTRY } from "@/lib/agents";
 import { getBrandTheme } from "@/lib/brandTheme";
 import { pct } from "@/lib/format";
 import { currentGroup } from "@/lib/agentGroupServer";
@@ -47,17 +47,19 @@ export default async function OverviewPage({
   const group = await currentGroup();
   const signedIn = !!(await getSession());
 
-  const overview = await getOverview(category, group);
-  const visibility = await getVisibility(category, group);
-  const byVertical = await getVisibilityByVertical(category, group);
-  const verticals = await getVerticals(category);
-  const sources = await getSources(category, group);
-  const allFixes = await getFixes(category);
-  const runDate = await getMetricsComputedAt(category);
-  const entities = await getEntities(category);
-  const outcomes = await getBrandOutcomeMetrics(category, group).catch(() => null);
-  const tagSummary = await getTagSummary(category, group).catch(() => []);
-  const insights = await getOverviewInsights(category, group).catch(() => null);
+  const [overview, visibility, byVertical, verticals, sources, allFixes, runDate, entities, outcomes, tagSummary, agentCounts] = await Promise.all([
+    getOverview(category, group),
+    getVisibility(category, group),
+    getVisibilityByVertical(category, group),
+    getVerticals(category),
+    getSources(category, group),
+    getFixes(category),
+    getMetricsComputedAt(category),
+    getEntities(category),
+    getBrandOutcomeMetrics(category, group).catch(() => null),
+    getTagSummary(category, group).catch(() => []),
+    group === "coding-agent" ? getAgents(category) : Promise.resolve([]),
+  ]);
   const domainByName = new Map(entities.map((e) => [e.name, e.domains[0] ?? null]));
 
   if (!overview || overview.n_sessions === 0) {
@@ -74,7 +76,7 @@ export default async function OverviewPage({
   const brand = overview.brand_name;
   const noun = GROUP_LABELS[group].toLowerCase();
   const theme = getBrandTheme(category);
-  const legacyCount = group === "coding-agent" ? ((await getAgents(category)).find((a) => a.agent === "claude-code")?.count ?? 0) : 0;
+  const legacyCount = agentCounts.find((a) => a.agent === "claude-code")?.count ?? 0;
   const legacyNote = legacyCount > 0 ? ` · includes ${legacyCount} earlier Claude Code subagent sessions` : "";
   const metaLine = `${GROUP_LABELS[group]} · ${overview.n_sessions} sessions · ${overview.n_questions} buyer questions · ${overview.n_sites_read} sites read${legacyNote}`;
 
@@ -114,23 +116,6 @@ export default async function OverviewPage({
   const askHref = `/context-manager?category=${category}&ask=${encodeURIComponent(
     `Why are ${noun} not picking ${brand} first, and what should we fix first?`
   )}`;
-
-  const agentRows: ScoreRow[] = (() => {
-    const byId = new Map((insights?.perAgent ?? []).map((a) => [a.agent, a]));
-    if (group === "coding-agent") {
-      const rows: ScoreRow[] = CODING_AGENT_REGISTRY.map((a) => {
-        const s = byId.get(a.id);
-        return { id: a.id, label: a.label, vendor: a.vendor, sessions: s?.sessions ?? 0, first: s?.first ?? 0, seen: s?.seen ?? 0 };
-      });
-      const legacy = byId.get("claude-code");
-      if (legacy) rows.push({ id: "claude-code", label: "Claude Code subagent (earlier runs)", vendor: "Anthropic", sessions: legacy.sessions, first: legacy.first, seen: legacy.seen });
-      return rows;
-    }
-    return AGENT_REGISTRY.filter((a) => byId.has(a.id)).map((a) => {
-      const s = byId.get(a.id)!;
-      return { id: a.id, label: a.label, vendor: a.vendor, sessions: s.sessions, first: s.first, seen: s.seen };
-    });
-  })();
 
   const goDeeper = [
     { href: askHref, icon: MessageSquareText, title: "Ask the Context Manager", text: `Ask why ${brand} is or is not picked, in plain English, with the evidence behind each answer.` },
@@ -203,18 +188,9 @@ export default async function OverviewPage({
             <StatTile label="Reads outside your domain" value={pct(overview.pct_reads_not_brand)} caption="Share of pages agents opened that were not on your own domains." />
           </div>
 
-          {insights && (
-            <div className="rounded-lg border border-border bg-surface p-4">
-              <ResultSplit first={insights.first} behind={insights.namedBehind} none={insights.notNamed} accentColor={theme.color} />
-            </div>
-          )}
-
-          {agentRows.length > 0 && (
-            <div>
-              <h3 className="mb-2 text-sm font-semibold text-ink">{group === "coding-agent" ? "By coding agent" : "By AI model"}</h3>
-              <AgentScorecard rows={agentRows} noun={noun} />
-            </div>
-          )}
+          <Suspense fallback={<InsightsSkeleton label="Loading the breakdown by agent..." />}>
+            <ScoreboardInsights category={category} group={group} accentColor={theme.color} noun={noun} />
+          </Suspense>
 
           {outcomes && (
             <Collapsible title="What counts as success">
@@ -243,7 +219,9 @@ export default async function OverviewPage({
             title={`Why ${noun} are not picking ${brand}`}
             text="Every answer where the brand was not the number-one pick, broken down by who won, what the agent read and which questions went the other way."
           />
-          {insights ? <WhyNotPicked insights={insights} brand={brand} category={category} /> : <EmptyState title="Diagnosis not available yet" message="This needs session-level data for this group." />}
+          <Suspense fallback={<InsightsSkeleton label="Working out why answers went elsewhere..." />}>
+            <DiagnosisInsights category={category} group={group} brand={brand} />
+          </Suspense>
         </section>
 
         <section className="space-y-4">

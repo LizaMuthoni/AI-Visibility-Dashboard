@@ -4,6 +4,7 @@
 // route, which calls Supabase Auth server-side and sets httpOnly cookies
 // itself, consistent with how the rest of this app reads config via
 // lib/env.ts's getEnv() (works both locally and on Cloudflare Workers).
+import { cache } from "react";
 import { cookies } from "next/headers";
 import type { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAuthClient } from "./supabaseAuth";
@@ -49,15 +50,17 @@ export function sessionFromUser(user: SupabaseAuthUser | null | undefined): Auth
 }
 
 /** Server Components, Server Actions, and Route Handlers. Returns null
- *  rather than throwing - use requireSession()/requireAdmin() to enforce. */
-export async function getSession(): Promise<AuthSession | null> {
+ *  rather than throwing - use requireSession()/requireAdmin() to enforce.
+ *  Memoized per request so the layout, the page and currentGroup() share one
+ *  Supabase Auth round trip instead of making one each. */
+export const getSession = cache(async (): Promise<AuthSession | null> => {
   const store = await cookies();
   const accessToken = store.get(ACCESS_COOKIE)?.value;
   if (!accessToken) return null;
   const { data, error } = await getSupabaseAuthClient().auth.getUser(accessToken);
   if (error || !data?.user) return null;
   return sessionFromUser(data.user);
-}
+});
 
 /** Same as getSession() but for middleware, which gets cookies from the
  *  NextRequest directly rather than next/headers. */

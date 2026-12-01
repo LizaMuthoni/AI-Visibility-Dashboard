@@ -40,18 +40,13 @@ export interface OverviewInsights {
 }
 
 export async function getOverviewInsights(category: string, group: AgentTier): Promise<OverviewInsights | null> {
-  const [categoryRow, entities, questions] = await Promise.all([getCategory(category), getEntities(category), getQuestions(category)]);
-  const brand = entities.find((e) => e.role === "brand");
-  if (!categoryRow || !brand) return null;
-
-  const allSessions = await fetchAllRows<{ session_id: string; agent: string; question_id: string; phrasing_id: string; vertical: string }>((from, to) =>
-    supabase.from("sessions").select("session_id, agent, question_id, phrasing_id, vertical").eq("category", category).range(from, to)
-  );
-  const sessions = allSessions.filter((s) => getAgentTier(s.agent) === group);
-  if (sessions.length === 0) return null;
-  const ids = new Set(sessions.map((s) => s.session_id));
-
-  const [mentionsAll, sourcesAll, resolveTag] = await Promise.all([
+  const [categoryRow, entities, questions, allSessions, mentionsAll, sourcesAll, resolveTag] = await Promise.all([
+    getCategory(category),
+    getEntities(category),
+    getQuestions(category),
+    fetchAllRows<{ session_id: string; agent: string; question_id: string; phrasing_id: string; vertical: string }>((from, to) =>
+      supabase.from("sessions").select("session_id, agent, question_id, phrasing_id, vertical").eq("category", category).range(from, to)
+    ),
     fetchAllRows<{ session_id: string; entity_id: string | null; raw_name: string; position: number; framing: string }>((from, to) =>
       supabase.from("mentions").select("session_id, entity_id, raw_name, position, framing").eq("category", category).range(from, to)
     ),
@@ -60,6 +55,12 @@ export async function getOverviewInsights(category: string, group: AgentTier): P
     ),
     buildDomainTagResolver(category),
   ]);
+  const brand = entities.find((e) => e.role === "brand");
+  if (!categoryRow || !brand) return null;
+
+  const sessions = allSessions.filter((s) => getAgentTier(s.agent) === group);
+  if (sessions.length === 0) return null;
+  const ids = new Set(sessions.map((s) => s.session_id));
 
   const mentionsBySession = new Map<string, typeof mentionsAll>();
   for (const m of mentionsAll) {
