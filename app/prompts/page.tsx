@@ -23,13 +23,16 @@ export default async function PromptsPage({
   const { category = "cloudinary", vertical } = await searchParams;
   const group = await currentGroup();
 
-  const overview = await getOverview(category, group);
-  const verticals = await getVerticals(category);
-  const byVertical = await getVisibilityByVertical(category, group);
+  const [overview, verticals, byVertical, byQuestion, questions, fixes] = await Promise.all([
+    getOverview(category, group),
+    getVerticals(category),
+    getVisibilityByVertical(category, group),
+    getVisibilityByQuestion(category, group),
+    getQuestions(category, vertical),
+    getFixes(category),
+  ]);
   const byVerticalMap = new Map(byVertical.map((v) => [v.vertical, v]));
-  const byQuestion = await getVisibilityByQuestion(category, group);
   const byQuestionMap = new Map(byQuestion.map((q) => [q.question_id, q]));
-  const questions = await getQuestions(category, vertical);
 
   const questionsByVertical = new Map<string, typeof questions>();
   for (const q of questions) {
@@ -37,7 +40,6 @@ export default async function PromptsPage({
     questionsByVertical.get(q.vertical)!.push(q);
   }
 
-  const fixes = await getFixes(category);
   const relevantFixes = pickRelevantFixes(fixes, ["question", "buyer", "prompt", "phrasing", "intent"]);
 
   const chipItems = [

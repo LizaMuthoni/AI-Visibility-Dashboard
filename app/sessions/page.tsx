@@ -22,11 +22,13 @@ export default async function SessionsPage({
   const { category = "cloudinary", vertical } = await searchParams;
   const group = await currentGroup();
 
-  const verticals = await getVerticals(category);
-  const sessions = await getSessionsList(category, vertical, undefined, undefined, group);
-  const techStack = await getTechStack(category, group);
-  const runs = await getCategoryRuns(category, false).catch(() => []);
-  const viewer = await getSession();
+  const [verticals, sessions, techStack, runs, viewer] = await Promise.all([
+    getVerticals(category),
+    getSessionsList(category, vertical, undefined, undefined, group),
+    getTechStack(category, group),
+    getCategoryRuns(category, false).catch(() => []),
+    getSession(),
+  ]);
 
   const chipItems = [
     { label: "All verticals", href: `/sessions?category=${category}`, active: !vertical },

@@ -125,8 +125,7 @@ export default async function SessionDetailPage({
   const { id } = await params;
   const { category = "cloudinary" } = await searchParams;
 
-  const session = await getSessionDetail(id);
-  const viewer = await getSession();
+  const [session, viewer] = await Promise.all([getSessionDetail(id), getSession()]);
   // The id alone picks the session, so the viewer's own access is checked
   // here: clients see only their category, signed-out visitors only the sample.
   const allowedCategory = viewer ? (viewer.role === "client" ? viewer.category : null) : PUBLIC_SAMPLE_CATEGORY;

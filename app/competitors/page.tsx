@@ -28,14 +28,16 @@ export default async function CompetitorsPage({
   const { category = "cloudinary" } = await searchParams;
   const group = await currentGroup();
 
-  const overview = await getOverview(category, group);
-  const visibility = await getVisibility(category, group);
-  const byVertical = await getVisibilityByVertical(category, group);
-  const verticals = await getVerticals(category);
+  const [overview, visibility, byVertical, verticals, entities, fixes] = await Promise.all([
+    getOverview(category, group),
+    getVisibility(category, group),
+    getVisibilityByVertical(category, group),
+    getVerticals(category),
+    getEntities(category),
+    getFixes(category),
+  ]);
   const verticalLabel = new Map(verticals.map((v) => [v.slug, v.name]));
-  const entities = await getEntities(category);
   const domainByName = new Map(entities.map((e) => [e.name, e.domains[0] ?? null]));
-  const fixes = await getFixes(category);
   const relevantFixes = pickRelevantFixes(fixes, ["competitor", "comparison", "versus", "rival", "vs "]);
 
   // entity_id -> vertical_slug -> first_pct

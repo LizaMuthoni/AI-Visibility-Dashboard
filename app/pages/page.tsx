@@ -71,14 +71,15 @@ export default async function PagesPage({
 
   const group = await currentGroup();
 
-  const allSources = await getSources(category, group);
+  const [allSources, verticals, overview, fixes, pages] = await Promise.all([
+    getSources(category, group),
+    getVerticals(category),
+    getOverview(category, group),
+    getFixes(category),
+    getPagesFiltered(category, { tag, vertical, group }),
+  ]);
   const tags = [...new Set(allSources.map((s) => s.tag))].sort();
-  const verticals = await getVerticals(category);
-  const overview = await getOverview(category, group);
-  const fixes = await getFixes(category);
   const relevantFixes = pickRelevantFixes(fixes, ["page", "docs", "documentation", "content", "landing"]);
-
-  const pages = await getPagesFiltered(category, { tag, vertical, group });
 
   const tagChips = [
     { label: "All tags", href: `/pages?category=${category}${vertical ? `&vertical=${vertical}` : ""}`, active: !tag },

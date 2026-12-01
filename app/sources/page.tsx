@@ -74,12 +74,15 @@ export default async function SourcesPage({
   const { category = "cloudinary", tag } = await searchParams;
   const group = await currentGroup();
 
-  const overview = await getOverview(category, group);
-  const allSources = await getSources(category, group);
-  const searches = (await getSearches(category, group)).slice(0, 25);
-  const tagSummary = await getTagSummary(category, group);
-  const registryCoverage = await getRegistryCoverage(category, group);
-  const fixes = await getFixes(category);
+  const [overview, allSources, allSearches, tagSummary, registryCoverage, fixes] = await Promise.all([
+    getOverview(category, group),
+    getSources(category, group),
+    getSearches(category, group),
+    getTagSummary(category, group),
+    getRegistryCoverage(category, group),
+    getFixes(category),
+  ]);
+  const searches = allSearches.slice(0, 25);
   const relevantFixes = pickRelevantFixes(fixes, ["source", "citation", "domain", "cite", "backlink", "mention"]);
 
   const tags = [...new Set(allSources.map((s) => s.tag))].sort(compareTags);
