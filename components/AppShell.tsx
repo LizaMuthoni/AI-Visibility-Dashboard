@@ -1,6 +1,8 @@
 "use client";
 
-import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
+import { Menu } from "lucide-react";
 import Sidebar, { type SidebarCategory } from "@/components/Sidebar";
 import CommandPalette from "@/components/CommandPalette";
 import MarketingNav from "@/components/MarketingNav";
@@ -38,6 +40,19 @@ function AppShellInner({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const [navOpen, setNavOpen] = useState(false);
+
+  // Close the phone menu after any navigation, including a category switch.
+  useEffect(() => setNavOpen(false), [pathname, searchParams]);
+
+  useEffect(() => {
+    if (!navOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setNavOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [navOpen]);
+
   const isHome = pathname === "/" || pathname === "/signin" || pathname === "/set-password" || pathname === "/features" || pathname === "/study";
 
   if (isHome) {
@@ -61,10 +76,36 @@ function AppShellInner({
     );
   }
 
+  // Below md the sidebar would leave the page a sliver of the screen, so it
+  // becomes a slide-over opened from a slim top bar.
   return (
     <div className="flex min-h-0 flex-1 overflow-hidden bg-bg text-ink">
-      <Sidebar categories={categories} session={session} group={group} />
-      <main className="min-w-0 flex-1 overflow-y-auto">{children}</main>
+      <div
+        id="app-nav"
+        className={`fixed inset-y-0 left-0 z-40 flex transition-transform md:static md:visible md:translate-x-0 md:transition-none ${
+          navOpen ? "visible translate-x-0 shadow-xl" : "invisible -translate-x-full"
+        }`}
+      >
+        <Sidebar categories={categories} session={session} group={group} />
+      </div>
+      {navOpen && <button type="button" aria-label="Close menu" onClick={() => setNavOpen(false)} className="fixed inset-0 z-30 bg-black/40 md:hidden" />}
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="flex items-center gap-3 border-b border-border bg-surface px-4 py-3 md:hidden">
+          <button
+            type="button"
+            onClick={() => setNavOpen(true)}
+            aria-label="Open menu"
+            aria-expanded={navOpen}
+            aria-controls="app-nav"
+            className="-ml-1 rounded-md p-1.5 text-ink hover:bg-bg"
+          >
+            <Menu size={20} />
+          </button>
+          <img src="/brand/agent2-app-dark.svg" alt="" className="h-6 w-6 shrink-0 rounded" />
+          <span className="text-[15px] font-semibold tracking-tight text-ink">AgentSq</span>
+        </header>
+        <main className="min-w-0 flex-1 overflow-y-auto">{children}</main>
+      </div>
       <CommandPalette categories={categories} session={session} />
     </div>
   );
