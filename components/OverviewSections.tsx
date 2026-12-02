@@ -27,9 +27,9 @@ export interface BriefingProps {
 }
 
 function verdictFor(first: number, seen: number, brand: string, noun: string): { headline: string; tone: "good" | "mixed" | "bad" } {
-  if (first >= 0.5) return { headline: `${noun[0].toUpperCase() + noun.slice(1)} pick ${brand} first more often than not.`, tone: "good" };
-  if (first >= 0.25) return { headline: `${noun[0].toUpperCase() + noun.slice(1)} know ${brand}, but pick it first in only ${pct(first)} of answers.`, tone: "mixed" };
-  if (seen >= 0.5) return { headline: `${noun[0].toUpperCase() + noun.slice(1)} find ${brand}, but rarely make it the pick.`, tone: "mixed" };
+  if (first >= 0.5) return { headline: `${noun[0].toUpperCase() + noun.slice(1)} install ${brand} more often than not.`, tone: "good" };
+  if (first >= 0.25) return { headline: `${noun[0].toUpperCase() + noun.slice(1)} know ${brand}, but install it in only ${pct(first)} of answers.`, tone: "mixed" };
+  if (seen >= 0.5) return { headline: `${noun[0].toUpperCase() + noun.slice(1)} find ${brand}, but rarely install it.`, tone: "mixed" };
   return { headline: `${noun[0].toUpperCase() + noun.slice(1)} rarely name ${brand} yet. That is the gap to close.`, tone: "bad" };
 }
 
@@ -143,13 +143,13 @@ export function ResultSplit({ first, behind, none, accentColor }: { first: numbe
   const total = Math.max(1, first + behind + none);
   const seg = (n: number) => `${(n / total) * 100}%`;
   const items = [
-    { label: "Picked first", n: first, text: "The answer's number one recommendation.", style: { background: accentColor } },
+    { label: "Installed", n: first, text: "The product the agent chose to install.", style: { background: accentColor } },
     { label: "Named, but behind", n: behind, text: "Mentioned lower in the answer, or as an alternative.", className: "bg-warning" },
     { label: "Not named", n: none, text: "The answer never mentions you.", className: "bg-rival" },
   ];
   return (
     <div>
-      <div className="flex h-3 w-full overflow-hidden rounded-full bg-bg" role="img" aria-label={`Picked first ${first}, named but behind ${behind}, not named ${none}`}>
+      <div className="flex h-3 w-full overflow-hidden rounded-full bg-bg" role="img" aria-label={`Installed ${first}, named but behind ${behind}, not named ${none}`}>
         {items.map((i) => (
           <div key={i.label} className={`h-full ${i.className ?? ""}`} style={{ width: seg(i.n), ...(i.style ?? {}) }} />
         ))}

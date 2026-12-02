@@ -35,7 +35,7 @@ export default async function ContextManagerPage({
         meta={
           showAsk
             ? "Ask questions about this category's AI-agent recommendation data - answers are grounded in the actual sessions ingested below."
-            : "How coding agents' recommendations change with the tech stack of the company asking."
+            : "What coding agents install when they choose for themselves, and how that changes with the tech stack of the company asking."
         }
       />
 
@@ -81,6 +81,8 @@ async function ProfilesSection({ category, allowedAgentIds, isStaff }: { categor
     name: p.name,
     why_common: p.why_common,
     origin: p.origin,
+    os_keys: p.os,
+    cloud_keys: p.cloud,
     ...describeProfile(p),
   }));
   const allowed = new Set(allowedAgentIds);

@@ -29,13 +29,13 @@ function buildSections(brand: string): DocSection[] {
       title: "Start with the Overview",
       lead: "One page that tells you where you win, where you lose and what to do first.",
       paragraphs: [
-        "The Overview opens with a short briefing written from your data: a one-line verdict, the scenarios you are winning, the scenarios you need to fix, and the three fixes to start with. Below it, the scoreboard shows how often you were picked first, named behind someone else, or not named at all.",
-        "The diagnosis section explains why you were not picked: who was picked instead, what type of pages the agent read in those answers, and whether it ever opened your own site. Each lost question links straight to the session so you can read the agent's reasoning.",
+        "The Overview opens with a short briefing written from your data: a one-line verdict, the scenarios you are winning, the scenarios you need to fix, and the three fixes to start with. Below it, the scoreboard shows how often you were installed, named behind someone else, or not named at all.",
+        "The diagnosis section explains why you were not installed: who was installed instead, what type of pages the agent read in those answers, and whether it ever opened your own site. Each lost question links straight to the session so you can read the agent's reasoning.",
       ],
       seeHeading: "What you will find",
       see: [
         "The briefing: verdict, winning scenarios, losing scenarios and the first three fixes.",
-        "The scoreboard: picked first, named at all, not named, split by coding agent.",
+        "The scoreboard: installed, named at all, not named, split by coding agent.",
         "The diagnosis: who wins instead of you, what agents read, which questions you lost.",
         "The top five fixes inline, with a link to the full fix list.",
         "Visibility detail: the full ranking, scenario by scenario, and the pages read.",
@@ -43,7 +43,7 @@ function buildSections(brand: string): DocSection[] {
       tryIt: "Read the briefing, then open the diagnosis and click one lost question.",
       links: [
         { label: "Open the Overview", href: "/overview" },
-        { label: "Ask: why are we not picked first?", href: "/context-manager", ask: `Why are coding agents not picking ${brand} first, and what should we fix first?` },
+        { label: "Ask: why are we not installed?", href: "/context-manager", ask: `Why are coding agents not installing ${brand}, and what should we fix first?` },
       ],
     },
     {
@@ -51,15 +51,15 @@ function buildSections(brand: string): DocSection[] {
       title: "Understand the numbers",
       lead: "Three outcomes, and why small samples need care.",
       paragraphs: [
-        "Every answer lands in one of three outcomes. Picked first means the agent put you in position one and recommended you. Named, but behind means you appeared, but another vendor ranked higher. Not named means the answer never mentions you.",
-        "Picked first is a recommendation, not an install. AgentSq runs agents in plan mode, so the agent says what it would use and how, but does not execute the plan. The Overview shows how many plans included a concrete install snippet, which is the closest signal to a real install.",
+        "Every answer lands in one of three outcomes. Installed means the agent, choosing the products for a build itself, chose you to install. Named, but behind means you appeared, but another vendor ranked higher. Not named means the answer never mentions you.",
+        "Installed is the agent's own decision, with no person in the loop. AgentSq runs agents in plan mode, so the agent decides what it would install and how, but does not run the install. The Overview shows how many plans included a concrete install snippet.",
         "Percentages depend on how many answers sit behind them. With only a handful of answers, one answer moves a figure a lot. The Overview flags small samples and the per-agent table shows how many answers each row has.",
       ],
       seeHeading: "Terms",
       see: [
         "Session: one question, asked one way, to one agent. It holds the answer, the vendors named and every page read.",
-        "Picked first / Recommended first: position one, framed as the recommendation.",
-        "Named at all (Seen): the brand appears anywhere in the answer.",
+        "Installed: the product the agent chose to install, in position one of its plan.",
+        "Named at all (Seen, or Considered in the Context Manager): the brand appears anywhere in the answer.",
         "Share of voice: your share of all first-place recommendations.",
         "Fix: a specific change, with evidence, that should move you up.",
         "Retest: run the same questions again after a change.",
@@ -187,11 +187,12 @@ function buildSections(brand: string): DocSection[] {
     },
     {
       id: "context-manager",
-      title: "Context Manager: ask in plain English",
-      lead: "A chat that answers from your own sessions and cites them.",
+      title: "Context Manager: what agents install, stack by stack",
+      lead: "Whether coding agents install you for teams on AWS, Azure, Windows or Macs, and a chat that answers from your sessions.",
       paragraphs: [
-        "The Context Manager reads the sessions, mentions and sources behind your numbers and answers questions about them. It cites the sessions it used, so you can open the evidence. The answer follows the group you have selected.",
-        "The empty state shows a visibility radar. Click any vendor on it to ask about them. Each button below sends a ready-made question.",
+        "Stack profiles, the first tab, runs your buyer questions inside common company setups: the cloud, the devices and the tools already in use. The agent chooses the products for the build itself, with no person in the loop. Installed shows how often it chose you; Considered shows how often it named you at all. Compare each tech stack, or group them by cloud or by devices, against runs with no setup.",
+        "Ask the data, the second tab, reads the sessions, mentions and sources behind your numbers and answers questions about them. It cites the sessions it used, so you can open the evidence. The answer follows the group you have selected.",
+        "Its empty state shows a visibility radar. Click any vendor on it to ask about them. Each button below sends a ready-made question.",
       ],
       seeHeading: "Good first questions",
       see: [
