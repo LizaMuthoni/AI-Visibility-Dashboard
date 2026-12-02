@@ -114,11 +114,11 @@ export default async function OverviewPage({
     : null;
 
   const askHref = `/context-manager?category=${category}&ask=${encodeURIComponent(
-    `Why are ${noun} not picking ${brand} first, and what should we fix first?`
+    `Why are ${noun} not installing ${brand}, and what should we fix first?`
   )}`;
 
   const goDeeper = [
-    { href: askHref, icon: MessageSquareText, title: "Ask the Context Manager", text: `Ask why ${brand} is or is not picked, in plain English, with the evidence behind each answer.` },
+    { href: askHref, icon: MessageSquareText, title: "Ask the Context Manager", text: `Ask why ${brand} is or is not installed, in plain English, with the evidence behind each answer.` },
     { href: `/competitors?category=${category}`, icon: Users, title: "Competitors", text: "See who wins each scenario and what they do that you do not." },
     { href: `/sources?category=${category}`, icon: Globe2, title: "Sources", text: "The sites agents read before they recommend, and which ones you are missing from." },
     { href: `/prompts?category=${category}`, icon: ListChecks, title: "Prompts", text: "Every buying question we asked, and the result for each one." },
@@ -143,7 +143,7 @@ export default async function OverviewPage({
         {[
           ["#today", "Today"],
           ["#scoreboard", "Scoreboard"],
-          ["#why", "Why not picked"],
+          ["#why", "Why not installed"],
           ["#fixes", "Fixes"],
           ["#detail", "Visibility detail"],
           ["#deeper", "Go deeper"],
@@ -216,8 +216,8 @@ export default async function OverviewPage({
           <SectionHead
             id="why"
             step="2 · Diagnosis"
-            title={`Why ${noun} are not picking ${brand}`}
-            text="Every answer where the brand was not the number-one pick, broken down by who won, what the agent read and which questions went the other way."
+            title={`Why ${noun} are not installing ${brand}`}
+            text="Every answer where the agent chose another product to install, broken down by who won, what the agent read and which questions went the other way."
           />
           <Suspense fallback={<InsightsSkeleton label="Working out why answers went elsewhere..." />}>
             <DiagnosisInsights category={category} group={group} brand={brand} />
