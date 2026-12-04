@@ -40,7 +40,10 @@ export function useConnectionState(category: string, enabled = true): Connection
         const lastUsed = live.map((t) => t.last_used_at).filter((d): d is string => !!d).sort().pop() ?? null;
         setState({
           loaded: true,
-          platformReady: providers.some((p) => (p.id === "chatgpt" || p.id === "claude") && p.configured),
+          platformReady:
+            typeof json.platformReady === "boolean"
+              ? json.platformReady
+              : providers.some((p) => (p.id === "chatgpt" || p.id === "claude") && p.configured),
           ownLlmConnected: !!providers.find((p) => p.id === "own_llm")?.connected,
           assistant: { state: live.length === 0 ? "none" : lastUsed ? "connected" : "waiting", lastUsedAt: lastUsed },
         });
