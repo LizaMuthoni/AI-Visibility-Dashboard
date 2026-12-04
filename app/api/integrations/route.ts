@@ -60,5 +60,9 @@ export async function GET(req: NextRequest) {
     };
   });
 
-  return NextResponse.json({ ok: true, providers, tokens });
+  // Clients never see the ChatGPT/Claude status rows, so availability of the
+  // platform's own agent is reported on its own instead of being inferred from them.
+  const platformReady = isProviderConfigured("chatgpt") || isProviderConfigured("claude");
+
+  return NextResponse.json({ ok: true, providers, tokens, platformReady });
 }
