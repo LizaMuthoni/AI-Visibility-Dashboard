@@ -3,11 +3,11 @@
 import { useState } from "react";
 import Link from "next/link";
 import ThemeToggle from "@/components/ThemeToggle";
-import { FRAMEWORKS_URL, REQUEST_ACCESS_URL } from "@/lib/marketingSite";
+import { REQUEST_ACCESS_URL } from "@/lib/marketingSite";
 
-/** Top nav in the agentsquared.co style: hard bottom rule, cyan "By Frameworks" tag,
- *  purple request-access button, and a Menu button below 1100px. Only Home, Frameworks,
- *  Sign in and Request access are linked; other pages stay reachable by URL only. */
+/** Top nav in the agentsquared.co style: hard bottom rule, purple request-access
+ *  button, and a Menu button below 1100px. Only Home, Sign in and Request access
+ *  are linked; other pages stay reachable by URL only. */
 export default function MarketingNav() {
   const [open, setOpen] = useState(false);
   const linkClass = "text-sm text-muted transition-colors hover:text-ink";
@@ -15,28 +15,15 @@ export default function MarketingNav() {
   return (
     <header className="site-theme sticky top-0 z-30 border-b-2 border-border bg-bg">
       <div className="mx-auto flex h-16 max-w-[1360px] items-center justify-between gap-4 px-6 md:px-10">
-        <div className="flex shrink-0 items-center gap-2">
-          <Link href="/" className="flex shrink-0 items-center gap-2" onClick={() => setOpen(false)}>
-            <img src="/brand/agent2-app-dark.svg" alt="" className="h-7 w-7 shrink-0 rounded" />
-            <span className="whitespace-nowrap text-[15px] font-extrabold leading-none tracking-tight text-ink">AgentSq</span>
-          </Link>
-          <a
-            href={FRAMEWORKS_URL}
-            target="_blank"
-            rel="noreferrer noopener"
-            className="site-mono whitespace-nowrap border border-border bg-[var(--k-site-cyan)] px-1.5 py-[3px] text-[8px] font-medium leading-tight !text-[#111] transition-colors hover:bg-[var(--k-site-purple)] hover:!text-white"
-          >
-            By Frameworks
-          </a>
-        </div>
+        <Link href="/" className="flex shrink-0 items-center gap-2" onClick={() => setOpen(false)}>
+          <img src="/brand/agent2-app-dark.svg" alt="" className="h-7 w-7 shrink-0 rounded" />
+          <span className="whitespace-nowrap text-[15px] font-extrabold leading-none tracking-tight text-ink">AgentSq</span>
+        </Link>
 
         <nav className="hidden items-center gap-8 min-[1100px]:flex" aria-label="Main">
           <Link href="/" className={linkClass}>
             Home
           </Link>
-          <a href={FRAMEWORKS_URL} target="_blank" rel="noreferrer noopener" className={linkClass}>
-            Frameworks
-          </a>
         </nav>
 
         <div className="hidden items-center gap-6 min-[1100px]:flex">
@@ -74,11 +61,6 @@ export default function MarketingNav() {
               <Link href="/" onClick={() => setOpen(false)} className="flex h-12 items-center">
                 Home
               </Link>
-            </li>
-            <li>
-              <a href={FRAMEWORKS_URL} target="_blank" rel="noreferrer noopener" className="flex h-12 items-center">
-                Frameworks
-              </a>
             </li>
             <li>
               <Link href="/signin" onClick={() => setOpen(false)} className="flex h-12 items-center">

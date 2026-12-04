@@ -5,12 +5,16 @@ import { ChevronDown } from "lucide-react";
 import { TableContainer, THead, TBody, TR, TH, TD } from "@/components/Table";
 import { pct } from "@/lib/format";
 import type { ProfileCell, ProfileRow, StackProfileMetrics } from "@/lib/profileMetrics";
+import { groupProfiles, type GroupBy, type GroupRates, type GroupRow, type PooledCell } from "@/lib/profileGroups";
+import type { ProfileCloud, ProfileOs } from "@/lib/stackProfiles";
 
 export interface ProfileInfo {
   id: string;
   name: string;
   os: string;
   cloud: string;
+  os_keys: ProfileOs[];
+  cloud_keys: ProfileCloud[];
   tools: string[];
   language: string;
   size: string;
@@ -18,27 +22,53 @@ export interface ProfileInfo {
   origin: "josh" | "proposed";
 }
 
-type Measure = "first" | "seen" | "installed";
+// Every session asks the agent to choose the products for a build itself, with
+// no person in the loop. Installed is the product it chose to install;
+// Considered is any product named in the answer.
+type Measure = "installed" | "considered";
 
-const MEASURES: { id: Measure; label: string; noun: string }[] = [
-  { id: "first", label: "Picked first", noun: "picked first" },
-  { id: "seen", label: "Considered", noun: "considered" },
-  { id: "installed", label: "Installed", noun: "installed" },
+const MEASURES: { id: Measure; label: string; explain: (brand: string) => string }[] = [
+  { id: "installed", label: "Installed", explain: (b) => `Share of sessions where the agent, choosing for itself, installs ${b}.` },
+  { id: "considered", label: "Considered", explain: (b) => `Share of sessions where the agent names ${b} at all.` },
 ];
 
-function value(cell: ProfileCell | undefined, measure: Measure): number | null {
-  if (!cell || cell.n_sessions === 0) return null;
-  if (measure === "first") return cell.brand_first_pct;
-  if (measure === "seen") return cell.brand_seen_pct;
-  return cell.brand_installed_pct;
+type View = "stack" | GroupBy;
+
+const VIEWS: { id: View; label: string }[] = [
+  { id: "stack", label: "Each tech stack" },
+  { id: "cloud", label: "By cloud" },
+  { id: "devices", label: "By devices" },
+];
+
+interface Shown {
+  n_sessions: number;
+  enough: boolean;
+  rate: number;
 }
 
-/** Difference from baseline, only when both sides rest on enough sessions. */
-function diffFrom(cell: ProfileCell | undefined, base: ProfileCell | undefined, measure: Measure): number | null {
-  const v = value(cell, measure);
-  const b = value(base, measure);
-  if (v === null || b === null || !cell?.enough || !base?.enough) return null;
-  return v - b;
+function fromProfile(cell: ProfileCell | undefined, measure: Measure): Shown | null {
+  if (!cell) return null;
+  return { n_sessions: cell.n_sessions, enough: cell.enough, rate: measure === "installed" ? cell.brand_first_pct : cell.brand_seen_pct };
+}
+
+function fromGroup(cell: PooledCell | undefined, measure: Measure): Shown | null {
+  if (!cell) return null;
+  return { n_sessions: cell.n_sessions, enough: cell.enough, rate: measure === "installed" ? cell.installed_pct : cell.considered_pct };
+}
+
+function baseRate(base: ProfileCell | GroupRates | null | undefined, measure: Measure): number | null {
+  if (!base) return null;
+  if ("n_sessions" in base) {
+    if (!base.enough) return null;
+    return measure === "installed" ? base.brand_first_pct : base.brand_seen_pct;
+  }
+  return measure === "installed" ? base.installed_pct : base.considered_pct;
+}
+
+/** Difference from baseline, only when the cell rests on enough sessions and a baseline exists. */
+function diff(shown: Shown | null, base: number | null): number | null {
+  if (!shown || shown.n_sessions === 0 || !shown.enough || base === null) return null;
+  return shown.rate - base;
 }
 
 function points(d: number): string {
@@ -46,29 +76,48 @@ function points(d: number): string {
   return `${n > 0 ? "+" : n < 0 ? "−" : "±"}${Math.abs(n)} pts`;
 }
 
-function Cell({ cell, base, measure, flagAt, minSessions }: { cell?: ProfileCell; base?: ProfileCell; measure: Measure; flagAt: number; minSessions: number }) {
-  if (!cell || cell.n_sessions === 0) return <span className="text-caption">Not run</span>;
-  const v = value(cell, measure);
-  if (v === null) return <span className="text-caption">Not tracked yet</span>;
-  if (!cell.enough) {
+function Cell({ shown, base, flagAt, minSessions }: { shown: Shown | null; base: number | null; flagAt: number; minSessions: number }) {
+  if (!shown || shown.n_sessions === 0) return <span className="text-caption">Not run</span>;
+  if (!shown.enough) {
     return (
       <span className="text-caption" title={`Rates are shown from ${minSessions} sessions`}>
-        Not enough runs ({cell.n_sessions})
+        Not enough runs ({shown.n_sessions})
       </span>
     );
   }
-  const d = diffFrom(cell, base, measure);
+  const d = diff(shown, base);
   const flagged = d !== null && Math.abs(d) >= flagAt - 1e-9;
   const badge = d === null ? null : flagged ? (d < 0 ? "bg-rival-soft text-rival-ink" : "bg-positive-soft text-positive-ink") : "text-muted";
   return (
     <span className="flex flex-col gap-0.5">
-      <span className="font-semibold tabular-nums text-ink">{pct(v)}</span>
+      <span className="font-semibold tabular-nums text-ink">{pct(shown.rate)}</span>
       {d !== null ? (
         <span className={`w-fit rounded px-1.5 py-0.5 text-[11px] font-medium tabular-nums ${badge}`}>{points(d)}</span>
       ) : (
         <span className="text-[11px] text-caption">No baseline</span>
       )}
     </span>
+  );
+}
+
+function Toggle<T extends string>({ label, options, value, onChange }: { label: string; options: { id: T; label: string }[]; value: T; onChange: (v: T) => void }) {
+  return (
+    <div className="flex flex-wrap items-center gap-2" role="group" aria-label={label}>
+      <span className="text-xs font-medium text-muted">{label}</span>
+      {options.map((o) => (
+        <button
+          key={o.id}
+          type="button"
+          onClick={() => onChange(o.id)}
+          aria-pressed={value === o.id}
+          className={`rounded-full border px-3 py-1 text-xs font-medium ${
+            value === o.id ? "border-accent bg-accent text-accent-ink" : "border-border bg-surface text-muted hover:text-ink"
+          }`}
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
   );
 }
 
@@ -91,26 +140,44 @@ export default function StackProfilesView({
   isStaff: boolean;
   category: string;
 }) {
-  const [measure, setMeasure] = useState<Measure>("first");
+  const [measure, setMeasure] = useState<Measure>("installed");
+  const [view, setView] = useState<View>("stack");
   const [openId, setOpenId] = useState<string | null>(null);
   const brand = metrics.brand_name || "your product";
-  const noun = MEASURES.find((m) => m.id === measure)!.noun;
   const infoById = new Map(profiles.map((p) => [p.id, p]));
 
   const rows = metrics.profiles.filter((r) => infoById.has(r.profile_id));
   const ran = rows.filter((r) => r.all.n_sessions > 0);
-  // Worst first: the profiles where the client loses most against baseline lead
-  // the page; profiles without a comparable number follow, then those not run.
-  const sortKey = (r: ProfileRow) => (r.all.n_sessions === 0 ? 2 : (diffFrom(r.all, r.all_baseline, measure) ?? 1));
-  const sorted = [...rows].sort((a, b) => sortKey(a) - sortKey(b));
+  const profileDiff = (r: ProfileRow) => diff(fromProfile(r.all, measure), baseRate(r.all_baseline, measure));
   const flaggedLosses = ran.filter((r) => {
-    const d = diffFrom(r.all, r.all_baseline, measure);
+    const d = profileDiff(r);
     return d !== null && d <= -metrics.flag_points + 1e-9;
   });
 
   const columns = (showPooled ? ["__all"] : []).concat(visibleAgents);
-  const cellFor = (row: ProfileRow, col: string) => (col === "__all" ? row.all : row.by_agent[col]);
-  const baseFor = (col: string, row?: ProfileRow) => (col === "__all" ? (row ? row.all_baseline : metrics.baseline.all) : metrics.baseline.by_agent[col]);
+  // Worst first: where the client loses most against baseline leads the page;
+  // rows without a comparable number follow, then those not run.
+  const lead = columns[0];
+  const profileSortKey = (r: ProfileRow) => {
+    const cell = lead === "__all" ? r.all : r.by_agent[lead];
+    if (!cell || cell.n_sessions === 0) return 2;
+    return diff(fromProfile(cell, measure), baseRate(lead === "__all" ? r.all_baseline : metrics.baseline.by_agent[lead], measure)) ?? 1;
+  };
+  const groupSortKey = (g: GroupRow) => {
+    const shown = fromGroup(g.cells[lead], measure);
+    if (!shown || shown.n_sessions === 0) return 2;
+    return diff(shown, baseRate(g.baselines[lead], measure)) ?? 1;
+  };
+  const sortedProfiles = [...rows].sort((a, b) => profileSortKey(a) - profileSortKey(b));
+  const groups =
+    view === "stack"
+      ? []
+      : groupProfiles(metrics, profiles.map((p) => ({ id: p.id, os: p.os_keys, cloud: p.cloud_keys })), view).sort(
+          (a, b) => groupSortKey(a) - groupSortKey(b)
+        );
+
+  const profileBase = (col: string, row?: ProfileRow) => (col === "__all" ? (row ? row.all_baseline : metrics.baseline.all) : metrics.baseline.by_agent[col]);
+  const headerLabel = (c: string) => (c === "__all" ? "All agents" : (agentLabels[c] ?? c));
 
   return (
     <div className="space-y-4">
@@ -119,13 +186,14 @@ export default function StackProfilesView({
           {ran.length === 0
             ? `No stack-profile runs for ${brand} yet`
             : flaggedLosses.length > 0
-              ? `${brand} loses ground in ${flaggedLosses.length} of ${ran.length} tech stacks`
+              ? `${brand} is installed less in ${flaggedLosses.length} of ${ran.length} tech stacks`
               : `${brand} holds steady across the ${ran.length} tech stacks run so far`}
         </h2>
         <p className="mt-1 text-sm text-muted">
-          Each profile is a common company setup: operating systems, cloud and the tools already in use. The same buyer questions run inside
-          each setup, and every rate is compared with the same agent's runs with no setup (the baseline). Shifts of{" "}
-          {Math.round(metrics.flag_points * 100)} points or more are highlighted; rates need at least {metrics.min_sessions} sessions.
+          Each session asks a coding agent to choose the products for a build itself, with no person in the loop, inside a common company setup:
+          operating systems, cloud and the tools already in use. Every rate is compared with the same agent&apos;s runs with no setup (the
+          baseline). Shifts of {Math.round(metrics.flag_points * 100)} points or more are highlighted; rates need at least {metrics.min_sessions}{" "}
+          sessions.
         </p>
         {ran.length === 0 && (
           <p className="mt-2 text-sm text-muted">
@@ -142,100 +210,109 @@ export default function StackProfilesView({
         )}
       </div>
 
-      <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Measure">
-        {MEASURES.map((m) => (
-          <button
-            key={m.id}
-            type="button"
-            onClick={() => setMeasure(m.id)}
-            aria-pressed={measure === m.id}
-            className={`rounded-full border px-3 py-1 text-xs font-medium ${
-              measure === m.id ? "border-accent bg-accent text-accent-ink" : "border-border bg-surface text-muted hover:text-ink"
-            }`}
-          >
-            {m.label}
-          </button>
-        ))}
-        <span className="text-xs text-caption">
-          Share of sessions where {brand} is {noun}.
-        </span>
+      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6">
+        <Toggle label="Measure" options={MEASURES} value={measure} onChange={setMeasure} />
+        <Toggle label="Compare" options={VIEWS} value={view} onChange={setView} />
       </div>
+      <p className="text-xs text-caption">{MEASURES.find((m) => m.id === measure)!.explain(brand)}</p>
 
       <TableContainer>
         <THead>
           <TR>
-            <TH className="min-w-[220px]">Tech stack</TH>
+            <TH className="min-w-[220px]">{view === "stack" ? "Tech stack" : view === "cloud" ? "Cloud" : "Devices"}</TH>
             {columns.map((c) => (
-              <TH key={c}>{c === "__all" ? "All agents" : (agentLabels[c] ?? c)}</TH>
+              <TH key={c}>{headerLabel(c)}</TH>
             ))}
-            <TH className="w-8" aria-label="Details" />
+            {view === "stack" && <TH className="w-8" aria-label="Details" />}
           </TR>
         </THead>
         <TBody>
           <TR className="bg-bg/40">
             <TD>
-              <div className="font-medium text-ink">No profile (baseline)</div>
+              <div className="font-medium text-ink">No setup (baseline)</div>
               <div className="text-xs text-muted">Runs in an empty folder, as on the other pages</div>
             </TD>
             {columns.map((c) => {
-              const cell = baseFor(c);
-              const v = value(cell, measure);
+              const cell = profileBase(c);
               return (
                 <TD key={c}>
                   {!cell || cell.n_sessions === 0 ? (
                     <span className="text-caption">Not run</span>
-                  ) : v === null ? (
-                    <span className="text-caption">Not tracked yet</span>
                   ) : cell.enough ? (
-                    <span className="font-semibold tabular-nums text-ink">{pct(v)}</span>
+                    <span className="font-semibold tabular-nums text-ink">{pct(baseRate(cell, measure) ?? 0)}</span>
                   ) : (
                     <span className="text-caption">Not enough runs ({cell.n_sessions})</span>
                   )}
                 </TD>
               );
             })}
-            <TD />
+            {view === "stack" && <TD />}
           </TR>
-          {sorted.map((row) => {
-            const info = infoById.get(row.profile_id)!;
-            const open = openId === row.profile_id;
-            return (
-              <Fragment key={row.profile_id}>
-                <TR className="cursor-pointer hover:bg-bg/40">
+          {view === "stack"
+            ? sortedProfiles.map((row) => {
+                const info = infoById.get(row.profile_id)!;
+                const open = openId === row.profile_id;
+                const toggle = () => setOpenId(open ? null : row.profile_id);
+                return (
+                  <Fragment key={row.profile_id}>
+                    <TR className="cursor-pointer hover:bg-bg/40">
+                      <TD>
+                        <button type="button" onClick={toggle} aria-expanded={open} className="text-left">
+                          <div className="font-medium text-ink">{info.name}</div>
+                          <div className="text-xs text-muted">
+                            {info.os} · {info.cloud}
+                          </div>
+                        </button>
+                      </TD>
+                      {columns.map((c) => (
+                        <TD key={c} onClick={toggle}>
+                          <Cell
+                            shown={fromProfile(c === "__all" ? row.all : row.by_agent[c], measure)}
+                            base={baseRate(profileBase(c, row), measure)}
+                            flagAt={metrics.flag_points}
+                            minSessions={metrics.min_sessions}
+                          />
+                        </TD>
+                      ))}
+                      <TD onClick={toggle}>
+                        <ChevronDown className={`h-4 w-4 text-muted transition-transform ${open ? "rotate-180" : ""}`} />
+                      </TD>
+                    </TR>
+                    {open && (
+                      <TR>
+                        <TD colSpan={columns.length + 2} className="bg-bg/30">
+                          <ProfileDetail info={info} cell={row.all} brand={brand} />
+                        </TD>
+                      </TR>
+                    )}
+                  </Fragment>
+                );
+              })
+            : groups.map((g) => (
+                <TR key={g.id}>
                   <TD>
-                    <button
-                      type="button"
-                      onClick={() => setOpenId(open ? null : row.profile_id)}
-                      aria-expanded={open}
-                      className="text-left"
-                    >
-                      <div className="font-medium text-ink">{info.name}</div>
-                      <div className="text-xs text-muted">
-                        {info.os} · {info.cloud}
-                      </div>
-                    </button>
+                    <div className="font-medium text-ink">{g.label}</div>
+                    <div className="text-xs text-muted">{g.profile_ids.map((id) => infoById.get(id)!.name).join(" · ")}</div>
                   </TD>
                   {columns.map((c) => (
-                    <TD key={c} onClick={() => setOpenId(open ? null : row.profile_id)}>
-                      <Cell cell={cellFor(row, c)} base={baseFor(c, row)} measure={measure} flagAt={metrics.flag_points} minSessions={metrics.min_sessions} />
+                    <TD key={c}>
+                      <Cell
+                        shown={fromGroup(g.cells[c], measure)}
+                        base={baseRate(g.baselines[c], measure)}
+                        flagAt={metrics.flag_points}
+                        minSessions={metrics.min_sessions}
+                      />
                     </TD>
                   ))}
-                  <TD onClick={() => setOpenId(open ? null : row.profile_id)}>
-                    <ChevronDown className={`h-4 w-4 text-muted transition-transform ${open ? "rotate-180" : ""}`} />
-                  </TD>
                 </TR>
-                {open && (
-                  <TR>
-                    <TD colSpan={columns.length + 2} className="bg-bg/30">
-                      <ProfileDetail info={info} cell={row.all} brand={brand} />
-                    </TD>
-                  </TR>
-                )}
-              </Fragment>
-            );
-          })}
+              ))}
         </TBody>
       </TableContainer>
+      {view !== "stack" && (
+        <p className="text-xs text-caption">
+          Each row pools the tech stacks listed under it. A stack on more than one cloud, or with both Macs and Windows PCs, sits in its own row.
+        </p>
+      )}
     </div>
   );
 }
@@ -265,7 +342,7 @@ function ProfileDetail({ info, cell, brand }: { info: ProfileInfo; cell: Profile
         ) : (
           <>
             <div>
-              <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted">Picked first most often</h3>
+              <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted">Installed most often</h3>
               <ul className="flex flex-wrap gap-2">
                 {cell.top_picks.map((p) => (
                   <li
@@ -285,9 +362,9 @@ function ProfileDetail({ info, cell, brand }: { info: ProfileInfo; cell: Profile
                 {cell.sessions.map((s) => (
                   <li key={s.session_id} className="space-y-0.5 px-3 py-2 text-sm">
                     <div className="flex flex-wrap items-baseline gap-x-2">
-                      <span className="font-medium text-ink">{s.winner ?? "No clear pick"}</span>
+                      <span className="font-medium text-ink">{s.winner ? `Installs ${s.winner}` : "No clear choice"}</span>
                       <span className="text-xs text-muted">
-                        {s.brand_position === null ? `${brand} not recommended` : s.brand_position === 1 ? `${brand} first` : `${brand} at #${s.brand_position}`} ·{" "}
+                        {s.brand_position === null ? `${brand} not named` : s.brand_position === 1 ? `${brand} installed` : `${brand} considered at #${s.brand_position}`} ·{" "}
                         {s.question_id}
                       </span>
                     </div>
