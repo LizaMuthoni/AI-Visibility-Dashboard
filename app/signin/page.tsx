@@ -3,10 +3,9 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
-import { DEFAULT_PUBLIC_SITE_ORIGINS } from "@/lib/publicApi";
+// REQUEST_ACCESS_URL is the website's Request access form (J-04); accounts are issued by the team.
+import { REQUEST_ACCESS_URL } from "@/lib/marketingSite";
 
-// The website's Request access form (J-04); accounts are issued by the team.
-const REQUEST_ACCESS_URL = `${DEFAULT_PUBLIC_SITE_ORIGINS[0]}/request-access/`;
 
 function SignInForm() {
   const searchParams = useSearchParams();
