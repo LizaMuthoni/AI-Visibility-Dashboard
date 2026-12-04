@@ -4,7 +4,7 @@ import SiteFooter from "@/components/SiteFooter";
 import FaqAccordion from "@/components/FaqAccordion";
 import { getOverview, getVisibility } from "@/lib/metrics";
 import { PUBLIC_SAMPLE_CATEGORY } from "@/lib/publicSample";
-import { REQUEST_ACCESS_URL, FRAMEWORKS_URL } from "@/lib/marketingSite";
+import { REQUEST_ACCESS_URL } from "@/lib/marketingSite";
 
 const SAMPLE = PUBLIC_SAMPLE_CATEGORY;
 
@@ -224,18 +224,6 @@ export default async function HomePage() {
                 <p className="mt-2 text-sm leading-6 text-muted">{text}</p>
               </div>
             ))}
-          </div>
-
-          <div className="site-box mt-12 p-8 md:p-10">
-            <p className="site-mono text-[11px] text-caption">Built by Frameworks</p>
-            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted">
-              AgentSq comes from the team behind{" "}
-              <a href={FRAMEWORKS_URL} target="_blank" rel="noreferrer noopener" className="font-semibold text-ink underline underline-offset-4">
-                frameworks.social
-              </a>
-              , which has run organic growth for 35+ B2B tech companies and generated 45M+ views. Real agents, real
-              buyers&apos; questions, nothing simulated.
-            </p>
           </div>
         </section>
 

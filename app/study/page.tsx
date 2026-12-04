@@ -9,6 +9,7 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import SiteFooter from "@/components/SiteFooter";
+import { REQUEST_ACCESS_URL } from "@/lib/marketingSite";
 
 const INCLUDED = [
   {
@@ -68,12 +69,10 @@ export default function StudyPage() {
           </p>
           <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <a
-              href="https://frameworks.social/Contact"
-              target="_blank"
-              rel="noreferrer noopener"
+              href={REQUEST_ACCESS_URL}
               className="inline-flex items-center justify-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-medium text-accent-ink transition hover:bg-accent/90"
             >
-              <Mail size={15} /> Email us to scope your study
+              <Mail size={15} /> Request access to scope your study
             </a>
             <Link
               href="/overview?category=cloudinary"
@@ -136,12 +135,10 @@ export default function StudyPage() {
           </p>
           <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <a
-              href="https://frameworks.social/Contact"
-              target="_blank"
-              rel="noreferrer noopener"
+              href={REQUEST_ACCESS_URL}
               className="inline-flex items-center justify-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-medium text-accent-ink transition hover:bg-accent/90"
             >
-              <Mail size={15} /> Contact Frameworks
+              <Mail size={15} /> Request access
             </a>
             <Link
               href="/overview?category=cloudinary"
