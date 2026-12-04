@@ -30,6 +30,7 @@ import {
   Compass,
 } from "lucide-react";
 import type { AuthSession } from "@/lib/auth/types";
+import { defaultCategorySlug } from "@/lib/defaultCategory";
 import type { AgentTier } from "@/lib/agents";
 import { AI_MODELS_VISIBLE, GROUP_COOKIE, GROUP_LABELS, availableGroups } from "@/lib/agentGroup";
 
@@ -87,7 +88,7 @@ export default function Sidebar({
     window.location.href = "/signin";
   }
 
-  const category = searchParams.get("category") || categories[0]?.slug || "cloudinary";
+  const category = searchParams.get("category") || defaultCategorySlug(categories);
   const currentCat = categories.find((c) => c.slug === category);
 
   function withCategory(href: string) {

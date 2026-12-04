@@ -5,6 +5,7 @@ import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { Search } from "lucide-react";
 import { NAV_ITEMS, type SidebarCategory } from "./Sidebar";
 import type { AuthSession } from "@/lib/auth/types";
+import { defaultCategorySlug } from "@/lib/defaultCategory";
 
 /** Global Cmd+K / Ctrl+K palette for quick category switch + page jump -
  *  useful once there are 10 categories x 9 nav pages to get around. */
@@ -15,7 +16,7 @@ export default function CommandPalette({ categories, session }: { categories: Si
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
 
-  const category = searchParams.get("category") || categories[0]?.slug || "cloudinary";
+  const category = searchParams.get("category") || defaultCategorySlug(categories);
 
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
