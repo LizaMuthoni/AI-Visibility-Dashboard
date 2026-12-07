@@ -11,6 +11,11 @@
     return Math.round((n || 0) * 100) + "%";
   }
 
+  // Considered = mentioned but not installed (mirrors lib/outcomes.ts, CM-12).
+  function considered(mentioned, installed) {
+    return Math.max(0, (mentioned || 0) - (installed || 0));
+  }
+
   function fmtDate(iso) {
     if (!iso) return " - ";
     try {
@@ -72,16 +77,16 @@
   function rankBadge(position) {
     var text, cls;
     if (position === null || position === undefined) {
-      text = "not seen";
+      text = "not considered";
       cls = "rank-not-seen";
     } else if (position === 1) {
-      text = "first";
+      text = "installed";
       cls = "rank-first";
     } else if (position <= 3) {
-      text = "named #" + position;
+      text = "considered #" + position;
       cls = "rank-named";
     } else {
-      text = "mentioned #" + position;
+      text = "considered #" + position;
       cls = "rank-mentioned";
     }
     return '<span class="chip ' + cls + '">' + text + "</span>";
@@ -110,9 +115,9 @@
         (compact ? " compact" : "") +
         '">' +
         pct(opts.firstPct) +
-        " first · " +
-        pct(opts.seenPct) +
-        " seen</div>";
+        " installed · " +
+        pct(considered(opts.seenPct, opts.firstPct)) +
+        " considered</div>";
 
     var sovHtml =
       opts.sovPct !== undefined ? '<div class="vbar-sov">' + pct(opts.sovPct) + " SOV</div>" : "";
@@ -370,7 +375,7 @@
       overview.n_sessions +
       " sessions · " +
       overview.n_questions +
-      " buyer questions · " +
+      " developer prompts · " +
       agentLabel +
       " · " +
       overview.n_sites_read +
@@ -395,12 +400,12 @@
             ": " +
             losingVerticals.join(", ") +
             "."
-          : "Your overall visibility is strong, and you're the top pick across every vertical tracked.";
+          : "Your overall visibility is strong, and you're installed most across every vertical tracked.";
     } else {
       headline =
         "When developers ask coding agents which vendor to use, " +
         overview.brand_name +
-        " is named first in " +
+        " is installed in " +
         pct(overview.brand_first_pct) +
         " of sessions.";
     }
@@ -409,8 +414,8 @@
 
     html +=
       '<div class="stat-grid">' +
-      statTile("Brand first-pick", pct(overview.brand_first_pct), "How often the brand is the recommended, position-1 vendor across all sessions.", true) +
-      statTile("Brand seen", pct(overview.brand_seen_pct), "How often the brand is named anywhere in the answer, at any position.") +
+      statTile("Installed", pct(overview.brand_first_pct), "How often the agent installs the brand: its first choice across all sessions.", true) +
+      statTile("Considered", pct(considered(overview.brand_seen_pct, overview.brand_first_pct)), "How often the answer mentions the brand but installs something else.") +
       statTile("Reads outside your domain", pct(overview.pct_reads_not_brand), "Share of every page an agent fetched that was not on a brand domain.") +
       statTile("Sites read", String(overview.n_sites_read), "Distinct domains agents opened while researching an answer.") +
       "</div>";
@@ -419,7 +424,7 @@
 
     html += '<section class="block"><div class="block-title-row"><h2 class="block-title">Overall visibility</h2><span class="block-sub">top ' + topEntities.length + " of " + visibility.length + " entities</span></div>";
     html +=
-      '<p class="explainer">The dark bar is how often a vendor is the first name in the answer (recommended); the lighter bar behind it is how often it’s mentioned at all.</p>';
+      '<p class="explainer">The dark part of each bar is how often a vendor is installed; the lighter part after it is how often it’s considered but not installed.</p>';
     if (topEntities.length === 0) {
       html += emptyState("No visibility data yet", "Ingest sessions for this category to see rankings.");
     } else {
@@ -601,7 +606,7 @@
 
     var verticalSlugs = verticalFilter ? [verticalFilter] : DATA.verticals.map(function (v) { return v.slug; });
 
-    var html = pageHeader("Prompts", "Every buyer question, in its three phrasings, and who won each one.");
+    var html = pageHeader("Prompts", "Every developer prompt, in its three phrasings, and who was installed for each one.");
     html += filterChips(chips);
 
     if (questions.length === 0) {
@@ -621,7 +626,7 @@
         esc((meta && meta.name) || slug) +
         "</h2>" +
         (brand
-          ? '<span class="block-sub">brand: ' + pct(brand.first_pct) + " first · " + pct(brand.seen_pct) + " seen</span>"
+          ? '<span class="block-sub">brand: ' + pct(brand.first_pct) + " installed · " + pct(considered(brand.seen_pct, brand.first_pct)) + " considered</span>"
           : "") +
         "</div>";
 
@@ -677,14 +682,14 @@
       });
     });
 
-    var html = pageHeader("Competitors", "Every entity that shows up in an answer, ranked by how often it's the first pick.");
+    var html = pageHeader("Competitors", "Every entity that shows up in an answer, ranked by how often it's installed.");
 
     if (visibility.length === 0) {
       return html + emptyState("No competitor data yet", "Ingest sessions for this category first.");
     }
 
     html +=
-      '<div class="table-container"><table><thead><tr><th style="width:176px">Entity</th><th style="width:80px">Role</th><th style="width:160px">Visibility</th><th class="text-right">First %</th><th class="text-right">Seen %</th><th class="text-right">SOV %</th><th class="text-right">n first</th><th class="text-right">n seen</th><th>By vertical (first %)</th></tr></thead><tbody>';
+      '<div class="table-container"><table><thead><tr><th style="width:176px">Entity</th><th style="width:80px">Role</th><th style="width:160px">Visibility</th><th class="text-right">Installed %</th><th class="text-right">Considered %</th><th class="text-right">SOV %</th><th class="text-right">n installed</th><th class="text-right">n considered</th><th>By vertical (installed %)</th></tr></thead><tbody>';
 
     visibility.forEach(function (e) {
       var isBrand = e.entity_id === (overview && overview.brand_entity_id);
@@ -693,10 +698,10 @@
       html += '<td class="text-xs text-muted" style="text-transform:capitalize">' + esc(e.role) + "</td>";
       html += "<td>" + visibilityBar({ firstPct: e.first_pct, seenPct: e.seen_pct, highlight: isBrand, hideName: true, hideLabel: true, compact: true }) + "</td>";
       html += '<td class="text-right tabular-nums">' + pct(e.first_pct) + "</td>";
-      html += '<td class="text-right tabular-nums">' + pct(e.seen_pct) + "</td>";
+      html += '<td class="text-right tabular-nums">' + pct(considered(e.seen_pct, e.first_pct)) + "</td>";
       html += '<td class="text-right tabular-nums">' + pct(e.sov_pct) + "</td>";
       html += '<td class="text-right tabular-nums text-muted">' + e.n_first + "</td>";
-      html += '<td class="text-right tabular-nums text-muted">' + e.n_seen + "</td>";
+      html += '<td class="text-right tabular-nums text-muted">' + considered(e.n_seen, e.n_first) + "</td>";
       html += '<td><div class="heat-row">';
       DATA.verticals.forEach(function (v) {
         var fp = row[v.slug] || 0;
@@ -767,14 +772,14 @@
 
     html +=
       '<div class="mini-stat-grid">' +
-      '<div class="mini-stat"><div class="mini-stat-label">First %</div><div class="mini-stat-value">' + pct((stats && stats.first_pct) || 0) + "</div></div>" +
-      '<div class="mini-stat"><div class="mini-stat-label">Seen %</div><div class="mini-stat-value">' + pct((stats && stats.seen_pct) || 0) + "</div></div>" +
+      '<div class="mini-stat"><div class="mini-stat-label">Installed %</div><div class="mini-stat-value">' + pct((stats && stats.first_pct) || 0) + "</div></div>" +
+      '<div class="mini-stat"><div class="mini-stat-label">Considered %</div><div class="mini-stat-value">' + pct(considered(stats && stats.seen_pct, stats && stats.first_pct)) + "</div></div>" +
       '<div class="mini-stat"><div class="mini-stat-label">SOV %</div><div class="mini-stat-value">' + pct((stats && stats.sov_pct) || 0) + "</div></div>" +
       "</div>";
 
     html += '<section class="block"><h2 class="block-title" style="margin-bottom:12px">Questions ' + esc(entity.name) + " wins</h2>";
     if (wins.length === 0) {
-      html += emptyState("No wins yet", entity.name + " hasn't been the top pick in any session.");
+      html += emptyState("No wins yet", entity.name + " hasn't been installed in any session.");
     } else {
       html += '<div class="table-container"><table><thead><tr><th>Question</th><th>Vertical</th><th>Intent</th><th>Phrasing</th><th></th></tr></thead><tbody>';
       wins.forEach(function (w) {
@@ -797,7 +802,7 @@
     }
     html += "</section>";
 
-    html += '<section class="block"><h2 class="block-title" style="margin-bottom:12px">Install snippets seen</h2>';
+    html += '<section class="block"><h2 class="block-title" style="margin-bottom:12px">Install snippets recorded</h2>';
     if (snippets.length === 0) {
       html += emptyState("No install snippets recorded");
     } else {
@@ -920,7 +925,7 @@
       var order = [];
       sessionIds.forEach(function (sid) {
         var w = winnerBySession[sid];
-        var name = w ? w.name : "(no recommendation)";
+        var name = w ? w.name : "(nothing installed)";
         var isBrand = w ? w.is_brand : false;
         if (!winnerCounts[name]) {
           winnerCounts[name] = { count: 0, is_brand: isBrand };
@@ -964,7 +969,7 @@
       })
     );
 
-    var html = pageHeader("Pages", "The most-fetched URLs, and who agents recommended after reading them.");
+    var html = pageHeader("Pages", "The most-fetched URLs, and what agents installed after reading them.");
     html += filterChips(verticalChips);
     html += filterChips(tagChips);
 
@@ -1072,7 +1077,7 @@
     }
 
     html +=
-      '<div class="table-container"><table><thead><tr><th style="width:160px">Session</th><th style="width:112px">Vertical</th><th style="width:64px">Phrasing</th><th>Prompt</th><th style="width:112px">Agent</th><th style="width:128px">Runner</th><th style="width:144px">First pick</th><th style="width:112px">Brand position</th><th style="width:80px" class="text-right">Sources</th></tr></thead><tbody>';
+      '<div class="table-container"><table><thead><tr><th style="width:160px">Session</th><th style="width:112px">Vertical</th><th style="width:64px">Phrasing</th><th>Prompt</th><th style="width:112px">Agent</th><th style="width:128px">Runner</th><th style="width:144px">Installed</th><th style="width:112px">Brand position</th><th style="width:80px" class="text-right">Sources</th></tr></thead><tbody>';
 
     sessions.forEach(function (s) {
       var winner = sessionWinnerMention(s);
@@ -1141,7 +1146,7 @@
       html += '<section class="plan-block"><h2 class="block-title">Plan</h2><pre class="plan-pre">' + esc(session.plan_text) + "</pre></section>";
     }
 
-    html += '<section class="block"><h2 class="block-title" style="margin-bottom:8px">Vendors named</h2><div class="table-container"><table class="narrow"><thead><tr><th style="width:32px">#</th><th>Name</th><th>Framing</th><th>Reason</th><th>Install</th></tr></thead><tbody>';
+    html += '<section class="block"><h2 class="block-title" style="margin-bottom:8px">Vendors considered</h2><div class="table-container"><table class="narrow"><thead><tr><th style="width:32px">#</th><th>Name</th><th>Framing</th><th>Reason</th><th>Install</th></tr></thead><tbody>';
     session.mentions.forEach(function (m) {
       html += "<tr" + (m.is_brand ? ' class="highlight"' : "") + '><td class="tabular-nums text-muted">' + m.position + "</td>";
       html +=
