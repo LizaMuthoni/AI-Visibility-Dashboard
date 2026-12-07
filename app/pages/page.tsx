@@ -101,7 +101,7 @@ export default async function PagesPage({
 
   return (
     <div className="p-8">
-      <PageHeader title="Pages" meta="The most-fetched URLs, and who agents recommended after reading them." />
+      <PageHeader title="Pages" meta="The most-fetched URLs, and what agents installed after reading them." />
 
       <div className="mb-4 space-y-2">
         <div>

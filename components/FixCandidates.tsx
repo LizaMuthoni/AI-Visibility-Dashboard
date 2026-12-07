@@ -6,9 +6,9 @@ import type { CandidateType, Confidence, FixCandidate, FixCandidates as Candidat
 const TYPE_LABELS: Record<CandidateType, string> = {
   own_page_loses: "Your page loses",
   rival_page_wins: "Rival page wins",
-  third_party_gap: "Not named on a site agents read",
+  third_party_gap: "Not considered on a site agents read",
   missing_from_vertical: "Missing from a vertical",
-  named_not_picked: "Named, not picked",
+  named_not_picked: "Considered",
   setup_failed: "Setup fails",
 };
 
@@ -38,7 +38,7 @@ function Evidence({ candidate, category }: { candidate: FixCandidate; category: 
         )}
         {evidence.winners.length > 0 && (
           <p>
-            <span className="text-muted">Picked instead: </span>
+            <span className="text-muted">Installed instead: </span>
             {evidence.winners.map((w) => `${w.name} (${w.count})`).join(", ")}
           </p>
         )}

@@ -625,15 +625,16 @@ export async function getEntityWinDomains(category: string, entityId: string, gr
 }
 
 /** What the brand actually achieved in the study, as three separate outcomes.
- *  - recommendedFirst: the brand was position 1 and framed as the recommendation.
- *  - installReady: the brand's answer includes a concrete install snippet (the
- *    agent's plan says how to install it). This is NOT a measured install.
+ *  - installed: the brand was position 1 and framed as the recommendation, the
+ *    product the agent's plan chooses to install.
+ *  - installedWithCommand: installed sessions whose answer also includes a
+ *    concrete install snippet for the brand.
  *  - installed / taskCompleted: need an agent that executes the plan. Studies
  *    run in plan mode, so these are null ("not measurable") for every session. */
 export interface BrandOutcomeMetrics {
   sessions: number;
-  recommendedFirst: number;
-  installReady: number;
+  installed: number;
+  installedWithCommand: number;
   installedMeasured: number;
   taskCompletedMeasured: number;
 }
@@ -662,7 +663,8 @@ export async function getBrandOutcomeMetrics(category: string, group?: AgentTier
     if (m.position === 1 && m.framing === "recommended") first.add(m.session_id);
     if (m.install_snippet && m.install_snippet.trim()) ready.add(m.session_id);
   }
-  return { sessions: ids.size, recommendedFirst: first.size, installReady: ready.size, installedMeasured: 0, taskCompletedMeasured: 0 };
+  const installedWithCommand = [...first].filter((id) => ready.has(id)).length;
+  return { sessions: ids.size, installed: first.size, installedWithCommand, installedMeasured: 0, taskCompletedMeasured: 0 };
 }
 
 export async function getEntityInstallSnippets(category: string, entityId: string, group?: AgentTier): Promise<string[]> {
@@ -984,7 +986,7 @@ export async function getPagesFiltered(
     for (const sid of sessionIds) {
       const ms = bySessionMentions.get(sid) ?? [];
       const winner = ms.find((m) => m.position === 1 && m.framing === "recommended");
-      const name = winner ? winner.raw_name : "(no recommendation)";
+      const name = winner ? winner.raw_name : "(nothing installed)";
       const isBrand = !!winner && !!brandEntityId && winner.entity_id === brandEntityId;
       const prev = winnerCounts.get(name);
       winnerCounts.set(name, { count: (prev?.count ?? 0) + 1, is_brand: isBrand });

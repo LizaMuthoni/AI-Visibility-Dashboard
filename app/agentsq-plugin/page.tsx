@@ -36,7 +36,7 @@ export default async function AgentSqPluginPage({
       ],
       seeHeading: "What you can do with it",
       see: [
-        "Ask how often coding agents pick you first, and who beats you.",
+        "Ask how often coding agents install you, and who beats you.",
         "Pull the top fixes into the assistant and work on them there.",
         "Ask for the pages agents read in the sessions you lost.",
         "Draft the change for a fix with the evidence in front of the assistant.",

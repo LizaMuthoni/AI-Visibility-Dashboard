@@ -29,7 +29,7 @@ type Measure = "installed" | "considered";
 
 const MEASURES: { id: Measure; label: string; explain: (brand: string) => string }[] = [
   { id: "installed", label: "Installed", explain: (b) => `Share of sessions where the agent, choosing for itself, installs ${b}.` },
-  { id: "considered", label: "Considered", explain: (b) => `Share of sessions where the agent names ${b} at all.` },
+  { id: "considered", label: "Considered", explain: (b) => `Share of sessions where the agent mentions ${b} at all.` },
 ];
 
 type View = "stack" | GroupBy;
@@ -364,7 +364,7 @@ function ProfileDetail({ info, cell, brand }: { info: ProfileInfo; cell: Profile
                     <div className="flex flex-wrap items-baseline gap-x-2">
                       <span className="font-medium text-ink">{s.winner ? `Installs ${s.winner}` : "No clear choice"}</span>
                       <span className="text-xs text-muted">
-                        {s.brand_position === null ? `${brand} not named` : s.brand_position === 1 ? `${brand} installed` : `${brand} considered at #${s.brand_position}`} ·{" "}
+                        {s.brand_position === null ? `${brand} not considered` : s.brand_position === 1 ? `${brand} installed` : `${brand} considered at #${s.brand_position}`} ·{" "}
                         {s.question_id}
                       </span>
                     </div>

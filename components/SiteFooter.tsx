@@ -12,7 +12,7 @@ export default function SiteFooter() {
           <div>
             <div className="text-base font-extrabold text-label">AgentSq</div>
             <p className="mt-2 max-w-xs text-xs leading-relaxed text-muted">
-              We ask coding agents the questions your buyers ask, record which vendor each picks first and every page it
+              We ask coding agents the questions your buyers ask, record which vendor each installs and every page it
               read, then show what to change.
             </p>
           </div>

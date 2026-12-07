@@ -120,7 +120,7 @@ export default async function OverviewPage({
   const goDeeper = [
     { href: askHref, icon: MessageSquareText, title: "Ask the Context Manager", text: `Ask why ${brand} is or is not installed, in plain English, with the evidence behind each answer.` },
     { href: `/competitors?category=${category}`, icon: Users, title: "Competitors", text: "See who wins each scenario and what they do that you do not." },
-    { href: `/sources?category=${category}`, icon: Globe2, title: "Sources", text: "The sites agents read before they recommend, and which ones you are missing from." },
+    { href: `/sources?category=${category}`, icon: Globe2, title: "Sources", text: "The sites agents read before they install, and which ones you are missing from." },
     { href: `/prompts?category=${category}`, icon: ListChecks, title: "Prompts", text: "Every buying question we asked, and the result for each one." },
     { href: `/sessions?category=${category}`, icon: FileText, title: "Sessions", text: "Open any single agent run and read its plan, searches and sources." },
     { href: `/experiments?category=${category}`, icon: FlaskConical, title: "Experiments", text: "Test a change and see whether the next answer moves." },
@@ -179,12 +179,11 @@ export default async function OverviewPage({
             id="scoreboard"
             step="1 · Scoreboard"
             title={`How ${noun} answered`}
-            text={`Each answer is one ${noun === "coding agents" ? "coding agent" : "model"} given a real developer question and asked which service to use. We record who it named first and who it named at all.`}
+            text={`Each answer is one ${noun === "coding agents" ? "coding agent" : "model"} given a real developer question and asked which service to use. We record what it installed and what it considered.`}
           />
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <StatTile label="Recommended first" value={pct(overview.brand_first_pct)} accent caption={`How often ${brand} is the number-one recommendation. A recommendation, not an install.`} />
-            <StatTile label="Named at all" value={pct(overview.brand_seen_pct)} caption="How often the answer mentions the brand at any position." />
-            <StatTile label="Not named" value={pct(Math.max(0, 1 - overview.brand_seen_pct))} caption="Answers that never mention the brand. These are the pure discoverability gaps." />
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <StatTile label="Considered" value={pct(overview.brand_seen_pct)} caption="How often the answer mentions the brand at any position, including when it is installed." />
+            <StatTile label="Not considered" value={pct(Math.max(0, 1 - overview.brand_seen_pct))} caption="Answers that never mention the brand. These are the pure discoverability gaps." />
             <StatTile label="Reads outside your domain" value={pct(overview.pct_reads_not_brand)} caption="Share of pages agents opened that were not on your own domains." />
           </div>
 
@@ -194,19 +193,12 @@ export default async function OverviewPage({
 
           {outcomes && (
             <Collapsible title="What counts as success">
-              <dl className="grid grid-cols-1 gap-3 text-xs sm:grid-cols-3">
-                <div>
-                  <dt className="font-medium text-ink">Recommended first: {outcomes.recommendedFirst} of {outcomes.sessions} sessions</dt>
-                  <dd className="mt-0.5 text-muted">The agent&apos;s plan puts the brand in position 1 and recommends it.</dd>
-                </div>
-                <div>
-                  <dt className="font-medium text-ink">Install-ready: {outcomes.installReady} of {outcomes.sessions} sessions</dt>
-                  <dd className="mt-0.5 text-muted">The answer gives a concrete install snippet for the brand. The plan says how to install; nothing was installed.</dd>
-                </div>
-                <div>
-                  <dt className="font-medium text-ink">Installed / task completed: not measured</dt>
-                  <dd className="mt-0.5 text-muted">Studies run in plan mode, so no agent executed the plan. These need an agent that carries out the task.</dd>
-                </div>
+              <dl className="text-xs">
+                <dt className="font-medium text-ink">Installed: {outcomes.installed} of {outcomes.sessions} sessions</dt>
+                <dd className="mt-0.5 text-muted">
+                  {outcomes.installedWithCommand} of these include the install command. Installed is the product the agent&apos;s plan chooses to
+                  install; studies run in plan mode, so the agent decides what to install but does not run the install.
+                </dd>
               </dl>
             </Collapsible>
           )}
@@ -264,8 +256,7 @@ export default async function OverviewPage({
             meta={<span className="text-xs text-muted">top {topEntities.length} of {visibility.length} entities</span>}
           >
             <p className="mb-3 text-xs text-muted">
-              The dark bar is how often a vendor is the first name in the answer (recommended); the lighter bar behind it is how often it&apos;s
-              mentioned at all.
+              The dark bar is how often a vendor is installed; the lighter bar behind it is how often it&apos;s considered at all.
             </p>
             {topEntities.length === 0 ? (
               <EmptyState title="No visibility data yet" message="Ingest sessions for this category to see rankings." />
@@ -285,7 +276,7 @@ export default async function OverviewPage({
                     }))}
                   />
                   <p className="mt-2 text-center text-[11px] text-caption">
-                    Closer to the centre = named more often · bigger dot = recommended first more often
+                    Closer to the centre = considered more often · bigger dot = installed more often
                   </p>
                 </div>
                 <div className="rounded-lg border border-border bg-surface p-2">

@@ -69,7 +69,7 @@ export default function VerticalRadar({ verts }: { verts: VerticalRadarPoint[] }
           cy={round1(y)}
           r={5}
           tabIndex={0}
-          aria-label={`${v.name}, ${who} ${v[key]}% first pick`}
+          aria-label={`${v.name}, ${who} ${v[key]}% installed`}
         />
       );
     });
@@ -92,7 +92,7 @@ export default function VerticalRadar({ verts }: { verts: VerticalRadarPoint[] }
       className="gr-spider mx-auto block h-auto w-full max-w-[460px]"
       viewBox="-60 0 520 390"
       role="img"
-      aria-label="First-pick share per vertical, brand versus strongest rival"
+      aria-label="Installed share per vertical, brand versus strongest rival"
     >
       {grid}
       {spokes}

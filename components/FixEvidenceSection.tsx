@@ -73,11 +73,11 @@ export default function FixEvidenceSection({
               {ev.agents.length} agent{ev.agents.length === 1 ? "" : "s"}.
             </li>
             <li>
-              Your brand was recommended first in {ev.brand_first} ({pct(ev.brand_first, ev.sessions)}), named but not first in{" "}
-              {ev.brand_named_not_first}, and not named in {ev.brand_absent}.
+              Your brand was installed in {ev.brand_first} ({pct(ev.brand_first, ev.sessions)}), considered in{" "}
+              {ev.brand_named_not_first}, and not considered in {ev.brand_absent}.
             </li>
             {ev.top_winners.length > 0 && (
-              <li>Recommended first instead: {ev.top_winners.map((w) => `${w.name} (${w.count})`).join(", ")}.</li>
+              <li>Installed instead: {ev.top_winners.map((w) => `${w.name} (${w.count})`).join(", ")}.</li>
             )}
             {ev.sources.length > 0 && (
               <li>

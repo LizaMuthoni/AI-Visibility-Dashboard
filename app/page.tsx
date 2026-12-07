@@ -14,40 +14,40 @@ const GROUP = "coding-agent" as const;
 const STEPS = [
   { step: "01", title: "Ask", text: "A real buyer question, asked 3 ways." },
   { step: "02", title: "Watch", text: "The pages the agent reads before it answers." },
-  { step: "03", title: "Score", text: "Where you land: picked first, named lower, or never seen." },
-  { step: "04", title: "Fix", text: "The pages that tipped the pick, and what to change on them." },
+  { step: "03", title: "Score", text: "Where you land: installed, considered, or not considered." },
+  { step: "04", title: "Fix", text: "The pages that tipped the install, and what to change on them." },
 ];
 
 const SHIFT_POINTS = [
   {
     title: "The answer is the ad.",
-    text: "One vendor is named first and the rest become footnotes in the same paragraph.",
+    text: "One vendor is installed and the rest are only considered, as footnotes in the same paragraph.",
   },
   {
     title: "You cannot A/B your way in.",
-    text: "No impressions, no clicks, no ad slot. Either the agent names you or your buyer never hears about you.",
+    text: "No impressions, no clicks, no ad slot. Either the agent installs you or your buyer never hears about you.",
   },
   {
     title: "The reasoning is on the record.",
-    text: "Every question, agent, pick order and page read is logged, so you fix what actually decided the answer.",
+    text: "Every question, agent, install order and page read is logged, so you fix what actually decided the answer.",
   },
 ];
 
 const REPORT_ANSWERS = [
-  { title: "The category radar", text: "One dot per session, from picked first to never seen." },
+  { title: "The category radar", text: "One dot per session, from installed to not considered." },
   { title: "Every page the agents read", text: "And how often yours made the cut." },
-  { title: "Where you go missing", text: "The questions where you are never named: the cheapest wins." },
-  { title: "What to change first", text: "A ranked fix list, ordered by the picks each change is likely to move." },
+  { title: "Where you go missing", text: "The questions where you are never considered: the cheapest wins." },
+  { title: "What to change first", text: "A ranked fix list, ordered by the installs each change is likely to move." },
 ];
 
 const BEATS_DASHBOARD_POINTS = [
   {
     title: "Answers, not impressions",
-    text: "The metric your buyer's agent actually uses: who gets named first.",
+    text: "The metric your buyer's agent actually uses: who gets installed.",
   },
   {
     title: "Recorded, not guessed",
-    text: "Every session is logged with question, phrasing, agent, pick order and pages read.",
+    text: "Every session is logged with question, phrasing, agent, install order and pages read.",
   },
   {
     title: "Repeatable",
@@ -58,7 +58,7 @@ const BEATS_DASHBOARD_POINTS = [
 const FAQS = [
   {
     q: "What exactly is a session?",
-    a: "One question, asked one way, to one agent. The session holds the answer, the vendors named and in what order, and every page the agent read on the way to deciding.",
+    a: "One question, asked one way, to one agent. The session holds the answer, the vendors considered and in what order, and every page the agent read on the way to deciding.",
   },
   {
     q: "Which agents do you test?",
@@ -66,7 +66,7 @@ const FAQS = [
   },
   {
     q: "How is this different from an AI visibility tool?",
-    a: "Those watch mentions in chat answers. We run the buying questions inside the coding agents people use to choose their stack, and record the pick order and the pages behind it. A mention is not a pick.",
+    a: "Those watch mentions in chat answers. We run the buying questions inside the coding agents people use to choose their stack, and record what they install and the pages behind it. Being considered is not being installed.",
   },
 ];
 
@@ -103,7 +103,7 @@ export default async function HomePage() {
     { value: overview ? String(overview.n_sessions) : "148", label: "sessions in the sample study", note: "Asked to real coding agents" },
     { value: overview ? String(overview.n_questions) : "48", label: "buyer questions per study", note: "Written in the words people type" },
     { value: "3", label: "ways each question is asked", note: "Plain, comparative, use case" },
-    { value: "0", label: "guesses. Every pick is logged.", note: "Question, agent, order, pages read" },
+    { value: "0", label: "guesses. Every install is logged.", note: "Question, agent, order, pages read" },
   ];
 
   return (
@@ -115,11 +115,11 @@ export default async function HomePage() {
             <h1 className="mt-7 text-5xl font-extrabold leading-[1.02] tracking-[-0.035em] text-label md:text-7xl">
               Coding agents name you.
               <br />
-              Do they <span className="site-hl">pick</span> you?
+              Do they <span className="site-hl">install</span> you?
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted">
               We ask Claude Code, Codex CLI and Gemini CLI the questions your prospects ask, record which vendor each
-              picks first and every page it read, then show what to change.
+              installs and every page it read, then show what to change.
             </p>
             <div className="mt-9 flex flex-col gap-4 sm:flex-row">
               <a href={REQUEST_ACCESS_URL} className="site-btn site-btn-primary">
@@ -138,7 +138,7 @@ export default async function HomePage() {
               <p className="site-mono mt-3 text-center text-[10px] leading-relaxed text-caption">
                 Sample study{overview ? ` · ${overview.n_sessions} sessions` : ""}
                 <br />
-                Closer to the centre = named more often · bigger dot = picked first more often
+                Closer to the centre = considered more often · bigger dot = installed more often
               </p>
             </div>
           )}

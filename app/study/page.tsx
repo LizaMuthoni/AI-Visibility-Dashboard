@@ -15,22 +15,22 @@ const INCLUDED = [
   {
     icon: Radar,
     title: "The category radar",
-    text: "Every session plotted as one dot - five rings from recommended first to never seen, across every vertical your buyers ask about.",
+    text: "Every session plotted as one dot - five rings from installed to not considered, across every vertical your buyers ask about.",
   },
   {
     icon: FileSearch,
     title: "The full session log",
-    text: "Every question, phrasing, agent, pick order, and page read - logged line by line, nothing summarized away.",
+    text: "Every question, phrasing, agent, install order, and page read - logged line by line, nothing summarized away.",
   },
   {
     icon: TrendingUp,
     title: "Where you go missing",
-    text: "The exact questions and categories where you're never named, ranked by how often your buyers ask them.",
+    text: "The exact questions and categories where you're never considered, ranked by how often your buyers ask them.",
   },
   {
     icon: Wrench,
     title: "A prioritized fix list",
-    text: "Ranked by the picks each change is likely to move, tied to the specific pages and sessions costing you visibility.",
+    text: "Ranked by the installs each change is likely to move, tied to the specific pages and sessions costing you visibility.",
   },
 ];
 

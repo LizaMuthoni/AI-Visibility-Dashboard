@@ -79,7 +79,7 @@ export default async function PromptsPage({
                   <h2 className="text-sm font-semibold text-ink">{meta?.name ?? slug}</h2>
                   {brand && (
                     <span className="text-xs text-muted">
-                      brand: {pct(brand.first_pct)} recommended first · {pct(brand.seen_pct)} seen
+                      brand: {pct(brand.first_pct)} installed · {pct(brand.seen_pct)} considered
                     </span>
                   )}
                 </div>
@@ -118,7 +118,7 @@ export default async function PromptsPage({
                                     <div className="truncate text-xs font-medium text-ink">{cell.winner ?? "-"}</div>
                                     {many ? (
                                       <div className="text-[11px] text-muted">
-                                        top pick in {cell.winner_count}/{cell.n_sessions} sessions · brand first {cell.brand_first_count}/
+                                        installed in {cell.winner_count}/{cell.n_sessions} sessions · brand installed {cell.brand_first_count}/
                                         {cell.n_sessions}
                                       </div>
                                     ) : (
