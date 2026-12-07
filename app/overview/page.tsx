@@ -79,7 +79,7 @@ export default async function OverviewPage({
   const theme = getBrandTheme(category);
   const legacyCount = agentCounts.find((a) => a.agent === "claude-code")?.count ?? 0;
   const legacyNote = legacyCount > 0 ? ` · includes ${legacyCount} earlier Claude Code subagent sessions` : "";
-  const metaLine = `${GROUP_LABELS[group]} · ${overview.n_sessions} sessions · ${overview.n_questions} buyer questions · ${overview.n_sites_read} sites read${legacyNote}`;
+  const metaLine = `${GROUP_LABELS[group]} · ${overview.n_sessions} sessions · ${overview.n_questions} developer prompts · ${overview.n_sites_read} sites read${legacyNote}`;
 
   const verticalBySlug = new Map(verticals.map((v) => [v.slug, v]));
   const topEntities = visibility.slice(0, 14);

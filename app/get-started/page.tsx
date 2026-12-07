@@ -11,12 +11,12 @@ function buildSections(brand: string): DocSection[] {
       title: "What AgentSq measures",
       lead: "Whether coding agents name your brand when a developer asks which service to use, and why or why not.",
       paragraphs: [
-        `When a developer asks a coding agent for a service to use, the agent chooses one to install. AgentSq asks coding agents the same questions your buyers ask, records which vendor each one installs, and keeps every page the agent read on the way. It then turns the gaps into a ranked list of fixes for ${brand}.`,
+        `When a developer asks a coding agent for a service to use, the agent chooses one to install. AgentSq runs the prompts developers type into coding agents, records which vendor each one installs, and keeps every page the agent read on the way. It then turns the gaps into a ranked list of fixes for ${brand}.`,
         "The product follows one loop: ask, record, diagnose, fix, retest. Every page in the sidebar belongs to one step of that loop.",
       ],
       seeHeading: "The loop",
       see: [
-        "Ask: real buyer questions, each asked three ways, to real coding agents.",
+        "Ask: real developer prompts, each phrased three ways, to real coding agents.",
         "Record: what each agent installed and considered, in what order, and every page it opened.",
         "Diagnose: who wins instead of you, what they read, and where you are missing.",
         "Fix: a ranked list of changes, each with evidence from the sessions.",
@@ -134,7 +134,7 @@ function buildSections(brand: string): DocSection[] {
       title: "Prompts and Sessions: the evidence",
       lead: "Every question we asked and every answer we got.",
       paragraphs: [
-        "Prompts lists every buyer question in its three phrasings and shows who won each one. Sessions lists each individual agent run. Open one to read the plan, the vendors considered in order, the searches the agent made and the pages it opened.",
+        "Prompts lists every developer prompt in its three phrasings and shows who won each one. Sessions lists each individual agent run. Open one to read the plan, the vendors considered in order, the searches the agent made and the pages it opened.",
         "When a number on the Overview surprises you, a session is where you check it. Every claim in the product traces back to one.",
       ],
       links: [
@@ -190,7 +190,7 @@ function buildSections(brand: string): DocSection[] {
       title: "Context Manager: what agents install, stack by stack",
       lead: "Whether coding agents install you for teams on AWS, Azure, Windows or Macs, and a chat that answers from your sessions.",
       paragraphs: [
-        "Stack profiles, the first tab, runs your buyer questions inside common company setups: the cloud, the devices and the tools already in use. The agent chooses the products for the build itself, with no person in the loop. Installed shows how often it chose you; Considered shows how often it mentioned you but installed something else. Compare each tech stack, or group them by cloud or by devices, against runs with no setup.",
+        "Stack profiles, the first tab, runs your developer prompts inside common company setups: the cloud, the devices and the tools already in use. The agent chooses the products for the build itself, with no person in the loop. Installed shows how often it chose you; Considered shows how often it mentioned you but installed something else. Compare each tech stack, or group them by cloud or by devices, against runs with no setup.",
         "Ask the data, the second tab, reads the sessions, mentions and sources behind your numbers and answers questions about them. It cites the sessions it used, so you can open the evidence. The answer follows the group you have selected.",
         "Its empty state shows a visibility radar. Click any vendor on it to ask about them. Each button below sends a ready-made question.",
       ],
@@ -211,7 +211,7 @@ function buildSections(brand: string): DocSection[] {
       title: "AgentSq Sandbox and Plugin",
       lead: "Try the questions yourself, and bring AgentSq into your own tools.",
       paragraphs: [
-        "The Sandbox gives you this category's buyer questions to paste into your own Claude, ChatGPT or another LLM, so you can compare what you get with what AgentSq recorded.",
+        "The Sandbox gives you this category's developer prompts to paste into your own Claude, ChatGPT or another LLM, so you can compare what you get with what AgentSq recorded.",
         "The Plugin brings AgentSq into your own ChatGPT or Claude, so you can ask about your data and work on fixes where you already work.",
       ],
       links: [
