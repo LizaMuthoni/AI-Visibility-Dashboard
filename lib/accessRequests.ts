@@ -21,6 +21,74 @@ export interface AccessRequestRow {
   emailed_at: string | null;
   invited_at: string | null;
   created_at: string;
+  /** The team's own note; absent until the team_note migration is applied. */
+  team_note?: string | null;
+}
+
+// ---- the inbox (ADM-04) ------------------------------------------------------
+
+/** Website and app say "we reply within 3 working days" (TL-10). */
+export const REPLY_WITHIN_DAYS = 3;
+
+/** The website's and app's "Get a sample report" choice starts the note with this. */
+export const SAMPLE_REPORT_MARK = "Sample report requested.";
+
+export const MAX_TEAM_NOTE_LENGTH = 2000;
+
+export type RequestFilter = "new" | "invited" | "declined" | "all";
+
+export const REQUEST_FILTERS: { id: RequestFilter; label: string }[] = [
+  { id: "new", label: "New" },
+  { id: "invited", label: "Invited" },
+  { id: "declined", label: "Declined" },
+  { id: "all", label: "All" },
+];
+
+/** Still waiting for the team: new, or approved but not invited yet. */
+export function isWaiting(status: AccessRequestStatus): boolean {
+  return status === "new" || status === "approved";
+}
+
+export function matchesFilter(status: AccessRequestStatus, filter: RequestFilter): boolean {
+  if (filter === "all") return true;
+  if (filter === "new") return isWaiting(status);
+  return status === filter;
+}
+
+export function filterCounts(rows: Pick<AccessRequestRow, "status">[]): Record<RequestFilter, number> {
+  const counts: Record<RequestFilter, number> = { new: 0, invited: 0, declined: 0, all: rows.length };
+  for (const r of rows) {
+    if (isWaiting(r.status)) counts.new += 1;
+    else if (r.status === "invited" || r.status === "declined") counts[r.status] += 1;
+  }
+  return counts;
+}
+
+/** Open on the waiting requests when there are any, otherwise on everything. */
+export function defaultFilter(rows: Pick<AccessRequestRow, "status">[]): RequestFilter {
+  return rows.some((r) => isWaiting(r.status)) ? "new" : "all";
+}
+
+export function wantsSampleReport(note: string | null | undefined): boolean {
+  return !!note && note.trim().startsWith(SAMPLE_REPORT_MARK);
+}
+
+/** Whole days since the request came in. */
+export function daysWaiting(createdAt: string, now: Date = new Date()): number {
+  const ms = now.getTime() - new Date(createdAt).getTime();
+  return Number.isFinite(ms) && ms > 0 ? Math.floor(ms / 86_400_000) : 0;
+}
+
+/** Where the team email sends people: the inbox on the Clients page. */
+export function accessRequestsInboxUrl(appUrl: string): string {
+  return `${appUrl.replace(/\/+$/, "")}/admin/clients#access-requests`;
+}
+
+/** A team note as stored: trimmed, capped, and null when empty. */
+export function cleanTeamNote(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const note = value.trim().slice(0, MAX_TEAM_NOTE_LENGTH);
+  return note || null;
 }
 
 /** Supabase's default lifetime for recovery links (Auth > Email OTP

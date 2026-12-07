@@ -76,12 +76,29 @@ export default function Sidebar({
   const [refreshMsg, setRefreshMsg] = useState<string | null>(null);
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const isClient = session?.role === "client";
+  const isAdmin = session?.role === "admin";
+  const [waitingRequests, setWaitingRequests] = useState(0);
 
   useEffect(() => {
     return () => {
       if (pollRef.current) clearInterval(pollRef.current);
     };
   }, []);
+
+  // Access requests still waiting for the team (ADM-04), re-read on each page change.
+  useEffect(() => {
+    if (!isAdmin) return;
+    let cancelled = false;
+    fetch("/api/admin/access-requests?summary=1")
+      .then((res) => res.json())
+      .then((json) => {
+        if (!cancelled && json?.ok) setWaitingRequests(json.waiting ?? 0);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [isAdmin, pathname]);
 
   async function handleSignOut() {
     await fetch("/api/auth/logout", { method: "POST" });
@@ -288,6 +305,14 @@ export default function Sidebar({
             >
               <UserCog size={13} />
               Clients
+              {waitingRequests > 0 && (
+                <span
+                  className="rounded-full bg-accent px-1.5 text-[10px] font-semibold leading-4 text-accent-ink tabular-nums"
+                  title={`${waitingRequests} access request${waitingRequests === 1 ? "" : "s"} waiting`}
+                >
+                  {waitingRequests}
+                </span>
+              )}
             </Link>
             <Link
               href="/admin/team"

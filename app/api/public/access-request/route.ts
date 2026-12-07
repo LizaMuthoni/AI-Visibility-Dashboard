@@ -11,6 +11,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getEnv } from "@/lib/env";
 import { acceptsOrigin, accessRequestEmail, corsHeaders, validateAccessRequest } from "@/lib/publicApi";
 import { hashIssuedToken } from "@/lib/secretCrypto";
+import { accessRequestsInboxUrl } from "@/lib/accessRequests";
 
 export async function OPTIONS(req: NextRequest) {
   return new NextResponse(null, { status: 204, headers: corsHeaders(req.headers.get("origin"), getEnv("PUBLIC_SITE_ORIGINS")) });
@@ -50,7 +51,7 @@ export async function POST(req: NextRequest) {
     const id = await insertAccessRequest({ ...result.request, origin, ip_hash: ipHash });
 
     const { sendEmail, TEAM_ESCALATION_EMAILS } = await import("@/lib/email");
-    const email = accessRequestEmail(result.request);
+    const email = accessRequestEmail(result.request, { inboxUrl: accessRequestsInboxUrl(getEnv("APP_URL") || req.nextUrl.origin) });
     const sent = await sendEmail({ to: TEAM_ESCALATION_EMAILS, subject: email.subject, html: email.html, replyTo: result.request.email });
     if (sent.ok) await markAccessRequestEmailed(id).catch(() => {});
     else console.error(`access request ${id} stored but not emailed: ${sent.error}`);

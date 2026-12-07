@@ -1,6 +1,23 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { allowedActions, inviteEmail, passwordProblem, setPasswordUrl, usernameFor, MIN_PASSWORD_LENGTH } from "./accessRequests";
+import {
+  accessRequestsInboxUrl,
+  allowedActions,
+  cleanTeamNote,
+  daysWaiting,
+  defaultFilter,
+  filterCounts,
+  inviteEmail,
+  matchesFilter,
+  passwordProblem,
+  setPasswordUrl,
+  usernameFor,
+  wantsSampleReport,
+  MAX_TEAM_NOTE_LENGTH,
+  MIN_PASSWORD_LENGTH,
+  SAMPLE_REPORT_MARK,
+  type AccessRequestStatus,
+} from "./accessRequests";
 
 test("a new password must be long enough and typed the same twice", () => {
   assert.equal(passwordProblem("short", "short"), `Use at least ${MIN_PASSWORD_LENGTH} characters.`);
@@ -40,4 +57,44 @@ test("the invite email gives the username and link, escaping what the form sent"
   assert.match(email.html, /href="https:\/\/app\.agentsq\.co\/set-password\?token_hash=a&amp;b"/);
   assert.match(email.html, /expires in 1 hour\./);
   assert.match(inviteEmail({ fullName: "", username: "x", link: "l", signInUrl: "s" }).html, /Hi there,/);
+});
+
+test("the inbox filters: New covers new and approved, and counts add up", () => {
+  const rows = (["new", "approved", "invited", "declined", "invited"] as AccessRequestStatus[]).map((status) => ({ status }));
+  assert.deepEqual(filterCounts(rows), { new: 2, invited: 2, declined: 1, all: 5 });
+  assert.equal(matchesFilter("approved", "new"), true);
+  assert.equal(matchesFilter("invited", "new"), false);
+  assert.equal(matchesFilter("declined", "all"), true);
+});
+
+test("the inbox opens on New when something is waiting, otherwise on All", () => {
+  assert.equal(defaultFilter([{ status: "invited" }, { status: "new" }]), "new");
+  assert.equal(defaultFilter([{ status: "invited" }, { status: "declined" }]), "all");
+  assert.equal(defaultFilter([]), "all");
+});
+
+test("a sample report request is recognised from the note the forms send", () => {
+  assert.equal(wantsSampleReport(`${SAMPLE_REPORT_MARK}\n\nWe sell a video API.`), true);
+  assert.equal(wantsSampleReport(`  ${SAMPLE_REPORT_MARK}`), true);
+  assert.equal(wantsSampleReport("Please send a sample report requested by our CTO"), false);
+  assert.equal(wantsSampleReport(null), false);
+});
+
+test("days waiting are whole days, never negative", () => {
+  const now = new Date("2026-12-07T12:00:00Z");
+  assert.equal(daysWaiting("2026-12-07T09:00:00Z", now), 0);
+  assert.equal(daysWaiting("2026-12-04T11:00:00Z", now), 3);
+  assert.equal(daysWaiting("2026-12-08T09:00:00Z", now), 0);
+  assert.equal(daysWaiting("not a date", now), 0);
+});
+
+test("the inbox link points at the requests on the Clients page", () => {
+  assert.equal(accessRequestsInboxUrl("https://app.agentsq.co/"), "https://app.agentsq.co/admin/clients#access-requests");
+});
+
+test("a team note is trimmed, capped, and empty means none", () => {
+  assert.equal(cleanTeamNote("  Robley replies  "), "Robley replies");
+  assert.equal(cleanTeamNote("   "), null);
+  assert.equal(cleanTeamNote(42), null);
+  assert.equal(cleanTeamNote("x".repeat(MAX_TEAM_NOTE_LENGTH + 50))!.length, MAX_TEAM_NOTE_LENGTH);
 });
