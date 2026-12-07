@@ -143,6 +143,21 @@ test("the access request email escapes the form and keeps the subject on one lin
   assert.match(email.html, /pre-wrap">-<\/div>/);
 });
 
+test("the access request email links to the inbox, flags sample reports and states the reply promise", () => {
+  const base = { full_name: "Ada Lovelace", email: "ada@example.com", company: "Engines", website: "", note: "" };
+  const plain = accessRequestEmail(base, { inboxUrl: "https://app.agentsq.co/admin/clients#access-requests" });
+  assert.match(plain.subject, /^Access request: Engines \(Ada Lovelace\)$/);
+  assert.match(plain.html, /href="https:\/\/app\.agentsq\.co\/admin\/clients#access-requests"/);
+  assert.match(plain.html, /within 3 working days/);
+  assert.ok(!plain.html.includes("J-07"), "no stale note about creating accounts by hand");
+  assert.ok(!plain.html.includes("Agent Squared"));
+
+  const sample = accessRequestEmail({ ...base, note: "Sample report requested.\n\nVideo API." });
+  assert.match(sample.subject, /^Sample report request: /);
+  assert.match(sample.html, /asked for a sample report/);
+  assert.ok(!sample.html.includes("Open access requests"), "no link without an inbox URL");
+});
+
 test("the sample summary carries only aggregates: brand first, then the top five rivals", () => {
   const overview: OverviewMetrics = {
     n_sessions: 158,

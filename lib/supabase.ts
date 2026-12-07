@@ -2441,30 +2441,53 @@ export async function markAccessRequestEmailed(id: number): Promise<void> {
   if (error) throw new Error(`Failed to mark access request ${id} emailed: ${error.message}`);
 }
 
-// Admin side of access requests (J-07): list them, read one, and record what
-// the team did with it.
-const ACCESS_REQUEST_COLUMNS = "id, full_name, email, company, website, note, status, category, emailed_at, invited_at, created_at";
+// Admin side of access requests (J-07, ADM-04): list them, read one, and
+// record what the team did with it. team_note needs its migration; until it
+// is applied, reads fall back to the columns without it.
+const ACCESS_REQUEST_BASE_COLUMNS = "id, full_name, email, company, website, note, status, category, emailed_at, invited_at, created_at";
+const ACCESS_REQUEST_COLUMNS = `${ACCESS_REQUEST_BASE_COLUMNS}, team_note`;
+
+function missingTeamNote(message: string | undefined): boolean {
+  return !!message && message.includes("team_note");
+}
 
 export async function listAccessRequests(): Promise<AccessRequestRow[]> {
-  const { data, error } = await supabase
-    .from("access_requests")
-    .select(ACCESS_REQUEST_COLUMNS)
-    .order("created_at", { ascending: false })
-    .limit(200);
+  const list = (columns: string) =>
+    supabase.from("access_requests").select(columns).order("created_at", { ascending: false }).limit(200);
+  let { data, error } = await list(ACCESS_REQUEST_COLUMNS);
+  if (error && missingTeamNote(error.message)) ({ data, error } = await list(ACCESS_REQUEST_BASE_COLUMNS));
   if (error) throw new Error(`Failed to list access requests: ${error.message}`);
-  return (data ?? []) as AccessRequestRow[];
+  return (data ?? []) as unknown as AccessRequestRow[];
 }
 
 export async function getAccessRequest(id: number): Promise<AccessRequestRow | null> {
-  const { data, error } = await supabase.from("access_requests").select(ACCESS_REQUEST_COLUMNS).eq("id", id).maybeSingle();
+  const one = (columns: string) => supabase.from("access_requests").select(columns).eq("id", id).maybeSingle();
+  let { data, error } = await one(ACCESS_REQUEST_COLUMNS);
+  if (error && missingTeamNote(error.message)) ({ data, error } = await one(ACCESS_REQUEST_BASE_COLUMNS));
   if (error) throw new Error(`Failed to read access request ${id}: ${error.message}`);
-  return (data as AccessRequestRow | null) ?? null;
+  return (data as unknown as AccessRequestRow | null) ?? null;
+}
+
+/** Requests still waiting for the team, for the count beside Clients in the menu. */
+export async function countWaitingAccessRequests(): Promise<number> {
+  const { count, error } = await supabase
+    .from("access_requests")
+    .select("id", { count: "exact", head: true })
+    .in("status", ["new", "approved"]);
+  if (error) throw new Error(`Failed to count access requests: ${error.message}`);
+  return count ?? 0;
 }
 
 export async function updateAccessRequest(
   id: number,
-  patch: Partial<Pick<AccessRequestRow, "status" | "category" | "invited_at">>
+  patch: Partial<Pick<AccessRequestRow, "status" | "category" | "invited_at" | "team_note">>
 ): Promise<void> {
   const { error } = await supabase.from("access_requests").update(patch).eq("id", id);
-  if (error) throw new Error(`Failed to update access request ${id}: ${error.message}`);
+  if (error) {
+    throw new Error(
+      "team_note" in patch && missingTeamNote(error.message)
+        ? "Team notes need the latest database migration to be applied."
+        : `Failed to update access request ${id}: ${error.message}`
+    );
+  }
 }

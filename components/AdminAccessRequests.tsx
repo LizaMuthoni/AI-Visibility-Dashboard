@@ -1,10 +1,25 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Copy, Check, Mail } from "lucide-react";
+import Link from "next/link";
+import { Copy, Check, Mail, Pencil } from "lucide-react";
 import { THead, TBody, TR, TH, TD } from "./Table";
 import { SkeletonLines } from "./Skeleton";
-import { allowedActions, type AccessRequestRow, type AccessRequestStatus } from "@/lib/accessRequests";
+import {
+  allowedActions,
+  daysWaiting,
+  defaultFilter,
+  filterCounts,
+  isWaiting,
+  matchesFilter,
+  wantsSampleReport,
+  MAX_TEAM_NOTE_LENGTH,
+  REPLY_WITHIN_DAYS,
+  REQUEST_FILTERS,
+  type AccessRequestRow,
+  type AccessRequestStatus,
+  type RequestFilter,
+} from "@/lib/accessRequests";
 
 const STATUS_STYLES: Record<AccessRequestStatus, string> = {
   new: "bg-info-soft text-info-ink",
@@ -46,9 +61,60 @@ function LinkReveal({ link, onDismiss }: { link: string; onDismiss: () => void }
   );
 }
 
+/** The team's note on a request: shown under the requester, edited in place. */
+function TeamNote({ request, onSave }: { request: AccessRequestRow; onSave: (note: string) => Promise<boolean> }) {
+  const [draft, setDraft] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const note = request.team_note ?? "";
+
+  if (draft === null) {
+    return (
+      <div className="mt-1.5 flex items-start gap-1.5 text-[11px]">
+        {note && <span className="whitespace-pre-wrap text-ink">{note}</span>}
+        <button type="button" onClick={() => setDraft(note)} className="flex shrink-0 items-center gap-1 text-muted hover:text-ink">
+          <Pencil className="h-3 w-3" />
+          {note ? "Edit" : "Add team note"}
+        </button>
+      </div>
+    );
+  }
+  return (
+    <div className="mt-1.5 space-y-1">
+      <textarea
+        value={draft}
+        onChange={(e) => setDraft(e.target.value)}
+        maxLength={MAX_TEAM_NOTE_LENGTH}
+        rows={2}
+        placeholder="Who is replying, what was agreed, why it was declined…"
+        aria-label={`Team note for ${request.full_name}`}
+        className="w-full rounded border border-border bg-bg px-2 py-1 text-xs text-ink outline-none focus:border-accent"
+      />
+      <div className="flex gap-2 text-xs">
+        <button
+          type="button"
+          disabled={saving}
+          onClick={async () => {
+            setSaving(true);
+            const ok = await onSave(draft);
+            setSaving(false);
+            if (ok) setDraft(null);
+          }}
+          className="font-medium text-accent hover:underline disabled:opacity-50"
+        >
+          Save
+        </button>
+        <button type="button" onClick={() => setDraft(null)} className="text-muted hover:text-ink">
+          Cancel
+        </button>
+      </div>
+    </div>
+  );
+}
+
 /** Access requests from the website (J-05) and the invite flow (J-07): pick
  *  a category with no login yet and the requester gets an email to set
- *  their password. Lives on the Clients page above the logins table. */
+ *  their password. Lives on the Clients page above the logins table, opens
+ *  on the requests still waiting, and keeps a team note per request (ADM-04). */
 export default function AdminAccessRequests({ onAccountCreated }: { onAccountCreated?: () => void }) {
   const [requests, setRequests] = useState<AccessRequestRow[] | null>(null);
   const [invitable, setInvitable] = useState<Invitable[]>([]);
@@ -56,6 +122,7 @@ export default function AdminAccessRequests({ onAccountCreated }: { onAccountCre
   const [busyId, setBusyId] = useState<number | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [links, setLinks] = useState<Record<number, string>>({});
+  const [filter, setFilter] = useState<RequestFilter | null>(null);
 
   async function load() {
     const res = await fetch("/api/admin/access-requests");
@@ -67,6 +134,23 @@ export default function AdminAccessRequests({ onAccountCreated }: { onAccountCre
     }
     setRequests(json.requests);
     setInvitable(json.invitable);
+    setFilter((current) => current ?? defaultFilter(json.requests));
+  }
+
+  async function saveNote(request: AccessRequestRow, note: string): Promise<boolean> {
+    setMessage(null);
+    const res = await fetch(`/api/admin/access-requests/${request.id}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "note", note }),
+    });
+    const json = await res.json().catch(() => ({}));
+    if (!json?.ok) {
+      setMessage(json?.error || "Couldn't save the note.");
+      return false;
+    }
+    setRequests((prev) => prev?.map((r) => (r.id === request.id ? { ...r, team_note: json.team_note } : r)) ?? prev);
+    return true;
   }
 
   useEffect(() => {
@@ -103,10 +187,12 @@ export default function AdminAccessRequests({ onAccountCreated }: { onAccountCre
 
   if (!requests) return <SkeletonLines count={3} />;
 
-  const waiting = requests.filter((r) => r.status === "new" || r.status === "approved").length;
+  const counts = filterCounts(requests);
+  const active = filter ?? "all";
+  const shown = requests.filter((r) => matchesFilter(r.status, active));
 
   return (
-    <section className="space-y-3">
+    <section id="access-requests" className="scroll-mt-6 space-y-3">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <div>
           <h2 className="text-sm font-semibold text-ink">Access requests</h2>
@@ -115,12 +201,34 @@ export default function AdminAccessRequests({ onAccountCreated }: { onAccountCre
             password. New logins start with no agents: grant them in the table below.
           </p>
         </div>
-        <span className="text-xs text-muted">{waiting} waiting</span>
+        <span className="text-xs text-muted">{counts.new} waiting</span>
       </div>
       {message && <p className="text-xs text-muted">{message}</p>}
 
+      {requests.length > 0 && (
+        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Show requests">
+          {REQUEST_FILTERS.map((f) => (
+            <button
+              key={f.id}
+              type="button"
+              aria-pressed={active === f.id}
+              onClick={() => setFilter(f.id)}
+              className={`rounded-full border px-3 py-1 text-xs transition-colors ${
+                active === f.id ? "border-accent bg-accent/10 font-medium text-accent" : "border-border text-muted hover:text-ink"
+              }`}
+            >
+              {f.label} <span className="tabular-nums">{counts[f.id]}</span>
+            </button>
+          ))}
+        </div>
+      )}
+
       {requests.length === 0 ? (
         <p className="rounded-xl border border-border bg-surface px-4 py-6 text-center text-xs text-muted">No access requests yet.</p>
+      ) : shown.length === 0 ? (
+        <p className="rounded-xl border border-border bg-surface px-4 py-6 text-center text-xs text-muted">
+          Nothing here. {active === "new" ? "Every request has been handled." : ""}
+        </p>
       ) : (
         <div className="overflow-x-auto rounded-xl border border-border bg-surface shadow-sm">
           <table className="w-full border-collapse text-sm">
@@ -134,13 +242,18 @@ export default function AdminAccessRequests({ onAccountCreated }: { onAccountCre
               </TR>
             </THead>
             <TBody>
-              {requests.map((r) => {
+              {shown.map((r) => {
                 const actions = allowedActions(r.status);
+                const waiting = isWaiting(r.status);
+                const days = daysWaiting(r.created_at);
                 return (
                   <TR key={r.id} className="align-top transition-colors hover:bg-bg/60">
                     <TD className="!px-3">
                       <div className="font-medium text-ink">
                         {r.full_name} <span className="font-normal text-muted">· {r.company}</span>
+                        {wantsSampleReport(r.note) && (
+                          <span className="ml-1.5 rounded-full bg-accent/10 px-2 py-0.5 text-[10px] font-medium text-accent">Sample report</span>
+                        )}
                       </div>
                       <div className="text-[11px] text-muted">
                         <a href={`mailto:${r.email}`} className="hover:text-ink hover:underline">
@@ -148,12 +261,32 @@ export default function AdminAccessRequests({ onAccountCreated }: { onAccountCre
                         </a>
                         {r.website && <> · {r.website}</>}
                       </div>
+                      <TeamNote request={r} onSave={(note) => saveNote(r, note)} />
                     </TD>
                     <TD className="!px-3 max-w-[260px] whitespace-pre-wrap text-xs text-muted">{r.note || "—"}</TD>
-                    <TD className="!px-3 whitespace-nowrap text-xs text-muted">{new Date(r.created_at).toLocaleDateString()}</TD>
+                    <TD className="!px-3 whitespace-nowrap text-xs text-muted">
+                      {new Date(r.created_at).toLocaleDateString()}
+                      {waiting && (
+                        <div className={days >= REPLY_WITHIN_DAYS ? "font-medium text-warning-ink" : ""}>
+                          waiting {days === 0 ? "since today" : `${days} day${days === 1 ? "" : "s"}`}
+                        </div>
+                      )}
+                      {waiting && !r.emailed_at && <div className="text-warning-ink">Team email not sent</div>}
+                    </TD>
                     <TD className="!px-3">
                       <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${STATUS_STYLES[r.status]}`}>{r.status}</span>
-                      {r.category && <div className="mt-1 text-[11px] text-muted">Login: {r.category}</div>}
+                      {r.category && (
+                        <div className="mt-1 text-[11px] text-muted">
+                          Login:{" "}
+                          <a href={`#client-${r.category}`} className="text-ink hover:underline">
+                            {r.category}
+                          </a>{" "}
+                          ·{" "}
+                          <Link href={`/overview?category=${encodeURIComponent(r.category)}`} className="hover:text-ink hover:underline">
+                            dashboard
+                          </Link>
+                        </div>
+                      )}
                     </TD>
                     <TD className="!px-3 text-right">
                       <div className="flex flex-wrap items-center justify-end gap-2">

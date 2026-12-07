@@ -6,13 +6,14 @@
 //     login is shared, so a second invite would reset someone else's password.
 //   { action: "resend" } - a new set-password link for an invited request.
 //   { action: "decline" }
+//   { action: "note", note } - the team's own note, at any status (ADM-04).
 // If the email can't be sent, the link is returned so the admin can pass it
 // on another way.
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin, authErrorResponse } from "@/lib/auth/session";
 import { listCategories } from "@/lib/metrics";
 import { clientIdToEmail, createInvitedClientAccount, createSetPasswordToken, listClientAccounts } from "@/lib/auth/provisioning";
-import { allowedActions, inviteEmail, setPasswordUrl, usernameFor, type AccessRequestRow } from "@/lib/accessRequests";
+import { allowedActions, cleanTeamNote, inviteEmail, setPasswordUrl, usernameFor, type AccessRequestRow } from "@/lib/accessRequests";
 import { getEnv } from "@/lib/env";
 
 export const runtime = "nodejs";
@@ -41,6 +42,11 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
 
     const request = Number.isInteger(id) ? await getAccessRequest(id) : null;
     if (!request) return NextResponse.json({ ok: false, error: "No such access request." }, { status: 404 });
+    if (action === "note") {
+      const note = cleanTeamNote(body?.note);
+      await updateAccessRequest(id, { team_note: note });
+      return NextResponse.json({ ok: true, team_note: note });
+    }
     if (!(allowedActions(request.status) as string[]).includes(action)) {
       return NextResponse.json({ ok: false, error: `Can't ${action || "do that"} for a request that is ${request.status}.` }, { status: 409 });
     }
