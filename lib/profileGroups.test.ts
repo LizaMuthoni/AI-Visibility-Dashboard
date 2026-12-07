@@ -72,8 +72,9 @@ test("cloud groups pool their profiles' sessions and skip groups with no profile
   assert.equal(all.n_sessions, 30);
   assert.equal(all.enough, true);
   assert.ok(Math.abs(all.installed_pct - 5 / 30) < 1e-9);
-  assert.ok(Math.abs(all.considered_pct - 15 / 30) < 1e-9);
-  assert.deepEqual(aws.baselines.__all, { installed_pct: 1, considered_pct: 1 });
+  // Considered leaves out installed answers: 15 named, 5 of them installed.
+  assert.ok(Math.abs(all.considered_pct - 10 / 30) < 1e-9);
+  assert.deepEqual(aws.baselines.__all, { installed_pct: 1, considered_pct: 0 });
 
   const multi = groups[1];
   assert.equal(multi.cells.__all.n_sessions, 0);

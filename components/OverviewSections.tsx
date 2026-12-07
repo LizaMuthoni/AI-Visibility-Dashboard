@@ -1,3 +1,4 @@
+import { considered } from "@/lib/outcomes";
 import Link from "next/link";
 import { ArrowRight, Siren, CheckCircle2, Swords, Wrench } from "lucide-react";
 import TagChip from "@/components/TagChip";
@@ -47,8 +48,8 @@ export function OverviewBriefing(p: BriefingProps) {
         </h2>
         <p className="mt-3 max-w-3xl text-sm leading-relaxed text-ink">
           We put {p.questions} real buying questions to {p.noun} across {p.verticals} scenarios ({p.sessions} answers in total) and
-          recorded what each one installed. {p.brand} was considered in <strong>{pct(p.seenPct)}</strong> of the answers and
-          installed in <strong>{pct(p.firstPct)}</strong>.
+          recorded what each one installed. {p.brand} was installed in <strong>{pct(p.firstPct)}</strong> of the answers and
+          considered but not installed in <strong>{pct(considered(p.seenPct, p.firstPct))}</strong>.
           {p.topRival ? ` ${p.topRival.name} is installed most often (${pct(p.topRival.firstPct)}).` : ""} Below you will find where you
           are winning, where you are losing and to whom, what the agents actually read, and the fixes most likely to change the next answer.
         </p>
@@ -210,7 +211,7 @@ export function AgentScorecard({ rows, noun }: { rows: ScoreRow[]; noun: string 
                     {pct(r.first / r.sessions)} <span className="text-muted">({r.first})</span>
                   </td>
                   <td className="px-3 py-2 text-right tabular-nums text-ink">
-                    {pct(r.seen / r.sessions)} <span className="text-muted">({r.seen})</span>
+                    {pct(considered(r.seen, r.first) / r.sessions)} <span className="text-muted">({considered(r.seen, r.first)})</span>
                   </td>
                 </>
               )}

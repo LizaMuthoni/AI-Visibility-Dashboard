@@ -6,6 +6,7 @@
 // Pools the per-profile cells already stored in the stack_profiles metric
 // (lib/profileMetrics.ts), so it needs no new aggregate run.
 
+import { considered } from "./outcomes";
 import type { ProfileCell, StackProfileMetrics } from "./profileMetrics";
 import type { ProfileCloud, ProfileOs } from "./stackProfiles";
 
@@ -20,7 +21,7 @@ export interface GroupableProfile {
 export interface GroupRates {
   /** Share of sessions where the agent chose the brand as the product to install. */
   installed_pct: number;
-  /** Share of sessions where the brand is named anywhere in the answer. */
+  /** Share of sessions where the brand is named in the answer but not installed. */
   considered_pct: number;
 }
 
@@ -69,13 +70,13 @@ function pool(cells: ProfileCell[], minSessions: number): PooledCell {
     n_sessions: n,
     enough: n >= minSessions,
     installed_pct: weighted((c) => c.brand_first_pct),
-    considered_pct: weighted((c) => c.brand_seen_pct),
+    considered_pct: weighted((c) => considered(c.brand_seen_pct, c.brand_first_pct)),
   };
 }
 
 function baselineRates(cell: ProfileCell | undefined): GroupRates | null {
   if (!cell || !cell.enough) return null;
-  return { installed_pct: cell.brand_first_pct, considered_pct: cell.brand_seen_pct };
+  return { installed_pct: cell.brand_first_pct, considered_pct: considered(cell.brand_seen_pct, cell.brand_first_pct) };
 }
 
 /** Each agent's baseline weighted by how many of the group's sessions that

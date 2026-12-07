@@ -1,3 +1,4 @@
+import { considered } from "@/lib/outcomes";
 import PageHeader from "@/components/PageHeader";
 import EmptyState from "@/components/EmptyState";
 import FixListClient from "@/components/FixListClient";
@@ -65,7 +66,7 @@ export default async function FixesPage({
         title: `${overview?.brand_name ?? "Brand"} already leads ${vertical.name} - this fix protects it`,
         bars: [
           { label: "Installed", value: Math.round(brandEntity.first_pct * 100), highlight: true },
-          { label: "Considered", value: Math.round(brandEntity.seen_pct * 100) },
+          { label: "Considered", value: Math.round(considered(brandEntity.seen_pct, brandEntity.first_pct) * 100) },
         ],
       };
     } else {

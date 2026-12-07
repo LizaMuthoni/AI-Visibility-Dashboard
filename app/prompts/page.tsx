@@ -1,3 +1,4 @@
+import { considered } from "@/lib/outcomes";
 import Link from "next/link";
 import PageHeader from "@/components/PageHeader";
 import AssistantEntry from "@/components/AssistantEntry";
@@ -79,7 +80,7 @@ export default async function PromptsPage({
                   <h2 className="text-sm font-semibold text-ink">{meta?.name ?? slug}</h2>
                   {brand && (
                     <span className="text-xs text-muted">
-                      brand: {pct(brand.first_pct)} installed · {pct(brand.seen_pct)} considered
+                      brand: {pct(brand.first_pct)} installed · {pct(considered(brand.seen_pct, brand.first_pct))} considered
                     </span>
                   )}
                 </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { considered } from "@/lib/outcomes";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Radar, Pin, X, Wrench, Layers } from "lucide-react";
@@ -186,7 +187,7 @@ export default function AnalyticsView({ category }: { category: string }) {
   const visibilityChartData = topVisibility.map((e) => ({
     name: e.name.length > 14 ? `${e.name.slice(0, 13)}…` : e.name,
     Installed: Math.round(e.first_pct * 100),
-    Considered: Math.round(e.seen_pct * 100),
+    Considered: Math.round(considered(e.seen_pct, e.first_pct) * 100),
     isBrand: e.entity_id === overview.brand_entity_id,
   }));
   const agentChartData = agents.map((a) => ({ name: getAgentInfo(a.agent).label, value: a.count }));
@@ -234,8 +235,8 @@ export default function AnalyticsView({ category }: { category: string }) {
         />
         <StatTile
           label="Brand considered"
-          value={pct(overview.brand_seen_pct)}
-          caption="How often the brand appears anywhere in the answer, at any position."
+          value={pct(considered(overview.brand_seen_pct, overview.brand_first_pct))}
+          caption="How often the brand appears in the answer but something else is installed."
         />
         <StatTile
           label="Sessions analyzed"
@@ -367,7 +368,7 @@ export default function AnalyticsView({ category }: { category: string }) {
               />
             ) : (
               <TrendChart
-                points={snapshots.map((s) => ({ date: s.computed_at, firstPct: s.brand_first_pct, seenPct: s.brand_seen_pct }))}
+                points={snapshots.map((s) => ({ date: s.computed_at, firstPct: s.brand_first_pct, seenPct: considered(s.brand_seen_pct, s.brand_first_pct) }))}
               />
             )}
           </Collapsible>

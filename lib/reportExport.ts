@@ -1,6 +1,7 @@
 // Shared report-building logic for the "export a report" command-center
 // feature (CSV download, PDF download, and Google Sheets export) - one
 // source of truth for report content so all three formats stay in sync.
+import { considered } from "./outcomes";
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 import { getOverview, getVisibility, getSources } from "./metrics";
 import { getFixes, getSessionsList } from "./queries";
@@ -40,7 +41,7 @@ export function buildReportRows(data: ReportData): (string | number)[][] {
     rows.push([
       overview.brand_name,
       Math.round(overview.brand_first_pct * 100),
-      Math.round(overview.brand_seen_pct * 100),
+      Math.round(considered(overview.brand_seen_pct, overview.brand_first_pct) * 100),
       overview.n_sessions,
       overview.n_questions,
       overview.n_sites_read,
@@ -51,7 +52,7 @@ export function buildReportRows(data: ReportData): (string | number)[][] {
   rows.push(["Visibility by vendor"]);
   rows.push(["Vendor", "Role", "Installed %", "Considered %", "SOV %"]);
   for (const v of visibility) {
-    rows.push([v.name, v.role, Math.round(v.first_pct * 100), Math.round(v.seen_pct * 100), Math.round(v.sov_pct * 100)]);
+    rows.push([v.name, v.role, Math.round(v.first_pct * 100), Math.round(considered(v.seen_pct, v.first_pct) * 100), Math.round(v.sov_pct * 100)]);
   }
   rows.push([]);
 

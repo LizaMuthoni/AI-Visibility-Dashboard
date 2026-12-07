@@ -1,3 +1,4 @@
+import { considered } from "@/lib/outcomes";
 import Link from "next/link";
 import { Suspense } from "react";
 import { ArrowRight, MessageSquareText, Users, Globe2, ListChecks, FlaskConical, Compass, FileText } from "lucide-react";
@@ -182,7 +183,7 @@ export default async function OverviewPage({
             text={`Each answer is one ${noun === "coding agents" ? "coding agent" : "model"} given a real developer question and asked which service to use. We record what it installed and what it considered.`}
           />
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <StatTile label="Considered" value={pct(overview.brand_seen_pct)} caption="How often the answer mentions the brand at any position, including when it is installed." />
+            <StatTile label="Considered" value={pct(considered(overview.brand_seen_pct, overview.brand_first_pct))} caption="How often the answer mentions the brand but installs something else." />
             <StatTile label="Not considered" value={pct(Math.max(0, 1 - overview.brand_seen_pct))} caption="Answers that never mention the brand. These are the pure discoverability gaps." />
             <StatTile label="Reads outside your domain" value={pct(overview.pct_reads_not_brand)} caption="Share of pages agents opened that were not on your own domains." />
           </div>
@@ -256,7 +257,7 @@ export default async function OverviewPage({
             meta={<span className="text-xs text-muted">top {topEntities.length} of {visibility.length} entities</span>}
           >
             <p className="mb-3 text-xs text-muted">
-              The dark bar is how often a vendor is installed; the lighter bar behind it is how often it&apos;s considered at all.
+              The dark part of each bar is how often a vendor is installed; the lighter part after it is how often it&apos;s considered but not installed.
             </p>
             {topEntities.length === 0 ? (
               <EmptyState title="No visibility data yet" message="Ingest sessions for this category to see rankings." />
@@ -276,7 +277,7 @@ export default async function OverviewPage({
                     }))}
                   />
                   <p className="mt-2 text-center text-[11px] text-caption">
-                    Closer to the centre = considered more often · bigger dot = installed more often
+                    Closer to the centre = mentioned more often (installed or considered) · bigger dot = installed more often
                   </p>
                 </div>
                 <div className="rounded-lg border border-border bg-surface p-2">

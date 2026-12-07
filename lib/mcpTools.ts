@@ -5,6 +5,7 @@
 // external-facing surface small, at the cost of a little duplication of the
 // RAG prompt. Fix drafting is the exception: it shares lib/fixDraft.ts with
 // the dashboard so tone/publishing constraints and draft storage can't drift.
+import { considered } from "./outcomes";
 import { getCategory, getEntities, getSessionsForContext, getFixes, type FixRow, type ContextSession } from "@/lib/queries";
 import { getOverview, getAgents, getVisibility, getSources } from "@/lib/metrics";
 import { getTextLlmForCategory } from "@/lib/llm";
@@ -292,11 +293,11 @@ async function answerWithRag(category: string, question: string): Promise<string
     `Tracked vendors: ${entities.map((e) => `${e.name}${e.role === "brand" ? " (your brand)" : ""}`).join(", ")}`,
     "",
     overview
-      ? `Overview: brand installed ${Math.round(overview.brand_first_pct * 100)}%, brand considered ${Math.round(overview.brand_seen_pct * 100)}%, ${overview.n_sessions} sessions across ${overview.n_questions} buyer questions, ${overview.n_sites_read} distinct sites read.`
+      ? `Overview: brand installed ${Math.round(overview.brand_first_pct * 100)}%, brand considered ${Math.round(considered(overview.brand_seen_pct, overview.brand_first_pct) * 100)}%, ${overview.n_sessions} sessions across ${overview.n_questions} buyer questions, ${overview.n_sites_read} distinct sites read.`
       : "",
     agentBreakdown.length > 0 ? `Agents: ${agentBreakdown.map((a) => `${a.agent}: ${a.count} sessions`).join(", ")}` : "",
     visibility.length > 0
-      ? `Competitors ranking: ${visibility.map((v) => `${v.name} (first ${Math.round(v.first_pct * 100)}%, seen ${Math.round(v.seen_pct * 100)}%)`).join(", ")}`
+      ? `Competitors ranking: ${visibility.map((v) => `${v.name} (installed ${Math.round(v.first_pct * 100)}%, considered ${Math.round(considered(v.seen_pct, v.first_pct) * 100)}%)`).join(", ")}`
       : "",
     topSources.length > 0 ? `Top sources: ${topSources.map((s) => `${s.domain} (${Math.round(s.pct_sessions * 100)}% of sessions)`).join(", ")}` : "",
     fixes.length > 0 ? `Fix list: ${fixes.map((f) => `#${f.rank} ${f.title}`).join("; ")}` : "",
