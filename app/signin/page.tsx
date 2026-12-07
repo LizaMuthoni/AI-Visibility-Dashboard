@@ -3,9 +3,8 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
-// REQUEST_ACCESS_URL is the website's Request access form (J-04); accounts are issued by the team.
+// REQUEST_ACCESS_URL is the app's Request access form; accounts are issued by the team.
 import { REQUEST_ACCESS_URL } from "@/lib/marketingSite";
-
 
 function SignInForm() {
   const searchParams = useSearchParams();

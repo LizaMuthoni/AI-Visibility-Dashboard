@@ -53,7 +53,7 @@ function AppShellInner({
     return () => window.removeEventListener("keydown", onKey);
   }, [navOpen]);
 
-  const isHome = pathname === "/" || pathname === "/signin" || pathname === "/set-password" || pathname === "/features" || pathname === "/study";
+  const isHome = pathname === "/" || pathname === "/signin" || pathname === "/set-password" || pathname === "/request-access" || pathname === "/features" || pathname === "/study";
 
   if (isHome) {
     return (
