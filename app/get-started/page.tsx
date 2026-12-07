@@ -11,13 +11,13 @@ function buildSections(brand: string): DocSection[] {
       title: "What AgentSq measures",
       lead: "Whether coding agents name your brand when a developer asks which service to use, and why or why not.",
       paragraphs: [
-        `When a developer asks a coding agent for a service to use, the agent names one first, and that name becomes the shortlist. AgentSq asks coding agents the same questions your buyers ask, records which vendor each one picks, and keeps every page the agent read on the way. It then turns the gaps into a ranked list of fixes for ${brand}.`,
+        `When a developer asks a coding agent for a service to use, the agent chooses one to install. AgentSq asks coding agents the same questions your buyers ask, records which vendor each one installs, and keeps every page the agent read on the way. It then turns the gaps into a ranked list of fixes for ${brand}.`,
         "The product follows one loop: ask, record, diagnose, fix, retest. Every page in the sidebar belongs to one step of that loop.",
       ],
       seeHeading: "The loop",
       see: [
         "Ask: real buyer questions, each asked three ways, to real coding agents.",
-        "Record: who each agent named, in what order, and every page it opened.",
+        "Record: what each agent installed and considered, in what order, and every page it opened.",
         "Diagnose: who wins instead of you, what they read, and where you are missing.",
         "Fix: a ranked list of changes, each with evidence from the sessions.",
         "Retest: run the same questions again to see whether the answer moved.",
@@ -29,13 +29,13 @@ function buildSections(brand: string): DocSection[] {
       title: "Start with the Overview",
       lead: "One page that tells you where you win, where you lose and what to do first.",
       paragraphs: [
-        "The Overview opens with a short briefing written from your data: a one-line verdict, the scenarios you are winning, the scenarios you need to fix, and the three fixes to start with. Below it, the scoreboard shows how often you were installed, named behind someone else, or not named at all.",
+        "The Overview opens with a short briefing written from your data: a one-line verdict, the scenarios you are winning, the scenarios you need to fix, and the three fixes to start with. Below it, the scoreboard shows how often you were installed, considered, or not considered at all.",
         "The diagnosis section explains why you were not installed: who was installed instead, what type of pages the agent read in those answers, and whether it ever opened your own site. Each lost question links straight to the session so you can read the agent's reasoning.",
       ],
       seeHeading: "What you will find",
       see: [
         "The briefing: verdict, winning scenarios, losing scenarios and the first three fixes.",
-        "The scoreboard: installed, named at all, not named, split by coding agent.",
+        "The scoreboard: installed, considered, not considered, split by coding agent.",
         "The diagnosis: who wins instead of you, what agents read, which questions you lost.",
         "The top five fixes inline, with a link to the full fix list.",
         "Visibility detail: the full ranking, scenario by scenario, and the pages read.",
@@ -51,15 +51,15 @@ function buildSections(brand: string): DocSection[] {
       title: "Understand the numbers",
       lead: "Three outcomes, and why small samples need care.",
       paragraphs: [
-        "Every answer lands in one of three outcomes. Installed means the agent, choosing the products for a build itself, chose you to install. Named, but behind means you appeared, but another vendor ranked higher. Not named means the answer never mentions you.",
+        "Every answer lands in one of three outcomes. Installed means the agent, choosing the products for a build itself, chose you to install. Considered means you appeared, but another vendor was installed. Not considered means the answer never mentions you.",
         "Installed is the agent's own decision, with no person in the loop. AgentSq runs agents in plan mode, so the agent decides what it would install and how, but does not run the install. The Overview shows how many plans included a concrete install snippet.",
         "Percentages depend on how many answers sit behind them. With only a handful of answers, one answer moves a figure a lot. The Overview flags small samples and the per-agent table shows how many answers each row has.",
       ],
       seeHeading: "Terms",
       see: [
-        "Session: one question, asked one way, to one agent. It holds the answer, the vendors named and every page read.",
+        "Session: one question, asked one way, to one agent. It holds the answer, the vendors considered and every page read.",
         "Installed: the product the agent chose to install, in position one of its plan.",
-        "Named at all (Seen, or Considered in the Context Manager): the brand appears anywhere in the answer.",
+        "Considered: the brand appears anywhere in the answer.",
         "Share of voice: your share of all first-place recommendations.",
         "Fix: a specific change, with evidence, that should move you up.",
         "Retest: run the same questions again after a change.",
@@ -91,14 +91,14 @@ function buildSections(brand: string): DocSection[] {
         },
     {
       id: "competitors",
-      title: "Competitors: who is picked instead",
+      title: "Competitors: who is installed instead",
       lead: "The vendors that win the answers you lose.",
       paragraphs: [
         `Open a competitor to see which questions they win, how often agents name them, and the pages that led agents to them. Comparing a winner's profile with ${brand}'s shows what the agent had to go on.`,
       ],
       seeHeading: "What you will find",
       see: [
-        "A ranking of every tracked vendor by how often it is picked first.",
+        "A ranking of every tracked vendor by how often it is installed.",
         "Per competitor: wins by scenario, sources that mention them, and sessions to read.",
         "Roles: your brand, competitors, do-it-yourself options and platforms that agents mention.",
       ],
@@ -111,22 +111,22 @@ function buildSections(brand: string): DocSection[] {
     {
       id: "sources-and-pages",
       title: "Sources and Pages: what agents read",
-      lead: "The sites and exact pages behind each recommendation.",
+      lead: "The sites and exact pages behind each install.",
       paragraphs: [
         "Sources groups the sites agents opened by type: your own site, rival sites, docs, code hosts, package registries, community sites, comparison articles and more. A source you are missing from is a place where an agent can learn about a rival and not about you.",
-        "Pages goes one level down to the exact URLs fetched most often and who the agent recommended after reading them. The relevant fixes for each page sit beside it.",
+        "Pages goes one level down to the exact URLs fetched most often and what the agent installed after reading them. The relevant fixes for each page sit beside it.",
       ],
       seeHeading: "What you will find",
       see: [
         "Share of sessions in which each site was opened.",
         "A type tag on every site, so you can see where agents look first.",
-        "The pages that most often precede a recommendation of a rival.",
+        "The pages that most often precede installing a rival.",
       ],
       tryIt: "Open Sources and look at the rival sites to see where competitors are being read.",
       links: [
         { label: "Open Sources", href: "/sources" },
         { label: "Open Pages", href: "/pages" },
-        { label: "Ask: what do agents read before they pick a rival?", href: "/context-manager", ask: "What pages did agents read before they picked a competitor?" },
+        { label: "Ask: what do agents read before they install a rival?", href: "/context-manager", ask: "What pages did agents read before they installed a competitor?" },
       ],
     },
     {
@@ -134,7 +134,7 @@ function buildSections(brand: string): DocSection[] {
       title: "Prompts and Sessions: the evidence",
       lead: "Every question we asked and every answer we got.",
       paragraphs: [
-        "Prompts lists every buyer question in its three phrasings and shows who won each one. Sessions lists each individual agent run. Open one to read the plan, the vendors named in order, the searches the agent made and the pages it opened.",
+        "Prompts lists every buyer question in its three phrasings and shows who won each one. Sessions lists each individual agent run. Open one to read the plan, the vendors considered in order, the searches the agent made and the pages it opened.",
         "When a number on the Overview surprises you, a session is where you check it. Every claim in the product traces back to one.",
       ],
       links: [
@@ -176,7 +176,7 @@ function buildSections(brand: string): DocSection[] {
         "Improved: keep the change and move to the next fix on the list.",
         "No change: check the page is live and linked, read a session where it still lost, and try a different route for the same fix.",
         "Regressed: roll the change back and read the sessions to see what the agent made of it.",
-        "Nothing left in the top five: ask the Context Manager for the next gaps, or look for scenarios where you are still named behind a rival.",
+        "Nothing left in the top five: ask the Context Manager for the next gaps, or look for scenarios where you are still considered behind a rival.",
       ],
       tryIt: "Open a fix you have finished and start its retest.",
       links: [
@@ -190,18 +190,18 @@ function buildSections(brand: string): DocSection[] {
       title: "Context Manager: what agents install, stack by stack",
       lead: "Whether coding agents install you for teams on AWS, Azure, Windows or Macs, and a chat that answers from your sessions.",
       paragraphs: [
-        "Stack profiles, the first tab, runs your buyer questions inside common company setups: the cloud, the devices and the tools already in use. The agent chooses the products for the build itself, with no person in the loop. Installed shows how often it chose you; Considered shows how often it named you at all. Compare each tech stack, or group them by cloud or by devices, against runs with no setup.",
+        "Stack profiles, the first tab, runs your buyer questions inside common company setups: the cloud, the devices and the tools already in use. The agent chooses the products for the build itself, with no person in the loop. Installed shows how often it chose you; Considered shows how often it mentioned you at all. Compare each tech stack, or group them by cloud or by devices, against runs with no setup.",
         "Ask the data, the second tab, reads the sessions, mentions and sources behind your numbers and answers questions about them. It cites the sessions it used, so you can open the evidence. The answer follows the group you have selected.",
         "Its empty state shows a visibility radar. Click any vendor on it to ask about them. Each button below sends a ready-made question.",
       ],
       seeHeading: "Good first questions",
       see: [
-        "Which vendor do coding agents recommend first, and where do we rank?",
+        "Which vendor do coding agents install, and where do we rank?",
         "What sources do agents cite most often when answering?",
         "What are the top fixes to improve our visibility?",
       ],
       links: [
-        { label: "Which vendor is recommended first?", href: "/context-manager", ask: "Which vendor do coding agents recommend first, and where do we rank?" },
+        { label: "Which vendor is installed?", href: "/context-manager", ask: "Which vendor do coding agents install, and where do we rank?" },
         { label: "What do agents cite?", href: "/context-manager", ask: "What sources do agents cite most often when answering?" },
         { label: "What are the top fixes?", href: "/context-manager", ask: "What are the top fixes to improve our visibility?" },
       ],

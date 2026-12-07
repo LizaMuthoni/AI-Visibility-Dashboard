@@ -139,7 +139,7 @@ export default async function AgentTierPage({
               <TH className="w-28">Vertical</TH>
               <TH>Prompt</TH>
               <TH className="w-32">Asked At</TH>
-              <TH className="w-36">Recommended first</TH>
+              <TH className="w-36">Installed</TH>
               <TH className="w-20 text-right">Sources</TH>
             </TR>
           </THead>

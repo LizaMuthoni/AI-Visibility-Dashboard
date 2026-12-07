@@ -432,10 +432,10 @@ async function aggregateScope(slug: string, group: AgentTier | null) {
     }
     const label =
       brandRank === 1
-        ? "you are the top pick"
+        ? "you are installed most often"
         : brandRank
-        ? `${ordinal(brandRank)} name mentioned`
-        : "not mentioned";
+        ? `${ordinal(brandRank)} most installed`
+        : "not considered";
     return {
       vertical,
       n_sessions: vSessionIds.length,

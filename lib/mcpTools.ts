@@ -67,12 +67,12 @@ export const MCP_TOOLS: McpToolDef[] = [
   {
     name: "get_visibility_overview",
     description:
-      "Get this brand's overall AI-visibility stats: how often AI coding agents recommend it first vs merely mention it, and session/question counts.",
+      "Get this brand's overall AI-visibility stats: how often AI coding agents install it vs merely consider it, and session/question counts.",
     inputSchema: { type: "object", properties: {}, additionalProperties: false },
   },
   {
     name: "list_competitors",
-    description: "List tracked vendors ranked by share of voice - recommended-first % and seen %.",
+    description: "List tracked vendors ranked by share of voice - installed % and considered %.",
     inputSchema: {
       type: "object",
       properties: { limit: { type: "number", description: "Max rows to return, default 10" } },
@@ -292,7 +292,7 @@ async function answerWithRag(category: string, question: string): Promise<string
     `Tracked vendors: ${entities.map((e) => `${e.name}${e.role === "brand" ? " (your brand)" : ""}`).join(", ")}`,
     "",
     overview
-      ? `Overview: brand recommended first ${Math.round(overview.brand_first_pct * 100)}%, brand seen ${Math.round(overview.brand_seen_pct * 100)}%, ${overview.n_sessions} sessions across ${overview.n_questions} buyer questions, ${overview.n_sites_read} distinct sites read.`
+      ? `Overview: brand installed ${Math.round(overview.brand_first_pct * 100)}%, brand considered ${Math.round(overview.brand_seen_pct * 100)}%, ${overview.n_sessions} sessions across ${overview.n_questions} buyer questions, ${overview.n_sites_read} distinct sites read.`
       : "",
     agentBreakdown.length > 0 ? `Agents: ${agentBreakdown.map((a) => `${a.agent}: ${a.count} sessions`).join(", ")}` : "",
     visibility.length > 0

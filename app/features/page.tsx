@@ -15,17 +15,17 @@ const FEATURES = [
   {
     icon: BarChart3,
     title: "Visibility scoring",
-    text: "See exactly how often your brand is the first recommendation versus just mentioned in passing, across every question and phrasing tracked.",
+    text: "See exactly how often your brand is installed versus just considered in passing, across every question and phrasing tracked.",
   },
   {
     icon: Swords,
     title: "Competitor benchmarking",
-    text: "Rank every vendor named by an agent side by side, with share-of-voice and win-rate broken out per vertical.",
+    text: "Rank every vendor an agent considers side by side, with share-of-voice and win-rate broken out per vertical.",
   },
   {
     icon: Search,
     title: "Source & citation tracking",
-    text: "Every search query and page an agent opened is logged in order, so you know precisely which references shaped the final recommendation.",
+    text: "Every search query and page an agent opened is logged in order, so you know precisely which references shaped the final install.",
   },
   {
     icon: Layers,
@@ -40,7 +40,7 @@ const FEATURES = [
   {
     icon: BrainCircuit,
     title: "Multi-agent ready",
-    text: "Built to compare results across coding agents as more runners come online, so you can see if different agents recommend different vendors.",
+    text: "Built to compare results across coding agents as more runners come online, so you can see if different agents install different vendors.",
   },
   {
     icon: History,

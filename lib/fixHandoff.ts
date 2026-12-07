@@ -10,9 +10,9 @@ export function describeEvidence(fix: FixRow): string[] {
   if (!ev || ev.sessions === 0) return ["No sessions are linked to this fix yet."];
   const lines = [
     `${ev.sessions} session(s) across ${ev.questions} buyer question(s) and ${ev.agents.length} agent(s): ${ev.agents.join(", ")}.`,
-    `The brand was recommended first in ${ev.brand_first}, named but not first in ${ev.brand_named_not_first}, and not named in ${ev.brand_absent}.`,
+    `The brand was installed in ${ev.brand_first}, considered in ${ev.brand_named_not_first}, and not considered in ${ev.brand_absent}.`,
   ];
-  if (ev.top_winners.length > 0) lines.push(`Recommended first instead: ${ev.top_winners.map((w) => `${w.name} (${w.count})`).join(", ")}.`);
+  if (ev.top_winners.length > 0) lines.push(`Installed instead: ${ev.top_winners.map((w) => `${w.name} (${w.count})`).join(", ")}.`);
   if (ev.sources.length > 0) lines.push(`Cited pages and how many linked sessions read them: ${ev.sources.map((s) => `${s.url} (${s.sessions_read})`).join("; ")}.`);
   if (ev.study.first_session_at) {
     lines.push(

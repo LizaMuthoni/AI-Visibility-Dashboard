@@ -30,13 +30,13 @@ function AboutThisTest({ session }: { session: SessionDetail }) {
 
   let outcome: string;
   if (!winnerMention) {
-    outcome = "No vendor was clearly recommended first in this session.";
+    outcome = "No vendor was clearly installed in this session.";
   } else if (brandMention && brandMention.position === 1) {
-    outcome = `Your brand (${brandMention.raw_name}) was recommended first.`;
+    outcome = `Your brand (${brandMention.raw_name}) was installed.`;
   } else if (brandMention) {
-    outcome = `${winnerMention.raw_name} was recommended first; your brand (${brandMention.raw_name}) was named #${brandMention.position}.`;
+    outcome = `${winnerMention.raw_name} was installed; your brand (${brandMention.raw_name}) was considered at #${brandMention.position}.`;
   } else {
-    outcome = `${winnerMention.raw_name} was recommended first; your brand was not mentioned in this session.`;
+    outcome = `${winnerMention.raw_name} was installed; your brand was not considered in this session.`;
   }
 
   return (
@@ -104,7 +104,7 @@ function AboutThisTest({ session }: { session: SessionDetail }) {
             </p>
             {rivals.length > 0 && (
               <p className="text-xs text-muted">
-                Rivals also named: {rivals.map((r) => `${r.raw_name} (${r.framing})`).join(", ")}
+                Rivals also considered: {rivals.map((r) => `${r.raw_name} (${r.framing})`).join(", ")}
               </p>
             )}
           </dd>
@@ -198,7 +198,7 @@ export default async function SessionDetailPage({
       )}
 
       <section className="mb-8">
-        <h2 className="mb-2 text-sm font-semibold text-ink">Vendors named</h2>
+        <h2 className="mb-2 text-sm font-semibold text-ink">Vendors considered</h2>
         <div className="overflow-x-auto rounded-lg border border-border bg-surface">
           <table className="w-full min-w-[640px] border-collapse text-sm">
             <thead className="border-b border-border bg-bg/60">

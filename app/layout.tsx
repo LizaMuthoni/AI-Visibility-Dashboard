@@ -31,7 +31,7 @@ const plexMono = IBM_Plex_Mono({
 
 export const metadata: Metadata = {
   title: "AgentSq",
-  description: "Track how AI coding agents recommend vendors, what they read, and where your visibility is strongest or weakest.",
+  description: "Track which vendors AI coding agents install, what they read, and where your visibility is strongest or weakest.",
   icons: {
     icon: [
       { url: "/icons/favicon.svg", type: "image/svg+xml" },

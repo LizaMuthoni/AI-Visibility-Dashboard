@@ -94,7 +94,7 @@ export default function VisibilityBar({
             compact ? "w-24 text-[11px]" : "w-40 text-xs"
           }`}
         >
-          {pct(firstPct)} first · {pct(seenPct)} seen
+          {pct(firstPct)} installed · {pct(seenPct)} considered
         </div>
       )}
       {sovPct !== undefined && (

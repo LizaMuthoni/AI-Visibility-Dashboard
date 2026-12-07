@@ -146,10 +146,10 @@ export default async function CloudinaryVideoCaseStudyPage() {
               ) : (
                 <div className="mt-2 text-sm text-ink">
                   <p>
-                    Baseline: {pctSeen(latestRetest.baseline_brand_seen_pct) ? `${pctSeen(latestRetest.baseline_brand_seen_pct)} seen` : "—"}
+                    Baseline: {pctSeen(latestRetest.baseline_brand_seen_pct) ? `${pctSeen(latestRetest.baseline_brand_seen_pct)} considered` : "—"}
                   </p>
                   <p>
-                    Retest: {pctSeen(latestRetest.retest_brand_seen_pct) ? `${pctSeen(latestRetest.retest_brand_seen_pct)} seen` : "pending"}
+                    Retest: {pctSeen(latestRetest.retest_brand_seen_pct) ? `${pctSeen(latestRetest.retest_brand_seen_pct)} considered` : "pending"}
                   </p>
                   <p className="mt-1 font-medium">
                     Result: {latestRetest.result === "pending" ? "Waiting for the next run" : latestRetest.result.replace("_", " ")}
