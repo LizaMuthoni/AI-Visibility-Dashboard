@@ -13,7 +13,7 @@ import DataFreshness from "@/components/DataFreshness";
 import VisibilityRadar from "@/components/VisibilityRadar";
 import InlineFixCard from "@/components/InlineFixCard";
 import { OverviewBriefing } from "@/components/OverviewSections";
-import { ScoreboardInsights, DiagnosisInsights, InsightsSkeleton } from "@/components/OverviewInsightsBlocks";
+import { ScoreboardInsights, DiagnosisInsights, PlatformInsights, InsightsSkeleton } from "@/components/OverviewInsightsBlocks";
 import {
   getOverview,
   getVisibility,
@@ -214,6 +214,9 @@ export default async function OverviewPage({
           />
           <Suspense fallback={<InsightsSkeleton label="Working out why answers went elsewhere..." />}>
             <DiagnosisInsights category={category} group={group} brand={brand} />
+          </Suspense>
+          <Suspense fallback={<InsightsSkeleton label="Finding the sites to act on first..." />}>
+            <PlatformInsights category={category} group={group} brand={brand} />
           </Suspense>
         </section>
 
