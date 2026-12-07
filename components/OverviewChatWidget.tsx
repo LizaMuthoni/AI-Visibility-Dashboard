@@ -7,7 +7,7 @@ import ContextManagerChat from "./ContextManagerChat";
 const QUICK_TOPICS: { label: string; prompt: string }[] = [
   { label: "Overview", prompt: "Summarize this category's overall visibility and the key headline stats." },
   { label: "Agents", prompt: "Which AI coding agents have sessions here, and how do their recommendations differ?" },
-  { label: "Prompts", prompt: "What buyer questions are being asked, and which one is the brand losing?" },
+  { label: "Prompts", prompt: "Which developer prompts are being run, and which one is the brand losing?" },
   { label: "Competitors", prompt: "Which competitors are gaining ground, and how do they compare to the brand?" },
   { label: "Sources", prompt: "What sources/domains do agents cite most often when answering?" },
   { label: "Pages", prompt: "Which specific pages get read most by agents researching an answer?" },
