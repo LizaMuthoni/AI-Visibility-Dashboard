@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CheckCircle2 } from "lucide-react";
 import SiteFooter from "@/components/SiteFooter";
 
 // The app's own Request access form. Posts to /api/public/access-request, which
 // stores the request (Admin > Access requests) and emails the team; accounts
-// are still issued by the team.
+// are still issued by the team. "Get a sample report" on the website links
+// here with ?want=sample-report, which ticks the sample report box.
 
 type Field = "full_name" | "email" | "company" | "website" | "note";
 
@@ -27,6 +28,15 @@ export default function RequestAccessPage() {
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<Field, string>>>({});
   const [loading, setLoading] = useState(false);
   const [sentTo, setSentTo] = useState<string | null>(null);
+  const [sampleReport, setSampleReport] = useState(false);
+  const [wantsSample, setWantsSample] = useState(false);
+
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("want") === "sample-report") {
+      setSampleReport(true);
+      setWantsSample(true);
+    }
+  }, []);
 
   const set = (name: Field) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setValues((v) => ({ ...v, [name]: e.target.value }));
@@ -40,7 +50,12 @@ export default function RequestAccessPage() {
       const res = await fetch("/api/public/access-request", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...values, trap }),
+        // The API has no sample report field, so the choice travels at the start of the note.
+        body: JSON.stringify({
+          ...values,
+          note: sampleReport ? `Sample report requested.${values.note.trim() ? `\n\n${values.note}` : ""}` : values.note,
+          trap,
+        }),
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok || json?.ok === false) {
@@ -61,9 +76,17 @@ export default function RequestAccessPage() {
   return (
     <main className="site-theme">
       <div className="mx-auto flex max-w-xl flex-col px-6 py-16 md:py-24">
-        <span className="site-tag self-start">Request access</span>
+        <span className="site-tag self-start">{wantsSample ? "Get a sample report" : "Request access"}</span>
         <h1 className="mt-6 text-4xl font-extrabold leading-[1.05] tracking-[-0.03em] text-label md:text-5xl">
-          Request access to <span className="site-hl">AgentSq</span>
+          {wantsSample ? (
+            <>
+              Get your <span className="site-hl">sample report</span>
+            </>
+          ) : (
+            <>
+              Request access to <span className="site-hl">AgentSq</span>
+            </>
+          )}
         </h1>
         <p className="mt-4 text-base leading-relaxed text-muted">
           Tell us who you are and what you sell. A person reads every request and replies within 3 working days; once
@@ -119,6 +142,18 @@ export default function RequestAccessPage() {
               />
               {fieldErrors.note && <p className="mt-1.5 text-xs text-red-600">{fieldErrors.note}</p>}
             </div>
+            <label className="site-box flex cursor-pointer items-center gap-3 px-3 py-3">
+              <input
+                name="sample_report"
+                type="checkbox"
+                checked={sampleReport}
+                onChange={(e) => setSampleReport(e.target.checked)}
+                className="h-4 w-4"
+              />
+              <span className="site-mono text-[11px] text-caption">
+                Send me a sample report: builder prompts, three builds, one report
+              </span>
+            </label>
             {/* Honeypot: hidden from people, filled in by bots. */}
             <input
               name="trap"
