@@ -34,7 +34,7 @@ export default async function ContextManagerPage({
         title="Context Manager"
         meta={
           showAsk
-            ? "Ask questions about this category's AI-agent recommendation data - answers are grounded in the actual sessions ingested below."
+            ? "Ask questions about this category's AI-agent install data - answers are grounded in the actual sessions ingested below."
             : "What coding agents install when they choose for themselves, and how that changes with the tech stack of the company asking."
         }
       />

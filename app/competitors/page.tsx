@@ -1,3 +1,4 @@
+import { considered } from "@/lib/outcomes";
 import Link from "next/link";
 import PageHeader from "@/components/PageHeader";
 import AssistantEntry from "@/components/AssistantEntry";
@@ -53,7 +54,7 @@ export default async function CompetitorsPage({
     <div className="p-8">
       <PageHeader
         title="Competitors"
-        meta="Every entity that shows up in an answer, ranked by how often it's recommended first."
+        meta="Every entity that shows up in an answer, ranked by how often it's installed."
         right={<AssistantEntry category={category} returnPath={`/competitors?category=${category}`} topic="the competitor ranking" />}
       />
 
@@ -63,15 +64,15 @@ export default async function CompetitorsPage({
         <>
           <div className="mb-6 rounded-lg border border-border bg-surface p-4">
             <div className="mb-3 flex items-center justify-between gap-3">
-              <h2 className="text-sm font-semibold text-ink">Top entities by recommended-first rate</h2>
+              <h2 className="text-sm font-semibold text-ink">Top entities by installed rate</h2>
               <div className="flex items-center gap-4 text-[11px] text-muted">
                 <span className="flex items-center gap-1.5">
                   <span className="h-2 w-2 rounded-full" style={{ backgroundColor: "var(--k-accent)" }} />
-                  Recommended first
+                  Installed
                 </span>
                 <span className="flex items-center gap-1.5">
                   <span className="h-2 w-2 rounded-full" style={{ backgroundColor: "var(--k-chart-seen)" }} />
-                  Seen
+                  Considered
                 </span>
               </div>
             </div>
@@ -79,7 +80,7 @@ export default async function CompetitorsPage({
               data={visibility.slice(0, 8).map((e) => ({
                 name: e.name,
                 first: Math.round(e.first_pct * 100),
-                seen: Math.round(e.seen_pct * 100),
+                seen: Math.round(considered(e.seen_pct, e.first_pct) * 100),
                 isBrand: e.entity_id === overview?.brand_entity_id,
               }))}
             />
@@ -93,7 +94,7 @@ export default async function CompetitorsPage({
                 <TH>Visibility</TH>
                 <TH className="w-20 text-right">SOV %</TH>
                 <TH className="w-20 text-right">n first</TH>
-                <TH className="w-20 text-right">n seen</TH>
+                <TH className="w-20 text-right">n considered</TH>
               </TR>
             </THead>
             <TBody>
@@ -116,7 +117,7 @@ export default async function CompetitorsPage({
                     </TD>
                     <TD className="text-right tabular-nums">{pct(e.sov_pct)}</TD>
                     <TD className="text-right tabular-nums text-muted">{e.n_first}</TD>
-                    <TD className="text-right tabular-nums text-muted">{e.n_seen}</TD>
+                    <TD className="text-right tabular-nums text-muted">{considered(e.n_seen, e.n_first)}</TD>
                   </TR>
                 );
               })}
@@ -127,7 +128,7 @@ export default async function CompetitorsPage({
             <section className="mt-8">
               <h2 className="mb-1 text-sm font-semibold text-ink">Visibility by vertical</h2>
               <p className="mb-3 text-xs text-muted">
-                Recommended-first rate per entity, broken out by vertical/use case. Darker = recommended first more often.
+                Installed rate per entity, broken out by vertical/use case. Darker = installed more often.
               </p>
               <div className="overflow-x-auto rounded-lg border border-border bg-surface">
                 <table className="w-full border-collapse text-sm">
@@ -165,7 +166,7 @@ export default async function CompetitorsPage({
                             return (
                               <td key={v.slug} className="px-2 py-2">
                                 <div
-                                  title={`${verticalLabel.get(v.slug) ?? v.slug}: ${pct(fp)} recommended first`}
+                                  title={`${verticalLabel.get(v.slug) ?? v.slug}: ${pct(fp)} installed`}
                                   className="flex h-6 w-full items-center justify-center rounded-sm border border-border/70 text-[10px] tabular-nums text-ink/70"
                                   style={heatCellStyle(fp, isBrand)}
                                 >

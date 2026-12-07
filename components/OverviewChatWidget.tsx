@@ -12,7 +12,7 @@ const QUICK_TOPICS: { label: string; prompt: string }[] = [
   { label: "Sources", prompt: "What sources/domains do agents cite most often when answering?" },
   { label: "Pages", prompt: "Which specific pages get read most by agents researching an answer?" },
   { label: "Fix list", prompt: "What are the top prioritized fixes to improve visibility here?" },
-  { label: "Sessions", prompt: "Give me a few examples of recent sessions and what they recommended." },
+  { label: "Sessions", prompt: "Give me a few examples of recent sessions and what they installed." },
 ];
 
 /** Floating chatbox on the Overview page, grounded in every dashboard

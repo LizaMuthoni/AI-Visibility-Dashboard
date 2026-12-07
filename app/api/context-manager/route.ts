@@ -2,6 +2,7 @@
 // category's sessions/entities/metrics relevant to the user's question, then
 // asks an LLM to answer grounded in that context. Powers both the Context
 // Manager page and the Overview page's cross-section chatbox.
+import { considered } from "@/lib/outcomes";
 import { NextRequest, NextResponse } from "next/server";
 import { getCategory, getEntities, getSessionsForContext, getFixes } from "@/lib/queries";
 import { getOverview, getAgents, getVisibility, getSources } from "@/lib/metrics";
@@ -325,13 +326,13 @@ export async function POST(req: NextRequest) {
     `Tracked vendors: ${entities.map((e) => `${e.name}${e.role === "brand" ? " (your brand)" : ""}`).join(", ")}`,
     "",
     overview
-      ? `Overview: brand recommended first ${Math.round(overview.brand_first_pct * 100)}%, brand seen ${Math.round(overview.brand_seen_pct * 100)}%, ${overview.n_sessions} sessions across ${overview.n_questions} buyer questions, ${overview.n_sites_read} distinct sites read.`
+      ? `Overview: brand installed ${Math.round(overview.brand_first_pct * 100)}%, brand considered ${Math.round(considered(overview.brand_seen_pct, overview.brand_first_pct) * 100)}%, ${overview.n_sessions} sessions across ${overview.n_questions} buyer questions, ${overview.n_sites_read} distinct sites read.`
       : "",
     agentBreakdown.length > 0
       ? `Agents (Agents page): ${agentBreakdown.map((a) => `${a.agent}: ${a.count} sessions`).join(", ")}`
       : "",
     visibility.length > 0
-      ? `Competitors ranking (Competitors page, by share of voice): ${visibility.map((v) => `${v.name} (first ${Math.round(v.first_pct * 100)}%, seen ${Math.round(v.seen_pct * 100)}%)`).join(", ")}`
+      ? `Competitors ranking (Competitors page, by share of voice): ${visibility.map((v) => `${v.name} (installed ${Math.round(v.first_pct * 100)}%, considered ${Math.round(considered(v.seen_pct, v.first_pct) * 100)}%)`).join(", ")}`
       : "",
     topSources.length > 0
       ? `Top sources (Sources/Pages pages): ${topSources.map((s) => `${s.domain} (${Math.round(s.pct_sessions * 100)}% of sessions)`).join(", ")}`
@@ -366,11 +367,11 @@ ${contextBlock}`;
   // pulling up a chart, not just asking a question - see client feedback
   // item 2 ("run the fixes from the chat; bring up the graphs").
   const lowerMessage = message.toLowerCase();
-  const chartIntent = /\b(visibility|competitor|vendor|chart|graph|rank|compare|installed|recommended)\b/.test(lowerMessage);
+  const chartIntent = /\b(visibility|competitor|vendor|chart|graph|rank|compare|installed|considered|recommended)\b/.test(lowerMessage);
   const chart =
     chartIntent && visibilityFull.length > 0
       ? {
-          title: "Recommended-first rate by vendor",
+          title: "Installed rate by vendor",
           bars: visibilityFull.slice(0, 6).map((v) => ({
             label: v.name,
             value: Math.round(v.first_pct * 100),

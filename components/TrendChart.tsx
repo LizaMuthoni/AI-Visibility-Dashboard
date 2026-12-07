@@ -12,8 +12,8 @@ interface TrendChartProps {
 export default function TrendChart({ points }: TrendChartProps) {
   const data = points.map((p) => ({
     date: new Date(p.date).toLocaleDateString(undefined, { month: "short", day: "numeric" }),
-    "Recommended first": Math.round(p.firstPct * 100),
-    Seen: Math.round(p.seenPct * 100),
+    Installed: Math.round(p.firstPct * 100),
+    Considered: Math.round(p.seenPct * 100),
   }));
 
   return (
@@ -32,8 +32,8 @@ export default function TrendChart({ points }: TrendChartProps) {
             }}
             formatter={(value) => `${value}%`}
           />
-          <Line type="monotone" dataKey="Recommended first" stroke="var(--k-accent)" strokeWidth={2} dot={{ r: 3 }} />
-          <Line type="monotone" dataKey="Seen" stroke="var(--k-chart-neutral)" strokeWidth={2} dot={{ r: 3 }} />
+          <Line type="monotone" dataKey="Installed" stroke="var(--k-accent)" strokeWidth={2} dot={{ r: 3 }} />
+          <Line type="monotone" dataKey="Considered" stroke="var(--k-chart-neutral)" strokeWidth={2} dot={{ r: 3 }} />
         </LineChart>
       </ResponsiveContainer>
     </div>

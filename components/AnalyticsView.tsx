@@ -1,5 +1,6 @@
 "use client";
 
+import { considered } from "@/lib/outcomes";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Radar, Pin, X, Wrench, Layers } from "lucide-react";
@@ -185,8 +186,8 @@ export default function AnalyticsView({ category }: { category: string }) {
   const topVisibility = visibility.slice(0, 6);
   const visibilityChartData = topVisibility.map((e) => ({
     name: e.name.length > 14 ? `${e.name.slice(0, 13)}…` : e.name,
-    "Recommended first": Math.round(e.first_pct * 100),
-    Seen: Math.round(e.seen_pct * 100),
+    Installed: Math.round(e.first_pct * 100),
+    Considered: Math.round(considered(e.seen_pct, e.first_pct) * 100),
     isBrand: e.entity_id === overview.brand_entity_id,
   }));
   const agentChartData = agents.map((a) => ({ name: getAgentInfo(a.agent).label, value: a.count }));
@@ -227,15 +228,15 @@ export default function AnalyticsView({ category }: { category: string }) {
       </p>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatTile
-          label="Brand first-pick"
+          label="Brand installed"
           value={pct(overview.brand_first_pct)}
           accent
-          caption="How often the brand is the recommended, position-1 vendor across the sessions shown."
+          caption="How often the agent installs the brand across the sessions shown."
         />
         <StatTile
-          label="Brand seen"
-          value={pct(overview.brand_seen_pct)}
-          caption="How often the brand is named anywhere in the answer, at any position."
+          label="Brand considered"
+          value={pct(considered(overview.brand_seen_pct, overview.brand_first_pct))}
+          caption="How often the brand appears in the answer but something else is installed."
         />
         <StatTile
           label="Sessions analyzed"
@@ -262,7 +263,7 @@ export default function AnalyticsView({ category }: { category: string }) {
                 Visibility
               </div>
               <p className="mt-1 text-xs text-muted">
-                How often each vendor is recommended (first pick) vs. just mentioned (seen) across sessions.
+                How often each vendor is installed vs. considered across sessions.
               </p>
               {visibilityChartData.length === 0 ? (
                 <EmptyState title="No visibility data yet" />
@@ -288,8 +289,8 @@ export default function AnalyticsView({ category }: { category: string }) {
                         }}
                         formatter={(value) => `${value}%`}
                       />
-                      <Bar dataKey="Seen" fill="var(--k-chart-seen)" radius={[0, 4, 4, 0]} />
-                      <Bar dataKey="Recommended first" fill="var(--k-accent)" radius={[0, 4, 4, 0]} />
+                      <Bar dataKey="Considered" fill="var(--k-chart-seen)" radius={[0, 4, 4, 0]} />
+                      <Bar dataKey="Installed" fill="var(--k-accent)" radius={[0, 4, 4, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -367,7 +368,7 @@ export default function AnalyticsView({ category }: { category: string }) {
               />
             ) : (
               <TrendChart
-                points={snapshots.map((s) => ({ date: s.computed_at, firstPct: s.brand_first_pct, seenPct: s.brand_seen_pct }))}
+                points={snapshots.map((s) => ({ date: s.computed_at, firstPct: s.brand_first_pct, seenPct: considered(s.brand_seen_pct, s.brand_first_pct) }))}
               />
             )}
           </Collapsible>
@@ -416,7 +417,7 @@ export default function AnalyticsView({ category }: { category: string }) {
           >
             <p className="mb-2 flex items-center gap-1.5 text-xs text-muted">
               <Layers className="h-3.5 w-3.5" />
-              Brand's first-pick rate vs. the current leader, per vertical/use case.
+              Brand's installed rate vs. the current leader, per vertical/use case.
             </p>
             {verticalRadarData.length === 0 ? (
               <EmptyState title="No vertical data yet" />

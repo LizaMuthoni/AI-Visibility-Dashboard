@@ -18,7 +18,7 @@ const HOW_IT_WORKS = [
     step: "03",
     icon: FileSearch,
     title: "Capture every source & answer",
-    text: "Every search query, every page opened, and every vendor named is logged in order - not just the final answer.",
+    text: "Every search query, every page opened, and every vendor considered is logged in order - not just the final answer.",
   },
   {
     step: "04",
@@ -45,11 +45,11 @@ export default function MarketingHomePage() {
             AI coding agent visibility
           </div>
           <h1 className="mx-auto max-w-3xl text-4xl font-bold tracking-tight text-ink md:text-6xl">
-            See who AI coding agents recommend - and why
+            See what AI coding agents install - and why
           </h1>
           <p className="mx-auto mt-5 max-w-2xl text-lg text-muted">
             When a developer asks a coding agent what to use, something already decided the answer.
-            GEO Radarr measures that decision: every source read, every vendor named, and every
+            GEO Radarr measures that decision: every source read, every vendor considered, and every
             gap you can close.
           </p>
 

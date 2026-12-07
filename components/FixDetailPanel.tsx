@@ -98,7 +98,7 @@ function describeSide(label: string, side: RetestSide, scope: RetestScope | null
   const dates = `${new Date(side.measured_from).toLocaleDateString()}${side.measured_from.slice(0, 10) === side.measured_to.slice(0, 10) ? "" : `–${new Date(side.measured_to).toLocaleDateString()}`}`;
   const run = side.is_legacy ? "legacy sessions" : `run ${side.run_id.slice(0, 12)}`;
   const model = typeof side.config.model === "string" ? `, ${side.config.model}` : "";
-  const seen = scope ? `${formatSpread(scope.brand_seen)} seen · ` : "";
+  const seen = scope ? `${formatSpread(scope.brand_seen)} mentioned · ` : "";
   return `${label}: ${seen}${side.session_ids.length} sessions · ${run}${model} · ${dates}`;
 }
 type Owner = { id: string; name: string };
@@ -1175,7 +1175,7 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, readO
                             ? `${r.question_ids.length} question${r.question_ids.length === 1 ? "" : "s"} this fix affects`
                             : r.baseline
                               ? "All questions (none linked to this fix yet)"
-                              : `Baseline ${r.baseline_brand_seen_pct !== null ? `${(r.baseline_brand_seen_pct * 100).toFixed(1)}% seen` : "—"}${r.baseline_computed_at ? ` (${new Date(r.baseline_computed_at).toLocaleDateString()})` : ""}`}
+                              : `Baseline ${r.baseline_brand_seen_pct !== null ? `${(r.baseline_brand_seen_pct * 100).toFixed(1)}% mentioned` : "—"}${r.baseline_computed_at ? ` (${new Date(r.baseline_computed_at).toLocaleDateString()})` : ""}`}
                         </span>
                         <span
                           className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
@@ -1284,7 +1284,7 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, readO
                       ) : (
                         !r.comparison && (
                           <p className="mt-1 text-muted">
-                            Retest {r.retest_brand_seen_pct !== null ? `${(r.retest_brand_seen_pct * 100).toFixed(1)}% seen` : "—"}
+                            Retest {r.retest_brand_seen_pct !== null ? `${(r.retest_brand_seen_pct * 100).toFixed(1)}% mentioned` : "—"}
                             {r.retest_computed_at ? ` (${new Date(r.retest_computed_at).toLocaleDateString()})` : ""}
                           </p>
                         )

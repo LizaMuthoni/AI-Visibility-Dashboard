@@ -59,7 +59,7 @@ function MetricRows({ title, rows }: { title: string; rows: ScopeDelta[] }) {
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="border-b border-border text-muted">
-              <tr><th className="py-2 pr-4 font-medium">{title.includes("question") ? "Question" : "Vertical"}</th><th className="py-2 pr-4 font-medium">Brand seen (base to run)</th><th className="py-2 pr-4 font-medium">Delta</th><th className="py-2 pr-4 font-medium">First pick (base to run)</th><th className="py-2 font-medium">Delta</th></tr>
+              <tr><th className="py-2 pr-4 font-medium">{title.includes("question") ? "Question" : "Vertical"}</th><th className="py-2 pr-4 font-medium">Brand mentioned (base to run)</th><th className="py-2 pr-4 font-medium">Delta</th><th className="py-2 pr-4 font-medium">Installed (base to run)</th><th className="py-2 font-medium">Delta</th></tr>
             </thead>
             <tbody>
               {rows.map((row) => (
@@ -135,7 +135,7 @@ export default function RunsCompare({ category, runs }: { category: string; runs
             <h4 className="mb-2 text-xs font-semibold uppercase text-muted">Control set</h4>
             {result.comparison.control.available ? (
               <>
-                <p className="mb-3 text-xs text-ink">Brand seen {formatSpread(result.comparison.control.baseline!.brand_seen)} to {formatSpread(result.comparison.control.compared!.brand_seen)} ({formatDelta(result.comparison.control.brand_seen_delta)}) · first pick {formatSpread(result.comparison.control.baseline!.first_pick)} to {formatSpread(result.comparison.control.compared!.first_pick)} ({formatDelta(result.comparison.control.first_pick_delta)}) · {result.comparison.control.question_ids.length} questions</p>
+                <p className="mb-3 text-xs text-ink">Brand mentioned {formatSpread(result.comparison.control.baseline!.brand_seen)} to {formatSpread(result.comparison.control.compared!.brand_seen)} ({formatDelta(result.comparison.control.brand_seen_delta)}) · installed {formatSpread(result.comparison.control.baseline!.first_pick)} to {formatSpread(result.comparison.control.compared!.first_pick)} ({formatDelta(result.comparison.control.first_pick_delta)}) · {result.comparison.control.question_ids.length} questions</p>
                 <MetricRows title="Control questions" rows={result.comparison.control.questions} />
                 <div className="mt-4"><MetricRows title="Control verticals" rows={result.comparison.control.verticals} /></div>
               </>

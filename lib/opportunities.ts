@@ -213,7 +213,7 @@ export function generateFixCandidates(input: CandidateInput, now = new Date()): 
     });
   }
   const lost = (sid: string) => !outcome.get(sid)?.winnerIsBrand;
-  const winnerOf = (sid: string) => outcome.get(sid)?.winner ?? "(no recommendation)";
+  const winnerOf = (sid: string) => outcome.get(sid)?.winner ?? "(nothing installed)";
   const sessionById = new Map(sessions.map((s) => [s.session_id, s]));
   const questionsOf = (sids: Iterable<string>) =>
     [...new Set([...sids].map((sid) => sessionById.get(sid)?.question_id).filter((q): q is string => !!q))].sort();
@@ -280,14 +280,14 @@ export function generateFixCandidates(input: CandidateInput, now = new Date()): 
       id: `own_page_loses:${key}`,
       type: "own_page_loses",
       title: `Make ${key} win the read`,
-      action: `Agents open ${page.url} and then recommend someone else. Put ${brandName}'s answer to the buyer's question, the install command and a direct comparison with ${winners
-        .filter((w) => w.name !== "(no recommendation)")
+      action: `Agents open ${page.url} and then install someone else. Put ${brandName}'s answer to the buyer's question, the install command and a direct comparison with ${winners
+        .filter((w) => w.name !== "(nothing installed)")
         .slice(0, 2)
         .map((w) => w.name)
-        .join(" and ") || "the rivals agents pick"} in the first screen of the page.`,
+        .join(" and ") || "the rivals agents install"} in the first screen of the page.`,
       why: `Read in ${plural(page.sessions.size, "session")}; ${brandName} won ${won} and lost ${failed.length} (${winnersText(winners)}). The page is already being read, so a better page costs nothing to distribute.`,
       surface_tag: "yours",
-      uplift_estimate: `up to ${failed.length} of ${total} sessions (${Math.round((failed.length / total) * 100)}%) read this page and picked someone else`,
+      uplift_estimate: `up to ${failed.length} of ${total} sessions (${Math.round((failed.length / total) * 100)}%) read this page and installed someone else`,
       inScope: page.sessions,
       failed,
       evidence: { urls: [{ url: page.url, note: `Opened in ${plural(page.sessions.size, "session")}; ${brandName} won ${won}.` }], winners },
@@ -306,8 +306,8 @@ export function generateFixCandidates(input: CandidateInput, now = new Date()): 
       id: `rival_page_wins:${key}`,
       type: "rival_page_wins",
       title: `Give agents a ${brandName} answer to ${key}`,
-      action: `Agents read ${page.url} and pick ${owner.name} without opening any ${brandName} page. Publish a ${brandName} page that answers the same question - what it covers, how to install it, and how ${brandName} compares with ${owner.name} - and link it from the docs agents already reach.`,
-      why: `Read in ${plural(page.sessions.size, "session")}; in ${failed.length} of them the agent picked ${owner.name} and never opened a ${brandName} page.`,
+      action: `Agents read ${page.url} and install ${owner.name} without opening any ${brandName} page. Publish a ${brandName} page that answers the same question - what it covers, how to install it, and how ${brandName} compares with ${owner.name} - and link it from the docs agents already reach.`,
+      why: `Read in ${plural(page.sessions.size, "session")}; in ${failed.length} of them the agent installed ${owner.name} and never opened a ${brandName} page.`,
       surface_tag: "yours",
       uplift_estimate: `up to ${failed.length} of ${total} sessions (${Math.round((failed.length / total) * 100)}%) where ${brandName} was never read`,
       inScope: page.sessions,
@@ -342,11 +342,11 @@ export function generateFixCandidates(input: CandidateInput, now = new Date()): 
     add({
       id: `third_party_gap:${site}`,
       type: "third_party_gap",
-      title: `Get ${brandName} named on ${site}`,
+      title: `Get ${brandName} considered on ${site}`,
       action: (TAG_ACTION[surface] ?? ((s: string) => `Review what agents read on ${s} and get ${brandName} included where it fits.`))(site, tag?.label ?? null),
-      why: `Agents read ${site} in ${plural(readers.size, "session")} and didn't name ${brandName} at all in ${failed.length} of them (${winnersText(topCounts(failed.map(winnerOf), 3))}).`,
+      why: `Agents read ${site} in ${plural(readers.size, "session")} and didn't consider ${brandName} at all in ${failed.length} of them (${winnersText(topCounts(failed.map(winnerOf), 3))}).`,
       surface_tag: surface,
-      uplift_estimate: `up to ${failed.length} of ${total} sessions (${Math.round((failed.length / total) * 100)}%) read ${site} and never named ${brandName}`,
+      uplift_estimate: `up to ${failed.length} of ${total} sessions (${Math.round((failed.length / total) * 100)}%) read ${site} and never considered ${brandName}`,
       inScope: readers,
       failed,
       evidence: { urls: pages, winners: topCounts(failed.map(winnerOf)) },
@@ -377,10 +377,10 @@ export function generateFixCandidates(input: CandidateInput, now = new Date()): 
         id: `missing_from_vertical:${vertical}`,
         type: "missing_from_vertical",
         title: `Get ${brandName} into ${name} research`,
-        action: `In ${name}, agents neither read a ${brandName} page nor name ${brandName}. Publish or retitle a ${brandName} page for this use case so it answers the searches agents run${
+        action: `In ${name}, agents neither read a ${brandName} page nor consider ${brandName}. Publish or retitle a ${brandName} page for this use case so it answers the searches agents run${
           searches.length > 0 ? ` (for example "${searches[0].query}")` : ""
         }, and make sure the rival comparison pages agents read here include ${brandName}.`,
-        why: `${unseen.length} of ${plural(inVertical.size, `${name} session`)} never read or named ${brandName} (${winnersText(topCounts(unseen.map(winnerOf), 3))}).`,
+        why: `${unseen.length} of ${plural(inVertical.size, `${name} session`)} never read or considered ${brandName} (${winnersText(topCounts(unseen.map(winnerOf), 3))}).`,
         surface_tag: "yours",
         uplift_estimate: `up to ${unseen.length} of ${total} sessions (${Math.round((unseen.length / total) * 100)}%) in ${name}`,
         inScope: inVertical,
@@ -401,15 +401,15 @@ export function generateFixCandidates(input: CandidateInput, now = new Date()): 
       add({
         id: `named_not_picked:${vertical}`,
         type: "named_not_picked",
-        title: `Turn ${brandName}'s ${name} mentions into picks`,
-        action: `Agents in ${name} name ${brandName} but pick someone else. Answer the reasons they give${
+        title: `Turn ${brandName}'s ${name} considerations into installs`,
+        action: `Agents in ${name} consider ${brandName} but install someone else. Answer the reasons they give${
           reasons.length > 0 ? ` (for example "${reasons[0]}")` : ""
         } on the pages they read, with evidence: pricing, limits, a runnable example and a comparison.`,
-        why: `${brandName} was named but not picked in ${notPicked.length} of ${plural(inVertical.size, `${name} session`)}${
+        why: `${brandName} was considered but not installed in ${notPicked.length} of ${plural(inVertical.size, `${name} session`)}${
           negative > 0 ? `, ${negative} of them as a warning` : ""
         } (${winnersText(topCounts(notPicked.map(winnerOf), 3))}).`,
         surface_tag: "yours",
-        uplift_estimate: `up to ${notPicked.length} of ${total} sessions (${Math.round((notPicked.length / total) * 100)}%) in ${name} already name ${brandName}`,
+        uplift_estimate: `up to ${notPicked.length} of ${total} sessions (${Math.round((notPicked.length / total) * 100)}%) in ${name} already consider ${brandName}`,
         inScope: inVertical,
         failed: notPicked,
         vertical,
@@ -440,12 +440,12 @@ export function generateFixCandidates(input: CandidateInput, now = new Date()): 
       id: "setup_failed:all",
       type: "setup_failed",
       title: `Fix the steps where ${brandName}'s setup fails`,
-      action: `Agents pick ${brandName} and then fail to install, configure or finish the task. Fix the quick start and SDK docs at the step that fails${
+      action: `Agents choose to install ${brandName} and then fail to install, configure or finish the task. Fix the quick start and SDK docs at the step that fails${
         reasons.length > 0 ? ` (for example "${reasons[0]}")` : ""
       }, and add a runnable example that completes the task.`,
-      why: `${setupFailed.length} of ${plural(measured.length, "measured session")} that picked ${brandName} didn't finish the setup.`,
+      why: `${setupFailed.length} of ${plural(measured.length, "measured session")} that chose to install ${brandName} didn't finish the setup.`,
       surface_tag: "yours",
-      uplift_estimate: `${setupFailed.length} of ${total} sessions (${Math.round((setupFailed.length / total) * 100)}%) won the pick but lost the install`,
+      uplift_estimate: `${setupFailed.length} of ${total} sessions (${Math.round((setupFailed.length / total) * 100)}%) chose the install but didn't finish it`,
       inScope: new Set(measured.map((s) => s.session_id)),
       failed: setupFailed.map((s) => s.session_id),
       evidence: { urls: [], winners: [], reasons },

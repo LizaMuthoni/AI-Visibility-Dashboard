@@ -278,7 +278,7 @@ export default function ContextManagerHarness({
 
   function handleProposeStack() {
     setPendingPrompt(
-      "Propose a recommended tech stack for this category: for each vertical/use case, which vendor would you pick based on the visibility and session data, and why? Keep it concise."
+      "Propose a tech stack to install for this category: for each vertical/use case, which vendor would you install based on the visibility and session data, and why? Keep it concise."
     );
   }
 

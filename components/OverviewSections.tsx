@@ -1,3 +1,4 @@
+import { considered } from "@/lib/outcomes";
 import Link from "next/link";
 import { ArrowRight, Siren, CheckCircle2, Swords, Wrench } from "lucide-react";
 import TagChip from "@/components/TagChip";
@@ -30,7 +31,7 @@ function verdictFor(first: number, seen: number, brand: string, noun: string): {
   if (first >= 0.5) return { headline: `${noun[0].toUpperCase() + noun.slice(1)} install ${brand} more often than not.`, tone: "good" };
   if (first >= 0.25) return { headline: `${noun[0].toUpperCase() + noun.slice(1)} know ${brand}, but install it in only ${pct(first)} of answers.`, tone: "mixed" };
   if (seen >= 0.5) return { headline: `${noun[0].toUpperCase() + noun.slice(1)} find ${brand}, but rarely install it.`, tone: "mixed" };
-  return { headline: `${noun[0].toUpperCase() + noun.slice(1)} rarely name ${brand} yet. That is the gap to close.`, tone: "bad" };
+  return { headline: `${noun[0].toUpperCase() + noun.slice(1)} rarely consider ${brand} yet. That is the gap to close.`, tone: "bad" };
 }
 
 export function OverviewBriefing(p: BriefingProps) {
@@ -47,9 +48,9 @@ export function OverviewBriefing(p: BriefingProps) {
         </h2>
         <p className="mt-3 max-w-3xl text-sm leading-relaxed text-ink">
           We put {p.questions} real buying questions to {p.noun} across {p.verticals} scenarios ({p.sessions} answers in total) and
-          recorded who each one recommended. {p.brand} was named in <strong>{pct(p.seenPct)}</strong> of the answers and
-          recommended first in <strong>{pct(p.firstPct)}</strong>.
-          {p.topRival ? ` ${p.topRival.name} is recommended first most often (${pct(p.topRival.firstPct)}).` : ""} Below you will find where you
+          recorded what each one installed. {p.brand} was installed in <strong>{pct(p.firstPct)}</strong> of the answers and
+          considered but not installed in <strong>{pct(considered(p.seenPct, p.firstPct))}</strong>.
+          {p.topRival ? ` ${p.topRival.name} is installed most often (${pct(p.topRival.firstPct)}).` : ""} Below you will find where you
           are winning, where you are losing and to whom, what the agents actually read, and the fixes most likely to change the next answer.
         </p>
 
@@ -144,12 +145,12 @@ export function ResultSplit({ first, behind, none, accentColor }: { first: numbe
   const seg = (n: number) => `${(n / total) * 100}%`;
   const items = [
     { label: "Installed", n: first, text: "The product the agent chose to install.", style: { background: accentColor } },
-    { label: "Named, but behind", n: behind, text: "Mentioned lower in the answer, or as an alternative.", className: "bg-warning" },
-    { label: "Not named", n: none, text: "The answer never mentions you.", className: "bg-rival" },
+    { label: "Considered", n: behind, text: "Mentioned lower in the answer or as an alternative, not installed.", className: "bg-warning" },
+    { label: "Not considered", n: none, text: "The answer never mentions you.", className: "bg-rival" },
   ];
   return (
     <div>
-      <div className="flex h-3 w-full overflow-hidden rounded-full bg-bg" role="img" aria-label={`Installed ${first}, named but behind ${behind}, not named ${none}`}>
+      <div className="flex h-3 w-full overflow-hidden rounded-full bg-bg" role="img" aria-label={`Installed ${first}, considered ${behind}, not considered ${none}`}>
         {items.map((i) => (
           <div key={i.label} className={`h-full ${i.className ?? ""}`} style={{ width: seg(i.n), ...(i.style ?? {}) }} />
         ))}
@@ -188,8 +189,8 @@ export function AgentScorecard({ rows, noun }: { rows: ScoreRow[]; noun: string 
           <tr>
             <th className="px-3 py-2 font-medium">{noun === "coding agents" ? "Coding agent" : "AI model"}</th>
             <th className="px-3 py-2 text-right font-medium">Answers</th>
-            <th className="px-3 py-2 text-right font-medium">Picks you first</th>
-            <th className="px-3 py-2 text-right font-medium">Names you</th>
+            <th className="px-3 py-2 text-right font-medium">Installs you</th>
+            <th className="px-3 py-2 text-right font-medium">Considers you</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-border bg-surface">
@@ -210,7 +211,7 @@ export function AgentScorecard({ rows, noun }: { rows: ScoreRow[]; noun: string 
                     {pct(r.first / r.sessions)} <span className="text-muted">({r.first})</span>
                   </td>
                   <td className="px-3 py-2 text-right tabular-nums text-ink">
-                    {pct(r.seen / r.sessions)} <span className="text-muted">({r.seen})</span>
+                    {pct(considered(r.seen, r.first) / r.sessions)} <span className="text-muted">({considered(r.seen, r.first)})</span>
                   </td>
                 </>
               )}
@@ -228,7 +229,7 @@ export function AgentScorecard({ rows, noun }: { rows: ScoreRow[]; noun: string 
 export function WhyNotPicked({ insights, brand, category }: { insights: OverviewInsights; brand: string; category: string }) {
   const lost = insights.lostSessions;
   if (lost === 0) {
-    return <p className="text-sm text-muted">Every answer in this group picked {brand} first. There is nothing to diagnose yet.</p>;
+    return <p className="text-sm text-muted">Every answer in this group installed {brand}. There is nothing to diagnose yet.</p>;
   }
   const notNamedShare = insights.notNamed / lost;
   const siteShare = insights.ownSiteOpenedInLost / lost;
@@ -238,8 +239,8 @@ export function WhyNotPicked({ insights, brand, category }: { insights: Overview
   const diagnosis: string[] = [];
   diagnosis.push(
     notNamedShare >= 0.5
-      ? `In ${insights.notNamed} of ${lost} answers where ${brand} was not picked first, it was not named at all. That is a discoverability problem: the agent never came across a reason to include you.`
-      : `In ${insights.namedBehind} of ${lost} answers where ${brand} was not picked first, it was named but ranked behind another vendor. That is a persuasion problem: the agent knew you and still preferred someone else.`
+      ? `In ${insights.notNamed} of ${lost} answers where ${brand} was not installed, it was not considered at all. That is a discoverability problem: the agent never came across a reason to include you.`
+      : `In ${insights.namedBehind} of ${lost} answers where ${brand} was not installed, it was considered but ranked behind another vendor. That is a persuasion problem: the agent knew you and still preferred someone else.`
   );
   diagnosis.push(
     siteShare < 0.3
@@ -263,8 +264,8 @@ export function WhyNotPicked({ insights, brand, category }: { insights: Overview
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <div className="rounded-lg border border-border bg-surface p-4">
-          <h3 className="text-sm font-semibold text-ink">Who is picked instead</h3>
-          <p className="mt-0.5 text-[11px] text-muted">Number-one pick in the {lost} answers where {brand} was not first.</p>
+          <h3 className="text-sm font-semibold text-ink">Who is installed instead</h3>
+          <p className="mt-0.5 text-[11px] text-muted">What the agent installed in the {lost} answers where {brand} was not installed.</p>
           <ul className="mt-3 space-y-2">
             {insights.rivalsPicked.map((r) => (
               <li key={r.name}>
@@ -301,7 +302,7 @@ export function WhyNotPicked({ insights, brand, category }: { insights: Overview
       {insights.lost.length > 0 && (
         <div className="rounded-lg border border-border bg-surface">
           <div className="border-b border-border px-4 py-3">
-            <h3 className="text-sm font-semibold text-ink">Questions where you were not picked</h3>
+            <h3 className="text-sm font-semibold text-ink">Questions where you were not installed</h3>
             <p className="mt-0.5 text-[11px] text-muted">Open one to see the agent&apos;s plan, the pages it read and why it chose the winner.</p>
           </div>
           <ul className="divide-y divide-border">
@@ -311,8 +312,8 @@ export function WhyNotPicked({ insights, brand, category }: { insights: Overview
                   <div className="min-w-0">
                     <div className="line-clamp-2 text-xs font-medium text-ink">{l.question}</div>
                     <div className="mt-0.5 text-[11px] text-muted">
-                      {l.agentLabel} · {l.winner ? `picked ${l.winner}` : "no clear pick"} ·{" "}
-                      {l.brandPosition ? `${brand} came ${l.brandPosition === 1 ? "first, not recommended" : `#${l.brandPosition}`}` : `${brand} not named`}
+                      {l.agentLabel} · {l.winner ? `installed ${l.winner}` : "nothing installed"} ·{" "}
+                      {l.brandPosition ? `${brand} considered ${l.brandPosition === 1 ? "first, not installed" : `at #${l.brandPosition}`}` : `${brand} not considered`}
                     </div>
                   </div>
                   <ArrowRight size={14} className="mt-0.5 shrink-0 text-muted" />

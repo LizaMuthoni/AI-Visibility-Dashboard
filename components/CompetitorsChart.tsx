@@ -11,8 +11,8 @@ interface CompetitorsChartProps {
 export default function CompetitorsChart({ data }: CompetitorsChartProps) {
   const chartData = data.map((d) => ({
     name: d.name.length > 16 ? `${d.name.slice(0, 15)}…` : d.name,
-    "Recommended first": d.first,
-    Seen: d.seen,
+    Installed: d.first,
+    Considered: d.seen,
     isBrand: d.isBrand,
   }));
 
@@ -32,8 +32,8 @@ export default function CompetitorsChart({ data }: CompetitorsChartProps) {
             }}
             formatter={(value) => `${value}%`}
           />
-          <Bar dataKey="Seen" fill="var(--k-chart-seen)" radius={[0, 4, 4, 0]} />
-          <Bar dataKey="Recommended first" radius={[0, 4, 4, 0]}>
+          <Bar dataKey="Considered" fill="var(--k-chart-seen)" radius={[0, 4, 4, 0]} />
+          <Bar dataKey="Installed" radius={[0, 4, 4, 0]}>
             {chartData.map((d, i) => (
               <Cell key={i} fill={d.isBrand ? "var(--k-accent)" : "var(--k-chart-neutral)"} />
             ))}

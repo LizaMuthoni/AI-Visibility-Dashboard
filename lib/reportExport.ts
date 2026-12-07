@@ -1,6 +1,7 @@
 // Shared report-building logic for the "export a report" command-center
 // feature (CSV download, PDF download, and Google Sheets export) - one
 // source of truth for report content so all three formats stay in sync.
+import { considered } from "./outcomes";
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 import { getOverview, getVisibility, getSources } from "./metrics";
 import { getFixes, getSessionsList } from "./queries";
@@ -35,12 +36,12 @@ export function buildReportRows(data: ReportData): (string | number)[][] {
   const rows: (string | number)[][] = [];
 
   rows.push(["Overview"]);
-  rows.push(["Brand", "Recommended first %", "Seen %", "Sessions", "Buyer questions", "Sites read"]);
+  rows.push(["Brand", "Installed %", "Considered %", "Sessions", "Buyer questions", "Sites read"]);
   if (overview) {
     rows.push([
       overview.brand_name,
       Math.round(overview.brand_first_pct * 100),
-      Math.round(overview.brand_seen_pct * 100),
+      Math.round(considered(overview.brand_seen_pct, overview.brand_first_pct) * 100),
       overview.n_sessions,
       overview.n_questions,
       overview.n_sites_read,
@@ -49,9 +50,9 @@ export function buildReportRows(data: ReportData): (string | number)[][] {
   rows.push([]);
 
   rows.push(["Visibility by vendor"]);
-  rows.push(["Vendor", "Role", "Recommended first %", "Seen %", "SOV %"]);
+  rows.push(["Vendor", "Role", "Installed %", "Considered %", "SOV %"]);
   for (const v of visibility) {
-    rows.push([v.name, v.role, Math.round(v.first_pct * 100), Math.round(v.seen_pct * 100), Math.round(v.sov_pct * 100)]);
+    rows.push([v.name, v.role, Math.round(v.first_pct * 100), Math.round(considered(v.seen_pct, v.first_pct) * 100), Math.round(v.sov_pct * 100)]);
   }
   rows.push([]);
 
@@ -70,7 +71,7 @@ export function buildReportRows(data: ReportData): (string | number)[][] {
   rows.push([]);
 
   rows.push(["Test results"]);
-  rows.push(["Session", "Vertical", "Agent", "Asked at", "Prompt", "Recommended first", "Brand position", "Sources read"]);
+  rows.push(["Session", "Vertical", "Agent", "Asked at", "Prompt", "Installed", "Brand position", "Sources read"]);
   for (const s of sessions) {
     rows.push([
       s.session_id,
@@ -79,7 +80,7 @@ export function buildReportRows(data: ReportData): (string | number)[][] {
       s.asked_at,
       s.prompt.slice(0, 160),
       s.winner ?? "-",
-      s.brand_position ?? "not seen",
+      s.brand_position ?? "not considered",
       s.n_sources,
     ]);
   }

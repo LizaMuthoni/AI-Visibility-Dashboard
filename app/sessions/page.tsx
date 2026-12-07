@@ -52,13 +52,13 @@ export default async function SessionsPage({
         <section className="mb-6">
           <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted">
             <Layers className="h-3.5 w-3.5" />
-            Recommended stack by vertical
+            Installed stack by vertical
           </div>
           <div className="flex flex-wrap gap-2">
             {techStack.map((t) => (
               <div
                 key={t.vertical}
-                title={`${t.label}: ${t.vendor} (${pct(t.first_pct)} recommended first, ${t.n_sessions} sessions)`}
+                title={`${t.label}: ${t.vendor} (${pct(t.first_pct)} installed, ${t.n_sessions} sessions)`}
                 className="rounded-lg border border-border bg-surface px-3 py-2"
               >
                 <div className="text-[11px] text-muted">{t.label}</div>
@@ -85,7 +85,7 @@ export default async function SessionsPage({
               <TH>Prompt</TH>
               <TH className="w-28">Agent</TH>
               <TH className="w-32">Runner</TH>
-              <TH className="w-36">Recommended first</TH>
+              <TH className="w-36">Installed</TH>
               <TH className="w-28">Brand position</TH>
               <TH className="w-20 text-right">Sources</TH>
             </TR>
