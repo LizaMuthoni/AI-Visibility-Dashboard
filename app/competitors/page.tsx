@@ -1,3 +1,4 @@
+import { considered } from "@/lib/outcomes";
 import Link from "next/link";
 import PageHeader from "@/components/PageHeader";
 import AssistantEntry from "@/components/AssistantEntry";
@@ -79,7 +80,7 @@ export default async function CompetitorsPage({
               data={visibility.slice(0, 8).map((e) => ({
                 name: e.name,
                 first: Math.round(e.first_pct * 100),
-                seen: Math.round(e.seen_pct * 100),
+                seen: Math.round(considered(e.seen_pct, e.first_pct) * 100),
                 isBrand: e.entity_id === overview?.brand_entity_id,
               }))}
             />
@@ -116,7 +117,7 @@ export default async function CompetitorsPage({
                     </TD>
                     <TD className="text-right tabular-nums">{pct(e.sov_pct)}</TD>
                     <TD className="text-right tabular-nums text-muted">{e.n_first}</TD>
-                    <TD className="text-right tabular-nums text-muted">{e.n_seen}</TD>
+                    <TD className="text-right tabular-nums text-muted">{considered(e.n_seen, e.n_first)}</TD>
                   </TR>
                 );
               })}

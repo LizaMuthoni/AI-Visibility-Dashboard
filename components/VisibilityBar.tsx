@@ -1,3 +1,4 @@
+import { considered } from "@/lib/outcomes";
 import Link from "next/link";
 import BrandLogo from "./BrandLogo";
 
@@ -94,7 +95,7 @@ export default function VisibilityBar({
             compact ? "w-24 text-[11px]" : "w-40 text-xs"
           }`}
         >
-          {pct(firstPct)} installed · {pct(seenPct)} considered
+          {pct(firstPct)} installed · {pct(considered(seenPct, firstPct))} considered
         </div>
       )}
       {sovPct !== undefined && (

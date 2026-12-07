@@ -1,5 +1,6 @@
 "use client";
 
+import { considered } from "@/lib/outcomes";
 import { Fragment, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { TableContainer, THead, TBody, TR, TH, TD } from "@/components/Table";
@@ -29,7 +30,7 @@ type Measure = "installed" | "considered";
 
 const MEASURES: { id: Measure; label: string; explain: (brand: string) => string }[] = [
   { id: "installed", label: "Installed", explain: (b) => `Share of sessions where the agent, choosing for itself, installs ${b}.` },
-  { id: "considered", label: "Considered", explain: (b) => `Share of sessions where the agent mentions ${b} at all.` },
+  { id: "considered", label: "Considered", explain: (b) => `Share of sessions where the agent mentions ${b} but installs something else.` },
 ];
 
 type View = "stack" | GroupBy;
@@ -48,7 +49,7 @@ interface Shown {
 
 function fromProfile(cell: ProfileCell | undefined, measure: Measure): Shown | null {
   if (!cell) return null;
-  return { n_sessions: cell.n_sessions, enough: cell.enough, rate: measure === "installed" ? cell.brand_first_pct : cell.brand_seen_pct };
+  return { n_sessions: cell.n_sessions, enough: cell.enough, rate: measure === "installed" ? cell.brand_first_pct : considered(cell.brand_seen_pct, cell.brand_first_pct) };
 }
 
 function fromGroup(cell: PooledCell | undefined, measure: Measure): Shown | null {
@@ -60,7 +61,7 @@ function baseRate(base: ProfileCell | GroupRates | null | undefined, measure: Me
   if (!base) return null;
   if ("n_sessions" in base) {
     if (!base.enough) return null;
-    return measure === "installed" ? base.brand_first_pct : base.brand_seen_pct;
+    return measure === "installed" ? base.brand_first_pct : considered(base.brand_seen_pct, base.brand_first_pct);
   }
   return measure === "installed" ? base.installed_pct : base.considered_pct;
 }
@@ -186,7 +187,7 @@ export default function StackProfilesView({
           {ran.length === 0
             ? `No stack-profile runs for ${brand} yet`
             : flaggedLosses.length > 0
-              ? `${brand} is installed less in ${flaggedLosses.length} of ${ran.length} tech stacks`
+              ? `${brand} is ${measure === "installed" ? "installed" : "considered"} less in ${flaggedLosses.length} of ${ran.length} tech stacks`
               : `${brand} holds steady across the ${ran.length} tech stacks run so far`}
         </h2>
         <p className="mt-1 text-sm text-muted">

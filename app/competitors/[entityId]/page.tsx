@@ -1,3 +1,4 @@
+import { considered } from "@/lib/outcomes";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
@@ -81,7 +82,7 @@ export default async function CompetitorDetailPage({
         </div>
         <div className="rounded-lg border border-border bg-surface p-4">
           <div className="text-xs font-medium uppercase tracking-wide text-muted">Considered %</div>
-          <div className="mt-2 text-2xl font-semibold text-ink">{pct(stats?.seen_pct ?? 0)}</div>
+          <div className="mt-2 text-2xl font-semibold text-ink">{pct(considered(stats?.seen_pct ?? 0, stats?.first_pct ?? 0))}</div>
         </div>
         <div className="rounded-lg border border-border bg-surface p-4">
           <div className="text-xs font-medium uppercase tracking-wide text-muted">SOV %</div>

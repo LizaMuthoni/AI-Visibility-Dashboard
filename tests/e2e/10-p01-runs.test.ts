@@ -90,7 +90,9 @@ test("A1 baseline on main matches this branch; one legacy run plus committed run
   });
   assert.ok(baseline.overview, "main produced an overview metric");
   assert.deepEqual(branch.overview, baseline.overview, "overall visibility / first-pick rate differ from main");
-  assert.deepEqual(branch.visibility_by_vertical, baseline.visibility_by_vertical, "per-vertical scores differ from main");
+  // Scores only: the per-vertical label is display text and may be reworded.
+  const scores = (rows: unknown) => (rows as Array<Record<string, unknown>> | null)?.map(({ label: _label, ...rest }) => rest) ?? null;
+  assert.deepEqual(scores(branch.visibility_by_vertical), scores(baseline.visibility_by_vertical), "per-vertical scores differ from main");
   assert.equal(first.legacy_runs, 1, "exactly one legacy run for the category");
   // Committed sessions from real runs keep their run ids; only sessions
   // without one go into the legacy run.

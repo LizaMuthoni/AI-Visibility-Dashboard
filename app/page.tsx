@@ -138,7 +138,7 @@ export default async function HomePage() {
               <p className="site-mono mt-3 text-center text-[10px] leading-relaxed text-caption">
                 Sample study{overview ? ` · ${overview.n_sessions} sessions` : ""}
                 <br />
-                Closer to the centre = considered more often · bigger dot = installed more often
+                Closer to the centre = mentioned more often (installed or considered) · bigger dot = installed more often
               </p>
             </div>
           )}

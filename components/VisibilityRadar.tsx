@@ -1,5 +1,6 @@
 "use client";
 
+import { considered } from "@/lib/outcomes";
 import { useState } from "react";
 
 export interface VisibilityRadarRow {
@@ -73,7 +74,7 @@ export default function VisibilityRadar({ rows, labelTop = 7 }: { rows: Visibili
         style={{ "--d": `${round1(delay)}s` } as React.CSSProperties}
         tabIndex={0}
         role="button"
-        aria-label={`${r.name}: ${Math.round(r.first)}% installed, ${Math.round(r.seen)}% considered`}
+        aria-label={`${r.name}: ${Math.round(r.first)}% installed, ${Math.round(considered(r.seen, r.first))}% considered`}
         onClick={() => setPinned((p) => (p === r.entityId ? null : r.entityId))}
         onKeyDown={(e) => {
           if (e.key === "Enter" || e.key === " ") {
@@ -99,7 +100,7 @@ export default function VisibilityRadar({ rows, labelTop = 7 }: { rows: Visibili
       className="gr-radar mx-auto block h-auto w-full max-w-[420px]"
       viewBox="-30 -10 460 420"
       role="img"
-      aria-label="Visibility radar: distance from centre shows how often each brand is considered, dot size shows installed share"
+      aria-label="Visibility radar: distance from centre shows how often each brand is mentioned (installed or considered), dot size shows installed share"
     >
       <circle className="gr-disc" cx={cx} cy={cy} r={R} />
       <circle className="gr-ring" cx={cx} cy={cy} r={R} />

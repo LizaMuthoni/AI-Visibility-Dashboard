@@ -59,7 +59,7 @@ function buildSections(brand: string): DocSection[] {
       see: [
         "Session: one question, asked one way, to one agent. It holds the answer, the vendors considered and every page read.",
         "Installed: the product the agent chose to install, in position one of its plan.",
-        "Considered: the brand appears anywhere in the answer.",
+        "Considered: the brand appears in the answer, but the agent installs something else.",
         "Share of voice: your share of all first-place recommendations.",
         "Fix: a specific change, with evidence, that should move you up.",
         "Retest: run the same questions again after a change.",
@@ -190,7 +190,7 @@ function buildSections(brand: string): DocSection[] {
       title: "Context Manager: what agents install, stack by stack",
       lead: "Whether coding agents install you for teams on AWS, Azure, Windows or Macs, and a chat that answers from your sessions.",
       paragraphs: [
-        "Stack profiles, the first tab, runs your buyer questions inside common company setups: the cloud, the devices and the tools already in use. The agent chooses the products for the build itself, with no person in the loop. Installed shows how often it chose you; Considered shows how often it mentioned you at all. Compare each tech stack, or group them by cloud or by devices, against runs with no setup.",
+        "Stack profiles, the first tab, runs your buyer questions inside common company setups: the cloud, the devices and the tools already in use. The agent chooses the products for the build itself, with no person in the loop. Installed shows how often it chose you; Considered shows how often it mentioned you but installed something else. Compare each tech stack, or group them by cloud or by devices, against runs with no setup.",
         "Ask the data, the second tab, reads the sessions, mentions and sources behind your numbers and answers questions about them. It cites the sessions it used, so you can open the evidence. The answer follows the group you have selected.",
         "Its empty state shows a visibility radar. Click any vendor on it to ask about them. Each button below sends a ready-made question.",
       ],
