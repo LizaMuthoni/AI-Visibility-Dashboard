@@ -51,6 +51,14 @@ try {
 } catch (e) {}
 `;
 
+// Apollo website visitor tracker (AN-01, requested by Andy on 6 Dec), on both the website and the app.
+const APOLLO_TRACKER_SCRIPT = `
+function initApollo(){var n=Math.random().toString(36).substring(7),o=document.createElement("script");
+o.src="https://assets.apollo.io/micro/website-tracker/tracker.iife.js?nocache="+n,o.async=!0,o.defer=!0,
+o.onload=function(){window.trackingFunctions.onLoad({appId:"6abcd645520f200018e67e6e"})},
+document.head.appendChild(o)}initApollo();
+`;
+
 export default async function RootLayout({
   children,
 }: Readonly<{
@@ -63,6 +71,9 @@ export default async function RootLayout({
       <body>
         <Script id="theme-init" strategy="beforeInteractive">
           {THEME_INIT_SCRIPT}
+        </Script>
+        <Script id="apollo-tracker" strategy="afterInteractive">
+          {APOLLO_TRACKER_SCRIPT}
         </Script>
         <div className="flex h-screen w-screen flex-col overflow-hidden bg-bg text-ink">
           <Suspense fallback={<div className="min-h-0 flex-1 bg-bg" />}>
