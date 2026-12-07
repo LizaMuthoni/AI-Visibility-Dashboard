@@ -23,6 +23,19 @@ export function allowedOrigin(origin: string | null, configured?: string | null)
   return null;
 }
 
+/** Whether a form post may be handled: no Origin (not a browser), the app's
+ *  own pages (Origin on the request's Host, e.g. app/request-access), or an
+ *  allowed site. */
+export function acceptsOrigin(origin: string | null, host: string | null, configured?: string | null): boolean {
+  if (!origin) return true;
+  if (allowedOrigin(origin, configured)) return true;
+  try {
+    return !!host && new URL(origin).host === host;
+  } catch {
+    return false;
+  }
+}
+
 export function corsHeaders(origin: string | null, configured?: string | null): Record<string, string> {
   const allowed = allowedOrigin(origin, configured);
   return {
