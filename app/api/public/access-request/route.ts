@@ -1,15 +1,15 @@
-// POST /api/public/access-request - the marketing website's Request access
-// form (J-05, used by J-04). Takes JSON ({full_name, email, company, website,
-// note, trap}) and answers like the study form ({ok: true} or {ok: false,
-// error, fields}).
+// POST /api/public/access-request - the Request access form, on the app's own
+// /request-access page and on the marketing website (J-05, used by J-04).
+// Takes JSON ({full_name, email, company, website, note, trap}) and answers
+// like the study form ({ok: true} or {ok: false, error, fields}).
 //
-// Handled the same way as /api/public/study-request: only our sites may post,
-// the request is stored before it is emailed to the team (a failed email
-// leaves emailed_at empty), each IP may send ACCESS_REQUESTS_PER_HOUR an
-// hour, and a filled honeypot gets a fake success.
+// Handled the same way as /api/public/study-request: only the app itself and
+// our sites may post, the request is stored before it is emailed to the team
+// (a failed email leaves emailed_at empty), each IP may send
+// ACCESS_REQUESTS_PER_HOUR an hour, and a filled honeypot gets a fake success.
 import { NextRequest, NextResponse } from "next/server";
 import { getEnv } from "@/lib/env";
-import { accessRequestEmail, allowedOrigin, corsHeaders, validateAccessRequest } from "@/lib/publicApi";
+import { acceptsOrigin, accessRequestEmail, corsHeaders, validateAccessRequest } from "@/lib/publicApi";
 import { hashIssuedToken } from "@/lib/secretCrypto";
 
 export async function OPTIONS(req: NextRequest) {
@@ -21,7 +21,7 @@ export async function POST(req: NextRequest) {
   const headers = corsHeaders(origin, getEnv("PUBLIC_SITE_ORIGINS"));
   const reply = (body: Record<string, unknown>, status = 200) => NextResponse.json(body, { status, headers });
 
-  if (origin && !allowedOrigin(origin, getEnv("PUBLIC_SITE_ORIGINS"))) {
+  if (!acceptsOrigin(origin, req.headers.get("host"), getEnv("PUBLIC_SITE_ORIGINS"))) {
     return reply({ ok: false, error: "Requests from this site aren't accepted." }, 403);
   }
 

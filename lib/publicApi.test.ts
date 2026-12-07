@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  acceptsOrigin,
   accessRequestEmail,
   allowedOrigin,
   buildSampleSummary,
@@ -37,6 +38,17 @@ test("only our sites and localhost may call the public API from a browser", () =
 
   assert.equal(corsHeaders("https://agentsq.co")["Access-Control-Allow-Origin"], "https://agentsq.co");
   assert.deepEqual(corsHeaders("https://evil.example"), { Vary: "Origin" });
+});
+
+test("the app's own pages may post forms, as well as our sites", () => {
+  const host = "app.agentsq.co";
+  assert.equal(acceptsOrigin("https://app.agentsq.co", host), true);
+  assert.equal(acceptsOrigin("https://agentsq.co", host), true);
+  assert.equal(acceptsOrigin(null, host), true);
+  assert.equal(acceptsOrigin("https://evil.example", host), false);
+  assert.equal(acceptsOrigin("https://app.agentsq.co.evil.example", host), false);
+  assert.equal(acceptsOrigin("https://evil.example", null), false);
+  assert.equal(acceptsOrigin("not a url", host), false);
 });
 
 test("a complete study request is trimmed and accepted", () => {
