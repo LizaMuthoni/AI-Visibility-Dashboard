@@ -2,8 +2,9 @@
 // team_members table), plus login provisioning for that roster - mirrors
 // lib/auth/provisioning.ts's client account flow (create login, reset
 // password, the plaintext is only ever returned once). Unlike clients,
-// a team member can be provisioned as either "admin" or "team" role.
+// a team member can be provisioned as "admin", "team" or read-only ("viewer") - see roles.ts.
 import { supabase } from "../supabase";
+import type { TeamAuthRole } from "./roles";
 
 export interface TeamMember {
   id: string;
@@ -12,7 +13,7 @@ export interface TeamMember {
   roleTitle: string;
   status: "active" | "invited" | "suspended";
   authUserId: string | null;
-  authRole: "admin" | "team";
+  authRole: TeamAuthRole;
   createdAt: string;
   updatedAt: string;
 }

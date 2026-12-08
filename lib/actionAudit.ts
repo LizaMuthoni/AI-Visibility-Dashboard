@@ -3,7 +3,7 @@ import { makeFixReference } from "./fixReference";
 
 export interface ActionActor {
   id: string | null;
-  role: "admin" | "team" | "client" | "assistant" | "system";
+  role: "admin" | "team" | "viewer" | "client" | "assistant" | "system";
   category: string | null;
   label: string | null;
 }
