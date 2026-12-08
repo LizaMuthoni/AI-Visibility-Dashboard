@@ -5,9 +5,9 @@ import Link from "next/link";
 import ThemeToggle from "@/components/ThemeToggle";
 import { REQUEST_ACCESS_URL } from "@/lib/marketingSite";
 
-/** Top nav in the agentsquared.co style: hard bottom rule, purple request-access
- *  button, and a Menu button below 1100px. Only Home, Sign in and Request access
- *  are linked; other pages stay reachable by URL only. */
+/** Top nav in the website's style: hard bottom rule, purple request-access
+ *  button, and a Menu button below 1100px. Only Sign in and Request access are
+ *  linked (the mark goes home); other pages stay reachable by URL only. */
 export default function MarketingNav() {
   const [open, setOpen] = useState(false);
   const linkClass = "text-sm text-muted transition-colors hover:text-ink";
@@ -15,16 +15,10 @@ export default function MarketingNav() {
   return (
     <header className="site-theme sticky top-0 z-30 border-b-2 border-border bg-bg">
       <div className="mx-auto flex h-16 max-w-[1360px] items-center justify-between gap-4 px-6 md:px-10">
-        <Link href="/" className="flex shrink-0 items-center gap-2" onClick={() => setOpen(false)}>
+        <Link href="/" className="flex shrink-0 items-center gap-2" aria-label="AgentSq, home" onClick={() => setOpen(false)}>
           <img src="/brand/agent2-app-dark.svg" alt="" className="h-7 w-7 shrink-0 rounded" />
           <span className="whitespace-nowrap text-[15px] font-extrabold leading-none tracking-tight text-ink">AgentSq</span>
         </Link>
-
-        <nav className="hidden items-center gap-8 min-[1100px]:flex" aria-label="Main">
-          <Link href="/" className={linkClass}>
-            Home
-          </Link>
-        </nav>
 
         <div className="hidden items-center gap-6 min-[1100px]:flex">
           <ThemeToggle square />
@@ -57,11 +51,6 @@ export default function MarketingNav() {
       {open && (
         <div className="border-t border-border px-6 pb-6 pt-2 md:px-10 min-[1100px]:hidden">
           <ul className="divide-y divide-border/70 text-[17px] text-ink">
-            <li>
-              <Link href="/" onClick={() => setOpen(false)} className="flex h-12 items-center">
-                Home
-              </Link>
-            </li>
             <li>
               <Link href="/signin" onClick={() => setOpen(false)} className="flex h-12 items-center">
                 Sign in
