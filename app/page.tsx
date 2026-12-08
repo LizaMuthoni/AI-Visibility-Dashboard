@@ -1,83 +1,62 @@
-import Link from "next/link";
-import VisibilityRadar, { type VisibilityRadarRow } from "@/components/VisibilityRadar";
 import SiteFooter from "@/components/SiteFooter";
 import FaqAccordion from "@/components/FaqAccordion";
-import { getOverview, getVisibility } from "@/lib/metrics";
-import { PUBLIC_SAMPLE_CATEGORY } from "@/lib/publicSample";
 import { REQUEST_ACCESS_URL } from "@/lib/marketingSite";
 
-const SAMPLE = PUBLIC_SAMPLE_CATEGORY;
+// The app's public home page is the short version of the website's home page (agentsq.co).
+// Keep the copy in step with site/index.html in the website repo.
 
-/** The home page tells the coding-agent story, so it reads the coding-agent view of the sample study. */
-const GROUP = "coding-agent" as const;
+const SAMPLE_REPORT_URL = `${REQUEST_ACCESS_URL}?want=sample-report`;
+
+const DIFFERENT = [
+  {
+    step: "01",
+    title: "Done-for-you implementation",
+    text: "Our team ships the MCP servers, repos, docs and quick starts that get you installed.",
+  },
+  {
+    step: "02",
+    title: "Runs inside Claude Code",
+    text: "A harness inside the coding agents your team already uses, not another dashboard.",
+  },
+  {
+    step: "03",
+    title: "Agent-ready docs",
+    text: "Short blocks with the error, the fix and the expected outcome: the format coding agents act on.",
+  },
+  { step: "04", title: "GEO included", text: "AI search visibility comes with it, at no extra cost." },
+];
 
 const STEPS = [
-  { step: "01", title: "Ask", text: "A real buyer question, asked 3 ways." },
-  { step: "02", title: "Watch", text: "The pages the agent reads before it answers." },
-  { step: "03", title: "Score", text: "Where you land: installed, considered, or not considered." },
-  { step: "04", title: "Fix", text: "The pages that tipped the install, and what to change on them." },
-];
-
-const SHIFT_POINTS = [
+  { step: "01", title: "Build", text: "A builder prompts a new build, the way a developer would type it into a coding agent." },
+  { step: "02", title: "Analyse", text: "We follow the process that comes next: what the agent searched, read and weighed." },
+  { step: "03", title: "Score", text: "Whether you were installed, or only considered." },
   {
-    title: "The answer is the ad.",
-    text: "One vendor is installed and the rest are only considered, as footnotes in the same paragraph.",
-  },
-  {
-    title: "You cannot A/B your way in.",
-    text: "No impressions, no clicks, no ad slot. Either the agent installs you or your buyer never hears about you.",
-  },
-  {
-    title: "The reasoning is on the record.",
-    text: "Every question, agent, install order and page read is logged, so you fix what actually decided the answer.",
+    step: "04",
+    title: "Fix",
+    text: "We help build what's missing in your product, GitHub, MCPs and docs, so you're chosen in future builds.",
   },
 ];
 
-const REPORT_ANSWERS = [
-  { title: "The category radar", text: "One dot per session, from installed to not considered." },
-  { title: "Every page the agents read", text: "And how often yours made the cut." },
-  { title: "Where you go missing", text: "The questions where you are never considered: the cheapest wins." },
-  { title: "What to change first", text: "A ranked fix list, ordered by the installs each change is likely to move." },
-];
-
-const BEATS_DASHBOARD_POINTS = [
-  {
-    title: "Answers, not impressions",
-    text: "The metric your buyer's agent actually uses: who gets installed.",
-  },
-  {
-    title: "Recorded, not guessed",
-    text: "Every session is logged with question, phrasing, agent, install order and pages read.",
-  },
-  {
-    title: "Repeatable",
-    text: "Same questions, same three phrasings, every run, so the next study shows movement instead of noise.",
-  },
+const REPORT = [
+  { step: "01", text: "Where your product is installed, where it's only considered, and where it's missing." },
+  { step: "02", text: "Who gets installed instead, and what made the agent choose them." },
+  { step: "03", text: "A ranked fix list: what to build or change, where and why." },
 ];
 
 const FAQS = [
   {
-    q: "What exactly is a session?",
-    a: "One question, asked one way, to one agent. The session holds the answer, the vendors considered and in what order, and every page the agent read on the way to deciding.",
+    q: "What is agent-to-agent decision-making?",
+    a: "More and more software is built by coding agents. When a builder prompts a new build, the agent decides which products the build needs and installs them, with no person choosing from a list. Agent-to-agent decision-making is that choice: one agent picking another company's product, API or tool. AgentSq is built to measure it and to help you win it.",
   },
   {
-    q: "Which agents do you test?",
-    a: "Claude Code, Codex CLI and Gemini CLI, with more agents added as each study runs. When an agent returns too few sessions to rate, we mark it instead of merging it into the numbers.",
+    q: "How is it different from GEO?",
+    a: "GEO tracks whether an AI assistant mentions you when a person asks it a question. AgentSq measures installs, not recommendations: what a coding agent actually installs during a real build, why it chose that product, and what to change so it chooses you. GEO is included at no extra cost.",
   },
   {
-    q: "How is this different from an AI visibility tool?",
-    a: "Those watch mentions in chat answers. We run the buying questions inside the coding agents people use to choose their stack, and record what they install and the pages behind it. Being considered is not being installed.",
+    q: "Why does it matter today?",
+    a: "Coding agents are writing a growing share of new software, and they choose the tools while they build. If an agent considers your product but installs another, you lose that developer before they ever reach your site, and no analytics tool shows it. The choices agents make now become the defaults in future builds.",
   },
 ];
-
-async function loadSample() {
-  try {
-    const [overview, visibility] = await Promise.all([getOverview(SAMPLE, GROUP), getVisibility(SAMPLE, GROUP)]);
-    return { overview, visibility };
-  } catch {
-    return null;
-  }
-}
 
 function SectionLabel({ children }: { children: string }) {
   return <p className="site-mono text-xs text-caption">{children}</p>;
@@ -85,102 +64,64 @@ function SectionLabel({ children }: { children: string }) {
 
 const H2 = "mt-3 text-3xl font-extrabold leading-[1.05] tracking-[-0.03em] text-label md:text-5xl";
 
-export default async function HomePage() {
-  const sample = await loadSample();
-  const overview = sample?.overview ?? null;
-
-  const radarRows: VisibilityRadarRow[] = (sample?.visibility ?? []).slice(0, 4).map((e, i) => ({
-    entityId: e.entity_id,
-    name: e.name,
-    rank: i + 1,
-    first: Math.round(e.first_pct * 100),
-    seen: Math.round(e.seen_pct * 100),
-    sov: Math.round(e.sov_pct * 100),
-    isBrand: e.role === "brand",
-  }));
-
-  const stats = [
-    { value: overview ? String(overview.n_sessions) : "148", label: "sessions in the sample study", note: "Asked to real coding agents" },
-    { value: overview ? String(overview.n_questions) : "48", label: "buyer questions per study", note: "Written in the words people type" },
-    { value: "3", label: "ways each question is asked", note: "Plain, comparative, use case" },
-    { value: "0", label: "guesses. Every install is logged.", note: "Question, agent, order, pages read" },
-  ];
-
+export default function HomePage() {
   return (
     <main className="site-theme min-h-screen">
       <section className="border-b-2 border-border">
-        <div className="mx-auto grid max-w-[1360px] items-center gap-10 px-6 py-14 md:px-10 lg:grid-cols-[1.15fr_0.85fr] lg:py-20">
-          <div>
-            <span className="site-tag">For API, cloud and security vendors</span>
-            <h1 className="mt-7 text-5xl font-extrabold leading-[1.02] tracking-[-0.035em] text-label md:text-7xl">
-              Coding agents name you.
-              <br />
-              Do they <span className="site-hl">install</span> you?
-            </h1>
-            <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted">
-              We ask Claude Code, Codex CLI and Gemini CLI the questions your prospects ask, record which vendor each
-              installs and every page it read, then show what to change.
-            </p>
-            <div className="mt-9 flex flex-col gap-4 sm:flex-row">
-              <a href={REQUEST_ACCESS_URL} className="site-btn site-btn-primary">
-                Request access
-              </a>
-              <Link href={`/overview?category=${SAMPLE}`} className="site-btn site-btn-secondary">
-                See a sample report
-              </Link>
-            </div>
-            <p className="site-mono mt-6 text-[11px] text-caption">48 buyer questions, each asked 3 ways · delivered as one report</p>
+        <div className="mx-auto max-w-[1360px] px-6 py-14 md:px-10 lg:py-20">
+          <h1 className="max-w-5xl text-5xl font-extrabold leading-[1.02] tracking-[-0.035em] text-label md:text-7xl">
+            Coding agents can name you, but do they <span className="site-hl">install</span> you?
+          </h1>
+          <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted">
+            AgentSq makes sure autonomous coding agents install your product for the use cases that matter. We show what
+            they choose, why, and what to change so they choose you.
+          </p>
+          <div className="mt-9 flex flex-col gap-4 sm:flex-row">
+            <a href={REQUEST_ACCESS_URL} className="site-btn site-btn-primary">
+              Request access
+            </a>
+            <a href={SAMPLE_REPORT_URL} className="site-btn site-btn-secondary">
+              Get a sample report
+            </a>
           </div>
-
-          {radarRows.length > 0 && (
-            <div className="site-card p-5">
-              <VisibilityRadar rows={radarRows} />
-              <p className="site-mono mt-3 text-center text-[10px] leading-relaxed text-caption">
-                Sample study{overview ? ` · ${overview.n_sessions} sessions` : ""}
-                <br />
-                Closer to the centre = mentioned more often (installed or considered) · bigger dot = installed more often
-              </p>
-            </div>
-          )}
-        </div>
-      </section>
-
-      <section className="border-b-2 border-border bg-surface">
-        <div className="mx-auto grid max-w-[1360px] grid-cols-2 lg:grid-cols-4">
-          {stats.map((s, i) => (
-            <div
-              key={s.label}
-              className={`border-border p-6 md:p-8 ${i < 2 ? "border-b-2 lg:border-b-0" : ""} ${i % 2 === 0 ? "border-r-2" : ""} ${i < 3 ? "lg:border-r-2" : "lg:border-r-0"}`}
-            >
-              <div className="text-5xl font-extrabold tracking-[-0.03em] text-label md:text-6xl">{s.value}</div>
-              <div className="mt-2 text-sm font-semibold text-ink">{s.label}</div>
-              <div className="site-mono mt-1 text-[10px] text-caption">{s.note}</div>
-            </div>
-          ))}
+          <p className="site-mono mt-6 text-[11px] text-caption">Your sample report: builder prompts, three builds, one report.</p>
+          <p className="site-mono mt-2 text-[11px] text-caption">A person reads every request · we reply within 3 working days</p>
         </div>
       </section>
 
       <div className="mx-auto max-w-[1360px] px-6 pb-20 md:px-10">
         <section className="mt-20">
-          <SectionLabel>The shift</SectionLabel>
-          <h2 className={`${H2} max-w-3xl`}>Your buyer&apos;s shortlist is written by a coding agent.</h2>
-          <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted">
-            A buyer opens Claude Code, asks which vendor to use, and gets one name first. That name becomes the shortlist.
-            Nobody sees the ten vendors it skipped, and no dashboard tells you it happened.
-          </p>
-          <div className="mt-10 grid gap-6 md:grid-cols-3">
-            {SHIFT_POINTS.map(({ title, text }) => (
-              <div key={title} className="site-card p-6">
-                <h3 className="text-xl font-extrabold tracking-tight text-label">{title}</h3>
-                <p className="mt-3 text-sm leading-6 text-muted">{text}</p>
+          <SectionLabel>How we&apos;re different</SectionLabel>
+          <h2 className={H2}>Installs, done for you</h2>
+          <div className="mt-10 grid gap-6 md:grid-cols-2 xl:grid-cols-4">
+            {DIFFERENT.map(({ step, title, text }) => (
+              <div key={step} className="site-box p-6">
+                <p className="site-mono text-xs text-ink">
+                  <span className="mr-2 bg-[var(--k-site-cyan)] px-1.5 py-0.5 text-[#111]">{step}</span>
+                </p>
+                <h3 className="mt-4 text-lg font-extrabold tracking-tight text-label">{title}</h3>
+                <p className="mt-2 text-sm leading-6 text-muted">{text}</p>
               </div>
             ))}
           </div>
         </section>
 
         <section className="mt-24">
-          <SectionLabel>A real session</SectionLabel>
-          <h2 className={H2}>One session, slowed down.</h2>
+          <SectionLabel>The shift</SectionLabel>
+          <h2 className={`${H2} max-w-3xl`}>No shortlist. The agent installs.</h2>
+          <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted">
+            A builder opens Claude Code and prompts a new build. The agent works out what the build needs, chooses a product
+            and installs it before it writes the code.
+          </p>
+          <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted">
+            There&apos;s no shortlist and no human in the loop, just the agent deciding. Often it skips every vendor and builds
+            the thing itself. The install is what counts, and almost nobody measures it.
+          </p>
+        </section>
+
+        <section className="mt-24">
+          <SectionLabel>How it works</SectionLabel>
+          <h2 className={H2}>Build, analyse, score, fix</h2>
           <div className="mt-10 grid gap-6 md:grid-cols-2 xl:grid-cols-4">
             {STEPS.map(({ step, title, text }) => (
               <div key={step} className="site-box p-6">
@@ -195,60 +136,54 @@ export default async function HomePage() {
         </section>
 
         <section className="mt-24">
-          <SectionLabel>What you get</SectionLabel>
-          <h2 className={H2}>One report, four answers.</h2>
+          <SectionLabel>Why it&apos;s different</SectionLabel>
+          <h2 className={`${H2} max-w-3xl`}>Installs, not recommendations</h2>
           <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted">
-            Not another dashboard to interpret. A study you can hand to the person who owns the pages.
+            Traditional GEO tells you whether you made the shortlist, or led it. AgentSq tells you whether you were chosen
+            and installed, and what&apos;s holding you back.
           </p>
-          <div className="mt-10 grid gap-6 md:grid-cols-2">
-            {REPORT_ANSWERS.map(({ title, text }) => (
-              <div key={title} className="site-card p-6">
-                <h3 className="text-xl font-extrabold tracking-tight text-label">{title}</h3>
-                <p className="mt-2 text-sm leading-6 text-muted">{text}</p>
-              </div>
-            ))}
-          </div>
+          <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted">
+            In an early media API test, coding agents considered the best-known vendor in 71% of video API sessions, and
+            planned to install it in none. AgentSq shows you both, plus who got installed instead, and why.
+          </p>
         </section>
 
         <section className="mt-24">
-          <SectionLabel>Why it is different</SectionLabel>
-          <h2 className={`${H2} max-w-3xl`}>Why this beats a visibility dashboard.</h2>
-          <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted">
-            Mention tracking tells you that your name appeared. A category study tells you what the agent decided, why,
-            and which page was holding you back.
-          </p>
+          <SectionLabel>What you get</SectionLabel>
+          <h2 className={H2}>Your report</h2>
           <div className="mt-10 grid gap-6 md:grid-cols-3">
-            {BEATS_DASHBOARD_POINTS.map(({ title, text }) => (
-              <div key={title} className="border-l-4 border-[var(--k-site-cyan)] pl-5">
-                <h3 className="text-lg font-extrabold tracking-tight text-label">{title}</h3>
-                <p className="mt-2 text-sm leading-6 text-muted">{text}</p>
+            {REPORT.map(({ step, text }) => (
+              <div key={step} className="site-card p-6">
+                <p className="site-mono text-xs text-ink">
+                  <span className="mr-2 bg-[var(--k-site-cyan)] px-1.5 py-0.5 text-[#111]">{step}</span>
+                </p>
+                <p className="mt-4 text-sm leading-6 text-muted">{text}</p>
               </div>
             ))}
           </div>
+          <p className="mt-8 max-w-2xl text-base leading-relaxed text-muted">
+            AgentSq is a harness that plugs into your existing systems and agents, like Claude. No new dashboard to check every
+            day. Get results, pull fixes and track their status from there. AgentSq drafts fix copy in your brand&apos;s tone,
+            and nothing is published until a person approves it.
+          </p>
         </section>
 
         <section className="mt-24">
           <SectionLabel>Questions</SectionLabel>
-          <h2 className={H2}>The short answers.</h2>
+          <h2 className={H2}>The short answers</h2>
           <FaqAccordion items={FAQS} />
         </section>
 
         <section className="mt-24 flex flex-col items-start justify-between gap-8 border-2 border-border bg-[var(--k-site-cyan)] p-8 text-[#111] shadow-[8px_8px_0_var(--k-site-shadow)] md:flex-row md:items-center md:p-12">
           <div>
-            <h2 className="text-3xl font-extrabold leading-tight tracking-[-0.03em] md:text-5xl">Start with a category study.</h2>
-            <p className="mt-3 max-w-xl text-sm leading-relaxed">
-              48 questions your category is decided by, asked three ways to the coding agents your buyers use. You get the
-              radar, the session log and the fix list.
-            </p>
+            <h2 className="text-3xl font-extrabold leading-tight tracking-[-0.03em] md:text-5xl">See which builds install you</h2>
+            <p className="mt-3 max-w-xl text-sm leading-relaxed">Builder prompts, three builds, one report.</p>
             <p className="site-mono mt-4 text-[10px]">A person reads every request · we reply within 3 working days</p>
           </div>
-          <div className="flex shrink-0 flex-col gap-4 sm:flex-row">
+          <div className="flex shrink-0">
             <a href={REQUEST_ACCESS_URL} className="site-btn site-btn-primary">
-              Request access
+              Get your report today
             </a>
-            <Link href={`/overview?category=${SAMPLE}`} className="site-btn !bg-white !text-[#111]">
-              See a sample report
-            </Link>
           </div>
         </section>
       </div>
