@@ -1,3 +1,4 @@
+import { DEFAULT_CATEGORY } from "@/lib/defaultCategory";
 import Link from "next/link";
 import PageHeader from "@/components/PageHeader";
 import EmptyState from "@/components/EmptyState";
@@ -17,7 +18,7 @@ export default async function ContextManagerPage({
 }: {
   searchParams: Promise<{ category?: string; ask?: string; view?: string }>;
 }) {
-  const { category = "cloudinary", ask, view } = await searchParams;
+  const { category = DEFAULT_CATEGORY, ask, view } = await searchParams;
   const showAsk = view === "ask" || Boolean(ask);
   const [categoryRow, session] = await Promise.all([getCategory(category), getSession()]);
   const allowedAgentIds = session ? resolveAllowedAgents(session) : [];

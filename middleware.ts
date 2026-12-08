@@ -41,15 +41,17 @@ export async function middleware(req: NextRequest) {
 
   if (!session) {
     // The sample report: GET page views of the sample category only. Pages
-    // default a missing `category` to it, any other value stays gated.
+    // default a missing `category` to the team's default category (AppsFlyer),
+    // which is not the public sample, so a missing one is sent to the sample
+    // explicitly. Any other value stays gated.
     const requestedCategory = searchParams.get("category");
-    if (
-      !isApi &&
-      req.method === "GET" &&
-      isPublicSamplePath(pathname) &&
-      (requestedCategory === null || requestedCategory === PUBLIC_SAMPLE_CATEGORY)
-    ) {
-      return NextResponse.next();
+    if (!isApi && req.method === "GET" && isPublicSamplePath(pathname)) {
+      if (requestedCategory === PUBLIC_SAMPLE_CATEGORY) return NextResponse.next();
+      if (requestedCategory === null) {
+        const sampleUrl = req.nextUrl.clone();
+        sampleUrl.searchParams.set("category", PUBLIC_SAMPLE_CATEGORY);
+        return NextResponse.redirect(sampleUrl);
+      }
     }
     if (isApi) {
       return NextResponse.json({ ok: false, error: "Not signed in." }, { status: 401 });

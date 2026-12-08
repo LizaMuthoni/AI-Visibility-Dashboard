@@ -21,17 +21,19 @@ export interface BriefingProps {
   seenPct: number;
   topRival: { name: string; firstPct: number } | null;
   winning: { name: string; firstPct: number }[];
-  losing: { name: string; brandRank: number | null; brandFirstPct: number; topName: string | null; topFirstPct: number }[];
+  losing: { name: string; brandRank: number | null; brandFirstPct: number; topName: string | null; topFirstPct: number; lostShare: number }[];
   fixes: { id: number; title: string }[];
   fixTotal: number;
   askHref: string;
 }
 
+// JA-12: lead with the loss. The headline is how often another product is installed, whatever the brand's score.
 function verdictFor(first: number, seen: number, brand: string, noun: string): { headline: string; tone: "good" | "mixed" | "bad" } {
-  if (first >= 0.5) return { headline: `${noun[0].toUpperCase() + noun.slice(1)} install ${brand} more often than not.`, tone: "good" };
-  if (first >= 0.25) return { headline: `${noun[0].toUpperCase() + noun.slice(1)} know ${brand}, but install it in only ${pct(first)} of answers.`, tone: "mixed" };
-  if (seen >= 0.5) return { headline: `${noun[0].toUpperCase() + noun.slice(1)} find ${brand}, but rarely install it.`, tone: "mixed" };
-  return { headline: `${noun[0].toUpperCase() + noun.slice(1)} rarely consider ${brand} yet. That is the gap to close.`, tone: "bad" };
+  const lost = pct(Math.max(0, 1 - first));
+  const Noun = noun[0].toUpperCase() + noun.slice(1);
+  if (first >= 0.5) return { headline: `${Noun} still install something other than ${brand} in ${lost} of answers.`, tone: "good" };
+  if (first >= 0.25 || seen >= 0.5) return { headline: `${Noun} install something other than ${brand} in ${lost} of answers.`, tone: "mixed" };
+  return { headline: `${Noun} install something other than ${brand} in ${lost} of answers, and most never consider it.`, tone: "bad" };
 }
 
 export function OverviewBriefing(p: BriefingProps) {
@@ -47,11 +49,12 @@ export function OverviewBriefing(p: BriefingProps) {
           {verdict.headline}
         </h2>
         <p className="mt-3 max-w-3xl text-sm leading-relaxed text-ink">
-          We put {p.questions} real buying questions to {p.noun} across {p.verticals} scenarios ({p.sessions} answers in total) and
-          recorded what each one installed. {p.brand} was installed in <strong>{pct(p.firstPct)}</strong> of the answers and
-          considered but not installed in <strong>{pct(considered(p.seenPct, p.firstPct))}</strong>.
-          {p.topRival ? ` ${p.topRival.name} is installed most often (${pct(p.topRival.firstPct)}).` : ""} Below you will find where you
-          are winning, where you are losing and to whom, what the agents actually read, and the fixes most likely to change the next answer.
+          We gave {p.noun} {p.questions} developer prompts across {p.verticals} use cases ({p.sessions} answers in total) and
+          recorded what each one installed. {p.brand} was installed first in <strong>{pct(p.firstPct)}</strong> of the answers. It lost
+          the install in <strong>{pct(Math.max(0, 1 - p.firstPct))}</strong>: considered but not installed in{" "}
+          <strong>{pct(considered(p.seenPct, p.firstPct))}</strong>, not considered at all in <strong>{pct(Math.max(0, 1 - p.seenPct))}</strong>.
+          {p.topRival ? ` ${p.topRival.name} is installed most often (${pct(p.topRival.firstPct)}).` : ""} Below is where you lose and to
+          whom, what the agents read, and the fixes most likely to change the next answer.
         </p>
 
         {small && (
@@ -67,40 +70,23 @@ export function OverviewBriefing(p: BriefingProps) {
         <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-3">
           <div className="rounded-lg border border-border bg-bg p-4">
             <div className="flex items-center gap-2 text-sm font-semibold text-ink">
-              <CheckCircle2 size={15} className="text-positive" /> Where you are winning
-            </div>
-            {p.winning.length === 0 ? (
-              <p className="mt-2 text-xs leading-relaxed text-muted">No scenario is won outright yet. Every scenario below is an opportunity.</p>
-            ) : (
-              <ul className="mt-2 space-y-1.5">
-                {p.winning.slice(0, 4).map((w) => (
-                  <li key={w.name} className="flex items-center justify-between gap-2 text-xs">
-                    <span className="truncate text-ink">{w.name}</span>
-                    <span className="shrink-0 rounded-full bg-positive/15 px-2 py-0.5 font-medium text-positive">first in {pct(w.firstPct)}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-
-          <div className="rounded-lg border border-border bg-bg p-4">
-            <div className="flex items-center gap-2 text-sm font-semibold text-ink">
-              <Swords size={15} className="text-warning-ink" /> Where you need to fix
+              <Swords size={15} className="text-rival-ink" /> Where you are losing
             </div>
             {p.losing.length === 0 ? (
-              <p className="mt-2 text-xs leading-relaxed text-muted">No scenario is clearly lost. Keep watching the trend.</p>
+              <p className="mt-2 text-xs leading-relaxed text-muted">No use case is clearly lost. Keep watching the trend.</p>
             ) : (
               <ul className="mt-2 space-y-2">
                 {p.losing.slice(0, 4).map((l) => (
                   <li key={l.name} className="text-xs leading-snug">
                     <div className="font-medium text-ink">{l.name}</div>
+                    {l.lostShare > 0 && <div className="text-rival-ink">{pct(l.lostShare)} of the answers you lose are here</div>}
                     <div className="text-muted">
                       {l.brandRank ? `You rank #${l.brandRank}` : "You are not ranked"} ({pct(l.brandFirstPct)} first)
                       {l.topName ? ` · ${l.topName} wins at ${pct(l.topFirstPct)}` : ""}
                     </div>
                   </li>
                 ))}
-                {p.losing.length > 4 && <li className="text-[11px] text-muted">+ {p.losing.length - 4} more below</li>}
+                {p.losing.length > 4 && <li className="text-[11px] text-muted">+ {p.losing.length - 4} more use cases below</li>}
               </ul>
             )}
           </div>
@@ -125,6 +111,24 @@ export function OverviewBriefing(p: BriefingProps) {
               All {p.fixTotal} fixes <ArrowRight size={12} />
             </Link>
           </div>
+          <div className="rounded-lg border border-border bg-bg p-4">
+            <div className="flex items-center gap-2 text-sm font-semibold text-ink">
+              <CheckCircle2 size={15} className="text-muted" /> Where you are still ahead
+            </div>
+            {p.winning.length === 0 ? (
+              <p className="mt-2 text-xs leading-relaxed text-muted">No use case is won outright yet.</p>
+            ) : (
+              <ul className="mt-2 space-y-1.5">
+                {p.winning.slice(0, 4).map((w) => (
+                  <li key={w.name} className="flex items-center justify-between gap-2 text-xs">
+                    <span className="truncate text-ink">{w.name}</span>
+                    <span className="shrink-0 rounded-full bg-neutral-soft px-2 py-0.5 font-medium text-muted">first in {pct(w.firstPct)}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+
         </div>
 
         <div className="mt-5 flex flex-wrap gap-2">

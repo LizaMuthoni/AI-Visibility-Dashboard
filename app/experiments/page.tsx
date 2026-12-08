@@ -1,3 +1,4 @@
+import { DEFAULT_CATEGORY } from "@/lib/defaultCategory";
 import PageHeader from "@/components/PageHeader";
 import EmptyState from "@/components/EmptyState";
 import Collapsible from "@/components/Collapsible";
@@ -153,7 +154,7 @@ function ExperimentCard({ report }: { report: ExperimentReport }) {
 }
 
 export default async function ExperimentsPage({ searchParams }: { searchParams: Promise<{ category?: string }> }) {
-  const { category = "cloudinary" } = await searchParams;
+  const { category = DEFAULT_CATEGORY } = await searchParams;
   const reports = await listExperimentReports(category);
 
   return (

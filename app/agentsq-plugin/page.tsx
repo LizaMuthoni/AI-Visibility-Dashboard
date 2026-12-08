@@ -1,3 +1,4 @@
+import { DEFAULT_CATEGORY } from "@/lib/defaultCategory";
 import PageHeader from "@/components/PageHeader";
 import EmptyState from "@/components/EmptyState";
 import ThemeToggle from "@/components/ThemeToggle";
@@ -10,7 +11,7 @@ export default async function AgentSqPluginPage({
 }: {
   searchParams: Promise<{ category?: string; returnTo?: string; fixTitle?: string; fixId?: string }>;
 }) {
-  const { category = "cloudinary", returnTo: rawReturnTo, fixTitle } = await searchParams;
+  const { category = DEFAULT_CATEGORY, returnTo: rawReturnTo, fixTitle } = await searchParams;
   // Same-origin paths only, so the "back" link can't point off-site.
   const returnTo = rawReturnTo && /^\/(?![/\\])/.test(rawReturnTo) ? rawReturnTo : undefined;
   const categoryRow = await getCategory(category);

@@ -1,3 +1,4 @@
+import { DEFAULT_CATEGORY } from "@/lib/defaultCategory";
 import PageHeader from "@/components/PageHeader";
 import FilterChips from "@/components/FilterChips";
 import EmptyState from "@/components/EmptyState";
@@ -17,7 +18,7 @@ export default async function AgentSqSandboxPage({
 }: {
   searchParams: Promise<{ category?: string; vertical?: string }>;
 }) {
-  const { category = "cloudinary", vertical } = await searchParams;
+  const { category = DEFAULT_CATEGORY, vertical } = await searchParams;
 
   const verticals = await getVerticals(category);
   const questions = await getQuestions(category, vertical);

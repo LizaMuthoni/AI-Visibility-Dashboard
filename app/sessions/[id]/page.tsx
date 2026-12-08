@@ -1,3 +1,4 @@
+import { DEFAULT_CATEGORY } from "@/lib/defaultCategory";
 import Link from "next/link";
 import { ArrowLeft, Search, Check, CircleDot, Sparkles } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
@@ -123,7 +124,7 @@ export default async function SessionDetailPage({
   searchParams: Promise<{ category?: string }>;
 }) {
   const { id } = await params;
-  const { category = "cloudinary" } = await searchParams;
+  const { category = DEFAULT_CATEGORY } = await searchParams;
 
   const [session, viewer] = await Promise.all([getSessionDetail(id), getSession()]);
   // The id alone picks the session, so the viewer's own access is checked

@@ -1,3 +1,4 @@
+import { DEFAULT_CATEGORY } from "@/lib/defaultCategory";
 import Link from "next/link";
 import PageHeader from "@/components/PageHeader";
 import EmptyState from "@/components/EmptyState";
@@ -38,7 +39,7 @@ export default async function AgentTierPage({
   tier: AgentTier;
   searchParams: Promise<{ category?: string; agent?: string; from?: string; to?: string }>;
 }) {
-  const { category = "cloudinary", agent, from: fromDate, to: toDate } = await searchParams;
+  const { category = DEFAULT_CATEGORY, agent, from: fromDate, to: toDate } = await searchParams;
   const copy = TIER_COPY[tier];
   const registry = tier === "coding-agent" ? CODING_AGENT_REGISTRY : AGENT_REGISTRY;
 
