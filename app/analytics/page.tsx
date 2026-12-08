@@ -1,3 +1,4 @@
+import { DEFAULT_CATEGORY } from "@/lib/defaultCategory";
 import PageHeader from "@/components/PageHeader";
 import AnalyticsView from "@/components/AnalyticsView";
 import DataFreshness from "@/components/DataFreshness";
@@ -8,7 +9,7 @@ export default async function AnalyticsPage({
 }: {
   searchParams: Promise<{ category?: string }>;
 }) {
-  const { category = "cloudinary" } = await searchParams;
+  const { category = DEFAULT_CATEGORY } = await searchParams;
   const [categoryRow, computedAt] = await Promise.all([getCategory(category), getMetricsComputedAt(category)]);
 
   return (

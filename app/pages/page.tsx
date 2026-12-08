@@ -1,3 +1,4 @@
+import { DEFAULT_CATEGORY } from "@/lib/defaultCategory";
 import { ExternalLink } from "lucide-react";
 import Link from "next/link";
 import PageHeader from "@/components/PageHeader";
@@ -68,7 +69,7 @@ export default async function PagesPage({
 }: {
   searchParams: Promise<{ category?: string; tag?: string; vertical?: string }>;
 }) {
-  const { category = "cloudinary", tag, vertical } = await searchParams;
+  const { category = DEFAULT_CATEGORY, tag, vertical } = await searchParams;
 
   const group = await currentGroup();
 

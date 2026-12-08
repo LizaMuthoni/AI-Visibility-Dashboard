@@ -1,6 +1,7 @@
 // PUT /api/fixes/confidence - admin/team only: set (or clear, with score: null)
 // a manual confidence override for a fix. The calculated score stays visible
 // beside it; see lib/fixEvidence.ts. Body: { category, fixTitle, score, note }.
+import { DEFAULT_CATEGORY } from "@/lib/defaultCategory";
 import { NextRequest, NextResponse } from "next/server";
 import { requireSession, authErrorResponse } from "@/lib/auth/session";
 import { setFixConfidenceOverride } from "@/lib/supabase";
@@ -28,7 +29,7 @@ export async function PUT(req: NextRequest) {
     if (session.role !== "admin" && session.role !== "team") {
       return NextResponse.json({ ok: false, error: "Admin or team access required." }, { status: 403 });
     }
-    category = typeof body?.category === "string" && body.category.trim() ? body.category.trim() : "cloudinary";
+    category = typeof body?.category === "string" && body.category.trim() ? body.category.trim() : DEFAULT_CATEGORY;
   } catch (err) {
     const auth = authErrorResponse(err);
     return NextResponse.json(auth?.body ?? { ok: false, error: "Unexpected error" }, { status: auth?.status ?? 500 });

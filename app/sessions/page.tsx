@@ -1,3 +1,4 @@
+import { DEFAULT_CATEGORY } from "@/lib/defaultCategory";
 import Link from "next/link";
 import { Layers } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
@@ -19,7 +20,7 @@ export default async function SessionsPage({
 }: {
   searchParams: Promise<{ category?: string; vertical?: string }>;
 }) {
-  const { category = "cloudinary", vertical } = await searchParams;
+  const { category = DEFAULT_CATEGORY, vertical } = await searchParams;
   const group = await currentGroup();
 
   const [verticals, sessions, techStack, runs, viewer] = await Promise.all([

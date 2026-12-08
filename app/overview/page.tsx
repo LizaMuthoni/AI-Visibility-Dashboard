@@ -1,3 +1,4 @@
+import { DEFAULT_CATEGORY } from "@/lib/defaultCategory";
 import { considered } from "@/lib/outcomes";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -13,6 +14,7 @@ import DataFreshness from "@/components/DataFreshness";
 import VisibilityRadar from "@/components/VisibilityRadar";
 import InlineFixCard from "@/components/InlineFixCard";
 import { OverviewBriefing } from "@/components/OverviewSections";
+import UseCasesSection from "@/components/UseCasesSection";
 import { ScoreboardInsights, DiagnosisInsights, PlatformInsights, InsightsSkeleton } from "@/components/OverviewInsightsBlocks";
 import {
   getOverview,
@@ -22,7 +24,7 @@ import {
   getAgents,
   getTagSummary,
 } from "@/lib/metrics";
-import { getVerticals, getFixes, getMetricsComputedAt, getEntities, getBrandOutcomeMetrics } from "@/lib/queries";
+import { getVerticals, getQuestions, getFixes, getMetricsComputedAt, getEntities, getBrandOutcomeMetrics } from "@/lib/queries";
 import { getBrandTheme } from "@/lib/brandTheme";
 import { pct } from "@/lib/format";
 import { currentGroup } from "@/lib/agentGroupServer";
@@ -44,15 +46,16 @@ export default async function OverviewPage({
 }: {
   searchParams: Promise<{ category?: string }>;
 }) {
-  const { category = "cloudinary" } = await searchParams;
+  const { category = DEFAULT_CATEGORY } = await searchParams;
   const group = await currentGroup();
   const signedIn = !!(await getSession());
 
-  const [overview, visibility, byVertical, verticals, sources, allFixes, runDate, entities, outcomes, tagSummary, agentCounts] = await Promise.all([
+  const [overview, visibility, byVertical, verticals, questions, sources, allFixes, runDate, entities, outcomes, tagSummary, agentCounts] = await Promise.all([
     getOverview(category, group),
     getVisibility(category, group),
     getVisibilityByVertical(category, group),
     getVerticals(category),
+    getQuestions(category).catch(() => []),
     getSources(category, group),
     getFixes(category),
     getMetricsComputedAt(category),
@@ -96,6 +99,9 @@ export default async function OverviewPage({
     .filter((v) => v.brand_rank === 1)
     .map((v) => ({ name: verticalBySlug.get(v.vertical)?.name ?? v.vertical, firstPct: brandFirstIn(v) }))
     .sort((a, b) => b.firstPct - a.firstPct);
+  // JA-12: how much of all the answers the brand loses sit in each use case.
+  const lostBy = new Map(byVertical.map((v) => [v.vertical, v.n_sessions * Math.max(0, 1 - brandFirstIn(v))]));
+  const totalLost = Array.from(lostBy.values()).reduce((a, b) => a + b, 0);
   const losing = byVertical
     .filter((v) => v.brand_rank !== 1)
     .map((v) => {
@@ -106,9 +112,10 @@ export default async function OverviewPage({
         brandFirstPct: brandFirstIn(v),
         topName: top?.name ?? null,
         topFirstPct: top?.first_pct ?? 0,
+        lostShare: totalLost > 0 ? (lostBy.get(v.vertical) ?? 0) / totalLost : 0,
       };
     })
-    .sort((a, b) => a.brandFirstPct - b.brandFirstPct);
+    .sort((a, b) => b.lostShare - a.lostShare || a.brandFirstPct - b.brandFirstPct);
   const topRivalRow = visibility.find((e) => e.entity_id !== overview.brand_entity_id) ?? null;
   const topRival = topRivalRow && (visibility[0]?.entity_id !== overview.brand_entity_id || topRivalRow.first_pct > 0)
     ? { name: topRivalRow.name, firstPct: topRivalRow.first_pct }
@@ -143,6 +150,7 @@ export default async function OverviewPage({
       <nav aria-label="On this page" className="mt-4 flex flex-wrap gap-1.5 text-xs">
         {[
           ["#today", "Today"],
+          ["#usecases", "Use cases"],
           ["#scoreboard", "Scoreboard"],
           ["#why", "Why not installed"],
           ["#fixes", "Fixes"],
@@ -175,6 +183,14 @@ export default async function OverviewPage({
           />
         </section>
 
+        <UseCasesSection
+          category={category}
+          brandEntityId={overview.brand_entity_id ?? ""}
+          byVertical={byVertical}
+          verticals={verticals}
+          questions={questions}
+        />
+
         <section className="space-y-4">
           <SectionHead
             id="scoreboard"
@@ -183,9 +199,9 @@ export default async function OverviewPage({
             text={`Each answer is one ${noun === "coding agents" ? "coding agent" : "model"} given a real developer question and asked which service to use. We record what it installed and what it considered.`}
           />
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <StatTile label="Considered" value={pct(considered(overview.brand_seen_pct, overview.brand_first_pct))} caption="How often the answer mentions the brand but installs something else." />
+            <StatTile label="Installed first" value={pct(overview.brand_first_pct)} caption="How often the agent's plan installs the brand." />
+            <StatTile label="Considered, not installed" value={pct(considered(overview.brand_seen_pct, overview.brand_first_pct))} caption="How often the answer mentions the brand but installs something else." />
             <StatTile label="Not considered" value={pct(Math.max(0, 1 - overview.brand_seen_pct))} caption="Answers that never mention the brand. These are the pure discoverability gaps." />
-            <StatTile label="Reads outside your domain" value={pct(overview.pct_reads_not_brand)} caption="Share of pages agents opened that were not on your own domains." />
           </div>
 
           <Suspense fallback={<InsightsSkeleton label="Loading the breakdown by agent..." />}>
@@ -252,7 +268,7 @@ export default async function OverviewPage({
             id="detail"
             step="4 · Detail"
             title="Visibility detail"
-            text="The full ranking, the scenario-by-scenario view and the pages agents read. Open a section to expand it."
+            text="The full ranking and the pages agents read. Open a section to expand it."
           />
           <Collapsible
             defaultOpen
@@ -298,51 +314,6 @@ export default async function OverviewPage({
                     />
                   ))}
                 </div>
-              </div>
-            )}
-          </Collapsible>
-
-          <Collapsible defaultOpen title="By vertical">
-            {byVertical.length === 0 ? (
-              <EmptyState title="No verticals ingested" />
-            ) : (
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-                {byVertical.map((v) => {
-                  const meta = verticalBySlug.get(v.vertical);
-                  const isTop = v.brand_rank === 1;
-                  const badgeStyle = isTop
-                    ? "bg-positive/15 text-positive border-positive/30"
-                    : v.brand_rank
-                    ? "bg-warning/20 text-warning-ink border-warning/40"
-                    : "bg-bg text-muted border-border";
-                  return (
-                    <div key={v.vertical} className="flex flex-col rounded-lg border border-border bg-surface p-4">
-                      <div className="flex items-start justify-between gap-2">
-                        <div>
-                          <div className="text-sm font-semibold text-ink">{meta?.name ?? v.vertical}</div>
-                          {meta?.audience && <div className="text-xs text-muted">{meta.audience}</div>}
-                        </div>
-                        <span className={`shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-medium ${badgeStyle}`}>{v.label}</span>
-                      </div>
-                      {meta?.headline_question && (
-                        <p className="mt-2 text-xs italic leading-snug text-muted">&ldquo;{meta.headline_question}&rdquo;</p>
-                      )}
-                      <div className="mt-3 flex-1 space-y-0.5">
-                        {v.entities.slice(0, 6).map((e) => (
-                          <VisibilityBar
-                            key={e.entity_id}
-                            name={e.name}
-                            firstPct={e.first_pct}
-                            seenPct={e.seen_pct}
-                            highlight={e.entity_id === overview.brand_entity_id}
-                            compact
-                          />
-                        ))}
-                      </div>
-                      <div className="mt-2 text-[11px] text-muted">{v.n_sessions} sessions</div>
-                    </div>
-                  );
-                })}
               </div>
             )}
           </Collapsible>
@@ -402,6 +373,13 @@ export default async function OverviewPage({
                 <p className="mt-1 text-xs leading-snug text-muted">{c.text}</p>
               </Link>
             ))}
+          </div>
+        </section>
+
+        <section className="space-y-3">
+          <SectionHead id="outside" step="6 · Last" title="Reads outside your domain" text="Least useful of the numbers: how much of what agents read came from pages that are not yours." />
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <StatTile label="Reads outside your domain" value={pct(overview.pct_reads_not_brand)} caption="Share of pages agents opened that were not on your own domains." />
           </div>
         </section>
       </div>

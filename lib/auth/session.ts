@@ -4,6 +4,7 @@
 // route, which calls Supabase Auth server-side and sets httpOnly cookies
 // itself, consistent with how the rest of this app reads config via
 // lib/env.ts's getEnv() (works both locally and on Cloudflare Workers).
+import { DEFAULT_CATEGORY } from "@/lib/defaultCategory";
 import { cache } from "react";
 import { cookies } from "next/headers";
 import type { NextRequest, NextResponse } from "next/server";
@@ -89,7 +90,7 @@ export async function requireAdmin(): Promise<AuthSession> {
  *  ALWAYS get their own assigned category regardless of what was
  *  requested - this is what actually stops a client from reading another
  *  brand's data by editing a URL or request body. */
-export function resolveCategory(session: AuthSession, requested: string | null | undefined, fallback = "cloudinary"): string {
+export function resolveCategory(session: AuthSession, requested: string | null | undefined, fallback = DEFAULT_CATEGORY): string {
   if (session.role === "admin" || session.role === "team") return requested?.trim() || fallback;
   return session.category || fallback;
 }
@@ -106,7 +107,7 @@ export function resolveAllowedAgents(session: AuthSession): string[] {
  *  and returns the category it's actually allowed to query, clamped for
  *  clients regardless of what the request asked for. Throws AuthError (use
  *  authErrorResponse() to convert it to a response) if not signed in. */
-export async function requireCategory(requested: string | null | undefined, fallback = "cloudinary"): Promise<string> {
+export async function requireCategory(requested: string | null | undefined, fallback = DEFAULT_CATEGORY): Promise<string> {
   const session = await requireSession();
   return resolveCategory(session, requested, fallback);
 }
