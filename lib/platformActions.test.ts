@@ -65,7 +65,7 @@ test("a session counts once per platform, however many of its pages were read", 
   assert.equal(npm.n_sessions, 2);
   assert.equal(npm.brand_sessions, 2);
   assert.equal(npm.brand_installed_pct, 0.5);
-  assert.match(npm.action, /Agents read your npm pages in 2 sessions but installed AppsFlyer in 50% of them/);
+  assert.match(npm.action, /Agents read your npm pages in 2 sessions but installed AppsFlyer in 50% of them, the same as your 50% overall/);
   assert.match(npm.action, /npmjs\.com\/package\/react-native-appsflyer/, "points at the brand's own page");
 });
 
@@ -82,8 +82,9 @@ test("vendor sites split into Your site and Competitor sites", () => {
 
   assert.equal(yours.name, "Your site");
   assert.equal(yours.brand_installed_pct, 0.5);
-  assert.match(yours.action, /Agents read your site in 2 sessions but installed AppsFlyer in 50% of them/);
-  assert.match(yours.action, /dev\.appsflyer\.com\/hc\/docs\/react-native-plugin/);
+  // 50% on its own site against 33% overall: the page works, so keep it.
+  assert.match(yours.action, /Agents read your site in 2 sessions and installed AppsFlyer in 50% of them, above your 33% overall/);
+  assert.match(yours.action, /Keep the install step on dev\.appsflyer\.com\/hc\/docs\/react-native-plugin as it is/);
 
   assert.equal(rivals.name, "Competitor sites");
   assert.equal(rivals.n_sessions, 2);
@@ -110,4 +111,39 @@ test("ties go to the platform where the brand is installed least", () => {
   const reads = [read("s1", "https://stackoverflow.com/q/1"), read("s2", "https://www.reddit.com/r/reactnative/x")];
   const out = computePlatformActions(reads, ctx({ s1: appsflyer, s2: branch }, 2));
   assert.deepEqual(out.map((p) => p.name), ["Reddit", "Stack Overflow"]);
+});
+
+test("a platform below the brand's usual install rate gets the fix, one above it gets kept", () => {
+  // Overall: AppsFlyer installed in 2 of 4 sessions (50%).
+  const installed = { s1: appsflyer, s2: appsflyer, s3: branch, s4: branch };
+  const reads = [
+    read("s1", "https://github.com/AppsFlyerSDK/appsflyer-react-native-plugin"),
+    read("s3", "https://dev.appsflyer.com/hc/docs/react-native-plugin"),
+    read("s4", "https://dev.appsflyer.com/hc/docs/react-native-plugin"),
+  ];
+  const out = computePlatformActions(reads, ctx(installed, 4));
+  const yours = out.find((p) => p.kind === "yours")!;
+  const gh = out.find((p) => p.name === "GitHub")!;
+  assert.match(yours.action, /but installed AppsFlyer in 0% of them, below your 50% overall\. Put a copy-paste install step/);
+  assert.match(gh.action, /Agents read your GitHub pages in 1 session and installed AppsFlyer in 100% of them, above your 50% overall\. Keep the one-line install/);
+});
+
+test("source-type groups read naturally mid-sentence", () => {
+  const groups: Record<string, string> = { a: "Vendor & product sites", b: "Q&A & community" };
+  const c = { ...ctx({}, 2), otherGroup: (d: string | null) => ({ id: d ?? "", name: groups[(d ?? "")[0]] }) };
+  const out = computePlatformActions([read("s1", "https://alpha.example.io/x"), read("s2", "https://beta.example.io/y")], c);
+  assert.ok(out.some((p) => p.action.startsWith("Agents read vendor & product sites in 1 session")));
+  assert.ok(out.some((p) => p.action.startsWith("Agents read Q&A & community in 1 session")));
+  assert.ok(out.some((p) => p.name === "Vendor & product sites"), "the panel heading keeps its capital");
+});
+
+test("a registry read partly on the brand's pages lists both counts in one sentence", () => {
+  const installed = { s1: appsflyer, s2: appsflyer, s3: branch, s4: branch };
+  const reads = [
+    read("s1", "https://github.com/AppsFlyerSDK/appsflyer-react-native-plugin"),
+    read("s2", "https://github.com/AppsFlyerSDK/appsflyer-react-native-plugin"),
+    read("s3", "https://github.com/BranchMetrics/react-native-branch-deep-linking-attribution"),
+  ];
+  const [gh] = computePlatformActions(reads, ctx(installed, 4));
+  assert.match(gh.action, /^Agents read GitHub in 3 sessions, opened your pages there in 2 sessions, and installed AppsFlyer in 67% of them, above your 50% overall\./);
 });

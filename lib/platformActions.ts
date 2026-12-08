@@ -125,17 +125,29 @@ function plural(n: number, word: string): string {
   return `${n} ${word}${n === 1 ? "" : "s"}`;
 }
 
-function actionFor(p: Omit<PlatformAction, "action">, brand: string): string {
-  const where = p.kind === "yours" ? "your site" : p.kind === "rivals" ? "competitor sites" : p.name;
+/** A source-type group mid-sentence: "Docs & references" reads "docs & references"; "Q&A & community" keeps its capitals. */
+function inSentence(name: string): string {
+  return /^[A-Z][a-z]/.test(name) ? name[0].toLowerCase() + name.slice(1) : name;
+}
+
+/** overall: the brand's install rate across every session, to tell a platform that already works from one that doesn't. */
+function actionFor(p: Omit<PlatformAction, "action">, brand: string, overall: number): string {
+  const where = p.kind === "yours" ? "your site" : p.kind === "rivals" ? "competitor sites" : p.kind === "other" ? inSentence(p.name) : p.name;
   const read = `Agents read ${where} in ${plural(p.n_sessions, "session")}`;
-  const installedText = `installed ${brand} in ${pctText(p.brand_installed_pct)} of them`;
+  // Above the brand's usual install rate, the page is working: say so, and keep it.
+  const working = p.brand_installed_pct > overall;
+  const relation = working ? "above" : p.brand_installed_pct === overall ? "the same as" : "below";
+  const versusOverall = `${relation} your ${pctText(overall)} overall`;
+  const installedText = `installed ${brand} in ${pctText(p.brand_installed_pct)} of them, ${versusOverall}`;
   const winner = p.installed_after.find((w) => w.name !== NOTHING);
   const brandPage = p.top_pages.find((pg) => pg.owner === brand);
   const topPage = brandPage ?? p.top_pages[0];
 
   switch (p.kind) {
     case "yours":
-      return `${read} but ${installedText}. Put a copy-paste install step and a working first call at the top of ${short(topPage.url)}.`;
+      return working
+        ? `${read} and ${installedText}. Keep the install step on ${short(topPage.url)} as it is, and copy it to the pages that do worse.`
+        : `${read} but ${installedText}. Put a copy-paste install step and a working first call at the top of ${short(topPage.url)}.`;
     case "rivals":
       return `${read}${winner && !winner.is_brand ? ` and then installed ${winner.name} ${plural(winner.count, "time")}` : ""}. The competitor page they read most is ${short(p.top_pages[0].url)}: compare it with your equivalent and close what it covers that yours doesn't.`;
     case "registry":
@@ -143,11 +155,13 @@ function actionFor(p: Omit<PlatformAction, "action">, brand: string): string {
         return `${read}: ${p.top_rival.name}'s pages in ${plural(p.top_rival.n_sessions, "session")}, yours in none. Publish ${brand} on ${p.name} with an install-ready README, and link it from your docs.`;
       }
       if (p.brand_sessions && p.brand_sessions > 0) {
-        const opened =
-          p.brand_sessions === p.n_sessions
-            ? `Agents read your ${p.name} pages in ${plural(p.n_sessions, "session")}`
-            : `${read} and opened your pages there in ${plural(p.brand_sessions, "session")}`;
-        return `${opened} but ${installedText}. Put the one-line install and a short working example at the top of ${short(topPage.url)}.`;
+        const allYours = p.brand_sessions === p.n_sessions;
+        const opened = allYours
+          ? `Agents read your ${p.name} pages in ${plural(p.n_sessions, "session")}`
+          : `${read}, opened your pages there in ${plural(p.brand_sessions, "session")},`;
+        return working
+          ? `${opened} and ${installedText}. Keep the one-line install and the example at the top of ${short(topPage.url)} up to date.`
+          : `${opened} but ${installedText}. Put the one-line install and a short working example at the top of ${short(topPage.url)}.`;
       }
       return `${read}, but none of your pages there. Make sure ${brand} is on ${p.name} and linked from your docs.`;
     default:
@@ -188,6 +202,10 @@ export function computePlatformActions(reads: PlatformRead[], ctx: PlatformConte
     acc.pages.set(read.url, page);
   }
 
+  let brandInstalls = 0;
+  for (const inst of ctx.installed.values()) if (inst && ctx.brand.id && inst.entity_id === ctx.brand.id) brandInstalls += 1;
+  const overall = ctx.totalSessions > 0 ? brandInstalls / ctx.totalSessions : 0;
+
   const out: PlatformAction[] = [...byPlatform.values()].map((acc) => {
     const installedCounts = new Map<string, { count: number; is_brand: boolean }>();
     let brandInstalled = 0;
@@ -220,7 +238,7 @@ export function computePlatformActions(reads: PlatformRead[], ctx: PlatformConte
         .sort((a, b) => b.n_sessions - a.n_sessions)
         .slice(0, 3),
     };
-    return { ...base, action: actionFor(base, ctx.brand.name) };
+    return { ...base, action: actionFor(base, ctx.brand.name, overall) };
   });
 
   // Most-read first; on a tie, where the brand is installed least.
