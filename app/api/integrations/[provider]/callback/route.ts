@@ -2,6 +2,7 @@
 // Exchanges the authorization code for a token, saves the connection, and
 // sends the browser back to Context Manager with a success/error flag so
 // the UI can show "Connected to X!".
+import { DEFAULT_CATEGORY } from "@/lib/defaultCategory";
 import { NextRequest, NextResponse } from "next/server";
 import { isIntegrationProvider, isOAuthProvider, exchangeCodeForToken, INTEGRATIONS } from "@/lib/integrations";
 import { getEnv } from "@/lib/env";
@@ -16,7 +17,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ prov
   const state = req.nextUrl.searchParams.get("state");
   const oauthError = req.nextUrl.searchParams.get("error");
 
-  const decodedCategory = state ? Buffer.from(state, "base64url").toString("utf-8") : "cloudinary";
+  const decodedCategory = state ? Buffer.from(state, "base64url").toString("utf-8") : DEFAULT_CATEGORY;
   let category = decodedCategory;
   try {
     const session = await requireSession();

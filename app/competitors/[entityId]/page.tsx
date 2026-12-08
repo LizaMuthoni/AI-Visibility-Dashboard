@@ -1,3 +1,4 @@
+import { DEFAULT_CATEGORY } from "@/lib/defaultCategory";
 import { considered } from "@/lib/outcomes";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
@@ -24,7 +25,7 @@ export default async function CompetitorDetailPage({
   searchParams: Promise<{ category?: string }>;
 }) {
   const { entityId } = await params;
-  const { category = "cloudinary" } = await searchParams;
+  const { category = DEFAULT_CATEGORY } = await searchParams;
   const group = await currentGroup();
 
   const [entity, overview, visibility, wins, domains, snippets, installReasons] = await Promise.all([

@@ -1,3 +1,4 @@
+import { DEFAULT_CATEGORY } from "@/lib/defaultCategory";
 import { considered } from "@/lib/outcomes";
 import PageHeader from "@/components/PageHeader";
 import EmptyState from "@/components/EmptyState";
@@ -33,7 +34,7 @@ export default async function FixesPage({
 }: {
   searchParams: Promise<{ category?: string }>;
 }) {
-  const { category = "cloudinary" } = await searchParams;
+  const { category = DEFAULT_CATEGORY } = await searchParams;
   const viewer = await getSession();
   const group = await currentGroup();
   // Generated candidates are unreviewed drafts, so clients don't see them.

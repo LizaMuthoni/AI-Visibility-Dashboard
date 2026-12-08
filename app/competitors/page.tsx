@@ -1,3 +1,4 @@
+import { DEFAULT_CATEGORY } from "@/lib/defaultCategory";
 import { considered } from "@/lib/outcomes";
 import Link from "next/link";
 import PageHeader from "@/components/PageHeader";
@@ -26,7 +27,7 @@ export default async function CompetitorsPage({
 }: {
   searchParams: Promise<{ category?: string }>;
 }) {
-  const { category = "cloudinary" } = await searchParams;
+  const { category = DEFAULT_CATEGORY } = await searchParams;
   const group = await currentGroup();
 
   const [overview, visibility, byVertical, verticals, entities, fixes] = await Promise.all([

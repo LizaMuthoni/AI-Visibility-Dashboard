@@ -2,6 +2,7 @@
 // category's sessions/entities/metrics relevant to the user's question, then
 // asks an LLM to answer grounded in that context. Powers both the Context
 // Manager page and the Overview page's cross-section chatbox.
+import { DEFAULT_CATEGORY } from "@/lib/defaultCategory";
 import { considered } from "@/lib/outcomes";
 import { NextRequest, NextResponse } from "next/server";
 import { getCategory, getEntities, getSessionsForContext, getFixes } from "@/lib/queries";
@@ -134,7 +135,7 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  let requestedCategory = "cloudinary";
+  let requestedCategory: string = DEFAULT_CATEGORY;
   let message = "";
   let sessionId: string | null = null;
   let agentId: string | null = null;

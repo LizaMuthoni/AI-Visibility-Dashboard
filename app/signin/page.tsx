@@ -1,5 +1,6 @@
 "use client";
 
+import { DEFAULT_CATEGORY } from "@/lib/defaultCategory";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
@@ -29,7 +30,7 @@ function SignInForm() {
         return;
       }
       const next = searchParams.get("next");
-      const category = typeof json.category === "string" ? json.category : "cloudinary";
+      const category = typeof json.category === "string" ? json.category : DEFAULT_CATEGORY;
       // Full navigation (not router.push) so the cookie just set by the
       // login response is guaranteed to be picked up by middleware/server
       // components on the very next request, with no App Router RSC

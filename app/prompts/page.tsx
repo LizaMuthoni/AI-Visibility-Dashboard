@@ -1,3 +1,4 @@
+import { DEFAULT_CATEGORY } from "@/lib/defaultCategory";
 import { considered } from "@/lib/outcomes";
 import Link from "next/link";
 import PageHeader from "@/components/PageHeader";
@@ -21,7 +22,7 @@ export default async function PromptsPage({
 }: {
   searchParams: Promise<{ category?: string; vertical?: string }>;
 }) {
-  const { category = "cloudinary", vertical } = await searchParams;
+  const { category = DEFAULT_CATEGORY, vertical } = await searchParams;
   const group = await currentGroup();
 
   const [overview, verticals, byVertical, byQuestion, questions, fixes] = await Promise.all([

@@ -1,3 +1,4 @@
+import { DEFAULT_CATEGORY } from "@/lib/defaultCategory";
 import PageHeader from "@/components/PageHeader";
 import AssistantEntry from "@/components/AssistantEntry";
 import Link from "next/link";
@@ -72,7 +73,7 @@ export default async function SourcesPage({
 }: {
   searchParams: Promise<{ category?: string; tag?: string }>;
 }) {
-  const { category = "cloudinary", tag } = await searchParams;
+  const { category = DEFAULT_CATEGORY, tag } = await searchParams;
   const group = await currentGroup();
 
   const [overview, allSources, allSearches, tagSummary, registryCoverage, fixes, platforms] = await Promise.all([
