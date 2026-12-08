@@ -164,7 +164,7 @@ export default async function SessionDetailPage({
       <AboutThisTest session={session} />
 
       <section className="mb-6">
-        <div className="overflow-hidden rounded-lg border border-border bg-ink">
+        <div className="overflow-hidden rounded-lg border border-border bg-[#1c1c1f]">
           <div className="flex items-center gap-1.5 border-b border-white/10 px-4 py-2">
             <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f56]" />
             <span className="h-2.5 w-2.5 rounded-full bg-[#ffbd2e]" />
