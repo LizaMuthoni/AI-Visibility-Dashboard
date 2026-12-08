@@ -26,7 +26,7 @@ interface ActionRequest {
 
 interface Viewer {
   id: string;
-  role: "admin" | "team" | "client";
+  role: "admin" | "team" | "viewer" | "client";
   category: string | null;
 }
 

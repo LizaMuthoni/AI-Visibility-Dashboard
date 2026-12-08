@@ -42,7 +42,7 @@ export async function POST(req: NextRequest) {
     }
   }
 
-  if (session.role === "team" || session.role === "admin") {
+  if (session.role === "team" || session.role === "admin" || session.role === "viewer") {
     const { getTeamStatusByAuthUserId } = await import("@/lib/auth/team");
     const status = await getTeamStatusByAuthUserId(session.userId);
     if (status === "suspended") {

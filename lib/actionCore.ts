@@ -1,6 +1,6 @@
 export type ActionState = "requested" | "approved" | "rejected" | "executing" | "succeeded" | "failed" | "rolled_back";
 export type CheckStatus = "pass" | "warn" | "fail";
-export type ActorRole = "admin" | "team" | "client" | "assistant" | "system";
+export type ActorRole = "admin" | "team" | "viewer" | "client" | "assistant" | "system";
 
 export interface ActionPolicy {
   require_approval: string[];

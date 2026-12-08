@@ -5,6 +5,7 @@ import { UserPlus, Trash2, Search, Users, KeyRound, Copy, Check, ShieldCheck } f
 import { THead, TBody, TR, TH, TD } from "./Table";
 import { SkeletonLines } from "./Skeleton";
 import StatTile from "./StatTile";
+import { TEAM_ROLES, teamRoleLabel, type TeamAuthRole } from "@/lib/auth/roles";
 
 interface TeamMember {
   id: string;
@@ -13,7 +14,7 @@ interface TeamMember {
   roleTitle: string;
   status: "active" | "invited" | "suspended";
   authUserId: string | null;
-  authRole: "admin" | "team";
+  authRole: TeamAuthRole;
   createdAt: string;
 }
 
@@ -23,8 +24,39 @@ const STATUS_STYLES: Record<TeamMember["status"], string> = {
   suspended: "bg-neutral-soft text-muted",
 };
 
+/** A random 16-character password without look-alike characters (no 0/O, 1/l/I). */
+function generatePassword(): string {
+  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
+  const bytes = new Uint32Array(16);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (b) => alphabet[b % alphabet.length]).join("");
+}
+
+const roleDescription = (role: TeamAuthRole) => TEAM_ROLES.find((r) => r.id === role)?.description ?? "";
+
+/** The login type, with a plain sentence under it on what that login can do. */
+function RolePicker({ value, onChange }: { value: TeamAuthRole; onChange: (role: TeamAuthRole) => void }) {
+  return (
+    <div className="flex flex-col gap-1">
+      <select
+        value={value}
+        onChange={(e) => onChange(e.target.value as TeamAuthRole)}
+        aria-label="Login type"
+        className="rounded border border-border bg-bg px-1.5 py-1 text-xs text-ink outline-none focus:border-accent"
+      >
+        {TEAM_ROLES.map((r) => (
+          <option key={r.id} value={r.id}>
+            {r.label}
+          </option>
+        ))}
+      </select>
+      <p className="max-w-[16rem] text-[11px] leading-snug text-muted">{roleDescription(value)}</p>
+    </div>
+  );
+}
+
 /** Inline password entry used for both "create login" and "reset password" -
- *  includes the admin/team role picker only when creating (role is locked
+ *  includes the login type picker only when creating (role is locked
  *  in afterward, changed separately via the Role column). */
 function PasswordForm({
   busy,
@@ -37,17 +69,17 @@ function PasswordForm({
   confirmLabel: string;
   showRolePicker: boolean;
   onCancel: () => void;
-  onSubmit: (password: string, authRole: "admin" | "team") => void;
+  onSubmit: (password: string, authRole: TeamAuthRole) => void;
 }) {
   const [password, setPassword] = useState("");
-  const [authRole, setAuthRole] = useState<"admin" | "team">("team");
+  const [authRole, setAuthRole] = useState<TeamAuthRole>("team");
   return (
     <form
       onSubmit={(e) => {
         e.preventDefault();
         onSubmit(password, authRole);
       }}
-      className="flex items-center gap-1.5"
+      className="flex flex-wrap items-start gap-1.5"
     >
       <input
         autoFocus
@@ -57,16 +89,14 @@ function PasswordForm({
         placeholder="Password (min 8 chars)"
         className="w-36 rounded border border-border bg-bg px-2 py-1 text-xs text-ink placeholder-muted outline-none focus:border-accent"
       />
-      {showRolePicker && (
-        <select
-          value={authRole}
-          onChange={(e) => setAuthRole(e.target.value as "admin" | "team")}
-          className="rounded border border-border bg-bg px-1.5 py-1 text-xs text-ink outline-none focus:border-accent"
-        >
-          <option value="team">Team</option>
-          <option value="admin">Admin</option>
-        </select>
-      )}
+      <button
+        type="button"
+        onClick={() => setPassword(generatePassword())}
+        className="rounded border border-border px-2 py-1 text-xs text-ink hover:bg-bg"
+      >
+        Generate
+      </button>
+      {showRolePicker && <RolePicker value={authRole} onChange={setAuthRole} />}
       <button
         type="submit"
         disabled={busy || password.length < 8}
@@ -109,18 +139,29 @@ function PasswordReveal({ password, onDismiss }: { password: string; onDismiss: 
   );
 }
 
-function AddMemberForm({ busy, onCancel, onSubmit }: { busy: boolean; onCancel: () => void; onSubmit: (name: string, email: string, roleTitle: string) => void }) {
+function AddMemberForm({
+  busy,
+  onCancel,
+  onSubmit,
+}: {
+  busy: boolean;
+  onCancel: () => void;
+  onSubmit: (name: string, email: string, roleTitle: string, password: string, authRole: TeamAuthRole) => void;
+}) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [roleTitle, setRoleTitle] = useState("Member");
+  const [password, setPassword] = useState("");
+  const [authRole, setAuthRole] = useState<TeamAuthRole>("team");
+  const createsLogin = password.length >= 8;
 
   return (
     <form
       onSubmit={(e) => {
         e.preventDefault();
-        onSubmit(name, email, roleTitle);
+        onSubmit(name, email, roleTitle, password, authRole);
       }}
-      className="flex flex-wrap items-center gap-2 rounded-lg border border-border bg-bg p-3"
+      className="flex flex-wrap items-start gap-2 rounded-lg border border-border bg-bg p-3"
     >
       <input
         autoFocus
@@ -139,15 +180,30 @@ function AddMemberForm({ busy, onCancel, onSubmit }: { busy: boolean; onCancel: 
       <input
         value={roleTitle}
         onChange={(e) => setRoleTitle(e.target.value)}
-        placeholder="Role (e.g. Analyst)"
+        placeholder="Job title (e.g. Analyst)"
         className="w-36 rounded border border-border bg-surface px-2 py-1.5 text-xs text-ink placeholder-muted outline-none focus:border-accent"
       />
+      <RolePicker value={authRole} onChange={setAuthRole} />
+      <input
+        type="text"
+        value={password}
+        onChange={(e) => setPassword(e.target.value)}
+        placeholder="Password (blank = no login yet)"
+        className="w-52 rounded border border-border bg-surface px-2 py-1.5 text-xs text-ink placeholder-muted outline-none focus:border-accent"
+      />
+      <button
+        type="button"
+        onClick={() => setPassword(generatePassword())}
+        className="rounded border border-border px-2 py-1.5 text-xs text-ink hover:bg-surface"
+      >
+        Generate
+      </button>
       <button
         type="submit"
-        disabled={busy || !name.trim() || !email.trim()}
+        disabled={busy || !name.trim() || !email.trim() || (password.length > 0 && !createsLogin)}
         className="rounded bg-accent px-3 py-1.5 text-xs font-medium text-accent-ink transition hover:bg-accent/90 disabled:opacity-50"
       >
-        Add member
+        {createsLogin ? "Add and create login" : "Add member"}
       </button>
       <button type="button" onClick={onCancel} className="text-xs text-muted hover:text-ink">
         Cancel
@@ -180,7 +236,7 @@ export default function AdminTeamTable() {
     load();
   }, []);
 
-  async function handleAdd(name: string, email: string, roleTitle: string) {
+  async function handleAdd(name: string, email: string, roleTitle: string, password: string, authRole: TeamAuthRole) {
     setBusy(true);
     setMessage(null);
     try {
@@ -192,6 +248,21 @@ export default function AdminTeamTable() {
       const json = await res.json().catch(() => ({}));
       if (!res.ok || json?.ok === false) throw new Error(json?.error || "Failed to add the team member.");
       setAddOpen(false);
+      // One step: with a password, create the login straight away and show it once.
+      if (password.length >= 8 && json.member?.id) {
+        const id = json.member.id as string;
+        const loginRes = await fetch(`/api/admin/team/${id}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ password, authRole }),
+        });
+        const loginJson = await loginRes.json().catch(() => ({}));
+        if (!loginRes.ok || loginJson?.ok === false) {
+          setMessage(`${name} was added, but the login failed: ${loginJson?.error || "unknown error"}. Use Create login to try again.`);
+        } else {
+          setRevealedPasswords((prev) => ({ ...prev, [id]: password }));
+        }
+      }
       await load();
     } catch (err) {
       setMessage((err as Error).message);
@@ -235,7 +306,7 @@ export default function AdminTeamTable() {
     }
   }
 
-  async function handleSetPassword(id: string, password: string, authRole: "admin" | "team") {
+  async function handleSetPassword(id: string, password: string, authRole: TeamAuthRole) {
     setBusy(true);
     setMessage(null);
     try {
@@ -256,7 +327,7 @@ export default function AdminTeamTable() {
     }
   }
 
-  async function handleRoleChange(id: string, authRole: "admin" | "team") {
+  async function handleRoleChange(id: string, authRole: TeamAuthRole) {
     setBusy(true);
     setMessage(null);
     try {
@@ -363,14 +434,23 @@ export default function AdminTeamTable() {
                   {m.authUserId ? (
                     <select
                       value={m.authRole}
-                      onChange={(e) => handleRoleChange(m.id, e.target.value as "admin" | "team")}
+                      onChange={(e) => handleRoleChange(m.id, e.target.value as TeamAuthRole)}
                       disabled={busy}
+                      title={roleDescription(m.authRole)}
+                      aria-label={`Login type for ${m.name}: ${teamRoleLabel(m.authRole)}`}
                       className={`rounded-full border-0 px-2 py-0.5 text-xs font-medium outline-none ${
-                        m.authRole === "admin" ? "bg-accent/15 text-accent" : "bg-neutral-soft text-muted"
+                        m.authRole === "admin"
+                          ? "bg-accent/15 text-accent"
+                          : m.authRole === "viewer"
+                          ? "bg-warning/20 text-warning-ink"
+                          : "bg-neutral-soft text-muted"
                       }`}
                     >
-                      <option value="team">Team</option>
-                      <option value="admin">Admin</option>
+                      {TEAM_ROLES.map((r) => (
+                        <option key={r.id} value={r.id}>
+                          {r.label}
+                        </option>
+                      ))}
                     </select>
                   ) : (
                     <span className="text-xs text-muted">—</span>

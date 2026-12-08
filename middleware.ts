@@ -7,6 +7,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getSessionFromRequest } from "@/lib/auth/session";
 import { PUBLIC_SAMPLE_CATEGORY, isPublicSamplePath } from "@/lib/publicSample";
+import { viewerBlocked } from "@/lib/auth/roles";
 
 const PUBLIC_PAGES = new Set(["/", "/features", "/signin", "/set-password", "/request-access", "/study", "/case-study/cloudinary-video"]);
 const PUBLIC_API_PREFIXES = ["/api/auth/", "/api/public/"];
@@ -59,6 +60,12 @@ export async function middleware(req: NextRequest) {
     const signInUrl = new URL("/signin", req.url);
     signInUrl.searchParams.set("next", pathname + req.nextUrl.search);
     return NextResponse.redirect(signInUrl);
+  }
+
+  // A read-only login can look at everything but never change anything. Enforced here, for every
+  // route, so it also covers routes added later (see lib/auth/roles.ts).
+  if (session.role === "viewer" && viewerBlocked(req.method, pathname)) {
+    return NextResponse.json({ ok: false, error: "This login is read-only." }, { status: 403 });
   }
 
   if (pathname.startsWith("/admin") && session.role !== "admin") {
