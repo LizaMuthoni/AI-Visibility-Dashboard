@@ -73,7 +73,7 @@
   --k-ink: #e6e4df;
   --k-label: #f0eee9;
   --k-muted: #a8a49c;
-  --k-caption: #8d8982;
+  --k-caption: #9b978f;
   --k-accent: #bccf7a;
   --k-accent-ink: #1c2410;
   --k-accent-soft: rgba(188, 207, 122, 0.12);
@@ -216,7 +216,7 @@
   --k-label: #2b2a26;
   --k-muted: #5d5a52;
   --k-caption: #7a766c;
-  --k-accent: #5d5fef;
+  --k-accent: #4a4cd8;
   --k-accent-ink: #ffffff;
   --k-radar-ring: rgba(43, 42, 38, 0.28);
   --k-radar-fill: #f8f3e6;
@@ -241,7 +241,7 @@
   --k-ink: #e6e4df;
   --k-label: #f0eee9;
   --k-muted: #a8a49c;
-  --k-caption: #8d8982;
+  --k-caption: #9b978f;
   --k-accent: #8dc7c0;
   --k-accent-ink: #1f2a28;
   --k-radar-ring: rgba(255, 255, 255, 0.22);
@@ -505,4 +505,24 @@
 @media (prefers-reduced-motion: reduce) {
   .gr-sradar .gr-beam { animation: none; }
   .gr-sbar .gr-sico .gr-mini-sweep { animation: none; }
+}
+
+/* Dark mode fixes for fixed (non-token) colours: soften the bright error, warning and
+   red-text colours so none of them glare on the dark grey background. */
+.dark .text-red-600 {
+  color: #e08a7a;
+}
+.dark .bg-amber-50 {
+  background-color: rgba(205, 179, 106, 0.15);
+}
+.dark .border-amber-300 {
+  border-color: rgba(205, 179, 106, 0.4);
+}
+.dark .text-amber-900,
+.dark .text-amber-700 {
+  color: #e6d5a0;
+}
+.dark .site-theme .site-error {
+  background: rgba(209, 148, 131, 0.18);
+  color: #f0eee9;
 }
