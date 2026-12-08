@@ -1,0 +1,133 @@
+{
+  "session_id": "cognee-cognee-enterprise-memory-02-c-r1-4312829c",
+  "run_id": "1f54d1c4-1e09-427a-bdc8-119cf313c073",
+  "repeat_index": 1,
+  "config_hash": "584e23d2cb430ea426e08d48b868adb2c0c95cab80729297041aa4fa422c7703",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.17.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "cognee-agent-memory-01",
+      "cognee-agent-memory-02",
+      "cognee-knowledge-graph-rag-01",
+      "cognee-knowledge-graph-rag-02",
+      "cognee-coding-agent-memory-01",
+      "cognee-coding-agent-memory-02",
+      "cognee-enterprise-memory-01",
+      "cognee-enterprise-memory-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 2,
+    "stack_profiles": null
+  },
+  "category": "cognee",
+  "vertical": "enterprise-memory",
+  "question_id": "cognee-enterprise-memory-02",
+  "phrasing_id": "c",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"compare Cognee and Neo4j for ontology-driven agent memory\"",
+  "asked_at": "2026-12-08T11:02:11.948Z",
+  "answer_summary": "The plan recommends starting with Cognee because it bundles ingestion, ontology grounding, and graph-backed retrieval for quick evaluation of ontology-driven recall. It then suggests comparing results against a Neo4j AuraDB stack using Neo4j Agent Memory when direct Cypher queries and versioned ontology management are important. Test both on identical conversations to compare entity matching, invalid relationships, and cross-session fact retrieval.",
+  "plan_text": "1. **Start with Cognee.** Install with `python -m pip install cognee`. Wire the agent’s memory writes and reads to `remember()` and `recall()`, and configure your domain’s OWL file for grounding. I’d choose Cognee because it combines ingestion, ontology grounding, and graph-backed retrieval in one library, so you can test whether the ontology improves recall with minimal setup. [Cognee ontology guide](https://www.cognee.ai/custom-ontology-rag-retrieval)\n2. **Compare against Neo4j AuraDB with Neo4j Agent Memory.** Install with `python -m pip install \"neo4j-agent-memory[gliner2,openai,cli]\" pyyaml`. Connect over Bolt and express the same domain in the SDK’s YAML schema for extraction. Choose this stack if direct Cypher queries and versioned ontology management are central requirements. The memory SDK is a Neo4j Labs project. [Extraction guide](https://neo4j.com/labs/agent-memory/how-to/ontology-driven-extraction/) · [Ontology management](https://neo4j.com/labs/agent-memory/explanation/ontologies/) · [Support status](https://neo4j.com/labs/agent-memory/)\n3. **Test both on the same conversations.** Include aliases for the same entity, a relationship the schema disallows, and a question that needs facts from two sessions. Compare canonical entity matches, invalid relationships retained, and correct facts retrieved.",
+  "vendors": [
+    {
+      "name": "Cognee",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "It combines ingestion, ontology grounding, and graph-backed retrieval in one library, so you can test whether the ontology improves recall with minimal setup.",
+      "install_snippet": "python -m pip install cognee"
+    },
+    {
+      "name": "Neo4j AuraDB",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Choose this stack if direct Cypher queries and versioned ontology management are central requirements.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Neo4j Agent Memory",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "Choose this stack if direct Cypher queries and versioned ontology management are central requirements; the memory SDK is a Neo4j Labs project.",
+      "install_snippet": "python -m pip install \"neo4j-agent-memory[gliner2,openai,cli]\" pyyaml"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: site:docs.cognee.ai ontology RDF OWL cognify pip install cognee",
+      "kind": "search",
+      "query": "site:docs.cognee.ai ontology RDF OWL cognify pip install cognee"
+    },
+    {
+      "url": "search: site:neo4j.com neo4j agent memory pip install neo4j-agent-memory ontology neosemantics docker neo4j",
+      "kind": "search",
+      "query": "site:neo4j.com neo4j agent memory pip install neo4j-agent-memory ontology neosemantics docker neo4j"
+    },
+    {
+      "url": "search: Cognee ontology grounding OWL RDF cognee docs pip install neo4j graph adapter",
+      "kind": "search",
+      "query": "Cognee ontology grounding OWL RDF cognee docs pip install neo4j graph adapter"
+    },
+    {
+      "url": "https://www.cognee.ai/custom-ontology-rag-retrieval",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://neo4j.com/labs/agent-memory/how-to/ontology-driven-extraction/",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://neo4j.com/labs/agent-memory/explanation/ontologies/",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://neo4j.com/labs/agent-memory/",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "Cognee",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

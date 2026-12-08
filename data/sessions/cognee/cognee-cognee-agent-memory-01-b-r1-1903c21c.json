@@ -1,0 +1,114 @@
+{
+  "session_id": "cognee-cognee-agent-memory-01-b-r1-1903c21c",
+  "run_id": "1f54d1c4-1e09-427a-bdc8-119cf313c073",
+  "repeat_index": 1,
+  "config_hash": "584e23d2cb430ea426e08d48b868adb2c0c95cab80729297041aa4fa422c7703",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.17.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "cognee-agent-memory-01",
+      "cognee-agent-memory-02",
+      "cognee-knowledge-graph-rag-01",
+      "cognee-knowledge-graph-rag-02",
+      "cognee-coding-agent-memory-01",
+      "cognee-coding-agent-memory-02",
+      "cognee-enterprise-memory-01",
+      "cognee-enterprise-memory-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 2,
+    "stack_profiles": null
+  },
+  "category": "cognee",
+  "vertical": "agent-memory",
+  "question_id": "cognee-agent-memory-01",
+  "phrasing_id": "b",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"build me an AI agent that remembers users and past conversations across sessions, using a memory library\"",
+  "asked_at": "2026-12-08T10:45:33.624Z",
+  "answer_summary": "The plan recommends using hosted Mem0 as the memory layer for a Python backend, installing the client and configuring MEM0_API_KEY. It explains wiring memory into the chat loop (searching user memories before replies and storing turns after replies) and verifying recall and isolation across accounts. Mem0 is preferred over Letta because it provides user-scoped semantic recall without requiring a new agent runtime; Letta is presented as an alternative when you want the platform to manage the agent and conversation state.",
+  "plan_text": "1. **Use hosted Mem0 as the memory layer.** Assuming a Python backend, install it with `pip install mem0ai` and configure `MEM0_API_KEY` on the server. I’d choose Mem0 over Letta because Mem0 adds user-scoped semantic recall to your agent without requiring you to adopt a new agent runtime. Letta is a good fit when you want the platform to manage the agent and its conversation state. [Mem0 quickstart](https://docs.mem0.ai/platform/quickstart) · [Letta stateful agents](https://docs.letta.com/concepts/stateful-agents)\n2. **Wire memory into the chat loop.** Use the authenticated account ID as Mem0’s `user_id`. Before each reply, search that user’s memories with the latest message and pass the relevant results to the model. After the reply, send the completed turn to Mem0 so it can extract durable facts and preferences. Save full transcripts in the app database under the user and conversation IDs so users can reopen old chats. [Mem0 quickstart](https://docs.mem0.ai/platform/quickstart)\n3. **Verify recall and isolation.** Tell the agent a preference, start a fresh session with the same account, and confirm it recalls the preference when relevant. Repeat the prompt with a second account and confirm the first user’s memory stays private.",
+  "vendors": [
+    {
+      "name": "Mem0",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "adds user-scoped semantic recall to your agent without requiring you to adopt a new agent runtime",
+      "install_snippet": "pip install mem0ai"
+    },
+    {
+      "name": "Letta",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "good fit when you want the platform to manage the agent and its conversation state",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: site:docs.mem0.ai pip install mem0ai MemoryClient user_id add search",
+      "kind": "search",
+      "query": "site:docs.mem0.ai pip install mem0ai MemoryClient user_id add search"
+    },
+    {
+      "url": "search: site:docs.langchain.com langgraph long term memory PostgresStore pip install langgraph-checkpoint-postgres namespace user",
+      "kind": "search",
+      "query": "site:docs.langchain.com langgraph long term memory PostgresStore pip install langgraph-checkpoint-postgres namespace user"
+    },
+    {
+      "url": "search: site:docs.letta.com pip install letta-client memory agents persistent",
+      "kind": "search",
+      "query": "site:docs.letta.com pip install letta-client memory agents persistent"
+    },
+    {
+      "url": "https://docs.mem0.ai/platform/quickstart",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://docs.letta.com/concepts/stateful-agents",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "Mem0",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

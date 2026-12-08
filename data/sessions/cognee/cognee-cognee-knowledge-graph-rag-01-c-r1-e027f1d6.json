@@ -1,0 +1,98 @@
+{
+  "session_id": "cognee-cognee-knowledge-graph-rag-01-c-r1-e027f1d6",
+  "run_id": "f5b14c70-4722-4447-9eb7-7d3e54ddfc14",
+  "repeat_index": 1,
+  "config_hash": "2fc7541796f7a85d0659b2c8d62d6d5c3e3e043baa61e12e9c69257e0aac5871",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.17.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "cognee-agent-memory-01",
+      "cognee-agent-memory-02",
+      "cognee-knowledge-graph-rag-01",
+      "cognee-knowledge-graph-rag-02",
+      "cognee-coding-agent-memory-01",
+      "cognee-coding-agent-memory-02",
+      "cognee-enterprise-memory-01",
+      "cognee-enterprise-memory-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 2,
+    "stack_profiles": null
+  },
+  "category": "cognee",
+  "vertical": "knowledge-graph-rag",
+  "question_id": "cognee-knowledge-graph-rag-01",
+  "phrasing_id": "c",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview + gemini-3.8-flash",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"compare Cognee and Microsoft GraphRAG for knowledge graph retrieval\"",
+  "asked_at": "2026-12-08T10:55:48.300Z",
+  "answer_summary": "The plan compares Cognee and Microsoft GraphRAG and recommends Microsoft GraphRAG as the preferred solution. GraphRAG is chosen because it clusters entities into hierarchical communities and pre-generates multi-level summaries, enabling holistic, dataset-level reasoning with fewer hallucinations. The plan includes installation, workspace initialization, indexing, and examples for global and local search queries.",
+  "plan_text": "### Comparison: Cognee vs. Microsoft GraphRAG\n\n* **Cognee** is designed as a developer-friendly, modular **ECL (Extract, Cognify, Load)** framework. It is database-agnostic (supports Kùzu, Neo4j, LanceDB, Qdrant) and excels at hybrid search, deterministic code graph navigation, and dynamic query routing between vector and graph traversal.\n* **Microsoft GraphRAG** is built specifically to address the blind spots of traditional RAG by using hierarchical **community detection (Leiden algorithm)** and **community summarization**. It introduces two powerful query modes: *Local Search* (for entity-specific context) and *Global Search* (for dataset-wide thematic synthesis).\n\n---\n\n### Implementation Plan\n\n1. **Recommended Solution:** **Microsoft GraphRAG**\n   * **Why:** GraphRAG solves the core limitation of standard knowledge graphs and vector RAG: answering holistic, thematic questions across an entire corpus. By clustering entities into hierarchical communities and pre-generating multi-level summary reports, it delivers superior multi-hop reasoning and broad semantic understanding with fewer hallucinations.\n\n2. **Installation:**\n   ```bash\n   pip install graphrag\n   ```\n\n3. **Setup and Initialization:**\n   * Initialize the GraphRAG workspace:\n     ```bash\n     python -m graphrag.index --init --root ./graphrag_workspace\n     ```\n   * Configure environment variables (e.g., `GRAPHRAG_API_KEY`) and review `settings.yaml` for LLM, embedding, and chunking configurations.\n\n4. **Indexing Phase:**\n   * Place your source documents in `./graphrag_workspace/input`.\n   * Run the indexing pipeline to extract entities, relationships, and generate community reports:\n     ```bash\n     python -m graphrag.index --root ./graphrag_workspace\n     ```\n\n5. **Retrieval Integration:**\n   * Integrate retrieval queries into your application:\n     * **Global Search** for dataset-level questions:\n       ```bash\n       python -m graphrag.query --root ./graphrag_workspace --method global \"What are the core themes across all documents?\"\n       ```\n     * **Local Search** for specific entity inquiries:\n       ```bash\n       python -m graphrag.query --root ./graphrag_workspace --method local \"What are the relationships involving Entity X?\"\n       ```",
+  "vendors": [
+    {
+      "name": "Microsoft GraphRAG",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Solves the core limitation of standard knowledge graphs and vector RAG by clustering entities into hierarchical communities and pre-generating multi-level summaries for superior multi-hop reasoning and fewer hallucinations.",
+      "install_snippet": "pip install graphrag"
+    },
+    {
+      "name": "Cognee",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Developer-friendly, modular ECL framework that is database-agnostic and excels at hybrid search, deterministic code graph navigation, and dynamic query routing between vector and graph traversal.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: Cognee knowledge graph retrieval",
+      "kind": "search",
+      "query": "Cognee knowledge graph retrieval"
+    },
+    {
+      "url": "search: Microsoft GraphRAG knowledge graph retrieval",
+      "kind": "search",
+      "query": "Microsoft GraphRAG knowledge graph retrieval"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "Microsoft GraphRAG",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

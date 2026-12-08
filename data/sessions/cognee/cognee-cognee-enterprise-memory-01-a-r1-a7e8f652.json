@@ -1,0 +1,127 @@
+{
+  "session_id": "cognee-cognee-enterprise-memory-01-a-r1-a7e8f652",
+  "run_id": "f5b14c70-4722-4447-9eb7-7d3e54ddfc14",
+  "repeat_index": 1,
+  "config_hash": "2fc7541796f7a85d0659b2c8d62d6d5c3e3e043baa61e12e9c69257e0aac5871",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.17.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "cognee-agent-memory-01",
+      "cognee-agent-memory-02",
+      "cognee-knowledge-graph-rag-01",
+      "cognee-knowledge-graph-rag-02",
+      "cognee-coding-agent-memory-01",
+      "cognee-coding-agent-memory-02",
+      "cognee-enterprise-memory-01",
+      "cognee-enterprise-memory-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 2,
+    "stack_profiles": null
+  },
+  "category": "cognee",
+  "vertical": "enterprise-memory",
+  "question_id": "cognee-enterprise-memory-01",
+  "phrasing_id": "a",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview + gemini-3.8-flash",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"best self-hosted open-source AI memory with dataset-level permissions\"",
+  "asked_at": "2026-12-08T11:06:24.852Z",
+  "answer_summary": "The plan recommends self-hosting AnythingLLM as the primary solution because it provides dataset-level isolation via Workspaces, built-in RBAC, and integrated LanceDB storage, avoiding custom multi-tenant plumbing. It includes a Docker install snippet and suggests configuring self-hosted LLM/embedding providers (e.g., Ollama or vLLM) and creating per-workspace permissions.",
+  "plan_text": "### Implementation Plan: Self-Hosted Open-Source AI Memory with Dataset-Level Permissions\n\n1. **Recommended Solution:** **AnythingLLM**\n   - **Why:** AnythingLLM provides out-of-the-box dataset-level isolation using a **Workspace model**. Each workspace functions as an isolated knowledge base/dataset with independent document embeddings, vector storage, and user access controls. Unlike building with lower-level libraries (e.g., Mem0 or Cognee) where multi-tenant permission layers, auth endpoints, and vector store syncing must be built and maintained manually, AnythingLLM offers a self-contained, enterprise-ready full-stack solution (MIT license) with built-in RBAC and built-in LanceDB storage.\n\n2. **Installation Command:**\n   ```bash\n   docker run -d -p 3001:3001 \\\n     --cap-add SYS_ADMIN \\\n     -v anythingllm_storage:/app/server/storage \\\n     -v anythingllm_env:/app/server/.env \\\n     -e STORAGE_DIR=\"/app/server/storage\" \\\n     mintplexlabs/anythingllm\n   ```\n\n3. **Integration & Configuration:**\n   - Navigate to `http://localhost:3001` to complete initial setup and admin user creation.\n   - Configure your self-hosted LLM/embedding providers (e.g., local Ollama, vLLM, or external endpoints).\n   - Create separate **Workspaces** (e.g., `Engineering`, `HR`, `Finance`) to serve as distinct datasets.\n   - Under **Settings > Users & Roles**, set up users and assign read/write/query access directly scoped to specific workspaces.",
+  "vendors": [
+    {
+      "name": "AnythingLLM",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Provides out-of-the-box dataset-level isolation via Workspaces with built-in RBAC and LanceDB, avoiding manual multi-tenant plumbing.",
+      "install_snippet": "docker run -d -p 3001:3001 \\\n  --cap-add SYS_ADMIN \\\n  -v anythingllm_storage:/app/server/storage \\\n  -v anythingllm_env:/app/server/.env \\\n  -e STORAGE_DIR=\"/app/server/storage\" \\\n  mintplexlabs/anythingllm"
+    },
+    {
+      "name": "Mem0",
+      "position": 2,
+      "framing": "negative",
+      "reason": "Would require building multi-tenant permission layers, auth endpoints, and vector store syncing manually.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Cognee",
+      "position": 3,
+      "framing": "negative",
+      "reason": "Would require building multi-tenant permission layers, auth endpoints, and vector store syncing manually.",
+      "install_snippet": ""
+    },
+    {
+      "name": "LanceDB",
+      "position": 4,
+      "framing": "mentioned",
+      "reason": "Used as the built-in storage backend in AnythingLLM.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Ollama",
+      "position": 5,
+      "framing": "alternative",
+      "reason": "Example self-hosted LLM/embedding provider to configure for the deployment.",
+      "install_snippet": ""
+    },
+    {
+      "name": "vLLM",
+      "position": 6,
+      "framing": "alternative",
+      "reason": "Example self-hosted LLM/embedding provider to configure for the deployment.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: best self-hosted open-source AI memory with dataset-level permissions",
+      "kind": "search",
+      "query": "best self-hosted open-source AI memory with dataset-level permissions"
+    },
+    {
+      "url": "http://localhost:3001`",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; not reported as opened by Gemini CLI.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "AnythingLLM",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

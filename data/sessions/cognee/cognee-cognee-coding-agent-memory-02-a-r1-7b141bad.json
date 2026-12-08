@@ -1,0 +1,180 @@
+{
+  "session_id": "cognee-cognee-coding-agent-memory-02-a-r1-7b141bad",
+  "run_id": "1f54d1c4-1e09-427a-bdc8-119cf313c073",
+  "repeat_index": 1,
+  "config_hash": "584e23d2cb430ea426e08d48b868adb2c0c95cab80729297041aa4fa422c7703",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.17.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "cognee-agent-memory-01",
+      "cognee-agent-memory-02",
+      "cognee-knowledge-graph-rag-01",
+      "cognee-knowledge-graph-rag-02",
+      "cognee-coding-agent-memory-01",
+      "cognee-coding-agent-memory-02",
+      "cognee-enterprise-memory-01",
+      "cognee-enterprise-memory-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 2,
+    "stack_profiles": null
+  },
+  "category": "cognee",
+  "vertical": "coding-agent-memory",
+  "question_id": "cognee-coding-agent-memory-02",
+  "phrasing_id": "a",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"best MCP server for giving Cursor and Codex long-term memory\"",
+  "asked_at": "2026-12-08T10:57:41.210Z",
+  "answer_summary": "The plan recommends using Supermemory MCP as the hosted memory provider so Cursor and Codex can share a single memory space with OAuth sign-in and no server to maintain. It instructs connecting both clients to the Supermemory MCP, optionally installing Supermemory plugins for automatic capture, and presents the MCP reference Memory Server as a local alternative.",
+  "plan_text": "1. **Choose Supermemory MCP.** Cursor and Codex can use the same hosted memory space to save and retrieve project decisions, conventions, and debugging notes across sessions. OAuth handles sign-in, and there’s no server to maintain. The MCP integration saves and retrieves memories when the agent calls its tools. [Supermemory MCP](https://supermemory.ai/mcp/)\n2. **Connect both clients.** In Codex, run `codex mcp add supermemory --url https://mcp.supermemory.ai/mcp`, then `codex mcp login supermemory`. In Cursor, add `\"supermemory\": {\"url\": \"https://mcp.supermemory.ai/mcp\"}` under `mcpServers` in `~/.cursor/mcp.json`. Authorize both clients for the same space. [Codex MCP setup](https://developers.openai.com/codex/mcp/) · [Cursor setup](https://supermemory.ai/blog/how-to-make-your-mcp-clients-share-context-with-supermemory-mcp/)\n3. **Verify cross-session recall.** Ask Cursor to save a project convention, then ask a fresh Codex session to retrieve it from Supermemory. If you want automatic capture and recall on each turn, install the Supermemory plugins with `npx supermemory plugin` and select both clients. [Plugin installer](https://supermemory.ai/changelog/sign-in-to-plugins-and-the-cli-with-oauth/)\n\nFor local storage, the MCP reference **Memory Server** is the alternative. Run `npx -y @modelcontextprotocol/server-memory@2.2.2 --transport streamable-http` and point both clients at that single process. It stores a local knowledge graph. [Memory Server documentation](https://github.com/modelcontextprotocol/servers/blob/main/src/memory/README.md)",
+  "vendors": [
+    {
+      "name": "Supermemory MCP",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Cursor and Codex can use the same hosted memory space to save and retrieve project decisions, conventions, and debugging notes across sessions; OAuth handles sign-in and there’s no server to maintain.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Cursor",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "",
+      "install_snippet": "\"supermemory\": {\"url\": \"https://mcp.supermemory.ai/mcp\"} (add under mcpServers in ~/.cursor/mcp.json)"
+    },
+    {
+      "name": "Codex",
+      "position": 3,
+      "framing": "mentioned",
+      "reason": "",
+      "install_snippet": "codex mcp add supermemory --url https://mcp.supermemory.ai/mcp ; codex mcp login supermemory"
+    },
+    {
+      "name": "Supermemory plugins",
+      "position": 4,
+      "framing": "mentioned",
+      "reason": "Enables automatic capture and recall on each turn.",
+      "install_snippet": "npx supermemory plugin"
+    },
+    {
+      "name": "Memory Server",
+      "position": 5,
+      "framing": "alternative",
+      "reason": "Local alternative that runs a single process to store a local knowledge graph for both clients.",
+      "install_snippet": "npx -y @modelcontextprotocol/server-memory@2.2.2 --transport streamable-http"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: OpenMemory Mem0 MCP Cursor Codex install supermemory mcp memory official",
+      "kind": "search",
+      "query": "OpenMemory Mem0 MCP Cursor Codex install supermemory mcp memory official"
+    },
+    {
+      "url": "search: official MCP server memory modelcontextprotocol npm server-memory MEMORY_FILE_PATH Codex Cursor npx",
+      "kind": "search",
+      "query": "official MCP server memory modelcontextprotocol npm server-memory MEMORY_FILE_PATH Codex Cursor npx"
+    },
+    {
+      "url": "search: Codex official MCP codex mcp add Cursor MCP configuration official",
+      "kind": "search",
+      "query": "Codex official MCP codex mcp add Cursor MCP configuration official"
+    },
+    {
+      "url": "search: mcp-memory-service Cursor Codex uvx official github persistent semantic memory",
+      "kind": "search",
+      "query": "mcp-memory-service Cursor Codex uvx official github persistent semantic memory"
+    },
+    {
+      "url": "search: site:supermemory.ai docs mcp mcp.supermemory.ai url Cursor Codex OAuth",
+      "kind": "search",
+      "query": "site:supermemory.ai docs mcp mcp.supermemory.ai url Cursor Codex OAuth"
+    },
+    {
+      "url": "search: site:docs.mem0.ai mcp mem0 hosted endpoint api key cursor codex",
+      "kind": "search",
+      "query": "site:docs.mem0.ai mcp mem0 hosted endpoint api key cursor codex"
+    },
+    {
+      "url": "https://supermemory.ai/mcp/",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://mcp.supermemory.ai/mcp`",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://mcp.supermemory.ai/mcp",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://developers.openai.com/codex/mcp/",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://supermemory.ai/blog/how-to-make-your-mcp-clients-share-context-with-supermemory-mcp/",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://supermemory.ai/changelog/sign-in-to-plugins-and-the-cli-with-oauth/",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://github.com/modelcontextprotocol/servers/blob/main/src/memory/README.md",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "Supermemory MCP",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

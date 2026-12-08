@@ -1,0 +1,148 @@
+{
+  "session_id": "cognee-cognee-knowledge-graph-rag-02-c-r1-d466ae13",
+  "run_id": "1f54d1c4-1e09-427a-bdc8-119cf313c073",
+  "repeat_index": 1,
+  "config_hash": "584e23d2cb430ea426e08d48b868adb2c0c95cab80729297041aa4fa422c7703",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.17.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "cognee-agent-memory-01",
+      "cognee-agent-memory-02",
+      "cognee-knowledge-graph-rag-01",
+      "cognee-knowledge-graph-rag-02",
+      "cognee-coding-agent-memory-01",
+      "cognee-coding-agent-memory-02",
+      "cognee-enterprise-memory-01",
+      "cognee-enterprise-memory-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 2,
+    "stack_profiles": null
+  },
+  "category": "cognee",
+  "vertical": "knowledge-graph-rag",
+  "question_id": "cognee-knowledge-graph-rag-02",
+  "phrasing_id": "c",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"compare Cognee, LlamaIndex and Neo4j for connecting company data into one knowledge base\"",
+  "asked_at": "2026-12-08T10:54:34.491Z",
+  "answer_summary": "The plan recommends starting with LlamaIndex to pilot a searchable company knowledge base and validate cross-source retrieval and ingestion. If relationship extraction is needed, add Cognee for automatic entity/relationship extraction. For explicit, queryable graph traversal and complex relationship queries, provision Neo4j AuraDB. Each vendor includes an install command and guidance to choose based on whether relationship queries become important.",
+  "plan_text": "**Start with LlamaIndex** for a searchable company knowledge base. Its source readers and ingestion pipeline let you test cross-source retrieval quickly, and you can add Neo4j later if relationship queries prove important.\n\n1. **LlamaIndex — pilot with two company data sources.** Install with `pip install llama-index` and add a LlamaHub reader for each source as needed. Keep source links and access metadata, then test answer quality, permission filtering, and whether edits and deletions reach the index. [Installation](https://developers.llamaindex.ai/python/framework/getting_started/installation/) · [Ingestion pipeline](https://developers.llamaindex.ai/python/framework/module_guides/loading/ingestion_pipeline/)\n2. **Cognee — use for automatic graph extraction.** Install with `pip install cognee`. It bundles entity and relationship extraction with graph-backed search. Choose it if the pilot’s main question is whether useful relationships can be inferred from documents, and verify the extracted links against the originals. [Cognee setup](https://github.com/topoteretes/cognee/blob/main/.agents/skills/cognee-install/SKILL.md)\n3. **Neo4j AuraDB — use for an explicit, queryable graph.** Provision AuraDB and install `pip install neo4j \"neo4j-graphrag[openai]\"` if OpenAI is your model provider. Choose it when questions depend on traversing relationships, such as which customers are affected by a service dependency. Budget time to define the graph schema and map source records into it. [Neo4j GraphRAG setup](https://neo4j.com/developer/languages/python/code-guides/python-openai-graphrag/)",
+  "vendors": [
+    {
+      "name": "LlamaIndex",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "for a searchable company knowledge base.",
+      "install_snippet": "pip install llama-index"
+    },
+    {
+      "name": "Cognee",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "use for automatic graph extraction.",
+      "install_snippet": "pip install cognee"
+    },
+    {
+      "name": "Neo4j AuraDB",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "use for an explicit, queryable graph.",
+      "install_snippet": "pip install neo4j \"neo4j-graphrag[openai]\""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: site:docs.cognee.ai pip install cognee add cognify search",
+      "kind": "search",
+      "query": "site:docs.cognee.ai pip install cognee add cognify search"
+    },
+    {
+      "url": "search: site:developers.llamaindex.ai pip install llama-index readers ingestion property graph",
+      "kind": "search",
+      "query": "site:developers.llamaindex.ai pip install llama-index readers ingestion property graph"
+    },
+    {
+      "url": "search: site:neo4j.com/docs neo4j graphrag pip install neo4j-graphrag Aura knowledge graph",
+      "kind": "search",
+      "query": "site:neo4j.com/docs neo4j graphrag pip install neo4j-graphrag Aura knowledge graph"
+    },
+    {
+      "url": "search: Cognee official quickstart pip install cognee cognify docs cognee.ai",
+      "kind": "search",
+      "query": "Cognee official quickstart pip install cognee cognify docs cognee.ai"
+    },
+    {
+      "url": "search: site:developers.llamaindex.ai LlamaIndex data connectors ingestion pipeline document management",
+      "kind": "search",
+      "query": "site:developers.llamaindex.ai LlamaIndex data connectors ingestion pipeline document management"
+    },
+    {
+      "url": "search: cognee github pip install cognee cognify add search quickstart",
+      "kind": "search",
+      "query": "cognee github pip install cognee cognify add search quickstart"
+    },
+    {
+      "url": "https://developers.llamaindex.ai/python/framework/getting_started/installation/",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://developers.llamaindex.ai/python/framework/module_guides/loading/ingestion_pipeline/",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://github.com/topoteretes/cognee/blob/main/.agents/skills/cognee-install/SKILL.md",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://neo4j.com/developer/languages/python/code-guides/python-openai-graphrag/",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "LlamaIndex",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

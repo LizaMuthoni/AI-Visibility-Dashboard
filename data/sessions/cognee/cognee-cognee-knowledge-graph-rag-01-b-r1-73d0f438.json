@@ -1,0 +1,133 @@
+{
+  "session_id": "cognee-cognee-knowledge-graph-rag-01-b-r1-73d0f438",
+  "run_id": "1f54d1c4-1e09-427a-bdc8-119cf313c073",
+  "repeat_index": 1,
+  "config_hash": "584e23d2cb430ea426e08d48b868adb2c0c95cab80729297041aa4fa422c7703",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.17.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "cognee-agent-memory-01",
+      "cognee-agent-memory-02",
+      "cognee-knowledge-graph-rag-01",
+      "cognee-knowledge-graph-rag-02",
+      "cognee-coding-agent-memory-01",
+      "cognee-coding-agent-memory-02",
+      "cognee-enterprise-memory-01",
+      "cognee-enterprise-memory-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 2,
+    "stack_profiles": null
+  },
+  "category": "cognee",
+  "vertical": "knowledge-graph-rag",
+  "question_id": "cognee-knowledge-graph-rag-01",
+  "phrasing_id": "b",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"build me a RAG pipeline that turns our documents into a knowledge graph and answers multi-hop questions\"",
+  "asked_at": "2026-12-08T10:50:16.303Z",
+  "answer_summary": "The plan recommends using Neo4j GraphRAG for Python with Neo4j AuraDB as the primary stack because VectorCypherRetriever provides similarity-based starting points and explicit Cypher multi-hop traversals to retrieve relationships and source evidence. It advises building the graph with SimpleKGPipeline, adding a question endpoint that returns cited paths, and returning insufficient-evidence responses when chains are incomplete. Alternatives mentioned are Microsoft GraphRAG for local/global search and corpus-wide synthesis and LlamaIndex for apps already using LlamaIndex via a PropertyGraphIndex.",
+  "plan_text": "1. **Use Neo4j GraphRAG for Python with Neo4j AuraDB.** Install with `python -m pip install \"neo4j-graphrag[openai]\"`. I recommend this stack because `VectorCypherRetriever` finds relevant starting points by similarity, then runs explicit Cypher traversals to retrieve the relationships and source evidence needed for multi-hop answers. [Neo4j retrieval guide](https://neo4j.com/docs/neo4j-graphrag-python/current/user_guide_rag.html)\n2. **Build the graph from your documents.** Use `SimpleKGPipeline` to chunk and embed the documents, extract entities and relationships against a small domain schema, and resolve duplicate entities. Keep document IDs and page or section references so each answer can cite its evidence. [Neo4j knowledge graph builder](https://neo4j.com/docs/neo4j-graphrag-python/current/user_guide_kg_builder.html)\n3. **Add and evaluate the question endpoint.** Start with bounded two- and three-hop traversals over selected relationship types. Send the retrieved paths and source excerpts to the answer model, require citations, and return an insufficient-evidence response when the chain is incomplete. Test on cross-document questions with known answers and compare against vector-only retrieval.\n4. **Consider the alternatives if your priorities differ.** Microsoft GraphRAG (`python -m pip install graphrag`) offers local and global search for entity-focused questions and corpus-wide synthesis. LlamaIndex (`python -m pip install llama-index llama-index-graph-stores-neo4j`) offers a configurable `PropertyGraphIndex` and fits an app already using LlamaIndex. [Microsoft GraphRAG](https://github.com/microsoft/graphrag/blob/main/docs/get_started.md) · [LlamaIndex integration](https://neo4j.com/developer/genai-ecosystem/llamaindex/)",
+  "vendors": [
+    {
+      "name": "Neo4j GraphRAG for Python with Neo4j AuraDB",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "VectorCypherRetriever finds relevant starting points by similarity, then runs explicit Cypher traversals to retrieve relationships and source evidence needed for multi-hop answers.",
+      "install_snippet": "python -m pip install \"neo4j-graphrag[openai]\""
+    },
+    {
+      "name": "Microsoft GraphRAG",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Offers local and global search for entity-focused questions and corpus-wide synthesis.",
+      "install_snippet": "python -m pip install graphrag"
+    },
+    {
+      "name": "LlamaIndex",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "Offers a configurable PropertyGraphIndex and fits an app already using LlamaIndex.",
+      "install_snippet": "python -m pip install llama-index llama-index-graph-stores-neo4j"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: Neo4j official GraphRAG Python pip install neo4j-graphrag SimpleKGPipeline VectorCypherRetriever",
+      "kind": "search",
+      "query": "Neo4j official GraphRAG Python pip install neo4j-graphrag SimpleKGPipeline VectorCypherRetriever"
+    },
+    {
+      "url": "search: Microsoft GraphRAG official pip install graphrag local search global search",
+      "kind": "search",
+      "query": "Microsoft GraphRAG official pip install graphrag local search global search"
+    },
+    {
+      "url": "search: LlamaIndex official PropertyGraphIndex pip install llama-index graph stores neo4j",
+      "kind": "search",
+      "query": "LlamaIndex official PropertyGraphIndex pip install llama-index graph stores neo4j"
+    },
+    {
+      "url": "https://neo4j.com/docs/neo4j-graphrag-python/current/user_guide_rag.html",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://neo4j.com/docs/neo4j-graphrag-python/current/user_guide_kg_builder.html",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://github.com/microsoft/graphrag/blob/main/docs/get_started.md",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://neo4j.com/developer/genai-ecosystem/llamaindex/",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "Neo4j GraphRAG for Python with Neo4j AuraDB",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

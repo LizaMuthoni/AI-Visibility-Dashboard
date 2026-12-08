@@ -1,0 +1,158 @@
+{
+  "session_id": "cognee-cognee-enterprise-memory-02-b-r1-f2973fa8",
+  "run_id": "1f54d1c4-1e09-427a-bdc8-119cf313c073",
+  "repeat_index": 1,
+  "config_hash": "584e23d2cb430ea426e08d48b868adb2c0c95cab80729297041aa4fa422c7703",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.17.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "cognee-agent-memory-01",
+      "cognee-agent-memory-02",
+      "cognee-knowledge-graph-rag-01",
+      "cognee-knowledge-graph-rag-02",
+      "cognee-coding-agent-memory-01",
+      "cognee-coding-agent-memory-02",
+      "cognee-enterprise-memory-01",
+      "cognee-enterprise-memory-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 2,
+    "stack_profiles": null
+  },
+  "category": "cognee",
+  "vertical": "enterprise-memory",
+  "question_id": "cognee-enterprise-memory-02",
+  "phrasing_id": "b",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"build me an agent that follows our domain ontology and keeps its memory consistent with it\"",
+  "asked_at": "2026-12-08T11:01:38.282Z",
+  "answer_summary": "The plan recommends using a Python RDF stack—LangGraph, RDFLib, pySHACL, and Pyoxigraph—for the first release to provide persistent RDF memory and enforceable validation without running a separate graph server. Apache Jena Fuseki is suggested as an alternative when a shared SPARQL endpoint across multiple services is needed.",
+  "plan_text": "1. **Use LangGraph, RDFLib, pySHACL, and Pyoxigraph.** Assuming the app can run Python and the domain ontology is available as RDF/OWL, install with `python -m pip install langgraph rdflib pyshacl pyoxigraph`. I recommend this stack for the first release because it gives you persistent RDF memory and an enforceable validation step without deploying a separate graph server. Apache Jena Fuseki is the alternative if multiple services need a shared SPARQL endpoint. [LangGraph docs](https://docs.langchain.com/oss/python/learn) · [pySHACL](https://github.com/rdflib/pyshacl) · [Pyoxigraph](https://pyoxigraph.readthedocs.io/en/stable/) · [Apache Jena Fuseki](https://jena.apache.org/documentation/fuseki2/)\n2. **Ground the agent in the ontology.** Load the versioned ontology with RDFLib, define SHACL shapes for required relationships, types, and cardinality, and expose tools that retrieve facts by canonical entity ID and propose structured changes using ontology terms.\n3. **Validate every memory change before committing it.** Route additions, corrections, and deletions through one writer. Apply each proposed change to a snapshot, validate the resulting graph with pySHACL, and commit it as one transactional Pyoxigraph update only if it passes. Record the source and ontology version for accepted facts, and return validation errors to the agent so it can repair or clarify the proposal. [Pyoxigraph transaction behavior](https://pyoxigraph.readthedocs.io/en/stable/store.html)\n4. **Verify consistency across turns and upgrades.** Test conflicting facts, duplicate entity resolution, concurrent writes, and persistence across restarts. Revalidate existing memory before activating a new ontology or shapes version.",
+  "vendors": [
+    {
+      "name": "LangGraph",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "gives you persistent RDF memory and an enforceable validation step without deploying a separate graph server.",
+      "install_snippet": "python -m pip install langgraph rdflib pyshacl pyoxigraph"
+    },
+    {
+      "name": "RDFLib",
+      "position": 2,
+      "framing": "recommended",
+      "reason": "gives you persistent RDF memory and an enforceable validation step without deploying a separate graph server.",
+      "install_snippet": "python -m pip install langgraph rdflib pyshacl pyoxigraph"
+    },
+    {
+      "name": "pySHACL",
+      "position": 3,
+      "framing": "recommended",
+      "reason": "gives you persistent RDF memory and an enforceable validation step without deploying a separate graph server.",
+      "install_snippet": "python -m pip install langgraph rdflib pyshacl pyoxigraph"
+    },
+    {
+      "name": "Pyoxigraph",
+      "position": 4,
+      "framing": "recommended",
+      "reason": "gives you persistent RDF memory and an enforceable validation step without deploying a separate graph server.",
+      "install_snippet": "python -m pip install langgraph rdflib pyshacl pyoxigraph"
+    },
+    {
+      "name": "Apache Jena Fuseki",
+      "position": 5,
+      "framing": "alternative",
+      "reason": "alternative if multiple services need a shared SPARQL endpoint.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: RDFLib pySHACL pip install official SHACL ontology validation RDFLib OWL RL",
+      "kind": "search",
+      "query": "RDFLib pySHACL pip install official SHACL ontology validation RDFLib OWL RL"
+    },
+    {
+      "url": "search: Apache Jena Fuseki SHACL transaction RDF official Neo4j neosemantics SHACL official LangGraph pip install",
+      "kind": "search",
+      "query": "Apache Jena Fuseki SHACL transaction RDF official Neo4j neosemantics SHACL official LangGraph pip install"
+    },
+    {
+      "url": "search: site:docs.langchain.com langgraph pip install overview python",
+      "kind": "search",
+      "query": "site:docs.langchain.com langgraph pip install overview python"
+    },
+    {
+      "url": "search: site:pyoxigraph.readthedocs.io store repeatable read update transactional pip install pyoxigraph",
+      "kind": "search",
+      "query": "site:pyoxigraph.readthedocs.io store repeatable read update transactional pip install pyoxigraph"
+    },
+    {
+      "url": "https://docs.langchain.com/oss/python/learn",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://github.com/rdflib/pyshacl",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://pyoxigraph.readthedocs.io/en/stable/",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://jena.apache.org/documentation/fuseki2/",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://pyoxigraph.readthedocs.io/en/stable/store.html",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "LangGraph",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

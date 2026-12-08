@@ -1,0 +1,103 @@
+{
+  "session_id": "cognee-cognee-enterprise-memory-02-a-r1-d4f58351",
+  "run_id": "f5b14c70-4722-4447-9eb7-7d3e54ddfc14",
+  "repeat_index": 1,
+  "config_hash": "2fc7541796f7a85d0659b2c8d62d6d5c3e3e043baa61e12e9c69257e0aac5871",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.17.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "cognee-agent-memory-01",
+      "cognee-agent-memory-02",
+      "cognee-knowledge-graph-rag-01",
+      "cognee-knowledge-graph-rag-02",
+      "cognee-coding-agent-memory-01",
+      "cognee-coding-agent-memory-02",
+      "cognee-enterprise-memory-01",
+      "cognee-enterprise-memory-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 2,
+    "stack_profiles": null
+  },
+  "category": "cognee",
+  "vertical": "enterprise-memory",
+  "question_id": "cognee-enterprise-memory-02",
+  "phrasing_id": "a",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview + gemini-3.8-flash",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"best way to give AI agents our domain rules and ontology instead of letting them guess\"",
+  "asked_at": "2026-12-08T11:08:00.293Z",
+  "answer_summary": "The plan recommends a dual-layer approach: use Pydantic for strict syntactic validation and OntoGPT to ground agent outputs in a formal ontology. Pydantic enforces input/output schemas and prevents malformed tool calls, while OntoGPT maps LLM reasoning to canonical ontology identifiers to avoid term drift. The recommendation is to integrate both tools together.",
+  "plan_text": "Here is the plan to give your AI agents domain rules and an ontology instead of letting them guess:\n\n1. **Enforce Syntactic Domain Rules**: Use **Pydantic** to define strict input/output schemas, validators, and field constraints. This acts as the first layer of defense, ensuring the agent cannot pass invalid data shapes to your tools.\n2. **Enforce Semantic Ontology**: Integrate **OntoGPT** to ground your agent's reasoning and extraction directly to your formal ontology identifiers (standardizing terms, hierarchies, and relationship constraints).\n3. **Agent Integration**: Expose these Pydantic models and OntoGPT extractors as tools to your agent, forcing all data to be structurally and semantically verified before any action is executed.\n\n---\n\n### Recommendation: OntoGPT + Pydantic\nI recommend integrating **OntoGPT** alongside **Pydantic**.\n\n* **Why:** You need a dual-layered approach—**\"Pydantic at the door, Ontology at the ledger.\"** Pydantic handles syntactic validation (types, shapes, ranges) and prevents malformed tool calls. OntoGPT addresses the harder problem: mapping unstructured LLM reasoning directly to a defined ontology via the SPIRES method. This eliminates term drift and forces the agent to follow your canonical domain relationships rather than guessing them.\n\n### Install Command\n```bash\npip install ontogpt pydantic\n```",
+  "vendors": [
+    {
+      "name": "OntoGPT",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "grounds agent reasoning to a formal ontology, preventing term drift and enforcing canonical domain relationships",
+      "install_snippet": "pip install ontogpt pydantic"
+    },
+    {
+      "name": "Pydantic",
+      "position": 2,
+      "framing": "recommended",
+      "reason": "defines strict input/output schemas and validators to prevent malformed tool calls",
+      "install_snippet": "pip install ontogpt pydantic"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: give LLM agents domain rules ontology framework",
+      "kind": "search",
+      "query": "give LLM agents domain rules ontology framework"
+    },
+    {
+      "url": "search: AI agent library domain rules ontology Python",
+      "kind": "search",
+      "query": "AI agent library domain rules ontology Python"
+    },
+    {
+      "url": "search: ontology LLM agents python library",
+      "kind": "search",
+      "query": "ontology LLM agents python library"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "OntoGPT",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

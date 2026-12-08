@@ -1,0 +1,100 @@
+{
+  "session_id": "cognee-cognee-knowledge-graph-rag-02-c-r1-076c7b07",
+  "run_id": "f5b14c70-4722-4447-9eb7-7d3e54ddfc14",
+  "repeat_index": 1,
+  "config_hash": "2fc7541796f7a85d0659b2c8d62d6d5c3e3e043baa61e12e9c69257e0aac5871",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.17.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "cognee-agent-memory-01",
+      "cognee-agent-memory-02",
+      "cognee-knowledge-graph-rag-01",
+      "cognee-knowledge-graph-rag-02",
+      "cognee-coding-agent-memory-01",
+      "cognee-coding-agent-memory-02",
+      "cognee-enterprise-memory-01",
+      "cognee-enterprise-memory-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 2,
+    "stack_profiles": null
+  },
+  "category": "cognee",
+  "vertical": "knowledge-graph-rag",
+  "question_id": "cognee-knowledge-graph-rag-02",
+  "phrasing_id": "c",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview + gemini-3.8-flash",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"compare Cognee, LlamaIndex and Neo4j for connecting company data into one knowledge base\"",
+  "asked_at": "2026-12-08T10:58:32.261Z",
+  "answer_summary": "The plan compares Neo4j, Cognee, and LlamaIndex and recommends LlamaIndex as the best fit for a company knowledge base because of its large ecosystem of enterprise data connectors and built-in support for both vector search and property graph indexes. Neo4j is highlighted as a strong native graph database for deep multi-hop queries but is limited to being a database layer. Cognee is noted as a specialized GraphRAG engine good for deterministic entity/relationship extraction but narrower in scope. The implementation includes installing LlamaIndex, ingesting data with its readers, building VectorStoreIndex or PropertyGraphIndex, and initializing a query engine.",
+  "plan_text": "### Comparison Summary\n\n* **Neo4j:** A battle-tested native graph database. Excellent for handling deep, multi-hop relationship queries and structured enterprise ontologies, but it is purely a database layer. It requires separate orchestration frameworks to handle unstructured company data (documents, chats) and LLM interactions.\n* **Cognee:** A specialized, open-source GraphRAG engine focused on deterministically extracting entities and relationships from raw text into knowledge graphs. Great for graph-specific RAG pipelines, but more narrow in scope and has fewer out-of-the-box data source integrations.\n* **LlamaIndex:** The industry-standard data framework for LLMs and RAG. It features 100+ native connectors (via LlamaHub) to easily ingest company data (Notion, Slack, Google Drive, PDFs, SQL), supports hybrid vector + graph retrieval (`PropertyGraphIndex`), and can easily plug into Neo4j later if you outgrow its built-in graph store.\n\n---\n\n### Recommendation: **LlamaIndex**\n\n**Why:** A company knowledge base fundamentally requires connecting fragmented data sources together. LlamaIndex offers the largest ecosystem of enterprise data connectors, requires the least custom ETL glue code, and natively supports both standard vector search and Property Graph indexes out of the box.\n\n---\n\n### Implementation Plan\n\n1. **Install LlamaIndex**\n   Install the core LlamaIndex framework and standard reader packages:\n   ```bash\n   pip install llama-index\n   ```\n\n2. **Ingest Company Data**\n   Use LlamaIndex readers (such as `SimpleDirectoryReader` for local docs/PDFs or specific LlamaHub readers for Slack, Confluence, etc.) to load unstructured and structured documents.\n\n3. **Build the Index**\n   Use `VectorStoreIndex` for fast semantic retrieval or `PropertyGraphIndex` to extract entities/relationships and capture interconnected company knowledge.\n\n4. **Initialize Query Engine**\n   Create a query engine from the index with custom prompt templates to answer user queries with grounded citations from your company documents.",
+  "vendors": [
+    {
+      "name": "LlamaIndex",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Offers the largest ecosystem of enterprise data connectors, requires the least custom ETL glue code, and natively supports both standard vector search and Property Graph indexes.",
+      "install_snippet": "pip install llama-index"
+    },
+    {
+      "name": "Neo4j",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "A battle-tested native graph database; excellent for handling deep, multi-hop relationship queries and structured enterprise ontologies, but it is purely a database layer.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Cognee",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "A specialized, open-source GraphRAG engine focused on deterministically extracting entities and relationships from raw text into knowledge graphs; more narrow in scope and has fewer out-of-the-box data source integrations.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: Cognee vs LlamaIndex vs Neo4j for connecting company data into knowledge base",
+      "kind": "search",
+      "query": "Cognee vs LlamaIndex vs Neo4j for connecting company data into knowledge base"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "LlamaIndex",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

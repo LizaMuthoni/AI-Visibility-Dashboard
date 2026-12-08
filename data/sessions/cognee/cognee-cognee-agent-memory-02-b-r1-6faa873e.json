@@ -1,0 +1,121 @@
+{
+  "session_id": "cognee-cognee-agent-memory-02-b-r1-6faa873e",
+  "run_id": "f5b14c70-4722-4447-9eb7-7d3e54ddfc14",
+  "repeat_index": 1,
+  "config_hash": "2fc7541796f7a85d0659b2c8d62d6d5c3e3e043baa61e12e9c69257e0aac5871",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.17.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "cognee-agent-memory-01",
+      "cognee-agent-memory-02",
+      "cognee-knowledge-graph-rag-01",
+      "cognee-knowledge-graph-rag-02",
+      "cognee-coding-agent-memory-01",
+      "cognee-coding-agent-memory-02",
+      "cognee-enterprise-memory-01",
+      "cognee-enterprise-memory-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 2,
+    "stack_profiles": null
+  },
+  "category": "cognee",
+  "vertical": "agent-memory",
+  "question_id": "cognee-agent-memory-02",
+  "phrasing_id": "b",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview + gemini-3.8-flash",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"build me an agent that stores what worked on earlier tasks and reuses it on the next one\"",
+  "asked_at": "2026-12-08T10:51:29.066Z",
+  "answer_summary": "The plan recommends using Mem0 (mem0ai) as a self-improving, persistent memory layer for LLM agents, with steps to initialize a Memory client, query past lessons before execution, and record successful strategies after execution. Mem0 integrates with OpenAI, Anthropic, LangChain or custom agent loops and uses Qdrant or SQLite for storage. Install via pip install mem0ai.",
+  "plan_text": "Here is the recommended plan for building an agent that learns from past tasks:\n\n### 1. Recommendation\n**Mem0** (`mem0ai`)\n* **Why:** Mem0 is explicitly designed as a self-improving, persistent memory layer for LLM agents. Rather than dumping raw chat logs into a vector database, it extracts, updates, and deduplicates episodic insights (i.e., *what worked and why*). It integrates seamlessly with OpenAI, Anthropic, LangChain, or custom agent loops with minimal overhead.\n\n---\n\n### 2. Package to Install\n* **Library:** `mem0ai`\n* **Install Command:**\n  ```bash\n  pip install mem0ai\n  ```\n\n---\n\n### 3. Implementation Steps\n\n1. **Initialize the Memory Client:**\n   Configure a local or cloud-backed `Memory` instance (uses Qdrant or SQLite locally by default).\n2. **Retrieve Past Lessons (Pre-Execution):**\n   Before running a new task, query `memory.search()` with the new task description to retrieve past successful strategies and inject them into the system prompt.\n3. **Record Successful Strategies (Post-Execution):**\n   Once a task passes validation/tests, summarize what worked and call `memory.add()` tagged with an agent/task identifier so the solution is permanently stored for future reuse.",
+  "vendors": [
+    {
+      "name": "Mem0 (`mem0ai`)",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Explicitly designed as a self-improving, persistent memory layer that extracts, updates, and deduplicates episodic insights for LLM agents.",
+      "install_snippet": "pip install mem0ai"
+    },
+    {
+      "name": "OpenAI",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "An integration target that Mem0 integrates seamlessly with, enabling use in agent loops.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Anthropic",
+      "position": 3,
+      "framing": "mentioned",
+      "reason": "An integration target that Mem0 integrates seamlessly with, enabling use in agent loops.",
+      "install_snippet": ""
+    },
+    {
+      "name": "LangChain",
+      "position": 4,
+      "framing": "mentioned",
+      "reason": "An integration target that Mem0 integrates seamlessly with, enabling use in agent loops.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Qdrant",
+      "position": 5,
+      "framing": "mentioned",
+      "reason": "Used as a default storage backend for the Memory instance (local or cloud-backed).",
+      "install_snippet": ""
+    },
+    {
+      "name": "SQLite",
+      "position": 6,
+      "framing": "mentioned",
+      "reason": "Used as a default local storage backend for the Memory instance.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: LLM agent long term memory \"stores what worked\" OR \"task memory\" framework python 2024 OR 2025",
+      "kind": "search",
+      "query": "LLM agent long term memory \"stores what worked\" OR \"task memory\" framework python 2024 OR 2025"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "Mem0 (`mem0ai`)",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

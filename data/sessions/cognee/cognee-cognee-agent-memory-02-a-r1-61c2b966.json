@@ -1,0 +1,114 @@
+{
+  "session_id": "cognee-cognee-agent-memory-02-a-r1-61c2b966",
+  "run_id": "1f54d1c4-1e09-427a-bdc8-119cf313c073",
+  "repeat_index": 1,
+  "config_hash": "584e23d2cb430ea426e08d48b868adb2c0c95cab80729297041aa4fa422c7703",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.17.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "cognee-agent-memory-01",
+      "cognee-agent-memory-02",
+      "cognee-knowledge-graph-rag-01",
+      "cognee-knowledge-graph-rag-02",
+      "cognee-coding-agent-memory-01",
+      "cognee-coding-agent-memory-02",
+      "cognee-enterprise-memory-01",
+      "cognee-enterprise-memory-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 2,
+    "stack_profiles": null
+  },
+  "category": "cognee",
+  "vertical": "agent-memory",
+  "question_id": "cognee-agent-memory-02",
+  "phrasing_id": "a",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"best way to let an AI agent learn from its past runs instead of starting from scratch\"",
+  "asked_at": "2026-12-08T10:46:49.524Z",
+  "answer_summary": "The plan recommends integrating Mem0 to provide persistent, searchable memory to an existing Python agent and includes a pip install snippet. Letta is listed as an alternative stateful agent platform with editable memory blocks. The plan also advises saving lessons after each run and measuring memory's impact by replaying tasks with memory enabled and disabled.",
+  "plan_text": "1. **Use Mem0 for the existing agent.** Assuming a Python app, install with `pip install mem0ai`. Mem0 gives you persistent, searchable memory through an add/search API, so you can keep your current agent framework and decide what gets saved. Letta is a good alternative if you want a stateful agent platform with editable memory blocks (`pip install letta-client`). [Mem0 quickstart](https://docs.mem0.ai/platform/quickstart) · [Letta memory blocks](https://docs.letta.com/v1-sdk/memory/memory-blocks)\n2. **Save lessons after each run and retrieve them before the next.** Record the task, the approach, the verified outcome, and one reusable lesson. Scope memories to the project and user, then pull the few most relevant lessons into the agent’s context when a new run starts.\n3. **Measure whether memory helps.** Replay representative tasks with memory enabled and disabled. Compare success rate and repeated mistakes, and revise or remove lessons that lead the agent astray.",
+  "vendors": [
+    {
+      "name": "Mem0",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Mem0 gives you persistent, searchable memory through an add/search API, so you can keep your current agent framework and decide what gets saved.",
+      "install_snippet": "pip install mem0ai"
+    },
+    {
+      "name": "Letta",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Letta is a good alternative if you want a stateful agent platform with editable memory blocks.",
+      "install_snippet": "pip install letta-client"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: site:docs.langchain.com langgraph long term memory PostgresStore pip install langgraph-checkpoint-postgres",
+      "kind": "search",
+      "query": "site:docs.langchain.com langgraph long term memory PostgresStore pip install langgraph-checkpoint-postgres"
+    },
+    {
+      "url": "search: site:docs.mem0.ai pip install mem0ai agent memory add search",
+      "kind": "search",
+      "query": "site:docs.mem0.ai pip install mem0ai agent memory add search"
+    },
+    {
+      "url": "search: site:docs.letta.com pip install letta-client memory blocks agent",
+      "kind": "search",
+      "query": "site:docs.letta.com pip install letta-client memory blocks agent"
+    },
+    {
+      "url": "https://docs.mem0.ai/platform/quickstart",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://docs.letta.com/v1-sdk/memory/memory-blocks",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "Mem0",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

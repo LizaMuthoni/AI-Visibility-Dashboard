@@ -1,0 +1,141 @@
+{
+  "session_id": "cognee-cognee-enterprise-memory-01-a-r1-e71f23e9",
+  "run_id": "1f54d1c4-1e09-427a-bdc8-119cf313c073",
+  "repeat_index": 1,
+  "config_hash": "584e23d2cb430ea426e08d48b868adb2c0c95cab80729297041aa4fa422c7703",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.17.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "cognee-agent-memory-01",
+      "cognee-agent-memory-02",
+      "cognee-knowledge-graph-rag-01",
+      "cognee-knowledge-graph-rag-02",
+      "cognee-coding-agent-memory-01",
+      "cognee-coding-agent-memory-02",
+      "cognee-enterprise-memory-01",
+      "cognee-enterprise-memory-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 2,
+    "stack_profiles": null
+  },
+  "category": "cognee",
+  "vertical": "enterprise-memory",
+  "question_id": "cognee-enterprise-memory-01",
+  "phrasing_id": "a",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"best self-hosted open-source AI memory with dataset-level permissions\"",
+  "asked_at": "2026-12-08T10:59:41.626Z",
+  "answer_summary": "Recommend Cognee as the preferred open-source agent memory service because it supports per-dataset read, write, delete, and share grants for users, roles, and tenants, offering finer-grained sharing than RAGFlow. Advise self-hosting Cognee via Docker Compose (clone repo, configure .env, enable backend access control and authentication, then bring up containers). Integrate via the authenticated REST API, create datasets per access boundary, and verify permissions before rollout.",
+  "plan_text": "1. **Choose Cognee.** It’s an open-source agent memory service with per-dataset read, write, delete, and share grants for users, roles, and tenants. I’d pick it over RAGFlow, whose open-source dataset sharing is scoped to the owner or the whole team. [Cognee permissions](https://github.com/topoteretes/cognee/blob/main/.agents/skills/cognee-permissions/SKILL.md) · [RAGFlow permissions](https://ragflow.io/docs/guides/team/resource_sharing/resource_sharing_and_permissions)\n2. **Self-host Cognee with Docker Compose.** Clone with `git clone https://github.com/topoteretes/cognee.git`. In the checkout, copy `.env.template` to `.env`, configure the LLM and embedding providers, set `ENABLE_BACKEND_ACCESS_CONTROL=true` and `REQUIRE_AUTHENTICATION=true`, then run `docker compose up -d`. [Cognee self-hosting guide](https://docs.cognee.ai/api-reference/introduction)\n3. **Integrate the authenticated REST API.** Create a dataset per access boundary and grant each identity only the operations it needs. Before rollout, verify that a read-only identity can search its assigned dataset, cannot write to it, and gets no results from another dataset even when it supplies that dataset’s ID. [Cognee API reference](https://docs.cognee.ai/api-reference/introduction)",
+  "vendors": [
+    {
+      "name": "Cognee",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Open-source agent memory service with per-dataset read, write, delete, and share grants for users, roles, and tenants (supports finer-grained sharing than RAGFlow).",
+      "install_snippet": "git clone https://github.com/topoteretes/cognee.git; copy .env.template to .env and configure providers; set ENABLE_BACKEND_ACCESS_CONTROL=true and REQUIRE_AUTHENTICATION=true; docker compose up -d"
+    },
+    {
+      "name": "RAGFlow",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Open-source dataset sharing is scoped to the owner or the whole team (less granular permissions).",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: self hosted open source AI memory dataset permissions RAGFlow team dataset permissions Dify",
+      "kind": "search",
+      "query": "self hosted open source AI memory dataset permissions RAGFlow team dataset permissions Dify"
+    },
+    {
+      "url": "search: open source AI agent memory self hosted dataset permissions Zep Graphiti Mem0 Qdrant collection scoped API keys",
+      "kind": "search",
+      "query": "open source AI agent memory self hosted dataset permissions Zep Graphiti Mem0 Qdrant collection scoped API keys"
+    },
+    {
+      "url": "search: site:docs.cognee.ai dataset permissions ENABLE_BACKEND_ACCESS_CONTROL pip install cognee docker compose",
+      "kind": "search",
+      "query": "site:docs.cognee.ai dataset permissions ENABLE_BACKEND_ACCESS_CONTROL pip install cognee docker compose"
+    },
+    {
+      "url": "search: site:ragflow.io docs start docker compose ragflow github clone",
+      "kind": "search",
+      "query": "site:ragflow.io docs start docker compose ragflow github clone"
+    },
+    {
+      "url": "search: site:docs.mem0.ai open source pip install mem0ai user_id memory",
+      "kind": "search",
+      "query": "site:docs.mem0.ai open source pip install mem0ai user_id memory"
+    },
+    {
+      "url": "search: Cognee docs permissions dataset read write share delete postgres lancedb enable backend access control github apache",
+      "kind": "search",
+      "query": "Cognee docs permissions dataset read write share delete postgres lancedb enable backend access control github apache"
+    },
+    {
+      "url": "https://github.com/topoteretes/cognee/blob/main/.agents/skills/cognee-permissions/SKILL.md",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://ragflow.io/docs/guides/team/resource_sharing/resource_sharing_and_permissions",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://github.com/topoteretes/cognee.git`",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://docs.cognee.ai/api-reference/introduction",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "Cognee",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

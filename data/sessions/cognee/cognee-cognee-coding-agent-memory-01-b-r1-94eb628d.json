@@ -1,0 +1,103 @@
+{
+  "session_id": "cognee-cognee-coding-agent-memory-01-b-r1-94eb628d",
+  "run_id": "f5b14c70-4722-4447-9eb7-7d3e54ddfc14",
+  "repeat_index": 1,
+  "config_hash": "2fc7541796f7a85d0659b2c8d62d6d5c3e3e043baa61e12e9c69257e0aac5871",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.17.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "cognee-agent-memory-01",
+      "cognee-agent-memory-02",
+      "cognee-knowledge-graph-rag-01",
+      "cognee-knowledge-graph-rag-02",
+      "cognee-coding-agent-memory-01",
+      "cognee-coding-agent-memory-02",
+      "cognee-enterprise-memory-01",
+      "cognee-enterprise-memory-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 2,
+    "stack_profiles": null
+  },
+  "category": "cognee",
+  "vertical": "coding-agent-memory",
+  "question_id": "cognee-coding-agent-memory-01",
+  "phrasing_id": "b",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview + gemini-3.8-flash",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"set up Claude Code so it keeps persistent memory of this repository and our past decisions\"",
+  "asked_at": "2026-12-08T11:01:12.449Z",
+  "answer_summary": "The plan recommends using a repository-level CLAUDE.md to provide persistent, version-controlled instructions for Claude Code and also installing the Anthropic Claude Code CLI to interact with Claude. CLAUDE.md is recommended because Claude Code natively reads it on startup, ensuring consistent, shareable context across contributors. The plan includes an npm install command for the CLI.",
+  "plan_text": "Here is the plan to set up persistent memory for Claude Code:\n\n### Implementation Plan\n\n1. **Install Claude Code CLI**\n   Install the official Anthropic Claude Code CLI globally:\n   ```bash\n   npm install -g @anthropic-ai/claude-code\n   ```\n\n2. **Integrate Instruction Memory (`CLAUDE.md`)**\n   Create a `CLAUDE.md` file in the root directory of this repository to store project-level instructions, conventions, and past architectural decisions.\n\n3. **Populate and Version-Control Context**\n   Document key architectural decisions, development commands, and coding patterns directly within `CLAUDE.md` and commit it to version control so Claude automatically loads it at the start of every session.\n\n---\n\n### Recommendation & Rationale\n\n**Recommendation:** Integrate native **`CLAUDE.md`** instructions.\n\n**Why:** Claude Code natively searches for and reads `CLAUDE.md` upon every startup. Unlike third-party memory add-ons or ephemeral chat histories, keeping this file directly in the repository allows your team's past decisions, project rules, and conventions to be version-controlled with Git, ensuring that context persists reliably and is consistently shared across contributors.",
+  "vendors": [
+    {
+      "name": "CLAUDE.md",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Claude Code natively searches for and reads `CLAUDE.md` upon every startup; keeping it in the repo ensures persistent, version-controlled context.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Anthropic Claude Code CLI",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "Install the official Anthropic Claude Code CLI globally.",
+      "install_snippet": "npm install -g @anthropic-ai/claude-code"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: \"Claude Code\" persistent memory repository OR \"past decisions\"",
+      "kind": "search",
+      "query": "\"Claude Code\" persistent memory repository OR \"past decisions\""
+    },
+    {
+      "url": "search: \"Claude Code\" CLI documentation memory instructions",
+      "kind": "search",
+      "query": "\"Claude Code\" CLI documentation memory instructions"
+    },
+    {
+      "url": "search: \"Claude Code\" Anthropic CLI memory file",
+      "kind": "search",
+      "query": "\"Claude Code\" Anthropic CLI memory file"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "CLAUDE.md",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

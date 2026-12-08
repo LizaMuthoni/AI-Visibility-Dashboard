@@ -1,0 +1,126 @@
+{
+  "session_id": "cognee-cognee-knowledge-graph-rag-01-c-r1-a1b3cdca",
+  "run_id": "1f54d1c4-1e09-427a-bdc8-119cf313c073",
+  "repeat_index": 1,
+  "config_hash": "584e23d2cb430ea426e08d48b868adb2c0c95cab80729297041aa4fa422c7703",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.17.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "cognee-agent-memory-01",
+      "cognee-agent-memory-02",
+      "cognee-knowledge-graph-rag-01",
+      "cognee-knowledge-graph-rag-02",
+      "cognee-coding-agent-memory-01",
+      "cognee-coding-agent-memory-02",
+      "cognee-enterprise-memory-01",
+      "cognee-enterprise-memory-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 2,
+    "stack_profiles": null
+  },
+  "category": "cognee",
+  "vertical": "knowledge-graph-rag",
+  "question_id": "cognee-knowledge-graph-rag-01",
+  "phrasing_id": "c",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"compare Cognee and Microsoft GraphRAG for knowledge graph retrieval\"",
+  "asked_at": "2026-12-08T10:51:22.734Z",
+  "answer_summary": "The plan recommends using Cognee as the primary in-app retrieval solution because its Python SDK handles ingestion, graph construction, and both retrieval modes. It advises installing Cognee and testing GRAPH_COMPLETION against RAG_COMPLETION as a baseline. Microsoft GraphRAG is offered as an alternative when corpus-wide synthesis is a core requirement, though it may incur higher LLM indexing costs.",
+  "plan_text": "1. **Start with Cognee.** Install it with `python -m pip install cognee`. Use `add()` and `cognify()` to build the graph from a sample of your documents. Test `GRAPH_COMPLETION` on entity and relationship questions, with `RAG_COMPLETION` as a chunk-based baseline. I’d pick Cognee for in-app retrieval because the same Python SDK handles ingestion, graph construction, and both retrieval modes. [Cognee repository](https://github.com/topoteretes/cognee) · [Search modes](https://docs.cognee.ai/api-reference/introduction)\n2. **Try Microsoft GraphRAG if corpus-wide synthesis is a core requirement.** Install it with `python -m pip install graphrag`. Run `graphrag init` and `graphrag index` on the same sample. Compare Local Search on entity questions and Global Search on questions like “What themes recur across these documents?” Global Search uses precomputed community summaries, and Microsoft flags the LLM cost of indexing. [Setup guide](https://github.com/microsoft/graphrag/blob/main/docs/get_started.md) · [Query modes](https://microsoft.github.io/graphrag/)\n3. **Make the call on your own corpus.** Compare answer correctness, support from source passages, query latency, and indexing cost. Stick with Cognee unless Microsoft GraphRAG’s corpus-wide answers are materially better on questions your users actually ask.",
+  "vendors": [
+    {
+      "name": "Cognee",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "I’d pick Cognee for in-app retrieval because the same Python SDK handles ingestion, graph construction, and both retrieval modes.",
+      "install_snippet": "python -m pip install cognee"
+    },
+    {
+      "name": "Microsoft GraphRAG",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Try Microsoft GraphRAG if corpus-wide synthesis is a core requirement.",
+      "install_snippet": "python -m pip install graphrag"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: Cognee official docs pip install cognee add cognify search graph completion incremental",
+      "kind": "search",
+      "query": "Cognee official docs pip install cognee add cognify search graph completion incremental"
+    },
+    {
+      "url": "search: Microsoft GraphRAG official docs pip install graphrag init index local global drift query",
+      "kind": "search",
+      "query": "Microsoft GraphRAG official docs pip install graphrag init index local global drift query"
+    },
+    {
+      "url": "search: site:docs.cognee.ai getting started pip install cognee search graph_completion chunk triplet",
+      "kind": "search",
+      "query": "site:docs.cognee.ai getting started pip install cognee search graph_completion chunk triplet"
+    },
+    {
+      "url": "https://github.com/topoteretes/cognee",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://docs.cognee.ai/api-reference/introduction",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://github.com/microsoft/graphrag/blob/main/docs/get_started.md",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://microsoft.github.io/graphrag/",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "Cognee",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

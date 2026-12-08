@@ -1,0 +1,132 @@
+{
+  "session_id": "cognee-cognee-enterprise-memory-02-a-r1-b96803b6",
+  "run_id": "1f54d1c4-1e09-427a-bdc8-119cf313c073",
+  "repeat_index": 1,
+  "config_hash": "584e23d2cb430ea426e08d48b868adb2c0c95cab80729297041aa4fa422c7703",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.17.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "cognee-agent-memory-01",
+      "cognee-agent-memory-02",
+      "cognee-knowledge-graph-rag-01",
+      "cognee-knowledge-graph-rag-02",
+      "cognee-coding-agent-memory-01",
+      "cognee-coding-agent-memory-02",
+      "cognee-enterprise-memory-01",
+      "cognee-enterprise-memory-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 2,
+    "stack_profiles": null
+  },
+  "category": "cognee",
+  "vertical": "enterprise-memory",
+  "question_id": "cognee-enterprise-memory-02",
+  "phrasing_id": "a",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"best way to give AI agents our domain rules and ontology instead of letting them guess\"",
+  "asked_at": "2026-12-08T11:01:26.533Z",
+  "answer_summary": "The plan recommends exposing your ontology and rules via a small MCP server (using the MCP Python SDK) so agents have a single authoritative place to lookup terms and check rules. It also advises enforcing hard rules in application logic (optionally validating RDF/OWL with pySHACL) and using OpenAI File Search for retrieving policy prose and examples. Install snippets are provided for each recommended SDK.",
+  "plan_text": "1. **Recommendation: expose your existing ontology and rules through a small MCP server.** For a Python service, install the official SDK with `python -m pip install mcp`. Give agents two tools to start: `lookup_term` for definitions and relationships, and `check_rule` for decisions. Return the source, rule version, and any missing inputs. This gives agents across clients one authoritative place to ask. [MCP Python SDK](https://github.com/modelcontextprotocol/python-sdk)\n\n2. **Enforce hard rules in the application.** Put a short instruction in the agent prompt to consult those tools and ask for missing facts. Run the same checks server-side before consequential writes. If your ontology is already RDF/OWL, use `python -m pip install pyshacl` to validate RDF data against SHACL constraints. Keep workflow rules in your existing business logic. [pySHACL](https://github.com/RDFLib/pySHACL)\n\n3. **Use document search for policy prose when needed.** If you already use OpenAI, File Search can retrieve handbook passages and examples via semantic and keyword search. Install the Python SDK with `python -m pip install openai` if it’s missing. Before rollout, test an ambiguous term, an exception to a rule, and a case with missing facts. [OpenAI File Search](https://developers.openai.com/api/docs/guides/tools-file-search)",
+  "vendors": [
+    {
+      "name": "MCP Python SDK",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Gives agents across clients one authoritative place to ask for definitions and rule checks.",
+      "install_snippet": "python -m pip install mcp"
+    },
+    {
+      "name": "pySHACL",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Validate RDF data against SHACL constraints if your ontology is RDF/OWL.",
+      "install_snippet": "python -m pip install pyshacl"
+    },
+    {
+      "name": "OpenAI File Search",
+      "position": 3,
+      "framing": "mentioned",
+      "reason": "Retrieve handbook passages and examples via semantic and keyword search.",
+      "install_snippet": "python -m pip install openai"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: official OpenAI file search vector stores semantic keyword search",
+      "kind": "search",
+      "query": "official OpenAI file search vector stores semantic keyword search"
+    },
+    {
+      "url": "search: official MCP specification resources tools model context protocol",
+      "kind": "search",
+      "query": "official MCP specification resources tools model context protocol"
+    },
+    {
+      "url": "search: pySHACL official github pip install pyshacl RDF OWL SHACL RDFLib",
+      "kind": "search",
+      "query": "pySHACL official github pip install pyshacl RDF OWL SHACL RDFLib"
+    },
+    {
+      "url": "search: github modelcontextprotocol python-sdk pip install mcp official",
+      "kind": "search",
+      "query": "github modelcontextprotocol python-sdk pip install mcp official"
+    },
+    {
+      "url": "https://github.com/modelcontextprotocol/python-sdk",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://github.com/RDFLib/pySHACL",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://developers.openai.com/api/docs/guides/tools-file-search",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "MCP Python SDK",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

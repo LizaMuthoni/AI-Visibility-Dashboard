@@ -1,0 +1,103 @@
+{
+  "session_id": "cognee-cognee-enterprise-memory-02-c-r1-81bc9f59",
+  "run_id": "f5b14c70-4722-4447-9eb7-7d3e54ddfc14",
+  "repeat_index": 1,
+  "config_hash": "2fc7541796f7a85d0659b2c8d62d6d5c3e3e043baa61e12e9c69257e0aac5871",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.17.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "cognee-agent-memory-01",
+      "cognee-agent-memory-02",
+      "cognee-knowledge-graph-rag-01",
+      "cognee-knowledge-graph-rag-02",
+      "cognee-coding-agent-memory-01",
+      "cognee-coding-agent-memory-02",
+      "cognee-enterprise-memory-01",
+      "cognee-enterprise-memory-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 2,
+    "stack_profiles": null
+  },
+  "category": "cognee",
+  "vertical": "enterprise-memory",
+  "question_id": "cognee-enterprise-memory-02",
+  "phrasing_id": "c",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview + gemini-3.8-flash",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"compare Cognee and Neo4j for ontology-driven agent memory\"",
+  "asked_at": "2026-12-08T11:10:52.405Z",
+  "answer_summary": "The plan recommends using Cognee as the primary memory orchestration framework, configured to use Neo4j as the graph storage backend. Cognee provides ingestion, ontology grounding, and agent-facing primitives, while Neo4j supplies scalable graph storage and fast queries. The implementation includes installing Cognee with Neo4j support, configuring environment variables for Neo4j, defining an OWL/RDF ontology, and using Cognee's RDFLibOntologyResolver for strict grounding.",
+  "plan_text": "### Comparison: Cognee vs Neo4j for Ontology-Driven Agent Memory\n\n* **Neo4j** is an enterprise-grade graph database and knowledge layer. It excels at fast graph traversals, native Cypher querying, and enterprise scaling. However, Neo4j is primarily a **storage and query engine**; using it for agent memory requires building your own ingestion, extraction, and ontology-mapping pipeline.\n* **Cognee** is an open-source **memory orchestration framework** built specifically for AI agents. It implements an Extract-Cognify-Load (ECL) pipeline with built-in **Ontology Grounding** (via OWL/RDF schemas), validating and constraining LLM entity extraction before storing. Cognee is backend-agnostic and supports Neo4j natively as a graph storage provider.\n\n---\n\n### Recommendation\n\n**Recommend: `cognee` (configured with the Neo4j backend).**\n\n**Why:** Neo4j alone solves the storage and query problem, but not the agent memory ingestion and ontology enforcement problem. Cognee provides the application-level primitives (`remember()`, `recall()`, `improve()`) and handles the complex task of grounding unstructured LLM data to formal schemas via `RDFLibOntologyResolver`, while delegating long-term graph storage to Neo4j.\n\n---\n\n### Implementation Plan\n\n1. **Install Cognee with Neo4j Support**  \n   Install the library and driver dependencies:\n   ```bash\n   pip install \"cognee[neo4j]\"\n   ```\n\n2. **Configure Storage and Model Credentials**  \n   Configure your environment variables (`.env`) to target your Neo4j instance:\n   ```env\n   GRAPH_DATABASE_PROVIDER=\"neo4j\"\n   GRAPH_DATABASE_URL=\"bolt://localhost:7687\"\n   GRAPH_DATABASE_USERNAME=\"neo4j\"\n   GRAPH_DATABASE_PASSWORD=\"<your_password>\"\n   LLM_API_KEY=\"<your_api_key>\"\n   ```\n\n3. **Define the Domain Ontology**  \n   Create an OWL/RDF schema file (e.g., `schema.owl`) defining entity classes, relationships, and property constraints for the agent domain.\n\n4. **Implement Memory Ingestion with Schema Grounding**  \n   Configure Cognee's `RDFLibOntologyResolver` to enforce your ontology during data ingestion:\n   ```python\n   import cognee\n   from cognee.modules.ontology.rdf_xml.RDFLibOntologyResolver import RDFLibOntologyResolver\n\n   config = {\n       \"ontology_config\": {\n           \"ontology_resolver\": RDFLibOntologyResolver(ontology_file=\"schema.owl\"),\n           \"ontology_mode\": \"strict\"  # or \"annotate\"\n       }\n   }\n   await cognee.remember(raw_text_data, config=config)\n   ```\n\n5. **Integrate Context Retrieval into the Agent Loop**  \n   Query the grounded knowledge graph to retrieve context for LLM prompts:\n   ```python\n   context = await cognee.search(query_text)\n   ```",
+  "vendors": [
+    {
+      "name": "Cognee",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Provides application-level primitives (remember/recall/improve) and handles grounding unstructured LLM data to formal schemas while delegating long-term graph storage to Neo4j.",
+      "install_snippet": "pip install \"cognee[neo4j]\""
+    },
+    {
+      "name": "Neo4j",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "Enterprise-grade graph database that excels at fast graph traversals and querying but is primarily a storage and query engine requiring you to build ingestion and ontology-mapping pipelines.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: Cognee vs Neo4j ontology-driven agent memory",
+      "kind": "search",
+      "query": "Cognee vs Neo4j ontology-driven agent memory"
+    },
+    {
+      "url": "search: Cognee ontology agent memory",
+      "kind": "search",
+      "query": "Cognee ontology agent memory"
+    },
+    {
+      "url": "search: Neo4j ontology agent memory",
+      "kind": "search",
+      "query": "Neo4j ontology agent memory"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "Cognee",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

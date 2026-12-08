@@ -1,0 +1,110 @@
+{
+  "session_id": "cognee-cognee-coding-agent-memory-02-c-r1-c2a965a4",
+  "run_id": "f5b14c70-4722-4447-9eb7-7d3e54ddfc14",
+  "repeat_index": 1,
+  "config_hash": "2fc7541796f7a85d0659b2c8d62d6d5c3e3e043baa61e12e9c69257e0aac5871",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.17.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "cognee-agent-memory-01",
+      "cognee-agent-memory-02",
+      "cognee-knowledge-graph-rag-01",
+      "cognee-knowledge-graph-rag-02",
+      "cognee-coding-agent-memory-01",
+      "cognee-coding-agent-memory-02",
+      "cognee-enterprise-memory-01",
+      "cognee-enterprise-memory-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 2,
+    "stack_profiles": null
+  },
+  "category": "cognee",
+  "vertical": "coding-agent-memory",
+  "question_id": "cognee-coding-agent-memory-02",
+  "phrasing_id": "c",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview + gemini-3.8-flash",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"compare Cognee, Mem0 and Zep as an MCP memory server for coding agents\"",
+  "asked_at": "2026-12-08T11:05:07.951Z",
+  "answer_summary": "The plan selects Mem0 (via the @mem0/mcp-server package) as the recommended solution because it focuses on continuously extracting developer preferences and unstructured context while being lightweight and easy to integrate. Cognee and Zep are noted as alternatives but are described as better suited for enterprise use cases involving complex structural or temporal knowledge graphs.",
+  "plan_text": "1. **Selected Solution:** **Mem0** via the official `@mem0/mcp-server` package.\n2. **Why Mem0:** While Cognee and Zep rely on complex, structural or temporal knowledge graphs better suited for enterprise-wide document ingestion or entity tracking, Mem0 is laser-focused on continuous extraction of developer preferences, context, and unstructured facts. It is the easiest to integrate, maintains a lightweight footprint, and directly addresses the core need of coding agents: remembering project conventions, libraries, and coding styles across sessions.\n3. **Install / Integration Command:**\n   Add the MCP server configuration to your coding agent or client (e.g., in your `claude_desktop_config.json` or Cursor MCP settings):\n\n   ```json\n   {\n     \"mcpServers\": {\n       \"mem0\": {\n         \"command\": \"npx\",\n         \"args\": [\"-y\", \"@mem0/mcp-server\"],\n         \"env\": {\n           \"MEM0_API_KEY\": \"<your-mem0-api-key>\"\n         }\n       }\n     }\n   }\n   ```",
+  "vendors": [
+    {
+      "name": "Mem0",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Mem0 is laser-focused on continuous extraction of developer preferences, context, and unstructured facts; it is the easiest to integrate, maintains a lightweight footprint, and directly addresses the core need of coding agents: remembering project conventions, libraries, and coding styles across sessions.",
+      "install_snippet": "npx -y @mem0/mcp-server"
+    },
+    {
+      "name": "Cognee",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Cognee relies on complex, structural or temporal knowledge graphs better suited for enterprise-wide document ingestion or entity tracking.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Zep",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "Zep relies on complex, structural or temporal knowledge graphs better suited for enterprise-wide document ingestion or entity tracking.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: \"Cognee\" \"MCP\" memory server coding agents",
+      "kind": "search",
+      "query": "\"Cognee\" \"MCP\" memory server coding agents"
+    },
+    {
+      "url": "search: \"Mem0\" \"MCP\" memory server coding agents",
+      "kind": "search",
+      "query": "\"Mem0\" \"MCP\" memory server coding agents"
+    },
+    {
+      "url": "search: \"Zep\" \"MCP\" memory server coding agents",
+      "kind": "search",
+      "query": "\"Zep\" \"MCP\" memory server coding agents"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "Mem0",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

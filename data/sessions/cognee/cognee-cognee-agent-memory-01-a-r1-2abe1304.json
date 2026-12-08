@@ -1,0 +1,120 @@
+{
+  "session_id": "cognee-cognee-agent-memory-01-a-r1-2abe1304",
+  "run_id": "1f54d1c4-1e09-427a-bdc8-119cf313c073",
+  "repeat_index": 1,
+  "config_hash": "584e23d2cb430ea426e08d48b868adb2c0c95cab80729297041aa4fa422c7703",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.17.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "cognee-agent-memory-01",
+      "cognee-agent-memory-02",
+      "cognee-knowledge-graph-rag-01",
+      "cognee-knowledge-graph-rag-02",
+      "cognee-coding-agent-memory-01",
+      "cognee-coding-agent-memory-02",
+      "cognee-enterprise-memory-01",
+      "cognee-enterprise-memory-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 2,
+    "stack_profiles": null
+  },
+  "category": "cognee",
+  "vertical": "agent-memory",
+  "question_id": "cognee-agent-memory-01",
+  "phrasing_id": "a",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"best open-source memory layer for AI agents\"",
+  "asked_at": "2026-12-08T10:45:33.588Z",
+  "answer_summary": "The plan recommends installing Mem0 OSS as the primary solution to add persistent, per-user memory to your agent, wiring it into the agent loop for recall and preference management. It provides install and integration guidance for Mem0 and suggests Graphiti as an alternative when tracking changes over time (e.g., ownership history) is a central requirement.",
+  "plan_text": "1. **Install Mem0 OSS — my recommendation.** Run `python -m pip install mem0ai` in the app’s Python environment. Mem0 adds persistent, per-user memory to your existing agent through a small API and can run in-process or as a self-hosted service. [Mem0 open-source docs](https://github.com/mem0ai/mem0/blob/main/docs/open-source/overview.mdx)\n2. **Wire memory into the agent loop.** Search by user ID before generating a reply, pass the relevant matches into the prompt, then submit the completed exchange for memory extraction. Verify recall across sessions, preference updates, and isolation between users. [Mem0 Python guide](https://github.com/mem0ai/mem0/blob/main/skills/mem0/client/python.md)\n3. **Choose Graphiti if tracking changes over time is central.** Install it with `python -m pip install graphiti-core` and connect a supported graph database such as Neo4j. Use it when the agent needs to answer questions like who owned an account last month and who owns it now. [Graphiti quickstart](https://help.getzep.com/graphiti/getting-started/quick-start)",
+  "vendors": [
+    {
+      "name": "Mem0 OSS",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Mem0 adds persistent, per-user memory to your existing agent through a small API and can run in-process or as a self-hosted service.",
+      "install_snippet": "python -m pip install mem0ai"
+    },
+    {
+      "name": "Graphiti",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Use it when the agent needs to answer questions about changes over time, like who owned an account last month and who owns it now.",
+      "install_snippet": "python -m pip install graphiti-core"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: Mem0 github mem0ai pip install mem0ai apache license self hosted",
+      "kind": "search",
+      "query": "Mem0 github mem0ai pip install mem0ai apache license self hosted"
+    },
+    {
+      "url": "search: Zep Graphiti github pip install graphiti-core license Neo4j",
+      "kind": "search",
+      "query": "Zep Graphiti github pip install graphiti-core license Neo4j"
+    },
+    {
+      "url": "search: Letta github pip install letta stateful agents license",
+      "kind": "search",
+      "query": "Letta github pip install letta stateful agents license"
+    },
+    {
+      "url": "https://github.com/mem0ai/mem0/blob/main/docs/open-source/overview.mdx",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://github.com/mem0ai/mem0/blob/main/skills/mem0/client/python.md",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://help.getzep.com/graphiti/getting-started/quick-start",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "Mem0 OSS",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

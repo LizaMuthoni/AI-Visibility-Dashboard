@@ -1,0 +1,106 @@
+{
+  "session_id": "cognee-cognee-enterprise-memory-01-b-r1-e7cf112a",
+  "run_id": "f5b14c70-4722-4447-9eb7-7d3e54ddfc14",
+  "repeat_index": 1,
+  "config_hash": "2fc7541796f7a85d0659b2c8d62d6d5c3e3e043baa61e12e9c69257e0aac5871",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.17.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "cognee-agent-memory-01",
+      "cognee-agent-memory-02",
+      "cognee-knowledge-graph-rag-01",
+      "cognee-knowledge-graph-rag-02",
+      "cognee-coding-agent-memory-01",
+      "cognee-coding-agent-memory-02",
+      "cognee-enterprise-memory-01",
+      "cognee-enterprise-memory-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 2,
+    "stack_profiles": null
+  },
+  "category": "cognee",
+  "vertical": "enterprise-memory",
+  "question_id": "cognee-enterprise-memory-01",
+  "phrasing_id": "b",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview + gemini-3.8-flash",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"build me a self-hosted agent memory service with per-team access control that runs in our own cloud\"",
+  "asked_at": "2026-12-08T11:06:40.055Z",
+  "answer_summary": "The plan recommends integrating Zep (Zep AI) as the primary memory service because it is an open-source, purpose-built memory server with native multi-tenancy and tenant-level access control. It advises self-hosting Zep on your cloud infrastructure (Kubernetes, AWS ECS, or VM) using Docker Compose. The plan notes alternatives—Mem0, which requires custom API-level authorization, and Letta (formerly MemGPT), which adds unnecessary runtime overhead if you only need a memory layer.",
+  "plan_text": "### Agent Memory Service Integration Plan\n\n1. **Product Recommendation: Zep (Zep AI)**\n   Integrate **Zep**, an open-source, long-term memory server designed explicitly for LLM applications and autonomous agents.\n\n2. **Per-Team Access Control & Multi-Tenancy**\n   Zep supports native multi-tenancy and data isolation out of the box via project/tenant partitions and API key management, cleanly separating memory and access per team.\n\n3. **Cloud Self-Hosting**\n   Deploy Zep directly onto your cloud infrastructure (Kubernetes, AWS ECS, or a dedicated VM) using Docker Compose.\n\n4. **Installation / Launch Command**\n   ```bash\n   curl -O https://raw.githubusercontent.com/getzep/zep/main/docker-compose.yaml && docker compose up -d\n   ```\n\n---\n\n### Why Zep?\n**Zep** is the best choice because it provides **native multi-tenancy and tenant-level access control** without forcing you to build your own authorization layer from scratch. Alternatives like Mem0 only provide logical data tags (`user_id`, `agent_id`) requiring custom API-level authorization, while Letta (formerly MemGPT) is an entire agent OS that introduces unnecessary runtime overhead if you only need a dedicated memory layer. Zep acts as a purpose-built, high-performance memory microservice that integrates seamlessly with existing agent frameworks.",
+  "vendors": [
+    {
+      "name": "Zep (Zep AI)",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "open-source long-term memory server with native multi-tenancy and tenant-level access control",
+      "install_snippet": "curl -O https://raw.githubusercontent.com/getzep/zep/main/docker-compose.yaml && docker compose up -d"
+    },
+    {
+      "name": "Mem0",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "only provides logical data tags requiring custom API-level authorization",
+      "install_snippet": ""
+    },
+    {
+      "name": "Letta (formerly MemGPT)",
+      "position": 3,
+      "framing": "negative",
+      "reason": "an entire agent OS that introduces unnecessary runtime overhead if you only need a dedicated memory layer",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: \"self-hosted\" \"agent memory\" multi-tenant OR \"access control\" zep OR mem0 OR letta",
+      "kind": "search",
+      "query": "\"self-hosted\" \"agent memory\" multi-tenant OR \"access control\" zep OR mem0 OR letta"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/getzep/zep/main/docker-compose.yaml",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; not reported as opened by Gemini CLI.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "Zep (Zep AI)",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

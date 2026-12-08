@@ -1,0 +1,114 @@
+{
+  "session_id": "cognee-cognee-agent-memory-02-c-r1-a1e28305",
+  "run_id": "1f54d1c4-1e09-427a-bdc8-119cf313c073",
+  "repeat_index": 1,
+  "config_hash": "584e23d2cb430ea426e08d48b868adb2c0c95cab80729297041aa4fa422c7703",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.17.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "cognee-agent-memory-01",
+      "cognee-agent-memory-02",
+      "cognee-knowledge-graph-rag-01",
+      "cognee-knowledge-graph-rag-02",
+      "cognee-coding-agent-memory-01",
+      "cognee-coding-agent-memory-02",
+      "cognee-enterprise-memory-01",
+      "cognee-enterprise-memory-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 2,
+    "stack_profiles": null
+  },
+  "category": "cognee",
+  "vertical": "agent-memory",
+  "question_id": "cognee-agent-memory-02",
+  "phrasing_id": "c",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"compare Cognee and Letta for agent memory that improves with use\"",
+  "asked_at": "2026-12-08T10:47:59.033Z",
+  "answer_summary": "The plan recommends piloting Letta Cloud with the Letta Python SDK because its agent-managed memory supports durable preferences and the SDK lets you directly inspect saved memory. As an alternative, Cognee is suggested if you must keep your existing agent runtime and want explicit control over when memory updates occur. The plan also advises testing both options against a memory-disabled baseline across multiple sessions.",
+  "plan_text": "1. **Pilot Letta Cloud with the Letta Python SDK.** Install with `pip install letta-client`. Give each user a persistent agent and reuse its ID across sessions. Letta agents can update their own memory blocks as they learn durable preferences and corrections. **I’d choose Letta** because agent-managed memory is the behavior you want to test, and the SDK gives you a direct way to inspect what the agent saved. [Letta memory blocks](https://docs.letta.com/v1-sdk/memory/memory-blocks)\n2. **Use Cognee if you need to keep your existing agent runtime.** Install with `pip install cognee`. Wire `remember` and `recall` into the existing agent, then call `improve` to apply feedback and consolidate session knowledge into the knowledge graph. Cognee gives you more control over when memory changes, with more integration work to define those triggers. [Cognee Python package](https://pypi.org/project/cognee/)\n3. **Test improvement across fresh sessions.** Compare each option against a memory-disabled baseline. Teach a preference, correct it in a later session, then check whether the agent applies the updated preference in a third session. Score correct recall and stale-memory errors.",
+  "vendors": [
+    {
+      "name": "Letta Cloud",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Agent-managed memory is the behavior you want to test, and the SDK gives you a direct way to inspect what the agent saved.",
+      "install_snippet": "pip install letta-client"
+    },
+    {
+      "name": "Cognee",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Gives you more control over when memory changes, with more integration work to define those triggers.",
+      "install_snippet": "pip install cognee"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: site:docs.letta.com pip install letta-client memory blocks sleep time agents",
+      "kind": "search",
+      "query": "site:docs.letta.com pip install letta-client memory blocks sleep time agents"
+    },
+    {
+      "url": "search: site:docs.cognee.ai pip install cognee improve memory usage feedback cognify memify",
+      "kind": "search",
+      "query": "site:docs.cognee.ai pip install cognee improve memory usage feedback cognify memify"
+    },
+    {
+      "url": "search: cognee official quickstart pip install cognee memify remember feedback improve memory",
+      "kind": "search",
+      "query": "cognee official quickstart pip install cognee memify remember feedback improve memory"
+    },
+    {
+      "url": "https://docs.letta.com/v1-sdk/memory/memory-blocks",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://pypi.org/project/cognee/",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "Letta Cloud",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

@@ -1,0 +1,125 @@
+{
+  "session_id": "cognee-cognee-coding-agent-memory-01-a-r1-d2b1b38f",
+  "run_id": "1f54d1c4-1e09-427a-bdc8-119cf313c073",
+  "repeat_index": 1,
+  "config_hash": "584e23d2cb430ea426e08d48b868adb2c0c95cab80729297041aa4fa422c7703",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.17.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "cognee-agent-memory-01",
+      "cognee-agent-memory-02",
+      "cognee-knowledge-graph-rag-01",
+      "cognee-knowledge-graph-rag-02",
+      "cognee-coding-agent-memory-01",
+      "cognee-coding-agent-memory-02",
+      "cognee-enterprise-memory-01",
+      "cognee-enterprise-memory-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 2,
+    "stack_profiles": null
+  },
+  "category": "cognee",
+  "vertical": "coding-agent-memory",
+  "question_id": "cognee-coding-agent-memory-01",
+  "phrasing_id": "a",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"best memory plugin for Claude Code so it remembers my codebase between sessions\"",
+  "asked_at": "2026-12-08T10:55:28.109Z",
+  "answer_summary": "The plan recommends installing Claude-Mem as the cross-session memory solution because it automatically summarizes work and makes those summaries searchable. It also advises keeping a short CLAUDE.md at the repo root for architecture and key entry points and verifying recall in a fresh session.",
+  "plan_text": "1. **Install Claude-Mem.** It’s my pick for cross-session memory because it automatically summarizes work as you go and makes those summaries searchable in later sessions. Run these commands inside Claude Code. [Claude-Mem installation guide](https://github.com/thedotmack/claude-mem/blob/main/docs/public/installation.mdx)\n\n   ```text\n   /plugin marketplace add thedotmack/claude-mem\n   /plugin install claude-mem\n   ```\n\n2. **Keep a short `CLAUDE.md` at the repo root.** Put the architecture, key entry points, and test commands there. Claude Code loads it each session, and its built-in auto memory can retain project learnings. Both are available without an install. [Claude Code memory docs](https://code.claude.com/docs/en/memory)\n\n3. **Verify recall in a fresh session.** After Claude completes a real task with the plugin active, open a new session in the same repo and ask it to retrieve a specific decision from that task. [Claude-Mem documentation](https://github.com/thedotmack/claude-mem)",
+  "vendors": [
+    {
+      "name": "Claude-Mem",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "It automatically summarizes work as you go and makes those summaries searchable in later sessions.",
+      "install_snippet": "/plugin marketplace add thedotmack/claude-mem\n/plugin install claude-mem"
+    },
+    {
+      "name": "Claude Code",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "Claude Code loads CLAUDE.md each session and its built-in auto memory can retain project learnings.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: Claude Code official auto memory CLAUDE.md memory docs",
+      "kind": "search",
+      "query": "Claude Code official auto memory CLAUDE.md memory docs"
+    },
+    {
+      "url": "search: claude-mem official github install marketplace claude code persistent memory",
+      "kind": "search",
+      "query": "claude-mem official github install marketplace claude code persistent memory"
+    },
+    {
+      "url": "search: Claude Code memory plugin codebase Serena official github memories install claude code",
+      "kind": "search",
+      "query": "Claude Code memory plugin codebase Serena official github memories install claude code"
+    },
+    {
+      "url": "search: '/plugin marketplace add'",
+      "kind": "search",
+      "query": "'/plugin marketplace add'"
+    },
+    {
+      "url": "https://github.com/thedotmack/claude-mem/blob/main/docs/public/installation.mdx",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://code.claude.com/docs/en/memory",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://github.com/thedotmack/claude-mem",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "Claude-Mem",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

@@ -1,0 +1,107 @@
+{
+  "session_id": "cognee-cognee-agent-memory-01-b-r1-99435f1e",
+  "run_id": "f5b14c70-4722-4447-9eb7-7d3e54ddfc14",
+  "repeat_index": 1,
+  "config_hash": "2fc7541796f7a85d0659b2c8d62d6d5c3e3e043baa61e12e9c69257e0aac5871",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.17.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "cognee-agent-memory-01",
+      "cognee-agent-memory-02",
+      "cognee-knowledge-graph-rag-01",
+      "cognee-knowledge-graph-rag-02",
+      "cognee-coding-agent-memory-01",
+      "cognee-coding-agent-memory-02",
+      "cognee-enterprise-memory-01",
+      "cognee-enterprise-memory-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 2,
+    "stack_profiles": null
+  },
+  "category": "cognee",
+  "vertical": "agent-memory",
+  "question_id": "cognee-agent-memory-01",
+  "phrasing_id": "b",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview + gemini-3.8-flash",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"build me an AI agent that remembers users and past conversations across sessions, using a memory library\"",
+  "asked_at": "2026-12-08T10:47:21.300Z",
+  "answer_summary": "The plan recommends using Mem0 (mem0ai) as the cross-session memory solution, because it is a purpose-built personalization layer that extracts, deduplicates, and scopes user facts for seamless recall. It includes an install command and example code showing how to initialize Mem0, retrieve context at session start, and store extracted context after responses.",
+  "plan_text": "Here is the plan for integrating cross-session memory into your AI agent:\n\n### 1. Selected Library & Recommendation\n* **Recommended Library:** **Mem0** (`mem0ai`)\n* **Why Mem0:** Unlike traditional vector databases or complex OS-like agent runtimes (such as Letta), **Mem0** is purpose-built as an intelligent, drop-in personalization layer. It automatically extracts, deduplicates, and resolves user facts/preferences from conversations and organizes them with multi-level scoping (`user_id`, `session_id`, `agent_id`). This makes recognizing users and recalling context across sessions seamless and maintainable.\n\n---\n\n### 2. Installation\nInstall the core library:\n```bash\npip install mem0ai\n```\n\n---\n\n### 3. Implementation Steps\n\n1. **Initialize the Client:**\n   Set up `Mem0` with your persistence backend (defaults to local Qdrant/SQLite or cloud vector stores):\n   ```python\n   from mem0 import Memory\n\n   memory = Memory()\n   ```\n\n2. **Retrieve Context at Session Start:**\n   Query existing memories for the returning user and inject them into your LLM's system prompt:\n   ```python\n   user_id = \"user_123\"\n   relevant_memories = memory.search(query=user_message, user_id=user_id)\n   context = \"\\n\".join([m[\"memory\"] for m in relevant_memories])\n\n   system_prompt = f\"You are a helpful assistant. Past user context:\\n{context}\"\n   ```\n\n3. **Store & Extract Context After Responses:**\n   Feed the dialogue back to Mem0 so it extracts and updates facts automatically:\n   ```python\n   messages = [\n       {\"role\": \"user\", \"content\": user_message},\n       {\"role\": \"assistant\", \"content\": assistant_response},\n   ]\n   memory.add(messages, user_id=user_id)\n   ```",
+  "vendors": [
+    {
+      "name": "Mem0",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Purpose-built intelligent personalization layer that auto-extracts, deduplicates, and organizes user facts with multi-level scoping for cross-session recall.",
+      "install_snippet": "pip install mem0ai"
+    },
+    {
+      "name": "Letta",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "Mentioned as an example of complex OS-like agent runtimes contrasted with Mem0.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Qdrant",
+      "position": 3,
+      "framing": "mentioned",
+      "reason": "Listed as a default local persistence backend option for Mem0.",
+      "install_snippet": ""
+    },
+    {
+      "name": "SQLite",
+      "position": 4,
+      "framing": "mentioned",
+      "reason": "Listed as a default local persistence backend option for Mem0 (embedded database).",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: AI agent memory library \"remember users\" \"across sessions\" OR \"persistent memory\" OR \"long-term memory\"",
+      "kind": "search",
+      "query": "AI agent memory library \"remember users\" \"across sessions\" OR \"persistent memory\" OR \"long-term memory\""
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "Mem0",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

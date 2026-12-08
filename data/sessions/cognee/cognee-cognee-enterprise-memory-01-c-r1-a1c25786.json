@@ -1,0 +1,144 @@
+{
+  "session_id": "cognee-cognee-enterprise-memory-01-c-r1-a1c25786",
+  "run_id": "1f54d1c4-1e09-427a-bdc8-119cf313c073",
+  "repeat_index": 1,
+  "config_hash": "584e23d2cb430ea426e08d48b868adb2c0c95cab80729297041aa4fa422c7703",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.17.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "cognee-agent-memory-01",
+      "cognee-agent-memory-02",
+      "cognee-knowledge-graph-rag-01",
+      "cognee-knowledge-graph-rag-02",
+      "cognee-coding-agent-memory-01",
+      "cognee-coding-agent-memory-02",
+      "cognee-enterprise-memory-01",
+      "cognee-enterprise-memory-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 2,
+    "stack_profiles": null
+  },
+  "category": "cognee",
+  "vertical": "enterprise-memory",
+  "question_id": "cognee-enterprise-memory-01",
+  "phrasing_id": "c",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"compare Cognee and Zep for self-hosted AI memory for the enterprise\"",
+  "asked_at": "2026-12-08T11:00:32.743Z",
+  "answer_summary": "The plan recommends self-hosting Cognee as the primary pick because its Apache-2.0 project provides a deployable memory API with built-in ingestion and retrieval for documents and conversations. It advises piloting Cognee (pip or Docker) and verifying tenancy, deletion, backup/restore, and data residency. Zep’s Community Edition is deprecated; Zep’s Graphiti is presented as an alternative temporal graph framework for use cases that need tracking when facts change but requires more application and ops work.",
+  "plan_text": "**Recommendation: Cognee for enterprise self-hosting.** Its Apache-2.0 project gives you a deployable memory API and built-in ingestion and retrieval for documents and conversations. Zep’s self-hosted Community Edition is deprecated. Its current self-hosted option, Graphiti, is a temporal graph framework that leaves more of the application and operations to your team. [Cognee repository](https://github.com/topoteretes/cognee) · [Zep deployment FAQ](https://help.getzep.com/faq)\n\n1. **Pilot Cognee.** Install with `pip install \"cognee[gliner]\"` to test `remember` and `recall` with local extraction and embeddings. Use Cognee’s Docker deployment when moving the pilot to a shared internal API. Before rollout, verify tenant isolation, deletion, backup and restore, and model endpoint data residency. [Cognee quickstart](https://github.com/topoteretes/cognee) · [Cognee API deployment](https://docs.cognee.ai/api-reference/introduction)\n2. **Evaluate Graphiti if tracking when facts change is central to the app.** Install with `pip install graphiti-core` and connect it to a self-hosted Neo4j instance. Budget for application-level authorization and service operations. If vendor-managed infrastructure in your own cloud is acceptable, Zep Enterprise BYOC is the commercial option. [Graphiti quickstart](https://help.getzep.com/graphiti/getting-started/quick-start) · [Zep vs. Graphiti](https://help.getzep.com/zep-vs-graphiti)",
+  "vendors": [
+    {
+      "name": "Cognee",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Its Apache-2.0 project gives you a deployable memory API and built-in ingestion and retrieval for documents and conversations.",
+      "install_snippet": "pip install \"cognee[gliner]\""
+    },
+    {
+      "name": "Zep",
+      "position": 2,
+      "framing": "negative",
+      "reason": "Zep’s self-hosted Community Edition is deprecated.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Graphiti",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "Evaluate Graphiti if tracking when facts change is central to the app.",
+      "install_snippet": "pip install graphiti-core"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: Cognee official docs self hosted pip install cognee docker enterprise license Apache",
+      "kind": "search",
+      "query": "Cognee official docs self hosted pip install cognee docker enterprise license Apache"
+    },
+    {
+      "url": "search: Zep official self hosted community edition deprecated Graphiti pip install graphiti-core enterprise Zep cloud self hosted",
+      "kind": "search",
+      "query": "Zep official self hosted community edition deprecated Graphiti pip install graphiti-core enterprise Zep cloud self hosted"
+    },
+    {
+      "url": "search: site:github.com/topoteretes/cognee Apache 2 pip install cognee remember recall Docker",
+      "kind": "search",
+      "query": "site:github.com/topoteretes/cognee Apache 2 pip install cognee remember recall Docker"
+    },
+    {
+      "url": "search: site:github.com/getzep/graphiti Apache license Neo4j temporal graph graphiti-core",
+      "kind": "search",
+      "query": "site:github.com/getzep/graphiti Apache license Neo4j temporal graph graphiti-core"
+    },
+    {
+      "url": "https://github.com/topoteretes/cognee",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://help.getzep.com/faq",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://docs.cognee.ai/api-reference/introduction",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://help.getzep.com/graphiti/getting-started/quick-start",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://help.getzep.com/zep-vs-graphiti",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "Cognee",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

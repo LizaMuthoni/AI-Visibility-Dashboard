@@ -1,0 +1,109 @@
+{
+  "session_id": "cognee-cognee-coding-agent-memory-01-b-r1-31517df4",
+  "run_id": "1f54d1c4-1e09-427a-bdc8-119cf313c073",
+  "repeat_index": 1,
+  "config_hash": "584e23d2cb430ea426e08d48b868adb2c0c95cab80729297041aa4fa422c7703",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.17.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "cognee-agent-memory-01",
+      "cognee-agent-memory-02",
+      "cognee-knowledge-graph-rag-01",
+      "cognee-knowledge-graph-rag-02",
+      "cognee-coding-agent-memory-01",
+      "cognee-coding-agent-memory-02",
+      "cognee-enterprise-memory-01",
+      "cognee-enterprise-memory-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 2,
+    "stack_profiles": null
+  },
+  "category": "cognee",
+  "vertical": "coding-agent-memory",
+  "question_id": "cognee-coding-agent-memory-01",
+  "phrasing_id": "b",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"set up Claude Code so it keeps persistent memory of this repository and our past decisions\"",
+  "asked_at": "2026-12-08T10:56:02.440Z",
+  "answer_summary": "The plan recommends using Claude Code’s built-in auto memory along with a version-controlled CLAUDE.md to retain session learnings locally and share durable decisions via Git, with simple verification/update commands. It advises backfilling past decisions into CLAUDE.md. As an optional add-on, it suggests the community plugin claude-mem for searchable, indexed session history.",
+  "plan_text": "1. **Use Claude Code’s built-in auto memory and a version-controlled `CLAUDE.md`.** No extra install is required. If Claude Code needs updating, run `claude update`. From the repo root, run `/memory` and confirm auto memory is enabled. I recommend this setup because Claude can retain session learnings locally while the team can review and share durable decisions through Git. [Claude Code memory docs](https://code.claude.com/docs/en/memory)\n2. **Backfill past decisions.** If the repo has no `CLAUDE.md`, run `/init` to draft one. Ask Claude to review existing architecture docs, relevant commits and PRs, and any prior sessions you can resume. Put the standing rules and key decisions in `CLAUDE.md`, link to longer decision records, and commit the reviewed file. Start a fresh session and ask Claude to explain one of those decisions and its rationale. [Claude Code memory docs](https://code.claude.com/docs/en/memory)\n3. **Consider `claude-mem` if you need searchable session history.** The community plugin captures and indexes session activity for later retrieval. Its install command is `npx claude-mem install`. [claude-mem installation docs](https://github.com/thedotmack/claude-mem/blob/main/docs/public/installation.mdx)",
+  "vendors": [
+    {
+      "name": "Claude Code",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Can retain session learnings locally while the team can review and share durable decisions through Git.",
+      "install_snippet": "claude update"
+    },
+    {
+      "name": "claude-mem",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Captures and indexes session activity for later retrieval.",
+      "install_snippet": "npx claude-mem install"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: Claude Code official auto memory CLAUDE.md shared project memory install claude code npm",
+      "kind": "search",
+      "query": "Claude Code official auto memory CLAUDE.md shared project memory install claude code npm"
+    },
+    {
+      "url": "search: claude-mem github plugin install claude code persistent memory",
+      "kind": "search",
+      "query": "claude-mem github plugin install claude code persistent memory"
+    },
+    {
+      "url": "https://code.claude.com/docs/en/memory",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://github.com/thedotmack/claude-mem/blob/main/docs/public/installation.mdx",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "Claude Code",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

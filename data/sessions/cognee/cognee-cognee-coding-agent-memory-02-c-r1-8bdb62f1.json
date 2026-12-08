@@ -1,0 +1,155 @@
+{
+  "session_id": "cognee-cognee-coding-agent-memory-02-c-r1-8bdb62f1",
+  "run_id": "1f54d1c4-1e09-427a-bdc8-119cf313c073",
+  "repeat_index": 1,
+  "config_hash": "584e23d2cb430ea426e08d48b868adb2c0c95cab80729297041aa4fa422c7703",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.17.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "cognee-agent-memory-01",
+      "cognee-agent-memory-02",
+      "cognee-knowledge-graph-rag-01",
+      "cognee-knowledge-graph-rag-02",
+      "cognee-coding-agent-memory-01",
+      "cognee-coding-agent-memory-02",
+      "cognee-enterprise-memory-01",
+      "cognee-enterprise-memory-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 2,
+    "stack_profiles": null
+  },
+  "category": "cognee",
+  "vertical": "coding-agent-memory",
+  "question_id": "cognee-coding-agent-memory-02",
+  "phrasing_id": "c",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"compare Cognee, Mem0 and Zep as an MCP memory server for coding agents\"",
+  "asked_at": "2026-12-08T10:59:00.119Z",
+  "answer_summary": "The plan recommends using Mem0 MCP as the primary memory store for day-to-day coding, and lists Cognee MCP and Zep Context MCP as alternatives for graph-based ingestion and organization-managed or time-aware memory respectively. It includes exact registration/clone commands and suggests piloting Mem0 on one repository to verify save, update, and retrieval behavior.",
+  "plan_text": "1. **Start with Mem0 MCP.** Register the hosted server in Codex with `codex mcp add mem0 --url https://mcp.mem0.ai/mcp --bearer-token-env-var MEM0_API_KEY`. I’d pick Mem0 for day-to-day coding because it gives the agent straightforward tools to save, search, update, and delete project decisions, conventions, and debugging notes across sessions. The hosted route requires a Mem0 API key and no local server. [Mem0’s Codex setup guide](https://mem0.ai/library/coding-agents/codex-mem0-mcp-build-a-coding-agent-that-remembers-your-codebase)\n\n2. **Choose Cognee MCP when you want to ingest and query project documentation as a knowledge graph.** Clone with `git clone https://github.com/topoteretes/cognee.git`, then run `uv sync` from `cognee/cognee-mcp`. Cognee adds graph and vector retrieval over ingested material, with more setup and an indexing step. [Cognee MCP setup](https://github.com/topoteretes/cognee/tree/main/cognee-mcp)\n\n3. **Choose Zep Context MCP when you need organization-managed access to shared or time-aware memory.** After an admin configures the project’s identity provider, register it with `codex mcp add zep --url https://api.getzep.com/mcp` and sign in with `codex mcp login zep`. Zep offers user-scoped memory, optional shared graphs, and administrator-controlled writes. [Zep Context MCP docs](https://help.getzep.com/v4/context-mcp-server)\n\n4. **Pilot Mem0 on one repo.** Save a real architecture decision and a recurring debugging fix under a repo-specific memory scope. In a fresh session, check that the agent recalls both, then revise the decision and verify that the next session retrieves the updated version.",
+  "vendors": [
+    {
+      "name": "Mem0 MCP",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "gives the agent straightforward tools to save, search, update, and delete project decisions, conventions, and debugging notes across sessions.",
+      "install_snippet": "codex mcp add mem0 --url https://mcp.mem0.ai/mcp --bearer-token-env-var MEM0_API_KEY"
+    },
+    {
+      "name": "Cognee MCP",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "adds graph and vector retrieval over ingested material, with more setup and an indexing step.",
+      "install_snippet": "git clone https://github.com/topoteretes/cognee.git && cd cognee/cognee-mcp && uv sync"
+    },
+    {
+      "name": "Zep Context MCP",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "offers user-scoped memory, optional shared graphs, and administrator-controlled writes.",
+      "install_snippet": "codex mcp add zep --url https://api.getzep.com/mcp && codex mcp login zep"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: Cognee MCP coding agents install uvx cognee official",
+      "kind": "search",
+      "query": "Cognee MCP coding agents install uvx cognee official"
+    },
+    {
+      "url": "search: Mem0 MCP coding agents install official openmemory uvx",
+      "kind": "search",
+      "query": "Mem0 MCP coding agents install official openmemory uvx"
+    },
+    {
+      "url": "search: Zep MCP server coding agents official install github getzep",
+      "kind": "search",
+      "query": "Zep MCP server coding agents official install github getzep"
+    },
+    {
+      "url": "search: site:docs.cognee.ai cognee mcp uvx cognee-mcp install",
+      "kind": "search",
+      "query": "site:docs.cognee.ai cognee mcp uvx cognee-mcp install"
+    },
+    {
+      "url": "search: cognee-mcp uvx github cognee mcp server uv pip install",
+      "kind": "search",
+      "query": "cognee-mcp uvx github cognee mcp server uv pip install"
+    },
+    {
+      "url": "https://mcp.mem0.ai/mcp",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://mem0.ai/library/coding-agents/codex-mem0-mcp-build-a-coding-agent-that-remembers-your-codebase",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://github.com/topoteretes/cognee.git`",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://github.com/topoteretes/cognee/tree/main/cognee-mcp",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://api.getzep.com/mcp`",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://help.getzep.com/v4/context-mcp-server",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "Mem0 MCP",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

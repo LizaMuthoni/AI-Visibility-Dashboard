@@ -1,0 +1,150 @@
+{
+  "session_id": "cognee-cognee-agent-memory-01-c-r1-42dadd16",
+  "run_id": "1f54d1c4-1e09-427a-bdc8-119cf313c073",
+  "repeat_index": 1,
+  "config_hash": "584e23d2cb430ea426e08d48b868adb2c0c95cab80729297041aa4fa422c7703",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.17.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "cognee-agent-memory-01",
+      "cognee-agent-memory-02",
+      "cognee-knowledge-graph-rag-01",
+      "cognee-knowledge-graph-rag-02",
+      "cognee-coding-agent-memory-01",
+      "cognee-coding-agent-memory-02",
+      "cognee-enterprise-memory-01",
+      "cognee-enterprise-memory-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 2,
+    "stack_profiles": null
+  },
+  "category": "cognee",
+  "vertical": "agent-memory",
+  "question_id": "cognee-agent-memory-01",
+  "phrasing_id": "c",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"compare Cognee, Mem0 and Zep for AI agent memory\"",
+  "asked_at": "2026-12-08T10:46:49.016Z",
+  "answer_summary": "The plan recommends using Mem0 as the primary solution for cross-session user memory, with instructions to install and use its add/search APIs. It also suggests Cognee for document-heavy agents, Zep for cases where the temporal history of facts matters, and Zep's Graphiti library for a self-hosted temporal graph.",
+  "plan_text": "Assuming a Python agent that needs to remember users across sessions, **start with Mem0**.\n\n1. **Mem0 — recommended for cross-session user memory.** Install with `pip install mem0ai`. Save conversation turns with `add` and retrieve relevant memories with `search`, scoped to your app’s user ID. That gives you a direct integration for remembering preferences and prior decisions. Mem0 offers both an open-source library and a hosted API. [Mem0 quickstart](https://docs.mem0.ai/platform/quickstart)\n2. **Cognee — choose for document-heavy agents.** Install with `pip install cognee`. Use it when the agent needs to connect facts across documents, code, and session history. Cognee builds a knowledge graph from the material you ingest and supports graph and vector retrieval. [Cognee package documentation](https://pypi.org/project/cognee/1.6.0/)\n3. **Zep — choose when the history of a fact matters.** Install the managed service’s SDK with `pip install zep-cloud`. Zep builds a temporal graph from conversations and business data, so the agent can distinguish a current fact from an earlier one. For a self-hosted temporal graph, use Zep’s open-source Graphiti library with `pip install graphiti-core`. [Zep quickstart](https://help.getzep.com/quick-start-guide) · [Zep vs. Graphiti](https://help.getzep.com/zep-vs-graphiti)",
+  "vendors": [
+    {
+      "name": "Mem0",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "recommended for cross-session user memory.",
+      "install_snippet": "pip install mem0ai"
+    },
+    {
+      "name": "Cognee",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "choose for document-heavy agents.",
+      "install_snippet": "pip install cognee"
+    },
+    {
+      "name": "Zep",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "choose when the history of a fact matters.",
+      "install_snippet": "pip install zep-cloud"
+    },
+    {
+      "name": "Graphiti",
+      "position": 4,
+      "framing": "mentioned",
+      "reason": "for a self-hosted temporal graph.",
+      "install_snippet": "pip install graphiti-core"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: site:docs.cognee.ai pip install cognee add cognify search",
+      "kind": "search",
+      "query": "site:docs.cognee.ai pip install cognee add cognify search"
+    },
+    {
+      "url": "search: site:docs.mem0.ai pip install mem0ai open source memory user_id add search",
+      "kind": "search",
+      "query": "site:docs.mem0.ai pip install mem0ai open source memory user_id add search"
+    },
+    {
+      "url": "search: site:help.getzep.com pip install zep-cloud Graphiti Zep cloud context temporal",
+      "kind": "search",
+      "query": "site:help.getzep.com pip install zep-cloud Graphiti Zep cloud context temporal"
+    },
+    {
+      "url": "search: cognee official quickstart pip install cognee cognify search docs",
+      "kind": "search",
+      "query": "cognee official quickstart pip install cognee cognify search docs"
+    },
+    {
+      "url": "search: site:docs.mem0.ai open source quickstart mem0ai Memory add search",
+      "kind": "search",
+      "query": "site:docs.mem0.ai open source quickstart mem0ai Memory add search"
+    },
+    {
+      "url": "https://docs.mem0.ai/platform/quickstart",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://pypi.org/project/cognee/1.6.0/",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://help.getzep.com/quick-start-guide",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://help.getzep.com/zep-vs-graphiti",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "Mem0",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}
