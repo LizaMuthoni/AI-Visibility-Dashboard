@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { CheckCircle2 } from "lucide-react";
 import SiteFooter from "@/components/SiteFooter";
+import { SAMPLE_REPORT_MARK } from "@/lib/accessRequests";
 
 // The app's own Request access form. Posts to /api/public/access-request, which
 // stores the request (Admin > Access requests) and emails the team; accounts
@@ -53,7 +54,7 @@ export default function RequestAccessPage() {
         // The API has no sample report field, so the choice travels at the start of the note.
         body: JSON.stringify({
           ...values,
-          note: sampleReport ? `Sample report requested.${values.note.trim() ? `\n\n${values.note}` : ""}` : values.note,
+          note: sampleReport ? `${SAMPLE_REPORT_MARK}${values.note.trim() ? `\n\n${values.note}` : ""}` : values.note,
           trap,
         }),
       });

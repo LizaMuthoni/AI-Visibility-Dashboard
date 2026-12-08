@@ -6,6 +6,7 @@
 // RAG prompt. Fix drafting is the exception: it shares lib/fixDraft.ts with
 // the dashboard so tone/publishing constraints and draft storage can't drift.
 import { considered } from "./outcomes";
+import { visibilityOverviewOutput, competitorOutput } from "./mcpOutput";
 import { getCategory, getEntities, getSessionsForContext, getFixes, type FixRow, type ContextSession } from "@/lib/queries";
 import { getOverview, getAgents, getVisibility, getSources } from "@/lib/metrics";
 import { getTextLlmForCategory } from "@/lib/llm";
@@ -68,7 +69,7 @@ export const MCP_TOOLS: McpToolDef[] = [
   {
     name: "get_visibility_overview",
     description:
-      "Get this brand's overall AI-visibility stats: how often AI coding agents install it vs merely consider it, and session/question counts.",
+      "Get this brand's overall AI-visibility stats: how often AI coding agents install it vs merely consider it, and session and developer prompt counts.",
     inputSchema: { type: "object", properties: {}, additionalProperties: false },
   },
   {
@@ -83,7 +84,7 @@ export const MCP_TOOLS: McpToolDef[] = [
   {
     name: "search_sessions",
     description:
-      "Keyword-search past AI coding agent sessions (real buyer questions) for ones relevant to a topic, with which vendors were mentioned and how.",
+      "Keyword-search past AI coding agent sessions (real developer prompts) for ones relevant to a topic, with which vendors were mentioned and how.",
     inputSchema: {
       type: "object",
       properties: {
@@ -293,7 +294,7 @@ async function answerWithRag(category: string, question: string): Promise<string
     `Tracked vendors: ${entities.map((e) => `${e.name}${e.role === "brand" ? " (your brand)" : ""}`).join(", ")}`,
     "",
     overview
-      ? `Overview: brand installed ${Math.round(overview.brand_first_pct * 100)}%, brand considered ${Math.round(considered(overview.brand_seen_pct, overview.brand_first_pct) * 100)}%, ${overview.n_sessions} sessions across ${overview.n_questions} buyer questions, ${overview.n_sites_read} distinct sites read.`
+      ? `Overview: brand installed ${Math.round(overview.brand_first_pct * 100)}%, brand considered ${Math.round(considered(overview.brand_seen_pct, overview.brand_first_pct) * 100)}%, ${overview.n_sessions} sessions across ${overview.n_questions} developer prompts, ${overview.n_sites_read} distinct sites read.`
       : "",
     agentBreakdown.length > 0 ? `Agents: ${agentBreakdown.map((a) => `${a.agent}: ${a.count} sessions`).join(", ")}` : "",
     visibility.length > 0
@@ -334,18 +335,7 @@ export async function callMcpTool(category: string, name: string, args: Record<s
         const [categoryRow, overview] = await Promise.all([getCategory(category), getOverview(category)]);
         if (!overview) return textResult("No visibility data yet for this category.");
         return textResult(
-          JSON.stringify(
-            {
-              brand: categoryRow?.brand,
-              brand_recommended_first_pct: Math.round(overview.brand_first_pct * 100),
-              brand_seen_pct: Math.round(overview.brand_seen_pct * 100),
-              sessions: overview.n_sessions,
-              buyer_questions: overview.n_questions,
-              distinct_sites_read: overview.n_sites_read,
-            },
-            null,
-            2
-          )
+          JSON.stringify(visibilityOverviewOutput(categoryRow?.brand, overview), null, 2)
         );
       }
 
@@ -354,7 +344,7 @@ export async function callMcpTool(category: string, name: string, args: Record<s
         const rows = (await getVisibility(category)).slice(0, limit);
         return textResult(
           JSON.stringify(
-            rows.map((v) => ({ name: v.name, recommended_first_pct: Math.round(v.first_pct * 100), seen_pct: Math.round(v.seen_pct * 100) })),
+            rows.map(competitorOutput),
             null,
             2
           )

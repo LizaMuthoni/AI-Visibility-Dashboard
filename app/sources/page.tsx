@@ -11,7 +11,8 @@ import InlineFixCard from "@/components/InlineFixCard";
 import RegistryCoverage from "@/components/RegistryCoverage";
 import { TableContainer, THead, TBody, TR, TH, TD } from "@/components/Table";
 import { getOverview, getSources, getSearches, getTagSummary, getRegistryCoverage } from "@/lib/metrics";
-import { getFixes } from "@/lib/queries";
+import { getFixes, getPlatformActions } from "@/lib/queries";
+import PlatformActions from "@/components/PlatformActions";
 import { pickRelevantFixes } from "@/lib/fixMatching";
 import { pct } from "@/lib/format";
 import { currentGroup } from "@/lib/agentGroupServer";
@@ -74,13 +75,14 @@ export default async function SourcesPage({
   const { category = "cloudinary", tag } = await searchParams;
   const group = await currentGroup();
 
-  const [overview, allSources, allSearches, tagSummary, registryCoverage, fixes] = await Promise.all([
+  const [overview, allSources, allSearches, tagSummary, registryCoverage, fixes, platforms] = await Promise.all([
     getOverview(category, group),
     getSources(category, group),
     getSearches(category, group),
     getTagSummary(category, group),
     getRegistryCoverage(category, group),
     getFixes(category),
+    getPlatformActions(category, group).catch(() => []),
   ]);
   const searches = allSearches.slice(0, 25);
   const relevantFixes = pickRelevantFixes(fixes, ["source", "citation", "domain", "cite", "backlink", "mention"]);
@@ -110,6 +112,8 @@ export default async function SourcesPage({
         }
         right={<AssistantEntry category={category} returnPath={`/sources?category=${category}`} topic="the sources agents read" />}
       />
+
+      <PlatformActions platforms={platforms} brand={overview?.brand_name ?? category} />
 
       {allSources.length === 0 ? (
         <EmptyState title="No sources match this filter" />

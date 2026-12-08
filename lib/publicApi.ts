@@ -7,6 +7,7 @@
  *  /api/public/ through), so they only ever expose the public sample
  *  category and only accept a narrow, validated form. */
 import type { EntityVisibility, OverviewMetrics, VisibilityByVertical } from "./metrics";
+import { REPLY_WITHIN_DAYS, wantsSampleReport } from "./accessRequests";
 
 /** Sites allowed to call the public API from a browser. PUBLIC_SITE_ORIGINS
  *  (comma-separated) replaces the default list; localhost on any port is
@@ -193,14 +194,21 @@ export function studyRequestEmail(request: StudyRequest): { subject: string; htm
 }
 
 /** The team email for a new access request. Every value comes from a
- *  public form, so all of it is escaped. */
-export function accessRequestEmail(request: AccessRequest): { subject: string; html: string } {
+ *  public form, so all of it is escaped. inboxUrl links to the access
+ *  requests on the Clients page, where the team invites or declines (ADM-04). */
+export function accessRequestEmail(request: AccessRequest, opts: { inboxUrl?: string } = {}): { subject: string; html: string } {
   const row = (label: string, value: string) =>
     `<tr><td style="padding:2px 12px 2px 0;color:#666">${label}</td><td>${escapeHtml(value) || "-"}</td></tr>`;
+  const sample = wantsSampleReport(request.note);
+  const inbox = opts.inboxUrl
+    ? `<p style="margin-top:16px"><a href="${escapeHtml(opts.inboxUrl)}">Open access requests in AgentSq</a> to invite or decline them.</p>`
+    : "";
   return {
-    subject: `Access request: ${request.company} (${request.full_name})`.replace(/[\r\n]+/g, " "),
+    subject: `${sample ? "Sample report request" : "Access request"}: ${request.company} (${request.full_name})`.replace(/[\r\n]+/g, " "),
     html: [
-      "<p>Someone asked for access to Agent Squared from the website.</p>",
+      sample
+        ? "<p>Someone asked for a sample report from AgentSq.</p>"
+        : "<p>Someone asked for access to AgentSq.</p>",
       "<table>",
       row("Name", request.full_name),
       row("Email", request.email),
@@ -208,8 +216,11 @@ export function accessRequestEmail(request: AccessRequest): { subject: string; h
       row("Website", request.website),
       "</table>",
       `<p style="margin:16px 0 4px;color:#666">Note</p><div style="white-space:pre-wrap">${escapeHtml(request.note) || "-"}</div>`,
-      "<p style=\"margin-top:16px;color:#666\">Reply to this email to reach them. Accounts are still created by hand until the invite flow (J-07) is built.</p>",
-    ].join("\n"),
+      inbox,
+      `<p style="color:#666">The website promises a reply within ${REPLY_WITHIN_DAYS} working days. Reply to this email to reach them.</p>`,
+    ]
+      .filter(Boolean)
+      .join("\n"),
   };
 }
 

@@ -389,7 +389,7 @@ export default function AdminClientsTable() {
           </THead>
           <TBody>
             {filtered.map((c) => (
-              <TR key={c.category} className="transition-colors hover:bg-bg/60">
+              <TR key={c.category} id={`client-${c.category}`} className="scroll-mt-6 transition-colors target:bg-accent/10 hover:bg-bg/60">
                 <TD className="!px-3">
                   <div className="flex items-center gap-2.5">
                     <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent/10 text-xs font-semibold text-accent">

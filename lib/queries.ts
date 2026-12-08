@@ -8,11 +8,14 @@
 // shape of work, just client-side.
 
 import { supabase, fetchAllRows } from "./supabase";
-import { findDomainMatch, roleToTag, resolveSourceTag } from "./domains";
+import { findDomainMatch, roleToTag, resolveSourceTag, isPlaceholderDomain } from "./domains";
 import { fixPlacement, type FixPlacement } from "./fixPlacement";
 import type { FixEvidence, FixConfidence } from "./fixEvidence";
 import { deriveFixId } from "./fixId";
 import { getAgentTier, type AgentTier } from "./agents";
+import { getRegistryCoverage } from "./metrics";
+import { computePlatformActions, type Owner, type PlatformAction } from "./platformActions";
+import { TAG_LABELS } from "@/components/TagChip";
 
 /** Session ids of a category belonging to one agent group (coding agents / AI models). */
 async function sessionIdsInGroup(category: string, group: AgentTier): Promise<Set<string>> {
@@ -1009,4 +1012,79 @@ export async function getPagesFiltered(
 
   out.sort((a, b) => b.n_sessions - a.n_sessions);
   return out.slice(0, 100);
+}
+
+// ---------------------------------------------------------------------------
+// where to act first, per platform (JA-08): the fetched pages of each session,
+// what it installed, and who owns each site or package (lib/platformActions.ts)
+// ---------------------------------------------------------------------------
+
+export async function getPlatformActions(category: string, group?: AgentTier, limit = 6): Promise<PlatformAction[]> {
+  const [entities, resolveTag, registries] = await Promise.all([
+    getEntities(category),
+    buildDomainTagResolver(category),
+    getRegistryCoverage(category, group),
+  ]);
+  const brand = entities.find((e) => e.role === "brand");
+
+  const categorySessions = (
+    await fetchAllRows<{ session_id: string; agent: string }>((from, to) =>
+      supabase.from("sessions").select("session_id, agent").eq("category", category).range(from, to)
+    )
+  ).filter((s) => !group || getAgentTier(s.agent) === group);
+  const sessionIds = categorySessions.map((s) => s.session_id);
+  if (sessionIds.length === 0) return [];
+
+  const [reads, mentions] = await Promise.all([
+    fetchAllRows<{ url: string; domain: string | null; session_id: string }>((from, to) =>
+      supabase.from("sources").select("url, domain, session_id").in("session_id", sessionIds).eq("kind", "fetch").range(from, to)
+    ),
+    fetchAllRows<RawMentionRow>((from, to) =>
+      supabase.from("mentions").select("session_id, entity_id, raw_name, position, framing").in("session_id", sessionIds).range(from, to)
+    ),
+  ]);
+
+  // Installed = the answer's first pick, as on the Pages table and everywhere else in the app (CM-12).
+  const installed = new Map<string, { entity_id: string | null; name: string } | null>();
+  for (const m of mentions) {
+    if (m.position === 1 && m.framing === "recommended") installed.set(m.session_id, { entity_id: m.entity_id, name: m.raw_name });
+  }
+
+  const entityByDomain = new Map<string, EntityRow>();
+  for (const e of entities) for (const d of e.domains) entityByDomain.set(d.replace(/^www\./i, "").toLowerCase(), e);
+  const entityById = new Map(entities.map((e) => [e.id, e]));
+
+  // Package owners as aggregate.ts resolved them; GitHub repos fall back to their owner's other repos.
+  const packageOwner = new Map<string, Owner>();
+  for (const r of registries?.registries ?? []) {
+    for (const p of r.packages) {
+      const e = p.entity_id ? entityById.get(p.entity_id) : undefined;
+      if (!e) continue;
+      const owner = { id: e.id, name: e.name, role: e.role };
+      packageOwner.set(`${r.registry}:${p.package.toLowerCase()}`, owner);
+      if (r.registry === "github") packageOwner.set(`github:${p.package.toLowerCase().split("/")[0]}`, owner);
+    }
+  }
+
+  return computePlatformActions(
+    reads.filter((r) => !isPlaceholderDomain(r.domain)),
+    {
+      brand: { id: brand?.id ?? null, name: brand?.name ?? category },
+      totalSessions: sessionIds.length,
+      installed,
+      ownerOfDomain: (domain) => {
+        const e = findDomainMatch(domain, entityByDomain);
+        return e ? { id: e.id, name: e.name, role: e.role } : null;
+      },
+      ownerOfPackage: (registry, pkg) => {
+        const key = pkg.toLowerCase();
+        return packageOwner.get(`${registry}:${key}`) ?? (registry === "github" ? packageOwner.get(`github:${key.split("/")[0]}`) ?? null : null);
+      },
+      otherGroup: (domain) => {
+        const tag = resolveTag(domain);
+        return { id: tag, name: TAG_LABELS[tag] ?? tag };
+      },
+    },
+    limit
+  );
 }

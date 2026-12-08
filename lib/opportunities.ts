@@ -280,7 +280,7 @@ export function generateFixCandidates(input: CandidateInput, now = new Date()): 
       id: `own_page_loses:${key}`,
       type: "own_page_loses",
       title: `Make ${key} win the read`,
-      action: `Agents open ${page.url} and then install someone else. Put ${brandName}'s answer to the buyer's question, the install command and a direct comparison with ${winners
+      action: `Agents open ${page.url} and then install someone else. Put ${brandName}'s answer to the developer's question, the install command and a direct comparison with ${winners
         .filter((w) => w.name !== "(nothing installed)")
         .slice(0, 2)
         .map((w) => w.name)

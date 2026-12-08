@@ -19,11 +19,17 @@ export function TBody({ children }: { children: ReactNode }) {
 export function TR({
   children,
   className = "",
+  id,
 }: {
   children: ReactNode;
   className?: string;
+  id?: string;
 }) {
-  return <tr className={className}>{children}</tr>;
+  return (
+    <tr id={id} className={className}>
+      {children}
+    </tr>
+  );
 }
 
 export function TH({

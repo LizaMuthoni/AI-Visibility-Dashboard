@@ -1074,6 +1074,9 @@ ALTER TABLE access_requests ENABLE ROW LEVEL SECURITY;
 -- and when the set-password email last went out.
 ALTER TABLE access_requests ADD COLUMN IF NOT EXISTS category TEXT;
 ALTER TABLE access_requests ADD COLUMN IF NOT EXISTS invited_at TIMESTAMPTZ;
+-- The team's own note on a request (ADM-04), e.g. who is replying or why it
+-- was declined. The app reads requests without it until this is applied.
+ALTER TABLE access_requests ADD COLUMN IF NOT EXISTS team_note TEXT;
 
 -- ---------------------------------------------------------------------------
 -- Confidence override, draft approval mode and richer activation tickets.

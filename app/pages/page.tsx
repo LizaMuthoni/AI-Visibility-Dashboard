@@ -8,7 +8,8 @@ import Collapsible from "@/components/Collapsible";
 import InlineFixCard from "@/components/InlineFixCard";
 import { TableContainer, THead, TBody, TR, TH, TD } from "@/components/Table";
 import { getSources, getOverview } from "@/lib/metrics";
-import { getPagesFiltered, getVerticals, getFixes, type FilteredPageRow } from "@/lib/queries";
+import { getPagesFiltered, getVerticals, getFixes, getPlatformActions, type FilteredPageRow } from "@/lib/queries";
+import PlatformActions from "@/components/PlatformActions";
 import { pickRelevantFixes } from "@/lib/fixMatching";
 import { truncate } from "@/lib/format";
 import { currentGroup } from "@/lib/agentGroupServer";
@@ -71,12 +72,14 @@ export default async function PagesPage({
 
   const group = await currentGroup();
 
-  const [allSources, verticals, overview, fixes, pages] = await Promise.all([
+  const [allSources, verticals, overview, fixes, pages, platforms] = await Promise.all([
     getSources(category, group),
     getVerticals(category),
     getOverview(category, group),
     getFixes(category),
     getPagesFiltered(category, { tag, vertical, group }),
+    // Unfiltered on purpose: the platforms to act on don't change with the table filters below.
+    getPlatformActions(category, group).catch(() => []),
   ]);
   const tags = [...new Set(allSources.map((s) => s.tag))].sort();
   const relevantFixes = pickRelevantFixes(fixes, ["page", "docs", "documentation", "content", "landing"]);
@@ -102,6 +105,8 @@ export default async function PagesPage({
   return (
     <div className="p-8">
       <PageHeader title="Pages" meta="The most-fetched URLs, and what agents installed after reading them." />
+
+      <PlatformActions platforms={platforms} brand={overview?.brand_name ?? category} />
 
       <div className="mb-4 space-y-2">
         <div>

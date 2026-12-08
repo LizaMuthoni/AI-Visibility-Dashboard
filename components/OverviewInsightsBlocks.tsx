@@ -2,6 +2,8 @@ import { cache } from "react";
 import EmptyState from "@/components/EmptyState";
 import { ResultSplit, AgentScorecard, WhyNotPicked, type ScoreRow } from "@/components/OverviewSections";
 import { getOverviewInsights } from "@/lib/overviewInsights";
+import { getPlatformActions } from "@/lib/queries";
+import PlatformActions from "@/components/PlatformActions";
 import { CODING_AGENT_REGISTRY, AGENT_REGISTRY, type AgentTier } from "@/lib/agents";
 
 // Both blocks below read the same numbers; caching means one fetch per request.
@@ -47,6 +49,11 @@ export async function DiagnosisInsights({ category, group, brand }: { category: 
   const insights = await loadInsights(category, group);
   if (!insights) return <EmptyState title="Diagnosis not available yet" message="This needs session-level data for this group." />;
   return <WhyNotPicked insights={insights} brand={brand} category={category} />;
+}
+
+export async function PlatformInsights({ category, group, brand }: { category: string; group: AgentTier; brand: string }) {
+  const platforms = await getPlatformActions(category, group, 3).catch(() => []);
+  return <PlatformActions platforms={platforms} brand={brand} moreHref={`/sources?category=${category}`} />;
 }
 
 export function InsightsSkeleton({ label }: { label: string }) {
