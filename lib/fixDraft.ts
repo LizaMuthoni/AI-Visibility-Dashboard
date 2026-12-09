@@ -18,6 +18,8 @@ export interface DraftFixInput {
   feedback?: string;
   route: "agent" | "own_llm";
   createdBy?: string;
+  /** Tell the client the draft is back (IMP-08): true when the team made it, not the client. */
+  notifyClient?: boolean;
 }
 
 export interface DraftFixResult {
@@ -138,6 +140,17 @@ export async function generateFixDraft(input: DraftFixInput): Promise<DraftFixRe
     } catch {
       // Non-fatal.
     }
+  }
+
+  if (stored && input.notifyClient) {
+    const { notifyFixEvent } = await import("@/lib/fixNotify");
+    await notifyFixEvent({
+      category: input.category,
+      fixTitle: input.title,
+      kind: "draft_returned",
+      eventKey: `draft:${stored.id}`,
+      summary: `Draft version ${stored.version} from ${input.route === "agent" ? "the AgentSq optimization agent" : "the AgentSq team"} is ready to review.`,
+    });
   }
 
   return { draft, stored, contextApplied: context.applied };

@@ -1144,6 +1144,35 @@ ALTER TABLE fix_route_attempts ENABLE ROW LEVEL SECURITY;
 -- No policies: service-role only.
 
 -- ---------------------------------------------------------------------------
+-- Fix notifications (IMP-08): one row per fix event the client is told about
+-- (a fix waiting for their approval, a draft back, a retest result). The
+-- unique event key keeps it to one message per event; sent_at stays null
+-- while an event waits for the daily digest. Settings live on
+-- category_preferences, since a category has one client login.
+-- ---------------------------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS fix_notifications (
+  id          BIGSERIAL PRIMARY KEY,
+  category    TEXT NOT NULL REFERENCES categories(slug) ON DELETE CASCADE,
+  fix_title   TEXT NOT NULL,
+  kind        TEXT NOT NULL CHECK (kind IN ('approval_needed', 'draft_returned', 'retest_finished')),
+  event_key   TEXT NOT NULL,
+  summary     TEXT NOT NULL,
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+  sent_at     TIMESTAMPTZ,
+  delivery    TEXT,
+  UNIQUE (category, event_key)
+);
+
+CREATE INDEX IF NOT EXISTS idx_fix_notifications_unsent ON fix_notifications(category, created_at) WHERE sent_at IS NULL;
+
+ALTER TABLE fix_notifications ENABLE ROW LEVEL SECURITY;
+
+ALTER TABLE category_preferences ADD COLUMN IF NOT EXISTS notify_mode TEXT NOT NULL DEFAULT 'immediate';
+ALTER TABLE category_preferences ADD COLUMN IF NOT EXISTS notify_emails TEXT;
+ALTER TABLE category_preferences ADD COLUMN IF NOT EXISTS notify_slack BOOLEAN NOT NULL DEFAULT TRUE;
+
+-- ---------------------------------------------------------------------------
 -- Lock down reads (T-07). Earlier versions of this file let anyone holding the
 -- project's public (anon) key read every customer's rows through the Supabase
 -- API: fixes, statuses, sessions, chat messages, MCP usage previews, retests.

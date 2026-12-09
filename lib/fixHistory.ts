@@ -100,13 +100,14 @@ const ROUTE_NAMES: Record<RouteAttemptRow["route"], string> = {
 const RESULT_LABELS: Record<string, string> = { improved: "Improved", no_change: "No material change", regressed: "Regressed" };
 
 // lib/actionExecutors.ts action types, and the approval-flow steps clients see.
-const ACTION_NAMES: Record<string, string> = {
+export const ACTION_NAMES: Record<string, string> = {
   github_issue: "GitHub issue",
   google_sheets_export: "Google Sheets export",
   airtable_export: "Airtable export",
   slack_message: "Slack message",
   help_email: "Help email",
   refresh_dispatch: "Data refresh",
+  client_notification: "Notification email",
 };
 const EVENT_WORDS: Record<string, string> = {
   requested: "requested",
@@ -232,6 +233,8 @@ export function buildFixHistory(sources: HistorySources, ctx: WhoContext): Histo
 
   for (const e of sources.audit) {
     if (e.event_type.startsWith("internal_")) continue;
+    // A notification (IMP-08) shows once, when it went out or failed, not its every step.
+    if (e.action_type === "client_notification" && e.event_type !== "execution_succeeded" && e.event_type !== "execution_failed") continue;
     if (!staff && !CLIENT_AUDIT_EVENTS.has(e.event_type)) continue;
     const details = e.details ?? {};
     const note = typeof details.note === "string" ? details.note : null;
@@ -239,7 +242,9 @@ export function buildFixHistory(sources: HistorySources, ctx: WhoContext): Histo
     add(
       e.occurred_at,
       whoFromRole(e.actor_role, e.actor_label, ctx),
-      `${ACTION_NAMES[e.action_type] ?? humanize(e.action_type)} ${EVENT_WORDS[e.event_type] ?? humanize(e.event_type).toLowerCase()}`,
+      e.action_type === "client_notification" && e.event_type === "execution_succeeded"
+        ? "Notification email sent"
+        : `${ACTION_NAMES[e.action_type] ?? humanize(e.action_type)} ${EVENT_WORDS[e.event_type] ?? humanize(e.event_type).toLowerCase()}`,
       note ?? (staff ? error : null),
       linkOf(details.external_reference)
     );

@@ -1258,6 +1258,7 @@ const TITLE_KEYED_TABLES = [
   "fix_revisions",
   "activation_requests",
   "fix_route_attempts",
+  "fix_notifications",
 ];
 
 /** Moves everything recorded against a fix's old title - including its status
@@ -2051,6 +2052,16 @@ export async function compareFixRetest(retestId: number, expectedCategory?: stri
     .select("*")
     .single();
   if (error) throw new Error(`Failed to record retest comparison: ${error.message}`);
+  // IMP-08: only a real result gets this far (IMP-06 refuses the rest).
+  const { notifyFixEvent } = await import("./fixNotify");
+  const words: Record<string, string> = { improved: "Improved", no_change: "No material change", regressed: "Regressed" };
+  await notifyFixEvent({
+    category: row.category,
+    fixTitle: row.fix_title,
+    kind: "retest_finished",
+    eventKey: `retest:${row.id}`,
+    summary: `${words[comparison.result] ?? comparison.result}. ${comparison.reason}`,
+  });
   return data as FixRetest;
 }
 

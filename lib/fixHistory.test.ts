@@ -118,3 +118,16 @@ test("who: assistants, unknown and system labels", () => {
   assert.deepEqual(whoFromLabel(null, null, client), { kind: "system", label: "AgentSq" });
   assert.deepEqual(whoFromLabel("sample approver", "system", client), { kind: "system", label: "AgentSq" });
 });
+
+test("a notification shows once, as sent", () => {
+  const steps = ["requested", "approved_automatically", "execution_started", "execution_succeeded"].map((event_type, i) => ({
+    action_type: "client_notification",
+    event_type,
+    actor_role: "system",
+    actor_label: "fix notification",
+    details: {},
+    occurred_at: `2026-12-09T10:0${i}:00Z`,
+  }));
+  const history = buildFixHistory({ ...empty, audit: steps }, client);
+  assert.deepEqual(history.map((e) => e.what), ["Notification email sent"]);
+});
