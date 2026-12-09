@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { Inter, Poppins, IBM_Plex_Mono } from "next/font/google";
 import Script from "next/script";
 import AppShell from "@/components/AppShell";
+import ViewAsBanner from "@/components/ViewAsBanner";
 import { listCategories } from "@/lib/metrics";
 import { getSession } from "@/lib/auth/session";
 import { cookies } from "next/headers";
@@ -76,6 +77,7 @@ export default async function RootLayout({
           {APOLLO_TRACKER_SCRIPT}
         </Script>
         <div className="flex h-screen w-screen flex-col overflow-hidden bg-bg text-ink">
+          {session?.viewingAs && <ViewAsBanner brand={categories.find((c) => c.slug === session.category)?.brand ?? session.category ?? "a client"} />}
           <Suspense fallback={<div className="min-h-0 flex-1 bg-bg" />}>
             <AppShell categories={session ? categories : []} session={session} group={group}>{children}</AppShell>
           </Suspense>

@@ -12,4 +12,6 @@ export interface AuthSession {
   /** Null for admin/team/viewer (unrestricted); the specific agent ids a client can see
    *  on the Agents page/analytics, set by the admin (empty until granted). */
   allowedAgents: string[] | null;
+  /** True while an admin is viewing the app as a client (read-only). See lib/auth/viewAs.ts. */
+  viewingAs?: boolean;
 }

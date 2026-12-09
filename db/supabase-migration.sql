@@ -1176,3 +1176,24 @@ DROP POLICY IF EXISTS "Public read mcp_usage_log" ON mcp_usage_log;
 DROP POLICY IF EXISTS "Public read activation_requests" ON activation_requests;
 DROP POLICY IF EXISTS "Public read fix_retests" ON fix_retests;
 DROP POLICY IF EXISTS "Public read fix_revisions" ON fix_revisions;
+
+-- ---------------------------------------------------------------------------
+-- Page views (IMP-12): which pages signed-in people open, for the admin usage view. One row
+-- per page open: the Supabase Auth user id (no email, no name), the role, the category being
+-- viewed and the path without its query string. Rows older than 90 days are pruned by the
+-- /api/usage route. Service-role only (no policies).
+-- ---------------------------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS page_views (
+  id          BIGSERIAL PRIMARY KEY,
+  user_id     TEXT NOT NULL,
+  role        TEXT NOT NULL,
+  category    TEXT,
+  path        TEXT NOT NULL,
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_page_views_created ON page_views(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_page_views_category ON page_views(category, created_at DESC);
+
+ALTER TABLE page_views ENABLE ROW LEVEL SECURITY;

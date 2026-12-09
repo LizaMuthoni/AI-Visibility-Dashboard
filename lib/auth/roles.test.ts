@@ -33,6 +33,7 @@ test("a read-only login can read but not change anything", () => {
 
 test("a read-only login can still sign out", () => {
   assert.equal(viewerBlocked("POST", "/api/auth/logout"), false);
+  assert.equal(viewerBlocked("POST", "/api/view-as/exit"), false);
 });
 
 test("GET routes that start or finish a connection are blocked", () => {

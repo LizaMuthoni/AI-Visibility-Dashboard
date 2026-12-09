@@ -8,6 +8,7 @@ import CommandPalette from "@/components/CommandPalette";
 import MarketingNav from "@/components/MarketingNav";
 import SampleReportNav from "@/components/SampleReportNav";
 import { SignedInProvider } from "@/components/SignedInContext";
+import UsageTracker from "@/components/UsageTracker";
 import type { AuthSession } from "@/lib/auth/types";
 import type { AgentTier } from "@/lib/agents";
 
@@ -107,6 +108,7 @@ function AppShellInner({
         <main className="min-w-0 flex-1 overflow-y-auto">{children}</main>
       </div>
       <CommandPalette categories={categories} session={session} />
+      <UsageTracker />
     </div>
   );
 }

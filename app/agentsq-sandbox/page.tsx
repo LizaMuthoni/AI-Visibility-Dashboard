@@ -1,7 +1,7 @@
 import { DEFAULT_CATEGORY } from "@/lib/defaultCategory";
 import PageHeader from "@/components/PageHeader";
 import FilterChips from "@/components/FilterChips";
-import EmptyState from "@/components/EmptyState";
+import EmptyState, { NO_STUDY_YET_MESSAGE, NO_STUDY_ACTION } from "@/components/EmptyState";
 import { TableContainer, THead, TBody, TR, TH, TD } from "@/components/Table";
 import AgentSqSandboxButtons from "@/components/AgentSqSandboxButtons";
 import { Swords } from "lucide-react";
@@ -72,7 +72,7 @@ export default async function AgentSqSandboxPage({
       <FilterChips items={chipItems} />
 
       {questions.length === 0 ? (
-        <EmptyState title="No questions found" message="Ingest sessions for this category first." />
+        <EmptyState title="No questions found" message={NO_STUDY_YET_MESSAGE} action={NO_STUDY_ACTION} />
       ) : (
         <div className="space-y-8">
           {verticalSlugs.map((slug) => {

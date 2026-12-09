@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Bot, X, Cloud, KeyRound, Laptop, Copy, Check } from "lucide-react";
 import { useConnectionState } from "./useConnectionState";
 import OwnLlmForm from "./OwnLlmForm";
+import { costNotice } from "@/lib/costEstimates";
 
 type View = "choose" | "own-llm" | "local";
 
@@ -142,7 +143,9 @@ export default function PutAgentOnItButton({
                 <span>
                   Run it on this platform
                   <span className="block text-[10px] text-muted">
-                    {platformBlocked ? "Not available right now - the platform's model key isn't configured." : "Uses the built-in agent, no setup needed."}
+                    {platformBlocked
+                      ? "Not available right now - the platform's model key isn't configured."
+                      : `Uses the built-in agent, no setup needed. ${costNotice("fix_draft") ?? ""}`.trim()}
                   </span>
                 </span>
               </button>

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Check, Copy } from "lucide-react";
 import type { FixRow } from "@/lib/queries";
 import { CHANGE_STATE_LABELS, OUTCOME_LABELS, ROUTE_LABELS } from "@/lib/fixWorkflow";
+import { attemptCleanupAction } from "@/lib/fixCleanup";
 
 type Attempt = {
   id: number;
@@ -72,6 +73,28 @@ export default function FixWorkflowSection({ fix, category }: { fix: FixRow; cat
   const current = attempts?.find((a) => !a.ended_at) ?? null;
   const isSample = (attempts ?? []).some((a) => isSampleAttempt(a));
 
+  async function cleanUp(a: Attempt) {
+    const action = attemptCleanupAction(a.status);
+    if (!action) return;
+    const ok = window.confirm(
+      action === "withdraw"
+        ? "Withdraw this attempt? It stays in the history marked as abandoned."
+        : "Delete this attempt from the history? This can't be undone."
+    );
+    if (!ok) return;
+    const res = await fetch(`/api/fixes/attempts?category=${encodeURIComponent(category)}&id=${a.id}`, { method: "DELETE" });
+    const json = await res.json().catch(() => null);
+    if (!res.ok || json?.ok === false) {
+      window.alert(json?.error || "Couldn't update the attempt.");
+      return;
+    }
+    setAttempts((prev) =>
+      (prev ?? [])
+        .map((x) => (x.id === a.id && action === "withdraw" ? { ...x, status: "abandoned" as const, ended_at: new Date().toISOString() } : x))
+        .filter((x) => !(x.id === a.id && action === "delete"))
+    );
+  }
+
   async function copyId() {
     try {
       await navigator.clipboard.writeText(fix.fix_id);
@@ -130,6 +153,11 @@ export default function FixWorkflowSection({ fix, category }: { fix: FixRow; cat
                   {a.ended_at ? `, ended ${when(a.ended_at)}` : ""}
                   {a.owner_id && owners[a.owner_id] ? ` · owner ${owners[a.owner_id]}` : ""}
                 </span>
+                {attemptCleanupAction(a.status) && (
+                  <button type="button" onClick={() => cleanUp(a)} className="ml-2 text-muted underline hover:text-ink">
+                    {attemptCleanupAction(a.status) === "withdraw" ? "Withdraw" : "Delete"}
+                  </button>
+                )}
                 {outputs(a).map((o) => (
                   <p key={o} className="pl-2 text-muted">{o}</p>
                 ))}
