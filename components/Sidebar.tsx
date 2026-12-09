@@ -33,9 +33,10 @@ import type { AuthSession } from "@/lib/auth/types";
 import { defaultCategorySlug } from "@/lib/defaultCategory";
 import type { AgentTier } from "@/lib/agents";
 import { SESSION_COST_USD, formatUsd } from "@/lib/costEstimates";
-import { AI_MODELS_VISIBLE, GROUP_COOKIE, GROUP_LABELS, availableGroups } from "@/lib/agentGroup";
+import { GROUP_COOKIE, GROUP_LABELS, availableGroups } from "@/lib/agentGroup";
+import { featureForHref, type FeatureSet } from "@/lib/clientFeatures";
 
-export const NAV_ITEMS: { label: string; href: string; icon: typeof Compass; staffOnly?: boolean }[] = [
+export const NAV_ITEMS: { label: string; href: string; icon: typeof Compass }[] = [
   { label: "Get started", href: "/get-started", icon: Compass },
   { label: "Overview", href: "/overview", icon: LayoutDashboard },
   { label: "Context Manager", href: "/context-manager", icon: Sparkles },
@@ -48,10 +49,18 @@ export const NAV_ITEMS: { label: string; href: string; icon: typeof Compass; sta
   { label: "Sources", href: "/sources", icon: Link2 },
   { label: "Pages", href: "/pages", icon: FileText },
   { label: "Fix list", href: "/fixes", icon: Wrench },
-  { label: "Approvals", href: "/approvals", icon: CircleCheckBig, staffOnly: true },
+  { label: "Approvals", href: "/approvals", icon: CircleCheckBig },
   { label: "Sessions", href: "/sessions", icon: History },
   { label: "Experiments", href: "/experiments", icon: FlaskConical },
-].filter((item) => AI_MODELS_VISIBLE || item.href !== "/models");
+];
+
+/** ADM-05: AI models, the Sandbox, Approvals and Experiments show only when this viewer's switch is on. */
+export function navItemsFor(features: FeatureSet) {
+  return NAV_ITEMS.filter((item) => {
+    const feature = featureForHref(item.href);
+    return !feature || features[feature];
+  });
+}
 
 export interface SidebarCategory {
   slug: string;
@@ -62,13 +71,15 @@ export default function Sidebar({
   categories,
   session,
   group: initialGroup,
+  features,
 }: {
   categories: SidebarCategory[];
   session: AuthSession | null;
   group: AgentTier;
+  features: FeatureSet;
 }) {
   const [group, setGroup] = useState<AgentTier>(initialGroup);
-  const groups = availableGroups(session);
+  const groups = availableGroups(session, features.ai_models);
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -259,7 +270,7 @@ export default function Sidebar({
       )}
 
       <nav className="mt-4 flex-1 space-y-0.5 px-3">
-        {NAV_ITEMS.filter((item) => !(isClient && item.staffOnly)).map(({ label, href, icon: Icon }) => (
+        {navItemsFor(features).map(({ label, href, icon: Icon }) => (
           <Link
             key={label}
             href={withCategory(href)}

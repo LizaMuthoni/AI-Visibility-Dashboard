@@ -6,6 +6,7 @@ import { TableContainer, THead, TBody, TR, TH, TD } from "@/components/Table";
 import { listExperimentReports } from "@/lib/metrics";
 import { VARIANT_LABELS, type ExperimentReport, type VariantVerdict } from "@/lib/experiments";
 import { pct } from "@/lib/format";
+import { requireFeature } from "@/lib/featureGate";
 
 const VERDICT_LABELS: Record<VariantVerdict, string> = {
   better: "Better",
@@ -155,6 +156,7 @@ function ExperimentCard({ report }: { report: ExperimentReport }) {
 
 export default async function ExperimentsPage({ searchParams }: { searchParams: Promise<{ category?: string }> }) {
   const { category = DEFAULT_CATEGORY } = await searchParams;
+  await requireFeature("experiments", category);
   const reports = await listExperimentReports(category);
 
   return (

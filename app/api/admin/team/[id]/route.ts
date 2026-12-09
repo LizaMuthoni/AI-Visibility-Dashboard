@@ -7,6 +7,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin, authErrorResponse } from "@/lib/auth/session";
 import { isTeamAuthRole, type TeamAuthRole } from "@/lib/auth/roles";
 import { updateTeamMember, removeTeamMember, createTeamLogin, resetTeamPassword, updateTeamAuthRole, listTeamMembers } from "@/lib/auth/team";
+import { logAdminChange } from "@/lib/adminAuditLog";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -15,9 +16,11 @@ const VALID_STATUSES = new Set(["active", "invited", "suspended"]);
 
 export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
-    await requireAdmin();
+    const session = await requireAdmin();
     const { id } = await params;
     const body = await req.json().catch(() => null);
+    const before = (await listTeamMembers()).find((m) => m.id === id);
+    const target = { targetType: "team_member", target: before?.email ?? id };
 
     const updates: { name?: string; roleTitle?: string; status?: "active" | "invited" | "suspended" } = {};
     if (typeof body?.name === "string" && body.name.trim()) updates.name = body.name.trim();
@@ -28,7 +31,16 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
       }
       updates.status = body.status;
     }
-    if (Object.keys(updates).length > 0) await updateTeamMember(id, updates);
+    if (Object.keys(updates).length > 0) {
+      await updateTeamMember(id, updates);
+      const was = { name: before?.name, roleTitle: before?.roleTitle, status: before?.status };
+      await logAdminChange(session, {
+        ...target,
+        action: "team_member.changed",
+        before: Object.fromEntries(Object.keys(updates).map((k) => [k, was[k as keyof typeof was] ?? null])),
+        after: updates,
+      });
+    }
 
     if (body?.password !== undefined) {
       const password = typeof body.password === "string" ? body.password : "";
@@ -39,14 +51,17 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
       const existing = (await listTeamMembers()).find((m) => m.id === id);
       if (existing?.authUserId) {
         await resetTeamPassword(id, password);
+        await logAdminChange(session, { ...target, action: "team_member.password_reset" });
       } else {
         await createTeamLogin(id, password, requestedRole as TeamAuthRole);
+        await logAdminChange(session, { ...target, action: "team_member.login_created", after: { role: requestedRole } });
       }
     } else if (body?.authRole !== undefined) {
       if (!isTeamAuthRole(body.authRole)) {
         return NextResponse.json({ ok: false, error: "authRole must be admin, team or viewer." }, { status: 400 });
       }
       await updateTeamAuthRole(id, body.authRole);
+      await logAdminChange(session, { ...target, action: "team_member.role_changed", before: { role: before?.authRole ?? null }, after: { role: body.authRole } });
     }
 
     return NextResponse.json({ ok: true });
@@ -59,9 +74,16 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
 
 export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
-    await requireAdmin();
+    const session = await requireAdmin();
     const { id } = await params;
+    const before = (await listTeamMembers()).find((m) => m.id === id);
     await removeTeamMember(id);
+    await logAdminChange(session, {
+      action: "team_member.removed",
+      targetType: "team_member",
+      target: before?.email ?? id,
+      before: before ? { name: before.name, roleTitle: before.roleTitle, role: before.authRole ?? null } : null,
+    });
     return NextResponse.json({ ok: true });
   } catch (err) {
     const auth = authErrorResponse(err);

@@ -5,6 +5,9 @@
 // profile (the baseline). A shift is flagged only when the cell has enough
 // sessions and moves far enough from baseline to be worth acting on.
 //
+// Each cell is also split by the model behind the agent (CM-13), so the
+// Context Manager can filter to one agent and one of its models.
+//
 // Pure functions only: scripts/aggregate.ts loads the sessions and stores the
 // result as the "stack_profiles" metric.
 
@@ -21,6 +24,8 @@ const SAMPLE_LIMIT = 8;
 export interface ProfileSessionInput {
   session_id: string;
   agent: string;
+  /** The model behind the agent, e.g. "claude-sonnet-4-5"; missing = not recorded. */
+  model?: string | null;
   question_id: string;
   answer_summary: string;
   vendors: SessionVendor[];
@@ -65,6 +70,8 @@ export interface ProfileCell {
 export interface ProfileRow {
   profile_id: string;
   by_agent: Record<string, ProfileCell>;
+  /** By modelKey(agent, model). Missing in metrics aggregated before CM-13. */
+  by_model?: Record<string, ProfileCell>;
   /** Every agent pooled. */
   all: ProfileCell;
   /** Baseline pooled over only the agents that ran this profile; what `all` is compared with. */
@@ -78,10 +85,24 @@ export interface StackProfileMetrics {
   flag_points: number;
   /** Coding agents with at least one profile or baseline session, in registry order. */
   agents: string[];
-  baseline: { by_agent: Record<string, ProfileCell>; all: ProfileCell };
+  /** Models seen for each agent, most sessions first. Missing in metrics aggregated before CM-13. */
+  models?: Record<string, string[]>;
+  baseline: { by_agent: Record<string, ProfileCell>; by_model?: Record<string, ProfileCell>; all: ProfileCell };
   profiles: ProfileRow[];
   /** Profile sessions whose profile id isn't in the library (retired or mistyped). */
   unknown_profile_sessions: number;
+}
+
+/** Key for one agent's model in by_model, e.g. "claude-code-sdk::claude-sonnet-4-5". */
+export function modelKey(agent: string, model: string): string {
+  return `${agent}::${model}`;
+}
+
+/** Sessions with no model recorded are grouped under this name. */
+export const UNKNOWN_MODEL = "Unknown model";
+
+function modelOf(s: ProfileSessionInput): string {
+  return s.model?.trim() || UNKNOWN_MODEL;
 }
 
 interface Scored {
@@ -191,10 +212,24 @@ export function computeStackProfileMetrics(args: {
   const agents = args.agentOrder.filter((a) => present.has(a));
   const isBaseline = (s: Scored) => s.input.stack_profile === null;
 
+  const models: Record<string, string[]> = {};
+  for (const agent of agents) {
+    const counts = new Map<string, number>();
+    for (const s of args.sessions) if (s.agent === agent) counts.set(modelOf(s), (counts.get(modelOf(s)) ?? 0) + 1);
+    models[agent] = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([m]) => m);
+  }
+  const isModel = (s: Scored, agent: string, model: string) => s.input.agent === agent && modelOf(s.input) === model;
+
   const baselineAll = buildCell(scored.filter(isBaseline), brandId, args.entities, null);
   const baselineByAgent: Record<string, ProfileCell> = {};
   for (const agent of agents) {
     baselineByAgent[agent] = buildCell(scored.filter((s) => isBaseline(s) && s.input.agent === agent), brandId, args.entities, null);
+  }
+  const baselineByModel: Record<string, ProfileCell> = {};
+  for (const agent of agents) {
+    for (const model of models[agent]) {
+      baselineByModel[modelKey(agent, model)] = buildCell(scored.filter((s) => isBaseline(s) && isModel(s, agent, model)), brandId, args.entities, null);
+    }
   }
 
   const profiles = args.profileIds.map((profileId) => {
@@ -203,11 +238,19 @@ export function computeStackProfileMetrics(args: {
     for (const agent of agents) {
       by_agent[agent] = buildCell(inProfile.filter((s) => s.input.agent === agent), brandId, args.entities, baselineByAgent[agent]);
     }
+    // Each model is compared with the same model's runs with no profile.
+    const by_model: Record<string, ProfileCell> = {};
+    for (const agent of agents) {
+      for (const model of models[agent]) {
+        const key = modelKey(agent, model);
+        by_model[key] = buildCell(inProfile.filter((s) => isModel(s, agent, model)), brandId, args.entities, baselineByModel[key]);
+      }
+    }
     // Pooled baseline only over the agents that actually ran this profile, so
     // a profile run on Codex alone isn't compared with a Claude-heavy baseline.
     const profileAgents = new Set(inProfile.map((s) => s.input.agent));
     const pooledBaseline = buildCell(scored.filter((s) => isBaseline(s) && profileAgents.has(s.input.agent)), brandId, args.entities, null);
-    return { profile_id: profileId, by_agent, all: buildCell(inProfile, brandId, args.entities, pooledBaseline), all_baseline: pooledBaseline };
+    return { profile_id: profileId, by_agent, by_model, all: buildCell(inProfile, brandId, args.entities, pooledBaseline), all_baseline: pooledBaseline };
   });
 
   return {
@@ -216,7 +259,8 @@ export function computeStackProfileMetrics(args: {
     min_sessions: MIN_SESSIONS,
     flag_points: FLAG_POINTS,
     agents,
-    baseline: { by_agent: baselineByAgent, all: baselineAll },
+    models,
+    baseline: { by_agent: baselineByAgent, by_model: baselineByModel, all: baselineAll },
     profiles,
     unknown_profile_sessions: args.sessions.filter((s) => s.stack_profile !== null && !known.has(s.stack_profile)).length,
   };

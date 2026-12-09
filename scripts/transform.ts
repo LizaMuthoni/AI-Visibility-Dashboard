@@ -19,6 +19,7 @@ import { ensureSchema } from "../lib/db";
 import { ingestCategory } from "./ingest";
 import { aggregateCategory } from "./aggregate";
 import { syncCategoryRawDataToSupabase } from "../lib/syncRawData";
+import { loadPromptOverrides } from "../lib/promptOverridesServer";
 
 if (fs.existsSync(path.join(process.cwd(), ".env.local"))) {
   const envContent = fs.readFileSync(path.join(process.cwd(), ".env.local"), "utf-8");
@@ -58,7 +59,7 @@ function listCategorySlugs(): string[] {
 
 async function transformCategory(slug: string) {
   console.log(`=== Transforming "${slug}" ===`);
-  const result = ingestCategory(slug);
+  const result = ingestCategory(slug, await loadPromptOverrides(slug));
   console.log(`  ingested ${result.ingested} sessions (${result.skipped} skipped)`);
 
   await aggregateCategory(slug);

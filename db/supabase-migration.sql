@@ -1144,6 +1144,146 @@ ALTER TABLE fix_route_attempts ENABLE ROW LEVEL SECURITY;
 -- No policies: service-role only.
 
 -- ---------------------------------------------------------------------------
+-- Client prompt edits (JA-09): edits a client makes on the Prompts page, laid
+-- over categories/<slug>.json by runs, ingest and the page. kind "edit"
+-- changes a prompt from the file (null phrasing = keep the file's); "add" is a
+-- prompt the client wrote. disabled = turned off: runs skip it, its past
+-- sessions still count.
+-- ---------------------------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS prompt_overrides (
+  category     TEXT NOT NULL REFERENCES categories(slug) ON DELETE CASCADE,
+  question_id  TEXT NOT NULL,
+  kind         TEXT NOT NULL CHECK (kind IN ('edit', 'add')),
+  vertical     TEXT,
+  intent       TEXT,
+  phrasing_a   TEXT,
+  phrasing_b   TEXT,
+  phrasing_c   TEXT,
+  disabled     BOOLEAN NOT NULL DEFAULT false,
+  updated_by   TEXT,
+  updated_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (category, question_id)
+);
+
+ALTER TABLE prompt_overrides ENABLE ROW LEVEL SECURITY;
+
+-- ---------------------------------------------------------------------------
+-- Admin audit log (ADM-12): every admin change across clients - invites,
+-- resends, declines, logins, role changes, deactivations, access grants,
+-- approval-policy switches - with who, when, and before and after.
+-- Append-only, like action_audit_events: a trigger refuses updates and
+-- deletes. Passwords and tokens are never written here.
+-- ---------------------------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS admin_audit_events (
+  id           BIGSERIAL PRIMARY KEY,
+  actor_id     TEXT,
+  actor_email  TEXT,
+  action       TEXT NOT NULL,
+  target_type  TEXT NOT NULL,
+  target       TEXT NOT NULL,
+  category     TEXT,
+  before       JSONB,
+  after        JSONB,
+  note         TEXT,
+  occurred_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_admin_audit_occurred ON admin_audit_events(occurred_at DESC);
+
+ALTER TABLE admin_audit_events ENABLE ROW LEVEL SECURITY;
+
+CREATE OR REPLACE FUNCTION prevent_admin_audit_mutation() RETURNS trigger AS $$
+BEGIN
+  RAISE EXCEPTION 'admin_audit_events is append-only';
+END;
+$$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS admin_audit_events_append_only ON admin_audit_events;
+CREATE TRIGGER admin_audit_events_append_only
+  BEFORE UPDATE OR DELETE ON admin_audit_events
+  FOR EACH ROW EXECUTE FUNCTION prevent_admin_audit_mutation();
+
+-- ---------------------------------------------------------------------------
+-- Data quality issues (ADM-10): rejected session files, retests that
+-- compare the data with itself, drops to zero and runs with no sessions.
+-- One row per (category, kind, ref); resolved_at is set when it's no longer
+-- detected, dismissed_at when the team decides it isn't a problem.
+-- ---------------------------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS data_quality_issues (
+  id             BIGSERIAL PRIMARY KEY,
+  category       TEXT NOT NULL,
+  kind           TEXT NOT NULL CHECK (kind IN ('ingest_rejected', 'odd_retest', 'drop_to_zero', 'empty_run')),
+  ref            TEXT NOT NULL,
+  subject        TEXT NOT NULL,
+  reason         TEXT NOT NULL,
+  first_seen_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+  last_seen_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+  resolved_at    TIMESTAMPTZ,
+  dismissed_at   TIMESTAMPTZ,
+  dismissed_by   TEXT,
+  UNIQUE (category, kind, ref)
+);
+
+CREATE INDEX IF NOT EXISTS idx_data_quality_open ON data_quality_issues(first_seen_at DESC) WHERE resolved_at IS NULL AND dismissed_at IS NULL;
+
+ALTER TABLE data_quality_issues ENABLE ROW LEVEL SECURITY;
+
+-- ---------------------------------------------------------------------------
+-- Connection checks (ADM-08): the latest daily check of each client's
+-- connected tools (Slack, Google Sheets, Airtable, own LLM key, AgentSq
+-- Plugin and VS Code tokens) and of AgentSq's own GitHub token, stored under
+-- the category '__agentsq'. One row per connection, replaced each run.
+-- ---------------------------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS connection_checks (
+  category    TEXT NOT NULL,
+  provider    TEXT NOT NULL,
+  state       TEXT NOT NULL CHECK (state IN ('connected', 'expired', 'failing', 'not_set_up')),
+  message     TEXT NOT NULL DEFAULT '',
+  checked_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (category, provider)
+);
+
+ALTER TABLE connection_checks ENABLE ROW LEVEL SECURITY;
+
+-- ---------------------------------------------------------------------------
+-- Fix notifications (IMP-08): one row per fix event the client is told about
+-- (a fix waiting for their approval, a draft back, a retest result). The
+-- unique event key keeps it to one message per event; sent_at stays null
+-- while an event waits for the daily digest. Settings live on
+-- category_preferences, since a category has one client login.
+-- ---------------------------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS fix_notifications (
+  id          BIGSERIAL PRIMARY KEY,
+  category    TEXT NOT NULL REFERENCES categories(slug) ON DELETE CASCADE,
+  fix_title   TEXT NOT NULL,
+  kind        TEXT NOT NULL CHECK (kind IN ('approval_needed', 'draft_returned', 'retest_finished')),
+  event_key   TEXT NOT NULL,
+  summary     TEXT NOT NULL,
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+  sent_at     TIMESTAMPTZ,
+  delivery    TEXT,
+  UNIQUE (category, event_key)
+);
+
+CREATE INDEX IF NOT EXISTS idx_fix_notifications_unsent ON fix_notifications(category, created_at) WHERE sent_at IS NULL;
+
+ALTER TABLE fix_notifications ENABLE ROW LEVEL SECURITY;
+
+ALTER TABLE category_preferences ADD COLUMN IF NOT EXISTS notify_mode TEXT NOT NULL DEFAULT 'immediate';
+ALTER TABLE category_preferences ADD COLUMN IF NOT EXISTS notify_emails TEXT;
+ALTER TABLE category_preferences ADD COLUMN IF NOT EXISTS notify_slack BOOLEAN NOT NULL DEFAULT TRUE;
+
+-- Per-client feature switches (ADM-05): { "ai_models": true, "approvals": false, ... }
+-- set on the Clients page. Missing keys fall back to the defaults in
+-- lib/clientFeatures.ts.
+ALTER TABLE category_preferences ADD COLUMN IF NOT EXISTS features JSONB;
+
+-- ---------------------------------------------------------------------------
 -- Lock down reads (T-07). Earlier versions of this file let anyone holding the
 -- project's public (anon) key read every customer's rows through the Supabase
 -- API: fixes, statuses, sessions, chat messages, MCP usage previews, retests.

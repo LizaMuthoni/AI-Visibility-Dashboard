@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { computeStackProfileMetrics, type ProfileEntity, type ProfileSessionInput } from "./profileMetrics";
+import { computeStackProfileMetrics, modelKey, type ProfileEntity, type ProfileSessionInput } from "./profileMetrics";
 import { groupOf, groupProfiles, type GroupableProfile } from "./profileGroups";
 import { activeProfiles } from "./stackProfiles";
 
@@ -99,4 +99,17 @@ test("the pooled baseline follows the group's agent mix and needs every agent's 
   assert.equal(awsThin.baselines.__all, null);
   assert.equal(awsThin.baselines["codex-cli"], null);
   assert.ok(awsThin.baselines["claude-code-sdk"]);
+});
+
+test("groups pool each model against the same model's baseline", () => {
+  const sessions = [
+    ...many(20, () => ({ ...session("codex-cli", null, "Canva"), model: "gpt-5" })),
+    ...many(20, () => ({ ...session("codex-cli", "win-aws", "Bannerbear"), model: "gpt-5" })),
+    ...many(20, () => ({ ...session("codex-cli", "mac-aws", "Canva"), model: "gpt-5" })),
+  ];
+  const aws = groupProfiles(metricsFor(sessions), PROFILES, "cloud")[0];
+  const key = modelKey("codex-cli", "gpt-5");
+  assert.equal(aws.cells[key].n_sessions, 40);
+  assert.ok(Math.abs(aws.cells[key].installed_pct - 0.5) < 1e-9);
+  assert.equal(aws.baselines[key]!.installed_pct, 1);
 });

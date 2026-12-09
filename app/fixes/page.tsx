@@ -4,6 +4,7 @@ import PageHeader from "@/components/PageHeader";
 import EmptyState from "@/components/EmptyState";
 import FixListClient from "@/components/FixListClient";
 import FixCandidates from "@/components/FixCandidates";
+import FixNotificationSettings from "@/components/FixNotificationSettings";
 import { getSession } from "@/lib/auth/session";
 import DataFreshness from "@/components/DataFreshness";
 import { getFixes, getVerticals, getMetricsComputedAt, type FixRow, type VerticalRow } from "@/lib/queries";
@@ -88,6 +89,8 @@ export default async function FixesPage({
         meta="A prioritized list of what to change to improve visibility, ranked by expected impact. Click a fix for the action plan, sources, a ready-to-use prompt, and the current vs. target gap."
         right={<DataFreshness computedAt={computedAt} />}
       />
+
+      {viewer && viewer.role !== "viewer" && <FixNotificationSettings category={category} />}
 
       {fixes.length === 0 ? (
         <EmptyState

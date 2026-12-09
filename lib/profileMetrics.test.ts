@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { computeStackProfileMetrics, MIN_SESSIONS, type ProfileEntity, type ProfileSessionInput } from "./profileMetrics";
+import { computeStackProfileMetrics, MIN_SESSIONS, modelKey, UNKNOWN_MODEL, type ProfileEntity, type ProfileSessionInput } from "./profileMetrics";
 import { activeProfiles, profileWorkspaceFiles, resolveProfileArg } from "./stackProfiles";
 
 const ENTITIES: ProfileEntity[] = [
@@ -91,6 +91,33 @@ test("pooled profile row uses only the baseline of agents that ran the profile",
   assert.equal(m.profiles[0].all.baseline_first_pct, 0);
   assert.equal(m.profiles[0].all_baseline.n_sessions, 20);
   assert.equal(m.profiles[0].all.first_diff, 0);
+});
+
+test("each model is compared with the same model's baseline, most-run models first", () => {
+  const withModel = (s: ProfileSessionInput, model: string | null): ProfileSessionInput => ({ ...s, model });
+  const sessions = [
+    // Opus baseline 100%, Sonnet baseline 0%.
+    ...many(20, () => withModel(session("claude-code-sdk", null, "Canva"), "opus")),
+    ...many(30, () => withModel(session("claude-code-sdk", null, "Bannerbear"), "sonnet")),
+    // Under the profile: Opus drops to 50%, Sonnet stays at 0%.
+    ...many(10, () => withModel(session("claude-code-sdk", "win-aws-m365-v1", "Canva"), "opus")),
+    ...many(10, () => withModel(session("claude-code-sdk", "win-aws-m365-v1", "Bannerbear"), "opus")),
+    ...many(20, () => withModel(session("claude-code-sdk", "win-aws-m365-v1", "Bannerbear"), "sonnet")),
+    withModel(session("codex-cli", null, "Canva"), null),
+  ];
+  const m = computeStackProfileMetrics({ sessions, entities: ENTITIES, profileIds: ["win-aws-m365-v1"], agentOrder: ["claude-code-sdk", "codex-cli"] });
+
+  assert.deepEqual(m.models, { "claude-code-sdk": ["sonnet", "opus"], "codex-cli": [UNKNOWN_MODEL] });
+  const opus = m.profiles[0].by_model![modelKey("claude-code-sdk", "opus")];
+  assert.equal(opus.n_sessions, 20);
+  assert.equal(opus.brand_first_pct, 0.5);
+  assert.equal(opus.baseline_first_pct, 1);
+  assert.equal(opus.flagged, true);
+  const sonnet = m.profiles[0].by_model![modelKey("claude-code-sdk", "sonnet")];
+  assert.equal(sonnet.first_diff, 0);
+  assert.equal(m.baseline.by_model![modelKey("codex-cli", UNKNOWN_MODEL)].n_sessions, 1);
+  // The agent's own cell still pools every model.
+  assert.equal(m.profiles[0].by_agent["claude-code-sdk"].n_sessions, 40);
 });
 
 test("sessions under an unknown profile are counted, not shown", () => {

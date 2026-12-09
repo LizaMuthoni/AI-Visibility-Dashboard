@@ -7,7 +7,8 @@
 // relevant tables and joins/aggregates them in memory instead - the same
 // shape of work, just client-side.
 
-import { supabase, fetchAllRows } from "./supabase";
+import { supabase, fetchAllRows, fetchAllRowsIn } from "./supabase";
+import { checkRetest } from "./retestSafeguards";
 import { findDomainMatch, roleToTag, resolveSourceTag, isPlaceholderDomain } from "./domains";
 import { fixPlacement, type FixPlacement } from "./fixPlacement";
 import type { FixEvidence, FixConfidence } from "./fixEvidence";
@@ -200,9 +201,15 @@ export interface SessionListRow {
   phrasing_id: string;
   prompt: string;
   agent: string;
+  /** The model behind the agent; null when not recorded. */
+  model: string | null;
   runner: string;
   asked_at: string;
   winner: string | null;
+  /** The tracked product the winner matched, when it matched one. */
+  winner_entity_id: string | null;
+  /** The agent chose the brand as the product to install. */
+  brand_installed: boolean;
   brand_position: number | null;
   n_sources: number;
 }
@@ -231,12 +238,12 @@ export async function getSessionsForContext(category: string): Promise<ContextSe
   if (sessions.length === 0) return [];
 
   const sessionIds = sessions.map((s) => s.session_id);
-  const mentions = await fetchAllRows<{ session_id: string; raw_name: string; position: number; framing: string }>(
-    (from, to) =>
+  const mentions = await fetchAllRowsIn<{ session_id: string; raw_name: string; position: number; framing: string }>(
+    sessionIds, (ids, from, to) =>
       supabase
         .from("mentions")
         .select("session_id, raw_name, position, framing")
-        .in("session_id", sessionIds)
+        .in("session_id", ids)
         .order("position", { ascending: true })
         .range(from, to)
   );
@@ -263,11 +270,11 @@ export async function getSourceDomainsForSessions(
   sessionIds: string[]
 ): Promise<{ domain: string; url: string; session_id: string }[]> {
   if (sessionIds.length === 0) return [];
-  const rows = await fetchAllRows<{ domain: string; url: string; session_id: string }>((from, to) =>
+  const rows = await fetchAllRowsIn<{ domain: string; url: string; session_id: string }>(sessionIds, (ids, from, to) =>
     supabase
       .from("sources")
       .select("domain, url, session_id")
-      .in("session_id", sessionIds)
+      .in("session_id", ids)
       .not("domain", "is", null)
       .order("session_id", { ascending: true })
       .range(from, to)
@@ -290,6 +297,7 @@ interface RawSessionRow {
   phrasing_id: string;
   prompt: string;
   agent: string;
+  model: string | null;
   runner: string;
   asked_at: string;
 }
@@ -312,7 +320,7 @@ export async function getSessionsList(
 
   let q = supabase
     .from("sessions")
-    .select("session_id, vertical, question_id, phrasing_id, prompt, agent, runner, asked_at")
+    .select("session_id, vertical, question_id, phrasing_id, prompt, agent, model, runner, asked_at")
     .eq("category", category);
   if (vertical) q = q.eq("vertical", vertical);
   if (fromDate) {
@@ -352,11 +360,11 @@ export async function getSessionsList(
   if (sessions.length === 0) return [];
   const sessionIds = sessions.map((s) => s.session_id);
 
-  const mentions = await fetchAllRows<RawMentionRow>((from, to) =>
+  const mentions = await fetchAllRowsIn<RawMentionRow>(sessionIds, (ids, from, to) =>
     supabase
       .from("mentions")
       .select("session_id, entity_id, raw_name, position, framing")
-      .in("session_id", sessionIds)
+      .in("session_id", ids)
       .range(from, to)
   );
   const mentionsBySession = new Map<string, RawMentionRow[]>();
@@ -365,8 +373,8 @@ export async function getSessionsList(
     mentionsBySession.get(m.session_id)!.push(m);
   }
 
-  const sourceRows = await fetchAllRows<{ session_id: string }>((from, to) =>
-    supabase.from("sources").select("session_id").in("session_id", sessionIds).range(from, to)
+  const sourceRows = await fetchAllRowsIn<{ session_id: string }>(sessionIds, (ids, from, to) =>
+    supabase.from("sources").select("session_id").in("session_id", ids).range(from, to)
   );
   const sourceCountMap = new Map<string, number>();
   for (const r of sourceRows) {
@@ -384,9 +392,12 @@ export async function getSessionsList(
       phrasing_id: s.phrasing_id,
       prompt: s.prompt,
       agent: s.agent,
+      model: s.model ?? null,
       runner: s.runner,
       asked_at: s.asked_at,
       winner: winnerMention ? winnerMention.raw_name : null,
+      winner_entity_id: winnerMention?.entity_id ?? null,
+      brand_installed: !!brandEntityId && winnerMention?.entity_id === brandEntityId,
       brand_position: brandMention ? brandMention.position : null,
       n_sources: sourceCountMap.get(s.session_id) ?? 0,
     };
@@ -601,11 +612,11 @@ export async function getEntityWinDomains(category: string, entityId: string, gr
   const sessionIds = wins.map((w) => w.session_id);
   const resolveTag = await buildDomainTagResolver(category);
 
-  const rows = await fetchAllRows<{ domain: string; session_id: string }>((from, to) =>
+  const rows = await fetchAllRowsIn<{ domain: string; session_id: string }>(sessionIds, (ids, from, to) =>
     supabase
       .from("sources")
       .select("domain, session_id")
-      .in("session_id", sessionIds)
+      .in("session_id", ids)
       .eq("kind", "fetch")
       .not("domain", "is", null)
       .range(from, to)
@@ -683,8 +694,8 @@ export async function getEntityInstallSnippets(category: string, entityId: strin
   if (mentions.length === 0) return [];
 
   const sessionIds = [...new Set(mentions.map((m) => m.session_id))];
-  const sessions = await fetchAllRows<{ session_id: string; agent: string }>((from, to) =>
-    supabase.from("sessions").select("session_id, agent").eq("category", category).in("session_id", sessionIds).range(from, to)
+  const sessions = await fetchAllRowsIn<{ session_id: string; agent: string }>(sessionIds, (ids, from, to) =>
+    supabase.from("sessions").select("session_id, agent").eq("category", category).in("session_id", ids).range(from, to)
   );
   const validSessionIds = new Set(sessions.filter((s) => !group || getAgentTier(s.agent) === group).map((s) => s.session_id));
 
@@ -721,18 +732,18 @@ export async function getEntityInstallReasons(category: string, entityId: string
   if (mentions.length === 0) return [];
 
   const sessionIds = [...new Set(mentions.map((m) => m.session_id))];
-  const sourceRows = await fetchAllRows<{
+  const sourceRows = await fetchAllRowsIn<{
     session_id: string;
     domain: string | null;
     url: string;
     title: string | null;
     seq: number;
     cited_in_answer: boolean;
-  }>((from, to) =>
+  }>(sessionIds, (ids, from, to) =>
     supabase
       .from("sources")
       .select("session_id, domain, url, title, seq, cited_in_answer")
-      .in("session_id", sessionIds)
+      .in("session_id", ids)
       .eq("kind", "fetch")
       .range(from, to)
   );
@@ -858,12 +869,13 @@ export async function getFixes(category: string, opts: { withEvidence?: boolean 
   try {
     const { data } = await supabase
       .from("fix_retests")
-      .select("fix_title, result, retest_computed_at, created_at")
+      .select("fix_title, result, retest_computed_at, created_at, change_live_at, baseline_computed_at, baseline_run_id, retest_run_id")
       .eq("category", category)
       .order("created_at", { ascending: false });
     for (const r of data ?? []) {
       if (latestRetest.has(r.fix_title as string)) continue;
-      const compared = !!r.retest_computed_at && r.result !== "pending";
+      // A result that compared the data with itself (IMP-06) isn't a measurement yet.
+      const compared = !!r.retest_computed_at && r.result !== "pending" && checkRetest(r as Parameters<typeof checkRetest>[0]).reportable;
       latestRetest.set(r.fix_title as string, compared ? (r.result as MeasuredOutcome) : "pending");
     }
   } catch {
@@ -1036,11 +1048,11 @@ export async function getPlatformActions(category: string, group?: AgentTier, li
   if (sessionIds.length === 0) return [];
 
   const [reads, mentions] = await Promise.all([
-    fetchAllRows<{ url: string; domain: string | null; session_id: string }>((from, to) =>
-      supabase.from("sources").select("url, domain, session_id").in("session_id", sessionIds).eq("kind", "fetch").range(from, to)
+    fetchAllRowsIn<{ url: string; domain: string | null; session_id: string }>(sessionIds, (ids, from, to) =>
+      supabase.from("sources").select("url, domain, session_id").in("session_id", ids).eq("kind", "fetch").range(from, to)
     ),
-    fetchAllRows<RawMentionRow>((from, to) =>
-      supabase.from("mentions").select("session_id, entity_id, raw_name, position, framing").in("session_id", sessionIds).range(from, to)
+    fetchAllRowsIn<RawMentionRow>(sessionIds, (ids, from, to) =>
+      supabase.from("mentions").select("session_id, entity_id, raw_name, position, framing").in("session_id", ids).range(from, to)
     ),
   ]);
 

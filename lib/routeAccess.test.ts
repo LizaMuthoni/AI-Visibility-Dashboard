@@ -19,7 +19,8 @@ const CASES: Case[] = [
   { method: "GET", path: "/api/admin/team", expect: { admin: "allow", team: "forbidden", viewer: "forbidden", client: "forbidden", adminViewingAsClient: "forbidden" } },
   { method: "POST", path: "/api/admin/view-as", expect: { admin: "allow", team: "forbidden", viewer: "read-only", client: "forbidden", adminViewingAsClient: "read-only" } },
   { method: "GET", path: "/activation", expect: { admin: "allow", team: "allow", viewer: "allow", client: "forbidden", adminViewingAsClient: "forbidden" } },
-  { method: "GET", path: "/approvals", expect: { admin: "allow", team: "allow", viewer: "allow", client: "forbidden", adminViewingAsClient: "forbidden" } },
+  // Approvals is a per-client feature switch (ADM-05), checked on the page, not here.
+  { method: "GET", path: "/approvals", expect: ALLOW_ALL },
   { method: "GET", path: "/api/activation/queue", expect: { admin: "allow", team: "allow", viewer: "allow", client: "forbidden", adminViewingAsClient: "forbidden" } },
   { method: "POST", path: "/api/refresh", expect: { admin: "allow", team: "allow", viewer: "read-only", client: "allow", adminViewingAsClient: "read-only" } },
   { method: "PATCH", path: "/api/fixes/status", expect: { admin: "allow", team: "allow", viewer: "read-only", client: "allow", adminViewingAsClient: "read-only" } },
@@ -42,7 +43,7 @@ for (const c of CASES) {
 
 test("prefix matching does not catch look-alike paths", () => {
   assert.equal(requiredAccess("/administrator"), null);
-  assert.equal(requiredAccess("/approvals-help"), null);
+  assert.equal(requiredAccess("/activation-help"), null);
   assert.equal(requiredAccess("/admin"), "admin");
   assert.equal(requiredAccess("/api/admin/clients/acme"), "admin");
 });

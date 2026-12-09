@@ -10,11 +10,12 @@ import { cookies } from "next/headers";
 import type { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAuthClient } from "./supabaseAuth";
 import { ALL_TRACKED_AGENTS } from "../agents";
-import type { AuthRole, AuthSession } from "./types";
+import type { AuthSession } from "./types";
+import { ACCESS_COOKIE, REFRESH_COOKIE, sessionFromUser } from "./sessionCore";
 import { VIEW_AS_COOKIE, applyViewAs } from "./viewAs";
 
-export const ACCESS_COOKIE = "sb_at";
-export const REFRESH_COOKIE = "sb_rt";
+export { ACCESS_COOKIE, REFRESH_COOKIE, sessionFromUser } from "./sessionCore";
+export { getSessionFromRequest } from "./requestSession";
 
 const BASE_COOKIE_OPTS = {
   httpOnly: true,
@@ -31,27 +32,6 @@ export class AuthError extends Error {
   }
 }
 
-interface SupabaseAuthUser {
-  id: string;
-  email?: string | null;
-  app_metadata?: Record<string, unknown>;
-}
-
-export function sessionFromUser(user: SupabaseAuthUser | null | undefined): AuthSession | null {
-  if (!user) return null;
-  const meta = user.app_metadata ?? {};
-  const role: AuthRole =
-    meta.role === "admin" ? "admin" : meta.role === "team" ? "team" : meta.role === "viewer" ? "viewer" : "client";
-  return {
-    userId: user.id,
-    email: user.email ?? "",
-    role,
-    category: role === "client" ? ((meta.category as string | undefined) ?? null) : null,
-    clientId: role === "client" ? ((meta.client_id as string | undefined) ?? null) : null,
-    allowedAgents: role === "client" ? ((meta.allowed_agents as string[] | undefined) ?? []) : null,
-  };
-}
-
 /** Server Components, Server Actions, and Route Handlers. Returns null
  *  rather than throwing - use requireSession()/requireAdmin() to enforce.
  *  Memoized per request so the layout, the page and currentGroup() share one
@@ -62,17 +42,14 @@ export const getSession = cache(async (): Promise<AuthSession | null> => {
   if (!accessToken) return null;
   const { data, error } = await getSupabaseAuthClient().auth.getUser(accessToken);
   if (error || !data?.user) return null;
-  return applyViewAs(sessionFromUser(data.user), store.get(VIEW_AS_COOKIE)?.value);
+  return applyViewAs(sessionFromUser(data.user), store.get(VIEW_AS_COOKIE)?.value, viewedClientAgents);
 });
 
-/** Same as getSession() but for middleware, which gets cookies from the
- *  NextRequest directly rather than next/headers. */
-export async function getSessionFromRequest(req: NextRequest): Promise<AuthSession | null> {
-  const accessToken = req.cookies.get(ACCESS_COOKIE)?.value;
-  if (!accessToken) return null;
-  const { data, error } = await getSupabaseAuthClient().auth.getUser(accessToken);
-  if (error || !data?.user) return null;
-  return applyViewAs(sessionFromUser(data.user), req.cookies.get(VIEW_AS_COOKIE)?.value);
+/** The agents granted to a client an admin is viewing as (ADM-02). Server only:
+ *  it reads client_accounts through the Admin API, which the middleware can't bundle. */
+async function viewedClientAgents(category: string): Promise<string[]> {
+  const { listClientAccounts } = await import("./provisioning");
+  return (await listClientAccounts()).find((a) => a.category === category)?.allowedAgents ?? [];
 }
 
 export async function requireSession(): Promise<AuthSession> {

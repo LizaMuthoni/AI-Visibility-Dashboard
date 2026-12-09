@@ -10,8 +10,10 @@ import { buildFixPrompt, PLACEMENT_DESCRIPTIONS, PLACEMENT_LABELS } from "@/lib/
 import ApprovalQueue from "./ApprovalQueue";
 import FixEvidenceSection from "./FixEvidenceSection";
 import FixWorkflowSection from "./FixWorkflowSection";
+import FixHistory from "./FixHistory";
 import AssistantEntry from "./AssistantEntry";
 import { CHANGE_STATE_LABELS, ROUTE_LABELS } from "@/lib/fixWorkflow";
+import { getAgentInfo } from "@/lib/agents";
 import { draftCanBeDeleted } from "@/lib/fixCleanup";
 import { costNotice } from "@/lib/costEstimates";
 import { useConnectionState } from "./useConnectionState";
@@ -38,7 +40,6 @@ export const FIX_DETAIL_TABS: { key: FixDetailTab; label: string }[] = [
 // app/api/fixes/status/route.ts so the Confirm button and the API agree.
 const MIN_NOTE_LENGTH = 8;
 
-type StatusHistoryEntry = { status: FixRow["status"]; note: string | null; created_at: string; changed_by_type?: "user" | "assistant" | "system" | null; changed_by_label?: string | null };
 type ActivationRequest = {
   id: number;
   status: "open" | "in_progress" | "resolved";
@@ -80,6 +81,8 @@ type FixRetest = {
     config_differences: { key: string; baseline: unknown; compared: unknown }[];
     questions: { question_id: string; baseline: RetestScope; retest: RetestScope; brand_seen_delta: number | null }[];
   } | null;
+  /** IMP-06: whether the stored result can be reported, and why not. */
+  check?: { reportable: boolean; problems: string[]; warnings: string[] };
 };
 
 const RETEST_RESULT_LABELS: Record<FixRetest["result"], string> = {
@@ -99,7 +102,10 @@ function formatSpread(spread: RetestSpread): string {
 function describeSide(label: string, side: RetestSide, scope: RetestScope | null): string {
   const dates = `${new Date(side.measured_from).toLocaleDateString()}${side.measured_from.slice(0, 10) === side.measured_to.slice(0, 10) ? "" : `–${new Date(side.measured_to).toLocaleDateString()}`}`;
   const run = side.is_legacy ? "legacy sessions" : `run ${side.run_id.slice(0, 12)}`;
-  const model = typeof side.config.model === "string" ? `, ${side.config.model}` : "";
+  // Which agents and models ran this side, so a change of either is visible next to the result.
+  const agents = [side.config.agent, ...(Array.isArray(side.config.agents) ? side.config.agents : [])].filter((a): a is string => typeof a === "string");
+  const models = [side.config.model, ...(Array.isArray(side.config.models) ? side.config.models : [])].filter((m): m is string => typeof m === "string");
+  const model = [...agents.map((a) => getAgentInfo(a).label), ...models].map((x) => `, ${x}`).join("");
   const seen = scope ? `${formatSpread(scope.brand_seen)} mentioned · ` : "";
   return `${label}: ${seen}${side.session_ids.length} sessions · ${run}${model} · ${dates}`;
 }
@@ -141,8 +147,8 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, readO
   const [pendingStatus, setPendingStatus] = useState<FixRow["status"] | null>(null);
   const [statusNote, setStatusNote] = useState("");
   const [statusError, setStatusError] = useState<string | null>(null);
-  const [history, setHistory] = useState<StatusHistoryEntry[]>([]);
-  const [historyLoading, setHistoryLoading] = useState(false);
+  // Bumped after a change made here, so the History section reloads (IMP-10).
+  const [historyVersion, setHistoryVersion] = useState(0);
   const [draft, setDraft] = useState<string | null>(null);
   const [draftCopied, setDraftCopied] = useState(false);
   const [draftingAgent, setDraftingAgent] = useState(false);
@@ -171,6 +177,8 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, readO
   const [retestsLoading, setRetestsLoading] = useState(false);
   const [retestBusy, setRetestBusy] = useState(false);
   const [retestError, setRetestError] = useState<string | null>(null);
+  // A retest the server asked to confirm first because the change is too new (IMP-06).
+  const [retestConfirm, setRetestConfirm] = useState<{ warning: string; rerunFor?: number; rerun: boolean } | null>(null);
   const [activationRequests, setActivationRequests] = useState<ActivationRequest[]>([]);
   const [owners, setOwners] = useState<Owner[]>([]);
   const [ownerId, setOwnerId] = useState<string | null>(fix.owner_id);
@@ -193,15 +201,6 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, readO
       .catch(() => setOwners([]));
   }, [tab]);
 
-  useEffect(() => {
-    if (tab !== "track") return;
-    setHistoryLoading(true);
-    fetch(`/api/fixes/status?category=${encodeURIComponent(category)}&fixTitle=${encodeURIComponent(fix.title)}`)
-      .then((res) => res.json())
-      .then((json) => setHistory(json?.history ?? []))
-      .catch(() => setHistory([]))
-      .finally(() => setHistoryLoading(false));
-  }, [tab, category, fix.title]);
 
   useEffect(() => {
     if (tab !== "track") return;
@@ -272,18 +271,21 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, readO
     }
   }
 
-  async function handleRequestRerun(retestId?: number) {
+  async function handleRequestRerun(retestId?: number, confirm = false) {
     if (retestBusy) return;
     setRetestBusy(true);
     setRetestError(null);
+    setRetestConfirm(null);
     try {
       const res = await fetch("/api/fixes/retest", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ category, fixTitle: fix.title, requestRerun: true }),
+        body: JSON.stringify({ category, fixTitle: fix.title, requestRerun: true, confirm }),
       });
       const json = await res.json().catch(() => null);
-      if (!res.ok || !json?.ok) {
+      if (json?.needsConfirm) {
+        setRetestConfirm({ warning: json.error, rerun: true, rerunFor: retestId });
+      } else if (!res.ok || !json?.ok) {
         setRetestError(json?.error || "Failed to request a rerun");
       } else {
         setRetests((prev) => (retestId ? prev.map((r) => (r.id === json.retest.id ? json.retest : r)) : [json.retest, ...prev]));
@@ -295,21 +297,25 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, readO
     }
   }
 
-  async function handleStartRetest() {
+  async function handleStartRetest(confirm = false) {
     if (retestBusy) return;
     setRetestBusy(true);
     setRetestError(null);
+    setRetestConfirm(null);
     try {
       const res = await fetch("/api/fixes/retest", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ category, fixTitle: fix.title }),
+        body: JSON.stringify({ category, fixTitle: fix.title, confirm }),
       });
       const json = await res.json().catch(() => null);
-      if (!res.ok || !json?.ok) {
+      if (json?.needsConfirm) {
+        setRetestConfirm({ warning: json.error, rerun: false });
+      } else if (!res.ok || !json?.ok) {
         setRetestError(json?.error || "Failed to start a retest");
       } else {
         setRetests((prev) => [json.retest, ...prev]);
+        setHistoryVersion((v) => v + 1);
       }
     } catch {
       setRetestError("Failed to start a retest");
@@ -333,6 +339,7 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, readO
         setRetestError(json?.error || "Failed to compare - wait for the next scheduled run first.");
       } else {
         setRetests((prev) => prev.map((r) => (r.id === retestId ? json.retest : r)));
+        setHistoryVersion((v) => v + 1);
       }
     } catch {
       setRetestError("Failed to compare - wait for the next scheduled run first.");
@@ -435,7 +442,7 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, readO
         onStatusChange(fix.status);
         setStatusError(json?.error || "Failed to update status - try again.");
       } else {
-        setHistory((prev) => [{ status: next, note: trimmedNote || null, created_at: new Date().toISOString() }, ...prev]);
+        setHistoryVersion((v) => v + 1);
       }
     } catch {
       onStatusChange(fix.status);
@@ -1060,32 +1067,7 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, readO
             {statusError && <p className="mt-1.5 text-[11px] text-warning">{statusError}</p>}
           </div>
 
-          <div>
-            <div className="text-xs font-medium uppercase tracking-wide text-muted">History</div>
-            {historyLoading ? (
-              <p className="mt-1.5 flex items-center gap-1.5 text-[11px] text-muted">
-                <Loader2 className="h-3 w-3 animate-spin" /> Loading…
-              </p>
-            ) : history.length === 0 ? (
-              <p className="mt-1.5 text-[11px] text-muted">No status changes recorded yet.</p>
-            ) : (
-              <ul className="mt-1.5 space-y-1.5 border-l border-border pl-3">
-                {history.map((h, i) => (
-                  <li key={i} className="text-[11px]">
-                    <span className="font-medium text-ink">{STATUS_OPTIONS.find((s) => s.value === h.status)?.label ?? h.status}</span>
-                    <span className="ml-1.5 text-muted">
-                      {new Date(h.created_at).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}
-                    </span>
-                    {h.changed_by_type === "assistant" && (
-                      <span className="ml-1.5 rounded-full border border-border px-1.5 py-px text-[10px] text-muted">by assistant</span>
-                    )}
-                    {h.changed_by_type === "user" && h.changed_by_label && <span className="ml-1.5 text-muted">by {h.changed_by_label}</span>}
-                    {h.note && <p className="mt-0.5 text-muted">{h.note}</p>}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
+          <FixHistory key={fix.title} category={category} fixTitle={fix.title} version={historyVersion} />
 
           <div className="rounded-md border border-border bg-bg p-2.5">
             <div className="flex items-center justify-between">
@@ -1184,7 +1166,7 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, readO
                 {!retests.some((r) => r.result === "pending") && (
                   <button
                     type="button"
-                    onClick={handleStartRetest}
+                    onClick={() => handleStartRetest()}
                     disabled={retestBusy || changeState !== "implemented"}
                     className="mt-2 flex items-center gap-1.5 rounded-full border border-border bg-surface px-2.5 py-1 text-[11px] font-medium text-ink transition hover:border-accent disabled:cursor-not-allowed disabled:opacity-50"
                     title={changeState !== "implemented" ? "Mark the change as implemented first" : undefined}
@@ -1196,8 +1178,32 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, readO
                 {!retests.some((r) => r.result === "pending") && costNotice("fix_retest") && (
                   <p className="mt-1 text-[10px] text-muted">{costNotice("fix_retest")}</p>
                 )}
+                {retestConfirm && (
+                  <div role="alert" className="mt-2 rounded-md border border-warning/40 bg-warning/10 p-2 text-[11px] text-ink">
+                    <p>{retestConfirm.warning}</p>
+                    <div className="mt-1.5 flex flex-wrap gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => (retestConfirm.rerun ? handleRequestRerun(retestConfirm.rerunFor, true) : handleStartRetest(true))}
+                        disabled={retestBusy}
+                        className="rounded-full border border-border bg-surface px-2.5 py-0.5 font-medium text-ink hover:border-accent disabled:opacity-50"
+                      >
+                        {retestConfirm.rerun ? "Request rerun anyway" : "Start anyway"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setRetestConfirm(null)}
+                        className="rounded-full px-2.5 py-0.5 text-muted hover:text-ink"
+                      >
+                        Wait
+                      </button>
+                    </div>
+                  </div>
+                )}
                 <ul className="mt-2 space-y-2">
-                  {retests.map((r) => (
+                  {retests.map((r) => {
+                    const reported = r.check?.reportable !== false;
+                    return (
                     <li key={r.id} className="rounded-md border border-border bg-surface p-2 text-[11px]">
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-muted">
@@ -1209,7 +1215,9 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, readO
                         </span>
                         <span
                           className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                            r.result === "improved"
+                            !reported
+                              ? "bg-warning/15 text-warning"
+                              : r.result === "improved"
                               ? "bg-positive-soft text-positive-ink"
                               : r.result === "regressed"
                                 ? "bg-rival/15 text-rival"
@@ -1218,9 +1226,16 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, readO
                                   : "bg-accent-soft text-accent"
                           }`}
                         >
-                          {RETEST_RESULT_LABELS[r.result]}
+                          {reported ? RETEST_RESULT_LABELS[r.result] : "Not a result"}
                         </span>
                       </div>
+                      {r.check && r.check.problems.length + r.check.warnings.length > 0 && (
+                        <ul className="mt-1 list-disc space-y-0.5 pl-4 text-warning">
+                          {[...r.check.problems, ...r.check.warnings].map((note) => (
+                            <li key={note}>{note}</li>
+                          ))}
+                        </ul>
+                      )}
                       {r.change_live_at && (
                         <p className="mt-1 text-muted">
                           Change live {new Date(r.change_live_at).toLocaleDateString()}
@@ -1231,7 +1246,7 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, readO
                       {r.retest && <p className="mt-0.5 text-muted">{describeSide("After", r.retest, r.comparison?.retest ?? null)}</p>}
                       {r.comparison && (
                         <>
-                          <p className="mt-1 text-ink">{r.comparison.reason}</p>
+                          <p className={`mt-1 ${reported ? "text-ink" : "text-muted line-through"}`}>{r.comparison.reason}</p>
                           {r.comparison.conditions_changed.length > 0 && (
                             <ul className="mt-1 list-disc space-y-0.5 pl-4 text-warning">
                               {r.comparison.conditions_changed.map((note) => (
@@ -1315,12 +1330,13 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, readO
                         !r.comparison && (
                           <p className="mt-1 text-muted">
                             Retest {r.retest_brand_seen_pct !== null ? `${(r.retest_brand_seen_pct * 100).toFixed(1)}% mentioned` : "—"}
-                            {r.retest_computed_at ? ` (${new Date(r.retest_computed_at).toLocaleDateString()})` : ""}
+                            {r.retest_computed_at ? ` (${new Date(r.retest_computed_at).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })})` : ""}
                           </p>
                         )
                       )}
                     </li>
-                  ))}
+                    );
+                  })}
                 </ul>
               </>
             )}

@@ -64,10 +64,12 @@ export async function POST(req: NextRequest) {
 
   let category: string;
   let email: string;
+  let byTeam = false;
   try {
     const session = await requireSession();
     category = resolveCategory(session, typeof body?.category === "string" ? body.category : null);
     email = session.email || session.userId;
+    byTeam = session.role !== "client";
   } catch (err) {
     const auth = authErrorResponse(err);
     return NextResponse.json(auth?.body ?? { ok: false, error: "Unexpected error" }, { status: auth?.status ?? 500 });
@@ -78,6 +80,16 @@ export async function POST(req: NextRequest) {
     await setFixExecutionRoute(category, fixTitle, "own_llm");
     const current = (await getFixStatuses(category).catch(() => ({} as Record<string, { change_state: string }>)))[fixTitle];
     if (!current || current.change_state === "none") await setFixChangeState(category, fixTitle, "draft_returned");
+    if (byTeam) {
+      const { notifyFixEvent } = await import("@/lib/fixNotify");
+      await notifyFixEvent({
+        category,
+        fixTitle,
+        kind: "draft_returned",
+        eventKey: `draft:${stored.id}`,
+        summary: `Draft version ${stored.version} from the AgentSq team is ready to review.`,
+      });
+    }
     return NextResponse.json({ ok: true, stored });
   } catch (err) {
     return NextResponse.json({ ok: false, error: err instanceof Error ? err.message : String(err) }, { status: 500 });

@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { KeyRound, Trash2, UserPlus, Bot, Search, Copy, Check, Users, Clock3 } from "lucide-react";
+import { KeyRound, Trash2, UserPlus, Bot, Search, Copy, Check, Users, Clock3, Mail, Send, X } from "lucide-react";
 import { THead, TBody, TR, TH, TD } from "./Table";
 import { SkeletonLines } from "./Skeleton";
 import StatTile from "./StatTile";
 import RoleBadge from "./RoleBadge";
 import { AGENT_REGISTRY, CODING_AGENT_REGISTRY, type AgentInfo } from "@/lib/agents";
+import { LOGIN_STATE_LABELS, type LoginAction, type LoginState } from "@/lib/clientLogins";
+import { FEATURES, type FeatureId, type FeatureSet } from "@/lib/clientFeatures";
 
 interface ClientRow {
   category: string;
@@ -18,6 +20,59 @@ interface ClientRow {
   createdAt: string | null;
   ownLlmConnected: boolean;
   isDemo: boolean;
+  /** ADM-03: when the login was last used, the invite it came from, and what can be done with it. */
+  lastSignInAt: string | null;
+  invite: { requestId: number; email: string; fullName: string; invitedAt: string | null } | null;
+  loginState: LoginState;
+  loginActions: LoginAction[];
+  /** ADM-05: which optional parts of the app this client sees. */
+  features: FeatureSet;
+}
+
+function shortDate(value: string): string {
+  return new Date(value).toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" });
+}
+
+/** One line under the status: where the login stands. */
+function loginStateLine(c: ClientRow): string | null {
+  switch (c.loginState) {
+    case "invited":
+      return c.invite?.invitedAt ? `${LOGIN_STATE_LABELS.invited} since ${shortDate(c.invite.invitedAt)}` : LOGIN_STATE_LABELS.invited;
+    case "active":
+      return c.lastSignInAt ? `Last signed in ${shortDate(c.lastSignInAt)}` : null;
+    case "never_used":
+      return LOGIN_STATE_LABELS.never_used;
+    default:
+      return null;
+  }
+}
+
+/** A set-password link the server couldn't email, to pass on another way. */
+function LinkReveal({ link, note, onDismiss }: { link: string; note: string; onDismiss: () => void }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <div className="mt-1 max-w-[260px] rounded border border-warning/40 bg-warning-soft p-1.5 text-[11px] text-warning-ink">
+      <p>{note}</p>
+      <div className="mt-1 flex items-center gap-1.5">
+        <code className="truncate">{link}</code>
+        <button
+          type="button"
+          onClick={async () => {
+            await navigator.clipboard.writeText(link);
+            setCopied(true);
+            setTimeout(() => setCopied(false), 1500);
+          }}
+          title="Copy link"
+          className="shrink-0 rounded border border-border bg-surface p-1 text-muted transition hover:border-accent hover:text-accent"
+        >
+          {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
+        </button>
+        <button type="button" onClick={onDismiss} className="shrink-0 text-muted hover:text-ink">
+          Done
+        </button>
+      </div>
+    </div>
+  );
 }
 
 function countIn(granted: string[], registry: AgentInfo[]): number {
@@ -166,6 +221,7 @@ export default function AdminClientsTable() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [revealedPasswords, setRevealedPasswords] = useState<Record<string, string>>({});
+  const [revealedLinks, setRevealedLinks] = useState<Record<string, { link: string; note: string }>>({});
   const [query, setQuery] = useState("");
 
   async function load() {
@@ -237,6 +293,63 @@ export default function AdminClientsTable() {
         delete next[category];
         return next;
       });
+      await load();
+    } catch (err) {
+      setMessage((err as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  /** ADM-03: resend or cancel an invite, or send a reset link. */
+  async function handleLoginAction(c: ClientRow, action: LoginAction) {
+    let email: string | undefined;
+    if (action === "cancel_invite") {
+      const who = c.invite ? ` for ${c.invite.email}` : "";
+      if (!confirm(`Cancel the invite${who}? The "${c.category}" login is removed and the request goes back to the inbox as approved.`)) return;
+    }
+    if (action === "send_reset_link" && !c.invite) {
+      const typed = prompt(`Email to send the "${c.category}" set-password link to. Leave it empty to just get the link.`, "");
+      if (typed === null) return;
+      email = typed.trim() || undefined;
+    }
+    setBusy(true);
+    setMessage(null);
+    try {
+      const res = await fetch(`/api/admin/clients/${encodeURIComponent(c.category)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action, email }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || json?.ok === false) throw new Error(json?.error || "That didn't work.");
+      if (json.cancelled) {
+        setMessage(`Cancelled the invite for "${c.category}". The request is back in the inbox.`);
+      } else if (json.emailed) {
+        setMessage(`${action === "resend_invite" ? "Invite resent" : "Reset link sent"} to ${json.to}.`);
+      } else if (json.link) {
+        setRevealedLinks((prev) => ({ ...prev, [c.category]: { link: json.link, note: json.error || "The email didn't go out. Pass this link on." } }));
+      }
+      await load();
+    } catch (err) {
+      setMessage((err as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleFeature(category: string, feature: FeatureId, on: boolean) {
+    setBusy(true);
+    setMessage(null);
+    try {
+      const res = await fetch(`/api/admin/clients/${encodeURIComponent(category)}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ features: { [feature]: on } }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || json?.ok === false) throw new Error(json?.error || "Failed to switch the feature.");
+      setMessage(`${FEATURES.find((f) => f.id === feature)!.label} is ${on ? "on" : "off"} for "${category}".`);
       await load();
     } catch (err) {
       setMessage((err as Error).message);
@@ -383,6 +496,7 @@ export default function AdminClientsTable() {
               <TH className="!px-3">Status</TH>
               <TH className="!px-3">Coding agents</TH>
               <TH className="!px-3">AI models</TH>
+              <TH className="!px-3" title="Which optional parts of the app this client sees. Staff always see all of them.">Features</TH>
               <TH className="!px-3">Created</TH>
               <TH className="!px-3 text-right">Actions</TH>
             </TR>
@@ -409,8 +523,16 @@ export default function AdminClientsTable() {
                     </div>
                   </div>
                 </TD>
-                <TD className="!px-3 max-w-[140px] truncate text-muted" title={c.clientId ?? undefined}>
-                  {c.clientId ?? "—"}
+                <TD className="!px-3 max-w-[180px] text-muted">
+                  <div className="truncate" title={c.clientId ?? undefined}>
+                    {c.clientId ?? "—"}
+                  </div>
+                  {c.invite && c.provisioned && (
+                    <div className="flex items-center gap-1 truncate text-[11px]" title={`Invited from ${c.invite.fullName}'s access request`}>
+                      <Mail className="h-3 w-3 shrink-0" />
+                      <span className="truncate">{c.invite.email}</span>
+                    </div>
+                  )}
                 </TD>
                 <TD className="!px-3">
                   {!c.provisioned ? (
@@ -473,14 +595,17 @@ export default function AdminClientsTable() {
                       className={`rounded-full border-0 px-2 py-0.5 text-xs font-medium outline-none ${STATUS_STYLES[c.status]}`}
                     >
                       <option value="active">Active</option>
-                      <option value="suspended">Suspended</option>
-                      <option value="canceled">Canceled</option>
+                      <option value="suspended">Suspended (can't sign in)</option>
+                      <option value="canceled">Canceled (can't sign in)</option>
                     </select>
                   ) : (
                     <span className="inline-flex items-center gap-1 rounded-full bg-neutral-soft px-2 py-0.5 text-xs font-medium text-muted">
                       <Clock3 className="h-3 w-3" />
                       Not set up
                     </span>
+                  )}
+                  {loginStateLine(c) && (
+                    <p className={`mt-0.5 text-[11px] ${c.loginState === "invited" ? "text-warning-ink" : "text-muted"}`}>{loginStateLine(c)}</p>
                   )}
                 </TD>
                 <TD className="!px-3">
@@ -494,10 +619,66 @@ export default function AdminClientsTable() {
                     </span>
                   )}
                 </TD>
+                <TD className="!px-3">
+                  <div className="flex max-w-[220px] flex-wrap gap-1" role="group" aria-label={`Features for ${c.brand}`}>
+                    {FEATURES.map((f) => {
+                      const on = c.features?.[f.id] ?? false;
+                      return (
+                        <button
+                          key={f.id}
+                          type="button"
+                          disabled={busy}
+                          onClick={() => handleFeature(c.category, f.id, !on)}
+                          aria-pressed={on}
+                          title={`${f.label} is ${on ? "on" : "off"} for this client. Click to turn it ${on ? "off" : "on"}.`}
+                          className={`rounded-full border px-2 py-0.5 text-[11px] font-medium transition disabled:opacity-50 ${
+                            on ? "border-accent bg-accent-soft text-accent" : "border-border bg-bg text-caption line-through hover:text-ink"
+                          }`}
+                        >
+                          {f.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </TD>
                 <TD className="!px-3 text-muted">{c.createdAt ? new Date(c.createdAt).toLocaleDateString() : "—"}</TD>
                 <TD className="!px-3">
-                  <div className="flex items-center justify-end gap-2">
-                    {c.provisioned && (
+                  <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1">
+                    {c.loginActions.includes("resend_invite") && (
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => handleLoginAction(c, "resend_invite")}
+                        className="flex items-center gap-1 text-xs font-medium text-accent hover:underline disabled:opacity-50"
+                      >
+                        <Send className="h-3.5 w-3.5" />
+                        Resend invite
+                      </button>
+                    )}
+                    {c.loginActions.includes("cancel_invite") && (
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => handleLoginAction(c, "cancel_invite")}
+                        className="flex items-center gap-1 text-xs text-muted transition hover:text-warning disabled:opacity-50"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                        Cancel invite
+                      </button>
+                    )}
+                    {c.loginActions.includes("send_reset_link") && (
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => handleLoginAction(c, "send_reset_link")}
+                        title={c.invite ? `Email ${c.invite.email} a link to set a new password` : "Email a link to set a new password"}
+                        className="flex items-center gap-1 text-xs font-medium text-accent hover:underline disabled:opacity-50"
+                      >
+                        <KeyRound className="h-3.5 w-3.5" />
+                        Send reset link
+                      </button>
+                    )}
+                    {c.provisioned && !c.loginActions.includes("cancel_invite") && (
                       <button
                         type="button"
                         onClick={() => handleRemove(c.category)}
@@ -508,6 +689,21 @@ export default function AdminClientsTable() {
                       </button>
                     )}
                   </div>
+                  {revealedLinks[c.category] && (
+                    <div className="flex justify-end">
+                      <LinkReveal
+                        link={revealedLinks[c.category].link}
+                        note={revealedLinks[c.category].note}
+                        onDismiss={() =>
+                          setRevealedLinks((prev) => {
+                            const next = { ...prev };
+                            delete next[c.category];
+                            return next;
+                          })
+                        }
+                      />
+                    </div>
+                  )}
                 </TD>
               </TR>
             ))}

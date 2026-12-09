@@ -4,7 +4,8 @@ name: On-Demand Category Refresh
 # repository_dispatch API whenever someone clicks Search on the Agents page.
 # Runs the pipeline for just that one category in the background, so the
 # dashboard's Supabase-backed data gets fresh sessions within a few minutes
-# without anyone having to run scripts by hand.
+# without anyone having to run scripts by hand. If the run fails, the last
+# step tells the app, which emails the team (D-02).
 
 on:
   repository_dispatch:
@@ -58,3 +59,15 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           CATEGORY: ${{ github.event.client_payload.category }}
         run: npm run transform -- --category "$CATEGORY"
+
+      - name: Tell the team the refresh failed (D-02)
+        if: failure()
+        env:
+          CATEGORY: ${{ github.event.client_payload.category }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          curl -sS -X POST "https://app.agentsq.co/api/refresh/failed" \
+            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
+            -H "Content-Type: application/json" \
+            -d "{\"category\": \"$CATEGORY\", \"runUrl\": \"$RUN_URL\"}" \
+            --fail-with-body

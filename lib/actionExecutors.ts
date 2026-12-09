@@ -126,6 +126,19 @@ async function checkSlackCredential(context: ActionExecutionContext): Promise<{ 
   }
 }
 
+/** ADM-08: the same credential checks, run daily per client by
+ *  lib/connectionChecks.ts. None of them changes anything on the other side. */
+export async function checkConnectionCredential(
+  category: string,
+  provider: "slack" | "google_sheets" | "airtable" | "github"
+): Promise<{ status: ActionCredentialStatus; message: string }> {
+  const context: ActionExecutionContext = { id: "connection-check", category, actionType: "connection_check", targetSystem: provider, fixTitle: null, payload: {} };
+  if (provider === "slack") return checkSlackCredential(context);
+  if (provider === "google_sheets") return checkGoogleCredential(context);
+  if (provider === "airtable") return checkAirtableCredential(context);
+  return checkGithubCredential();
+}
+
 const EXECUTORS: Record<string, ActionExecutor> = {
   github_issue: {
     targetSystem: "agentsq_github",
@@ -312,6 +325,31 @@ const EXECUTORS: Record<string, ActionExecutor> = {
         });
       }
       return { result: { email_sent: true, activation_request_id: activationRequestId }, externalReference: { activation_request_id: activationRequestId }, rollbackSnapshot: { operation: "notify" } };
+    },
+    async rollback() { return { result: { reversible: false } }; },
+  },
+  // IMP-08: tells the client a fix needs them (approval, draft back, retest
+  // result), straight away or as a daily digest. Sent as an action so every
+  // message is in the audit trail; one message per event is enforced by
+  // fix_notifications, and an identical payload is blocked as a duplicate.
+  client_notification: {
+    targetSystem: "client_email",
+    clientControlled: false,
+    rollbackCapability: "none",
+    maxPayloadBytes: 60_000,
+    validatePayload(context) {
+      const to = context.payload.to;
+      const validTo = Array.isArray(to) && to.length > 0 && to.length <= 10 && to.every((t) => typeof t === "string" && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(t));
+      const valid = validTo && typeof context.payload.subject === "string" && typeof context.payload.html === "string";
+      return { status: valid ? "pass" : "fail", message: valid ? "Recipients, subject and body are valid." : "A client notification needs 1-10 recipient addresses, a subject and an HTML body." };
+    },
+    checkCredential: checkEmailCredential,
+    capturePreChange: emptySnapshot,
+    async execute(context) {
+      const to = (context.payload.to as string[]).map(String);
+      const result = await sendEmail({ to, subject: String(context.payload.subject), html: String(context.payload.html), replyTo: TEAM_ESCALATION_EMAILS[0] });
+      if (!result.ok) throw new Error(result.error || "Notification email failed.");
+      return { result: { email_sent: true, recipients: to.length }, externalReference: { recipients: to.length }, rollbackSnapshot: { operation: "notify" } };
     },
     async rollback() { return { result: { reversible: false } }; },
   },

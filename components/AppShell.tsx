@@ -11,6 +11,7 @@ import { SignedInProvider } from "@/components/SignedInContext";
 import UsageTracker from "@/components/UsageTracker";
 import type { AuthSession } from "@/lib/auth/types";
 import type { AgentTier } from "@/lib/agents";
+import type { FeatureSet } from "@/lib/clientFeatures";
 
 /**
  * The dashboard's sidebar only applies to app routes; the marketing home
@@ -20,6 +21,7 @@ export default function AppShell(props: {
   categories: SidebarCategory[];
   session: AuthSession | null;
   group: AgentTier;
+  features: FeatureSet;
   children: React.ReactNode;
 }) {
   return (
@@ -33,11 +35,13 @@ function AppShellInner({
   categories,
   session,
   group,
+  features,
   children,
 }: {
   categories: SidebarCategory[];
   session: AuthSession | null;
   group: AgentTier;
+  features: FeatureSet;
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
@@ -87,7 +91,7 @@ function AppShellInner({
           navOpen ? "visible translate-x-0 shadow-xl" : "invisible -translate-x-full"
         }`}
       >
-        <Sidebar categories={categories} session={session} group={group} />
+        <Sidebar categories={categories} session={session} group={group} features={features} />
       </div>
       {navOpen && <button type="button" aria-label="Close menu" onClick={() => setNavOpen(false)} className="fixed inset-0 z-30 bg-black/40 md:hidden" />}
       <div className="flex min-w-0 flex-1 flex-col">
@@ -107,7 +111,7 @@ function AppShellInner({
         </header>
         <main className="min-w-0 flex-1 overflow-y-auto">{children}</main>
       </div>
-      <CommandPalette categories={categories} session={session} />
+      <CommandPalette categories={categories} session={session} features={features} />
       <UsageTracker />
     </div>
   );

@@ -14,6 +14,10 @@ import { getVerticals, getQuestions, getFixes } from "@/lib/queries";
 import { pickRelevantFixes } from "@/lib/fixMatching";
 import { pct } from "@/lib/format";
 import { currentGroup } from "@/lib/agentGroupServer";
+import { getSession } from "@/lib/auth/session";
+import { loadPromptOverrides } from "@/lib/promptOverridesServer";
+import { applyPromptOverrides } from "@/lib/promptOverrides";
+import { AddPromptButton, PromptActions, PromptStatusBadge } from "@/components/PromptEditor";
 
 const PHRASING_KEYS = ["a", "b", "c"] as const;
 
@@ -25,14 +29,19 @@ export default async function PromptsPage({
   const { category = DEFAULT_CATEGORY, vertical } = await searchParams;
   const group = await currentGroup();
 
-  const [overview, verticals, byVertical, byQuestion, questions, fixes] = await Promise.all([
+  const [overview, verticals, byVertical, byQuestion, ingested, fixes, overrides, session] = await Promise.all([
     getOverview(category, group),
     getVerticals(category),
     getVisibilityByVertical(category, group),
     getVisibilityByQuestion(category, group),
     getQuestions(category, vertical),
     getFixes(category),
+    loadPromptOverrides(category),
+    getSession(),
   ]);
+  // JA-09: the client's edits over the prompts as last ingested, so a change shows straight away.
+  const questions = applyPromptOverrides(ingested, overrides, { includeOff: true }).filter((q) => !vertical || q.vertical === vertical);
+  const canEdit = !!session && session.role !== "viewer";
   const byVerticalMap = new Map(byVertical.map((v) => [v.vertical, v]));
   const byQuestionMap = new Map(byQuestion.map((q) => [q.question_id, q]));
 
@@ -59,7 +68,11 @@ export default async function PromptsPage({
     <div className="p-8">
       <PageHeader
         title="Prompts"
-        meta="Every buyer question, in its three phrasings, and who won each one."
+        meta={
+          canEdit
+            ? "Every build prompt, in its three phrasings, and who won each one. Edit a prompt, turn one off or add your own: the next run uses the new list."
+            : "Every build prompt, in its three phrasings, and who won each one."
+        }
         right={<AssistantEntry category={category} returnPath={`/prompts?category=${category}`} topic="the buyer prompts and who won each" />}
       />
       <FilterChips items={chipItems} />
@@ -77,8 +90,11 @@ export default async function PromptsPage({
 
             return (
               <section key={slug}>
-                <div className="mb-2 flex items-baseline justify-between">
-                  <h2 className="text-sm font-semibold text-ink">{meta?.name ?? slug}</h2>
+                <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
+                  <div className="flex items-baseline gap-3">
+                    <h2 className="text-sm font-semibold text-ink">{meta?.name ?? slug}</h2>
+                    {canEdit && <AddPromptButton category={category} vertical={slug} verticalName={meta?.name ?? slug} />}
+                  </div>
                   {brand && (
                     <span className="text-xs text-muted">
                       brand: {pct(brand.first_pct)} installed · {pct(considered(brand.seen_pct, brand.first_pct))} considered
@@ -99,8 +115,14 @@ export default async function PromptsPage({
                       const result = byQuestionMap.get(q.id);
                       const texts = { a: q.phrasing_a, b: q.phrasing_b, c: q.phrasing_c } as const;
                       return (
-                        <TR key={q.id}>
-                          <TD className="align-top font-mono text-xs text-muted">{q.id}</TD>
+                        <TR key={q.id} className={q.status === "off" ? "opacity-50" : undefined}>
+                          <TD className="align-top font-mono text-xs text-muted">
+                            {q.id}
+                            <div>
+                              <PromptStatusBadge status={q.status} />
+                            </div>
+                            {canEdit && <PromptActions category={category} prompt={q} />}
+                          </TD>
                           {PHRASING_KEYS.map((k) => {
                             const cell = result?.phrasings[k];
                             const text = texts[k];

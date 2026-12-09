@@ -34,6 +34,7 @@ import type {
 import { hashEffectiveConfig, sha256 } from "../lib/runs";
 import { resolveProfileArg, type StackProfile } from "../lib/stackProfiles";
 import { createProfileWorkspace, runOutDir, sessionOutDir } from "./profiles";
+import { loadCategoryWithEdits } from "../lib/promptOverridesServer";
 
 if (fs.existsSync(path.join(process.cwd(), ".env.local"))) {
   for (const line of fs.readFileSync(path.join(process.cwd(), ".env.local"), "utf-8").split("\n")) {
@@ -322,8 +323,8 @@ async function runWithConcurrency<T>(items: T[], concurrency: number, fn: (item:
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   const categoryPath = path.join(process.cwd(), "categories", `${args.category}.json`);
-  if (!fs.existsSync(categoryPath)) throw new Error(`No category config at categories/${args.category}.json`);
-  const config: CategoryConfig = JSON.parse(fs.readFileSync(categoryPath, "utf-8"));
+  // JA-09: the client's prompt edits laid over the file; prompts they turned off are skipped.
+  const { config, fingerprint } = await loadCategoryWithEdits<CategoryConfig>(args.category, { includeOff: false });
   const wanted = args.questions ? new Set(args.questions) : null;
   const questions = config.questions.filter((q) => !wanted || wanted.has(q.id));
   if (wanted && questions.length !== wanted.size) throw new Error("--questions contains unknown question IDs");
@@ -366,7 +367,7 @@ async function main() {
     finished_at: null,
     runner: "gemini-cli",
     git_sha: gitSha(),
-    category_hash: sha256(fs.readFileSync(categoryPath)),
+    category_hash: sha256(fs.readFileSync(categoryPath) + fingerprint),
     config_hash: configHash,
     config_json: JSON.stringify(runConfig),
     task_set: null,

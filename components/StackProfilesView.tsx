@@ -5,7 +5,7 @@ import { Fragment, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { TableContainer, THead, TBody, TR, TH, TD } from "@/components/Table";
 import { pct } from "@/lib/format";
-import type { ProfileCell, ProfileRow, StackProfileMetrics } from "@/lib/profileMetrics";
+import { modelKey, type ProfileCell, type ProfileRow, type StackProfileMetrics } from "@/lib/profileMetrics";
 import { groupProfiles, type GroupBy, type GroupRates, type GroupRow, type PooledCell } from "@/lib/profileGroups";
 import type { ProfileCloud, ProfileOs } from "@/lib/stackProfiles";
 
@@ -144,25 +144,49 @@ export default function StackProfilesView({
   const [measure, setMeasure] = useState<Measure>("installed");
   const [view, setView] = useState<View>("stack");
   const [openId, setOpenId] = useState<string | null>(null);
+  // CM-13: All agents shows every agent side by side; one agent narrows the
+  // table to it, and then to one of its models.
+  const [agentFilter, setAgentFilter] = useState<string>("__all");
+  const [modelFilter, setModelFilter] = useState<string>("__all");
+  const agentModels = agentFilter === "__all" ? [] : (metrics.models?.[agentFilter] ?? []);
+  const chooseAgent = (a: string) => {
+    setAgentFilter(a);
+    setModelFilter("__all");
+  };
   const brand = metrics.brand_name || "your product";
   const infoById = new Map(profiles.map((p) => [p.id, p]));
 
+  const columns =
+    agentFilter === "__all"
+      ? (showPooled ? ["__all"] : []).concat(visibleAgents)
+      : [modelFilter === "__all" ? agentFilter : modelKey(agentFilter, modelFilter)];
+  // A column is "__all", an agent id or a modelKey(agent, model).
+  const profileCell = (col: string, row: ProfileRow) => (col === "__all" ? row.all : (row.by_agent[col] ?? row.by_model?.[col]));
+  const profileBase = (col: string, row?: ProfileRow) =>
+    col === "__all" ? (row ? row.all_baseline : metrics.baseline.all) : (metrics.baseline.by_agent[col] ?? metrics.baseline.by_model?.[col]);
+  const headerLabel = (c: string) => {
+    if (c === "__all") return "All agents";
+    if (c === agentFilter) return `${agentLabels[c] ?? c}, all models`;
+    if (c.startsWith(`${agentFilter}::`)) return `${agentLabels[agentFilter] ?? agentFilter}, ${modelFilter}`;
+    return agentLabels[c] ?? c;
+  };
+
+  // The headline and the order follow the first column: all agents, or the agent and model chosen.
+  const lead = columns[0];
   const rows = metrics.profiles.filter((r) => infoById.has(r.profile_id));
-  const ran = rows.filter((r) => r.all.n_sessions > 0);
-  const profileDiff = (r: ProfileRow) => diff(fromProfile(r.all, measure), baseRate(r.all_baseline, measure));
+  const ran = rows.filter((r) => (profileCell(lead, r)?.n_sessions ?? 0) > 0);
+  const profileDiff = (r: ProfileRow) => diff(fromProfile(profileCell(lead, r), measure), baseRate(profileBase(lead, r), measure));
   const flaggedLosses = ran.filter((r) => {
     const d = profileDiff(r);
     return d !== null && d <= -metrics.flag_points + 1e-9;
   });
 
-  const columns = (showPooled ? ["__all"] : []).concat(visibleAgents);
   // Worst first: where the client loses most against baseline leads the page;
   // rows without a comparable number follow, then those not run.
-  const lead = columns[0];
   const profileSortKey = (r: ProfileRow) => {
-    const cell = lead === "__all" ? r.all : r.by_agent[lead];
+    const cell = profileCell(lead, r);
     if (!cell || cell.n_sessions === 0) return 2;
-    return diff(fromProfile(cell, measure), baseRate(lead === "__all" ? r.all_baseline : metrics.baseline.by_agent[lead], measure)) ?? 1;
+    return profileDiff(r) ?? 1;
   };
   const groupSortKey = (g: GroupRow) => {
     const shown = fromGroup(g.cells[lead], measure);
@@ -177,8 +201,6 @@ export default function StackProfilesView({
           (a, b) => groupSortKey(a) - groupSortKey(b)
         );
 
-  const profileBase = (col: string, row?: ProfileRow) => (col === "__all" ? (row ? row.all_baseline : metrics.baseline.all) : metrics.baseline.by_agent[col]);
-  const headerLabel = (c: string) => (c === "__all" ? "All agents" : (agentLabels[c] ?? c));
 
   return (
     <div className="space-y-4">
@@ -215,6 +237,35 @@ export default function StackProfilesView({
         <Toggle label="Measure" options={MEASURES} value={measure} onChange={setMeasure} />
         <Toggle label="Compare" options={VIEWS} value={view} onChange={setView} />
       </div>
+      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4">
+        <Toggle
+          label="Coding agent"
+          options={[{ id: "__all", label: "All agents" }, ...visibleAgents.map((a) => ({ id: a, label: agentLabels[a] ?? a }))]}
+          value={agentFilter}
+          onChange={chooseAgent}
+        />
+        {agentFilter !== "__all" && (
+          <label className="flex items-center gap-2 text-xs font-medium text-muted">
+            Model
+            <select
+              value={modelFilter}
+              onChange={(e) => setModelFilter(e.target.value)}
+              disabled={agentModels.length === 0}
+              className="rounded-md border border-border bg-surface px-2 py-1 text-xs text-ink disabled:opacity-60"
+            >
+              <option value="__all">All models</option>
+              {agentModels.map((m) => (
+                <option key={m} value={m}>
+                  {m}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+      </div>
+      {agentFilter !== "__all" && !metrics.models && (
+        <p className="text-xs text-caption">Model results appear after the next aggregate run.</p>
+      )}
       <p className="text-xs text-caption">{MEASURES.find((m) => m.id === measure)!.explain(brand)}</p>
 
       <TableContainer>
@@ -268,7 +319,7 @@ export default function StackProfilesView({
                       {columns.map((c) => (
                         <TD key={c} onClick={toggle}>
                           <Cell
-                            shown={fromProfile(c === "__all" ? row.all : row.by_agent[c], measure)}
+                            shown={fromProfile(profileCell(c, row), measure)}
                             base={baseRate(profileBase(c, row), measure)}
                             flagAt={metrics.flag_points}
                             minSessions={metrics.min_sessions}
@@ -282,7 +333,7 @@ export default function StackProfilesView({
                     {open && (
                       <TR>
                         <TD colSpan={columns.length + 2} className="bg-bg/30">
-                          <ProfileDetail info={info} cell={row.all} brand={brand} />
+                          <ProfileDetail info={info} cell={profileCell(lead, row) ?? row.all} brand={brand} />
                         </TD>
                       </TR>
                     )}

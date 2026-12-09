@@ -6,6 +6,7 @@ import { TableContainer, THead, TBody, TR, TH, TD } from "@/components/Table";
 import AgentSqSandboxButtons from "@/components/AgentSqSandboxButtons";
 import { Swords } from "lucide-react";
 import { getVerticals, getQuestions } from "@/lib/queries";
+import { requireFeature } from "@/lib/featureGate";
 
 const STEPS = [
   { title: "Pick a question", body: "Choose any buyer question below, then click Claude or ChatGPT - the prompt is copied and the chat opens in a new tab." },
@@ -19,6 +20,7 @@ export default async function AgentSqSandboxPage({
   searchParams: Promise<{ category?: string; vertical?: string }>;
 }) {
   const { category = DEFAULT_CATEGORY, vertical } = await searchParams;
+  await requireFeature("sandbox", category);
 
   const verticals = await getVerticals(category);
   const questions = await getQuestions(category, vertical);

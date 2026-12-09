@@ -129,8 +129,9 @@ function escapeHtml(value: string): string {
 }
 
 /** The email the requester gets. Their name and company came from a public
- *  form, so they are escaped. */
-export function inviteEmail(input: { fullName: string; username: string; link: string; signInUrl: string }): {
+ *  form, so they are escaped. reset: the same link sent later from the
+ *  Clients page to set a new password (ADM-03). */
+export function inviteEmail(input: { fullName: string; username: string; link: string; signInUrl: string; reset?: boolean }): {
   subject: string;
   html: string;
 } {
@@ -139,10 +140,12 @@ export function inviteEmail(input: { fullName: string; username: string; link: s
     `<a href="${escapeHtml(input.link)}" style="display:inline-block;background:#5d5fef;color:#fff;` +
     `padding:10px 18px;border-radius:6px;text-decoration:none;font-weight:600">Set your password</a>`;
   return {
-    subject: "Your AgentSq access",
+    subject: input.reset ? "Set a new AgentSq password" : "Your AgentSq access",
     html: [
       `<p>Hi ${escapeHtml(firstName)},</p>`,
-      "<p>Your AgentSq workspace is ready. Here are the credentials you sign in with:</p>",
+      input.reset
+        ? "<p>Here is a link to set a new password for your AgentSq workspace. Your username stays the same:</p>"
+        : "<p>Your AgentSq workspace is ready. Here are the credentials you sign in with:</p>",
       `<p style="margin:16px 0">Username: <strong>${escapeHtml(input.username)}</strong><br>Password: the one you choose below</p>`,
       `<p>${button}</p>`,
       `<p style="color:#666">The link works once and expires in ${SET_PASSWORD_LINK_HOURS} hour${SET_PASSWORD_LINK_HOURS === 1 ? "" : "s"}. ` +

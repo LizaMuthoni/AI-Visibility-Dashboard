@@ -12,8 +12,9 @@ import type { AuthRole } from "./auth/types";
 export type RequiredAccess = "admin" | "staff";
 
 const ADMIN_PREFIXES = ["/admin", "/api/admin"];
-/** Pages and APIs the menu already hides from clients (see NAV_ITEMS staffOnly in Sidebar). */
-const STAFF_PREFIXES = ["/activation", "/api/activation", "/approvals"];
+/** Pages and APIs that are never a client's. /approvals isn't here: whether a client
+ *  sees it is their Approvals feature switch (ADM-05), checked on the page itself. */
+const STAFF_PREFIXES = ["/activation", "/api/activation"];
 
 function under(pathname: string, prefix: string): boolean {
   return pathname === prefix || pathname.startsWith(prefix + "/");

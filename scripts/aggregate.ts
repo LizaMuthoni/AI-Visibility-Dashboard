@@ -193,6 +193,7 @@ async function aggregateStackProfiles(slug: string) {
   const toInput = (s: KordiSession, profile: string | null): ProfileSessionInput => ({
     session_id: s.session_id,
     agent: PROFILE_AGENT_ALIASES[s.agent] ?? s.agent,
+    model: s.model,
     question_id: s.question_id,
     answer_summary: s.answer_summary,
     vendors: s.vendors,

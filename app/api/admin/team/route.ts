@@ -3,6 +3,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin, authErrorResponse } from "@/lib/auth/session";
 import { listTeamMembers, createTeamMember } from "@/lib/auth/team";
+import { logAdminChange } from "@/lib/adminAuditLog";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -21,7 +22,7 @@ export async function GET() {
 
 export async function POST(req: NextRequest) {
   try {
-    await requireAdmin();
+    const session = await requireAdmin();
     const body = await req.json().catch(() => null);
     const name = typeof body?.name === "string" ? body.name.trim() : "";
     const email = typeof body?.email === "string" ? body.email.trim() : "";
@@ -30,6 +31,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ ok: false, error: "name and email are required." }, { status: 400 });
     }
     const member = await createTeamMember(name, email, roleTitle);
+    await logAdminChange(session, { action: "team_member.added", targetType: "team_member", target: email, after: { name, roleTitle } });
     return NextResponse.json({ ok: true, member });
   } catch (err) {
     const auth = authErrorResponse(err);
