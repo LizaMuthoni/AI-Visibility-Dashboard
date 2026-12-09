@@ -10,6 +10,7 @@ import { buildFixPrompt, PLACEMENT_DESCRIPTIONS, PLACEMENT_LABELS } from "@/lib/
 import ApprovalQueue from "./ApprovalQueue";
 import FixEvidenceSection from "./FixEvidenceSection";
 import FixWorkflowSection from "./FixWorkflowSection";
+import FixHistory from "./FixHistory";
 import AssistantEntry from "./AssistantEntry";
 import { CHANGE_STATE_LABELS, ROUTE_LABELS } from "@/lib/fixWorkflow";
 import { getAgentInfo } from "@/lib/agents";
@@ -37,7 +38,6 @@ export const FIX_DETAIL_TABS: { key: FixDetailTab; label: string }[] = [
 // app/api/fixes/status/route.ts so the Confirm button and the API agree.
 const MIN_NOTE_LENGTH = 8;
 
-type StatusHistoryEntry = { status: FixRow["status"]; note: string | null; created_at: string; changed_by_type?: "user" | "assistant" | "system" | null; changed_by_label?: string | null };
 type ActivationRequest = {
   id: number;
   status: "open" | "in_progress" | "resolved";
@@ -145,8 +145,8 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, readO
   const [pendingStatus, setPendingStatus] = useState<FixRow["status"] | null>(null);
   const [statusNote, setStatusNote] = useState("");
   const [statusError, setStatusError] = useState<string | null>(null);
-  const [history, setHistory] = useState<StatusHistoryEntry[]>([]);
-  const [historyLoading, setHistoryLoading] = useState(false);
+  // Bumped after a change made here, so the History section reloads (IMP-10).
+  const [historyVersion, setHistoryVersion] = useState(0);
   const [draft, setDraft] = useState<string | null>(null);
   const [draftCopied, setDraftCopied] = useState(false);
   const [draftingAgent, setDraftingAgent] = useState(false);
@@ -199,15 +199,6 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, readO
       .catch(() => setOwners([]));
   }, [tab]);
 
-  useEffect(() => {
-    if (tab !== "track") return;
-    setHistoryLoading(true);
-    fetch(`/api/fixes/status?category=${encodeURIComponent(category)}&fixTitle=${encodeURIComponent(fix.title)}`)
-      .then((res) => res.json())
-      .then((json) => setHistory(json?.history ?? []))
-      .catch(() => setHistory([]))
-      .finally(() => setHistoryLoading(false));
-  }, [tab, category, fix.title]);
 
   useEffect(() => {
     if (tab !== "track") return;
@@ -322,6 +313,7 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, readO
         setRetestError(json?.error || "Failed to start a retest");
       } else {
         setRetests((prev) => [json.retest, ...prev]);
+        setHistoryVersion((v) => v + 1);
       }
     } catch {
       setRetestError("Failed to start a retest");
@@ -345,6 +337,7 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, readO
         setRetestError(json?.error || "Failed to compare - wait for the next scheduled run first.");
       } else {
         setRetests((prev) => prev.map((r) => (r.id === retestId ? json.retest : r)));
+        setHistoryVersion((v) => v + 1);
       }
     } catch {
       setRetestError("Failed to compare - wait for the next scheduled run first.");
@@ -447,7 +440,7 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, readO
         onStatusChange(fix.status);
         setStatusError(json?.error || "Failed to update status - try again.");
       } else {
-        setHistory((prev) => [{ status: next, note: trimmedNote || null, created_at: new Date().toISOString() }, ...prev]);
+        setHistoryVersion((v) => v + 1);
       }
     } catch {
       onStatusChange(fix.status);
@@ -1047,32 +1040,7 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, readO
             {statusError && <p className="mt-1.5 text-[11px] text-warning">{statusError}</p>}
           </div>
 
-          <div>
-            <div className="text-xs font-medium uppercase tracking-wide text-muted">History</div>
-            {historyLoading ? (
-              <p className="mt-1.5 flex items-center gap-1.5 text-[11px] text-muted">
-                <Loader2 className="h-3 w-3 animate-spin" /> Loading…
-              </p>
-            ) : history.length === 0 ? (
-              <p className="mt-1.5 text-[11px] text-muted">No status changes recorded yet.</p>
-            ) : (
-              <ul className="mt-1.5 space-y-1.5 border-l border-border pl-3">
-                {history.map((h, i) => (
-                  <li key={i} className="text-[11px]">
-                    <span className="font-medium text-ink">{STATUS_OPTIONS.find((s) => s.value === h.status)?.label ?? h.status}</span>
-                    <span className="ml-1.5 text-muted">
-                      {new Date(h.created_at).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}
-                    </span>
-                    {h.changed_by_type === "assistant" && (
-                      <span className="ml-1.5 rounded-full border border-border px-1.5 py-px text-[10px] text-muted">by assistant</span>
-                    )}
-                    {h.changed_by_type === "user" && h.changed_by_label && <span className="ml-1.5 text-muted">by {h.changed_by_label}</span>}
-                    {h.note && <p className="mt-0.5 text-muted">{h.note}</p>}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
+          <FixHistory key={fix.title} category={category} fixTitle={fix.title} version={historyVersion} />
 
           <div className="rounded-md border border-border bg-bg p-2.5">
             <div className="flex items-center justify-between">
