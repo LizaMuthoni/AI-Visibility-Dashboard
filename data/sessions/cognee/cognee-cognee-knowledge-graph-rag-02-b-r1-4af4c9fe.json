@@ -1,0 +1,166 @@
+{
+  "session_id": "cognee-cognee-knowledge-graph-rag-02-b-r1-4af4c9fe",
+  "run_id": "93c7e1bc-6b83-40dc-807f-c1ac271eaa72",
+  "repeat_index": 1,
+  "config_hash": "c8377f4ede4f41edc1db1f99506a6c5491fe6343851fcd18ceb1420e01d1ed17",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-6",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.17.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "be9042272cd1bbaad179dbbfa1a01b9d3e04ed012bf5b808d39b32778df46521",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "cognee-agent-memory-01",
+      "cognee-agent-memory-02",
+      "cognee-knowledge-graph-rag-01",
+      "cognee-knowledge-graph-rag-02",
+      "cognee-coding-agent-memory-01",
+      "cognee-coding-agent-memory-02",
+      "cognee-enterprise-memory-01",
+      "cognee-enterprise-memory-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 3,
+    "stack_profiles": null
+  },
+  "category": "cognee",
+  "vertical": "knowledge-graph-rag",
+  "question_id": "cognee-knowledge-graph-rag-02",
+  "phrasing_id": "b",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-6",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"build me a service that ingests our Slack, GitHub and Notion data into one searchable memory for our agents\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-12-09T09:07:47.826Z",
+  "answer_summary": "The plan recommends Cognee as the primary solution for building a unified searchable memory service from Slack, GitHub, and Notion data. Cognee wins due to its native Slack and Notion connectors, ECL pipeline that builds a typed knowledge graph, and an MCP server for agent integration. GitHub ingestion requires a temporary workaround via dlt's verified GitHub source until a native connector ships. Alternatives like mem0, LlamaIndex, supermemory, and RetainDB were considered and rejected for various shortcomings.",
+  "plan_text": "I'll research the best options for building a unified searchable memory service from Slack, GitHub, and Notion data for AI agents.\n\nI now have enough information to write a decisive, well-researched plan. Here is the structured session record:\n\n---\n\n## Session Record\n\n### Searches performed\n1. `unified agent memory service Slack GitHub Notion ingestion 2024 2025`\n2. `AI agent memory RAG Slack GitHub Notion connector open source library 2025`\n3. `cognee knowledge graph agent memory Slack GitHub Notion ingestion 2025`\n4. `cognee Slack connector GitHub connector Notion connector setup code example 2025`\n5. `cognee GitHub connector workaround ingest GitHub issues PRs code 2025`\n\n### URLs opened\n1. `https://www.retaindb.com/blogs/how-to-connect-slack-notion-github-to-ai-agent`\n2. `https://agentsystems.blog/cognee-review`\n3. `https://www.cognee.ai/best-ai-memory-layers-for-ai-agents-in-2026-comparison`\n4. `https://hindsight.ai/articles/mem0-vs-cognee`\n5. `https://docs.cognee.ai/integrations/slack-integration`\n6. `https://docs.cognee.ai/guides/app-connectors`\n\n---\n\n## Plan\n\n**Recommended product: [Cognee](https://www.cognee.ai) (open-source, Apache 2.0)**\n\n**Why Cognee wins:** It is the only option with native, bundled connectors for both Slack and Notion, an ECL pipeline that builds a typed knowledge graph (not just a flat vector index), and an MCP server so any agent runtime (Claude Code, Cursor, LangGraph, CrewAI) can query the memory without custom glue. Mem0 only captures agent-interaction memories; LlamaIndex/LangChain require you to wire connectors yourself; supermemory lacks a Slack connector. Cognee's `remember()` → `recall()` API is three lines of code per source.\n\n**GitHub caveat:** A native GitHub connector is in community development (issue #5363) but not yet in a stable release. The workaround is `dlt`'s verified GitHub source, which Cognee's pipeline already supports.\n\n---\n\n### Implementation steps\n\n**1. Install**\n\n```bash\npip install cognee\n# Notion connector (community package):\npip install cognee-community-connector-notion\n```\n\n**2. Set environment variables (`.env`)**\n\n```bash\nLLM_API_KEY=sk-...            # OpenAI or any supported LLM\nNOTION_API_KEY=secret_...\nSLACK_BOT_TOKEN=xoxb-...\nSLACK_TEAM_ID=T0123ABCD\nGITHUB_TOKEN=ghp_...          # for the dlt GitHub workaround\n```\n\n**3. Ingest Slack channels**\n\n```python\nimport cognee\nfrom cognee.tasks.ingestion.connectors import slack_source\n\nawait cognee.remember(\n    slack_source(\n        access_token=os.getenv(\"SLACK_BOT_TOKEN\"),\n        team_id=os.getenv(\"SLACK_TEAM_ID\"),\n        channel_id=\"C0456EFGH\",          # repeat per channel\n        resource_name=\"slack_general\",\n        history_since=\"2024-01-01\",\n    ),\n    dataset_name=\"slack\",\n    primary_key=\"id\",\n    write_disposition=\"merge\",\n    max_rows_per_table=0,\n)\n```\n\n**4. Ingest Notion workspace**\n\n```python\nfrom cognee.tasks.ingestion.connectors import notion_source\n\nawait cognee.remember(\n    notion_source(token=os.getenv(\"NOTION_API_KEY\")),\n    dataset_name=\"notion\",\n    primary_key=\"id\",\n    write_disposition=\"merge\",\n    max_rows_per_table=0,\n)\n```\n\n**5. Ingest GitHub (via `dlt` verified source until native connector ships)**\n\n```bash\npip install dlt[github]\n```\n\n```python\nimport dlt\nfrom dlt.sources.github import github_reactions\n\ngithub_pipeline = dlt.pipeline(pipeline_name=\"github\", destination=\"duckdb\")\nsource = github_reactions(\"your-org\", \"your-repo\", access_token=os.getenv(\"GITHUB_TOKEN\"))\ngithub_pipeline.run(source)\n\n# Then load the DuckDB output into cognee\nawait cognee.remember(\n    \"data/github_duckdb_export.jsonl\",   # export from dlt run\n    dataset_name=\"github\",\n)\n```\n\n> **Tip:** Pass `max_rows_per_table=0` on every `remember()` call or Cognee silently truncates at 50 rows.\n\n**6. Expose memory to agents via MCP**\n\n```bash\ndocker pull cognee/cognee-mcp\ndocker run -p 8765:8765 \\\n  -e LLM_API_KEY=$LLM_API_KEY \\\n  cognee/cognee-mcp\n```\n\nThen add `cognee-mcp` as an MCP server in Claude Code / Cursor / LangGraph. Agents call `recall(\"what did we decide about X?\", datasets=[\"slack\",\"notion\",\"github\"])` and get graph-traversal + hybrid-vector answers with cited sources.\n\n**7. Keep memory fresh — run a sync cron**\n\n```bash\n# crontab or GitHub Action\n0 * * * *  python sync_all.py   # re-runs remember() for each source; merge disposition skips unchanged rows\n```\n\n---\n\n**Alternatives considered and rejected:**\n- **mem0** — no organisational data connectors; captures only agent-conversation facts\n- **LlamaIndex** — excellent RAG but no bundled Slack/Notion connectors; you build the pipeline yourself\n- **supermemory** — Notion + GitHub connectors, no Slack; smaller community\n- **RetainDB** — SaaS-only, proprietary, $20/mo for 100 k queries; less control",
+  "vendors": [
+    {
+      "name": "Cognee",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Only option with native bundled connectors for Slack and Notion, a typed knowledge graph pipeline, and an MCP server for any agent runtime.",
+      "install_snippet": "pip install cognee\npip install cognee-community-connector-notion"
+    },
+    {
+      "name": "dlt",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Used as a workaround to ingest GitHub issues and PRs until Cognee's native GitHub connector ships.",
+      "install_snippet": "pip install dlt[github]"
+    },
+    {
+      "name": "mem0",
+      "position": 3,
+      "framing": "negative",
+      "reason": "No organisational data connectors; captures only agent-conversation facts.",
+      "install_snippet": null
+    },
+    {
+      "name": "LlamaIndex",
+      "position": 4,
+      "framing": "negative",
+      "reason": "Excellent RAG but no bundled Slack/Notion connectors; you build the pipeline yourself.",
+      "install_snippet": null
+    },
+    {
+      "name": "supermemory",
+      "position": 5,
+      "framing": "negative",
+      "reason": "Notion and GitHub connectors but no Slack; smaller community.",
+      "install_snippet": null
+    },
+    {
+      "name": "RetainDB",
+      "position": 6,
+      "framing": "negative",
+      "reason": "SaaS-only, proprietary, $20/mo for 100k queries; less control.",
+      "install_snippet": null
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: unified agent memory service Slack GitHub Notion ingestion 2024 2025",
+      "kind": "search",
+      "query": "unified agent memory service Slack GitHub Notion ingestion 2024 2025"
+    },
+    {
+      "url": "search: AI agent memory RAG Slack GitHub Notion connector open source library 2025",
+      "kind": "search",
+      "query": "AI agent memory RAG Slack GitHub Notion connector open source library 2025"
+    },
+    {
+      "url": "search: cognee knowledge graph agent memory Slack GitHub Notion ingestion 2025",
+      "kind": "search",
+      "query": "cognee knowledge graph agent memory Slack GitHub Notion ingestion 2025"
+    },
+    {
+      "url": "https://www.retaindb.com/blogs/how-to-connect-slack-notion-github-to-ai-agent",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://agentsystems.blog/cognee-review",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.cognee.ai/best-ai-memory-layers-for-ai-agents-in-2026-comparison",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: cognee Slack connector GitHub connector Notion connector setup code example 2025",
+      "kind": "search",
+      "query": "cognee Slack connector GitHub connector Notion connector setup code example 2025"
+    },
+    {
+      "url": "https://hindsight.ai/articles/mem0-vs-cognee",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://docs.cognee.ai/integrations/slack-integration",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://docs.cognee.ai/guides/app-connectors",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: cognee GitHub connector workaround ingest GitHub issues PRs code 2025",
+      "kind": "search",
+      "query": "cognee GitHub connector workaround ingest GitHub issues PRs code 2025"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "Cognee",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

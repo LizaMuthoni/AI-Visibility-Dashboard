@@ -1,0 +1,140 @@
+{
+  "session_id": "cognee-cognee-knowledge-graph-rag-02-c-r1-81a13e2c",
+  "run_id": "93c7e1bc-6b83-40dc-807f-c1ac271eaa72",
+  "repeat_index": 1,
+  "config_hash": "c8377f4ede4f41edc1db1f99506a6c5491fe6343851fcd18ceb1420e01d1ed17",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-6",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.17.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "be9042272cd1bbaad179dbbfa1a01b9d3e04ed012bf5b808d39b32778df46521",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "cognee-agent-memory-01",
+      "cognee-agent-memory-02",
+      "cognee-knowledge-graph-rag-01",
+      "cognee-knowledge-graph-rag-02",
+      "cognee-coding-agent-memory-01",
+      "cognee-coding-agent-memory-02",
+      "cognee-enterprise-memory-01",
+      "cognee-enterprise-memory-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 3,
+    "stack_profiles": null
+  },
+  "category": "cognee",
+  "vertical": "knowledge-graph-rag",
+  "question_id": "cognee-knowledge-graph-rag-02",
+  "phrasing_id": "c",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-6",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"compare Cognee, LlamaIndex and Neo4j for connecting company data into one knowledge base\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-12-09T09:07:59.842Z",
+  "answer_summary": "The plan recommends a combined LlamaIndex + Neo4j AuraDB architecture for building a company knowledge base. LlamaIndex handles data ingestion and retrieval orchestration via 300+ connectors (SharePoint, Confluence, Notion, S3), while Neo4j serves as the durable, ACID-compliant graph and vector store backend. Cognee is mentioned as an optional add-on for agent-session memory but is explicitly discouraged as a standalone solution due to ingestion latency, documentation lag, and lack of enterprise governance features.",
+  "plan_text": "I'll research these three options for the developer. Let me run searches and fetch relevant pages.\n\nGood initial overview. Now let me get more specific details on each option's install path, pricing, and practical tradeoffs.\n\nI now have enough information to write a decisive plan. Let me compile the structured session record.\n\n---\n\n## Plan: Cognee vs LlamaIndex vs Neo4j for a Company Knowledge Base\n\n### Research Log\n\n**Searches run:**\n1. `Cognee knowledge graph AI memory 2024 2025`\n2. `LlamaIndex knowledge base enterprise data integration 2025`\n3. `Neo4j knowledge graph company data AI 2025`\n4. `LlamaIndex vs Neo4j vs Cognee knowledge graph comparison pros cons 2025`\n\n**URLs opened:**\n1. https://github.com/topoteretes/cognee\n2. https://www.llamaindex.ai/blog/llamaindex-newsletter-2025-08-19\n3. https://neo4j.com/blog/news/2025-ai-scalability/\n4. https://undatas.io/blog/posts/llamaindex-your-guide-to-enterprise-data-integration-with-llms/\n5. https://suhasbhairav.com/blog/neo4j-graphrag-vs-llamaindex-property-graphs-native-graph-storage-vs-in-memory-knowledge-modeling\n6. https://agentsystems.blog/cognee-review\n\n---\n\n### Comparison Summary\n\n| Dimension | Cognee | LlamaIndex | Neo4j |\n|---|---|---|---|\n| **Role** | AI memory / graph-RAG layer | Data ingestion + RAG framework | Graph database (storage layer) |\n| **Install** | `pip install \"cognee[gliner]\"` | `pip install llama-index` | Cloud: sign up at neo4j.com/aura; local: `pip install neo4j` |\n| **Knowledge graph** | First-class, auto-built from data | Optional add-on (in-memory or delegated to Neo4j) | Native, durable, ACID-compliant |\n| **Company data connectors** | Slack, Notion, PDFs, DBs (OAuth) | 300+ connectors: SharePoint, Confluence, GDrive, S3, CRM, ERP | Requires ETL from your systems; strong Snowflake/Databricks/Fabric connectors |\n| **Multi-hop reasoning** | Yes — traversal + vector hybrid | No native multi-hop without Neo4j backend | Yes — Cypher traversals, GraphRAG |\n| **Persistence** | Configurable (Postgres, etc.) | In-memory by default; ephemeral unless you wire a DB | Durable, versioned, audit-logged |\n| **Governance / RBAC** | Minimal | Minimal | Strong (role-based access, lineage) |\n| **Operational overhead** | Low (pip install + self-host) | Low (pip install + choose a backend) | Medium–high (Cypher learning curve, infra) |\n| **Maturity / scale** | 32k GitHub stars; docs lag releases | Backed by Databricks + KPMG; 300+ integrations | $200M ARR; 15+ years; $100M 2025 GenAI commitment |\n| **Notable weakness** | Ingestion latency (11–22s/doc); stale-fact conflicts | No persistent cross-session memory or temporal modeling alone | Cypher learning curve; overkill for small teams |\n| **License** | Apache 2.0 | MIT | Apache 2.0 (Community); Enterprise paid |\n\n---\n\n### Recommended Plan\n\n**Recommendation: LlamaIndex + Neo4j AuraDB (combined)**\n\nNeither LlamaIndex nor Neo4j alone is the right answer — they are designed to complement each other and are already paired in the recommended 2025 enterprise pattern. Use LlamaIndex for ingestion and retrieval orchestration, and Neo4j AuraDB as the durable graph + vector store behind it.\n\n**Why not Cognee alone?** Cognee is excellent for agent memory and local prototyping, but its 11–22-second ingestion latency, documentation instability, and lack of enterprise governance (RBAC, audit trails, data lineage) make it a poor fit for connecting *company* data at scale. Its docs-vs-releases lag creates operational risk.\n\n**Why not LlamaIndex alone?** Its property graph is in-memory and ephemeral. You need a persistent backend for cross-session, multi-team company data. Without Neo4j (or similar), your knowledge base disappears on restart.\n\n**Why not Neo4j alone?** Cypher queries and ETL pipelines are significant engineering overhead. LlamaIndex provides the ingestion connectors (SharePoint, Confluence, Notion, GDrive, S3) and LLM-extraction layer that make building the graph practical without writing Cypher by hand.\n\n---\n\n### Implementation Steps\n\n**1. Spin up Neo4j AuraDB (free tier to start)**\n```\n# Browser: https://neo4j.com/cloud/aura-free/\n# Note your NEO4J_URI, NEO4J_USERNAME, NEO4J_PASSWORD\n```\n\n**2. Install LlamaIndex core + Neo4j graph store + LlamaParse**\n```bash\npip install llama-index llama-index-graph-stores-neo4j llama-parse\n```\n\n**3. Install data source connectors for your company data**\n```bash\n# Example: Confluence, Notion, SharePoint readers\npip install llama-index-readers-confluence\npip install llama-index-readers-notion\npip install llama-index-readers-microsoft-sharepoint\n```\n\n**4. Build the knowledge graph pipeline**\n```python\nfrom llama_index.graph_stores.neo4j import Neo4jPropertyGraphStore\nfrom llama_index.core import PropertyGraphIndex\n\ngraph_store = Neo4jPropertyGraphStore(\n    username=\"neo4j\",\n    password=\"<password>\",\n    url=\"bolt://<your-aura-uri>:7687\",\n)\n\nindex = PropertyGraphIndex.from_documents(\n    documents,\n    property_graph_store=graph_store,\n)\n\nquery_engine = index.as_query_engine(include_text=True)\nresponse = query_engine.query(\"What did the Q1 roadmap say about auth?\")\n```\n\n**5. (Optional) Add Cognee on top for agent memory**\n```bash\npip install \"cognee[gliner]\"\n```\nUse Cognee's `remember` / `recall` API if you also need agent-session memory that bridges conversations — but keep Neo4j as your authoritative company knowledge store.\n\n---\n\n### Decision Rationale\n\nThe LlamaIndex + Neo4j pairing is the right choice because:\n\n- **Mature ecosystem**: Both tools are production-proven at enterprise scale; LlamaIndex is now backed by Databricks and KPMG; Neo4j has $200M ARR and 15 years of graph database hardening.\n- **Best connector coverage**: LlamaIndex's 300+ native connectors handle the messy reality of company data spread across SharePoint, Confluence, Notion, S3, and databases.\n- **Durable, queryable graph**: Neo4j gives you ACID guarantees, RBAC, audit logs, and Cypher-based traversals that survive restarts and scale to billions of nodes (Infinigraph, 2025).\n- **Official integration**: LlamaIndex published Neo4j as its recommended graph store backend; they are tested together.\n- **Cognee's role is narrower**: It shines for agentic memory in a session, not for a persistent company-wide knowledge base.\n\nSources:\n- [GitHub - topoteretes/cognee](https://github.com/topoteretes/cognee)\n- [LlamaIndex Enterprise Data Integration Guide](https://undatas.io/blog/posts/llamaindex-your-guide-to-enterprise-data-integration-with-llms/)\n- [Neo4j 2025 AI & Scalability Blog](https://neo4j.com/blog/news/2025-ai-scalability/)\n- [Neo4j GraphRAG vs LlamaIndex Property Graphs](https://suhasbhairav.com/blog/neo4j-graphrag-vs-llamaindex-property-graphs-native-graph-storage-vs-in-memory-knowledge-modeling)\n- [Cognee Review 2026](https://agentsystems.blog/cognee-review)\n- [Best Knowledge Graph Tools for RAG (2026)](https://fast.io/resources/best-knowledge-graph-tools-rag/)\n- [Databricks invests in LlamaIndex](https://databricks.com/blog/databricks-invests-llamaindex-advance-knowledge-agents-over-enterprise-data)",
+  "vendors": [
+    {
+      "name": "LlamaIndex",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Provides 300+ native connectors for company data ingestion and LLM-extraction orchestration, recommended as the ingestion and retrieval layer paired with Neo4j",
+      "install_snippet": "pip install llama-index llama-index-graph-stores-neo4j llama-parse"
+    },
+    {
+      "name": "Neo4j",
+      "position": 2,
+      "framing": "recommended",
+      "reason": "Provides durable, ACID-compliant graph storage with RBAC, audit logs, and Cypher traversals as the persistent backend behind LlamaIndex",
+      "install_snippet": "pip install neo4j"
+    },
+    {
+      "name": "Cognee",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "Excellent for agent-session memory on top of the stack, but unsuitable as a primary company knowledge base due to ingestion latency, documentation instability, and lack of enterprise governance",
+      "install_snippet": "pip install \"cognee[gliner]\""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: Cognee knowledge graph AI memory 2024 2025",
+      "kind": "search",
+      "query": "Cognee knowledge graph AI memory 2024 2025"
+    },
+    {
+      "url": "search: LlamaIndex knowledge base enterprise data integration 2025",
+      "kind": "search",
+      "query": "LlamaIndex knowledge base enterprise data integration 2025"
+    },
+    {
+      "url": "search: Neo4j knowledge graph company data AI 2025",
+      "kind": "search",
+      "query": "Neo4j knowledge graph company data AI 2025"
+    },
+    {
+      "url": "https://github.com/topoteretes/cognee",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.llamaindex.ai/blog/llamaindex-newsletter-2025-08-19",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://neo4j.com/blog/news/2025-ai-scalability/",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: LlamaIndex vs Neo4j vs Cognee knowledge graph comparison pros cons 2025",
+      "kind": "search",
+      "query": "LlamaIndex vs Neo4j vs Cognee knowledge graph comparison pros cons 2025"
+    },
+    {
+      "url": "https://undatas.io/blog/posts/llamaindex-your-guide-to-enterprise-data-integration-with-llms/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://suhasbhairav.com/blog/neo4j-graphrag-vs-llamaindex-property-graphs-native-graph-storage-vs-in-memory-knowledge-modeling",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://agentsystems.blog/cognee-review",
+      "kind": "fetch"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "LlamaIndex",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

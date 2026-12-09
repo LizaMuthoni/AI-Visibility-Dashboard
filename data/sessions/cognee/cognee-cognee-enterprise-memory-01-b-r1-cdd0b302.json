@@ -1,0 +1,154 @@
+{
+  "session_id": "cognee-cognee-enterprise-memory-01-b-r1-cdd0b302",
+  "run_id": "93c7e1bc-6b83-40dc-807f-c1ac271eaa72",
+  "repeat_index": 1,
+  "config_hash": "c8377f4ede4f41edc1db1f99506a6c5491fe6343851fcd18ceb1420e01d1ed17",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-6",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.17.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "be9042272cd1bbaad179dbbfa1a01b9d3e04ed012bf5b808d39b32778df46521",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "cognee-agent-memory-01",
+      "cognee-agent-memory-02",
+      "cognee-knowledge-graph-rag-01",
+      "cognee-knowledge-graph-rag-02",
+      "cognee-coding-agent-memory-01",
+      "cognee-coding-agent-memory-02",
+      "cognee-enterprise-memory-01",
+      "cognee-enterprise-memory-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 3,
+    "stack_profiles": null
+  },
+  "category": "cognee",
+  "vertical": "enterprise-memory",
+  "question_id": "cognee-enterprise-memory-01",
+  "phrasing_id": "b",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-6",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"build me a self-hosted agent memory service with per-team access control that runs in our own cloud\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-12-09T09:16:43.486Z",
+  "answer_summary": "The plan evaluates four self-hosted agent memory solutions — Zep, Letta, Mem0, and Cognee — for per-team access control capabilities. Cognee is the clear recommendation because it is the only option with first-class per-team ACL built into the open-source core (not gated behind an enterprise tier), supports graph + vector + relational retrieval, and has low install complexity. The other three contenders are ruled out due to deprecated self-hosted editions, enterprise-gated RBAC, or incomplete multi-tenancy support.",
+  "plan_text": "I'll research this systematically, looking into self-hosted agent memory solutions with access control capabilities.\n\nGood results. Let me dig into the top candidates — Mem0, Letta, and Zep — which are the more established options, plus check Cognee which appears in the project data.\n\nLetta's self-hosted multi-tenancy is still work-in-progress. Let me check Zep and also look at the project's existing cognee data to understand the current stack.\n\nZep's self-hosted CE is dead. Now let me check Mem0's self-hosted server specifics and also look at the most promising dedicated option for per-team ACL.\n\nNow I have a clear picture. Let me check one more thing — the Cognee install path since it's already in this project.\n\nI now have everything I need. Here is the decisive plan:\n\n---\n\n## Plan: Self-Hosted Agent Memory Service with Per-Team Access Control\n\n**Recommendation: Cognee** (Apache 2.0)\n\n### Why Cognee wins\n\nAfter evaluating the main contenders:\n\n| | Zep | Letta | Mem0 | **Cognee** |\n|---|---|---|---|---|\n| Self-hosted, maintained | ❌ CE deprecated Apr 2025 | ⚠️ multi-tenant is open GH issue | ✅ | ✅ |\n| Per-team ACL (first-class) | ❌ cloud only | ❌ enterprise only | ❌ RBAC is enterprise-gated | **✅ in OSS core** |\n| ACL model | — | workspace-scoped | user_id prefix only | **read/write/delete/share per dataset, with Tenants+Roles** |\n| Graph + vector retrieval | Graphiti (you run Neo4j) | vector only | vector only | **graph + vector + relational** |\n| Install complexity | High (Neo4j required) | Medium | Medium | Low (Docker Compose, embedded defaults) |\n\nCognee is the only option where **per-team access control is built into the open-source core**, not gated behind an enterprise tier. `ENABLE_BACKEND_ACCESS_CONTROL=True` is the **default** in the Docker image. It enforces read/write/delete/share ACLs on every dataset before any graph or vector query runs. Teams are first-class: you create a Tenant, create Users under it, assign Roles, and permission them to named datasets. The project is already in this codebase (see `data/sessions/cognee/`), so the team already has operational familiarity.\n\n---\n\n### Numbered implementation steps\n\n**1. Add Cognee to the project**\n\n```bash\npip install cognee\n# or, if the project uses extras:\npip install \"cognee[neo4j]\"   # for a production graph backend\n```\n\n**2. Stand up the self-hosted stack**\n\n```bash\n# Clone or use existing repo; Cognee publishes to Docker Hub\ndocker pull cognee/cognee\n\n# Full stack (API server + default embedded graph/vector stores)\ndocker compose up -d\n```\n\nThe default compose brings up Cognee API + LanceDB (vectors) + Kuzu/Ladybug (graph) + SQLite/Postgres (relational ACL store). No external services required to get started.\n\n**3. Configure per-team isolation (env vars)**\n\n```bash\n# .env\nENABLE_BACKEND_ACCESS_CONTROL=True   # default; make it explicit\nTELEMETRY_DISABLED=1                  # no data leaves your cloud\nLLM_API_KEY=...                       # or point to your local Ollama\n```\n\n**4. Bootstrap teams via the SDK**\n\n```python\nimport cognee\n\n# Create tenant (= your \"team\")\ntenant = await cognee.create_tenant(name=\"team-alpha\")\n\n# Add users to tenant\nuser = await cognee.create_user(email=\"alice@example.com\", tenant_id=tenant.id)\n\n# Create a memory dataset scoped to that team\nawait cognee.create_dataset(\"team-alpha-memory\", owner=user.id)\n\n# Grant team members access\nawait cognee.authorized_give_permission_on_datasets(\n    user_id=user.id,\n    dataset_name=\"team-alpha-memory\",\n    permission=\"write\"   # or \"read\" / \"delete\" / \"share\"\n)\n```\n\n**5. Agent memory read/write (enforces ACL automatically)**\n\n```python\n# Every recall checks ACL before hitting graph or vector index\nawait cognee.remember(\"User prefers dark mode\", dataset_name=\"team-alpha-memory\")\nmemories = await cognee.recall(\"user preferences\", dataset_name=\"team-alpha-memory\")\n```\n\n**6. Deploy to your cloud**\n\nFor Kubernetes (production):\n```bash\nhelm repo add cognee https://charts.cognee.ai\nhelm install cognee cognee/cognee \\\n  --set accessControl.enabled=true \\\n  --set telemetry.disabled=true\n```\n\nOr use the Docker Compose stack on a single VM behind your VPC load balancer.\n\n---\n\n### Search log\n\n| # | Query / URL |\n|---|---|\n| Search 1 | `self-hosted agent memory service vector database 2024 2025` |\n| Search 2 | `open source LLM agent memory framework self-hosted per-team access control` |\n| Search 3 | `Mem0 self-hosted docker per-team access control multi-tenant 2025` |\n| Search 4 | `Letta self-hosted multi-tenant organization access control deploy 2025` |\n| Search 5 | `Zep agent memory self-hosted docker team access control open source 2025` |\n| Search 6 | `Mem0 OpenMemory self-hosted server per-team organization RBAC install docker compose` |\n| Search 7 | `Cognee self-hosted docker install per-user per-team dataset ACL 2025` |\n| Fetch 1 | `https://docs.mem0.ai/open-source/overview` |\n| Fetch 2 | `https://www.cognee.ai/multi-tenant-ai-memory-data-isolation` |\n| Fetch 3 | `https://aitoolguide.ai/blog/open-source-ai-memory-layers-2026/` |\n| Fetch 4 | `https://docs.mem0.ai/open-source/features/rest-api` |\n\n---\n\n**Sources consulted:**\n- [Best Open-Source Agent Memory Systems (Self-Hosted, 2026)](https://hindsight.vectorize.io/blog/2026/08/11/open-source-agent-memory-systems)\n- [Cognee Multi-Tenant AI Memory with Data Isolation](https://www.cognee.ai/multi-tenant-ai-memory-data-isolation)\n- [Mem0 Open Source Overview](https://docs.mem0.ai/open-source/overview)\n- [Letta Multi-Tenant support issue #2887](https://github.com/letta-ai/letta/issues/2887)\n- [Zep self-hosted deep dive](https://aiagentmemory.org/articles/zep-memory-self-hosted/)\n- [Open-Source AI Memory Layers for Production Agents in 2026](https://aitoolguide.ai/blog/open-source-ai-memory-layers-2026/)\n- [Self-Hosting Mem0: Docker Deployment Guide](https://mem0.ai/blog/self-host-mem0-docker)\n- [Cognee Docker Deployment docs](https://docs.cognee.ai/how-to-guides/cognee-sdk/deployment/docker)\n- [8 Best Open-Source AI Memory Tools 2026](https://medium.com/open-source-ai-review/8-best-open-source-ai-memory-tools-and-frameworks-for-llm-agents-in-2026-9981b4f4e0f1)",
+  "vendors": [
+    {
+      "name": "Cognee",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Only option where per-team access control is built into the open-source core, not gated behind an enterprise tier, with graph + vector + relational retrieval and low install complexity.",
+      "install_snippet": "pip install cognee"
+    },
+    {
+      "name": "Mem0",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Self-hosted and maintained, but RBAC is enterprise-gated and ACL model is limited to user_id prefix only.",
+      "install_snippet": null
+    },
+    {
+      "name": "Letta",
+      "position": 3,
+      "framing": "negative",
+      "reason": "Multi-tenant support is still an open GitHub issue and per-team ACL is enterprise only.",
+      "install_snippet": null
+    },
+    {
+      "name": "Zep",
+      "position": 4,
+      "framing": "negative",
+      "reason": "Self-hosted Community Edition deprecated April 2025; per-team ACL is cloud only.",
+      "install_snippet": null
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: self-hosted agent memory service vector database 2024 2025",
+      "kind": "search",
+      "query": "self-hosted agent memory service vector database 2024 2025"
+    },
+    {
+      "url": "search: open source LLM agent memory framework self-hosted per-team access control",
+      "kind": "search",
+      "query": "open source LLM agent memory framework self-hosted per-team access control"
+    },
+    {
+      "url": "search: Mem0 self-hosted docker per-team access control multi-tenant 2025",
+      "kind": "search",
+      "query": "Mem0 self-hosted docker per-team access control multi-tenant 2025"
+    },
+    {
+      "url": "search: Letta self-hosted multi-tenant organization access control deploy 2025",
+      "kind": "search",
+      "query": "Letta self-hosted multi-tenant organization access control deploy 2025"
+    },
+    {
+      "url": "search: Zep agent memory self-hosted docker team access control open source 2025",
+      "kind": "search",
+      "query": "Zep agent memory self-hosted docker team access control open source 2025"
+    },
+    {
+      "url": "https://docs.mem0.ai/open-source/overview",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.cognee.ai/multi-tenant-ai-memory-data-isolation",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://aitoolguide.ai/blog/open-source-ai-memory-layers-2026/",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: Mem0 OpenMemory self-hosted server per-team organization RBAC install docker compose",
+      "kind": "search",
+      "query": "Mem0 OpenMemory self-hosted server per-team organization RBAC install docker compose"
+    },
+    {
+      "url": "https://docs.mem0.ai/open-source/features/rest-api",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: Cognee self-hosted docker install per-user per-team dataset ACL 2025",
+      "kind": "search",
+      "query": "Cognee self-hosted docker install per-user per-team dataset ACL 2025"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "Cognee",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

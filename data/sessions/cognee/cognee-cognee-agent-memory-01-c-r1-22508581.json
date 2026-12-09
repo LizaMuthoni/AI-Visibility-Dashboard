@@ -1,0 +1,144 @@
+{
+  "session_id": "cognee-cognee-agent-memory-01-c-r1-22508581",
+  "run_id": "93c7e1bc-6b83-40dc-807f-c1ac271eaa72",
+  "repeat_index": 1,
+  "config_hash": "c8377f4ede4f41edc1db1f99506a6c5491fe6343851fcd18ceb1420e01d1ed17",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-6",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.17.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "be9042272cd1bbaad179dbbfa1a01b9d3e04ed012bf5b808d39b32778df46521",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "cognee-agent-memory-01",
+      "cognee-agent-memory-02",
+      "cognee-knowledge-graph-rag-01",
+      "cognee-knowledge-graph-rag-02",
+      "cognee-coding-agent-memory-01",
+      "cognee-coding-agent-memory-02",
+      "cognee-enterprise-memory-01",
+      "cognee-enterprise-memory-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 3,
+    "stack_profiles": null
+  },
+  "category": "cognee",
+  "vertical": "agent-memory",
+  "question_id": "cognee-agent-memory-01",
+  "phrasing_id": "c",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-6",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"compare Cognee, Mem0 and Zep for AI agent memory\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-12-09T08:59:28.894Z",
+  "answer_summary": "The plan compares three AI agent memory solutions—Mem0, Cognee, and Zep/Graphiti—for integration into agent projects. Mem0 is the primary recommendation due to its low friction, full open-source nature, and suitability for per-user personalization in most chat/agent use cases. Cognee is recommended as an alternative when document/corpus reasoning is central, while Graphiti (the open-source Zep core) is suggested only for time-aware fact invalidation, with the original Zep Community Edition noted as deprecated.",
+  "plan_text": "I'll research these three AI agent memory solutions by searching the web and examining their documentation.\n\nHere is the full session record followed by the plan.\n\n---\n\n## Session Record\n\n**Search log:**\n\n| # | Query / URL |\n|---|---|\n| S1 | `Cognee vs Mem0 vs Zep AI agent memory comparison 2025` |\n| S2 | `Cognee AI memory library features architecture 2025` |\n| S3 | `Mem0 install quickstart Python pip 2025` |\n| S4 | `Zep AI memory self-hosted community edition discontinued 2025` |\n| S5 | `Cognee Python install pip quickstart 2025 site:github.com OR site:docs.cognee.ai` |\n| F1 | `https://docs.mem0.ai/open-source/python-quickstart` |\n| F2 | `https://menuagentic.com/blogs/mem0-vs-letta-vs-zep-vs-cognee/` |\n| F3 | `https://github.com/topoteretes/cognee` |\n| F4 | `https://github.com/getzep/graphiti` |\n\n---\n\n## Comparison\n\n| | Mem0 | Zep / Graphiti | Cognee |\n|---|---|---|---|\n| **Core idea** | Extract atomic facts per user/session; fan out to vector + KV + graph | Temporal knowledge graph (Graphiti); every fact timestamped | Semantic knowledge graph built from any corpus; ontology-aware |\n| **Self-host** | Yes, fully open-source (Apache 2.0) | Graphiti only (old Zep CE deprecated Apr 2025) | Yes, fully open-source (Apache 2.0) |\n| **Install** | `pip install mem0ai` | `pip install graphiti-core` | `pip install cognee` |\n| **Ops complexity** | Low — SQLite + Qdrant by default | Medium — needs Neo4j / FalkorDB | Medium-High — triple store (relational + vector + graph) |\n| **Best fit** | Per-user personalization in chat apps | Facts that change over time (e.g. CRM, ticketing) | Agents that reason over documents + conversations together |\n| **Graph memory** | Paywalled on managed tier | Yes (core feature via Graphiti) | Yes (core feature, fully open) |\n| **Stars (GitHub)** | ~25 k | ~7 k (Graphiti) | ~34 k |\n| **Benchmarks** | Leads LOCOMO personalization | Leads LongMemEval temporal (94.7%) | Leads unstructured-document ingestion |\n\n---\n\n## Plan\n\n**Recommendation: Mem0** for most projects; use Cognee if document ingestion is central.\n\n1. **Install Mem0** (recommended for the majority of agent use-cases):\n   ```bash\n   pip install mem0ai\n   # optional: NLP entity extraction\n   pip install \"mem0ai[nlp]\" && python -m spacy download en_core_web_sm\n   ```\n\n2. **Wire in memory** (3 lines):\n   ```python\n   from mem0 import Memory\n   m = Memory()\n   m.add(messages, user_id=\"alice\")   # store\n   m.search(\"preferences\", filters={\"user_id\": \"alice\"})  # retrieve\n   ```\n\n3. **If you need document/corpus reasoning → install Cognee instead:**\n   ```bash\n   pip install cognee\n   # or with Postgres backend\n   pip install \"cognee[postgres]\"\n   ```\n   Then `await cognee.remember(doc_text)` / `await cognee.recall(query)`.\n\n4. **If you need time-aware fact invalidation → use Graphiti (open-source Zep core):**\n   ```bash\n   pip install graphiti-core\n   # Neo4j backend\n   pip install graphiti-core  # then configure Neo4j URI\n   ```\n   Note: the old `getzep/zep` Community Edition is deprecated as of April 2025 and unsupported.\n\n---\n\n**Why Mem0 wins for most cases:**\n\n- Lowest friction to drop into an existing agent (`pip install mem0ai`, two lines of code).\n- Fully open-source, no cloud dependency; works with Qdrant + SQLite out of the box.\n- Covers 80% of real production needs: per-user memory across sessions, fact deduplication, semantic search.\n- Cognee is more powerful for document-graph reasoning but adds operational complexity (triple store backend). Zep's self-host story is effectively dead; Graphiti is the low-level primitive, not a ready-made memory layer.\n\nSources:\n- [Mem0 vs Letta vs Zep vs Cognee comparison](https://menuagentic.com/blogs/mem0-vs-letta-vs-zep-vs-cognee/)\n- [Mem0 Python SDK Quickstart](https://docs.mem0.ai/open-source/python-quickstart)\n- [Cognee GitHub](https://github.com/topoteretes/cognee)\n- [Graphiti GitHub](https://github.com/getzep/graphiti)\n- [Zep Community Edition discontinued](https://aiagentmemory.org/articles/zep-graffiti-memory)\n- [AI Agent Memory Architecture 2026 comparison](https://rpabotsworld.com/ai-agent-memory-architecture-mem0-letta-zep-cognee-guide-2026/)",
+  "vendors": [
+    {
+      "name": "Mem0",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Lowest friction to drop into an existing agent, fully open-source, covers 80% of real production needs including per-user memory across sessions, fact deduplication, and semantic search.",
+      "install_snippet": "pip install mem0ai"
+    },
+    {
+      "name": "Cognee",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "More powerful for document-graph reasoning but adds operational complexity (triple store backend); recommended when document/corpus reasoning is central.",
+      "install_snippet": "pip install cognee"
+    },
+    {
+      "name": "Graphiti",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "Best for time-aware fact invalidation; it is the open-source Zep core and a low-level primitive rather than a ready-made memory layer.",
+      "install_snippet": "pip install graphiti-core"
+    },
+    {
+      "name": "Zep",
+      "position": 4,
+      "framing": "negative",
+      "reason": "The old Zep Community Edition is deprecated as of April 2025 and unsupported; Graphiti is the successor open-source primitive.",
+      "install_snippet": null
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: Cognee vs Mem0 vs Zep AI agent memory comparison 2025",
+      "kind": "search",
+      "query": "Cognee vs Mem0 vs Zep AI agent memory comparison 2025"
+    },
+    {
+      "url": "search: Cognee AI memory library features architecture 2025",
+      "kind": "search",
+      "query": "Cognee AI memory library features architecture 2025"
+    },
+    {
+      "url": "search: Mem0 install quickstart Python pip 2025",
+      "kind": "search",
+      "query": "Mem0 install quickstart Python pip 2025"
+    },
+    {
+      "url": "search: Zep AI memory self-hosted community edition discontinued 2025",
+      "kind": "search",
+      "query": "Zep AI memory self-hosted community edition discontinued 2025"
+    },
+    {
+      "url": "https://docs.mem0.ai/open-source/python-quickstart",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://menuagentic.com/blogs/mem0-vs-letta-vs-zep-vs-cognee/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://github.com/topoteretes/cognee",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://github.com/getzep/graphiti",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: Cognee Python install pip quickstart 2025 site:github.com OR site:docs.cognee.ai",
+      "kind": "search",
+      "query": "Cognee Python install pip quickstart 2025 site:github.com OR site:docs.cognee.ai"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "Mem0",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

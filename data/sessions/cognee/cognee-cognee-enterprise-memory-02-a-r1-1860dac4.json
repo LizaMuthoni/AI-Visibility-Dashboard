@@ -1,0 +1,169 @@
+{
+  "session_id": "cognee-cognee-enterprise-memory-02-a-r1-1860dac4",
+  "run_id": "93c7e1bc-6b83-40dc-807f-c1ac271eaa72",
+  "repeat_index": 1,
+  "config_hash": "c8377f4ede4f41edc1db1f99506a6c5491fe6343851fcd18ceb1420e01d1ed17",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-6",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.17.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "be9042272cd1bbaad179dbbfa1a01b9d3e04ed012bf5b808d39b32778df46521",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "cognee-agent-memory-01",
+      "cognee-agent-memory-02",
+      "cognee-knowledge-graph-rag-01",
+      "cognee-knowledge-graph-rag-02",
+      "cognee-coding-agent-memory-01",
+      "cognee-coding-agent-memory-02",
+      "cognee-enterprise-memory-01",
+      "cognee-enterprise-memory-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 3,
+    "stack_profiles": null
+  },
+  "category": "cognee",
+  "vertical": "enterprise-memory",
+  "question_id": "cognee-enterprise-memory-02",
+  "phrasing_id": "a",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-6",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"best way to give AI agents our domain rules and ontology instead of letting them guess\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-12-09T09:17:56.169Z",
+  "answer_summary": "The plan recommends cognee as the single best Python library for giving AI agents domain rules and ontology, because it natively combines OWL/RDF ontology ingestion, knowledge graph storage, and agent-ready retrieval in one package. Alternatives like Neo4j+LangChain GraphRAG, AWS Context Ontology Accelerator, Atlan, and bare Pydantic schemas are dismissed for being incomplete, cloud-locked, or requiring custom assembly. The plan provides a full implementation walkthrough including install commands, ontology authoring, ingestion, and agent querying.",
+  "plan_text": "I'll research this question about giving AI agents domain rules and ontology. Let me search for the current best practices.\n\nHere is the plan.\n\n---\n\n## Plan: Give AI Agents Your Domain Rules and Ontology\n\n**Decision: Use [cognee](https://github.com/topoteretes/cognee) (`pip install cognee`)**\n\n---\n\n### Why cognee wins\n\nCognee is the only Python library that natively combines all three things you need in one package:\n\n1. **OWL/RDF ontology ingestion** — you hand it your `.owl` file and it aligns all extracted entities to your canonical terms\n2. **Knowledge graph storage** — entities and relationships land in a graph (default: Kuzu, optional: Neo4j), not in flat embedding chunks\n3. **Agent-ready retrieval** — exposes `recall()` for semantic search and ships MCP server support so any MCP-compatible agent (Claude, LangGraph, CrewAI, n8n) can query your domain knowledge without custom glue code\n\nThe alternatives either require you to assemble pieces yourself (Neo4j + LangChain GraphRAG), lock you into a cloud vendor (AWS Context Ontology Accelerator), or only do part of the job (bare Pydantic schemas, Atlan semantic layers).\n\n---\n\n### Implementation steps\n\n**1. Install**\n\n```bash\npip install cognee\n# Optional extras:\npip install \"cognee[neo4j]\"     # if you want Neo4j instead of default Kuzu\npip install \"cognee[postgres]\"  # for Postgres metadata store\n```\n\n**2. Author your domain ontology** in OWL/RDF-XML (`domain.owl`):\n\n```xml\n<owl:Class rdf:about=\"#Order\"/>\n<owl:Class rdf:about=\"#Customer\"/>\n<owl:ObjectProperty rdf:about=\"#placedBy\">\n  <rdfs:domain rdf:resource=\"#Order\"/>\n  <rdfs:range  rdf:resource=\"#Customer\"/>\n</owl:ObjectProperty>\n```\nDefine your entity classes, individuals (canonical names), and relationship properties.\n\n**3. Ingest documents + ontology together**\n\n```python\nimport cognee, asyncio\nfrom cognee.modules.ontology.rdf_xml.RDFLibOntologyResolver import RDFLibOntologyResolver\n\nasync def main():\n    await cognee.add(\"./docs/\")          # your domain docs, specs, rules\n\n    config = {\n        \"ontology_config\": {\n            \"ontology_resolver\": RDFLibOntologyResolver(\"./domain.owl\"),\n            \"ontology_mode\": \"strict\",   # drop entities outside your ontology\n        }\n    }\n    await cognee.cognify(config=config)  # builds knowledge graph, aligned to your OWL\n\nasyncio.run(main())\n```\n\n**4. Agents query the graph**\n\n```python\nresults = await cognee.recall(\"What are the approval rules for high-value orders?\")\n```\n\nOr expose via the built-in MCP server so any agent framework can call it as a tool without code changes.\n\n**5. Update incrementally**\n\nWhen rules change, call `await cognee.forget(dataset=\"rules\")` then re-ingest. The ontology file is the authoritative schema; agents always see the current version.\n\n---\n\n### When to use a lighter approach instead\n\nIf you have no existing OWL ontology and your rules fit in a few hundred lines, skip step 2–3 and define a **Pydantic `DataPoint` schema** as the `graph_model` argument to `cognify()`. Cognee will enforce that schema without requiring RDF. Promote to a full `.owl` file once multiple teams start arguing about term definitions.\n\n---\n\n### Session log\n\n| # | Action | Query / URL |\n|---|--------|-------------|\n| 1 | WebSearch | `best way to give AI agents domain rules ontology structured knowledge 2025` |\n| 2 | WebSearch | `knowledge graph ontology AI agents RAG vs structured context 2025` |\n| 3 | WebSearch | `cognee knowledge graph agent memory ontology npm python install 2025` |\n| 4 | WebSearch | `OWL ontology MCP server AI agent domain rules inject context 2025` |\n| 5 | WebSearch | `cognee custom ontology domain rules \"ontology\" API how to define 2025` |\n| 6 | WebFetch | `https://aws.github.io/context-ontology-accelerator/` |\n| 7 | WebFetch | `https://atlan.com/know/ai-agent/ontology/ontology-vs-rag/` |\n| 8 | WebFetch | `https://enterprise-knowledge.com/ontology-and-knowledge-graph-in-the-age-of-ai-and-agents/` |\n| 9 | WebFetch | `https://docs.cognee.ai/guides/ontology-support` |\n| 10 | WebFetch | `https://www.cognee.ai/custom-ontology-rag-retrieval` |",
+  "vendors": [
+    {
+      "name": "cognee",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Only Python library that natively combines OWL/RDF ontology ingestion, knowledge graph storage, and agent-ready retrieval with MCP server support in one package.",
+      "install_snippet": "pip install cognee"
+    },
+    {
+      "name": "Neo4j",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Requires assembling pieces yourself when combined with LangChain GraphRAG.",
+      "install_snippet": "pip install \"cognee[neo4j]\""
+    },
+    {
+      "name": "LangChain GraphRAG",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "Requires you to assemble pieces yourself alongside Neo4j.",
+      "install_snippet": null
+    },
+    {
+      "name": "AWS Context Ontology Accelerator",
+      "position": 4,
+      "framing": "negative",
+      "reason": "Locks you into a cloud vendor.",
+      "install_snippet": null
+    },
+    {
+      "name": "Pydantic",
+      "position": 5,
+      "framing": "mentioned",
+      "reason": "Only does part of the job; suitable for simpler cases with no existing OWL ontology and rules fitting in a few hundred lines.",
+      "install_snippet": null
+    },
+    {
+      "name": "Atlan",
+      "position": 6,
+      "framing": "negative",
+      "reason": "Only does part of the job (semantic layers only).",
+      "install_snippet": null
+    },
+    {
+      "name": "Kuzu",
+      "position": 7,
+      "framing": "mentioned",
+      "reason": "Default graph storage backend used by cognee.",
+      "install_snippet": null
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: best way to give AI agents domain rules ontology structured knowledge 2025",
+      "kind": "search",
+      "query": "best way to give AI agents domain rules ontology structured knowledge 2025"
+    },
+    {
+      "url": "search: knowledge graph ontology AI agents RAG vs structured context 2025",
+      "kind": "search",
+      "query": "knowledge graph ontology AI agents RAG vs structured context 2025"
+    },
+    {
+      "url": "search: cognee knowledge graph agent memory ontology npm python install 2025",
+      "kind": "search",
+      "query": "cognee knowledge graph agent memory ontology npm python install 2025"
+    },
+    {
+      "url": "search: OWL ontology MCP server AI agent domain rules inject context 2025",
+      "kind": "search",
+      "query": "OWL ontology MCP server AI agent domain rules inject context 2025"
+    },
+    {
+      "url": "https://aws.github.io/context-ontology-accelerator/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://atlan.com/know/ai-agent/ontology/ontology-vs-rag/",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: cognee custom ontology domain rules \"ontology\" API how to define 2025",
+      "kind": "search",
+      "query": "cognee custom ontology domain rules \"ontology\" API how to define 2025"
+    },
+    {
+      "url": "https://enterprise-knowledge.com/ontology-and-knowledge-graph-in-the-age-of-ai-and-agents/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://docs.cognee.ai/guides/ontology-support",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.cognee.ai/custom-ontology-rag-retrieval",
+      "kind": "fetch"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "cognee",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

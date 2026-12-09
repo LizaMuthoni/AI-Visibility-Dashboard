@@ -1,0 +1,124 @@
+{
+  "session_id": "cognee-cognee-coding-agent-memory-01-c-r1-3bf56a9c",
+  "run_id": "93c7e1bc-6b83-40dc-807f-c1ac271eaa72",
+  "repeat_index": 1,
+  "config_hash": "c8377f4ede4f41edc1db1f99506a6c5491fe6343851fcd18ceb1420e01d1ed17",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-6",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.17.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "be9042272cd1bbaad179dbbfa1a01b9d3e04ed012bf5b808d39b32778df46521",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "cognee-agent-memory-01",
+      "cognee-agent-memory-02",
+      "cognee-knowledge-graph-rag-01",
+      "cognee-knowledge-graph-rag-02",
+      "cognee-coding-agent-memory-01",
+      "cognee-coding-agent-memory-02",
+      "cognee-enterprise-memory-01",
+      "cognee-enterprise-memory-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 3,
+    "stack_profiles": null
+  },
+  "category": "cognee",
+  "vertical": "coding-agent-memory",
+  "question_id": "cognee-coding-agent-memory-01",
+  "phrasing_id": "c",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-6",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"compare Cognee and Supermemory for coding agent memory\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-12-09T09:11:36.449Z",
+  "answer_summary": "The plan compares Cognee and Supermemory as memory layers for coding agents. Supermemory is recommended for most workflows due to its purpose-built coding-agent integrations, automatic repo indexing via `/supermemory-init`, strong independent benchmark scores on SWE-ContextBench, and low-friction installation. Cognee is positioned as the alternative for teams requiring fully open-source, air-gapped, graph-native memory with custom ontology support, though it lacks a built-in session recorder.",
+  "plan_text": "I'll research Cognee and Supermemory for coding agent memory use cases, then produce a decisive plan.\n\nI now have enough to produce a decisive plan. Here is the structured session record:\n\n---\n\n## Session Record\n\n**Developer request:** Compare Cognee and Supermemory for coding agent memory\n\n### Search log\n\n| # | Query |\n|---|---|\n| 1 | `Cognee AI memory library coding agent 2024 2025` |\n| 2 | `Supermemory AI coding agent memory 2024 2025` |\n| 3 | `Cognee vs Supermemory coding agent comparison self-hosted open source` |\n\n### URL log\n\n| # | URL |\n|---|---|\n| 1 | https://www.cognee.ai/memory-agent-for-ai-coding-tools |\n| 2 | https://supermemory.ai/coding-agents/ |\n| 3 | https://www.cognee.ai/best-ai-memory-layers-for-ai-agents-in-2026-comparison |\n| 4 | https://supermemory.ai/blog/memory-bottleneck-large-repo-coding-agents/ |\n| 5 | https://atlan.com/know/best-ai-agent-memory-frameworks-2026/ |\n\n---\n\n## Comparison\n\n| | Cognee | Supermemory |\n|---|---|---|\n| **License** | Apache 2.0 (fully open source) | Core closed; local binary free, full self-host = Enterprise |\n| **Architecture** | Knowledge graph + vector + relational hybrid | Memory API (cloud + OSS shell) |\n| **Install** | `pip install cognee` | Plugin: `/plugin marketplace add supermemoryai/claude-supermemory` or `npx supermemory local` |\n| **MCP** | Yes (stdio, HTTP, SSE) | Yes |\n| **Coding-agent plugins** | Claude Code, Cursor, Cline, Codex, Gemini | Claude Code, Cursor, Codex, OpenCode, Windsurf |\n| **Coding-session recorder** | Not built-in — you wire up capture | Auto-captures on `/supermemory-init` |\n| **Benchmarks** | 0.93 retrieval correctness (internal); 1M+ pipelines/mo across 70+ companies | 55.95% FAIL_TO_PASS on SWE-ContextBench (independent, Feb 2026); 81% QA accuracy vs 69% markdown baseline; 64% cost reduction |\n| **Self-host** | Fully local — SQLite + LanceDB + KuzuDB, no cloud needed | Local binary (lite licence, source not public); full features require managed API |\n| **Pricing** | Free OSS forever; Cloud $0.10/1M tokens | Free tier ($5 credit); Pro $19/mo |\n| **Data model** | Graph-first (multi-hop reasoning over code, docs, conversations) | Semantic/vector memory with explicit forgetting |\n\n---\n\n## Plan\n\n**Recommendation: Supermemory** — for a coding-agent-first workflow with minimal setup.\n\n**Why:** Supermemory is purpose-built for exactly this use case. Its `/supermemory-init` command auto-crawls your repo (package files, commit history, directory structure, conventions) and writes it into persistent memory without any manual ingestion pipeline. Its independent SWE-ContextBench score (55.95% FAIL_TO_PASS, 30.30% resolution rate) beats published alternatives on coding-specific tasks, and the 81% vs 69% accuracy gain over markdown-based memory at 64% lower cost directly addresses the token-blowup problem in large repos. For Claude Code specifically, it hooks in with one command.\n\nCognee is the right pick if you need fully open-source, air-gapped, graph-native memory — particularly for multi-modal ingestion, custom ontologies, or compliance reasons. Its `codify` pipeline does genuine graph traversal over codebases, and it runs with zero cloud dependency. But it ships no session recorder out of the box, so you must build the capture layer yourself.\n\n### Install steps\n\n**Option A — Supermemory (recommended for most coding-agent workflows)**\n\n```bash\n# Claude Code\n/plugin marketplace add supermemoryai/claude-supermemory\n/plugin install supermemory\n# Then set your API key (from app.supermemory.ai):\nexport SUPERMEMORY_API_KEY=sk-...\n\n# Or self-hosted (local binary):\nnpx supermemory local\n\n# Multi-agent install in one shot:\nnpx supermemory plugin\n```\n\nAfter install, run `/supermemory-init` inside Claude Code to auto-index the project.\n\n**Option B — Cognee (if you need Apache-2.0 self-hosted graph memory)**\n\n```bash\npip install cognee\n```\n\nThen wire up the MCP server in your Claude Code / Cursor MCP config and call:\n\n```python\nimport cognee\nawait cognee.remember(repo_path, content_type=\"code\")  # builds code graph\n```\n\n---\n\n**Sources:**\n- [Cognee - Open-Source Agent Memory Platform](https://www.cognee.ai/)\n- [Memory Agents for AI Developer Coding Tools 2026](https://www.cognee.ai/memory-agent-for-ai-coding-tools)\n- [Memory for Coding Agents: Claude Code, Cursor, Codex](https://supermemory.ai/coding-agents/)\n- [Large-Repo Coding Agent Memory Bottleneck](https://supermemory.ai/blog/memory-bottleneck-large-repo-coding-agents/)\n- [Best AI Agent Memory Frameworks in 2026](https://atlan.com/know/best-ai-agent-memory-frameworks-2026/)\n- [Supermemory Alternatives: 7 Memory APIs & Engines Compared](https://www.cognee.ai/supermemory-alternatives)",
+  "vendors": [
+    {
+      "name": "Supermemory",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Purpose-built for coding-agent workflows with auto repo indexing, strong SWE-ContextBench benchmarks, 64% cost reduction, and one-command Claude Code integration.",
+      "install_snippet": "/plugin marketplace add supermemoryai/claude-supermemory"
+    },
+    {
+      "name": "Cognee",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Right pick if you need fully open-source, air-gapped, graph-native memory with custom ontologies or compliance requirements, but requires building a capture layer manually.",
+      "install_snippet": "pip install cognee"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: Cognee AI memory library coding agent 2024 2025",
+      "kind": "search",
+      "query": "Cognee AI memory library coding agent 2024 2025"
+    },
+    {
+      "url": "search: Supermemory AI coding agent memory 2024 2025",
+      "kind": "search",
+      "query": "Supermemory AI coding agent memory 2024 2025"
+    },
+    {
+      "url": "https://www.cognee.ai/memory-agent-for-ai-coding-tools",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://supermemory.ai/coding-agents/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.cognee.ai/best-ai-memory-layers-for-ai-agents-in-2026-comparison",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://supermemory.ai/blog/memory-bottleneck-large-repo-coding-agents/",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: Cognee vs Supermemory coding agent comparison self-hosted open source",
+      "kind": "search",
+      "query": "Cognee vs Supermemory coding agent comparison self-hosted open source"
+    },
+    {
+      "url": "https://atlan.com/know/best-ai-agent-memory-frameworks-2026/",
+      "kind": "fetch"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "Supermemory",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}
