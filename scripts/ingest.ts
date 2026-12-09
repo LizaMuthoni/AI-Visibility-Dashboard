@@ -492,6 +492,15 @@ function main() {
     process.exit(1);
   }
 
+  // ADM-10: rejected files show on Monitoring, Data quality, with the reason;
+  // a file that ingests cleanly next time clears its issue.
+  import("../lib/dataQualityChecks")
+    .then(({ recordIngestIssues }) => recordIngestIssues(category, result.rejected))
+    .then((fresh) => {
+      if (fresh.length > 0) console.log(`  recorded ${fresh.length} new data quality issue(s) for Monitoring`);
+    })
+    .catch((err) => console.warn(`  couldn't record data quality issues: ${(err as Error).message}`));
+
   import("../lib/syncRawData").then(({ syncCategoryRawDataToSupabase }) =>
     syncCategoryRawDataToSupabase(category)
       .then((r) => {

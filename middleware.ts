@@ -17,10 +17,11 @@ const PUBLIC_API_PREFIXES = ["/api/auth/", "/api/public/"];
 // token (see /api/integrations/vscode/token), the MCP server's token (see
 // /api/integrations/mcp/token), or the scheduled jobs' CRON_SECRET
 // (see /api/alerts/check, /api/notifications/digest and
-// /api/admin/monitoring/connections). The route handler itself validates the
+// /api/admin/monitoring/connections and /api/admin/monitoring/data-quality).
+// The route handler itself validates the
 // token/secret and 401/403s if it's wrong, so letting the request through
 // here doesn't weaken enforcement.
-const BEARER_TOKEN_PATHS = new Set(["/api/context-manager", "/api/alerts/check", "/api/notifications/digest", "/api/admin/monitoring/connections", "/api/mcp"]);
+const BEARER_TOKEN_PATHS = new Set(["/api/context-manager", "/api/alerts/check", "/api/notifications/digest", "/api/admin/monitoring/connections", "/api/admin/monitoring/data-quality", "/api/mcp"]);
 
 function isPublicPath(pathname: string): boolean {
   if (PUBLIC_PAGES.has(pathname)) return true;
