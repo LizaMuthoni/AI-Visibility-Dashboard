@@ -1227,14 +1227,14 @@ export type FixStatusHistoryEntry = {
   changed_by_label: string | null;
 };
 
-export async function getFixStatusHistory(category: string, fixTitle: string): Promise<FixStatusHistoryEntry[]> {
+export async function getFixStatusHistory(category: string, fixTitle: string, limit = 20): Promise<FixStatusHistoryEntry[]> {
   const { data, error } = await supabase
     .from("fix_status_history")
     .select("status, note, created_at, changed_by_type, changed_by_label")
     .eq("category", category)
     .eq("fix_title", fixTitle)
     .order("created_at", { ascending: false })
-    .limit(20);
+    .limit(limit);
   if (error) throw new Error(`Failed to load fix status history: ${error.message}`);
   return (data ?? []) as FixStatusHistoryEntry[];
 }
