@@ -1,0 +1,136 @@
+{
+  "session_id": "cognee-cognee-coding-agent-memory-01-b-r1-4916a681",
+  "run_id": "93c7e1bc-6b83-40dc-807f-c1ac271eaa72",
+  "repeat_index": 1,
+  "config_hash": "c8377f4ede4f41edc1db1f99506a6c5491fe6343851fcd18ceb1420e01d1ed17",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-6",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.17.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "be9042272cd1bbaad179dbbfa1a01b9d3e04ed012bf5b808d39b32778df46521",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "cognee-agent-memory-01",
+      "cognee-agent-memory-02",
+      "cognee-knowledge-graph-rag-01",
+      "cognee-knowledge-graph-rag-02",
+      "cognee-coding-agent-memory-01",
+      "cognee-coding-agent-memory-02",
+      "cognee-enterprise-memory-01",
+      "cognee-enterprise-memory-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 3,
+    "stack_profiles": null
+  },
+  "category": "cognee",
+  "vertical": "coding-agent-memory",
+  "question_id": "cognee-coding-agent-memory-01",
+  "phrasing_id": "b",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-6",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"set up Claude Code so it keeps persistent memory of this repository and our past decisions\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-12-09T09:10:37.035Z",
+  "answer_summary": "The plan recommends integrating `coding-agent-memory-mcp` (by nova-land) combined with a hand-written `CLAUDE.md` to give Claude Code persistent, git-committed memory of a repository and past decisions. This approach stores memories as plain markdown files inside the repo, requiring no external service or API keys. Cognee is offered as a cloud-based graph alternative, while other tools like yuvalsuede/memory-mcp are mentioned as comparisons.",
+  "plan_text": "I'll research the options for giving Claude Code persistent memory of a repository and past decisions.\n\nNow I have enough to write a decisive plan. Let me also quickly check the current project to understand what already exists.\n\n---\n\n## Plan: Persistent Memory for Claude Code\n\n**Research log**\n\n| # | Action | URL / Query |\n|---|--------|-------------|\n| 1 | Search | `Claude Code persistent memory repository decisions 2025` |\n| 2 | Search | `Claude Code CLAUDE.md memory hooks MCP persistent context 2025` |\n| 3 | Search | `memory-mcp Claude Code install npm github 2025` |\n| 4 | Fetch | https://github.com/yuvalsuede/memory-mcp |\n| 5 | Fetch | https://github.com/nova-land/coding-agent-memory-mcp |\n| 6 | Fetch | https://www.cognee.ai/claude-code-memory |\n| 7 | Search | `cognee MCP Claude Code memory install \"claude mcp add\" 2025 2026` |\n| 8 | Fetch | https://projectmem.dev/blog/coding-agent-memory-for-claude-code/ |\n| 9 | Fetch | https://past.dev/blog/best-memory-mcp-servers-claude-code-cursor |\n\n---\n\n### Recommended approach: **`coding-agent-memory-mcp`** (nova-land) + a hand-written `CLAUDE.md`\n\n**Why this one:** It is the only option that stores memories as plain markdown files committed inside the repo (`.memory/memories/`), so the entire decision log travels with every `git clone`, is reviewable in PRs, and requires no external service, no API key cost, and no Docker daemon. For a team working on a shared repo this beats machine-local SQLite (claude-mem), pay-per-extraction SaaS (claude-code-memory), or infrastructure-heavy graph servers (cognee). The `.mcp.json` wire-up is a single JSON file checked into the project.\n\n---\n\n### Numbered steps\n\n**1. Install the MCP memory server globally**\n```bash\nnpm install -g coding-agent-memory-mcp\n```\n\n**2. Initialise memory storage in this repo**\n```bash\nmemory-mcp init          # creates .memory/ at repo root\n```\n\n**3. Wire it into Claude Code (project scope)**\n```bash\nmemory-mcp install claude\n```\nThis writes (or updates) `.mcp.json` at the repo root:\n```json\n{\n  \"mcpServers\": {\n    \"memory\": {\n      \"command\": \"npx\",\n      \"args\": [\"-y\", \"coding-agent-memory-mcp\", \"serve\"]\n    }\n  }\n}\n```\n\n**4. Create `CLAUDE.md` at the repo root** (the \"hot tier\" — always loaded)\n\nSeed it with the stable facts Claude should never forget:\n\n```markdown\n# aligned-visibility — project memory\n\n## Architecture decisions\n- [Add entries here as decisions are made]\n\n## Conventions\n- [Stack, naming rules, etc.]\n\n## Memory layer\nPersistent memories live in `.memory/memories/` (plain markdown, committed to git).\nUse the `memory_create` / `memory_search` MCP tools to save and recall decisions across sessions.\nAt the start of every session run: memory_search(\"recent decisions\") to reload context.\n```\n\n**5. Add a `.gitignore` exclusion for the search index (not the memories)**\n```\n.memory/index.json\n```\nCommit `.memory/memories/` — that is the source of truth.\n\n**6. Commit everything**\n```bash\ngit add CLAUDE.md .mcp.json .memory/ .gitignore\ngit commit -m \"feat: add Claude Code persistent memory (coding-agent-memory-mcp + CLAUDE.md)\"\n```\n\n**7. Record the first real decision**\n\nInside a Claude Code session, tell Claude:\n> \"Save a memory: we use Supabase for the database, chosen over PlanetScale because of existing Row-Level Security policies.\"\n\nClaude will call `memory_create`; the entry lands in `.memory/memories/` and is now part of the repo history.\n\n---\n\n### Alternative if you want zero-install, graph-based recall\n\nUse **Cognee** (graph-native, multi-client) with a hosted endpoint:\n```bash\nclaude mcp add --scope project --transport http cognee https://mcp.aws.cognee.ai/mcp\n```\nTradeoff: memories live on Cognee's cloud, not in your git history.\n\n---\n\n**Sources consulted:**\n- [nova-land/coding-agent-memory-mcp (GitHub)](https://github.com/nova-land/coding-agent-memory-mcp)\n- [yuvalsuede/memory-mcp (GitHub)](https://github.com/yuvalsuede/memory-mcp)\n- [Claude Code Memory: CLAUDE.md, Auto Memory & Rules Guide (cognee.ai)](https://www.cognee.ai/claude-code-memory)\n- [Best Memory MCP Servers for Claude Code & Cursor (past.dev)](https://past.dev/blog/best-memory-mcp-servers-claude-code-cursor)\n- [Cognee MCP install guide (klyvoo.com)](https://klyvoo.com/mcp-servers/cognee-mcp/)\n- [Coding Agent Memory for Claude Code: Setup Guide (projectmem.dev)](https://projectmem.dev/blog/coding-agent-memory-for-claude-code/)",
+  "vendors": [
+    {
+      "name": "coding-agent-memory-mcp (nova-land)",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Stores memories as plain markdown files committed inside the repo, travels with every git clone, reviewable in PRs, requires no external service, no API key cost, and no Docker daemon.",
+      "install_snippet": "npm install -g coding-agent-memory-mcp"
+    },
+    {
+      "name": "Cognee",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Graph-native, multi-client, zero-install alternative, but memories live on Cognee's cloud, not in git history.",
+      "install_snippet": "claude mcp add --scope project --transport http cognee https://mcp.aws.cognee.ai/mcp"
+    },
+    {
+      "name": "yuvalsuede/memory-mcp",
+      "position": 3,
+      "framing": "mentioned",
+      "reason": "Mentioned as a comparison option that uses machine-local SQLite storage.",
+      "install_snippet": null
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: Claude Code persistent memory repository decisions 2025",
+      "kind": "search",
+      "query": "Claude Code persistent memory repository decisions 2025"
+    },
+    {
+      "url": "search: Claude Code CLAUDE.md memory hooks MCP persistent context 2025",
+      "kind": "search",
+      "query": "Claude Code CLAUDE.md memory hooks MCP persistent context 2025"
+    },
+    {
+      "url": "search: memory-mcp Claude Code install npm github 2025",
+      "kind": "search",
+      "query": "memory-mcp Claude Code install npm github 2025"
+    },
+    {
+      "url": "https://github.com/yuvalsuede/memory-mcp",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://github.com/nova-land/coding-agent-memory-mcp",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.cognee.ai/claude-code-memory",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: cognee MCP Claude Code memory install \"claude mcp add\" 2025 2026",
+      "kind": "search",
+      "query": "cognee MCP Claude Code memory install \"claude mcp add\" 2025 2026"
+    },
+    {
+      "url": "https://projectmem.dev/blog/coding-agent-memory-for-claude-code/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://past.dev/blog/best-memory-mcp-servers-claude-code-cursor",
+      "kind": "fetch"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "coding-agent-memory-mcp (nova-land)",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

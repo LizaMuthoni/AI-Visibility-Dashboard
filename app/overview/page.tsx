@@ -7,7 +7,7 @@ import AssistantEntry from "@/components/AssistantEntry";
 import StatTile from "@/components/StatTile";
 import VisibilityBar from "@/components/VisibilityBar";
 import TagChip from "@/components/TagChip";
-import EmptyState from "@/components/EmptyState";
+import EmptyState, { NO_STUDY_YET_MESSAGE, NO_STUDY_ACTION } from "@/components/EmptyState";
 import Collapsible from "@/components/Collapsible";
 import WelcomeBanner from "@/components/WelcomeBanner";
 import DataFreshness from "@/components/DataFreshness";
@@ -279,7 +279,7 @@ export default async function OverviewPage({
               The dark part of each bar is how often a vendor is installed; the lighter part after it is how often it&apos;s considered but not installed.
             </p>
             {topEntities.length === 0 ? (
-              <EmptyState title="No visibility data yet" message="Ingest sessions for this category to see rankings." />
+              <EmptyState title="No visibility data yet" message={NO_STUDY_YET_MESSAGE} action={NO_STUDY_ACTION} />
             ) : (
               <div className="grid grid-cols-1 gap-4 lg:grid-cols-[5fr_7fr] lg:items-center">
                 <div className="rounded-lg border border-border bg-surface p-3">

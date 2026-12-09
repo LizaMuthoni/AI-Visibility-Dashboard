@@ -1,7 +1,7 @@
 import { DEFAULT_CATEGORY } from "@/lib/defaultCategory";
 import Link from "next/link";
 import PageHeader from "@/components/PageHeader";
-import EmptyState from "@/components/EmptyState";
+import EmptyState, { NO_STUDY_YET_MESSAGE, NO_STUDY_ACTION } from "@/components/EmptyState";
 import ContextManagerHarness from "@/components/ContextManagerHarness";
 import StackProfilesView, { type ProfileInfo } from "@/components/StackProfilesView";
 import { getCategory } from "@/lib/queries";
@@ -54,7 +54,7 @@ export default async function ContextManagerPage({
       </nav>
 
       {!categoryRow ? (
-        <EmptyState title="No data yet" message="Ingest sessions for this category first." />
+        <EmptyState title="No data yet" message={NO_STUDY_YET_MESSAGE} action={NO_STUDY_ACTION} />
       ) : showAsk ? (
         <div className="min-h-0 flex-1">
           <ContextManagerHarness category={category} brand={categoryRow.brand} allowedAgentIds={allowedAgentIds} initialPrompt={ask?.slice(0, 500)} />

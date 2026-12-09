@@ -1,6 +1,6 @@
 import { DEFAULT_CATEGORY } from "@/lib/defaultCategory";
 import PageHeader from "@/components/PageHeader";
-import EmptyState from "@/components/EmptyState";
+import EmptyState, { NO_STUDY_YET_MESSAGE, NO_STUDY_ACTION } from "@/components/EmptyState";
 import ThemeToggle from "@/components/ThemeToggle";
 import AgentSqPluginPanel from "@/components/AgentSqPluginPanel";
 import { LearnSections, type DocSection } from "@/components/LearnLayout";
@@ -20,7 +20,7 @@ export default async function AgentSqPluginPage({
     return (
       <div className="p-8">
         <PageHeader title="AgentSq Plugin" meta="Bring AgentSq into your own ChatGPT or Claude." right={<ThemeToggle />} />
-        <EmptyState title="No data yet" message="Ingest sessions for this category first." />
+        <EmptyState title="No data yet" message={NO_STUDY_YET_MESSAGE} action={NO_STUDY_ACTION} />
       </div>
     );
   }

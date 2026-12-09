@@ -3,7 +3,7 @@ import { considered } from "@/lib/outcomes";
 import Link from "next/link";
 import PageHeader from "@/components/PageHeader";
 import AssistantEntry from "@/components/AssistantEntry";
-import EmptyState from "@/components/EmptyState";
+import EmptyState, { NO_STUDY_YET_MESSAGE, NO_STUDY_ACTION } from "@/components/EmptyState";
 import Collapsible from "@/components/Collapsible";
 import InlineFixCard from "@/components/InlineFixCard";
 import { TableContainer, THead, TBody, TR, TH, TD } from "@/components/Table";
@@ -60,7 +60,7 @@ export default async function CompetitorsPage({
       />
 
       {visibility.length === 0 ? (
-        <EmptyState title="No competitor data yet" message="Ingest sessions for this category first." />
+        <EmptyState title="No competitor data yet" message={NO_STUDY_YET_MESSAGE} action={NO_STUDY_ACTION} />
       ) : (
         <>
           <div className="mb-6 rounded-lg border border-border bg-surface p-4">

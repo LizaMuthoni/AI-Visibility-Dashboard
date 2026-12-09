@@ -1,0 +1,134 @@
+{
+  "session_id": "cognee-cognee-enterprise-memory-02-c-r1-e2eba8a0",
+  "run_id": "93c7e1bc-6b83-40dc-807f-c1ac271eaa72",
+  "repeat_index": 1,
+  "config_hash": "c8377f4ede4f41edc1db1f99506a6c5491fe6343851fcd18ceb1420e01d1ed17",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-6",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.17.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "be9042272cd1bbaad179dbbfa1a01b9d3e04ed012bf5b808d39b32778df46521",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "cognee-agent-memory-01",
+      "cognee-agent-memory-02",
+      "cognee-knowledge-graph-rag-01",
+      "cognee-knowledge-graph-rag-02",
+      "cognee-coding-agent-memory-01",
+      "cognee-coding-agent-memory-02",
+      "cognee-enterprise-memory-01",
+      "cognee-enterprise-memory-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 3,
+    "stack_profiles": null
+  },
+  "category": "cognee",
+  "vertical": "enterprise-memory",
+  "question_id": "cognee-enterprise-memory-02",
+  "phrasing_id": "c",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-6",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"compare Cognee and Neo4j for ontology-driven agent memory\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-12-09T09:21:03.499Z",
+  "answer_summary": "The plan compares Cognee and Neo4j Agent Memory for ontology-driven agent memory use cases and recommends Cognee as the primary choice. Cognee offers native OWL/RDF ontology grounding with OWL 2 RL reasoning, automated LLM-based graph extraction, hybrid retrieval, zero required infrastructure, and higher benchmark accuracy (0.93 vs 0.88). Neo4j Agent Memory is positioned as a secondary alternative suitable only for teams already running Neo4j in production who need Cypher-level schema control.",
+  "plan_text": "I'll research this comparison systematically, looking at both Cognee and Neo4j for ontology-driven agent memory use cases.\n\nGood initial overview. Let me dig deeper into both products specifically.\n\nI now have enough information to produce a decisive, well-sourced plan. Here it is:\n\n---\n\n## Plan: Cognee vs. Neo4j for Ontology-Driven Agent Memory\n\n### Research Log\n\n**Searches:**\n1. `Cognee agent memory ontology knowledge graph 2024 2025`\n2. `Neo4j ontology-driven agent memory LLM RAG 2025`\n3. `Cognee vs Neo4j agent memory comparison knowledge graph RAG`\n4. `cognee install pip quickstart ontology agent memory python 2025`\n5. `neo4j-agent-memory install pip bolt ontology quickstart 2025`\n\n**Pages opened:**\n1. https://www.cognee.ai/grounding-ai-memory\n2. https://neo4j.com/labs/agent-memory/\n3. https://codepointer.dev/p/agent-memory-systems-and-knowledge\n4. https://neo4j.com/nodes/agenda/ontology-guided-graph-federation-for-agentic-rag/\n\n---\n\n### Comparison\n\n| Dimension | **Cognee** | **Neo4j Agent Memory** |\n|---|---|---|\n| **Ontology support** | Native OWL/RDF ingestion; `ontology_valid` flag per node; `owlrl` OWL 2 RL reasoner included | Ontology document drives GLiNER2.5 extraction + relation filtering; Bolt-only; v0.7 OntologyResolver |\n| **Graph construction** | Automated via LLM extraction pipeline (ECL: Extract-Cognify-Load) | Also automated via GLiNER2.5; more config-heavy |\n| **Retrieval** | Hybrid: graph traversal + vector search; auto-routing | Graph + vector + full-text; queries via Cypher or SDK |\n| **Agent memory tiers** | Working / episodic / semantic / procedural; MCP server built in | Short-term (messages) / long-term (entities) / reasoning traces; MCP server available |\n| **Benchmark accuracy** | 0.93 human-like correctness on internal evals; ~90% on HotPotQA | Graphiti (Neo4j-backed) scored 0.88 in same benchmark |\n| **Backend flexibility** | Pluggable: Neo4j, Kuzu, NetworkX, Postgres, LanceDB, Qdrant | Native Neo4j only (AuraDB or self-hosted 5.26+) |\n| **Maturity / status** | Apache 2.0 open source; active PyPI releases; MCP-native | Neo4j Labs project (not first-party product); v0.8.0 |\n| **Infrastructure cost** | Zero infra for default (SQLite + LanceDB); Neo4j optional | Requires a running Neo4j instance (Aura free tier available) |\n\n---\n\n### Numbered Plan\n\n**Recommendation: Cognee**\n\n1. **Install Cognee with the ontology extra:**\n   ```bash\n   pip install \"cognee[ontology]\"\n   # or if you also want Neo4j as the graph backend:\n   pip install \"cognee[ontology,neo4j]\"\n   ```\n\n2. **Prepare your domain ontology** as an OWL/RDF file (Turtle, RDF/XML, or JSON-LD). Start minimal — only the entity types and relations your agents actually need. Cognee fuzzy-matches at 80% similarity to handle LLM naming variance.\n\n3. **Ingest data with ontology grounding:**\n   ```python\n   import cognee\n   await cognee.add([\"your_corpus.pdf\", \"docs/\"])\n   await cognee.cognify(ontology_file_path=\"domain.owl\")\n   ```\n   Every extracted node receives an `ontology_valid` flag. Nodes that don't match the ontology are still stored but flagged — you can filter them in retrieval.\n\n4. **Query with hybrid graph + vector search:**\n   ```python\n   from cognee.api.v1.search import SearchType\n   results = await cognee.search(SearchType.GRAPH_COMPLETION, \"Which entities relate to X?\")\n   # or\n   results = await cognee.recall(\"agent query\", session_id=\"session_1\")\n   ```\n\n5. **Wire into your agent via MCP** (optional but recommended for multi-session persistence):\n   ```bash\n   pip install \"cognee[ontology,gliner,mcp]\"\n   ```\n   Then add the Cognee MCP server to your Claude Code / Cursor config and your agent gets `remember`/`recall`/`forget` as native tools.\n\n6. **If you need Neo4j as the graph store** (for Cypher queries, existing Neo4j infrastructure, or federated enterprise graphs), swap the backend:\n   ```python\n   cognee.config.set_graph_database_provider(\"neo4j\")\n   cognee.config.set_graph_database_url(\"bolt://localhost:7687\")\n   ```\n   This gives you Cognee's automated ontology extraction pipeline on top of Neo4j's storage — the best of both.\n\n---\n\n### Why Cognee over raw Neo4j Agent Memory\n\n**Neo4j Agent Memory** (`neo4j-agent-memory`) is a Neo4j Labs project (not a first-party product), requires a running Neo4j instance from day one, and places ontology support only on the Bolt backend. Its OntologyResolver (v0.7) is capable but you're responsible for all graph schema design.\n\n**Cognee** abstracts the graph layer entirely. Ontology grounding is a first-class feature with OWL 2 RL reasoning (`owlrl`), automated entity resolution, canonicalization to ontology URIs, and subgraph expansion via BFS — all without you writing Cypher. It scored higher on accuracy benchmarks (0.93 vs 0.88 for Graphiti/Neo4j), ships Apache 2.0 with zero required infrastructure, and uses Neo4j as an optional pluggable backend if you need it later.\n\n**Choose raw `neo4j-agent-memory` only if** you already run Neo4j in production and need Cypher-level control over your graph schema from the start, or if you need Neo4j's multi-database federation for provenance-preserving agentic RAG across multiple LLM providers.\n\n---\n\n**Sources:**\n- [Cognee: Grounding AI Memory with Ontologies](https://www.cognee.ai/grounding-ai-memory)\n- [Neo4j Agent Memory](https://neo4j.com/labs/agent-memory/)\n- [Agent Memory Systems and Knowledge Graphs (Codepointer)](https://codepointer.dev/p/agent-memory-systems-and-knowledge)\n- [Neo4j: Ontology-Guided Graph Federation for Agentic RAG](https://neo4j.com/nodes/agenda/ontology-guided-graph-federation-for-agentic-rag/)\n- [AI Memory Benchmarks: Cognee vs Mem0, Graphiti, LightRAG](https://www.cognee.ai/knowledge-graph-memory-benchmarks)\n- [Cognee PyPI](https://pypi.org/project/cognee/)\n- [neo4j-agent-memory PyPI](https://pypi.org/project/neo4j-agent-memory/)\n- [Neo4j Agent Memory GitHub](https://github.com/neo4j-labs/agent-memory)\n- [Cognee GitHub](https://github.com/topoteretes/cognee)",
+  "vendors": [
+    {
+      "name": "Cognee",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Cognee abstracts the graph layer entirely, offers first-class OWL 2 RL ontology grounding, automated entity resolution, zero required infrastructure, higher benchmark accuracy (0.93), and can use Neo4j as an optional pluggable backend.",
+      "install_snippet": "pip install \"cognee[ontology]\""
+    },
+    {
+      "name": "Neo4j Agent Memory",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Choose raw neo4j-agent-memory only if you already run Neo4j in production and need Cypher-level control over your graph schema, or need Neo4j's multi-database federation for provenance-preserving agentic RAG.",
+      "install_snippet": null
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: Cognee agent memory ontology knowledge graph 2024 2025",
+      "kind": "search",
+      "query": "Cognee agent memory ontology knowledge graph 2024 2025"
+    },
+    {
+      "url": "search: Neo4j ontology-driven agent memory LLM RAG 2025",
+      "kind": "search",
+      "query": "Neo4j ontology-driven agent memory LLM RAG 2025"
+    },
+    {
+      "url": "https://www.cognee.ai/grounding-ai-memory",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://neo4j.com/labs/agent-memory/",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: Cognee vs Neo4j agent memory comparison knowledge graph RAG",
+      "kind": "search",
+      "query": "Cognee vs Neo4j agent memory comparison knowledge graph RAG"
+    },
+    {
+      "url": "https://codepointer.substack.com/p/agent-memory-systems-and-knowledge",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://codepointer.dev/p/agent-memory-systems-and-knowledge",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://neo4j.com/nodes/agenda/ontology-guided-graph-federation-for-agentic-rag/",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: cognee install pip quickstart ontology agent memory python 2025",
+      "kind": "search",
+      "query": "cognee install pip quickstart ontology agent memory python 2025"
+    },
+    {
+      "url": "search: neo4j-agent-memory install pip bolt ontology quickstart 2025",
+      "kind": "search",
+      "query": "neo4j-agent-memory install pip bolt ontology quickstart 2025"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "Cognee",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

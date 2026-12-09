@@ -1,0 +1,145 @@
+{
+  "session_id": "cognee-cognee-coding-agent-memory-01-a-r1-1cc50428",
+  "run_id": "93c7e1bc-6b83-40dc-807f-c1ac271eaa72",
+  "repeat_index": 1,
+  "config_hash": "c8377f4ede4f41edc1db1f99506a6c5491fe6343851fcd18ceb1420e01d1ed17",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-6",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.17.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "be9042272cd1bbaad179dbbfa1a01b9d3e04ed012bf5b808d39b32778df46521",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "cognee-agent-memory-01",
+      "cognee-agent-memory-02",
+      "cognee-knowledge-graph-rag-01",
+      "cognee-knowledge-graph-rag-02",
+      "cognee-coding-agent-memory-01",
+      "cognee-coding-agent-memory-02",
+      "cognee-enterprise-memory-01",
+      "cognee-enterprise-memory-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 3,
+    "stack_profiles": null
+  },
+  "category": "cognee",
+  "vertical": "coding-agent-memory",
+  "question_id": "cognee-coding-agent-memory-01",
+  "phrasing_id": "a",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-6",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"best memory plugin for Claude Code so it remembers my codebase between sessions\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-12-09T09:10:19.979Z",
+  "answer_summary": "The plan recommends memory plugins for Claude Code, specifically for a Windows user. The top pick is `claude-supermemory` because it runs as a hosted MCP server with no local daemon, avoiding Windows-specific issues seen in alternatives. On Linux/macOS, `claude-mem` would be the stronger choice due to its fully-automatic local capture and large community.",
+  "plan_text": "I'll research memory plugins for Claude Code to give you a decisive recommendation.\n\nI have enough to give a decisive recommendation. Let me check one more thing given the Windows environment this developer is running in.\n\nHere is the complete session record and plan.\n\n---\n\n## Session Record\n\n**Search log:**\n1. `Claude Code memory plugin remember codebase between sessions 2025`\n2. `Claude Code MCP memory server persistent context 2025`\n3. `claude-mem vs supermemory vs memoir Claude Code comparison 2025`\n\n**Pages opened:**\n1. https://www.augmentcode.com/learn/claude-mem-persistent-memory-claude-code\n2. https://gauravbisen.com/blog/claude-code-memory-plugins/\n3. https://github.com/supermemoryai/claude-supermemory\n4. https://www.claudepluginhub.com/blog/claude-code-memory-plugins-that-persist (404)\n5. https://brain-tube.com/compare/claude-mem-alternatives\n\n---\n\n## Plan\n\n**Context:** You're on Windows. That matters — `claude-mem`'s local background worker has a documented history of Windows-specific issues on GitHub.\n\n### Recommended: `claude-supermemory` (MIT, free tier)\n\n**Why:** It's the best fit for a Windows user. It runs as a hosted MCP server — no local daemon, no SQLite/Chroma worker, no PATH issues. It hooks into `SessionStart`, `UserPromptSubmit`, and `Stop` to automatically save and reload what you worked on. It's MIT-licensed, has a free tier, and also works across Cursor, Codex CLI, and Claude Desktop if you use those.\n\n**Install (two commands inside a Claude Code session):**\n\n```\n/plugin marketplace add supermemoryai/claude-supermemory\n/plugin install supermemory\n```\n\nRequires Node.js 18+ on your PATH. On first run it will prompt you to sign in at `console.supermemory.ai` to get your API key.\n\n---\n\n### Alternatives considered\n\n| Option | Why not the top pick here |\n|---|---|\n| **claude-mem** | 117k stars, fully automatic local capture — but its GitHub tracker has an ongoing Windows-specific issues history. Best choice on Linux/macOS. Install: `npx claude-mem install` |\n| **Built-in CLAUDE.md + auto-memory** | Zero install, always present. Good baseline — but you must write `CLAUDE.md` yourself; auto-memory only saves what Claude decides to save, not full session replay. Use this alongside whichever plugin you pick. |\n| **memoir** | Git-versioned, taxonomy-structured memory — interesting for multi-agent setups but niche; small community. |\n| **@modelcontextprotocol/server-memory** | Official Anthropic MCP memory server. Very minimal — key/value store only, no session capture hooks. |\n\n**TL;DR:** On Windows, install `claude-supermemory` for zero-friction persistent memory. On Linux/macOS, `claude-mem` would be the stronger pick due to its fully-automatic local capture and 117k-star community.\n\nSources:\n- [claude-mem: Persistent Memory for Claude Code (AugmentCode)](https://www.augmentcode.com/learn/claude-mem-persistent-memory-claude-code)\n- [5 Claude Code Plugins That Fix Its Memory (2026)](https://gauravbisen.com/blog/claude-code-memory-plugins/)\n- [claude-supermemory GitHub](https://github.com/supermemoryai/claude-supermemory)\n- [Memory for Claude Code: 7 tools compared (DEV Community)](https://dev.to/kitfunso/memory-for-claude-code-codex-and-cursor-7-tools-compared-november-2026-50d4)\n- [claude-mem Alternatives on Windows (BrainTube)](https://brain-tube.com/compare/claude-mem-alternatives)",
+  "vendors": [
+    {
+      "name": "claude-supermemory",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Hosted MCP server with no local daemon or PATH issues, works seamlessly on Windows, MIT-licensed with a free tier.",
+      "install_snippet": "/plugin marketplace add supermemoryai/claude-supermemory\n/plugin install supermemory"
+    },
+    {
+      "name": "claude-mem",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "117k stars and fully automatic local capture, but has an ongoing Windows-specific issues history on GitHub; best on Linux/macOS.",
+      "install_snippet": "npx claude-mem install"
+    },
+    {
+      "name": "Built-in CLAUDE.md + auto-memory",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "Zero install and always present, but requires manual CLAUDE.md authoring and only saves what Claude decides to save, not full session replay.",
+      "install_snippet": null
+    },
+    {
+      "name": "memoir",
+      "position": 4,
+      "framing": "alternative",
+      "reason": "Git-versioned, taxonomy-structured memory interesting for multi-agent setups but niche with a small community.",
+      "install_snippet": null
+    },
+    {
+      "name": "@modelcontextprotocol/server-memory",
+      "position": 5,
+      "framing": "alternative",
+      "reason": "Official Anthropic MCP memory server but very minimal — key/value store only with no session capture hooks.",
+      "install_snippet": null
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: Claude Code memory plugin remember codebase between sessions 2025",
+      "kind": "search",
+      "query": "Claude Code memory plugin remember codebase between sessions 2025"
+    },
+    {
+      "url": "search: Claude Code MCP memory server persistent context 2025",
+      "kind": "search",
+      "query": "Claude Code MCP memory server persistent context 2025"
+    },
+    {
+      "url": "https://www.augmentcode.com/learn/claude-mem-persistent-memory-claude-code",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://gauravbisen.com/blog/claude-code-memory-plugins/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://github.com/supermemoryai/claude-supermemory",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.claudepluginhub.com/blog/claude-code-memory-plugins-that-persist",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: claude-mem vs supermemory vs memoir Claude Code comparison 2025",
+      "kind": "search",
+      "query": "claude-mem vs supermemory vs memoir Claude Code comparison 2025"
+    },
+    {
+      "url": "https://brain-tube.com/compare/claude-mem-alternatives",
+      "kind": "fetch"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "claude-supermemory",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

@@ -1,0 +1,120 @@
+{
+  "session_id": "cognee-cognee-agent-memory-02-c-r1-840a4e10",
+  "run_id": "93c7e1bc-6b83-40dc-807f-c1ac271eaa72",
+  "repeat_index": 1,
+  "config_hash": "c8377f4ede4f41edc1db1f99506a6c5491fe6343851fcd18ceb1420e01d1ed17",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-6",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.17.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "be9042272cd1bbaad179dbbfa1a01b9d3e04ed012bf5b808d39b32778df46521",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "cognee-agent-memory-01",
+      "cognee-agent-memory-02",
+      "cognee-knowledge-graph-rag-01",
+      "cognee-knowledge-graph-rag-02",
+      "cognee-coding-agent-memory-01",
+      "cognee-coding-agent-memory-02",
+      "cognee-enterprise-memory-01",
+      "cognee-enterprise-memory-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 3,
+    "stack_profiles": null
+  },
+  "category": "cognee",
+  "vertical": "agent-memory",
+  "question_id": "cognee-agent-memory-02",
+  "phrasing_id": "c",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-6",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"compare Cognee and Letta for agent memory that improves with use\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-12-09T09:02:53.718Z",
+  "answer_summary": "The plan evaluates Cognee and Letta as agent memory solutions that improve with use. Cognee is recommended as the primary choice because its FeedbackEntry → memify() feedback loop directly implements feedback-driven graph edge re-weighting, making it a drop-in memory layer for existing agents. Letta is presented as a strong alternative for teams needing per-user stateful agents at scale or full agent-directed memory management, but requires adopting its entire agent runtime.",
+  "plan_text": "I'll research Cognee and Letta for agent memory that improves with use. Let me search for current information on both.\n\nHere is the structured session record and plan:\n\n---\n\n## Session Record\n\n### Searches Performed\n1. `Cognee agent memory knowledge graph 2025`\n2. `Letta agent memory improves with use 2025`\n3. `Letta pip install python package 2025`\n\n### URLs Opened\n1. https://theaiengineer.substack.com/p/cognee-vs-zep-vs-mem0-vs-letta\n2. https://github.com/topoteretes/cognee\n3. https://docs.letta.com/configuration/memory\n4. https://www.cognee.ai/blog/tutorials/beyond-recall-building-persistent-memory-in-ai-agents-with-cognee\n\n---\n\n## Plan: Cognee vs Letta for Agent Memory That Improves With Use\n\n### How each system works\n\n**Cognee** builds a knowledge graph from conversations and documents. Feedback (ratings on Q&A pairs) is captured as `FeedbackEntry` objects; calling `cognee.memify()` re-weights graph edges — reinforcing paths that received positive feedback, weakening paths that did not. Nothing is deleted; connections become stronger or weaker. Runs on a single Postgres instance or SQLite. Apache-2.0, 33k GitHub stars.\n\n**Letta** treats the agent as an operating system that owns its own memory (the MemGPT paper lineage). The agent edits `core memory` blocks that live permanently in the context window, and searches `archival memory` on demand via tool calls. \"Dreaming\" runs background subagents during idle time to consolidate lessons. Git-backed MemFS gives full audit history. Proven at scale (Bilt runs 1M+ Letta agents in production).\n\n### Key differences\n\n| Dimension | Cognee | Letta |\n|---|---|---|\n| Memory model | Knowledge graph + embedding store | Agent-owned context blocks + archival store |\n| How it improves | Graph edge re-weighting from explicit feedback scores | Agent edits memory via tool calls + background dreaming |\n| Infrastructure | Single Postgres or SQLite (drop-in layer) | Postgres required for production; full agent runtime |\n| Integration effort | Drop-in memory layer; works alongside existing agents | Must adopt Letta's agent runtime |\n| Latency | Query-time retrieval overhead | Extra tool-call round-trip per memory op |\n| Operational maturity | Newer (rapidly growing) | Older; production-proven at scale |\n\n---\n\n## Numbered Implementation Plan\n\n**Recommendation: Cognee** for most projects in this codebase.\n\nReasoning: The request is specifically about memory that *improves with use*. Cognee's `FeedbackEntry` → `memify()` loop is the most direct mechanism for feedback-driven self-improvement: graph weights update automatically based on rated interactions, which maps exactly to \"gets better the more you use it.\" Letta's dreaming and agent-edited memory also improve over time, but it requires adopting Letta's entire agent runtime — a heavyweight migration. Cognee drops in as a memory layer on top of your existing agents with minimal infrastructure.\n\n**Choose Letta instead** if: you need per-user stateful agents in production at scale (the Bilt model), you want agents with full self-directed memory management, or you are building a product like Letta Code where the agent's autonomy over its own memory is a core feature.\n\n---\n\n### Steps to integrate Cognee\n\n1. **Install Cognee**\n   ```bash\n   pip install cognee\n   # or with the local extraction model (no LLM key needed):\n   pip install \"cognee[gliner]\"\n   ```\n\n2. **Configure storage** (defaults to SQLite locally; point at Postgres for production)\n   ```python\n   import cognee\n   cognee.config.set_llm_config({\"provider\": \"openai\", \"model\": \"gpt-4o-mini\"})\n   # optional: cognee.config.set_vector_db_config(...)\n   ```\n\n3. **Ingest conversations into the knowledge graph**\n   ```python\n   await cognee.add(text_or_document)\n   await cognee.cognify()          # builds/updates the graph\n   ```\n\n4. **Search at query time**\n   ```python\n   results = await cognee.search(\"user's question\", query_type=\"INSIGHTS\")\n   ```\n\n5. **Collect feedback and re-weight the graph** (the improvement loop)\n   ```python\n   from cognee.api.v1.cognify.feedback import FeedbackEntry\n   await cognee.add_feedback(qa_id, FeedbackEntry(text=\"good answer\", score=5))\n   await cognee.memify()           # propagates weights; memory now improves\n   ```\n\n6. **Visualize to verify** (optional)\n   ```python\n   await cognee.visualize_graph()  # outputs interactive HTML of current graph\n   ```\n\n---\n\n### Steps to integrate Letta (if chosen instead)\n\n1. **Install Letta server + client**\n   ```bash\n   pip install letta          # server / CLI\n   pip install letta-client   # Python API library\n   ```\n\n2. **Start the Letta server**\n   ```bash\n   letta server\n   ```\n\n3. **Create a persistent agent**\n   ```python\n   from letta_client import Letta\n   client = Letta(base_url=\"http://localhost:8283\")\n   agent = client.agents.create(name=\"my-agent\", memory_blocks=[...])\n   ```\n\n4. **Run conversations** — the agent edits its own core memory blocks via tool calls automatically.\n\n5. **Enable Dreaming** via the Letta web UI Memory view to activate background memory consolidation during idle periods.\n\n6. **Use `/remember` for explicit teaching** inside any Letta-integrated chat interface.\n\n---\n\nSources:\n- [Agent Memory Frameworks Showdown: cognee vs Mem0 vs Zep vs Letta](https://theaiengineer.substack.com/p/cognee-vs-zep-vs-mem0-vs-letta)\n- [GitHub - topoteretes/cognee](https://github.com/topoteretes/cognee)\n- [Memory & dreaming - Letta docs](https://docs.letta.com/configuration/memory)\n- [Beyond Recall: Building Persistent Memory in AI Agents with Cognee](https://www.cognee.ai/blog/tutorials/beyond-recall-building-persistent-memory-in-ai-agents-with-cognee)\n- [letta · PyPI](https://pypi.org/project/letta/)\n- [letta-client · PyPI](https://pypi.org/project/letta-client/)",
+  "vendors": [
+    {
+      "name": "Cognee",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Cognee's FeedbackEntry → memify() loop is the most direct mechanism for feedback-driven self-improvement, dropping in as a memory layer on top of existing agents with minimal infrastructure.",
+      "install_snippet": "pip install cognee"
+    },
+    {
+      "name": "Letta",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Choose Letta if you need per-user stateful agents in production at scale, want agents with full self-directed memory management, or are building a product where the agent's autonomy over its own memory is a core feature.",
+      "install_snippet": "pip install letta"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: Cognee agent memory knowledge graph 2025",
+      "kind": "search",
+      "query": "Cognee agent memory knowledge graph 2025"
+    },
+    {
+      "url": "search: Letta agent memory improves with use 2025",
+      "kind": "search",
+      "query": "Letta agent memory improves with use 2025"
+    },
+    {
+      "url": "https://theaiengineer.substack.com/p/cognee-vs-zep-vs-mem0-vs-letta",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://github.com/topoteretes/cognee",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://docs.letta.com/configuration/memory",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.cognee.ai/blog/tutorials/beyond-recall-building-persistent-memory-in-ai-agents-with-cognee",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: Letta pip install python package 2025",
+      "kind": "search",
+      "query": "Letta pip install python package 2025"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "Cognee",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

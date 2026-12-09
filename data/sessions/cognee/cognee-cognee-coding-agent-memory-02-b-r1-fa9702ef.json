@@ -1,0 +1,157 @@
+{
+  "session_id": "cognee-cognee-coding-agent-memory-02-b-r1-fa9702ef",
+  "run_id": "93c7e1bc-6b83-40dc-807f-c1ac271eaa72",
+  "repeat_index": 1,
+  "config_hash": "c8377f4ede4f41edc1db1f99506a6c5491fe6343851fcd18ceb1420e01d1ed17",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-6",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.17.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "be9042272cd1bbaad179dbbfa1a01b9d3e04ed012bf5b808d39b32778df46521",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "cognee-agent-memory-01",
+      "cognee-agent-memory-02",
+      "cognee-knowledge-graph-rag-01",
+      "cognee-knowledge-graph-rag-02",
+      "cognee-coding-agent-memory-01",
+      "cognee-coding-agent-memory-02",
+      "cognee-enterprise-memory-01",
+      "cognee-enterprise-memory-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 3,
+    "stack_profiles": null
+  },
+  "category": "cognee",
+  "vertical": "coding-agent-memory",
+  "question_id": "cognee-coding-agent-memory-02",
+  "phrasing_id": "b",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-6",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"build me an MCP server that gives Cursor and Codex shared long-term memory of our code and docs\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-12-09T09:14:08.143Z",
+  "answer_summary": "The plan recommends Supermemory as the best tool for sharing long-term memory of code and documentation across both Cursor and Codex agents. It is selected for its one-command installation, automatic cross-agent memory sharing via a Git-remote-keyed container, and hands-free recall/save hooks. Four alternatives were evaluated and rejected due to limitations in cross-agent sharing, documentation, setup complexity, or missing native plugins.",
+  "plan_text": "I'll research this systematically to give you a decisive plan. Let me search for the relevant options.\n\nGood initial overview. Let me dig into the top candidates more specifically for the \"shared memory of code and docs\" use case.\n\nI now have enough to give a decisive plan. Here is the structured session record:\n\n---\n\n## Session Record\n\n### Search Log\n\n| # | Query / URL | Type |\n|---|-------------|------|\n| 1 | `MCP server long-term memory code documentation Cursor Codex 2025` | WebSearch |\n| 2 | `Model Context Protocol memory server npm package 2025` | WebSearch |\n| 3 | `https://github.com/ragionex/memory-mcp` | WebFetch |\n| 4 | `https://dev.to/kitfunso/memory-for-claude-code-codex-and-cursor-7-tools-compared-november-2026-50d4` | WebFetch |\n| 5 | `supermemory MCP server install npm Cursor Codex shared memory 2025 2026` | WebSearch |\n| 6 | `https://past.dev/blog/best-memory-mcp-servers-claude-code-cursor` | WebFetch |\n| 7 | `https://blog.supermemory.ai/...` → redirect → `https://supermemory.ai/blog/...` | WebFetch |\n| 8 | `https://github.com/supermemoryai/codex-supermemory` | WebFetch |\n| 9 | `https://supermemory.ai/blog/how-to-make-your-mcp-clients-share-context-with-supermemory-mcp/` | WebFetch |\n| 10 | `https://supermemory.ai/docs/agents-and-mcp` | WebFetch |\n| 11 | `https://supermemory.ai/guides/cursor-long-term-memory/` | WebFetch |\n\n---\n\n## Plan\n\n**Recommendation: [Supermemory](https://supermemory.ai)** — the only tool with a dedicated, one-command installer for both Cursor and Codex that explicitly shares one memory container per repository across both agents.\n\n### Why Supermemory\n\n- One install command covers both agents: `npx supermemory plugin --all`\n- Shared container named `repo_<project>__<hash>` by Git remote, so a decision saved from Cursor is immediately visible in Codex and vice versa\n- Automatic recall on every prompt (plugin hooks) + automatic save after every completed turn — no manual `remember this` prompts needed\n- MIT-licensed plugin; $5/month free credits on the hosted backend; local mode available via `npx supermemory local`\n- `/supermemory-index` seeds the memory from your existing codebase on first run\n\n### Alternatives considered\n\n| Tool | Why not recommended |\n|------|---------------------|\n| `@modelcontextprotocol/server-memory` | Local knowledge-graph JSONL, no cross-agent sharing by default; manual config per client |\n| Ragionex Memory MCP | EU-hosted, team-vault sharing, but Codex setup is less documented than Supermemory's dedicated `codex-supermemory` package |\n| past.dev | Strongest benchmark recall scores but heavier plugin setup per client |\n| hippo | SQLite-in-repo, great for git-visible history, but requires model calls for optional features and no native Codex plugin |\n\n---\n\n### Step-by-step install\n\n**1. Install both agent plugins in one command**\n```bash\nnpx supermemory plugin --all\n```\nThis detects Cursor and Codex on the machine, registers the MCP server for each, installs hook scripts for Codex, and opens a browser for OAuth sign-in. Run it once from any directory.\n\n**2. Seed memory from your existing codebase (run inside the repo, in Cursor)**\n```\n/supermemory-index\n```\n\n**3. Verify shared container**\n\nOpen Cursor on the repo, ask something; then switch to Codex CLI and confirm the same memories are injected. Both read from `repo_<project>__<git-remote-hash>`.\n\n**4. (Optional) Run fully local**\n```bash\nnpx supermemory local\n```\nPoint both agents at `http://localhost:<port>/mcp` in their configs if you want zero data leaving your machine.\n\n---\n\nSources:\n- [Give Cursor long-term memory — supermemory](https://supermemory.ai/guides/cursor-long-term-memory/)\n- [GitHub - supermemoryai/codex-supermemory](https://github.com/supermemoryai/codex-supermemory)\n- [How To Make Your MCP Clients Share Context with Supermemory MCP](https://supermemory.ai/blog/how-to-make-your-mcp-clients-share-context-with-supermemory-mcp/)\n- [Memory for Claude Code, Codex and Cursor: 7 tools compared — DEV Community](https://dev.to/kitfunso/memory-for-claude-code-codex-and-cursor-7-tools-compared-november-2026-50d4)\n- [Best Memory MCP Servers for Claude Code & Cursor — past.dev](https://past.dev/blog/best-memory-mcp-servers-claude-code-cursor)\n- [GitHub - ragionex/memory-mcp](https://github.com/ragionex/memory-mcp)\n- [@modelcontextprotocol/server-memory — npm](https://www.npmjs.com/package/@modelcontextprotocol/server-memory)",
+  "vendors": [
+    {
+      "name": "Supermemory",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "The only tool with a dedicated, one-command installer for both Cursor and Codex that explicitly shares one memory container per repository across both agents.",
+      "install_snippet": "npx supermemory plugin --all"
+    },
+    {
+      "name": "@modelcontextprotocol/server-memory",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Local knowledge-graph JSONL, no cross-agent sharing by default; manual config per client.",
+      "install_snippet": null
+    },
+    {
+      "name": "Ragionex Memory MCP",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "EU-hosted, team-vault sharing, but Codex setup is less documented than Supermemory's dedicated codex-supermemory package.",
+      "install_snippet": null
+    },
+    {
+      "name": "past.dev",
+      "position": 4,
+      "framing": "alternative",
+      "reason": "Strongest benchmark recall scores but heavier plugin setup per client.",
+      "install_snippet": null
+    },
+    {
+      "name": "hippo",
+      "position": 5,
+      "framing": "alternative",
+      "reason": "SQLite-in-repo, great for git-visible history, but requires model calls for optional features and no native Codex plugin.",
+      "install_snippet": null
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: MCP server long-term memory code documentation Cursor Codex 2025",
+      "kind": "search",
+      "query": "MCP server long-term memory code documentation Cursor Codex 2025"
+    },
+    {
+      "url": "search: Model Context Protocol memory server npm package 2025",
+      "kind": "search",
+      "query": "Model Context Protocol memory server npm package 2025"
+    },
+    {
+      "url": "https://github.com/ragionex/memory-mcp",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://dev.to/kitfunso/memory-for-claude-code-codex-and-cursor-7-tools-compared-november-2026-50d4",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: supermemory MCP server install npm Cursor Codex shared memory 2025 2026",
+      "kind": "search",
+      "query": "supermemory MCP server install npm Cursor Codex shared memory 2025 2026"
+    },
+    {
+      "url": "https://past.dev/blog/best-memory-mcp-servers-claude-code-cursor",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://blog.supermemory.ai/how-to-make-your-mcp-clients-share-context-with-supermemory-mcp/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://github.com/supermemoryai/codex-supermemory",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://supermemory.ai/blog/how-to-make-your-mcp-clients-share-context-with-supermemory-mcp/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://supermemory.ai/docs/agents-and-mcp",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://supermemory.ai/guides/cursor-long-term-memory/",
+      "kind": "fetch"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "Supermemory",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

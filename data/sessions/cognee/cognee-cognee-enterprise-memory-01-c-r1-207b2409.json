@@ -1,0 +1,140 @@
+{
+  "session_id": "cognee-cognee-enterprise-memory-01-c-r1-207b2409",
+  "run_id": "93c7e1bc-6b83-40dc-807f-c1ac271eaa72",
+  "repeat_index": 1,
+  "config_hash": "c8377f4ede4f41edc1db1f99506a6c5491fe6343851fcd18ceb1420e01d1ed17",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-6",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.17.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "be9042272cd1bbaad179dbbfa1a01b9d3e04ed012bf5b808d39b32778df46521",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "cognee-agent-memory-01",
+      "cognee-agent-memory-02",
+      "cognee-knowledge-graph-rag-01",
+      "cognee-knowledge-graph-rag-02",
+      "cognee-coding-agent-memory-01",
+      "cognee-coding-agent-memory-02",
+      "cognee-enterprise-memory-01",
+      "cognee-enterprise-memory-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 3,
+    "stack_profiles": null
+  },
+  "category": "cognee",
+  "vertical": "enterprise-memory",
+  "question_id": "cognee-enterprise-memory-01",
+  "phrasing_id": "c",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-6",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"compare Cognee and Zep for self-hosted AI memory for the enterprise\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-12-09T09:17:27.285Z",
+  "answer_summary": "The plan compares Cognee and Zep as self-hosted AI memory solutions for enterprise use and recommends Cognee as the primary choice. Cognee wins due to its Apache 2.0 open-source license, active maintenance (~33k GitHub stars), simple single-Postgres deployment, and clear BYOC Enterprise path. Zep Community Edition was deprecated in April 2025, making Zep viable only for enterprises requiring pre-certified SOC 2 Type II and HIPAA compliance via an Enterprise contract.",
+  "plan_text": "I'll research Cognee and Zep for self-hosted AI memory solutions. Let me run several searches in parallel.\n\nGood initial data. Let me fetch the most relevant direct comparison pages and official documentation.\n\nI have enough data for a thorough comparison. Here is the structured session record and plan:\n\n---\n\n## Search & Fetch Log\n\n| # | Type | Query / URL |\n|---|------|-------------|\n| 1 | Search | `Cognee AI memory self-hosted enterprise 2025` |\n| 2 | Search | `Zep AI memory self-hosted enterprise 2025` |\n| 3 | Search | `Cognee vs Zep AI agent memory comparison 2025` |\n| 4 | Fetch | `https://vectorize.io/articles/zep-vs-cognee` → redirected to `https://hindsight.ai/articles/zep-vs-cognee` |\n| 5 | Fetch | `https://www.cognee.ai/cognee-vs-zep` |\n| 6 | Fetch | `https://www.getzep.com/cognee-alternative/` |\n| 7 | Fetch | `https://hindsight.ai/articles/zep-vs-cognee` |\n| 8 | Fetch | `https://www.cognee.ai/self-hosted-vs-vpc-vs-managed-ai-memory` |\n| 9 | Search | `Zep Community Edition deprecated self-host Graphiti alternative 2025` |\n| 10 | Fetch | `https://atlan.com/know/best-ai-agent-memory-frameworks-2026/` |\n\n---\n\n## Comparison Table\n\n| Dimension | Cognee | Zep |\n|---|---|---|\n| **License** | Apache 2.0 (fully open source) | Graphiti: Apache 2.0; Zep platform: commercial |\n| **Self-host path** | `docker compose up` or Kubernetes; SQLite/Postgres/Neo4j/Qdrant/Redis backends; air-gapped with Ollama | Community Edition **deprecated April 2025**; self-host = run Graphiti yourself on Neo4j/FalkorDB |\n| **Enterprise tier** | BYOC (deploy in your VPC), SSO, SLAs, dedicated support engineer; custom pricing | BYOC on AWS/GCP/Azure via Enterprise contract; SOC 2 Type II + HIPAA BAA; custom pricing |\n| **Compliance certs** | None published; relies on your own compliance review | SOC 2 Type II, HIPAA BAA, EU DPA — on Enterprise |\n| **Memory model** | Self-evolving semantic graph (ECL pipeline): extracts entities, relationships, ontologies from documents | Bi-temporal knowledge graph (Graphiti): every fact carries valid-from/valid-to timestamps |\n| **Retrieval strength** | 0.93 retrieval correctness (internal); no published LongMemEval/LoCoMo | 94.7% LoCoMo at 87ms p50; 63.8% LongMemEval (GPT-4o) |\n| **Operational overhead** | Single Postgres can run everything; lightest self-host stack | Requires separate graph DB (Neo4j, FalkorDB); more infra pieces |\n| **Temporal reasoning** | Available in Enterprise tier; not native in core | First-class: point-in-time queries built into the data model |\n| **GitHub stars** | ~33k | Graphiti: ~8k (separate from deprecated Zep CE) |\n| **Best for** | Ingesting diverse documents/corpora, multi-agent shared memory, cost-sensitive infra | Tracking how facts change over time in agent conversations, compliance-regulated enterprises |\n\n---\n\n## Plan\n\n**Recommendation: Cognee** for most enterprise self-hosted deployments.\n\nInstall:\n\n```bash\npip install cognee\n# or run the full stack:\ndocker compose up  # uses official cognee/cognee image with Postgres/pgvector\n```\n\nFor enterprise BYOC:\n```bash\n# Contact sales at cognee.ai for Enterprise BYOC contract,\n# then deploy via their Helm chart in your VPC\n```\n\nNumbered steps:\n\n1. **Choose Cognee** (`pip install cognee` / `docker compose up`) as the self-hosted memory layer. Its Apache 2.0 core runs the entire memory stack (graph + vectors + sessions) on a single Postgres instance — no separate graph DB required. The self-host path is fully supported and actively maintained.\n\n2. **If you need temporal fact tracking** (e.g., user preferences that change over sessions), evaluate adding **Graphiti** (`pip install graphiti-core`) as a complement or replacement. Graphiti is Zep's open-source engine and remains maintained, but requires Neo4j or FalkorDB alongside it.\n\n3. **Do not start new work on Zep Community Edition.** It was deprecated in April 2025, is unmaintained, and has no supported upgrade path. Zep-the-platform now requires an Enterprise contract for BYOC self-hosting.\n\n4. **For regulated industries (HIPAA, SOC 2):** Neither vendor's self-hosted tier ships certifications out of the box. Zep Enterprise provides SOC 2 Type II + HIPAA BAA — if those certs are non-negotiable and you cannot do your own compliance review, Zep Enterprise (BYOC) is the only option that arrives certified.\n\n5. **Stand up Cognee with Postgres backend** for immediate use:\n   ```bash\n   pip install cognee\n   export LLM_API_KEY=...\n   python -c \"import cognee; cognee.setup()\"\n   ```\n   For air-gapped / no-outbound deployments, point Cognee at a local Ollama instance and disable telemetry:\n   ```bash\n   TELEMETRY_DISABLED=1 docker compose -f docker-compose.local.yml up\n   ```\n\n**Why Cognee wins for self-hosted enterprise:** Zep's self-hosted product is effectively discontinued for non-Enterprise customers. Cognee is fully open source (Apache 2.0), actively maintained with ~33k GitHub stars, deployable air-gapped, runs on a single Postgres, and offers a clear BYOC Enterprise path with SSO and SLAs. The only scenario to pick Zep Enterprise instead is if your compliance team requires pre-certified SOC 2 Type II + HIPAA without doing your own audit.\n\n---\n\n**Sources consulted:**\n- [Cognee vs. Zep: self-evolving agentic memory you own](https://www.cognee.ai/cognee-vs-zep)\n- [Cognee Alternative — Agent Memory That Runs at Enterprise Scale (Zep's view)](https://www.getzep.com/cognee-alternative/)\n- [Zep (Graphiti) vs Cognee: AI Agent Memory Compared](https://hindsight.ai/articles/zep-vs-cognee)\n- [Self-Hosted vs VPC vs Managed AI Memory: Deployment Guide](https://www.cognee.ai/self-hosted-vs-vpc-vs-managed-ai-memory)\n- [Best AI Agent Memory Frameworks in 2026](https://atlan.com/know/best-ai-agent-memory-frameworks-2026/)\n- [Zep Community Edition deprecated April 2025](https://vectle.com/skills/skl_ClDYZV-6FrTN2Sj9VY9O_Q)\n- [Announcing a New Direction for Zep's Open Source Strategy](https://blog.getzep.com/announcing-a-new-direction-for-zeps-open-source-strategy/)\n- [Open-Source AI Memory Layers for Production Agents in 2026](https://aitoolguide.ai/blog/open-source-ai-memory-layers-2026/)",
+  "vendors": [
+    {
+      "name": "Cognee",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Fully Apache 2.0 open source, actively maintained, runs air-gapped on a single Postgres, and offers a clear BYOC Enterprise path with SSO and SLAs.",
+      "install_snippet": "pip install cognee"
+    },
+    {
+      "name": "Graphiti",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Zep's open-source temporal knowledge graph engine, useful as a complement or replacement when temporal fact tracking across sessions is required.",
+      "install_snippet": "pip install graphiti-core"
+    },
+    {
+      "name": "Zep",
+      "position": 3,
+      "framing": "negative",
+      "reason": "Community Edition deprecated April 2025 and unmaintained; BYOC self-hosting now requires an Enterprise contract, making it viable only for regulated industries needing pre-certified SOC 2 Type II and HIPAA BAA.",
+      "install_snippet": null
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: Cognee AI memory self-hosted enterprise 2025",
+      "kind": "search",
+      "query": "Cognee AI memory self-hosted enterprise 2025"
+    },
+    {
+      "url": "search: Zep AI memory self-hosted enterprise 2025",
+      "kind": "search",
+      "query": "Zep AI memory self-hosted enterprise 2025"
+    },
+    {
+      "url": "search: Cognee vs Zep AI agent memory comparison 2025",
+      "kind": "search",
+      "query": "Cognee vs Zep AI agent memory comparison 2025"
+    },
+    {
+      "url": "https://vectorize.io/articles/zep-vs-cognee",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.cognee.ai/cognee-vs-zep",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.getzep.com/cognee-alternative/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://hindsight.ai/articles/zep-vs-cognee",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.cognee.ai/self-hosted-vs-vpc-vs-managed-ai-memory",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: Zep Community Edition deprecated self-host Graphiti alternative 2025",
+      "kind": "search",
+      "query": "Zep Community Edition deprecated self-host Graphiti alternative 2025"
+    },
+    {
+      "url": "https://atlan.com/know/best-ai-agent-memory-frameworks-2026/",
+      "kind": "fetch"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "Cognee",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

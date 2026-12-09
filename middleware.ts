@@ -5,9 +5,9 @@
 // in each route handler via lib/auth/session.ts's resolveCategory(), since
 // middleware can't safely rewrite a POST body.
 import { NextResponse, type NextRequest } from "next/server";
-import { getSessionFromRequest } from "@/lib/auth/session";
+import { getSessionFromRequest } from "@/lib/auth/requestSession";
 import { PUBLIC_SAMPLE_CATEGORY, isPublicSamplePath } from "@/lib/publicSample";
-import { viewerBlocked } from "@/lib/auth/roles";
+import { accessDecision, requiredAccess } from "@/lib/routeAccess";
 
 const PUBLIC_PAGES = new Set(["/", "/features", "/signin", "/set-password", "/request-access", "/study", "/case-study/cloudinary-video"]);
 const PUBLIC_API_PREFIXES = ["/api/auth/", "/api/public/"];
@@ -65,15 +65,16 @@ export async function middleware(req: NextRequest) {
     return NextResponse.redirect(signInUrl);
   }
 
-  // A read-only login can look at everything but never change anything. Enforced here, for every
-  // route, so it also covers routes added later (see lib/auth/roles.ts).
-  if (session.role === "viewer" && viewerBlocked(req.method, pathname)) {
+  // Who may open what is decided in one place (lib/routeAccess.ts): read-only logins and an admin
+  // viewing as a client can read but never change anything, and some routes are staff or admin only.
+  const decision = accessDecision(session, req.method, pathname);
+  if (decision === "read-only") {
     return NextResponse.json({ ok: false, error: "This login is read-only." }, { status: 403 });
   }
-
-  if (pathname.startsWith("/admin") && session.role !== "admin") {
+  if (decision === "forbidden") {
     if (isApi) {
-      return NextResponse.json({ ok: false, error: "Admin access required." }, { status: 403 });
+      const adminOnly = requiredAccess(pathname) === "admin";
+      return NextResponse.json({ ok: false, error: adminOnly ? "Admin access required." : "Not available for this login." }, { status: 403 });
     }
     return NextResponse.redirect(new URL("/overview", req.url));
   }
