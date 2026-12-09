@@ -5,7 +5,7 @@
 // in each route handler via lib/auth/session.ts's resolveCategory(), since
 // middleware can't safely rewrite a POST body.
 import { NextResponse, type NextRequest } from "next/server";
-import { getSessionFromRequest } from "@/lib/auth/session";
+import { getSessionFromRequest } from "@/lib/auth/requestSession";
 import { PUBLIC_SAMPLE_CATEGORY, isPublicSamplePath } from "@/lib/publicSample";
 import { accessDecision, requiredAccess } from "@/lib/routeAccess";
 

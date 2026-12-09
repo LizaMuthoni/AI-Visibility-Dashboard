@@ -25,3 +25,18 @@ test("a cookie that is not a plain slug is ignored", async () => {
   assert.equal(await applyViewAs(admin, "../etc"), admin);
   assert.equal(await applyViewAs(admin, "A B"), admin);
 });
+
+test("the server passes the client's agents in; the middleware's view-as carries none", async () => {
+  const lookups: string[] = [];
+  const full = await applyViewAs(admin, "acme", async (category) => {
+    lookups.push(category);
+    return ["codex-cli"];
+  });
+  assert.deepEqual(full?.allowedAgents, ["codex-cli"]);
+  assert.deepEqual(lookups, ["acme"]);
+  const lite = await applyViewAs(admin, "acme");
+  assert.equal(lite?.role, "client");
+  assert.equal(lite?.category, "acme");
+  assert.equal(lite?.viewingAs, true);
+  assert.deepEqual(lite?.allowedAgents, []);
+});

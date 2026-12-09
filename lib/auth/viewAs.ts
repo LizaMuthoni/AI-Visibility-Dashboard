@@ -20,13 +20,25 @@ export function viewAsSession(admin: AuthSession, category: string, allowedAgent
   };
 }
 
-/** Applies the cookie, if any, to a resolved session. Only an admin can view as a client. */
-export async function applyViewAs(session: AuthSession | null, cookieValue: string | undefined): Promise<AuthSession | null> {
-  if (!session || session.role !== "admin" || !cookieValue) return session;
+/** The client to view as, if the cookie applies: only an admin, and only a plain slug. */
+export function viewAsCategory(session: AuthSession | null, cookieValue: string | undefined): string | null {
+  if (!session || session.role !== "admin" || !cookieValue) return null;
   const category = cookieValue.trim();
-  if (!/^[a-z0-9][a-z0-9-]{0,63}$/.test(category)) return session;
-  const { listClientAccounts } = await import("./provisioning");
-  const account = (await listClientAccounts()).find((a) => a.category === category);
+  return /^[a-z0-9][a-z0-9-]{0,63}$/.test(category) ? category : null;
+}
+
+/** Applies the cookie, if any, to a resolved session. Only an admin can view as a client.
+ *  allowedAgents looks up that client's granted agents. It's passed in rather than imported
+ *  here, because the middleware reads this file too and can't bundle the Node-only Admin API
+ *  behind the lookup: the middleware passes none (it only needs the role and category), the
+ *  server's getSession() passes the real one. */
+export async function applyViewAs(
+  session: AuthSession | null,
+  cookieValue: string | undefined,
+  allowedAgents: (category: string) => Promise<string[]> = async () => []
+): Promise<AuthSession | null> {
+  const category = viewAsCategory(session, cookieValue);
+  if (!session || !category) return session;
   // A client with no login yet has no agents granted: they would see an empty Agents page too.
-  return viewAsSession(session, category, account?.allowedAgents ?? []);
+  return viewAsSession(session, category, await allowedAgents(category));
 }
