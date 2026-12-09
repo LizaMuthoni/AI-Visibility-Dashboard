@@ -3,9 +3,10 @@
  *  turning one on needs no redeploy. Admin, team and read-only staff always
  *  see every feature.
  *
- *  A client with nothing stored gets today's defaults: AI models follows the
+ *  A client with nothing stored gets the defaults: AI models follows the
  *  old NEXT_PUBLIC_SHOW_AI_MODELS variable (JA-04, off unless set), the
- *  Sandbox and Experiments are on, and Approvals is off, as it was staff-only.
+ *  Sandbox is on, and Approvals and Experiments are off, since Josh wants
+ *  them as the admin's (JA-05).
  *
  *  Pure functions only - lib/clientFeaturesServer.ts loads and saves them. */
 
@@ -24,7 +25,7 @@ export type FeatureSet = Record<FeatureId, boolean>;
 export const ALL_FEATURES_ON: FeatureSet = { ai_models: true, sandbox: true, approvals: true, experiments: true };
 
 export function defaultFeatures(aiModelsByDefault: boolean): FeatureSet {
-  return { ai_models: aiModelsByDefault, sandbox: true, approvals: false, experiments: true };
+  return { ai_models: aiModelsByDefault, sandbox: true, approvals: false, experiments: false };
 }
 
 /** Stored switches over the defaults; anything unknown or not a boolean is ignored. */

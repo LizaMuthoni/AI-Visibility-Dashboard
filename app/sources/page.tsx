@@ -1,5 +1,6 @@
 import { DEFAULT_CATEGORY } from "@/lib/defaultCategory";
 import PageHeader from "@/components/PageHeader";
+import SourcesPagesTabs from "@/components/SourcesPagesTabs";
 import AssistantEntry from "@/components/AssistantEntry";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
@@ -104,6 +105,7 @@ export default async function SourcesPage({
 
   return (
     <div className="p-8">
+      <SourcesPagesTabs current="/sources" category={category} />
       <PageHeader
         title="Sources"
         meta={

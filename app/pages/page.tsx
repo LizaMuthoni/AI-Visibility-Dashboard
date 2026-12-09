@@ -2,6 +2,7 @@ import { DEFAULT_CATEGORY } from "@/lib/defaultCategory";
 import { ExternalLink } from "lucide-react";
 import Link from "next/link";
 import PageHeader from "@/components/PageHeader";
+import SourcesPagesTabs from "@/components/SourcesPagesTabs";
 import FilterChips from "@/components/FilterChips";
 import TagChip, { TAG_LABELS } from "@/components/TagChip";
 import EmptyState from "@/components/EmptyState";
@@ -105,6 +106,7 @@ export default async function PagesPage({
 
   return (
     <div className="p-8">
+      <SourcesPagesTabs current="/pages" category={category} />
       <PageHeader title="Pages" meta="The most-fetched URLs, and what agents installed after reading them." />
 
       <PlatformActions platforms={platforms} brand={overview?.brand_name ?? category} />
