@@ -33,6 +33,9 @@ export async function POST(req: NextRequest) {
   if (result.request.state !== "succeeded") {
     const rawError = String(result.request.execution_result?.error ?? "Refresh dispatch failed");
     console.error(`Refresh dispatch failed for ${category}: ${rawError}`);
+    // D-02: the client sees a plain message; the team gets the reason.
+    const { alertRefreshFailed } = await import("@/lib/refreshAlerts");
+    await alertRefreshFailed({ category, stage: "start", reason: rawError, who: session.email || session.userId });
     return NextResponse.json({ ok: false, error: refreshFailedMessage(rawError, session.role) }, { status: 500 });
   }
   return NextResponse.json({ ok: true, category, triggered: true, request: result.request });
