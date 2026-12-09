@@ -27,6 +27,7 @@ import { sendSetPasswordLink } from "@/lib/auth/setPasswordLinks";
 import { invitesByCategory, loginActions, type LoginAction } from "@/lib/clientLogins";
 import { setPasswordUrl } from "@/lib/accessRequests";
 import { getEnv } from "@/lib/env";
+import { logAdminChange } from "@/lib/adminAuditLog";
 import { ALL_TRACKED_AGENTS } from "@/lib/agents";
 
 export const runtime = "nodejs";
@@ -36,9 +37,11 @@ const VALID_STATUSES = new Set(["active", "suspended", "canceled"]);
 
 export async function PATCH(req: NextRequest, { params }: { params: Promise<{ category: string }> }) {
   try {
-    await requireAdmin();
+    const session = await requireAdmin();
     const { category } = await params;
     const body = await req.json().catch(() => null);
+    const before = (await listClientAccounts()).find((a) => a.category === category);
+    const target = { targetType: "client_login", target: category, category };
 
     if (body?.password !== undefined) {
       const password = typeof body.password === "string" ? body.password : "";
@@ -46,6 +49,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ ca
         return NextResponse.json({ ok: false, error: "password must be at least 8 characters." }, { status: 400 });
       }
       await resetClientPassword(category, password);
+      await logAdminChange(session, { ...target, action: "client_login.password_reset" });
     }
 
     if (body?.allowedAgents !== undefined) {
@@ -55,6 +59,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ ca
       const validIds = new Set(ALL_TRACKED_AGENTS.map((a) => a.id));
       const allowedAgents = (body.allowedAgents as string[]).filter((id) => validIds.has(id));
       await updateClientAgents(category, allowedAgents);
+      await logAdminChange(session, { ...target, action: "client_login.agents_changed", before: { allowedAgents: before?.allowedAgents ?? [] }, after: { allowedAgents } });
     }
 
     if (body?.status !== undefined) {
@@ -62,6 +67,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ ca
         return NextResponse.json({ ok: false, error: "status must be active, suspended, or canceled." }, { status: 400 });
       }
       await updateClientStatus(category, body.status);
+      await logAdminChange(session, { ...target, action: "client_login.status_changed", before: { status: before?.status ?? null }, after: { status: body.status } });
     }
 
     return NextResponse.json({ ok: true });
@@ -74,9 +80,17 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ ca
 
 export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ category: string }> }) {
   try {
-    await requireAdmin();
+    const session = await requireAdmin();
     const { category } = await params;
+    const before = (await listClientAccounts()).find((a) => a.category === category);
     await removeClientAccount(category);
+    await logAdminChange(session, {
+      action: "client_login.removed",
+      targetType: "client_login",
+      target: category,
+      category,
+      before: before ? { clientId: before.clientId, status: before.status, allowedAgents: before.allowedAgents } : null,
+    });
     return NextResponse.json({ ok: true });
   } catch (err) {
     const auth = authErrorResponse(err);
@@ -89,7 +103,7 @@ const ACTIONS: LoginAction[] = ["resend_invite", "cancel_invite", "send_reset_li
 
 export async function POST(req: NextRequest, { params }: { params: Promise<{ category: string }> }) {
   try {
-    await requireAdmin();
+    const session = await requireAdmin();
     const { category } = await params;
     const body = await req.json().catch(() => null);
     const action = body?.action as LoginAction;
@@ -123,12 +137,14 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ cat
     if (action === "cancel_invite") {
       await removeClientAccount(category);
       if (request) await updateAccessRequest(request.id, { status: "approved", category: null, invited_at: null });
+      await logAdminChange(session, { action: "client_login.invite_cancelled", targetType: "client_login", target: category, category, before: { invitedEmail: request?.email ?? null } });
       return NextResponse.json({ ok: true, cancelled: true });
     }
 
     if (action === "resend_invite" && request) {
       const result = await sendSetPasswordLink({ appUrl, category, to: request.email, fullName: request.full_name });
       if (result.emailed) await updateAccessRequest(request.id, { invited_at: new Date().toISOString() });
+      await logAdminChange(session, { action: "client_login.invite_resent", targetType: "client_login", target: category, category, after: { to: request.email, emailed: result.emailed } });
       return NextResponse.json({ ok: true, to: request.email, ...result });
     }
 
@@ -140,9 +156,11 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ cat
     const to = given || request?.email || "";
     if (!to) {
       const link = setPasswordUrl(appUrl, await createSetPasswordToken(clientIdToEmail(category)));
+      await logAdminChange(session, { action: "client_login.reset_link_sent", targetType: "client_login", target: category, category, after: { to: null, emailed: false } });
       return NextResponse.json({ ok: true, emailed: false, error: "No email on record for this login, so here is the link to pass on.", link });
     }
     const result = await sendSetPasswordLink({ appUrl, category, to, fullName: request && to === request.email ? request.full_name : "", reset: true });
+    await logAdminChange(session, { action: "client_login.reset_link_sent", targetType: "client_login", target: category, category, after: { to, emailed: result.emailed } });
     return NextResponse.json({ ok: true, to, ...result });
   } catch (err) {
     const auth = authErrorResponse(err);

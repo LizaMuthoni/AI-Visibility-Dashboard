@@ -59,6 +59,8 @@ export async function PATCH(req: NextRequest) {
     const id = Number(body?.id);
     if (!Number.isInteger(id)) return NextResponse.json({ ok: false, error: "A valid id is required." }, { status: 400 });
     await dismissDataQualityIssue(id, session.email || session.userId);
+    const { logAdminChange } = await import("@/lib/adminAuditLog");
+    await logAdminChange(session, { action: "data_quality.dismissed", targetType: "data_quality_issue", target: String(id) });
     return NextResponse.json({ ok: true });
   } catch (err) {
     return failure(err);

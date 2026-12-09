@@ -103,6 +103,11 @@ export async function PUT(req: NextRequest) {
     }
 
     await saveApprovalPolicy(category, next, session.userId);
+    if (session.role !== "client") {
+      const { logAdminChange } = await import("@/lib/adminAuditLog");
+      const pick = (p: ActionPolicy) => ({ require_approval: p.require_approval, approver_roles: p.approver_roles, allow_self_approval: p.allow_self_approval, delegated_roles: p.delegated_roles });
+      await logAdminChange(session, { action: "approval_policy.changed", targetType: "approval_policy", target: category, category, before: pick(current), after: pick(next), note: adminDelegation?.reference ?? null });
+    }
     const actor = { id: session.userId, role: session.role, category: session.category, label: session.email };
     await auditInternalAction({ category, actionType: "approval_policy", eventType: "policy_updated", actor, details: { policy: next } });
     if (adminDelegation) {
