@@ -10,6 +10,7 @@ import path from "node:path";
 import { ensureSchema } from "../lib/db";
 import { ingestCategory } from "./ingest";
 import { aggregateCategory } from "./aggregate";
+import { loadPromptOverrides } from "../lib/promptOverridesServer";
 
 const CATEGORIES_DIR = path.join(process.cwd(), "categories");
 
@@ -25,7 +26,7 @@ async function main() {
   const slugs = listCategorySlugs();
   console.log(`Building data/kordi.db for ${slugs.length} categories: ${slugs.join(", ")}`);
   for (const slug of slugs) {
-    const result = ingestCategory(slug);
+    const result = ingestCategory(slug, await loadPromptOverrides(slug));
     console.log(`  ${slug}: ${result.ingested} sessions ingested, ${result.skipped} skipped`);
     await aggregateCategory(slug);
   }

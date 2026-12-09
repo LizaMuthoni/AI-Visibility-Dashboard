@@ -1144,6 +1144,31 @@ ALTER TABLE fix_route_attempts ENABLE ROW LEVEL SECURITY;
 -- No policies: service-role only.
 
 -- ---------------------------------------------------------------------------
+-- Client prompt edits (JA-09): edits a client makes on the Prompts page, laid
+-- over categories/<slug>.json by runs, ingest and the page. kind "edit"
+-- changes a prompt from the file (null phrasing = keep the file's); "add" is a
+-- prompt the client wrote. disabled = turned off: runs skip it, its past
+-- sessions still count.
+-- ---------------------------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS prompt_overrides (
+  category     TEXT NOT NULL REFERENCES categories(slug) ON DELETE CASCADE,
+  question_id  TEXT NOT NULL,
+  kind         TEXT NOT NULL CHECK (kind IN ('edit', 'add')),
+  vertical     TEXT,
+  intent       TEXT,
+  phrasing_a   TEXT,
+  phrasing_b   TEXT,
+  phrasing_c   TEXT,
+  disabled     BOOLEAN NOT NULL DEFAULT false,
+  updated_by   TEXT,
+  updated_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (category, question_id)
+);
+
+ALTER TABLE prompt_overrides ENABLE ROW LEVEL SECURITY;
+
+-- ---------------------------------------------------------------------------
 -- Admin audit log (ADM-12): every admin change across clients - invites,
 -- resends, declines, logins, role changes, deactivations, access grants,
 -- approval-policy switches - with who, when, and before and after.

@@ -25,6 +25,7 @@ import {
   SessionRun,
 } from "../lib/types";
 import { sessionContext, validateSession } from "../lib/sessionValidation";
+import { applyPromptOverrides, toConfigQuestion, type PromptOverride } from "../lib/promptOverrides";
 import { buildEntityMatcher, type MatchableEntity } from "../lib/entityMatch";
 
 // Load .env.local if it exists (for Supabase credentials)
@@ -107,7 +108,10 @@ export interface IngestResult {
   rejected: { file: string; errors: string[] }[];
 }
 
-export function ingestCategory(slug: string): IngestResult {
+/** overrides: the client's prompt edits (JA-09, lib/promptOverridesServer.ts's
+ *  loadPromptOverrides), laid over the file's questions - prompts that are
+ *  off are kept, so their past sessions still count. */
+export function ingestCategory(slug: string, overrides: PromptOverride[] = []): IngestResult {
   const categoryPath = path.join(process.cwd(), "categories", `${slug}.json`);
   if (!fs.existsSync(categoryPath)) {
     throw new Error(
@@ -128,6 +132,10 @@ export function ingestCategory(slug: string): IngestResult {
     if (!(key in config)) {
       throw new Error(`categories/${slug}.json is missing required key "${key}"`);
     }
+  }
+
+  if (overrides.length > 0) {
+    config.questions = applyPromptOverrides(config.questions, overrides, { includeOff: true }).map(toConfigQuestion) as typeof config.questions;
   }
 
   if (config.slug !== slug) {
@@ -477,7 +485,7 @@ export function ingestCategory(slug: string): IngestResult {
   return { ingested, skipped, rejected };
 }
 
-function main() {
+async function main() {
   ensureSchema();
   const args = parseArgs(process.argv.slice(2));
   const category = args.category;
@@ -485,7 +493,8 @@ function main() {
     console.error("Usage: npm run ingest -- --category <slug> [--strict]");
     process.exit(1);
   }
-  const result = ingestCategory(category);
+  const { loadPromptOverrides } = await import("../lib/promptOverridesServer");
+  const result = ingestCategory(category, await loadPromptOverrides(category));
   // --strict: a rejected session file fails the run (nothing is synced).
   if (args.strict && result.rejected.length > 0) {
     console.error(`  ${result.rejected.length} session file(s) failed validation; fix them or run without --strict.`);
@@ -514,5 +523,8 @@ function main() {
 const isMainModule =
   !!process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1]);
 if (isMainModule) {
-  main();
+  main().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
 }
