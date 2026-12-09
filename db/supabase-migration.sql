@@ -1144,6 +1144,32 @@ ALTER TABLE fix_route_attempts ENABLE ROW LEVEL SECURITY;
 -- No policies: service-role only.
 
 -- ---------------------------------------------------------------------------
+-- Data quality issues (ADM-10): rejected session files, retests that
+-- compare the data with itself, drops to zero and runs with no sessions.
+-- One row per (category, kind, ref); resolved_at is set when it's no longer
+-- detected, dismissed_at when the team decides it isn't a problem.
+-- ---------------------------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS data_quality_issues (
+  id             BIGSERIAL PRIMARY KEY,
+  category       TEXT NOT NULL,
+  kind           TEXT NOT NULL CHECK (kind IN ('ingest_rejected', 'odd_retest', 'drop_to_zero', 'empty_run')),
+  ref            TEXT NOT NULL,
+  subject        TEXT NOT NULL,
+  reason         TEXT NOT NULL,
+  first_seen_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+  last_seen_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+  resolved_at    TIMESTAMPTZ,
+  dismissed_at   TIMESTAMPTZ,
+  dismissed_by   TEXT,
+  UNIQUE (category, kind, ref)
+);
+
+CREATE INDEX IF NOT EXISTS idx_data_quality_open ON data_quality_issues(first_seen_at DESC) WHERE resolved_at IS NULL AND dismissed_at IS NULL;
+
+ALTER TABLE data_quality_issues ENABLE ROW LEVEL SECURITY;
+
+-- ---------------------------------------------------------------------------
 -- Connection checks (ADM-08): the latest daily check of each client's
 -- connected tools (Slack, Google Sheets, Airtable, own LLM key, AgentSq
 -- Plugin and VS Code tokens) and of AgentSq's own GitHub token, stored under
