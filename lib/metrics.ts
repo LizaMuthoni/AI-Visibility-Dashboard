@@ -21,6 +21,9 @@ export interface OverviewMetrics {
   pct_reads_not_brand: number;
   brand_first_pct: number;
   brand_seen_pct: number;
+  /** J-13: sessions whose first choice was building it itself. Missing in metrics aggregated before J-13. */
+  n_built_itself?: number;
+  built_itself_pct?: number;
   brand_entity_id: string | null;
   brand_name: string;
 }
