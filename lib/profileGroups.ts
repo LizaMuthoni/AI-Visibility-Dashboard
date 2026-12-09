@@ -7,7 +7,7 @@
 // (lib/profileMetrics.ts), so it needs no new aggregate run.
 
 import { considered } from "./outcomes";
-import type { ProfileCell, StackProfileMetrics } from "./profileMetrics";
+import { modelKey, type ProfileCell, type StackProfileMetrics } from "./profileMetrics";
 import type { ProfileCloud, ProfileOs } from "./stackProfiles";
 
 export type GroupBy = "cloud" | "devices";
@@ -35,7 +35,7 @@ export interface GroupRow {
   id: string;
   label: string;
   profile_ids: string[];
-  /** By agent id, plus "__all" for every agent pooled. */
+  /** By agent id, modelKey(agent, model) and "__all" for every agent pooled. */
   cells: Record<string, PooledCell>;
   /** Baseline for the same agent mix as each cell; null when a baseline it needs has too few sessions. */
   baselines: Record<string, GroupRates | null>;
@@ -110,6 +110,14 @@ export function groupProfiles(metrics: StackProfileMetrics, profiles: GroupableP
         cells[agent] = cell;
         baselines[agent] = baselineRates(metrics.baseline.by_agent[agent]);
         if (cell.n_sessions > 0) weights.push([agent, cell.n_sessions]);
+      }
+      // One agent's model: pooled over the group, against the same model's baseline.
+      for (const agent of metrics.agents) {
+        for (const model of metrics.models?.[agent] ?? []) {
+          const key = modelKey(agent, model);
+          cells[key] = pool(rows.map((r) => r.by_model?.[key]).filter((c): c is ProfileCell => Boolean(c)), metrics.min_sessions);
+          baselines[key] = baselineRates(metrics.baseline.by_model?.[key]);
+        }
       }
       cells.__all = pool(rows.map((r) => r.all), metrics.min_sessions);
       baselines.__all = mixedBaseline(weights, metrics);
