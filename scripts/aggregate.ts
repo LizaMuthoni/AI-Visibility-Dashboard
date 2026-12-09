@@ -21,6 +21,8 @@ import { CODING_AGENT_REGISTRY, getAgentTier, type AgentTier } from "../lib/agen
 import { groupCachePrefix } from "../lib/agentGroup";
 import { computeStackProfileMetrics, type ProfileEntity, type ProfileSessionInput } from "../lib/profileMetrics";
 import { activeProfiles } from "../lib/stackProfiles";
+import { mergeProfileGaps, profileGapCandidates } from "../lib/profileGaps";
+import type { FixCandidates } from "../lib/opportunities";
 import { sessionContext, validateSession } from "../lib/sessionValidation";
 import type { CategoryConfig, KordiSession } from "../lib/types";
 
@@ -252,6 +254,32 @@ async function aggregateStackProfiles(slug: string) {
     }
   }
   console.log(`  wrote metrics_cache: stack_profiles (${profiled.length} profile sessions, ${baseline.length} baseline)`);
+
+  // CM-08: stacks where the client is installed clearly less often than with
+  // no setup join the fix candidates (lib/profileGaps.ts), replacing the last
+  // run's. The pooled pass wrote fix_candidates just before this.
+  const storedRow = db.prepare(`SELECT value_json FROM metrics_cache WHERE category = ? AND key = 'fix_candidates'`).get(slug) as
+    | { value_json: string }
+    | undefined;
+  if (!storedRow) return;
+  const stored = JSON.parse(storedRow.value_json) as FixCandidates;
+  const gaps = profileGapCandidates({
+    metrics,
+    profiles: activeProfiles(),
+    agentLabels: Object.fromEntries(CODING_AGENT_REGISTRY.map((a) => [a.id, a.label])),
+    totalSessions: stored.n_sessions + profiled.length,
+  });
+  const fixes = db.prepare(`SELECT rank, title FROM fixes WHERE category = ?`).all(slug) as { rank: number; title: string }[];
+  const merged = mergeProfileGaps(stored, gaps, fixes);
+  db.prepare(`INSERT OR REPLACE INTO metrics_cache (category, key, value_json, computed_at) VALUES (?, ?, ?, ?)`).run(slug, "fix_candidates", JSON.stringify(merged), new Date().toISOString());
+  if (syncMetricToSupabase) {
+    try {
+      await syncMetricToSupabase(slug, "fix_candidates", merged);
+    } catch (err) {
+      console.error(`  Failed to sync fix_candidates to Supabase:`, (err as Error).message);
+    }
+  }
+  console.log(`  fix_candidates: ${gaps.length} from tech-stack gaps`);
 }
 
 async function aggregateScope(slug: string, group: AgentTier | null) {
