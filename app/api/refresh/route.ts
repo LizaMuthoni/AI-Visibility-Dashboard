@@ -42,6 +42,9 @@ export async function POST(req: NextRequest) {
     if (result.request.state !== "succeeded") {
       const rawError = String(result.request.execution_result?.error ?? "Refresh dispatch failed");
       console.error(`Refresh dispatch failed for ${category}: ${rawError}`);
+      // D-02: the client sees a plain message; the team gets the reason.
+      const { alertRefreshFailed } = await import("@/lib/refreshAlerts");
+      await alertRefreshFailed({ category, stage: "start", reason: rawError, who: session.email || session.userId });
       return NextResponse.json({ ok: false, error: refreshFailedMessage(rawError, session.role) }, { status: 500 });
     }
     return NextResponse.json({ ok: true, category, queued: true, request: result.request });
@@ -78,6 +81,9 @@ export async function POST(req: NextRequest) {
       supabase_synced: supabaseSynced,
     });
   } catch (err) {
+    const { alertRefreshFailed } = await import("@/lib/refreshAlerts");
+    const session = await requireSession().catch(() => null);
+    await alertRefreshFailed({ category, stage: "run", reason: `Local ingest or aggregate failed: ${err instanceof Error ? err.message : String(err)}`, who: session?.email ?? null });
     return NextResponse.json(
       { ok: false, error: err instanceof Error ? err.message : String(err) },
       { status: 500 }
