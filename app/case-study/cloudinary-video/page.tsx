@@ -10,6 +10,7 @@ import { ArrowRight, FileSearch, Wrench, GitBranch, FlaskConical } from "lucide-
 import SiteFooter from "@/components/SiteFooter";
 import { getCategory, getFixes } from "@/lib/queries";
 import { listFixRetests, listActivationRequests, listRouteAttempts, type FixRouteAttempt } from "@/lib/supabase";
+import { checkRetest } from "@/lib/retestSafeguards";
 import { CHANGE_STATE_LABELS as STAGE_LABELS } from "@/lib/fixWorkflow";
 
 const FIX_TITLE = "Give the video product pages something to win on";
@@ -44,6 +45,9 @@ export default async function CloudinaryVideoCaseStudyPage() {
     ? await Promise.all([listFixRetests(category, fix.title), listActivationRequests(category, fix.title)])
     : [[], []];
   const latestRetest = retests[0] ?? null;
+  // IMP-06: a retest that compared the data with itself isn't shown as a result.
+  const retestCheck = latestRetest ? checkRetest(latestRetest) : null;
+  const shortDate = (value: string | null) => (value ? ` (${new Date(value).toLocaleDateString()})` : "");
   const attempts = fix ? await listRouteAttempts(category, fix.title).catch(() => [] as FixRouteAttempt[]) : [];
   const hasSample = attempts.some(isSampleAttempt);
   const brand = categoryRow?.brand ?? "Cloudinary";
@@ -147,13 +151,19 @@ export default async function CloudinaryVideoCaseStudyPage() {
                 <div className="mt-2 text-sm text-ink">
                   <p>
                     Baseline: {pctSeen(latestRetest.baseline_brand_seen_pct) ? `${pctSeen(latestRetest.baseline_brand_seen_pct)} mentioned` : "—"}
+                    {shortDate(latestRetest.baseline_computed_at)}
                   </p>
                   <p>
                     Retest: {pctSeen(latestRetest.retest_brand_seen_pct) ? `${pctSeen(latestRetest.retest_brand_seen_pct)} mentioned` : "pending"}
+                    {shortDate(latestRetest.retest_computed_at)}
                   </p>
                   <p className="mt-1 font-medium">
-                    Result: {latestRetest.result === "pending" ? "Waiting for the next run" : latestRetest.result.replace("_", " ")}
+                    Result:{" "}
+                    {latestRetest.result === "pending" || !retestCheck?.reportable ? "Waiting for the next run" : latestRetest.result.replace("_", " ")}
                   </p>
+                  {retestCheck && retestCheck.problems.length + retestCheck.warnings.length > 0 && (
+                    <p className="mt-1 text-xs text-muted">{[...retestCheck.problems, ...retestCheck.warnings].join(" ")}</p>
+                  )}
                 </div>
               )}
             </section>
