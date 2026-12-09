@@ -7,6 +7,9 @@ import { requireAdmin, authErrorResponse } from "@/lib/auth/session";
 import { listCategories } from "@/lib/metrics";
 import { createClientAccount, listClientAccounts, listLastSignIns } from "@/lib/auth/provisioning";
 import { invitesByCategory, loginActions, loginState } from "@/lib/clientLogins";
+import { listClientFeatures } from "@/lib/clientFeaturesServer";
+import { resolveFeatures } from "@/lib/clientFeatures";
+import { AI_MODELS_VISIBLE } from "@/lib/agentGroup";
 import { logAdminChange } from "@/lib/adminAuditLog";
 
 export const runtime = "nodejs";
@@ -22,6 +25,7 @@ export async function GET() {
       listLastSignIns().catch(() => new Map<string, string | null>()),
       listAccessRequests().catch(() => []),
     ]);
+    const features = await listClientFeatures().catch(() => new Map());
     const byCategory = new Map(accounts.map((a) => [a.category, a]));
     const invites = invitesByCategory(requests);
     let ownLlmCategories: Set<string>;
@@ -52,6 +56,7 @@ export async function GET() {
         isDemo: c.is_demo,
         lastSignInAt: login.lastSignInAt,
         invite: request ? { requestId: request.id, email: request.email, fullName: request.full_name, invitedAt: request.invited_at } : null,
+        features: features.get(c.slug) ?? resolveFeatures(null, AI_MODELS_VISIBLE),
         loginState: loginState(login),
         loginActions: loginActions(login),
       };

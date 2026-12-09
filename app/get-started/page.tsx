@@ -3,9 +3,10 @@ import PageHeader from "@/components/PageHeader";
 import ThemeToggle from "@/components/ThemeToggle";
 import { LearnSections, type DocSection } from "@/components/LearnLayout";
 import { getCategory } from "@/lib/queries";
-import { AI_MODELS_VISIBLE } from "@/lib/agentGroup";
+import { getSession } from "@/lib/auth/session";
+import { featuresFor } from "@/lib/clientFeaturesServer";
 
-function buildSections(brand: string): DocSection[] {
+function buildSections(brand: string, aiModels: boolean): DocSection[] {
   return [
     {
       id: "what-is-agentsq",
@@ -67,7 +68,7 @@ function buildSections(brand: string): DocSection[] {
       ],
       links: [{ label: "See the scoreboard", href: "/overview#scoreboard" }],
     },
-    AI_MODELS_VISIBLE
+    aiModels
       ? {
           id: "agents-and-models",
           title: "Coding agents and AI models",
@@ -254,11 +255,12 @@ export default async function GetStartedPage({
   const { category = DEFAULT_CATEGORY } = await searchParams;
   const categoryRow = await getCategory(category);
   const brand = categoryRow?.brand ?? "your brand";
+  const { ai_models: aiModels } = await featuresFor(await getSession());
 
   return (
     <div className="p-8">
       <PageHeader title="Get started" meta={`A guide to AgentSq for ${brand}, from the Overview to experiments.`} right={<ThemeToggle />} />
-      <LearnSections sections={buildSections(brand)} category={category} />
+      <LearnSections sections={buildSections(brand, aiModels)} category={category} />
     </div>
   );
 }

@@ -1253,6 +1253,11 @@ ALTER TABLE category_preferences ADD COLUMN IF NOT EXISTS notify_mode TEXT NOT N
 ALTER TABLE category_preferences ADD COLUMN IF NOT EXISTS notify_emails TEXT;
 ALTER TABLE category_preferences ADD COLUMN IF NOT EXISTS notify_slack BOOLEAN NOT NULL DEFAULT TRUE;
 
+-- Per-client feature switches (ADM-05): { "ai_models": true, "approvals": false, ... }
+-- set on the Clients page. Missing keys fall back to the defaults in
+-- lib/clientFeatures.ts.
+ALTER TABLE category_preferences ADD COLUMN IF NOT EXISTS features JSONB;
+
 -- ---------------------------------------------------------------------------
 -- Lock down reads (T-07). Earlier versions of this file let anyone holding the
 -- project's public (anon) key read every customer's rows through the Supabase
