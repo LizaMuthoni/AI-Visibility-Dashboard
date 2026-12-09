@@ -21,6 +21,7 @@ import { CODING_AGENT_REGISTRY, getAgentTier, type AgentTier } from "../lib/agen
 import { groupCachePrefix } from "../lib/agentGroup";
 import { computeStackProfileMetrics, type ProfileEntity, type ProfileSessionInput } from "../lib/profileMetrics";
 import { activeProfiles } from "../lib/stackProfiles";
+import { builtItself } from "../lib/builtItself";
 import { mergeProfileGaps, profileGapCandidates } from "../lib/profileGaps";
 import type { FixCandidates } from "../lib/opportunities";
 import { sessionContext, validateSession } from "../lib/sessionValidation";
@@ -416,6 +417,17 @@ async function aggregateScope(slug: string, group: AgentTier | null) {
     ? overallVisibility.find((v) => v.entity_id === brandEntity.id)
     : undefined;
 
+  // J-13: sessions where the agent's first choice was building it itself
+  // (a do-it-yourself option or a custom build) rather than a product.
+  // EntityRow types role as brand/competitor, but categories also define "diy" entities.
+  const diyIds = new Set(entities.filter((e) => (e.role as string) === "diy").map((e) => e.id));
+  const winnerBySession = new Map<string, MentionRow>();
+  for (const m of mentions) if (m.position === 1 && m.framing === "recommended" && !winnerBySession.has(m.session_id)) winnerBySession.set(m.session_id, m);
+  const nBuiltItself = sessionIds.filter((id) => {
+    const w = winnerBySession.get(id);
+    return builtItself(w ? { name: w.raw_name, entity_id: w.entity_id } : null, diyIds);
+  }).length;
+
   const overview = {
     n_sessions: total,
     n_questions: new Set(sessions.map((s) => s.question_id)).size,
@@ -424,6 +436,8 @@ async function aggregateScope(slug: string, group: AgentTier | null) {
     pct_reads_not_brand: pctReadsNotBrand,
     brand_first_pct: brandVisibility?.first_pct ?? 0,
     brand_seen_pct: brandVisibility?.seen_pct ?? 0,
+    n_built_itself: nBuiltItself,
+    built_itself_pct: total > 0 ? nBuiltItself / total : 0,
     brand_entity_id: brandEntity?.id ?? null,
     brand_name: categoryRow.brand,
   };

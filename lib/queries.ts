@@ -14,6 +14,7 @@ import { fixPlacement, type FixPlacement } from "./fixPlacement";
 import type { FixEvidence, FixConfidence } from "./fixEvidence";
 import { deriveFixId } from "./fixId";
 import { getAgentTier, type AgentTier } from "./agents";
+import { builtItself } from "./builtItself";
 import { getRegistryCoverage } from "./metrics";
 import { computePlatformActions, type Owner, type PlatformAction } from "./platformActions";
 import { TAG_LABELS } from "@/components/TagChip";
@@ -107,6 +108,13 @@ export async function getBrandEntityId(category: string): Promise<string | null>
     .maybeSingle();
   if (error) throw new Error(`Failed to load brand entity for ${category}: ${error.message}`);
   return data?.id ?? null;
+}
+
+/** The category's do-it-yourself options (entities with role "diy"), for "built it itself" (J-13). */
+export async function getDiyEntityIds(category: string): Promise<Set<string>> {
+  const { data, error } = await supabase.from("entities").select("id").eq("category", category).eq("role", "diy");
+  if (error) throw new Error(`Failed to load do-it-yourself entities for ${category}: ${error.message}`);
+  return new Set((data ?? []).map((e: { id: string }) => e.id));
 }
 
 export interface VerticalRow {
@@ -210,6 +218,8 @@ export interface SessionListRow {
   winner_entity_id: string | null;
   /** The agent chose the brand as the product to install. */
   brand_installed: boolean;
+  /** J-13: the agent built it itself instead of installing a product (lib/builtItself.ts). */
+  built_itself: boolean;
   brand_position: number | null;
   n_sources: number;
 }
@@ -316,7 +326,7 @@ export async function getSessionsList(
   toDate?: string,
   group?: AgentTier
 ): Promise<SessionListRow[]> {
-  const brandEntityId = await getBrandEntityId(category);
+  const [brandEntityId, diyEntityIds] = await Promise.all([getBrandEntityId(category), getDiyEntityIds(category)]);
 
   let q = supabase
     .from("sessions")
@@ -398,6 +408,7 @@ export async function getSessionsList(
       winner: winnerMention ? winnerMention.raw_name : null,
       winner_entity_id: winnerMention?.entity_id ?? null,
       brand_installed: !!brandEntityId && winnerMention?.entity_id === brandEntityId,
+      built_itself: builtItself(winnerMention ? { name: winnerMention.raw_name, entity_id: winnerMention.entity_id } : null, diyEntityIds),
       brand_position: brandMention ? brandMention.position : null,
       n_sources: sourceCountMap.get(s.session_id) ?? 0,
     };

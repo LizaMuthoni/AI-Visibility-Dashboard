@@ -27,6 +27,7 @@ import {
 import { getVerticals, getQuestions, getFixes, getMetricsComputedAt, getEntities, getBrandOutcomeMetrics } from "@/lib/queries";
 import { getBrandTheme } from "@/lib/brandTheme";
 import { pct } from "@/lib/format";
+import { BUILT_ITSELF_LABEL } from "@/lib/builtItself";
 import { currentGroup } from "@/lib/agentGroupServer";
 import { getSession } from "@/lib/auth/session";
 import { GROUP_LABELS } from "@/lib/agentGroup";
@@ -198,10 +199,17 @@ export default async function OverviewPage({
             title={`How ${noun} answered`}
             text={`Each answer is one ${noun === "coding agents" ? "coding agent" : "model"} given a real developer question and asked which service to use. We record what it installed and what it considered.`}
           />
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <div className={`grid grid-cols-1 gap-4 ${overview.n_built_itself !== undefined ? "sm:grid-cols-2 lg:grid-cols-4" : "sm:grid-cols-3"}`}>
             <StatTile label="Installed first" value={pct(overview.brand_first_pct)} caption="How often the agent's plan installs the brand." />
             <StatTile label="Considered, not installed" value={pct(considered(overview.brand_seen_pct, overview.brand_first_pct))} caption="How often the answer mentions the brand but installs something else." />
             <StatTile label="Not considered" value={pct(Math.max(0, 1 - overview.brand_seen_pct))} caption="Answers that never mention the brand. These are the pure discoverability gaps." />
+            {overview.n_built_itself !== undefined && (
+              <StatTile
+                label={BUILT_ITSELF_LABEL}
+                value={pct(overview.built_itself_pct ?? 0)}
+                caption={`${overview.n_built_itself} of ${overview.n_sessions} answers built it from open-source parts or their own code instead of installing a product.`}
+              />
+            )}
           </div>
 
           <Suspense fallback={<InsightsSkeleton label="Loading the breakdown by agent..." />}>
