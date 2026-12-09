@@ -3,6 +3,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { getEnv } from "./env";
 import { deriveFixId } from "./fixId";
 import { classifyRetest } from "./retestResult";
+import { checkRetest, startWarning } from "./retestSafeguards";
 import { decryptSecret, encryptSecret, hashIssuedToken, isEncryptedSecret } from "./secretCrypto";
 import { compareMeasurements, measureScope, pickMeasurementSessions, type CandidateSession, type RetestMeasurement, type SessionOutcome } from "./fixRetest";
 import type { RunMetrics } from "./run-metrics";
@@ -1795,6 +1796,12 @@ export interface FixRetest {
  *  (nothing measured yet, change not live yet) - routes answer 409. */
 export class RetestUnavailableError extends Error {}
 
+/** The change went live too recently for a fair retest (IMP-06): the caller
+ *  shows the warning and can start anyway with confirmed: true. */
+export class RetestNeedsConfirmError extends RetestUnavailableError {}
+
+const STILL_PENDING = "The retest stays pending until a new run measures this fix's questions.";
+
 async function getLatestMetricsSnapshot(category: string): Promise<MetricsSnapshot | null> {
   const { data, error } = await supabase
     .from("metrics_snapshots")
@@ -1935,8 +1942,12 @@ async function getFixQuestionIds(category: string, fixTitle: string): Promise<st
 }
 
 
-export async function startFixRetest(category: string, fixTitle: string): Promise<FixRetest> {
+/** warnFirst: refuse with RetestNeedsConfirmError while the change is too new
+ *  to measure fairly, so a person sees the warning before the retest runs. */
+export async function startFixRetest(category: string, fixTitle: string, opts: { warnFirst?: boolean } = {}): Promise<FixRetest> {
   const { liveAt, reference } = await getChangeLive(category, fixTitle);
+  const warning = opts.warnFirst ? startWarning(liveAt) : null;
+  if (warning) throw new RetestNeedsConfirmError(warning);
   const questionIds = await getFixQuestionIds(category, fixTitle);
   const baseline = await measureFixQuestions(category, questionIds, liveAt, "before");
   if (!baseline) {
@@ -1972,6 +1983,15 @@ async function compareCategorySnapshot(row: FixRetest): Promise<FixRetest> {
   const snapshot = await getLatestMetricsSnapshot(row.category);
   if (!snapshot) throw new RetestUnavailableError("No metrics snapshot available yet to compare against.");
 
+  const check = checkRetest({
+    change_live_at: row.change_live_at,
+    baseline_computed_at: row.baseline_computed_at,
+    retest_computed_at: snapshot.computed_at,
+    baseline_run_id: null,
+    retest_run_id: null,
+  });
+  if (!check.reportable) throw new RetestUnavailableError(`${check.problems.join(" ")} ${STILL_PENDING}`);
+
   const baseline = row.baseline_brand_seen_pct ?? 0;
   const result: RetestResult = classifyRetest(baseline, snapshot.brand_seen_pct);
 
@@ -2005,6 +2025,17 @@ export async function compareFixRetest(retestId: number, expectedCategory?: stri
       `No run has measured this fix's questions since the change went live on ${new Date(row.change_live_at).toLocaleDateString()}. Request an on-demand rerun or wait for the next scheduled run.`
     );
   }
+  const check = checkRetest({
+    change_live_at: row.change_live_at,
+    baseline_computed_at: baseline.measured_to,
+    retest_computed_at: retest.measured_to,
+    baseline_run_id: baseline.run_id,
+    retest_run_id: retest.run_id,
+    retest_measured_from: retest.measured_from,
+    baseline_session_ids: baseline.outcomes.map((o) => o.session_id),
+    retest_session_ids: retest.outcomes.map((o) => o.session_id),
+  });
+  if (!check.reportable) throw new RetestUnavailableError(`${check.problems.join(" ")} ${STILL_PENDING}`);
   const comparison = compareMeasurements(baseline, retest);
   const { data, error } = await supabase
     .from("fix_retests")
@@ -2039,7 +2070,11 @@ export async function listFixRetests(category: string, fixTitle: string): Promis
  *  retest-runner.ts polls for rows with rerun_requested_at set and
  *  retest_computed_at still null, runs runner/run.ts --questions <ids>
  *  for exactly this fix, then compares via compareFixRetest(). */
-export async function requestFixRerun(category: string, fixTitle: string): Promise<FixRetest> {
+export async function requestFixRerun(category: string, fixTitle: string, opts: { warnFirst?: boolean } = {}): Promise<FixRetest> {
+  if (opts.warnFirst) {
+    const warning = startWarning((await getChangeLive(category, fixTitle)).liveAt);
+    if (warning) throw new RetestNeedsConfirmError(warning);
+  }
   const existing = await listFixRetests(category, fixTitle);
   const pending = existing.find((r) => r.result === "pending" && !r.retest_computed_at);
   const target = pending ?? (await startFixRetest(category, fixTitle));
@@ -2107,11 +2142,15 @@ export async function listFixRevisions(category: string, fixTitle: string): Prom
  *  started a retest actually got compared, and with what result" - not
  *  scoped to one fix like listFixRetests above. */
 export async function getFixRetestFunnel(category: string): Promise<Record<RetestResult, number>> {
-  const { data, error } = await supabase.from("fix_retests").select("result").eq("category", category);
+  const { data, error } = await supabase
+    .from("fix_retests")
+    .select("result, change_live_at, baseline_computed_at, retest_computed_at, baseline_run_id, retest_run_id")
+    .eq("category", category);
   if (error) throw new Error(`Failed to load retest funnel for ${category}: ${error.message}`);
   const out: Record<RetestResult, number> = { pending: 0, improved: 0, no_change: 0, regressed: 0 };
   for (const row of data ?? []) {
-    const result = row.result as RetestResult;
+    // A stored result that compared the data with itself (IMP-06) still waits on a real retest.
+    const result = checkRetest(row as Parameters<typeof checkRetest>[0]).reportable ? (row.result as RetestResult) : "pending";
     if (result in out) out[result]++;
   }
   return out;

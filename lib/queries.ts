@@ -8,6 +8,7 @@
 // shape of work, just client-side.
 
 import { supabase, fetchAllRows, fetchAllRowsIn } from "./supabase";
+import { checkRetest } from "./retestSafeguards";
 import { findDomainMatch, roleToTag, resolveSourceTag, isPlaceholderDomain } from "./domains";
 import { fixPlacement, type FixPlacement } from "./fixPlacement";
 import type { FixEvidence, FixConfidence } from "./fixEvidence";
@@ -868,12 +869,13 @@ export async function getFixes(category: string, opts: { withEvidence?: boolean 
   try {
     const { data } = await supabase
       .from("fix_retests")
-      .select("fix_title, result, retest_computed_at, created_at")
+      .select("fix_title, result, retest_computed_at, created_at, change_live_at, baseline_computed_at, baseline_run_id, retest_run_id")
       .eq("category", category)
       .order("created_at", { ascending: false });
     for (const r of data ?? []) {
       if (latestRetest.has(r.fix_title as string)) continue;
-      const compared = !!r.retest_computed_at && r.result !== "pending";
+      // A result that compared the data with itself (IMP-06) isn't a measurement yet.
+      const compared = !!r.retest_computed_at && r.result !== "pending" && checkRetest(r as Parameters<typeof checkRetest>[0]).reportable;
       latestRetest.set(r.fix_title as string, compared ? (r.result as MeasuredOutcome) : "pending");
     }
   } catch {
