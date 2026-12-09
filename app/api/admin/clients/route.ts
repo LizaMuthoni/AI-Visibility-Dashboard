@@ -1,10 +1,12 @@
 // GET /api/admin/clients - lists every category with its provisioning
-// status. POST /api/admin/clients - creates a new client login for a
+// status, and for each login its state, last sign-in, the invite it came
+// from and what an admin can do with it (ADM-03). POST /api/admin/clients - creates a new client login for a
 // category (body: { category, password }).
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin, authErrorResponse } from "@/lib/auth/session";
 import { listCategories } from "@/lib/metrics";
-import { createClientAccount, listClientAccounts } from "@/lib/auth/provisioning";
+import { createClientAccount, listClientAccounts, listLastSignIns } from "@/lib/auth/provisioning";
+import { invitesByCategory, loginActions, loginState } from "@/lib/clientLogins";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -12,8 +14,15 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   try {
     await requireAdmin();
-    const [categories, accounts] = await Promise.all([listCategories(), listClientAccounts()]);
+    const { listAccessRequests } = await import("@/lib/supabase");
+    const [categories, accounts, lastSignIns, requests] = await Promise.all([
+      listCategories(),
+      listClientAccounts(),
+      listLastSignIns().catch(() => new Map<string, string | null>()),
+      listAccessRequests().catch(() => []),
+    ]);
     const byCategory = new Map(accounts.map((a) => [a.category, a]));
+    const invites = invitesByCategory(requests);
     let ownLlmCategories: Set<string>;
     try {
       const { listOwnLlmConnectedCategories } = await import("@/lib/supabase");
@@ -23,6 +32,13 @@ export async function GET() {
     }
     const clients = categories.map((c) => {
       const account = byCategory.get(c.slug);
+      const request = invites.get(c.slug);
+      const login = {
+        provisioned: !!account,
+        status: account?.status ?? ("active" as const),
+        lastSignInAt: account ? (lastSignIns.get(account.authUserId) ?? null) : null,
+        invite: request ? { email: request.email, invitedAt: request.invited_at } : null,
+      };
       return {
         category: c.slug,
         brand: c.brand,
@@ -33,6 +49,10 @@ export async function GET() {
         createdAt: account?.createdAt ?? null,
         ownLlmConnected: ownLlmCategories.has(c.slug),
         isDemo: c.is_demo,
+        lastSignInAt: login.lastSignInAt,
+        invite: request ? { requestId: request.id, email: request.email, fullName: request.full_name, invitedAt: request.invited_at } : null,
+        loginState: loginState(login),
+        loginActions: loginActions(login),
       };
     });
     return NextResponse.json({ ok: true, clients });

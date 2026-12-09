@@ -3,9 +3,30 @@
 // agent and AI model ids), and/or
 // `status` (active/suspended/canceled). DELETE - removes the client's login
 // entirely.
+// POST - { action } on the login (ADM-03):
+//   "resend_invite"   a new set-password link to the person it was invited for.
+//   "cancel_invite"   removes a login nobody has signed in with, and puts its
+//                     access request back in the inbox as approved.
+//   "send_reset_link" a set-password link to the invited person, or to
+//                     `email`; with no address, just returns the link.
+// Each is refused unless lib/clientLogins.ts offers it for the login's state.
+// If the email can't go out, the link comes back to pass on another way.
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin, authErrorResponse } from "@/lib/auth/session";
-import { resetClientPassword, removeClientAccount, updateClientAgents, updateClientStatus } from "@/lib/auth/provisioning";
+import {
+  clientIdToEmail,
+  createSetPasswordToken,
+  listClientAccounts,
+  listLastSignIns,
+  resetClientPassword,
+  removeClientAccount,
+  updateClientAgents,
+  updateClientStatus,
+} from "@/lib/auth/provisioning";
+import { sendSetPasswordLink } from "@/lib/auth/setPasswordLinks";
+import { invitesByCategory, loginActions, type LoginAction } from "@/lib/clientLogins";
+import { setPasswordUrl } from "@/lib/accessRequests";
+import { getEnv } from "@/lib/env";
 import { ALL_TRACKED_AGENTS } from "@/lib/agents";
 
 export const runtime = "nodejs";
@@ -57,6 +78,72 @@ export async function DELETE(_req: NextRequest, { params }: { params: Promise<{ 
     const { category } = await params;
     await removeClientAccount(category);
     return NextResponse.json({ ok: true });
+  } catch (err) {
+    const auth = authErrorResponse(err);
+    if (auth) return NextResponse.json(auth.body, { status: auth.status });
+    return NextResponse.json({ ok: false, error: err instanceof Error ? err.message : String(err) }, { status: 500 });
+  }
+}
+
+const ACTIONS: LoginAction[] = ["resend_invite", "cancel_invite", "send_reset_link"];
+
+export async function POST(req: NextRequest, { params }: { params: Promise<{ category: string }> }) {
+  try {
+    await requireAdmin();
+    const { category } = await params;
+    const body = await req.json().catch(() => null);
+    const action = body?.action as LoginAction;
+    if (!ACTIONS.includes(action)) {
+      return NextResponse.json({ ok: false, error: `action must be one of ${ACTIONS.join(", ")}.` }, { status: 400 });
+    }
+
+    const { listAccessRequests, updateAccessRequest } = await import("@/lib/supabase");
+    const [accounts, lastSignIns, requests] = await Promise.all([listClientAccounts(), listLastSignIns(), listAccessRequests()]);
+    const account = accounts.find((a) => a.category === category);
+    if (!account) return NextResponse.json({ ok: false, error: "This category has no login." }, { status: 404 });
+    const request = invitesByCategory(requests).get(category) ?? null;
+    const login = {
+      provisioned: true,
+      status: account.status,
+      lastSignInAt: lastSignIns.get(account.authUserId) ?? null,
+      invite: request ? { email: request.email, invitedAt: request.invited_at } : null,
+    };
+    if (!loginActions(login).includes(action)) {
+      const why =
+        action === "cancel_invite" && login.lastSignInAt
+          ? "Someone has already signed in with this login. Suspend or cancel it instead."
+          : account.status !== "active"
+            ? "This login isn't active. Set it back to Active first."
+            : "That isn't available for this login.";
+      return NextResponse.json({ ok: false, error: why }, { status: 409 });
+    }
+
+    const appUrl = getEnv("APP_URL") || req.nextUrl.origin;
+
+    if (action === "cancel_invite") {
+      await removeClientAccount(category);
+      if (request) await updateAccessRequest(request.id, { status: "approved", category: null, invited_at: null });
+      return NextResponse.json({ ok: true, cancelled: true });
+    }
+
+    if (action === "resend_invite" && request) {
+      const result = await sendSetPasswordLink({ appUrl, category, to: request.email, fullName: request.full_name });
+      if (result.emailed) await updateAccessRequest(request.id, { invited_at: new Date().toISOString() });
+      return NextResponse.json({ ok: true, to: request.email, ...result });
+    }
+
+    // send_reset_link
+    const given = typeof body?.email === "string" ? body.email.trim() : "";
+    if (given && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(given)) {
+      return NextResponse.json({ ok: false, error: "That email address doesn't look right." }, { status: 400 });
+    }
+    const to = given || request?.email || "";
+    if (!to) {
+      const link = setPasswordUrl(appUrl, await createSetPasswordToken(clientIdToEmail(category)));
+      return NextResponse.json({ ok: true, emailed: false, error: "No email on record for this login, so here is the link to pass on.", link });
+    }
+    const result = await sendSetPasswordLink({ appUrl, category, to, fullName: request && to === request.email ? request.full_name : "", reset: true });
+    return NextResponse.json({ ok: true, to, ...result });
   } catch (err) {
     const auth = authErrorResponse(err);
     if (auth) return NextResponse.json(auth.body, { status: auth.status });

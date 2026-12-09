@@ -12,8 +12,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin, authErrorResponse } from "@/lib/auth/session";
 import { listCategories } from "@/lib/metrics";
-import { clientIdToEmail, createInvitedClientAccount, createSetPasswordToken, listClientAccounts } from "@/lib/auth/provisioning";
-import { allowedActions, cleanTeamNote, inviteEmail, setPasswordUrl, usernameFor, type AccessRequestRow } from "@/lib/accessRequests";
+import { createInvitedClientAccount, listClientAccounts } from "@/lib/auth/provisioning";
+import { sendSetPasswordLink } from "@/lib/auth/setPasswordLinks";
+import { allowedActions, cleanTeamNote, type AccessRequestRow } from "@/lib/accessRequests";
 import { getEnv } from "@/lib/env";
 
 export const runtime = "nodejs";
@@ -24,12 +25,7 @@ function appUrl(req: NextRequest): string {
 }
 
 async function sendInvite(req: NextRequest, request: AccessRequestRow, category: string) {
-  const token = await createSetPasswordToken(clientIdToEmail(category));
-  const link = setPasswordUrl(appUrl(req), token);
-  const email = inviteEmail({ fullName: request.full_name, username: usernameFor(category), link, signInUrl: `${appUrl(req)}/signin` });
-  const { sendEmail, TEAM_ESCALATION_EMAILS } = await import("@/lib/email");
-  const sent = await sendEmail({ to: [request.email], subject: email.subject, html: email.html, replyTo: TEAM_ESCALATION_EMAILS[0] });
-  return sent.ok ? { emailed: true as const } : { emailed: false as const, error: sent.error, link };
+  return sendSetPasswordLink({ appUrl: appUrl(req), category, to: request.email, fullName: request.full_name });
 }
 
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
