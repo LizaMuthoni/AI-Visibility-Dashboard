@@ -53,10 +53,10 @@ export default function CommandPalette({
 
   const pageMatches = useMemo(
     () =>
-      navItemsFor(features).filter(
-        (item) => item.label.toLowerCase().includes(query.toLowerCase())
+      navItemsFor(session?.role === "client", features).filter(
+        (item) => item.label.toLowerCase().includes(query.toLowerCase()) || item.description.toLowerCase().includes(query.toLowerCase())
       ),
-    [query, features]
+    [query, features, session]
   );
   const categoryMatches = useMemo(
     () => (session?.role === "client" ? [] : categories.filter((c) => c.brand.toLowerCase().includes(query.toLowerCase()))),
@@ -100,15 +100,18 @@ export default function CommandPalette({
           {pageMatches.length > 0 && (
             <div className="mb-2">
               <div className="px-2 py-1 text-[11px] font-semibold uppercase tracking-wide text-muted">Pages</div>
-              {pageMatches.map(({ label, href, icon: Icon }) => (
+              {pageMatches.map(({ label, href, icon: Icon, description }) => (
                 <button
                   key={href}
                   type="button"
                   onClick={() => goToPage(href)}
-                  className="flex w-full items-center gap-2.5 rounded-md px-2 py-2 text-left text-sm text-ink transition hover:bg-bg"
+                  className="flex w-full items-start gap-2.5 rounded-md px-2 py-2 text-left text-sm text-ink transition hover:bg-bg"
                 >
-                  <Icon size={15} className="shrink-0 text-muted" />
-                  {label}
+                  <Icon size={15} className="mt-0.5 shrink-0 text-muted" />
+                  <span>
+                    {label}
+                    <span className="block text-xs text-muted">{description}</span>
+                  </span>
                 </button>
               ))}
             </div>

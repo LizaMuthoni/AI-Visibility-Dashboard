@@ -34,32 +34,31 @@ import { defaultCategorySlug } from "@/lib/defaultCategory";
 import type { AgentTier } from "@/lib/agents";
 import { SESSION_COST_USD, formatUsd } from "@/lib/costEstimates";
 import { GROUP_COOKIE, GROUP_LABELS, availableGroups } from "@/lib/agentGroup";
-import { featureForHref, type FeatureSet } from "@/lib/clientFeatures";
+import type { FeatureSet } from "@/lib/clientFeatures";
+import { isMenuItemActive, menuFor } from "@/lib/navMenu";
 
-export const NAV_ITEMS: { label: string; href: string; icon: typeof Compass }[] = [
-  { label: "Get started", href: "/get-started", icon: Compass },
-  { label: "Overview", href: "/overview", icon: LayoutDashboard },
-  { label: "Context Manager", href: "/context-manager", icon: Sparkles },
-  { label: "Coding agents", href: "/coding-agents", icon: Bot },
-  { label: "AI models", href: "/models", icon: Cpu },
-  { label: "AgentSq Sandbox", href: "/agentsq-sandbox", icon: ExternalLink },
-  { label: "AgentSq Plugin", href: "/agentsq-plugin", icon: Plug },
-  { label: "Prompts", href: "/prompts", icon: MessageSquareText },
-  { label: "Competitors", href: "/competitors", icon: Swords },
-  { label: "Sources", href: "/sources", icon: Link2 },
-  { label: "Pages", href: "/pages", icon: FileText },
-  { label: "Fix list", href: "/fixes", icon: Wrench },
-  { label: "Approvals", href: "/approvals", icon: CircleCheckBig },
-  { label: "Sessions", href: "/sessions", icon: History },
-  { label: "Experiments", href: "/experiments", icon: FlaskConical },
-];
+const NAV_ICONS: Record<string, typeof Compass> = {
+  "/get-started": Compass,
+  "/overview": LayoutDashboard,
+  "/context-manager": Sparkles,
+  "/coding-agents": Bot,
+  "/models": Cpu,
+  "/agentsq-sandbox": ExternalLink,
+  "/agentsq-plugin": Plug,
+  "/prompts": MessageSquareText,
+  "/competitors": Swords,
+  "/sources": Link2,
+  "/pages": FileText,
+  "/fixes": Wrench,
+  "/approvals": CircleCheckBig,
+  "/sessions": History,
+  "/experiments": FlaskConical,
+};
 
-/** ADM-05: AI models, the Sandbox, Approvals and Experiments show only when this viewer's switch is on. */
-export function navItemsFor(features: FeatureSet) {
-  return NAV_ITEMS.filter((item) => {
-    const feature = featureForHref(item.href);
-    return !feature || features[feature];
-  });
+/** The menu this viewer sees (JA-05, lib/navMenu.ts): Josh's shorter menu for
+ *  a client, everything for staff, with ADM-05's feature switches applied. */
+export function navItemsFor(isClient: boolean, features: FeatureSet) {
+  return menuFor(isClient, features).map((item) => ({ ...item, label: item.shownLabel, icon: NAV_ICONS[item.href] ?? Compass }));
 }
 
 export interface SidebarCategory {
@@ -122,12 +121,6 @@ export default function Sidebar({
 
   function withCategory(href: string) {
     return `${href}?category=${encodeURIComponent(category)}`;
-  }
-
-  function isActive(href: string) {
-    // strip trailing segments for nested routes like /sessions/[id] or /competitors/[id]
-    if (href === "/overview") return pathname === "/overview" || pathname.startsWith("/overview/");
-    return pathname === href || pathname.startsWith(`${href}/`);
   }
 
   function pollForNewData(beforeComputedAt: string | null) {
@@ -270,20 +263,24 @@ export default function Sidebar({
       )}
 
       <nav className="mt-4 flex-1 space-y-0.5 px-3">
-        {navItemsFor(features).map(({ label, href, icon: Icon }) => (
-          <Link
-            key={label}
-            href={withCategory(href)}
-            className={`flex items-center gap-2.5 rounded-md px-3 py-2 text-sm transition-colors ${
-              isActive(href)
-                ? "bg-accent/10 font-medium text-accent"
-                : "text-muted hover:bg-bg hover:text-ink"
-            }`}
-          >
-            <Icon size={16} className="shrink-0" />
-            <span>{label}</span>
-          </Link>
-        ))}
+        {navItemsFor(isClient, features).map((item) => {
+          const { label, href, icon: Icon, description } = item;
+          return (
+            <Link
+              key={label}
+              href={withCategory(href)}
+              title={description}
+              className={`flex items-center gap-2.5 rounded-md px-3 py-2 text-sm transition-colors ${
+                isMenuItemActive(item, pathname, isClient)
+                  ? "bg-accent/10 font-medium text-accent"
+                  : "text-muted hover:bg-bg hover:text-ink"
+              }`}
+            >
+              <Icon size={16} className="shrink-0" />
+              <span>{label}</span>
+            </Link>
+          );
+        })}
       </nav>
 
       <div className="border-t border-border px-3 py-4">

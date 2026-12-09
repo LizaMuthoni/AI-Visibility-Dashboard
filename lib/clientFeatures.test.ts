@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { ALL_FEATURES_ON, featureForHref, featuresForSession, parseFeatureUpdate, resolveFeatures } from "./clientFeatures";
 
-test("with nothing stored, a client gets today's defaults", () => {
-  assert.deepEqual(resolveFeatures(null, false), { ai_models: false, sandbox: true, approvals: false, experiments: true });
+test("with nothing stored, a client gets the defaults: Approvals and Experiments off (JA-05)", () => {
+  assert.deepEqual(resolveFeatures(null, false), { ai_models: false, sandbox: true, approvals: false, experiments: false });
   assert.equal(resolveFeatures(undefined, true).ai_models, true);
 });
 
@@ -12,9 +12,9 @@ test("stored switches win; junk is ignored", () => {
     ai_models: true,
     sandbox: true,
     approvals: true,
-    experiments: true,
+    experiments: false,
   });
-  assert.deepEqual(resolveFeatures({ experiments: false }, false).experiments, false);
+  assert.deepEqual(resolveFeatures({ experiments: true }, false).experiments, true);
 });
 
 test("staff see every feature; a client sees their own switches", () => {
