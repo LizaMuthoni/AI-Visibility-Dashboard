@@ -2491,3 +2491,30 @@ export async function updateAccessRequest(
     );
   }
 }
+
+// IMP-02: withdraw or delete drafts and route attempts. The rules are in lib/fixCleanup.ts.
+
+export async function deleteFixDraft(category: string, id: number): Promise<void> {
+  const { error } = await supabase.from("fix_drafts").delete().eq("id", id).eq("category", category);
+  if (error) throw new Error(`Failed to delete the draft: ${error.message}`);
+}
+
+export async function getRouteAttempt(category: string, id: number): Promise<FixRouteAttempt | null> {
+  const { data, error } = await supabase.from("fix_route_attempts").select("*").eq("id", id).eq("category", category).maybeSingle();
+  if (error) throw new Error(`Failed to load the route attempt: ${error.message}`);
+  return (data as FixRouteAttempt | null) ?? null;
+}
+
+export async function withdrawRouteAttempt(category: string, id: number): Promise<void> {
+  const { error } = await supabase
+    .from("fix_route_attempts")
+    .update({ status: "abandoned", ended_at: new Date().toISOString() })
+    .eq("id", id)
+    .eq("category", category);
+  if (error) throw new Error(`Failed to withdraw the route attempt: ${error.message}`);
+}
+
+export async function deleteRouteAttempt(category: string, id: number): Promise<void> {
+  const { error } = await supabase.from("fix_route_attempts").delete().eq("id", id).eq("category", category);
+  if (error) throw new Error(`Failed to delete the route attempt: ${error.message}`);
+}
