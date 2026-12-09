@@ -55,6 +55,24 @@ export async function fetchAllRows<T>(
   return all;
 }
 
+/** Ids per request in fetchAllRowsIn. Each id goes into the request URL,
+ *  and a few hundred session ids pass the gateway's URL limit ("URI too long"). */
+const IN_BATCH = 100;
+
+/** fetchAllRows for an .in() filter over many ids: one request per batch of
+ *  ids, rows concatenated in batch order. */
+export async function fetchAllRowsIn<T>(
+  ids: string[],
+  build: (ids: string[], from: number, to: number) => PromiseLike<{ data: T[] | null; error: { message: string } | null }>
+): Promise<T[]> {
+  const all: T[] = [];
+  for (let i = 0; i < ids.length; i += IN_BATCH) {
+    const batch = ids.slice(i, i + IN_BATCH);
+    all.push(...(await fetchAllRows<T>((from, to) => build(batch, from, to))));
+  }
+  return all;
+}
+
 /**
  * Syncs a metrics_cache entry to Supabase.
  * Creates or updates the row in the metrics_cache table.
