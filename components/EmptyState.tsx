@@ -2,6 +2,11 @@ import { ReactNode } from "react";
 import Link from "next/link";
 import { Sparkles } from "lucide-react";
 
+/** What a page says before a client's first study has produced results (IMP-07). */
+export const NO_STUDY_YET_MESSAGE =
+  "The first study for this client hasn't produced results yet. This page fills in on its own once it has.";
+export const NO_STUDY_ACTION = { label: "See what happens next", href: "/get-started" };
+
 interface EmptyStateProps {
   title: string;
   message?: string;

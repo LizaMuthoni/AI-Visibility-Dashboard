@@ -40,7 +40,7 @@ export function teamRoleLabel(role: string): string {
 }
 
 /** Requests a read-only login may still make: signing out, and leaving "view as client". */
-const VIEWER_ALLOWED_WRITES = new Set(["/api/auth/logout", "/api/view-as/exit"]);
+const VIEWER_ALLOWED_WRITES = new Set(["/api/auth/logout", "/api/view-as/exit", "/api/usage"]);
 
 /** GET routes that still change something (they start or finish a connection). */
 const VIEWER_BLOCKED_GETS = /^\/api\/integrations\/[^/]+\/(connect|callback)$/;

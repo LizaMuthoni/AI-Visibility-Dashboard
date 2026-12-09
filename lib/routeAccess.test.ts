@@ -24,6 +24,7 @@ const CASES: Case[] = [
   { method: "POST", path: "/api/refresh", expect: { admin: "allow", team: "allow", viewer: "read-only", client: "allow", adminViewingAsClient: "read-only" } },
   { method: "PATCH", path: "/api/fixes/status", expect: { admin: "allow", team: "allow", viewer: "read-only", client: "allow", adminViewingAsClient: "read-only" } },
   { method: "POST", path: "/api/auth/logout", expect: ALLOW_ALL },
+  { method: "POST", path: "/api/usage", expect: { admin: "allow", team: "allow", viewer: "allow", client: "allow", adminViewingAsClient: "allow" } },
   { method: "POST", path: "/api/view-as/exit", expect: ALLOW_ALL },
 ];
 

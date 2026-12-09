@@ -4,6 +4,7 @@
 
 import { getAgentTier } from "./agents";
 import { estimateActionCostUsd, estimateSessionCostUsd } from "./costEstimates";
+import { loadUsage, type Usage } from "./usage";
 
 export interface RawCategory {
   slug: string;
@@ -297,6 +298,7 @@ export interface AdminOverview {
   workload: WorkloadRow[];
   spend: SpendRow[];
   sales: SalesRow[];
+  usage: Usage;
 }
 
 export async function loadAdminOverview(): Promise<AdminOverview> {
@@ -351,5 +353,6 @@ export async function loadAdminOverview(): Promise<AdminOverview> {
     workload: buildWorkload(activations, team),
     spend: buildSpend({ categories, sessions, actions }),
     sales: buildSalesRows(categories, metrics),
+    usage: await loadUsage(categories),
   };
 }

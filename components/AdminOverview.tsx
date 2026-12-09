@@ -16,6 +16,7 @@ const TABS = [
   { key: "workload", label: "Activation workload" },
   { key: "spend", label: "Estimated spend" },
   { key: "sales", label: "Results for sales" },
+  { key: "usage", label: "Usage" },
 ] as const;
 type TabKey = (typeof TABS)[number]["key"];
 
@@ -246,6 +247,47 @@ export default function AdminOverview() {
           </TableContainer>
         </>
       )}
+
+      {tab === "usage" &&
+        (!data.usage.available ? (
+          <EmptyState
+            title="Usage isn't being recorded yet"
+            message="Run the latest db/supabase-migration.sql in Supabase to create the page_views table. Page opens are recorded from then on."
+          />
+        ) : (
+          <>
+            <p className="mb-3 max-w-3xl text-xs leading-relaxed text-muted">
+              Page opens by client logins. Team and read-only logins are counted separately ({data.usage.staffViews7d} in the last 7 days), and
+              an admin viewing as a client is not counted. Each open stores the login&apos;s id, role, client and page, never an email.
+            </p>
+            <TableContainer>
+              <THead>
+                <TR>
+                  <TH>Client</TH>
+                  <TH>Opens (7 days)</TH>
+                  <TH>Opens (30 days)</TH>
+                  <TH>People (7 / 30 days)</TH>
+                  <TH>Last seen</TH>
+                  <TH>Most opened</TH>
+                </TR>
+              </THead>
+              <TBody>
+                {data.usage.rows.map((u) => (
+                  <TR key={u.category}>
+                    <TD className="font-medium text-ink">{u.brand}</TD>
+                    <TD className="tabular-nums">{u.views7d}</TD>
+                    <TD className="tabular-nums">{u.views30d}</TD>
+                    <TD className="tabular-nums">
+                      {u.activeUsers7d} / {u.activeUsers30d}
+                    </TD>
+                    <TD>{when(u.lastSeenAt)}</TD>
+                    <TD className="text-xs text-muted">{u.topPages.map((p) => `${p.path} (${p.views})`).join(", ") || "-"}</TD>
+                  </TR>
+                ))}
+              </TBody>
+            </TableContainer>
+          </>
+        ))}
 
       {tab === "sales" && (
         <TableContainer>

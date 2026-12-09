@@ -5,7 +5,7 @@ import PageHeader from "@/components/PageHeader";
 import AssistantEntry from "@/components/AssistantEntry";
 import FilterChips from "@/components/FilterChips";
 import RankBadge from "@/components/RankBadge";
-import EmptyState from "@/components/EmptyState";
+import EmptyState, { NO_STUDY_YET_MESSAGE, NO_STUDY_ACTION } from "@/components/EmptyState";
 import Collapsible from "@/components/Collapsible";
 import InlineFixCard from "@/components/InlineFixCard";
 import { TableContainer, THead, TBody, TR, TH, TD } from "@/components/Table";
@@ -65,7 +65,7 @@ export default async function PromptsPage({
       <FilterChips items={chipItems} />
 
       {questions.length === 0 ? (
-        <EmptyState title="No questions found" message="Ingest sessions for this category first." />
+        <EmptyState title="No questions found" message={NO_STUDY_YET_MESSAGE} action={NO_STUDY_ACTION} />
       ) : (
         <div className="space-y-8">
           {verticalSlugs.map((slug) => {
