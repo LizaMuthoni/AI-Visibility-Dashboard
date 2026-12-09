@@ -39,8 +39,8 @@ export function teamRoleLabel(role: string): string {
   return TEAM_ROLES.find((r) => r.id === role)?.label ?? role;
 }
 
-/** Requests a read-only login may still make: signing out. */
-const VIEWER_ALLOWED_WRITES = new Set(["/api/auth/logout"]);
+/** Requests a read-only login may still make: signing out, and leaving "view as client". */
+const VIEWER_ALLOWED_WRITES = new Set(["/api/auth/logout", "/api/view-as/exit"]);
 
 /** GET routes that still change something (they start or finish a connection). */
 const VIEWER_BLOCKED_GETS = /^\/api\/integrations\/[^/]+\/(connect|callback)$/;

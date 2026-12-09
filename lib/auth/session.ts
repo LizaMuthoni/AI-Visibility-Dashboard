@@ -11,6 +11,7 @@ import type { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAuthClient } from "./supabaseAuth";
 import { ALL_TRACKED_AGENTS } from "../agents";
 import type { AuthRole, AuthSession } from "./types";
+import { VIEW_AS_COOKIE, applyViewAs } from "./viewAs";
 
 export const ACCESS_COOKIE = "sb_at";
 export const REFRESH_COOKIE = "sb_rt";
@@ -61,7 +62,7 @@ export const getSession = cache(async (): Promise<AuthSession | null> => {
   if (!accessToken) return null;
   const { data, error } = await getSupabaseAuthClient().auth.getUser(accessToken);
   if (error || !data?.user) return null;
-  return sessionFromUser(data.user);
+  return applyViewAs(sessionFromUser(data.user), store.get(VIEW_AS_COOKIE)?.value);
 });
 
 /** Same as getSession() but for middleware, which gets cookies from the
@@ -71,7 +72,7 @@ export async function getSessionFromRequest(req: NextRequest): Promise<AuthSessi
   if (!accessToken) return null;
   const { data, error } = await getSupabaseAuthClient().auth.getUser(accessToken);
   if (error || !data?.user) return null;
-  return sessionFromUser(data.user);
+  return applyViewAs(sessionFromUser(data.user), req.cookies.get(VIEW_AS_COOKIE)?.value);
 }
 
 export async function requireSession(): Promise<AuthSession> {

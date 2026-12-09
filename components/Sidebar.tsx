@@ -300,6 +300,13 @@ export default function Sidebar({
           <div className="mt-2 space-y-1.5">
             <div className="px-1 text-[10px] font-semibold uppercase tracking-wide text-muted">Admin</div>
             <Link
+              href="/admin/overview"
+              className="flex w-full items-center justify-center gap-2 rounded-md border border-border bg-bg px-3 py-2 text-xs font-medium text-ink transition-colors hover:bg-border/40"
+            >
+              <Activity size={13} />
+              All clients
+            </Link>
+            <Link
               href="/admin/clients"
               className="flex w-full items-center justify-center gap-2 rounded-md border border-border bg-bg px-3 py-2 text-xs font-medium text-ink transition-colors hover:bg-border/40"
             >

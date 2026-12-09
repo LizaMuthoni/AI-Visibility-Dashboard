@@ -64,7 +64,8 @@ export async function middleware(req: NextRequest) {
 
   // A read-only login can look at everything but never change anything. Enforced here, for every
   // route, so it also covers routes added later (see lib/auth/roles.ts).
-  if (session.role === "viewer" && viewerBlocked(req.method, pathname)) {
+  // The same rule holds while an admin is viewing the app as a client.
+  if ((session.role === "viewer" || session.viewingAs) && viewerBlocked(req.method, pathname)) {
     return NextResponse.json({ ok: false, error: "This login is read-only." }, { status: 403 });
   }
 
