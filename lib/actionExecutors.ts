@@ -126,6 +126,19 @@ async function checkSlackCredential(context: ActionExecutionContext): Promise<{ 
   }
 }
 
+/** ADM-08: the same credential checks, run daily per client by
+ *  lib/connectionChecks.ts. None of them changes anything on the other side. */
+export async function checkConnectionCredential(
+  category: string,
+  provider: "slack" | "google_sheets" | "airtable" | "github"
+): Promise<{ status: ActionCredentialStatus; message: string }> {
+  const context: ActionExecutionContext = { id: "connection-check", category, actionType: "connection_check", targetSystem: provider, fixTitle: null, payload: {} };
+  if (provider === "slack") return checkSlackCredential(context);
+  if (provider === "google_sheets") return checkGoogleCredential(context);
+  if (provider === "airtable") return checkAirtableCredential(context);
+  return checkGithubCredential();
+}
+
 const EXECUTORS: Record<string, ActionExecutor> = {
   github_issue: {
     targetSystem: "agentsq_github",

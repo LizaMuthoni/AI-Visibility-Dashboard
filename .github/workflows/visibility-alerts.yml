@@ -3,7 +3,8 @@ name: Visibility Alerts
 # Daily check for a meaningful visibility drop in any category - pushes a
 # Slack message (if connected) and/or team email digest instead of
 # requiring someone to open Context Manager and ask. Also sends the daily
-# fix-notification digests (IMP-08) for clients who chose one. Calls the deployed
+# fix-notification digests (IMP-08) for clients who chose one, and checks
+# every client's connections (ADM-08). Calls the deployed
 # app's /api/alerts/check with a shared secret (CRON_SECRET) since a
 # scheduled job has no browser session to sign in with - see middleware.ts
 # and app/api/alerts/check/route.ts.
@@ -27,6 +28,14 @@ jobs:
         if: always()
         run: |
           curl -sS -X POST "https://app.agentsq.co/api/notifications/digest" \
+            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
+            -H "Content-Type: application/json" \
+            -d '{}' \
+            --fail-with-body
+      - name: Check client connections (ADM-08)
+        if: always()
+        run: |
+          curl -sS -X POST "https://app.agentsq.co/api/admin/monitoring/connections" \
             -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
             -H "Content-Type: application/json" \
             -d '{}' \
