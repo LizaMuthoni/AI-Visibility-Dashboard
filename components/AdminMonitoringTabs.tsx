@@ -7,12 +7,14 @@ import AdminIntegrationsTable from "./AdminIntegrationsTable";
 import AdminJobsTable from "./AdminJobsTable";
 import AdminConnectionsTable from "./AdminConnectionsTable";
 import AdminDataQualityTable from "./AdminDataQualityTable";
+import AdminAuditTable from "./AdminAuditTable";
 
 const TABS = [
   { key: "signins", label: "Sign-ins" },
   { key: "integrations", label: "Integrations" },
   { key: "connections", label: "Connections" },
   { key: "data-quality", label: "Data quality" },
+  { key: "audit", label: "Audit" },
   { key: "jobs", label: "Jobs" },
 ] as const;
 
@@ -20,7 +22,7 @@ type TabKey = (typeof TABS)[number]["key"];
 
 /** Tab switcher for the admin Monitoring page - keeps the concerns (who
  *  signed in, which clients have AgentSq Plugin connected, whether each
- *  client's tools still work, bad or odd data, is the alerts cron actually firing) from
+ *  client's tools still work, bad or odd data, who changed what, is the alerts cron actually firing) from
  *  piling into one undifferentiated table. ?tab= opens one directly, e.g.
  *  the connection alert email links to ?tab=connections. */
 export default function AdminMonitoringTabs() {
@@ -48,6 +50,7 @@ export default function AdminMonitoringTabs() {
       {tab === "integrations" && <AdminIntegrationsTable />}
       {tab === "connections" && <AdminConnectionsTable />}
       {tab === "data-quality" && <AdminDataQualityTable />}
+      {tab === "audit" && <AdminAuditTable />}
       {tab === "jobs" && <AdminJobsTable />}
     </div>
   );

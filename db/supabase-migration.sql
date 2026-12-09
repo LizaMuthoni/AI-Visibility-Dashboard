@@ -1144,6 +1144,43 @@ ALTER TABLE fix_route_attempts ENABLE ROW LEVEL SECURITY;
 -- No policies: service-role only.
 
 -- ---------------------------------------------------------------------------
+-- Admin audit log (ADM-12): every admin change across clients - invites,
+-- resends, declines, logins, role changes, deactivations, access grants,
+-- approval-policy switches - with who, when, and before and after.
+-- Append-only, like action_audit_events: a trigger refuses updates and
+-- deletes. Passwords and tokens are never written here.
+-- ---------------------------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS admin_audit_events (
+  id           BIGSERIAL PRIMARY KEY,
+  actor_id     TEXT,
+  actor_email  TEXT,
+  action       TEXT NOT NULL,
+  target_type  TEXT NOT NULL,
+  target       TEXT NOT NULL,
+  category     TEXT,
+  before       JSONB,
+  after        JSONB,
+  note         TEXT,
+  occurred_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_admin_audit_occurred ON admin_audit_events(occurred_at DESC);
+
+ALTER TABLE admin_audit_events ENABLE ROW LEVEL SECURITY;
+
+CREATE OR REPLACE FUNCTION prevent_admin_audit_mutation() RETURNS trigger AS $$
+BEGIN
+  RAISE EXCEPTION 'admin_audit_events is append-only';
+END;
+$$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS admin_audit_events_append_only ON admin_audit_events;
+CREATE TRIGGER admin_audit_events_append_only
+  BEFORE UPDATE OR DELETE ON admin_audit_events
+  FOR EACH ROW EXECUTE FUNCTION prevent_admin_audit_mutation();
+
+-- ---------------------------------------------------------------------------
 -- Data quality issues (ADM-10): rejected session files, retests that
 -- compare the data with itself, drops to zero and runs with no sessions.
 -- One row per (category, kind, ref); resolved_at is set when it's no longer

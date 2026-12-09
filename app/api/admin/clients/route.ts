@@ -7,6 +7,7 @@ import { requireAdmin, authErrorResponse } from "@/lib/auth/session";
 import { listCategories } from "@/lib/metrics";
 import { createClientAccount, listClientAccounts, listLastSignIns } from "@/lib/auth/provisioning";
 import { invitesByCategory, loginActions, loginState } from "@/lib/clientLogins";
+import { logAdminChange } from "@/lib/adminAuditLog";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -65,7 +66,7 @@ export async function GET() {
 
 export async function POST(req: NextRequest) {
   try {
-    await requireAdmin();
+    const session = await requireAdmin();
     const body = await req.json().catch(() => null);
     const category = typeof body?.category === "string" ? body.category.trim() : "";
     const password = typeof body?.password === "string" ? body.password : "";
@@ -76,6 +77,7 @@ export async function POST(req: NextRequest) {
       );
     }
     const account = await createClientAccount(category, password);
+    await logAdminChange(session, { action: "client_login.created", targetType: "client_login", target: category, category, after: { clientId: account.clientId, how: "typed password" } });
     return NextResponse.json({ ok: true, account });
   } catch (err) {
     const auth = authErrorResponse(err);
