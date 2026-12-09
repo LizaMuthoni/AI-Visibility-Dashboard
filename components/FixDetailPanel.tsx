@@ -14,6 +14,8 @@ import FixHistory from "./FixHistory";
 import AssistantEntry from "./AssistantEntry";
 import { CHANGE_STATE_LABELS, ROUTE_LABELS } from "@/lib/fixWorkflow";
 import { getAgentInfo } from "@/lib/agents";
+import { draftCanBeDeleted } from "@/lib/fixCleanup";
+import { costNotice } from "@/lib/costEstimates";
 import { useConnectionState } from "./useConnectionState";
 
 const STATUS_OPTIONS: { value: FixRow["status"]; label: string }[] = [
@@ -548,6 +550,22 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, readO
     }
   }
 
+  /** IMP-02: delete a draft nobody has approved. The next newest one, if any, becomes the current draft. */
+  async function handleDeleteDraft(target: StoredDraft) {
+    if (!window.confirm("Delete this draft? This can't be undone.")) return;
+    const res = await fetch(`/api/fixes/drafts?category=${encodeURIComponent(category)}&draftId=${target.id}`, { method: "DELETE" });
+    const json = await res.json().catch(() => null);
+    if (!res.ok || json?.ok === false) {
+      window.alert(json?.error || "Couldn't delete the draft.");
+      return;
+    }
+    const rest = draftHistory.filter((d) => d.id !== target.id);
+    setDraftHistory(rest);
+    setViewing(null);
+    setDraftMeta(rest[0] ?? null);
+    setDraft(rest[0]?.body ?? null);
+  }
+
   async function handleDraftAction(action: "approve" | "apply") {
     if (!draftMeta || approving || applying) return;
     const setBusy = action === "approve" ? setApproving : setApplying;
@@ -889,6 +907,15 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, readO
                     >
                       Request changes
                     </button>
+                    {draftMeta && draftCanBeDeleted(draftMeta) && (
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteDraft(draftMeta)}
+                        className="rounded-full border border-border px-2.5 py-1 text-[11px] font-medium text-muted transition hover:text-ink"
+                      >
+                        Delete draft
+                      </button>
+                    )}
                     {draftMeta && !draftMeta.approved_at && approvalPolicy && !approvalPolicy.canApprove && (
                       <span className="self-center text-[11px] text-muted">{approvalPolicy.reason}</span>
                     )}
@@ -1147,6 +1174,9 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, readO
                     {retestBusy && <Loader2 className="h-3 w-3 animate-spin" />}
                     {retests.length === 0 ? "Start retest" : "Start a new retest"}
                   </button>
+                )}
+                {!retests.some((r) => r.result === "pending") && costNotice("fix_retest") && (
+                  <p className="mt-1 text-[10px] text-muted">{costNotice("fix_retest")}</p>
                 )}
                 {retestConfirm && (
                   <div role="alert" className="mt-2 rounded-md border border-warning/40 bg-warning/10 p-2 text-[11px] text-ink">

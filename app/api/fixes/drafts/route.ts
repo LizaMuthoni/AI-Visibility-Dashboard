@@ -17,7 +17,9 @@ import {
   setFixExecutionRoute,
   setFixChangeState,
   getFixStatuses,
+  deleteFixDraft,
 } from "@/lib/supabase";
+import { draftCanBeDeleted } from "@/lib/fixCleanup";
 import { getDraftApprovalPolicy, type DraftApprovalPolicy } from "@/lib/draftApproval";
 import type { AuthSession } from "@/lib/auth/types";
 
@@ -142,6 +144,31 @@ export async function PATCH(req: NextRequest) {
       draft: await recordDraftApplication(draftId, reference.slice(0, MAX_REFERENCE_LENGTH)),
     });
   } catch (err) {
+    return NextResponse.json({ ok: false, error: err instanceof Error ? err.message : String(err) }, { status: 500 });
+  }
+}
+
+// DELETE /api/fixes/drafts?category=X&draftId=N - removes a draft nobody has approved or applied.
+export async function DELETE(req: NextRequest) {
+  const draftId = Number(req.nextUrl.searchParams.get("draftId"));
+  if (!Number.isInteger(draftId) || draftId <= 0) {
+    return NextResponse.json({ ok: false, error: "draftId is required" }, { status: 400 });
+  }
+  try {
+    const session = await requireSession();
+    const category = resolveCategory(session, req.nextUrl.searchParams.get("category"));
+    const draft = await getFixDraft(draftId);
+    if (!draft || draft.category !== category) {
+      return NextResponse.json({ ok: false, error: "Draft not found." }, { status: 404 });
+    }
+    if (!draftCanBeDeleted(draft)) {
+      return NextResponse.json({ ok: false, error: "An approved or applied draft is part of the record and can't be deleted." }, { status: 409 });
+    }
+    await deleteFixDraft(category, draftId);
+    return NextResponse.json({ ok: true });
+  } catch (err) {
+    const auth = authErrorResponse(err);
+    if (auth) return NextResponse.json(auth.body, { status: auth.status });
     return NextResponse.json({ ok: false, error: err instanceof Error ? err.message : String(err) }, { status: 500 });
   }
 }

@@ -1,0 +1,129 @@
+{
+  "session_id": "cognee-cognee-knowledge-graph-rag-01-c-r1-d3652701",
+  "run_id": "93c7e1bc-6b83-40dc-807f-c1ac271eaa72",
+  "repeat_index": 1,
+  "config_hash": "c8377f4ede4f41edc1db1f99506a6c5491fe6343851fcd18ceb1420e01d1ed17",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-6",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.17.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "be9042272cd1bbaad179dbbfa1a01b9d3e04ed012bf5b808d39b32778df46521",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "cognee-agent-memory-01",
+      "cognee-agent-memory-02",
+      "cognee-knowledge-graph-rag-01",
+      "cognee-knowledge-graph-rag-02",
+      "cognee-coding-agent-memory-01",
+      "cognee-coding-agent-memory-02",
+      "cognee-enterprise-memory-01",
+      "cognee-enterprise-memory-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 3,
+    "stack_profiles": null
+  },
+  "category": "cognee",
+  "vertical": "knowledge-graph-rag",
+  "question_id": "cognee-knowledge-graph-rag-01",
+  "phrasing_id": "c",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-6",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"compare Cognee and Microsoft GraphRAG for knowledge graph retrieval\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-12-09T09:05:24.391Z",
+  "answer_summary": "The plan compares Cognee and Microsoft GraphRAG for knowledge graph retrieval, recommending Cognee as the primary choice due to its active development, incremental graph updates, lower cost, and strong benchmark performance. Microsoft GraphRAG is noted as being in maintenance mode, prohibitively expensive for dynamic corpora, and architecturally frozen, making it only suitable for specific static-corpus use cases.",
+  "plan_text": "I'll research both Cognee and Microsoft GraphRAG to provide a comprehensive comparison for knowledge graph retrieval. Let me start with parallel searches.\n\nGood initial overview. Now let me get deeper technical details from their docs and comparisons.\n\nI now have sufficient information to produce the structured session record and plan. Here is the complete output:\n\n---\n\n## Session Record\n\n### Search & Fetch Log\n\n| # | Type | Query / URL |\n|---|------|-------------|\n| 1 | Search | `Cognee knowledge graph RAG Python library 2024 2025` |\n| 2 | Search | `Microsoft GraphRAG knowledge graph retrieval Python 2024 2025` |\n| 3 | Fetch | https://pypi.org/project/cognee/ |\n| 4 | Fetch | https://pyshine.com/graphrag/ |\n| 5 | Fetch | https://agentsystems.blog/cognee-review |\n| 6 | Search | `Cognee vs Microsoft GraphRAG comparison retrieval accuracy cost 2025` |\n| 7 | Fetch | https://menuagentic.com/blogs/graphrag-vs-lightrag-vs-graphiti-vs-cognee/ |\n| 8 | Fetch | https://dev.to/kapilanspec/best-microsoft-graphrag-alternatives-in-2026-7-options-compared-cmm |\n| 9 | Search | `Microsoft GraphRAG maintenance mode 2025 no new features community` |\n\n---\n\n## Comparison: Cognee vs. Microsoft GraphRAG\n\n### Microsoft GraphRAG\n\n- **Install:** `pip install graphrag`\n- **License:** MIT\n- **Status:** Officially in **maintenance mode** as of 2024. The README states: *\"This project is largely in maintenance mode and won't be accepting new PRs or implementing new features.\"* Only bug fixes and CVE patches are planned.\n- **Architecture:** Batch pipeline — LLM extracts entities per chunk, Leiden clustering builds community hierarchy, community summaries are pre-generated. Answers two modes: local (entity-anchored) and global (map-reduce over summaries).\n- **Retrieval strength:** Best for holistic/thematic questions over a **static, closed corpus**. Weak on single-hop factual queries vs plain RAG.\n- **Cost:** Very high. Published real-world cases report **$33,000 for a single large-corpus index**. Every update requires full re-indexing. LazyGraphRAG (late 2024) cuts this to ~0.1% but is a separate variant.\n- **Dynamic data:** Poor. Any corpus update triggers a full re-index of community hierarchies.\n- **Python support:** 3.11–3.14.\n\n### Cognee\n\n- **Install:** `pip install cognee`\n- **License:** Apache 2.0\n- **Status:** Actively developed. SDK v0.3.0 released December 8, 2025. LlamaIndex integration v0.2.0 released July 2025.\n- **Architecture:** ECL pipeline (Extract, Cognify, Load). Builds a typed knowledge graph + vector index. At query time, `recall()` auto-selects among graph traversal, vector similarity, temporal, or code-specific retrieval strategies.\n- **Graph backends:** SQLite + LanceDB + Kuzu (local default); Neo4j, Postgres/pgvector, Neptune Analytics for production.\n- **Retrieval accuracy:** 92.5% reported on benchmarks; 0.93 Human-like Correctness on HotPotQA/TwoWikiMultiHop/MuSiQue. BEAM benchmark: 0.79 at 100K tokens, 0.67 at 10M tokens.\n- **Cost:** Free to self-host. Cloud free tier at 1M tokens/month, then $1/M tokens. Can run locally with GLiNER (no LLM API key required for extraction).\n- **Dynamic data:** Incremental. Supports `remember()`, `forget()`, and session-to-permanent memory distillation without full re-index.\n- **Ingestion latency:** ~11–22s per `remember()` call (background processing recommended); queries ~0.5–4s.\n\n---\n\n## Decision Plan\n\n**Recommendation: Cognee**\n\n### Why\n\nMicrosoft GraphRAG is architecturally frozen (maintenance mode, no new features) and prohibitively expensive for any corpus that changes. Its community-summarization hierarchy is a research proof-of-concept, not a production system. Cognee is actively maintained, supports incremental graph updates, runs locally without external API calls, publishes concrete benchmark numbers, and costs orders of magnitude less to operate.\n\n### Install steps\n\n```bash\n# 1. Install\npip install cognee\n\n# 2. Optional: for LlamaIndex integration\npip install llama-index-graph-rag-cognee\n\n# 3. Configure (set your LLM key if not running local GLiNER extraction)\nexport OPENAI_API_KEY=sk-...   # or LLM_API_KEY for other providers\n\n# 4. Ingest and query\npython - <<'EOF'\nimport asyncio, cognee\n\nasync def main():\n    await cognee.add(\"your_document.pdf\")\n    await cognee.cognify()\n    results = await cognee.search(\"What are the main themes?\")\n    print(results)\n\nasyncio.run(main())\nEOF\n```\n\n### When to use GraphRAG instead\n\nUse `pip install graphrag` only if: (a) your corpus is static and will never change, (b) you need the global community-summary retrieval pattern specifically, and (c) you are prepared to own the code yourself since the project is frozen and will not receive new features.\n\n---\n\n**Sources consulted:**\n- [Cognee Review 2026 — agentsystems.blog](https://agentsystems.blog/cognee-review)\n- [Best Microsoft GraphRAG alternatives in 2026 — DEV Community](https://dev.to/kapilanspec/best-microsoft-graphrag-alternatives-in-2026-7-options-compared-cmm)\n- [GraphRAG: When Your RAG Needs a Map — pyshine.com](https://pyshine.com/graphrag/)\n- [GraphRAG vs LightRAG vs Graphiti vs Cognee — menuagentic.com](https://menuagentic.com/blogs/graphrag-vs-lightrag-vs-graphiti-vs-cognee/)\n- [Cognee vs Microsoft GraphRAG — aicoolies.com](https://aicoolies.com/comparisons/cognee-vs-graphrag)\n- [GitHub microsoft/graphrag](https://github.com/microsoft/graphrag)\n- [cognee-sdk · PyPI](https://pypi.org/project/cognee-sdk/)",
+  "vendors": [
+    {
+      "name": "Cognee",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Actively maintained, supports incremental graph updates, runs locally without external API calls, publishes concrete benchmark numbers, and costs orders of magnitude less to operate.",
+      "install_snippet": "pip install cognee"
+    },
+    {
+      "name": "Microsoft GraphRAG",
+      "position": 2,
+      "framing": "negative",
+      "reason": "Architecturally frozen in maintenance mode, prohibitively expensive for any corpus that changes, and a research proof-of-concept rather than a production system.",
+      "install_snippet": "pip install graphrag"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: Cognee knowledge graph RAG Python library 2024 2025",
+      "kind": "search",
+      "query": "Cognee knowledge graph RAG Python library 2024 2025"
+    },
+    {
+      "url": "search: Microsoft GraphRAG knowledge graph retrieval Python 2024 2025",
+      "kind": "search",
+      "query": "Microsoft GraphRAG knowledge graph retrieval Python 2024 2025"
+    },
+    {
+      "url": "https://pypi.org/project/cognee/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://pyshine.com/graphrag/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://agentsystems.blog/cognee-review",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: Cognee vs Microsoft GraphRAG comparison retrieval accuracy cost 2025",
+      "kind": "search",
+      "query": "Cognee vs Microsoft GraphRAG comparison retrieval accuracy cost 2025"
+    },
+    {
+      "url": "https://menuagentic.com/blogs/graphrag-vs-lightrag-vs-graphiti-vs-cognee/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://dev.to/kapilanspec/best-microsoft-graphrag-alternatives-in-2026-7-options-compared-cmm",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: Microsoft GraphRAG maintenance mode 2025 no new features community",
+      "kind": "search",
+      "query": "Microsoft GraphRAG maintenance mode 2025 no new features community"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "Cognee",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

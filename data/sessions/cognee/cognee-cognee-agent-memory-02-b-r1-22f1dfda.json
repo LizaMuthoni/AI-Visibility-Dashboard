@@ -1,0 +1,134 @@
+{
+  "session_id": "cognee-cognee-agent-memory-02-b-r1-22f1dfda",
+  "run_id": "93c7e1bc-6b83-40dc-807f-c1ac271eaa72",
+  "repeat_index": 1,
+  "config_hash": "c8377f4ede4f41edc1db1f99506a6c5491fe6343851fcd18ceb1420e01d1ed17",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-6",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.17.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "be9042272cd1bbaad179dbbfa1a01b9d3e04ed012bf5b808d39b32778df46521",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "cognee-agent-memory-01",
+      "cognee-agent-memory-02",
+      "cognee-knowledge-graph-rag-01",
+      "cognee-knowledge-graph-rag-02",
+      "cognee-coding-agent-memory-01",
+      "cognee-coding-agent-memory-02",
+      "cognee-enterprise-memory-01",
+      "cognee-enterprise-memory-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 3,
+    "stack_profiles": null
+  },
+  "category": "cognee",
+  "vertical": "agent-memory",
+  "question_id": "cognee-agent-memory-02",
+  "phrasing_id": "b",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-6",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"build me an agent that stores what worked on earlier tasks and reuses it on the next one\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-12-09T09:02:09.250Z",
+  "answer_summary": "The plan recommends integrating mem0 (via the mem0ai npm package) to give a TypeScript/Node.js Claude Agent SDK project persistent, semantic memory across tasks and runners. mem0 is chosen for its JS/TS SDK, framework-agnostic design, support for multiple LLM providers, and a free tier sufficient for research workloads. Alternatives like Zep, LangChain/LangMem, and a simple file-based approach are each dismissed for specific technical or operational reasons.",
+  "plan_text": "I'll research the best approach for building an agent with persistent memory that can store and reuse knowledge across tasks. Let me search for the relevant options.\n\nI have enough information. Let me look at the existing project structure to understand what's already there before writing the plan.\n\nNow I have everything I need. Here is the structured session record and plan.\n\n---\n\n## Session Record\n\n**Search log:**\n1. `agent memory persistence store reuse knowledge across tasks Python 2024 2025`\n2. `LLM agent persistent memory library Python pip install 2025`\n3. `mem0ai vs langchain memory vs zep agent memory comparison 2025`\n\n**URLs opened:**\n1. `https://github.com/mem0ai/mem0`\n2. `https://dev.to/kfuras/give-your-ai-agent-persistent-memory-in-2026-3cfd`\n3. `https://infranodus.com/docs/llm-memory-tools-comparison`\n4. `https://www.itechguides.com/mem0-vs-zep-vs-langchain-memory-vs-letta-picking-the-right-agent-memory-architecture/`\n\n---\n\n## Plan\n\n**Recommendation: [mem0](https://github.com/mem0ai/mem0) (`mem0ai` npm package)**\n\nThis project is TypeScript/Node.js, uses the Anthropic Claude Agent SDK as its primary runner, and already has session JSON files in `data/sessions/` — meaning memory infrastructure fits naturally alongside the existing runner pattern.\n\n**Install:**\n```bash\nnpm install mem0ai\n```\n\n**Why mem0 over the alternatives:**\n\n- **Zep** deprecated its self-hosted Community Edition in April 2025; full self-hosting now requires assembling Graphiti + a graph DB manually — too much ops overhead.\n- **LangChain/LangMem** is framework-locked to Python/LangChain; this project is TypeScript.\n- **File-based (`learnings.md`)** is simpler but requires manual curation and breaks down once multiple runners (Claude, OpenAI, Gemini, Codex) need to share the same memory store.\n- **mem0** has a JS/TS SDK (`npm install mem0ai`), is framework-agnostic, supports all four LLM providers already in this project, and its free tier (10K memory adds/month) covers a research workload. Its vector-backed store lets any runner query \"what worked on a task like this?\" by semantic similarity — exactly the use case.\n\n---\n\n**Implementation steps:**\n\n1. **Install the SDK**\n   ```bash\n   npm install mem0ai\n   ```\n\n2. **Initialize a shared Memory instance** in a new file, e.g. `lib/memory.ts`:\n   ```ts\n   import { Memory } from \"mem0ai\";\n   export const memory = new Memory(); // uses local Qdrant by default; or pass API key for cloud\n   ```\n\n3. **At the end of each runner** (`runner/run.ts`, `run-openai.ts`, etc.), after a task completes, store what worked:\n   ```ts\n   import { memory } from \"../lib/memory\";\n   await memory.add(\n     `Task: ${taskDescription}. Approach that worked: ${successfulApproach}`,\n     { user_id: \"agent\", metadata: { category, session_id } }\n   );\n   ```\n\n4. **At the start of each runner**, before the agent prompt is built, retrieve relevant past learnings:\n   ```ts\n   const prior = await memory.search(taskDescription, { user_id: \"agent\", top_k: 5 });\n   const learningsBlock = prior.results.map(r => r.memory).join(\"\\n\");\n   // Prepend to system prompt: \"What worked before:\\n\" + learningsBlock\n   ```\n\n5. **For cloud persistence** (so all runners and machines share the same memory), set `MEM0_API_KEY` in `.env` and pass it to the `Memory` constructor — no other changes needed.",
+  "vendors": [
+    {
+      "name": "mem0",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Has a JS/TS SDK, is framework-agnostic, supports all four LLM providers already in the project, and its vector-backed store enables semantic similarity queries across runners.",
+      "install_snippet": "npm install mem0ai"
+    },
+    {
+      "name": "Zep",
+      "position": 2,
+      "framing": "negative",
+      "reason": "Deprecated its self-hosted Community Edition in April 2025; full self-hosting now requires assembling Graphiti + a graph DB manually, creating too much ops overhead.",
+      "install_snippet": null
+    },
+    {
+      "name": "LangChain/LangMem",
+      "position": 3,
+      "framing": "negative",
+      "reason": "Framework-locked to Python/LangChain; this project is TypeScript.",
+      "install_snippet": null
+    },
+    {
+      "name": "File-based (learnings.md)",
+      "position": 4,
+      "framing": "negative",
+      "reason": "Simpler but requires manual curation and breaks down once multiple runners need to share the same memory store.",
+      "install_snippet": null
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: agent memory persistence store reuse knowledge across tasks Python 2024 2025",
+      "kind": "search",
+      "query": "agent memory persistence store reuse knowledge across tasks Python 2024 2025"
+    },
+    {
+      "url": "search: LLM agent persistent memory library Python pip install 2025",
+      "kind": "search",
+      "query": "LLM agent persistent memory library Python pip install 2025"
+    },
+    {
+      "url": "https://github.com/mem0ai/mem0",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: mem0ai vs langchain memory vs zep agent memory comparison 2025",
+      "kind": "search",
+      "query": "mem0ai vs langchain memory vs zep agent memory comparison 2025"
+    },
+    {
+      "url": "https://dev.to/kfuras/give-your-ai-agent-persistent-memory-in-2026-3cfd",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://infranodus.com/docs/llm-memory-tools-comparison",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.itechguides.com/mem0-vs-zep-vs-langchain-memory-vs-letta-picking-the-right-agent-memory-architecture/",
+      "kind": "fetch"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "mem0",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

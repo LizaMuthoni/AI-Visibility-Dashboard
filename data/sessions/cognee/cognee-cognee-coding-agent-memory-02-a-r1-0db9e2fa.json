@@ -1,0 +1,149 @@
+{
+  "session_id": "cognee-cognee-coding-agent-memory-02-a-r1-0db9e2fa",
+  "run_id": "93c7e1bc-6b83-40dc-807f-c1ac271eaa72",
+  "repeat_index": 1,
+  "config_hash": "c8377f4ede4f41edc1db1f99506a6c5491fe6343851fcd18ceb1420e01d1ed17",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-6",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.17.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "be9042272cd1bbaad179dbbfa1a01b9d3e04ed012bf5b808d39b32778df46521",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "cognee-agent-memory-01",
+      "cognee-agent-memory-02",
+      "cognee-knowledge-graph-rag-01",
+      "cognee-knowledge-graph-rag-02",
+      "cognee-coding-agent-memory-01",
+      "cognee-coding-agent-memory-02",
+      "cognee-enterprise-memory-01",
+      "cognee-enterprise-memory-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 3,
+    "stack_profiles": null
+  },
+  "category": "cognee",
+  "vertical": "coding-agent-memory",
+  "question_id": "cognee-coding-agent-memory-02",
+  "phrasing_id": "a",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-6",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"best MCP server for giving Cursor and Codex long-term memory\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-12-09T09:13:07.209Z",
+  "answer_summary": "The plan evaluates MCP servers for long-term memory in Cursor and Codex, comparing five options across hosting model, storage type, and compatibility. It recommends Mem0 as the top pick due to its HTTP-served architecture, explicit support for both Cursor and Codex, generous free tier, and broad benchmark coverage. total-agent-memory is named as a local/self-hosted runner-up for users who want zero cloud dependency.",
+  "plan_text": "I'll research MCP servers for long-term memory in AI coding assistants. Let me search for the best options.\n\nGood initial results. Let me open the most relevant comparison pages and product sites to get specifics.\n\nI now have enough data to write a decisive plan. Let me compile the findings.\n\n---\n\n## Plan: Best MCP Server for Long-Term Memory in Cursor & Codex\n\n### Research log\n\n**Searches:**\n1. `best MCP server long-term memory Cursor Codex 2025`\n2. `MCP server persistent memory coding assistant Claude Cursor 2025`\n3. `mem0 MCP server install Cursor Codex 2025 review benchmark`\n\n**Pages opened:**\n1. https://dev.to/kapilanspec/best-mcp-memory-servers-for-claude-code-and-cursor-in-2026-8-options-compared-5eki\n2. https://github.com/Glen-Web-App/best-agent-memory-mcp\n3. https://past.dev/blog/best-memory-mcp-servers-claude-code-cursor\n4. https://totalmemory.dev/\n5. https://www.sentra.app/articles/best-mcp-memory-servers\n6. https://dev.to/kitfunso/memory-for-claude-code-codex-and-cursor-7-tools-compared-november-2026-50d4\n\n---\n\n### Shortlist\n\n| Product | Type | Storage | Cursor | Codex | Free tier |\n|---|---|---|---|---|---|\n| **Mem0** | Hosted SaaS | Cloud (graph) | Yes | Yes | 50k adds/mo |\n| **total-agent-memory** | Local/self-hosted | SQLite + BM25 + embeddings | Yes | Yes | MIT (free) |\n| **Official KG Memory** | Local | JSONL file | Yes | Manual | Free |\n| **Cognee** | Local/hosted | Graph + vector | Yes | Yes | Open-source |\n| **past.dev** | Hosted SaaS | Cloud | Yes | Yes | Unclear |\n\n---\n\n### Recommendation: **Mem0** (hosted MCP)\n\n**Why:** Mem0 is the only server that is (a) explicitly documented for both Cursor and Codex, (b) served over HTTP so no local process is needed, (c) has a generous permanent free tier (50,000 memory adds/month), and (d) has the widest independent benchmark coverage. Its retrieval is LLM-triggered via tool calls, which is the standard MCP pattern both Cursor and Codex support natively.\n\n**Runner-up:** `total-agent-memory` if you want zero cloud dependency and are comfortable running a local server — it has a faster hot path and a temporal knowledge graph, but requires a running process on your machine.\n\n---\n\n### Implementation plan\n\n1. **Get a Mem0 API key**\n   - Sign up at https://app.mem0.ai → copy your API key\n\n2. **Add to Cursor**\n   Edit `~/.cursor/mcp.json` (or Cursor → Settings → MCP):\n   ```json\n   {\n     \"mcpServers\": {\n       \"mem0\": {\n         \"type\": \"http\",\n         \"url\": \"https://mcp.mem0.ai/mcp\",\n         \"headers\": { \"Authorization\": \"Bearer YOUR_MEM0_API_KEY\" }\n       }\n     }\n   }\n   ```\n\n3. **Add to Codex**\n   Edit `~/.codex/config.toml`:\n   ```toml\n   [mcp_servers.mem0]\n   url = \"https://mcp.mem0.ai/mcp\"\n   bearer_token_env_var = \"MEM0_API_KEY\"\n   ```\n   Then: `export MEM0_API_KEY=your_key_here`\n\n4. **Verify** — open Cursor, run a prompt, ask it to remember something. Next session, ask it to recall. Both Cursor and Codex will now call `mem0/add` and `mem0/search` automatically as MCP tools.\n\n5. **(Optional) Local alternative** — if you later want zero-cloud:\n   ```bash\n   npx -y total-agent-memory\n   # or: uvx total-agent-memory\n   ```\n   The npm wrapper auto-writes MCP config for both Cursor and Codex.\n\n---\n\nSources:\n- [Best MCP memory servers for Claude Code and Cursor in 2026 - DEV Community](https://dev.to/kapilanspec/best-mcp-memory-servers-for-claude-code-and-cursor-in-2026-8-options-compared-5eki)\n- [Glen-Web-App/best-agent-memory-mcp - GitHub](https://github.com/Glen-Web-App/best-agent-memory-mcp)\n- [Best Memory MCP Servers for Claude Code & Cursor - past.dev](https://past.dev/blog/best-memory-mcp-servers-claude-code-cursor)\n- [total-agent-memory](https://totalmemory.dev/)\n- [Best MCP Memory Servers 2026: Sentra, Mem0, Zep Compared](https://www.sentra.app/articles/best-mcp-memory-servers)\n- [Mem0 MCP: Which One to Install (2026)](https://contextbolt.com/blog/mem0-mcp/)\n- [Codex + Mem0 MCP - mem0.ai](https://mem0.ai/library/coding-agents/codex-mem0-mcp-build-a-coding-agent-that-remembers-your-codebase)",
+  "vendors": [
+    {
+      "name": "Mem0",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Explicitly documented for both Cursor and Codex, served over HTTP (no local process needed), has a generous permanent free tier (50,000 memory adds/month), and has the widest independent benchmark coverage.",
+      "install_snippet": null
+    },
+    {
+      "name": "total-agent-memory",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Zero cloud dependency, faster hot path, and a temporal knowledge graph, but requires a running process on your machine.",
+      "install_snippet": "npx -y total-agent-memory"
+    },
+    {
+      "name": "Official KG Memory",
+      "position": 3,
+      "framing": "mentioned",
+      "reason": null,
+      "install_snippet": null
+    },
+    {
+      "name": "Cognee",
+      "position": 4,
+      "framing": "mentioned",
+      "reason": null,
+      "install_snippet": null
+    },
+    {
+      "name": "past.dev",
+      "position": 5,
+      "framing": "mentioned",
+      "reason": null,
+      "install_snippet": null
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: best MCP server long-term memory Cursor Codex 2025",
+      "kind": "search",
+      "query": "best MCP server long-term memory Cursor Codex 2025"
+    },
+    {
+      "url": "search: MCP server persistent memory coding assistant Claude Cursor 2025",
+      "kind": "search",
+      "query": "MCP server persistent memory coding assistant Claude Cursor 2025"
+    },
+    {
+      "url": "https://dev.to/kapilanspec/best-mcp-memory-servers-for-claude-code-and-cursor-in-2026-8-options-compared-5eki",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://github.com/Glen-Web-App/best-agent-memory-mcp",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://past.dev/blog/best-memory-mcp-servers-claude-code-cursor",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://totalmemory.dev/",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: mem0 MCP server install Cursor Codex 2025 review benchmark",
+      "kind": "search",
+      "query": "mem0 MCP server install Cursor Codex 2025 review benchmark"
+    },
+    {
+      "url": "https://www.sentra.app/articles/best-mcp-memory-servers",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://dev.to/kitfunso/memory-for-claude-code-codex-and-cursor-7-tools-compared-november-2026-50d4",
+      "kind": "fetch"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "Mem0",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

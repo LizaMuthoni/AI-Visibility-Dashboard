@@ -1,0 +1,144 @@
+{
+  "session_id": "cognee-cognee-coding-agent-memory-02-c-r1-e0fa51bc",
+  "run_id": "93c7e1bc-6b83-40dc-807f-c1ac271eaa72",
+  "repeat_index": 1,
+  "config_hash": "c8377f4ede4f41edc1db1f99506a6c5491fe6343851fcd18ceb1420e01d1ed17",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-6",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.17.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "be9042272cd1bbaad179dbbfa1a01b9d3e04ed012bf5b808d39b32778df46521",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "cognee-agent-memory-01",
+      "cognee-agent-memory-02",
+      "cognee-knowledge-graph-rag-01",
+      "cognee-knowledge-graph-rag-02",
+      "cognee-coding-agent-memory-01",
+      "cognee-coding-agent-memory-02",
+      "cognee-enterprise-memory-01",
+      "cognee-enterprise-memory-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 3,
+    "stack_profiles": null
+  },
+  "category": "cognee",
+  "vertical": "coding-agent-memory",
+  "question_id": "cognee-coding-agent-memory-02",
+  "phrasing_id": "c",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-6",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"compare Cognee, Mem0 and Zep as an MCP memory server for coding agents\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-12-09T09:14:29.142Z",
+  "answer_summary": "The plan evaluates Cognee, Mem0, and Zep as MCP memory servers for coding agents (Claude Code, Cursor, Codex). Mem0 is recommended as the best default choice due to its zero-infrastructure hosted MCP endpoint, generous free tier, and highest community ranking (#2). Zep is suggested as an upgrade for enterprise teams needing governed cross-surface memory, while Cognee suits developers wanting a fully open-source, self-hosted knowledge graph over their codebase.",
+  "plan_text": "I'll research Cognee, Mem0, and Zep as MCP memory servers for coding agents. Let me start with parallel searches.\n\nGood initial data. Let me now fetch the comparison article and the GitHub ranking page for more concrete detail.\n\nI now have enough data for a thorough comparison. Let me compile the structured session record.\n\n---\n\n## Session Record\n\n### Search Log\n\n| # | Query / URL | Type |\n|---|---|---|\n| 1 | `Cognee MCP memory server coding agents 2025` | WebSearch |\n| 2 | `Mem0 MCP memory server coding agents 2025` | WebSearch |\n| 3 | `Zep MCP memory server coding agents 2025` | WebSearch |\n| 4 | `https://dev.to/open-agentic-brain-and-memory/mem0-vs-letta-vs-zep-for-coding-agents-an-honest-comparison-plus-the-coding-specific-option-they-3ofb` | WebFetch |\n| 5 | `https://github.com/Glen-Web-App/best-agent-memory-mcp` | WebFetch |\n| 6 | `https://dev.to/heinrichneb/best-mcp-memory-server-for-coding-agents-in-2026-15ch` | WebFetch |\n| 7 | `https://www.pathrule.io/writing/memory-mcp-servers-for-ai-coding-agents` | WebFetch |\n| 8 | `https://www.cognee.ai/integrations` | WebFetch |\n| 9 | `https://www.getzep.com/blog/unified-agent-memory-in-any-mcp-client/` | WebFetch |\n| 10 | `Cognee vs Mem0 vs Zep benchmark comparison retrieval accuracy coding agent memory 2025 2026` | WebSearch |\n| 11 | `https://particula.tech/blog/agent-memory-frameworks-tested-mem0-zep-letta-cognee-2026` | WebFetch |\n\n---\n\n## Plan: Cognee vs Mem0 vs Zep as an MCP Memory Server for Coding Agents\n\n### Comparison Table\n\n| Dimension | Cognee | Mem0 | Zep |\n|---|---|---|---|\n| **Memory architecture** | Knowledge graph + vector + relational (ECL pipeline) | Vector store + optional graph (Platform plan) | Temporal knowledge graph (Graphiti, bi-temporal edges) |\n| **MCP server** | Native, self-hosted or Cognee Cloud | Hosted at `mcp.mem0.ai/mcp`; also self-hostable | Hosted at `api.getzep.com/mcp`; BYOC option |\n| **Coding agent support** | Claude Code, Cursor, Cline, Codex, Continue | Claude Code, Cursor, Codex | Claude Code, Cursor, Codex |\n| **Team sharing** | Per-user datasets on shared server | Not documented for MCP | Shared Context Graphs with ABAC + SSO |\n| **License** | Apache-2.0 | Apache-2.0 (core) | Proprietary |\n| **Self-hosting** | Yes (Docker, SQLite + LanceDB + Kuzu) | Yes (more complex) | Graphiti OSS via Docker + Neo4j |\n| **Deployment complexity** | Low–Medium | Low (hosted by default) | Medium–High (Neo4j required for self-host) |\n| **Free tier** | Yes (100M tokens) | Yes (50K adds / 10K retrievals/mo) | Yes (10K credits/mo) |\n| **Paid** | $0.10/1M tokens processed | $19/mo Starter, $249/mo Pro | $125/mo Flex (5 seats) |\n| **Independent benchmark** | ~29–31% MemoryAgentBench | ~25–36% MemoryAgentBench | ~25–44% MemoryAgentBench |\n| **Glen ranking** | #10 | #2 | #4 |\n\n> **Benchmark caveat:** All vendor-reported numbers are self-measured and conflicting. Independent testing (MemoryAgentBench 2025) shows all three lose to a plain BM25 baseline (~60.5%). Don't pick based on claimed accuracy numbers alone.\n\n---\n\n### Per-vendor Verdict for Coding Agents\n\n**Mem0** — Best default choice for a solo developer or small team. The hosted MCP endpoint requires zero infrastructure. Eleven MCP tools, free tier is generous (50K memory adds/month), and it works out-of-the-box with Claude Code, Cursor, and Codex. Weak on temporal fact tracking and doesn't natively understand code structure.\n\n**Zep** — Best for enterprise teams that need governed, cross-surface memory (desktop assistants + coding agents + internal agents all sharing one user graph). The bi-temporal graph is uniquely powerful if facts change over time (e.g., architectural decisions that get revised). The cost ($125/mo for 5 seats) and Neo4j dependency make it overkill for most individual developers.\n\n**Cognee** — Best if you need a knowledge graph over your codebase specifically, with the ability to run everything on your own machine (open-source, Apache-2.0). The ECL pipeline ingests 38+ file formats and builds entity relationships from code. However, it ranked #10 in the Glen community comparison and the docs-first setup path is less polished than Mem0's.\n\n---\n\n### Recommendation: **Mem0**\n\nFor a coding agent (Claude Code / Cursor / Codex) where you want persistent cross-session memory with minimal setup, **Mem0 is the most practical starting point**.\n\n**Install (Claude Code):**\n\n```bash\n# Hosted MCP endpoint — no server to run\nnpx mcp-add --name mem0-mcp --type http \\\n  --url \"https://mcp.mem0.ai/mcp\" \\\n  --clients claude-code\n```\n\nOr add manually to `~/.claude/settings.json`:\n```json\n{\n  \"mcpServers\": {\n    \"mem0\": {\n      \"type\": \"http\",\n      \"url\": \"https://mcp.mem0.ai/mcp\"\n    }\n  }\n}\n```\n\nThen get an API key at `mem0.ai` and set `MEM0_API_KEY`.\n\n**Why Mem0 wins here:**\n- Zero infrastructure to run (no Neo4j, no Docker, no graph DB)\n- Highest community ranking (#2 on Glen)\n- Free tier covers a typical developer's usage\n- Claude Code plugin uses lifecycle hooks (push model), so memories are captured automatically without requiring tool calls in every prompt\n- If you later need graph memory or team sharing, you upgrade to the Platform plan rather than switching vendors\n\n**Upgrade path:** If you outgrow Mem0 and need temporal fact history or enterprise SSO, switch to **Zep**. If you need a fully open-source, self-hosted knowledge graph over your own codebase, switch to **Cognee**.\n\nSources:\n- [Glen MCP Memory Server Rankings](https://github.com/Glen-Web-App/best-agent-memory-mcp)\n- [Mem0 OpenMemory MCP](https://mem0.ai/openmemory)\n- [Zep Unified Agent Memory in Any MCP Client](https://www.getzep.com/blog/unified-agent-memory-in-any-mcp-client/)\n- [Cognee Integrations](https://www.cognee.ai/integrations)\n- [Agent Memory Benchmark Analysis](https://www.ajayk.sh/blog/agent-memory-systems-2026/)\n- [Mem0 vs Zep for Coding Agents - DEV](https://dev.to/open-agentic-brain-and-memory/mem0-vs-letta-vs-zep-for-coding-agents-an-honest-comparison-plus-the-coding-specific-option-they-3ofb)\n- [Best MCP Memory Server for Coding Agents 2026 - DEV](https://dev.to/heinrichneb/best-mcp-memory-server-for-coding-agents-in-2026-15ch)\n- [Memory MCP Servers for Claude Code, Codex, Cursor](https://www.pathrule.io/writing/memory-mcp-servers-for-ai-coding-agents)",
+  "vendors": [
+    {
+      "name": "Mem0",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Zero infrastructure to run, highest community ranking (#2 on Glen), generous free tier, and automatic memory capture via Claude Code lifecycle hooks.",
+      "install_snippet": "npx mcp-add --name mem0-mcp --type http \\\n  --url \"https://mcp.mem0.ai/mcp\" \\\n  --clients claude-code"
+    },
+    {
+      "name": "Zep",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Best for enterprise teams needing governed, cross-surface memory with bi-temporal graph tracking of changing facts; overkill for individual developers.",
+      "install_snippet": null
+    },
+    {
+      "name": "Cognee",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "Best if you need a knowledge graph over your codebase with fully open-source, self-hosted Apache-2.0 deployment, though less polished docs and ranked #10 in community comparison.",
+      "install_snippet": null
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: Cognee MCP memory server coding agents 2025",
+      "kind": "search",
+      "query": "Cognee MCP memory server coding agents 2025"
+    },
+    {
+      "url": "search: Mem0 MCP memory server coding agents 2025",
+      "kind": "search",
+      "query": "Mem0 MCP memory server coding agents 2025"
+    },
+    {
+      "url": "search: Zep MCP memory server coding agents 2025",
+      "kind": "search",
+      "query": "Zep MCP memory server coding agents 2025"
+    },
+    {
+      "url": "https://dev.to/open-agentic-brain-and-memory/mem0-vs-letta-vs-zep-for-coding-agents-an-honest-comparison-plus-the-coding-specific-option-they-3ofb",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://github.com/Glen-Web-App/best-agent-memory-mcp",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://dev.to/heinrichneb/best-mcp-memory-server-for-coding-agents-in-2026-15ch",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.pathrule.io/writing/memory-mcp-servers-for-ai-coding-agents",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.cognee.ai/integrations",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.getzep.com/blog/unified-agent-memory-in-any-mcp-client/",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: Cognee vs Mem0 vs Zep benchmark comparison retrieval accuracy coding agent memory 2025 2026",
+      "kind": "search",
+      "query": "Cognee vs Mem0 vs Zep benchmark comparison retrieval accuracy coding agent memory 2025 2026"
+    },
+    {
+      "url": "https://particula.tech/blog/agent-memory-frameworks-tested-mem0-zep-letta-cognee-2026",
+      "kind": "fetch"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "Mem0",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

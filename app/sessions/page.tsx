@@ -4,7 +4,7 @@ import { Layers } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
 import FilterChips from "@/components/FilterChips";
 import RankBadge from "@/components/RankBadge";
-import EmptyState from "@/components/EmptyState";
+import EmptyState, { NO_STUDY_YET_MESSAGE, NO_STUDY_ACTION } from "@/components/EmptyState";
 import { TableContainer, THead, TBody, TR, TH, TD } from "@/components/Table";
 import { getSessionsList, getVerticals } from "@/lib/queries";
 import { getTechStack } from "@/lib/metrics";
@@ -75,7 +75,7 @@ export default async function SessionsPage({
       <FilterChips items={chipItems} />
 
       {sessions.length === 0 ? (
-        <EmptyState title="No sessions found" message="Ingest sessions for this category first." />
+        <EmptyState title="No sessions found" message={NO_STUDY_YET_MESSAGE} action={NO_STUDY_ACTION} />
       ) : (
         <TableContainer>
           <THead>
