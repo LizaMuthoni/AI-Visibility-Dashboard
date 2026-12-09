@@ -41,6 +41,20 @@ export async function listClientAccounts(): Promise<ClientAccountInfo[]> {
   }));
 }
 
+/** When each login last signed in, by Supabase Auth user id (ADM-03):
+ *  null for a login nobody has used yet. Setting a password from an invite
+ *  link signs in, so an invite counts as accepted once this is set. */
+export async function listLastSignIns(): Promise<Map<string, string | null>> {
+  const out = new Map<string, string | null>();
+  for (let page = 1; page <= 50; page++) {
+    const { data, error } = await supabase.auth.admin.listUsers({ page, perPage: 200 });
+    if (error) throw new Error(`Failed to list users: ${error.message}`);
+    for (const user of data.users) out.set(user.id, user.last_sign_in_at ?? null);
+    if (data.users.length < 200) break;
+  }
+  return out;
+}
+
 /** New clients start with zero agent access by design - the admin has to
  *  explicitly grant each one afterward via updateClientAgents(). */
 export async function createClientAccount(category: string, password: string): Promise<ClientAccountInfo> {

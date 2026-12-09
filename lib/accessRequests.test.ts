@@ -98,3 +98,10 @@ test("a team note is trimmed, capped, and empty means none", () => {
   assert.equal(cleanTeamNote(42), null);
   assert.equal(cleanTeamNote("x".repeat(MAX_TEAM_NOTE_LENGTH + 50))!.length, MAX_TEAM_NOTE_LENGTH);
 });
+
+test("the reset version of the email says it's a new password, same username", () => {
+  const email = inviteEmail({ fullName: "Jane Doe", username: "acme", link: "https://app/x", signInUrl: "https://app/signin", reset: true });
+  assert.equal(email.subject, "Set a new AgentSq password");
+  assert.match(email.html, /set a new password/);
+  assert.match(email.html, /Username: <strong>acme<\/strong>/);
+});
