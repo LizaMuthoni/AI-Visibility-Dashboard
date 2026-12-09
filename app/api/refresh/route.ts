@@ -53,7 +53,8 @@ export async function POST(req: NextRequest) {
   try {
     const { ingestCategory } = await import("@/scripts/ingest");
     const { aggregateCategory } = await import("@/scripts/aggregate");
-    const ingestResult = ingestCategory(category);
+    const { loadPromptOverrides } = await import("@/lib/promptOverridesServer");
+    const ingestResult = ingestCategory(category, await loadPromptOverrides(category));
     await aggregateCategory(category);
     const session = await requireSession();
     await auditInternalAction({

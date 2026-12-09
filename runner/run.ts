@@ -50,6 +50,7 @@ import type {
 import { hashEffectiveConfig, sha256 } from "../lib/runs";
 import { resolveProfileArg, type StackProfile } from "../lib/stackProfiles";
 import { createProfileWorkspace, runOutDir, sessionOutDir } from "./profiles";
+import { loadCategoryWithEdits } from "../lib/promptOverridesServer";
 
 // Load .env.local if it exists
 if (fs.existsSync(path.join(process.cwd(), ".env.local"))) {
@@ -170,14 +171,6 @@ function buildPrompt(developerRequest: string): string {
 // ---------------------------------------------------------------------------
 // Category / question loading
 // ---------------------------------------------------------------------------
-
-function loadCategory(slug: string): CategoryConfig {
-  const categoryPath = path.join(process.cwd(), "categories", `${slug}.json`);
-  if (!fs.existsSync(categoryPath)) {
-    throw new Error(`No category config at categories/${slug}.json`);
-  }
-  return JSON.parse(fs.readFileSync(categoryPath, "utf-8"));
-}
 
 function phrasingText(q: CategoryQuestion, phrasing: PhrasingKey): string | undefined {
   // Support both flat (phrasing_a/b/c) and nested (phrasings: {a, b, c}) shapes
@@ -421,9 +414,10 @@ async function runWithConcurrency<T>(
 
 async function main() {
   const args = parseArgs(process.argv.slice(2));
-  const config = loadCategory(args.category);
+  // JA-09: the client's prompt edits laid over the file; prompts they turned off are skipped.
+  const { config, fingerprint } = await loadCategoryWithEdits<CategoryConfig>(args.category, { includeOff: false });
   const categoryPath = path.join(process.cwd(), "categories", `${args.category}.json`);
-  const categoryHash = sha256(fs.readFileSync(categoryPath));
+  const categoryHash = sha256(fs.readFileSync(categoryPath) + fingerprint);
   let selectedIds = args.taskSet
     ? config.task_sets?.[args.taskSet]
     : config.questions.map((question) => question.id);
