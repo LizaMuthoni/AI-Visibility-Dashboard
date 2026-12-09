@@ -19,7 +19,8 @@ export type CandidateType =
   | "third_party_gap" //       a third-party site is read and you aren't named
   | "missing_from_vertical" // agents in a vertical never read or name you
   | "named_not_picked" //      you're named, but as an alternative or a warning
-  | "setup_failed"; //         you're picked, but the install or task fails
+  | "setup_failed" //          you're picked, but the install or task fails
+  | "profile_gap"; //          installed less on one tech stack (CM-08, lib/profileGaps.ts)
 
 export type Confidence = "high" | "medium" | "low";
 
