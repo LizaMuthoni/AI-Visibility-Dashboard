@@ -3,13 +3,22 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { Search } from "lucide-react";
-import { NAV_ITEMS, type SidebarCategory } from "./Sidebar";
+import { navItemsFor, type SidebarCategory } from "./Sidebar";
+import type { FeatureSet } from "@/lib/clientFeatures";
 import type { AuthSession } from "@/lib/auth/types";
 import { defaultCategorySlug } from "@/lib/defaultCategory";
 
 /** Global Cmd+K / Ctrl+K palette for quick category switch + page jump -
  *  useful once there are 10 categories x 9 nav pages to get around. */
-export default function CommandPalette({ categories, session }: { categories: SidebarCategory[]; session: AuthSession | null }) {
+export default function CommandPalette({
+  categories,
+  session,
+  features,
+}: {
+  categories: SidebarCategory[];
+  session: AuthSession | null;
+  features: FeatureSet;
+}) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -44,10 +53,10 @@ export default function CommandPalette({ categories, session }: { categories: Si
 
   const pageMatches = useMemo(
     () =>
-      NAV_ITEMS.filter(
-        (item) => !(session?.role === "client" && item.staffOnly) && item.label.toLowerCase().includes(query.toLowerCase())
+      navItemsFor(features).filter(
+        (item) => item.label.toLowerCase().includes(query.toLowerCase())
       ),
-    [query, session]
+    [query, features]
   );
   const categoryMatches = useMemo(
     () => (session?.role === "client" ? [] : categories.filter((c) => c.brand.toLowerCase().includes(query.toLowerCase()))),

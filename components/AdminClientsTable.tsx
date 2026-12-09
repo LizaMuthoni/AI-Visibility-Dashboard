@@ -8,6 +8,7 @@ import StatTile from "./StatTile";
 import RoleBadge from "./RoleBadge";
 import { AGENT_REGISTRY, CODING_AGENT_REGISTRY, type AgentInfo } from "@/lib/agents";
 import { LOGIN_STATE_LABELS, type LoginAction, type LoginState } from "@/lib/clientLogins";
+import { FEATURES, type FeatureId, type FeatureSet } from "@/lib/clientFeatures";
 
 interface ClientRow {
   category: string;
@@ -24,6 +25,8 @@ interface ClientRow {
   invite: { requestId: number; email: string; fullName: string; invitedAt: string | null } | null;
   loginState: LoginState;
   loginActions: LoginAction[];
+  /** ADM-05: which optional parts of the app this client sees. */
+  features: FeatureSet;
 }
 
 function shortDate(value: string): string {
@@ -335,6 +338,26 @@ export default function AdminClientsTable() {
     }
   }
 
+  async function handleFeature(category: string, feature: FeatureId, on: boolean) {
+    setBusy(true);
+    setMessage(null);
+    try {
+      const res = await fetch(`/api/admin/clients/${encodeURIComponent(category)}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ features: { [feature]: on } }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || json?.ok === false) throw new Error(json?.error || "Failed to switch the feature.");
+      setMessage(`${FEATURES.find((f) => f.id === feature)!.label} is ${on ? "on" : "off"} for "${category}".`);
+      await load();
+    } catch (err) {
+      setMessage((err as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function handleUpdateAgents(category: string, allowedAgents: string[]) {
     setBusy(true);
     setMessage(null);
@@ -473,6 +496,7 @@ export default function AdminClientsTable() {
               <TH className="!px-3">Status</TH>
               <TH className="!px-3">Coding agents</TH>
               <TH className="!px-3">AI models</TH>
+              <TH className="!px-3" title="Which optional parts of the app this client sees. Staff always see all of them.">Features</TH>
               <TH className="!px-3">Created</TH>
               <TH className="!px-3 text-right">Actions</TH>
             </TR>
@@ -594,6 +618,28 @@ export default function AdminClientsTable() {
                       Own key
                     </span>
                   )}
+                </TD>
+                <TD className="!px-3">
+                  <div className="flex max-w-[220px] flex-wrap gap-1" role="group" aria-label={`Features for ${c.brand}`}>
+                    {FEATURES.map((f) => {
+                      const on = c.features?.[f.id] ?? false;
+                      return (
+                        <button
+                          key={f.id}
+                          type="button"
+                          disabled={busy}
+                          onClick={() => handleFeature(c.category, f.id, !on)}
+                          aria-pressed={on}
+                          title={`${f.label} is ${on ? "on" : "off"} for this client. Click to turn it ${on ? "off" : "on"}.`}
+                          className={`rounded-full border px-2 py-0.5 text-[11px] font-medium transition disabled:opacity-50 ${
+                            on ? "border-accent bg-accent-soft text-accent" : "border-border bg-bg text-caption line-through hover:text-ink"
+                          }`}
+                        >
+                          {f.label}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </TD>
                 <TD className="!px-3 text-muted">{c.createdAt ? new Date(c.createdAt).toLocaleDateString() : "—"}</TD>
                 <TD className="!px-3">

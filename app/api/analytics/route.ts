@@ -7,6 +7,7 @@ import { getVerticals } from "@/lib/queries";
 import { requireSession, resolveCategory, resolveAllowedAgents, authErrorResponse } from "@/lib/auth/session";
 import { currentGroup } from "@/lib/agentGroupServer";
 import { availableGroups } from "@/lib/agentGroup";
+import { featuresFor } from "@/lib/clientFeaturesServer";
 import { getAgentTier } from "@/lib/agents";
 
 export const dynamic = "force-dynamic";
@@ -19,7 +20,7 @@ export async function GET(req: NextRequest) {
     const session = await requireSession();
     category = resolveCategory(session, req.nextUrl.searchParams.get("category"));
     allowedAgents = new Set(resolveAllowedAgents(session));
-    groups = availableGroups(session);
+    groups = availableGroups(session, (await featuresFor(session)).ai_models);
   } catch (err) {
     const auth = authErrorResponse(err);
     return NextResponse.json(auth?.body ?? { ok: false, error: "Unexpected error" }, { status: auth?.status ?? 500 });

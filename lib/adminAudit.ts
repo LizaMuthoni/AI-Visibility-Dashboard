@@ -13,6 +13,7 @@ export const ADMIN_ACTIONS = {
   "client_login.invite_resent": "Resent an invite",
   "client_login.invite_cancelled": "Cancelled an invite",
   "client_login.reset_link_sent": "Sent a reset link",
+  "client_login.features_changed": "Switched features",
   "access_request.invited": "Invited from an access request",
   "access_request.resent": "Resent an access-request invite",
   "access_request.declined": "Declined an access request",

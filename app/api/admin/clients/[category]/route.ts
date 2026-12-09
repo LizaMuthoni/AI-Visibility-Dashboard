@@ -1,7 +1,8 @@
 // PATCH /api/admin/clients/[category] - body can include `password` (resets
 // it), `allowedAgents` (replaces the client's full access list of coding
 // agent and AI model ids), and/or
-// `status` (active/suspended/canceled). DELETE - removes the client's login
+// `status` (active/suspended/canceled), and/or `features` (ADM-05: the
+// client's feature switches, e.g. { ai_models: true }). DELETE - removes the client's login
 // entirely.
 // POST - { action } on the login (ADM-03):
 //   "resend_invite"   a new set-password link to the person it was invited for.
@@ -28,6 +29,8 @@ import { invitesByCategory, loginActions, type LoginAction } from "@/lib/clientL
 import { setPasswordUrl } from "@/lib/accessRequests";
 import { getEnv } from "@/lib/env";
 import { logAdminChange } from "@/lib/adminAuditLog";
+import { getClientFeatures, saveClientFeatures } from "@/lib/clientFeaturesServer";
+import { parseFeatureUpdate } from "@/lib/clientFeatures";
 import { ALL_TRACKED_AGENTS } from "@/lib/agents";
 
 export const runtime = "nodejs";
@@ -68,6 +71,20 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ ca
       }
       await updateClientStatus(category, body.status);
       await logAdminChange(session, { ...target, action: "client_login.status_changed", before: { status: before?.status ?? null }, after: { status: body.status } });
+    }
+
+    if (body?.features !== undefined) {
+      const update = parseFeatureUpdate(body.features);
+      if (!update) return NextResponse.json({ ok: false, error: "features must map ai_models, sandbox, approvals or experiments to true or false." }, { status: 400 });
+      const was = await getClientFeatures(category);
+      const next = { ...was, ...update };
+      await saveClientFeatures(category, next);
+      await logAdminChange(session, {
+        ...target,
+        action: "client_login.features_changed",
+        before: Object.fromEntries(Object.keys(update).map((k) => [k, was[k as keyof typeof was]])),
+        after: update,
+      });
     }
 
     return NextResponse.json({ ok: true });
