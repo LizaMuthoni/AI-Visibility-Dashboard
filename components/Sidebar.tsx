@@ -32,6 +32,7 @@ import {
 import type { AuthSession } from "@/lib/auth/types";
 import { defaultCategorySlug } from "@/lib/defaultCategory";
 import type { AgentTier } from "@/lib/agents";
+import { SESSION_COST_USD, formatUsd } from "@/lib/costEstimates";
 import { AI_MODELS_VISIBLE, GROUP_COOKIE, GROUP_LABELS, availableGroups } from "@/lib/agentGroup";
 
 export const NAV_ITEMS: { label: string; href: string; icon: typeof Compass; staffOnly?: boolean }[] = [
@@ -279,6 +280,7 @@ export default function Sidebar({
           type="button"
           onClick={handleRefresh}
           disabled={refreshing}
+          title={`Re-runs the study. Each coding-agent session costs about ${formatUsd(SESSION_COST_USD["coding-agent"])} and each AI-model session about ${formatUsd(SESSION_COST_USD.model)}.`}
           className="flex w-full items-center justify-center gap-2 rounded-md border border-border bg-bg px-3 py-2 text-xs font-medium text-ink transition-colors hover:bg-border/40 disabled:opacity-60"
         >
           <RefreshCw size={13} className={refreshing ? "animate-spin" : ""} />

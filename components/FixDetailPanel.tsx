@@ -13,6 +13,7 @@ import FixWorkflowSection from "./FixWorkflowSection";
 import AssistantEntry from "./AssistantEntry";
 import { CHANGE_STATE_LABELS, ROUTE_LABELS } from "@/lib/fixWorkflow";
 import { draftCanBeDeleted } from "@/lib/fixCleanup";
+import { costNotice } from "@/lib/costEstimates";
 import { useConnectionState } from "./useConnectionState";
 
 const STATUS_OPTIONS: { value: FixRow["status"]; label: string }[] = [
@@ -1191,6 +1192,9 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, readO
                     {retestBusy && <Loader2 className="h-3 w-3 animate-spin" />}
                     {retests.length === 0 ? "Start retest" : "Start a new retest"}
                   </button>
+                )}
+                {!retests.some((r) => r.result === "pending") && costNotice("fix_retest") && (
+                  <p className="mt-1 text-[10px] text-muted">{costNotice("fix_retest")}</p>
                 )}
                 <ul className="mt-2 space-y-2">
                   {retests.map((r) => (
