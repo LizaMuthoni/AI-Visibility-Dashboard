@@ -15,11 +15,11 @@ const PUBLIC_API_PREFIXES = ["/api/auth/", "/api/public/"];
 // Endpoints that accept a personal access token (Authorization: Bearer ...)
 // as an alternative to a cookie session - e.g. VS Code's Connect Tools
 // token (see /api/integrations/vscode/token), the MCP server's token (see
-// /api/integrations/mcp/token), or the scheduled alerts job's CRON_SECRET
-// (see /api/alerts/check). The route handler itself validates the
+// /api/integrations/mcp/token), or the scheduled jobs' CRON_SECRET
+// (see /api/alerts/check and /api/notifications/digest). The route handler itself validates the
 // token/secret and 401/403s if it's wrong, so letting the request through
 // here doesn't weaken enforcement.
-const BEARER_TOKEN_PATHS = new Set(["/api/context-manager", "/api/alerts/check", "/api/mcp"]);
+const BEARER_TOKEN_PATHS = new Set(["/api/context-manager", "/api/alerts/check", "/api/notifications/digest", "/api/mcp"]);
 
 function isPublicPath(pathname: string): boolean {
   if (PUBLIC_PAGES.has(pathname)) return true;

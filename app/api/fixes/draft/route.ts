@@ -15,10 +15,12 @@ export async function POST(req: NextRequest) {
 
   let category: string;
   let createdBy: string | undefined;
+  let byTeam = false;
   try {
     const session = await requireSession();
     category = resolveCategory(session, typeof body?.category === "string" ? body.category : null);
     createdBy = session.email || undefined;
+    byTeam = session.role !== "client";
   } catch (err) {
     const auth = authErrorResponse(err);
     return NextResponse.json(auth?.body ?? { ok: false, error: "Unexpected error" }, { status: auth?.status ?? 500 });
@@ -48,6 +50,7 @@ export async function POST(req: NextRequest) {
       feedback: feedback || undefined,
       route: "agent",
       createdBy,
+      notifyClient: byTeam,
     });
     return NextResponse.json({ ok: true, draft, stored, contextApplied });
   } catch (err) {

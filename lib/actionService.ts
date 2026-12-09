@@ -198,6 +198,18 @@ export async function requestAction(input: {
   await logActionAudit({ actionId: request.id, category: input.category, fixTitle, actionType: input.actionType, eventType: "requested", actor: input.actor, details: { target_system: executor.targetSystem, approval_required: approvalRequired } });
   await logActionAudit({ actionId: request.id, category: input.category, fixTitle, actionType: input.actionType, eventType: blocked ? "checks_failed" : "checks_completed", actor: input.actor, details: { checks } });
 
+  if (!blocked && approvalRequired && fixTitle && input.actor.role !== "client" && policy.approver_roles.includes("client")) {
+    // IMP-08: the client can approve this, so tell them it's waiting.
+    const { notifyFixEvent } = await import("./fixNotify");
+    const { ACTION_NAMES } = await import("./fixHistory");
+    await notifyFixEvent({
+      category: input.category,
+      fixTitle,
+      kind: "approval_needed",
+      eventKey: `action:${request.id}`,
+      summary: `${ACTION_NAMES[input.actionType] ?? input.actionType} needs your approval before it runs.`,
+    });
+  }
   if (blocked || approvalRequired) return { request, pending: !blocked, duplicate: false };
   const approved = await updateRequest(request.id, input.category, { state: transitionActionState("requested", "approved"), approved_at: new Date().toISOString(), approver_role: "system", decision_note: "Approval not required by category policy." }, "requested");
   await logActionAudit({ actionId: request.id, category: input.category, fixTitle, actionType: input.actionType, eventType: "approved_automatically", actor: { id: null, role: "system", category: input.category, label: "policy" } });
