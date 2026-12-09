@@ -1144,6 +1144,24 @@ ALTER TABLE fix_route_attempts ENABLE ROW LEVEL SECURITY;
 -- No policies: service-role only.
 
 -- ---------------------------------------------------------------------------
+-- Connection checks (ADM-08): the latest daily check of each client's
+-- connected tools (Slack, Google Sheets, Airtable, own LLM key, AgentSq
+-- Plugin and VS Code tokens) and of AgentSq's own GitHub token, stored under
+-- the category '__agentsq'. One row per connection, replaced each run.
+-- ---------------------------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS connection_checks (
+  category    TEXT NOT NULL,
+  provider    TEXT NOT NULL,
+  state       TEXT NOT NULL CHECK (state IN ('connected', 'expired', 'failing', 'not_set_up')),
+  message     TEXT NOT NULL DEFAULT '',
+  checked_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (category, provider)
+);
+
+ALTER TABLE connection_checks ENABLE ROW LEVEL SECURITY;
+
+-- ---------------------------------------------------------------------------
 -- Fix notifications (IMP-08): one row per fix event the client is told about
 -- (a fix waiting for their approval, a draft back, a retest result). The
 -- unique event key keeps it to one message per event; sent_at stays null

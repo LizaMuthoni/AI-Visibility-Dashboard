@@ -13,7 +13,7 @@ export default async function AdminMonitoringPage() {
     <div className="p-8">
       <PageHeader
         title="Monitoring"
-        meta="Sign-in activity, AgentSq Plugin connections, and background job health across clients."
+        meta="Sign-in activity, AgentSq Plugin connections, whether each client's tools still work, and background job health across clients."
         right={<AdminAlertsCheckButton />}
       />
       <div className="mt-6">

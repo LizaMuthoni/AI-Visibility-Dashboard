@@ -1,24 +1,29 @@
 "use client";
 
 import { useState } from "react";
+import { useSearchParams } from "next/navigation";
 import AdminMonitoringTable from "./AdminMonitoringTable";
 import AdminIntegrationsTable from "./AdminIntegrationsTable";
 import AdminJobsTable from "./AdminJobsTable";
+import AdminConnectionsTable from "./AdminConnectionsTable";
 
 const TABS = [
   { key: "signins", label: "Sign-ins" },
   { key: "integrations", label: "Integrations" },
+  { key: "connections", label: "Connections" },
   { key: "jobs", label: "Jobs" },
 ] as const;
 
 type TabKey = (typeof TABS)[number]["key"];
 
-/** Tab switcher for the admin Monitoring page - keeps the three concerns
- *  (who signed in, which clients have AgentSq Plugin connected, is the
- *  alerts cron actually firing) from piling into one undifferentiated
- *  table. */
+/** Tab switcher for the admin Monitoring page - keeps the concerns (who
+ *  signed in, which clients have AgentSq Plugin connected, whether each
+ *  client's tools still work, is the alerts cron actually firing) from
+ *  piling into one undifferentiated table. ?tab= opens one directly, e.g.
+ *  the connection alert email links to ?tab=connections. */
 export default function AdminMonitoringTabs() {
-  const [tab, setTab] = useState<TabKey>("signins");
+  const requested = useSearchParams().get("tab");
+  const [tab, setTab] = useState<TabKey>(TABS.some((t) => t.key === requested) ? (requested as TabKey) : "signins");
 
   return (
     <div>
@@ -39,6 +44,7 @@ export default function AdminMonitoringTabs() {
 
       {tab === "signins" && <AdminMonitoringTable />}
       {tab === "integrations" && <AdminIntegrationsTable />}
+      {tab === "connections" && <AdminConnectionsTable />}
       {tab === "jobs" && <AdminJobsTable />}
     </div>
   );
