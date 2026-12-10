@@ -49,6 +49,8 @@ export interface SessionSource {
   cited_in_answer?: boolean;
   /** Why the search or page could not be read; the agent saw an error note instead. */
   fetch_error?: string;
+  /** For a fetch: the media type the server sent (e.g. text/markdown), where the runner records it. */
+  content_type?: string;
 }
 
 export type RunnerName = "agent-sdk" | "openai-sdk" | "codex-cli" | "gemini-cli" | "cursor" | "cowork-subagent" | "synthetic-demo";
