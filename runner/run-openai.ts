@@ -329,6 +329,7 @@ async function runAgentPass(prompt: string, model: string): Promise<AgentPassRes
               url: input.url,
               kind: "fetch",
               ...(page.title ? { title: page.title } : {}),
+              ...(page.contentType ? { content_type: page.contentType } : {}),
               ...(page.error ? { fetch_error: page.error } : {}),
             });
             toolResultMessages.push({

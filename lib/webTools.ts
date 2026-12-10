@@ -5,6 +5,11 @@
 // Search goes to the Brave Search API (BRAVE_SEARCH_API_KEY). Fetch opens the
 // live page, follows redirects itself so every hop is checked, and reduces
 // HTML to text with the same htmlToText the experiment runner uses.
+//
+// Fetch asks for Markdown first, as Claude Code's WebFetch does, so sites that
+// serve agents Markdown give the runner what they give real agents (J-29).
+// A bot or consent check that comes back as HTTP 200 counts as blocked, not
+// read, and so does a page with no readable text without JavaScript.
 
 import { PAGE_CHAR_LIMIT, htmlToText } from "./experiments";
 
@@ -13,6 +18,10 @@ export const SEARCH_RESULT_COUNT = 10;
 export const FETCH_TIMEOUT_MS = 15000;
 export const MAX_REDIRECTS = 5;
 export const USER_AGENT = "Mozilla/5.0 (compatible; AgentSq-runner/1.0; +https://agentsq.co)";
+/** Claude Code 2.1's WebFetch order: Markdown, then HTML, then anything. */
+export const ACCEPT_HEADER = "text/markdown, text/html, */*";
+/** Readable text shorter than this, from a page that loads scripts, means a JavaScript-only shell. */
+export const MIN_READABLE_CHARS = 200;
 
 type FetchImpl = typeof fetch;
 
@@ -34,6 +43,8 @@ export interface PageResult {
   finalUrl: string;
   title?: string;
   status?: number;
+  /** The media type the server sent, e.g. "text/markdown". */
+  contentType?: string;
   error?: string;
 }
 
@@ -117,8 +128,30 @@ function pageTitle(html: string): string | undefined {
   return title ? stripTags(title).replace(/\s+/g, " ") || undefined : undefined;
 }
 
-function failed(url: string, finalUrl: string, error: string, status?: number): PageResult {
-  return { text: `[Fetch failed for ${url}: ${error}]`, finalUrl, error, ...(status ? { status } : {}) };
+function failed(url: string, finalUrl: string, error: string, status?: number, contentType?: string): PageResult {
+  return { text: `[Fetch failed for ${url}: ${error}]`, finalUrl, error, ...(status ? { status } : {}), ...(contentType ? { contentType } : {}) };
+}
+
+// Pages that answer 200 but are a check, not the content: Cloudflare,
+// Akamai, PerimeterX, DataDome, Imperva and plain CAPTCHAs.
+const CHALLENGE_MARKERS: [RegExp, string][] = [
+  [/<title>\s*(just a moment|attention required|please wait|verifying you are human|access denied)\b/i, "a bot check"],
+  [/challenges\.cloudflare\.com|cf-browser-verification|cf_chl_opt|_cf_chl/i, "a bot check (Cloudflare)"],
+  [/captcha-delivery\.com|px-captcha|_Incapsula_Resource|perimeterx/i, "a bot check"],
+  [/g-recaptcha|hcaptcha\.com|cf-turnstile/i, "a CAPTCHA"],
+  [/enable javascript and cookies to continue/i, "a bot check"],
+];
+const CONSENT_WORDS = /\b(cookies?|consent|privacy (settings|preferences)|accept all|reject all)\b/i;
+
+/** Why a 200 HTML page isn't the content, or null when it is. */
+export function blockedPageReason(html: string, text: string): string | null {
+  // Real pages can embed a CAPTCHA widget (a sign-up form); only short pages count.
+  if (text.length < 2000) {
+    for (const [pattern, what] of CHALLENGE_MARKERS) if (pattern.test(html)) return `blocked by ${what} (HTTP 200)`;
+    if (text.length < 600 && CONSENT_WORDS.test(text)) return "blocked by a cookie or consent wall (HTTP 200)";
+  }
+  if (text.length < MIN_READABLE_CHARS && /<script[\s>]/i.test(html)) return "no readable text without JavaScript";
+  return null;
 }
 
 export async function fetchPage(url: string, fetchImpl: FetchImpl = fetch): Promise<PageResult> {
@@ -132,7 +165,7 @@ export async function fetchPage(url: string, fetchImpl: FetchImpl = fetch): Prom
       response = await fetchImpl(current, {
         redirect: "manual",
         signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
-        headers: { "user-agent": USER_AGENT, accept: "text/html,text/plain,text/markdown,application/json;q=0.9,*/*;q=0.5" },
+        headers: { "user-agent": USER_AGENT, accept: ACCEPT_HEADER },
       });
     } catch (err) {
       return failed(url, current, err instanceof Error ? err.message : String(err));
@@ -147,14 +180,18 @@ export async function fetchPage(url: string, fetchImpl: FetchImpl = fetch): Prom
     if (!response.ok) return failed(url, current, `HTTP ${response.status}`, response.status);
 
     const type = (response.headers.get("content-type") ?? "").toLowerCase();
+    const contentType = type.split(";")[0].trim() || undefined;
     const textual = type === "" || type.includes("html") || type.startsWith("text/") || type.includes("json") || type.includes("xml") || type.includes("markdown");
-    if (!textual) return failed(url, current, `not a text page (${type.split(";")[0]})`, response.status);
+    if (!textual) return failed(url, current, `not a text page (${contentType})`, response.status, contentType);
 
     const body = await response.text();
     if (type.includes("html") || (type === "" && /<html[\s>]/i.test(body))) {
-      return { text: htmlToText(body) || "[The page has no readable text.]", finalUrl: current, title: pageTitle(body), status: response.status };
+      const text = htmlToText(body);
+      const blocked = blockedPageReason(body, text) ?? (text ? null : "the page has no readable text");
+      if (blocked) return failed(url, current, blocked, response.status, contentType);
+      return { text, finalUrl: current, title: pageTitle(body), status: response.status, ...(contentType ? { contentType } : {}) };
     }
-    return { text: body.slice(0, PAGE_CHAR_LIMIT), finalUrl: current, status: response.status };
+    return { text: body.slice(0, PAGE_CHAR_LIMIT), finalUrl: current, status: response.status, ...(contentType ? { contentType } : {}) };
   }
   return failed(url, current, `more than ${MAX_REDIRECTS} redirects`);
 }
