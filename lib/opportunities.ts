@@ -443,7 +443,7 @@ export function generateFixCandidates(input: CandidateInput, now = new Date()): 
       title: `Fix the steps where ${brandName}'s setup fails`,
       action: `Agents choose to install ${brandName} and then fail to install, configure or finish the task. Fix the quick start and SDK docs at the step that fails${
         reasons.length > 0 ? ` (for example "${reasons[0]}")` : ""
-      }, and add a runnable example that completes the task.`,
+      }: for each failure, add a short block with the literal error, the fix and the expected outcome, and add a runnable example that completes the task.`,
       why: `${setupFailed.length} of ${plural(measured.length, "measured session")} that chose to install ${brandName} didn't finish the setup.`,
       surface_tag: "yours",
       uplift_estimate: `${setupFailed.length} of ${total} sessions (${Math.round((setupFailed.length / total) * 100)}%) chose the install but didn't finish it`,

@@ -416,18 +416,19 @@ export async function callMcpTool(category: string, name: string, args: Record<s
         if (!fix) return errorResult("No fix found - pass fixId (or fixTitle)");
         const categoryRow = await getCategory(category);
         const feedback = typeof args.feedback === "string" ? args.feedback : "";
-        const { draft } = await generateFixDraft({
+        const { draft, formatNotes } = await generateFixDraft({
           category,
           brand: categoryRow?.brand ?? category,
           title: fix.title,
           action: fix.action,
           why: fix.why ?? undefined,
           sources: fix.model_urls,
+          surfaceTag: fix.surface_tag,
           feedback: feedback || undefined,
           route: "agent",
           createdBy: "connected assistant",
         });
-        return textResult(draft);
+        return textResult(formatNotes.length > 0 ? `${draft}\n\n---\nAgent-ready check:\n${formatNotes.map((n) => `- ${n.message}`).join("\n")}` : draft);
       }
 
       case "get_fix_handoff": {
