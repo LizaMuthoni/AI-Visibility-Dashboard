@@ -5,6 +5,7 @@
 import { getTextLlmForCategory } from "@/lib/llm";
 import { getEnv } from "@/lib/env";
 import type { FixDraft } from "@/lib/supabase";
+import { agentReadyPromptBlock, checkAgentReady, draftKind, type AgentReadyNote } from "@/lib/agentReadyFormat";
 
 export interface DraftFixInput {
   category: string;
@@ -13,6 +14,8 @@ export interface DraftFixInput {
   action: string;
   why?: string;
   sources?: { url: string; note?: string }[];
+  /** The fix's surface tag, which picks the agent-ready rules (JA-14). */
+  surfaceTag?: string | null;
   /** Present for a revise pass: edit this draft per `feedback` instead of starting over. */
   previousDraft?: string;
   feedback?: string;
@@ -29,6 +32,8 @@ export interface DraftFixResult {
   stored: FixDraft | null;
   /** Which saved customer settings shaped the draft, e.g. "tone". */
   contextApplied: string[];
+  /** What the agent-ready check flagged in the draft (lib/agentReadyFormat.ts). */
+  formatNotes: AgentReadyNote[];
 }
 
 interface CustomerContext {
@@ -72,6 +77,7 @@ async function loadCustomerContext(category: string): Promise<CustomerContext> {
 
 function buildPrompt(input: DraftFixInput, contextBlock: string): string {
   const { brand, title, action, why, sources, previousDraft, feedback } = input;
+  const formatBlock = agentReadyPromptBlock(draftKind({ surfaceTag: input.surfaceTag, title, action }));
   const sourceList = (sources ?? [])
     .slice(0, 4)
     .map((s) => `- ${s.url}${s.note ? ` — ${s.note}` : ""}`)
@@ -93,6 +99,8 @@ ${previousDraft}
 
 Requested changes: ${feedback || "Tighten it up and make it more concrete."}
 
+${formatBlock}
+
 Write the full revised, ready-to-paste content incorporating the requested changes - not just a diff or description of what changed.`;
   }
 
@@ -105,7 +113,9 @@ ${sourceList ? `Sources to reference:\n${sourceList}` : ""}
 ${feedback ? `Additional instructions: ${feedback}` : ""}
 ${contextBlock}
 
-Write the ready-to-paste content: a short headline, 2-4 sentences of body copy implementing the change, and (if relevant) a brief comparison table in markdown naming the specific competitors mentioned above. Be concrete and specific to this fix, not generic advice.`;
+${formatBlock}
+
+Write the ready-to-paste content: a short headline, then body copy that opens with the answer and implements the change. If a comparison with the competitors mentioned above helps, state the deciding differences in sentences; a short markdown table may repeat them. Be concrete and specific to this fix, not generic advice.`;
 }
 
 /** Generates the draft, then (best effort) stores it as the next version and
@@ -117,7 +127,7 @@ export async function generateFixDraft(input: DraftFixInput): Promise<DraftFixRe
   const prompt = buildPrompt(input, context.block);
 
   const llm = await getTextLlmForCategory(input.category);
-  const draft = await llm.complete({ messages: [{ role: "user", content: prompt }], maxTokens: 700 });
+  const draft = await llm.complete({ messages: [{ role: "user", content: prompt }], maxTokens: 900 });
 
   let stored: FixDraft | null = null;
   if (draft && getEnv("SUPABASE_URL") && getEnv("SUPABASE_SERVICE_ROLE_KEY")) {
@@ -153,5 +163,6 @@ export async function generateFixDraft(input: DraftFixInput): Promise<DraftFixRe
     });
   }
 
-  return { draft, stored, contextApplied: context.applied };
+  const formatNotes = draft ? checkAgentReady(draft, draftKind({ surfaceTag: input.surfaceTag, title: input.title, action: input.action })) : [];
+  return { draft, stored, contextApplied: context.applied, formatNotes };
 }
