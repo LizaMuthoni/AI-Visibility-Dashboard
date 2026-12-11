@@ -130,6 +130,8 @@ export default function StackProfilesView({
   showPooled,
   isStaff,
   category,
+  initialView,
+  highlightId,
 }: {
   metrics: StackProfileMetrics;
   profiles: ProfileInfo[];
@@ -140,9 +142,13 @@ export default function StackProfilesView({
   showPooled: boolean;
   isStaff: boolean;
   category: string;
+  /** Opens on this comparison instead of each tech stack (linked from the Overview use cases). */
+  initialView?: GroupBy;
+  /** Group row to highlight in a grouped view, e.g. "aws". */
+  highlightId?: string;
 }) {
   const [measure, setMeasure] = useState<Measure>("installed");
-  const [view, setView] = useState<View>("stack");
+  const [view, setView] = useState<View>(initialView ?? "stack");
   const [openId, setOpenId] = useState<string | null>(null);
   // CM-13: All agents shows every agent side by side; one agent narrows the
   // table to it, and then to one of its models.
@@ -341,7 +347,7 @@ export default function StackProfilesView({
                 );
               })
             : groups.map((g) => (
-                <TR key={g.id}>
+                <TR key={g.id} className={g.id === highlightId ? "bg-accent/10" : undefined}>
                   <TD>
                     <div className="font-medium text-ink">{g.label}</div>
                     <div className="text-xs text-muted">{g.profile_ids.map((id) => infoById.get(id)!.name).join(" · ")}</div>

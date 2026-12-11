@@ -13,6 +13,12 @@ export interface UseCaseVisibility {
   entities: { entity_id: string; name: string; first_pct: number; seen_pct: number }[];
 }
 
+const STACK_CLOUDS = [
+  { id: "aws", label: "AWS" },
+  { id: "azure", label: "Azure" },
+  { id: "gcp", label: "GCP" },
+];
+
 /**
  * JA-13: the use cases come first, so a client sees what we tested before any numbers.
  * Each card shows the prompt a developer typed into the coding agent (from the prompts we
@@ -84,6 +90,18 @@ export default function UseCasesSection({
                       All {prompts.length} prompts for this use case <ArrowRight size={11} />
                     </Link>
                   )}
+                </div>
+                <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                  <span className="text-[10px] font-semibold uppercase tracking-wide text-caption">Same prompt on</span>
+                  {STACK_CLOUDS.map((c) => (
+                    <Link
+                      key={c.id}
+                      href={`/context-manager?category=${category}&compare=cloud&cloud=${c.id}`}
+                      className="rounded-full border border-border px-2 py-0.5 text-[11px] font-medium text-muted hover:border-accent/50 hover:text-accent"
+                    >
+                      {c.label}
+                    </Link>
+                  ))}
                 </div>
                 <div className="mt-3 flex-1 space-y-0.5">
                   {v.entities.slice(0, 6).map((e) => (
