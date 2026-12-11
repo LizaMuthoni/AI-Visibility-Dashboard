@@ -133,7 +133,7 @@ export function OverviewBriefing(p: BriefingProps) {
 
         <div className="mt-5 flex flex-wrap gap-2">
           <Link href={p.askHref} className="inline-flex items-center gap-1.5 rounded-md bg-accent px-3 py-1.5 text-xs font-medium text-accent-ink hover:opacity-90">
-            Ask the Context Manager why <ArrowRight size={12} />
+            See why in the Context Manager <ArrowRight size={12} />
           </Link>
           <Link href={`/get-started`} className="inline-flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-xs font-medium text-ink hover:bg-bg">
             How to read this page

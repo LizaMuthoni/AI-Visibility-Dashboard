@@ -126,7 +126,7 @@ export default async function OverviewPage({
   )}`;
 
   const goDeeper = [
-    { href: askHref, icon: MessageSquareText, title: "Ask the Context Manager", text: `Ask why ${brand} is or is not installed, in plain English, with the evidence behind each answer.` },
+    { href: askHref, icon: MessageSquareText, title: "Open the Context Manager", text: `See why ${brand} is or is not installed, in plain English, with the evidence behind each answer.` },
     { href: `/competitors?category=${category}`, icon: Users, title: "Competitors", text: "See who wins each scenario and what they do that you do not." },
     { href: `/sources?category=${category}`, icon: Globe2, title: "Sources", text: "The sites agents read before they install, and which ones you are missing from." },
     { href: `/prompts?category=${category}`, icon: ListChecks, title: "Prompts", text: "Every buying question we asked, and the result for each one." },
