@@ -53,7 +53,7 @@ export interface SessionSource {
   content_type?: string;
 }
 
-export type RunnerName = "agent-sdk" | "openai-sdk" | "codex-cli" | "gemini-cli" | "cursor" | "cowork-subagent" | "synthetic-demo";
+export type RunnerName = "agent-sdk" | "openai-sdk" | "codex-cli" | "gemini-cli" | "cursor" | "cowork-subagent" | "synthetic-demo" | "sandbox";
 
 export interface SessionRunConfig {
   agent: AgentName;
@@ -119,6 +119,27 @@ export interface KordiSession {
   task_completed_evidence?: string | null;
   /** Stack profile id (lib/stackProfiles.ts) the session ran under; absent = no profile, the baseline. */
   stack_profile?: string | null;
+  /** What the agent did in the install sandbox (J-09, runner "sandbox" only). */
+  install_trace?: InstallTrace;
+}
+
+/** The record of a sandbox session (runner/run-install.ts, lib/installCheck.ts). */
+export interface InstallTrace {
+  /** Every shell command the agent ran, in order, with its exit code. */
+  commands: { command: string; exit_code: number; ms: number }[];
+  /** Commands that failed, with the end of their output: the errors the agent hit. */
+  errors: { command: string; output: string }[];
+  /** Packages added, tracked or not ("name" for npm, "name (PyPI)" for Python). */
+  added: string[];
+  /** Added to the environment but not saved to a manifest. */
+  unsaved: string[];
+  /** The installed vendor's packages. */
+  vendor_packages: string[];
+  built_itself: boolean;
+  /** The build, typecheck or compile run after the agent finished. */
+  check: { command: string; ok: boolean; output: string } | null;
+  duration_ms: number;
+  timed_out: boolean;
 }
 
 export const REQUIRED_SESSION_KEYS: (keyof KordiSession)[] = [

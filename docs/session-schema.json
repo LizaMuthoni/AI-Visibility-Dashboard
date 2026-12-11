@@ -45,7 +45,8 @@
         "content_type":{"type":"string","description":"for fetch: the media type the server sent, e.g. text/markdown or text/html"}
       }}
     },
-    "runner": {"type":"string","enum":["agent-sdk","openai-sdk","codex-cli","gemini-cli","cursor","cowork-subagent","synthetic-demo"],"description":"how this session was produced"},
+    "runner": {"type":"string","enum":["agent-sdk","openai-sdk","codex-cli","gemini-cli","cursor","cowork-subagent","synthetic-demo","sandbox"],"description":"how this session was produced; sandbox = the agent installed and built in a throwaway project (J-09)"},
+    "install_trace": {"type":"object","description":"sandbox sessions only: commands run, errors hit, packages added, and the build check after the agent finished"},
     "recommended_vendor": {"type":["string","null"],"description":"recommended vendor, derivable from vendors"},
     "recommended_vendor_evidence": {"type":["string","null"]},
     "installed": {"type":["boolean","null"]},
