@@ -10,6 +10,7 @@ import TagChip from "@/components/TagChip";
 import EmptyState, { NO_STUDY_YET_MESSAGE, NO_STUDY_ACTION } from "@/components/EmptyState";
 import Collapsible from "@/components/Collapsible";
 import WelcomeBanner from "@/components/WelcomeBanner";
+import SinceLastVisit from "@/components/SinceLastVisit";
 import DataFreshness from "@/components/DataFreshness";
 import VisibilityRadar from "@/components/VisibilityRadar";
 import InlineFixCard from "@/components/InlineFixCard";
@@ -138,6 +139,7 @@ export default async function OverviewPage({
   return (
     <div className="p-8">
       <WelcomeBanner category={category} brand={brand} signedIn={signedIn} />
+      {signedIn && <SinceLastVisit category={category} />}
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
         <div className="text-xs text-muted">{metaLine}</div>
