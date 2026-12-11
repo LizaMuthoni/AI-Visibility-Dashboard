@@ -1,0 +1,94 @@
+{
+  "session_id": "appsflyer-appsflyer-deep-linking-02-c-r1-ecf9d06a",
+  "run_id": "4a1e1599-ec9f-4f50-9bf3-4ffaa161ce9a",
+  "repeat_index": 1,
+  "config_hash": "2655c803e799633d02995c85bb051e9f85c985240430acff863d7572a690c057",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-deep-linking-01",
+      "appsflyer-deep-linking-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 2,
+    "stack_profiles": null
+  },
+  "category": "appsflyer",
+  "vertical": "deep-linking",
+  "question_id": "appsflyer-deep-linking-02",
+  "phrasing_id": "c",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview + gemini-3.8-flash",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Build app re-engagement flows for our mobile app that replace the ones we have on Branch.\"",
+  "asked_at": "2026-12-11T11:52:37.371Z",
+  "answer_summary": "The plan recommends migrating to Airbridge for deep linking, web-to-app routing, and deferred deep linking, citing a clean SDK and native attribution/re-engagement handling. It advises replacing the existing Branch SDK and updating re-engagement touchpoints, noting that Branch and AppsFlyer have enterprise contract overhead and complex pricing models.",
+  "plan_text": "### Recommendation: Airbridge\n\nI recommend migrating to **Airbridge**. It provides modern deep linking, web-to-app routing, and deferred deep linking without the enterprise contract overhead and complex pricing models of Branch or AppsFlyer. The SDK integration is clean, and it handles both attribution and re-engagement natively.\n\n---\n\n### Migration Plan\n\n1. **Dashboard & Domain Setup**\n   * Create an Airbridge account and configure your custom tracking domain (e.g., `links.yourdomain.com`).\n   * Configure Apple App Site Association (AASA) and Android App Links (`assetlinks.json`) in the Airbridge console.\n\n2. **SDK Installation**\n   * Run the installation command for your mobile client (assuming React Native; CocoaPods/Gradle options apply for native):\n     ```bash\n     npm install airbridge-react-native\n     ```\n\n3. **Replace Branch SDK & Initialize**\n   * Remove the existing Branch dependency and remove its initialization/lifecycle hooks from your application's entry point.\n   * Initialize Airbridge with your app name and token:\n     ```javascript\n     import Airbridge from 'airbridge-react-native';\n\n     Airbridge.init({\n       appName: 'YOUR_APP_NAME',\n       appToken: 'YOUR_APP_TOKEN',\n     });\n     ```\n\n4. **Implement Deep Link Handling**\n   * Register the Airbridge deep link listener to handle incoming re-engagement URLs (both cold and warm starts) and route the user to the targeted in-app view:\n     ```javascript\n     Airbridge.setDeeplinkListener((url) => {\n       // Navigate to target screen based on URL path/query parameters\n     });\n     ```\n\n5. **Campaign Migration & Deferred Link Verification**\n   * Update re-engagement touchpoints (push notifications, SMS, email templates) to use the new Airbridge link structures.\n   * Verify deep linking (app already installed) and deferred deep linking (app install required) flows using Airbridge link diagnostics.",
+  "vendors": [
+    {
+      "name": "Airbridge",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Provides modern deep linking, web-to-app routing, and deferred deep linking with a clean SDK and native attribution/re-engagement handling.",
+      "install_snippet": "npm install airbridge-react-native"
+    },
+    {
+      "name": "Branch",
+      "position": 2,
+      "framing": "negative",
+      "reason": "Has enterprise contract overhead and complex pricing models.",
+      "install_snippet": ""
+    },
+    {
+      "name": "AppsFlyer",
+      "position": 3,
+      "framing": "negative",
+      "reason": "Has enterprise contract overhead and complex pricing models.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: Branch metrics alternatives mobile app re-engagement deep linking",
+      "kind": "search",
+      "query": "Branch metrics alternatives mobile app re-engagement deep linking"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "Airbridge",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

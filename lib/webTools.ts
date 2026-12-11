@@ -1,10 +1,11 @@
-// Real web_search and web_fetch for the OpenRouter runners (J-08). Before
-// this, runner/run-openai.ts answered every search and fetch with placeholder
-// text, so agents planned without reading anything.
+// Live web_fetch for the OpenRouter runner (J-08). Before this,
+// runner/run-openai.ts answered every fetch with placeholder text, so agents
+// planned without reading anything. Search is OpenRouter's own tool
+// (lib/openrouterSearch.ts).
 //
-// Search goes to the Brave Search API (BRAVE_SEARCH_API_KEY). Fetch opens the
-// live page, follows redirects itself so every hop is checked, and reduces
-// HTML to text with the same htmlToText the experiment runner uses.
+// Fetch opens the live page, follows redirects itself so every hop is
+// checked, and reduces HTML to text with the same htmlToText the experiment
+// runner uses.
 //
 // Fetch asks for Markdown first, as Claude Code's WebFetch does, so sites that
 // serve agents Markdown give the runner what they give real agents (J-29).
@@ -13,8 +14,6 @@
 
 import { PAGE_CHAR_LIMIT, htmlToText } from "./experiments";
 
-export const BRAVE_SEARCH_URL = "https://api.search.brave.com/res/v1/web/search";
-export const SEARCH_RESULT_COUNT = 10;
 export const FETCH_TIMEOUT_MS = 15000;
 export const MAX_REDIRECTS = 5;
 export const USER_AGENT = "Mozilla/5.0 (compatible; AgentSq-runner/1.0; +https://agentsq.co)";
@@ -24,17 +23,6 @@ export const ACCEPT_HEADER = "text/markdown, text/html, */*";
 export const MIN_READABLE_CHARS = 200;
 
 type FetchImpl = typeof fetch;
-
-export interface SearchResult {
-  title: string;
-  url: string;
-  description: string;
-}
-
-export interface SearchResponse {
-  results: SearchResult[];
-  error?: string;
-}
 
 export interface PageResult {
   /** Text handed to the model: the page, or a bracketed note on failure. */
@@ -48,7 +36,7 @@ export interface PageResult {
   error?: string;
 }
 
-/** Brave wraps matched terms in <strong>; the model only needs the words. */
+/** Tag-free text for a page title. */
 function stripTags(text: string): string {
   return text
     .replace(/<[^>]+>/g, "")
@@ -58,37 +46,6 @@ function stripTags(text: string): string {
     .replace(/&gt;/g, ">")
     .replace(/&amp;/g, "&")
     .trim();
-}
-
-export async function braveSearch(
-  query: string,
-  apiKey: string,
-  fetchImpl: FetchImpl = fetch
-): Promise<SearchResponse> {
-  const url = `${BRAVE_SEARCH_URL}?${new URLSearchParams({ q: query, count: String(SEARCH_RESULT_COUNT) })}`;
-  try {
-    const response = await fetchImpl(url, {
-      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
-      headers: { accept: "application/json", "x-subscription-token": apiKey },
-    });
-    if (!response.ok) return { results: [], error: `Brave Search HTTP ${response.status}` };
-    const body = (await response.json()) as { web?: { results?: { title?: string; url?: string; description?: string }[] } };
-    const results = (body.web?.results ?? [])
-      .filter((r) => typeof r.url === "string" && r.url)
-      .map((r) => ({ title: stripTags(r.title ?? ""), url: r.url!, description: stripTags(r.description ?? "") }));
-    return { results };
-  } catch (err) {
-    return { results: [], error: err instanceof Error ? err.message : String(err) };
-  }
-}
-
-/** The search results as the model sees them: numbered, one block each. */
-export function formatSearchResults(query: string, response: SearchResponse): string {
-  if (response.error) return `[Search failed for "${query}": ${response.error}]`;
-  if (response.results.length === 0) return `No results for "${query}".`;
-  return response.results
-    .map((r, i) => `${i + 1}. ${r.title || r.url}\n   ${r.url}${r.description ? `\n   ${r.description}` : ""}`)
-    .join("\n\n");
 }
 
 // Hosts an agent must not reach from the runner: loopback, private ranges,

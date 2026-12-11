@@ -16,9 +16,9 @@ import { getAgentInfo } from "@/lib/agents";
 export default async function ContextManagerPage({
   searchParams,
 }: {
-  searchParams: Promise<{ category?: string; ask?: string; view?: string }>;
+  searchParams: Promise<{ category?: string; ask?: string; view?: string; compare?: string; cloud?: string }>;
 }) {
-  const { category = DEFAULT_CATEGORY, ask, view } = await searchParams;
+  const { category = DEFAULT_CATEGORY, ask, view, compare, cloud } = await searchParams;
   const showAsk = view === "ask" || Boolean(ask);
   const [categoryRow, session] = await Promise.all([getCategory(category), getSession()]);
   const allowedAgentIds = session ? resolveAllowedAgents(session) : [];
@@ -60,13 +60,31 @@ export default async function ContextManagerPage({
           <ContextManagerHarness category={category} brand={categoryRow.brand} allowedAgentIds={allowedAgentIds} initialPrompt={ask?.slice(0, 500)} />
         </div>
       ) : (
-        <ProfilesSection category={category} allowedAgentIds={allowedAgentIds} isStaff={session?.role === "admin" || session?.role === "team"} />
+        <ProfilesSection
+          category={category}
+          allowedAgentIds={allowedAgentIds}
+          isStaff={session?.role === "admin" || session?.role === "team"}
+          initialView={compare === "cloud" ? "cloud" : undefined}
+          highlightId={compare === "cloud" ? cloud : undefined}
+        />
       )}
     </div>
   );
 }
 
-async function ProfilesSection({ category, allowedAgentIds, isStaff }: { category: string; allowedAgentIds: string[]; isStaff: boolean }) {
+async function ProfilesSection({
+  category,
+  allowedAgentIds,
+  isStaff,
+  initialView,
+  highlightId,
+}: {
+  category: string;
+  allowedAgentIds: string[];
+  isStaff: boolean;
+  initialView?: "cloud";
+  highlightId?: string;
+}) {
   const metrics = await getStackProfiles(category);
   if (!metrics) {
     return (
@@ -99,6 +117,8 @@ async function ProfilesSection({ category, allowedAgentIds, isStaff }: { categor
       showPooled={visibleAgents.length === metrics.agents.length}
       isStaff={isStaff}
       category={category}
+      initialView={initialView}
+      highlightId={highlightId}
     />
   );
 }

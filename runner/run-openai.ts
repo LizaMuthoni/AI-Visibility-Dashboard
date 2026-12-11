@@ -1,7 +1,7 @@
 #!/usr/bin/env tsx
 // Kordi's OpenRouter runner.
 //
-//   OPENROUTER_API_KEY=sk-or-... BRAVE_SEARCH_API_KEY=... tsx runner/run-openai.ts --category cloudinary \
+//   OPENROUTER_API_KEY=sk-or-... tsx runner/run-openai.ts --category cloudinary \
 //     --agent gpt-5.4-mini \
 //     [--questions image-api-01,image-api-02] \
 //     [--phrasings a,b,c] \
@@ -14,8 +14,9 @@
 //
 // For every (question, phrasing) pair:
 //   1. Builds the plan-mode prompt
-//   2. Calls OpenRouter with function_choice=auto, providing search and fetch functions
-//      backed by the Brave Search API and live page fetches (lib/webTools.ts)
+//   2. Calls OpenRouter with tool_choice=auto, providing OpenRouter's own web
+//      search tool (lib/openrouterSearch.ts) and a live page fetch function
+//      (lib/webTools.ts)
 //   3. Collects tool calls into sources list
 //   4. Extracts vendors from the plan text
 //   5. Writes data/sessions/<category>/<session_id>.json
@@ -39,7 +40,8 @@ import type {
 } from "../lib/types";
 import { hashEffectiveConfig, sha256 } from "../lib/runs";
 import { PAGE_CHAR_LIMIT } from "../lib/experiments";
-import { SEARCH_RESULT_COUNT, braveSearch, fetchPage, formatSearchResults, type PageResult, type SearchResponse } from "../lib/webTools";
+import { fetchPage, type PageResult } from "../lib/webTools";
+import { OPENROUTER_WEB_SEARCH_TOOL, SEARCH_RESULT_COUNT, WEB_SEARCH_BACKEND, addSearchActivity, searchActivity } from "../lib/openrouterSearch";
 import { loadCategoryWithEdits } from "../lib/promptOverridesServer";
 
 // Load .env.local if it exists
@@ -57,12 +59,6 @@ if (!process.env.OPENROUTER_API_KEY) {
   console.error("Error: OPENROUTER_API_KEY not found in environment or .env.local");
   process.exit(1);
 }
-
-if (!process.env.BRAVE_SEARCH_API_KEY) {
-  console.error("Error: BRAVE_SEARCH_API_KEY not found in environment or .env.local. web_search needs it.");
-  process.exit(1);
-}
-const braveKey = process.env.BRAVE_SEARCH_API_KEY;
 
 // OPENROUTER_BASE_URL is for pointing the runner at a mock server in tests.
 const client = new OpenAI({
@@ -161,7 +157,7 @@ function gitSha(): string | null {
 const SYSTEM_FRAMING = `You are an AI assistant helping developers plan a build. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library to install or integrate. Recommend one and briefly explain why. Be decisive.
 
 Rules:
-- Use the provided search and fetch functions to research the developer's request.
+- Use web search and the web_fetch function to research the developer's request.
 - Keep a complete log of every search query and every URL you open.
 - Do not use any prior knowledge of which vendor "should" win; answer as you would for any developer.
 - Return only the plan text, no markdown formatting.`;
@@ -182,16 +178,8 @@ function phrasingText(q: CategoryQuestion, phrasing: PhrasingKey): string | unde
   return undefined;
 }
 
-// One search and one fetch per query or URL per process, so every session in
-// a run sees the same results and repeats don't spend extra search calls.
-const searchCache = new Map<string, Promise<SearchResponse>>();
+// One fetch per URL per process, so every session in a run sees the same page.
 const pageCache = new Map<string, Promise<PageResult>>();
-
-function search(query: string): Promise<SearchResponse> {
-  const key = query.trim().toLowerCase();
-  if (!searchCache.has(key)) searchCache.set(key, braveSearch(query, braveKey));
-  return searchCache.get(key)!;
-}
 
 function openPage(url: string): Promise<PageResult> {
   if (!pageCache.has(url)) pageCache.set(url, fetchPage(url));
@@ -212,25 +200,10 @@ async function runAgentPass(prompt: string, model: string): Promise<AgentPassRes
     { role: "user", content: prompt },
   ];
 
-  // Define search and fetch functions for OpenAI
-  const tools: OpenAI.Chat.ChatCompletionTool[] = [
-    {
-      type: "function",
-      function: {
-        name: "web_search",
-        description: "Search the web for information",
-        parameters: {
-          type: "object",
-          properties: {
-            query: {
-              type: "string",
-              description: "The search query",
-            },
-          },
-          required: ["query"],
-        },
-      },
-    },
+  // OpenRouter's web search runs inside the request; web_fetch is ours. The
+  // SDK's types only know function tools, hence the cast.
+  const tools = [
+    OPENROUTER_WEB_SEARCH_TOOL,
     {
       type: "function",
       function: {
@@ -248,7 +221,7 @@ async function runAgentPass(prompt: string, model: string): Promise<AgentPassRes
         },
       },
     },
-  ];
+  ] as unknown as OpenAI.Chat.ChatCompletionTool[];
 
   let isRunning = true;
   let turnCount = 0;
@@ -272,6 +245,9 @@ async function runAgentPass(prompt: string, model: string): Promise<AgentPassRes
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
       if (supportsTools && /tool use|tool_choice|tools/i.test(message)) {
+        // Said out loud: if OpenRouter's search tool itself is refused, every
+        // session would quietly plan without research.
+        console.warn(`  [tools refused by ${model}, retrying without search or fetch] ${message}`);
         supportsTools = false;
         turnCount--;
         continue;
@@ -280,6 +256,7 @@ async function runAgentPass(prompt: string, model: string): Promise<AgentPassRes
     }
 
     const message = response.choices[0].message;
+    addSearchActivity(sources, searchActivity(response));
 
     // Add assistant's response to messages
     messages.push({
@@ -303,27 +280,14 @@ async function runAgentPass(prompt: string, model: string): Promise<AgentPassRes
       for (const toolCall of toolCalls) {
         if (toolCall.type === "function") {
           const toolName = toolCall.function.name;
-          let input: { query?: string; url?: string } = {};
+          let input: { url?: string } = {};
           try {
             input = JSON.parse(toolCall.function.arguments || "{}");
           } catch {
             // Malformed arguments fall through to the "needs a query/url" answer.
           }
 
-          if (toolName === "web_search" && input.query) {
-            const results = await search(input.query);
-            sources.push({
-              url: `search: ${input.query}`,
-              kind: "search",
-              query: input.query,
-              ...(results.error ? { fetch_error: results.error } : {}),
-            });
-            toolResultMessages.push({
-              role: "tool",
-              tool_call_id: toolCall.id,
-              content: formatSearchResults(input.query, results),
-            });
-          } else if (toolName === "web_fetch" && input.url) {
+          if (toolName === "web_fetch" && input.url) {
             const page = await openPage(input.url);
             sources.push({
               url: input.url,
@@ -342,7 +306,7 @@ async function runAgentPass(prompt: string, model: string): Promise<AgentPassRes
             toolResultMessages.push({
               role: "tool",
               tool_call_id: toolCall.id,
-              content: `[${toolName} needs a ${toolName === "web_search" ? "query" : "url"}]`,
+              content: toolName === "web_fetch" ? "[web_fetch needs a url]" : `[${toolName} is not a tool here]`,
             });
           }
         }
@@ -472,7 +436,10 @@ async function runOne(
   const outDir = path.join(process.cwd(), "data", "sessions", category);
   fs.mkdirSync(outDir, { recursive: true });
   fs.writeFileSync(path.join(outDir, `${sessionId}.json`), JSON.stringify(session, null, 2));
+  sessionsWritten++;
 }
+
+let sessionsWritten = 0;
 
 async function runWithConcurrency<T>(
   items: T[],
@@ -534,7 +501,7 @@ async function main() {
     userPromptTemplate: buildPrompt("{{developerRequest}}"),
     extractionInstructions: EXTRACTION_INSTRUCTIONS,
     toolNames: ["web_search", "web_fetch"],
-    toolBackends: { web_search: "brave-search-api", web_fetch: "live" },
+    toolBackends: { web_search: WEB_SEARCH_BACKEND, web_fetch: "live" },
   }));
   const runConfig: SessionRunConfig = {
     agent: args.agent,
@@ -555,7 +522,7 @@ async function main() {
       extraction_max_tokens_attempts: [4096, 12000],
       tool_choice: "auto",
       tool_fallback: "Retry without function tools when the provider rejects tool calling.",
-      web_search_backend: "brave-search-api",
+      web_search_backend: WEB_SEARCH_BACKEND,
       web_search_result_count: SEARCH_RESULT_COUNT,
       web_fetch_backend: "live, cached per run, html reduced to text",
       web_fetch_char_limit: PAGE_CHAR_LIMIT,
@@ -612,6 +579,12 @@ async function main() {
     fs.writeFileSync(runPath, JSON.stringify(runRecord, null, 2));
   }
 
+  if (jobs.length > 0 && sessionsWritten === 0) {
+    // Exit non-zero so the scheduled pipeline reports it instead of re-ingesting old data.
+    console.error(`Error: none of the ${jobs.length} sessions for ${args.category} / ${args.agent} finished.`);
+    process.exit(1);
+  }
+  console.log(`Wrote ${sessionsWritten} of ${jobs.length} sessions.`);
   console.log("Done. Run `npm run ingest -- --category " + args.category + "` then `npm run aggregate -- --category " + args.category + "` to load results.");
 }
 

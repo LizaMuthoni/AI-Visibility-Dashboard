@@ -205,7 +205,7 @@ export async function computeFixEvidence(category: string, fixes: FixInput[]): P
     const parts = [
       { label: `${evidence.sessions} linked session${evidence.sessions === 1 ? "" : "s"} (full marks at 12)`, points: Math.min(1, evidence.sessions / 12) * 40 },
       { label: `${agents.length} agent${agents.length === 1 ? "" : "s"} (full marks at 3)`, points: Math.min(1, agents.length / 3) * 20 },
-      { label: `${evidence.questions} buyer question${evidence.questions === 1 ? "" : "s"} (full marks at 4)`, points: Math.min(1, evidence.questions / 4) * 15 },
+      { label: `${evidence.questions} developer prompt${evidence.questions === 1 ? "" : "s"} (full marks at 4)`, points: Math.min(1, evidence.questions / 4) * 15 },
       {
         label: `${urlsRead} of ${fix.model_urls.length} cited page${fix.model_urls.length === 1 ? "" : "s"} actually read in those sessions`,
         points: fix.model_urls.length > 0 ? (urlsRead / fix.model_urls.length) * 25 : 0,

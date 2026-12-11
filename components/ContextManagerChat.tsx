@@ -237,7 +237,7 @@ export default function ContextManagerChat({
             {suggestionChips && suggestionChips.length > 0 ? (
               <div className="w-full">
                 <h2 className="text-2xl font-semibold tracking-tight text-label">What do coding agents say about {brand}?</h2>
-                <p className="mb-2 mt-1 text-sm text-muted">Ask a question, or choose one as the radar finds it.</p>
+                <p className="mb-2 mt-1 text-sm text-muted">Type a question, or choose one of the suggestions.</p>
                 <SearchRadar
                   category={category}
                   brand={brand}

@@ -10,7 +10,7 @@ export function describeEvidence(fix: FixRow): string[] {
   const ev = fix.evidence;
   if (!ev || ev.sessions === 0) return ["No sessions are linked to this fix yet."];
   const lines = [
-    `${ev.sessions} session(s) across ${ev.questions} buyer question(s) and ${ev.agents.length} agent(s): ${ev.agents.join(", ")}.`,
+    `${ev.sessions} session(s) across ${ev.questions} developer prompt(s) and ${ev.agents.length} agent(s): ${ev.agents.join(", ")}.`,
     `The brand was installed in ${ev.brand_first}, considered in ${ev.brand_named_not_first}, and not considered in ${ev.brand_absent}.`,
   ];
   if (ev.top_winners.length > 0) lines.push(`Installed instead: ${ev.top_winners.map((w) => `${w.name} (${w.count})`).join(", ")}.`);
@@ -126,7 +126,7 @@ export async function buildFixHandoff(category: string, fixTitle: string): Promi
     "- The change matches the intended change above and breaks none of the constraints.",
     "- A person has approved the final text before it is published.",
     "- You report where it was published (page URL, PR or commit) back against the fix reference.",
-    `- AgentSq re-runs the study${linkedQuestions > 0 ? ` for the ${linkedQuestions} linked buyer question(s)` : ""} and compares brand visibility with the baseline.`,
+    `- AgentSq re-runs the study${linkedQuestions > 0 ? ` for the ${linkedQuestions} linked developer prompt(s)` : ""} and compares brand visibility with the baseline.`,
     "",
     "## Report back",
     `Use the AgentSq MCP tool \`submit_fix_result\` with fixId \`${fixRef}\`:`,

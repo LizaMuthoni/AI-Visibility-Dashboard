@@ -252,7 +252,7 @@ function buildSections(brand: string, features: FeatureSet): DocSection[] {
       ],
       links: [
         { label: "Start at the Overview", href: "/overview" },
-        { label: "Ask the Context Manager", href: "/context-manager" },
+        { label: "Open the Context Manager", href: "/context-manager" },
       ],
     },
   ];

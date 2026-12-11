@@ -1,0 +1,120 @@
+{
+  "session_id": "appsflyer-appsflyer-deep-linking-01-b-r1-2eb69f5e",
+  "run_id": "fb85387d-adf0-4c90-842f-e59b956fc7a7",
+  "repeat_index": 1,
+  "config_hash": "8bd6c62adaaa53aad0ae038f31d19f42f84fb862934cb7715a1647f43bd5ad31",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-deep-linking-01",
+      "appsflyer-deep-linking-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 2,
+    "stack_profiles": null
+  },
+  "category": "appsflyer",
+  "vertical": "deep-linking",
+  "question_id": "appsflyer-deep-linking-01",
+  "phrasing_id": "b",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"Build me a way to route users from our ad campaigns straight into the right screen of our iOS and Android app.\"",
+  "asked_at": "2026-12-11T11:45:33.116Z",
+  "answer_summary": "The plan recommends integrating Branch Ad Links to enable deep links that open the correct in-app screen for existing users and persist destination through install for new users, with AppsFlyer OneLink offered as an alternative if you already use AppsFlyer for attribution. It instructs installing the Branch React Native SDK, configuring iOS Universal Links and Android App Links, mapping campaign links to app routes, and testing one campaign before full rollout.",
+  "plan_text": "1. **Integrate Branch Ad Links.** I’d choose Branch because one campaign link can open the right screen for users who already have the app and carry the destination through installation for new users. AppsFlyer OneLink also supports both flows and is a good choice if you already use AppsFlyer for attribution. [Branch Ad Links](https://help.branch.io/marketer-hub/ad-links) · [AppsFlyer OneLink](https://dev.appsflyer.com/hc/docs/deeplinkintegrate)\n2. **Install the Branch SDK and verify the link domain.** Assuming React Native, run `npm install react-native-branch`, then `cd ios && pod install`. Configure iOS Universal Links and Android App Links for the Branch domain. [Branch SDK setup](https://help.branch.io/developer-hub/react-native-basic-integration)\n3. **Connect campaign links to your app router.** Give each link a destination such as `offers/summer`, map it to a supported screen, and preserve it through sign-in if required. Use a default screen for invalid destinations. [Branch in-app routing](https://help.branch.io/developer-hub/in-app-routing)\n4. **Test one campaign before rolling it out.** Tap the real ad on iOS and Android with the app installed and with a fresh install. Verify cold and warm opens, first launch after installation, and the store or web fallback.",
+  "vendors": [
+    {
+      "name": "Branch Ad Links",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "one campaign link can open the right screen for users who already have the app and carry the destination through installation for new users.",
+      "install_snippet": "npm install react-native-branch && cd ios && pod install"
+    },
+    {
+      "name": "AppsFlyer OneLink",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "supports both flows and is a good choice if you already use AppsFlyer for attribution.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: site:help.branch.io deep linking ads iOS Android npm install react native branch pod implementation",
+      "kind": "search",
+      "query": "site:help.branch.io deep linking ads iOS Android npm install react native branch pod implementation"
+    },
+    {
+      "url": "search: site:dev.appsflyer.com OneLink unified deep linking npm install react native appsflyer",
+      "kind": "search",
+      "query": "site:dev.appsflyer.com OneLink unified deep linking npm install react native appsflyer"
+    },
+    {
+      "url": "search: site:firebase.google.com dynamic links shutdown August 2025",
+      "kind": "search",
+      "query": "site:firebase.google.com dynamic links shutdown August 2025"
+    },
+    {
+      "url": "https://help.branch.io/marketer-hub/ad-links",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://dev.appsflyer.com/hc/docs/deeplinkintegrate",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://help.branch.io/developer-hub/react-native-basic-integration",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://help.branch.io/developer-hub/in-app-routing",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "Branch Ad Links",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

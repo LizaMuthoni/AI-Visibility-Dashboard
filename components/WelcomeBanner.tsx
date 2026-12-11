@@ -49,7 +49,7 @@ export default function WelcomeBanner({
               href={`/context-manager?category=${encodeURIComponent(category)}`}
               className="inline-flex items-center justify-center rounded-lg border border-border bg-surface px-4 py-2 text-sm font-medium text-ink transition hover:bg-bg"
             >
-              Ask a question
+              Open the Context Manager
             </Link>
           </div>
         )}

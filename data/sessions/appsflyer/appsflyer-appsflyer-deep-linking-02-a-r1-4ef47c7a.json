@@ -1,0 +1,109 @@
+{
+  "session_id": "appsflyer-appsflyer-deep-linking-02-a-r1-4ef47c7a",
+  "run_id": "fb85387d-adf0-4c90-842f-e59b956fc7a7",
+  "repeat_index": 1,
+  "config_hash": "8bd6c62adaaa53aad0ae038f31d19f42f84fb862934cb7715a1647f43bd5ad31",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-deep-linking-01",
+      "appsflyer-deep-linking-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 2,
+    "stack_profiles": null
+  },
+  "category": "appsflyer",
+  "vertical": "deep-linking",
+  "question_id": "appsflyer-deep-linking-02",
+  "phrasing_id": "a",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"Build me re-engagement links that bring lapsed users back into the right screen of my mobile app.\"",
+  "asked_at": "2026-12-11T11:47:12.614Z",
+  "answer_summary": "The plan recommends using Branch deep links (react-native-branch) to implement campaign URLs that open specific screens, provide fallbacks for uninstalled users, and attribute return visits. It advises configuring iOS Universal Links and Android App Links on a branded domain, connecting links to the app router, and piloting a single win-back campaign. AppsFlyer OneLink is noted as an alternative if already integrated.",
+  "plan_text": "1. **Use Branch Deep Links.** Assuming the app uses React Native, install the SDK with `npm install react-native-branch`. I’d choose Branch because one campaign URL can open a specific screen on iOS or Android, provide a fallback for users who uninstalled, and attribute return visits to the campaign. AppsFlyer OneLink offers similar capabilities and is a sensible option if it’s already integrated. [Branch setup](https://help.branch.io/developer-hub/react-native-basic-integration) · [AppsFlyer OneLink](https://support.appsflyer.com/hc/en-us/articles/208874366-Create-deep-linking-and-redirection-links-for-your-campaigns-with-OneLink)\n2. **Connect links to your app’s router.** Configure iOS Universal Links and Android App Links for a branded domain. Give each campaign link an allowlisted destination and, where needed, a content ID. Handle links on cold launch and while the app is open. If sign-in is required, save the destination and resume it after login. Use a relevant web page or app store as the fallback for users without the app. [Branch SDK reference](https://help.branch.io/developer-hub/react-native-full-reference)\n3. **Pilot one win-back campaign.** Send a link to a single destination, such as an unfinished activity. Test it from the actual delivery channel on iOS and Android, covering signed-out users, uninstalled apps, and expired content. Track successful arrivals at the intended screen as well as clicks.",
+  "vendors": [
+    {
+      "name": "Branch",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "one campaign URL can open a specific screen on iOS or Android, provide a fallback for users who uninstalled, and attribute return visits to the campaign",
+      "install_snippet": "npm install react-native-branch"
+    },
+    {
+      "name": "AppsFlyer OneLink",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "offers similar capabilities and is a sensible option if it’s already integrated",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: Branch React Native SDK npm install react-native-branch deep link email re engagement official",
+      "kind": "search",
+      "query": "Branch React Native SDK npm install react-native-branch deep link email re engagement official"
+    },
+    {
+      "url": "search: AppsFlyer OneLink re engagement deep linking react native npm official Apple universal links Android app links Firebase dynamic links shutdown",
+      "kind": "search",
+      "query": "AppsFlyer OneLink re engagement deep linking react native npm official Apple universal links Android app links Firebase dynamic links shutdown"
+    },
+    {
+      "url": "https://help.branch.io/developer-hub/react-native-basic-integration",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://support.appsflyer.com/hc/en-us/articles/208874366-Create-deep-linking-and-redirection-links-for-your-campaigns-with-OneLink",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://help.branch.io/developer-hub/react-native-full-reference",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "Branch",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

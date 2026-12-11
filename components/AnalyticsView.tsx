@@ -241,7 +241,7 @@ export default function AnalyticsView({ category }: { category: string }) {
         <StatTile
           label="Sessions analyzed"
           value={String(overview.n_sessions)}
-          caption="Total buyer-question sessions replayed for this category."
+          caption="Total developer-prompt sessions replayed for this category."
         />
         <StatTile
           label="Sites read"

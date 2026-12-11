@@ -11,6 +11,7 @@ import TagChip from "@/components/TagChip";
 import EmptyState, { NO_STUDY_YET_MESSAGE, NO_STUDY_ACTION } from "@/components/EmptyState";
 import Collapsible from "@/components/Collapsible";
 import WelcomeBanner from "@/components/WelcomeBanner";
+import SinceLastVisit from "@/components/SinceLastVisit";
 import DataFreshness from "@/components/DataFreshness";
 import VisibilityRadar from "@/components/VisibilityRadar";
 import InlineFixCard from "@/components/InlineFixCard";
@@ -128,7 +129,7 @@ export default async function OverviewPage({
   )}`;
 
   const goDeeper = [
-    { href: askHref, icon: MessageSquareText, title: "Ask the Context Manager", text: `Ask why ${brand} is or is not installed, in plain English, with the evidence behind each answer.` },
+    { href: askHref, icon: MessageSquareText, title: "Open the Context Manager", text: `See why ${brand} is or is not installed, in plain English, with the evidence behind each answer.` },
     { href: `/competitors?category=${category}`, icon: Users, title: "Competitors", text: "See who wins each scenario and what they do that you do not." },
     { href: `/sources?category=${category}`, icon: Globe2, title: "Sources", text: "The sites agents read before they install, and which ones you are missing from." },
     { href: `/prompts?category=${category}`, icon: ListChecks, title: "Prompts", text: "Every buying question we asked, and the result for each one." },
@@ -140,6 +141,7 @@ export default async function OverviewPage({
   return (
     <div className="p-8">
       <WelcomeBanner category={category} brand={brand} signedIn={signedIn} />
+      {signedIn && <SinceLastVisit category={category} />}
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
         <div className="text-xs text-muted">{metaLine}</div>

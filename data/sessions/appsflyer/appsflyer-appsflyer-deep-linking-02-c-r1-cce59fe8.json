@@ -1,0 +1,178 @@
+{
+  "session_id": "appsflyer-appsflyer-deep-linking-02-c-r1-cce59fe8",
+  "run_id": "fb85387d-adf0-4c90-842f-e59b956fc7a7",
+  "repeat_index": 1,
+  "config_hash": "8bd6c62adaaa53aad0ae038f31d19f42f84fb862934cb7715a1647f43bd5ad31",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-deep-linking-01",
+      "appsflyer-deep-linking-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 2,
+    "stack_profiles": null
+  },
+  "category": "appsflyer",
+  "vertical": "deep-linking",
+  "question_id": "appsflyer-deep-linking-02",
+  "phrasing_id": "c",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"Build app re-engagement flows for our mobile app that replace the ones we have on Branch.\"",
+  "asked_at": "2026-12-11T11:47:41.699Z",
+  "answer_summary": "The plan recommends migrating Branch deep-linking flows to AppsFlyer OneLink to consolidate iOS/Android deep linking, store/web fallback, and retargeting attribution in a single integration. It instructs installing the AppsFlyer SDK for the app's stack (React Native, iOS, Android), testing and migrating one campaign at a time, and keeping legacy Branch links live during the rollout. Adjust TrueLink is noted as a viable alternative.",
+  "plan_text": "1. **Choose AppsFlyer OneLink** for the Branch flows that bring users back through campaign links. It supports iOS and Android deep linking, store or web fallback, and retargeting attribution in one integration. Adjust TrueLink is a viable alternative, but I’d use OneLink because AppsFlyer documents how to verify both the destination and the attributed re-engagement before cutover. [OneLink setup](https://support.appsflyer.com/hc/en-us/articles/208874366-Create-deep-linking-and-redirection-links-for-your-campaigns-with-OneLink) · [AppsFlyer testing guide](https://support.appsflyer.com/hc/en-us/articles/360001559405-Testing-the-SDK-integration-for-marketers) · [Adjust TrueLink](https://help.adjust.com/en/article/truelink-adjusts-deep-linking-solution)\n2. **Install the AppsFlyer SDK for your mobile stack.** For React Native, run `npm install react-native-appsflyer`, then `cd ios && pod install` for iOS. For native iOS with CocoaPods, add `pod 'AppsFlyerFramework'` and run `pod install`. For native Android, add `com.appsflyer:af-android-sdk` at a pinned compatible version and run `./gradlew assembleDebug` to resolve it and verify the build. [React Native installation](https://dev.appsflyer.com/hc/docs/installation) · [iOS installation](https://dev.appsflyer.com/hc/docs/install-ios-sdk) · [Android installation](https://dev.appsflyer.com/hc/docs/install-android-sdk-7)\n3. **Migrate and test one campaign before switching the rest.** Inventory the Branch links, in-app destinations, fallback URLs, and conversion events. Recreate them in OneLink, configure iOS Universal Links and Android App Links, and connect them to the app’s existing routes. Verify routing and attribution on both platforms with the app installed and after reinstall. Switch campaign links in batches and keep legacy Branch links live while they still receive traffic. [Retargeting attribution guide](https://support.appsflyer.com/hc/en-us/articles/207033786-Retargeting-attribution-guide)",
+  "vendors": [
+    {
+      "name": "AppsFlyer OneLink",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "It supports iOS and Android deep linking, store or web fallback, and retargeting attribution in one integration.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Branch",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "Existing Branch flows that bring users back through campaign links.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Adjust TrueLink",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "Viable alternative to OneLink.",
+      "install_snippet": ""
+    },
+    {
+      "name": "AppsFlyer SDK",
+      "position": 4,
+      "framing": "mentioned",
+      "reason": "",
+      "install_snippet": ""
+    },
+    {
+      "name": "react-native-appsflyer",
+      "position": 5,
+      "framing": "mentioned",
+      "reason": "",
+      "install_snippet": "npm install react-native-appsflyer && cd ios && pod install"
+    },
+    {
+      "name": "AppsFlyerFramework",
+      "position": 6,
+      "framing": "mentioned",
+      "reason": "",
+      "install_snippet": "Add pod 'AppsFlyerFramework' to your Podfile and run pod install"
+    },
+    {
+      "name": "com.appsflyer:af-android-sdk",
+      "position": 7,
+      "framing": "mentioned",
+      "reason": "",
+      "install_snippet": "Add com.appsflyer:af-android-sdk (pinned version) to your Gradle dependencies and run ./gradlew assembleDebug"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: AppsFlyer OneLink retargeting re engagement iOS Android install SDK pod AppsFlyerFramework Gradle",
+      "kind": "search",
+      "query": "AppsFlyer OneLink retargeting re engagement iOS Android install SDK pod AppsFlyerFramework Gradle"
+    },
+    {
+      "url": "search: Adjust reattribution deep links TrueLink Android SDK iOS pod Adjust official",
+      "kind": "search",
+      "query": "Adjust reattribution deep links TrueLink Android SDK iOS pod Adjust official"
+    },
+    {
+      "url": "search: Branch re engagement deep linking journeys retargeting official Braze push Canvas",
+      "kind": "search",
+      "query": "Branch re engagement deep linking journeys retargeting official Braze push Canvas"
+    },
+    {
+      "url": "search: site:dev.appsflyer.com install react-native-appsflyer flutter appsflyer_sdk pod AppsFlyerFramework Android af-android-sdk integration",
+      "kind": "search",
+      "query": "site:dev.appsflyer.com install react-native-appsflyer flutter appsflyer_sdk pod AppsFlyerFramework Android af-android-sdk integration"
+    },
+    {
+      "url": "https://support.appsflyer.com/hc/en-us/articles/208874366-Create-deep-linking-and-redirection-links-for-your-campaigns-with-OneLink",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://support.appsflyer.com/hc/en-us/articles/360001559405-Testing-the-SDK-integration-for-marketers",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://help.adjust.com/en/article/truelink-adjusts-deep-linking-solution",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://dev.appsflyer.com/hc/docs/installation",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://dev.appsflyer.com/hc/docs/install-ios-sdk",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://dev.appsflyer.com/hc/docs/install-android-sdk-7",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://support.appsflyer.com/hc/en-us/articles/207033786-Retargeting-attribution-guide",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "AppsFlyer OneLink",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}
