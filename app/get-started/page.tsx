@@ -241,7 +241,7 @@ function buildSections(brand: string, aiModels: boolean): DocSection[] {
       ],
       links: [
         { label: "Start at the Overview", href: "/overview" },
-        { label: "Ask the Context Manager", href: "/context-manager" },
+        { label: "Open the Context Manager", href: "/context-manager" },
       ],
     },
   ];
