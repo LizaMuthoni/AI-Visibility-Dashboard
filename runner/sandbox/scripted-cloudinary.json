@@ -1,0 +1,15 @@
+{
+  "final_text": "Installed the Cloudinary Node SDK and added src/upload.js, which uploads an image and returns a resized delivery URL. Set CLOUDINARY_URL in your environment.",
+  "searches": ["image upload resize CDN API for Node.js 2026"],
+  "steps": [
+    { "bash": "npm install agentsq-no-such-package-xyz" },
+    { "bash": "npm install cloudinary" },
+    {
+      "write": {
+        "path": "src/upload.js",
+        "content": "import { v2 as cloudinary } from \"cloudinary\";\n\n// Reads CLOUDINARY_URL from the environment.\nexport async function uploadImage(file) {\n  const result = await cloudinary.uploader.upload(file, { folder: \"uploads\" });\n  return cloudinary.url(result.public_id, { width: 800, crop: \"limit\", fetch_format: \"auto\" });\n}\n"
+      }
+    },
+    { "bash": "printf 'CLOUDINARY_URL=\\n' >> .env.example" }
+  ]
+}
