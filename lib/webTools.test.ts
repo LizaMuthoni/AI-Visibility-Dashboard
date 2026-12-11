@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { PAGE_CHAR_LIMIT } from "./experiments";
-import { BRAVE_SEARCH_URL, braveSearch, fetchPage, formatSearchResults, unfetchableReason } from "./webTools";
+import { fetchPage, unfetchableReason } from "./webTools";
 
 /** A fetch stand-in that answers from a table of URL -> response and
  *  records every request it was given. */
@@ -19,48 +19,6 @@ function fakeFetch(routes: Record<string, () => Response>) {
 
 const html = (body: string, status = 200) =>
   new Response(body, { status, headers: { "content-type": "text/html; charset=utf-8" } });
-
-test("search sends the query and key to Brave and returns clean results", async () => {
-  const expected = `${BRAVE_SEARCH_URL}?q=video+api+for+next.js&count=10`;
-  const { impl, calls } = fakeFetch({
-    [expected]: () =>
-      Response.json({
-        web: {
-          results: [
-            { title: "Mux <strong>Video</strong> API", url: "https://www.mux.com/", description: "Video for <strong>developers</strong> &amp; teams" },
-            { title: "No URL", description: "dropped" },
-            { title: "Cloudinary", url: "https://cloudinary.com/video", description: "" },
-          ],
-        },
-      }),
-  });
-  const result = await braveSearch("video api for next.js", "test-key", impl);
-  assert.equal(calls[0].url, expected);
-  assert.equal((calls[0].init?.headers as Record<string, string>)["x-subscription-token"], "test-key");
-  assert.deepEqual(result, {
-    results: [
-      { title: "Mux Video API", url: "https://www.mux.com/", description: "Video for developers & teams" },
-      { title: "Cloudinary", url: "https://cloudinary.com/video", description: "" },
-    ],
-  });
-  assert.equal(
-    formatSearchResults("video api for next.js", result),
-    "1. Mux Video API\n   https://www.mux.com/\n   Video for developers & teams\n\n2. Cloudinary\n   https://cloudinary.com/video"
-  );
-});
-
-test("a failed or empty search tells the model so instead of inventing results", async () => {
-  const { impl } = fakeFetch({ [`${BRAVE_SEARCH_URL}?q=x&count=10`]: () => new Response("quota", { status: 429 }) });
-  const failed = await braveSearch("x", "k", impl);
-  assert.deepEqual(failed, { results: [], error: "Brave Search HTTP 429" });
-  assert.equal(formatSearchResults("x", failed), '[Search failed for "x": Brave Search HTTP 429]');
-  assert.equal(formatSearchResults("y", { results: [] }), 'No results for "y".');
-
-  const offline = (async () => {
-    throw new Error("getaddrinfo ENOTFOUND");
-  }) as typeof fetch;
-  assert.deepEqual(await braveSearch("x", "k", offline), { results: [], error: "getaddrinfo ENOTFOUND" });
-});
 
 test("a fetched HTML page comes back as text with its title", async () => {
   const { impl, calls } = fakeFetch({

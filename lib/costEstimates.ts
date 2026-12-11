@@ -1,7 +1,8 @@
 // Rough cost of the things AgentSq does that call a paid service. The database does not
 // record what each call cost, so these are planning estimates in US dollars, not invoices.
 // Change a number here and the admin spend view and the "this will cost about..." notes
-// in the app both follow. Check them against the OpenRouter and Brave bills now and then.
+// in the app both follow. Check them against the OpenRouter bill (which now includes the
+// model runs' web searches) now and then.
 
 /** One study session = one agent working through one prompt, including its web searches. */
 export const SESSION_COST_USD: Record<"coding-agent" | "model", number> = {

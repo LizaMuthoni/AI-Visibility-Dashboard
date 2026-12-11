@@ -50,7 +50,6 @@ jobs:
       - name: Run OpenRouter agents for every category
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
-          BRAVE_SEARCH_API_KEY: ${{ secrets.BRAVE_SEARCH_API_KEY }}
           REPEATS: ${{ github.event.inputs.repeats || '1' }}
         run: |
           for slug in ${{ steps.categories.outputs.slugs }}; do
@@ -58,7 +57,7 @@ jobs:
             if [[ "$slug" == "cloudinary" ]]; then CONTROL_ARGS+=(--control-set control); fi
             for agent in deepseek-v4-flash gpt-5.4-nano gpt-5.4-mini gpt-5.6-luna sonar gpt-5.6-terra claude-haiku-4.5 grok-4.3; do
               echo "=== $slug / $agent ==="
-              npx tsx runner/run-openai.ts --category "$slug" --agent "$agent" --repeats "$REPEATS" "${CONTROL_ARGS[@]}" --concurrency 4 || echo "agent $agent failed for $slug, continuing"
+              npx tsx runner/run-openai.ts --category "$slug" --agent "$agent" --repeats "$REPEATS" "${CONTROL_ARGS[@]}" --concurrency 4 || { echo "agent $agent failed for $slug, continuing"; echo "$slug / $agent" >> "$RUNNER_TEMP/failed-agents.txt"; }
             done
           done
 
@@ -73,6 +72,16 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: npx tsx scripts/retest-runner.ts --compare-only
+
+      # The loop above keeps going past a failed model so the others still
+      # land; this marks the run failed afterwards instead of showing green.
+      - name: Fail if any model run failed
+        run: |
+          if [[ -s "$RUNNER_TEMP/failed-agents.txt" ]]; then
+            echo "Model runs that wrote no sessions:"
+            cat "$RUNNER_TEMP/failed-agents.txt"
+            exit 1
+          fi
 
       - name: Upload database as artifact
         if: always()
