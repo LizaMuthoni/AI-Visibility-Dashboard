@@ -4,6 +4,7 @@
 // Manager page and the Overview page's cross-section chatbox.
 import { DEFAULT_CATEGORY } from "@/lib/defaultCategory";
 import { considered } from "@/lib/outcomes";
+import { realBuildsLine } from "@/lib/mcpOutput";
 import { NextRequest, NextResponse } from "next/server";
 import { getCategory, getEntities, getSessionsForContext, getFixes } from "@/lib/queries";
 import { getOverview, getAgents, getVisibility, getSources } from "@/lib/metrics";
@@ -327,7 +328,7 @@ export async function POST(req: NextRequest) {
     `Tracked vendors: ${entities.map((e) => `${e.name}${e.role === "brand" ? " (your brand)" : ""}`).join(", ")}`,
     "",
     overview
-      ? `Overview: brand installed ${Math.round(overview.brand_first_pct * 100)}%, brand considered ${Math.round(considered(overview.brand_seen_pct, overview.brand_first_pct) * 100)}%, ${overview.n_sessions} sessions across ${overview.n_questions} developer prompts, ${overview.n_sites_read} distinct sites read.`
+      ? `Overview: brand installed ${Math.round(overview.brand_first_pct * 100)}%, brand considered ${Math.round(considered(overview.brand_seen_pct, overview.brand_first_pct) * 100)}%, ${overview.n_sessions} sessions across ${overview.n_questions} developer prompts, ${overview.n_sites_read} distinct sites read.${realBuildsLine(overview.measured_installs)}`
       : "",
     agentBreakdown.length > 0
       ? `Agents (Agents page): ${agentBreakdown.map((a) => `${a.agent}: ${a.count} sessions`).join(", ")}`

@@ -10,6 +10,7 @@ import type { ExperimentReport } from "./experiments";
 import type { RegistryCoverage } from "./registries";
 import type { FixCandidates } from "./opportunities";
 import type { StackProfileMetrics } from "./profileMetrics";
+import type { MeasuredInstalls } from "./measuredInstalls";
 import { groupCachePrefix } from "./agentGroup";
 import type { AgentTier } from "./agents";
 
@@ -24,6 +25,8 @@ export interface OverviewMetrics {
   /** J-13: sessions whose first choice was building it itself. Missing in metrics aggregated before J-13. */
   n_built_itself?: number;
   built_itself_pct?: number;
+  /** J-10: what sandbox builds actually installed. Missing in metrics aggregated before J-10. */
+  measured_installs?: MeasuredInstalls;
   brand_entity_id: string | null;
   brand_name: string;
 }

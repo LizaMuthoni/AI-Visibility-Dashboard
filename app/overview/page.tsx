@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { ArrowRight, MessageSquareText, Users, Globe2, ListChecks, FlaskConical, Compass, FileText } from "lucide-react";
 import AssistantEntry from "@/components/AssistantEntry";
 import StatTile from "@/components/StatTile";
+import MeasuredInstalls from "@/components/MeasuredInstalls";
 import VisibilityBar from "@/components/VisibilityBar";
 import TagChip from "@/components/TagChip";
 import EmptyState, { NO_STUDY_YET_MESSAGE, NO_STUDY_ACTION } from "@/components/EmptyState";
@@ -212,6 +213,8 @@ export default async function OverviewPage({
             )}
           </div>
 
+          {group === "coding-agent" && <MeasuredInstalls measured={overview.measured_installs} brand={brand} />}
+
           <Suspense fallback={<InsightsSkeleton label="Loading the breakdown by agent..." />}>
             <ScoreboardInsights category={category} group={group} accentColor={theme.color} noun={noun} />
           </Suspense>
@@ -222,7 +225,8 @@ export default async function OverviewPage({
                 <dt className="font-medium text-ink">Installed: {outcomes.installed} of {outcomes.sessions} sessions</dt>
                 <dd className="mt-0.5 text-muted">
                   {outcomes.installedWithCommand} of these include the install command. Installed is the product the agent&apos;s plan chooses to
-                  install; studies run in plan mode, so the agent decides what to install but does not run the install.
+                  install; answer studies run in plan mode, so the agent decides what to install but does not run the install. Real builds
+                  run it in a sandbox project and count what was actually installed, configured and completed.
                 </dd>
               </dl>
             </Collapsible>
