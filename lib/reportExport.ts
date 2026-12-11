@@ -36,7 +36,7 @@ export function buildReportRows(data: ReportData): (string | number)[][] {
   const rows: (string | number)[][] = [];
 
   rows.push(["Overview"]);
-  rows.push(["Brand", "Installed %", "Considered %", "Sessions", "Buyer questions", "Sites read"]);
+  rows.push(["Brand", "Installed %", "Considered %", "Sessions", "Developer prompts", "Sites read"]);
   if (overview) {
     rows.push([
       overview.brand_name,
