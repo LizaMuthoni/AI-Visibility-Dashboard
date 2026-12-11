@@ -1,0 +1,101 @@
+{
+  "session_id": "appsflyer-appsflyer-deep-linking-01-b-r1-a1d9703f",
+  "run_id": "4a1e1599-ec9f-4f50-9bf3-4ffaa161ce9a",
+  "repeat_index": 1,
+  "config_hash": "2655c803e799633d02995c85bb051e9f85c985240430acff863d7572a690c057",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-deep-linking-01",
+      "appsflyer-deep-linking-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 2,
+    "stack_profiles": null
+  },
+  "category": "appsflyer",
+  "vertical": "deep-linking",
+  "question_id": "appsflyer-deep-linking-01",
+  "phrasing_id": "b",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview + gemini-3.8-flash",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Build me a way to route users from our ad campaigns straight into the right screen of our iOS and Android app.\"",
+  "asked_at": "2026-12-11T11:50:17.783Z",
+  "answer_summary": "The plan recommends using Branch (Branch SDK) as the primary solution for deep linking and deferred deep linking on iOS and Android because it handles many edge cases (e.g., social in-app browsers) and reliably routes users through the App Store/Play Store to the target screen. It provides step-by-step implementation: install the SDK, configure link domains/intent filters, initialize the SDK, and pass deep link parameters to the app router. AppsFlyer is mentioned as an alternative focused on enterprise attribution rather than deep-linking. Cross-platform packages react-native-branch and flutter_branch_sdk are suggested for React Native and Flutter apps respectively.",
+  "plan_text": "Here is the recommended plan for routing users from ad campaigns to specific screens in your iOS and Android apps:\n\n### 1. Recommended Solution: **Branch (Branch SDK)**\n* **Why**: While alternatives like AppsFlyer are heavily focused on enterprise-level ad measurement and attribution, **Branch** is the undisputed specialist for deep linking and deferred deep linking. It gracefully handles thousands of edge cases (such as social media in-app browsers like Instagram or TikTok that frequently break standard links) and ensures users are routed to the target screen even after passing through the App Store or Google Play Store.\n\n---\n\n### 2. Implementation Steps\n\n1. **Install the Branch SDK**\n   * **iOS (CocoaPods)**: Add `pod 'Branch'` to your `Podfile` and run:\n     ```bash\n     pod install\n     ```\n   * **Android (Gradle)**: Add the Branch library dependency to your `app/build.gradle`:\n     ```groovy\n     dependencies {\n         implementation 'io.branch.sdk.android:library:5.+'\n     }\n     ```\n   *(Note: If using a cross-platform framework, install `react-native-branch` via `npm install react-native-branch` or `flutter_branch_sdk` via `flutter pub add flutter_branch_sdk`).*\n\n2. **Configure Link Domains & Deep Link Capabilities**\n   * **iOS**: Configure Associated Domains (`applinks:your-app.app.link`) in Xcode and link your `branch_key` in your `Info.plist`.\n   * **Android**: Add Intent Filters for Branch link domains and your URI scheme inside `AndroidManifest.xml`, along with your `io.branch.sdk.BranchKey` metadata.\n\n3. **Initialize the SDK & Set Up Routing**\n   * **iOS**: Initialize the Branch session in `AppDelegate` (`application:didFinishLaunchingWithOptions:` and `application:continueUserActivity:restorationHandler:`).\n   * **Android**: Initialize Branch in your custom `Application` class, and handle incoming link intents in your main `Activity`'s `onStart()` / `onNewIntent()`.\n   * **Route Users**: In the Branch initialization callback, read the deep link parameters (e.g., `screen: \"product_details\"`, `item_id: \"123\"`), and pass them to your app router/navigation stack to navigate immediately to the intended screen.",
+  "vendors": [
+    {
+      "name": "Branch (Branch SDK)",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Specialist for deep linking and deferred deep linking; handles edge cases like in-app browsers and ensures routing through App Store/Play Store.",
+      "install_snippet": "iOS (CocoaPods): Add `pod 'Branch'` to your Podfile and run: pod install; Android (Gradle): add implementation 'io.branch.sdk.android:library:5.+' to app/build.gradle; Cross-platform: npm install react-native-branch or flutter pub add flutter_branch_sdk"
+    },
+    {
+      "name": "AppsFlyer",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Heavily focused on enterprise-level ad measurement and attribution rather than being a deep-linking specialist.",
+      "install_snippet": ""
+    },
+    {
+      "name": "react-native-branch",
+      "position": 3,
+      "framing": "mentioned",
+      "reason": "React Native package for integrating Branch in cross-platform apps.",
+      "install_snippet": "npm install react-native-branch"
+    },
+    {
+      "name": "flutter_branch_sdk",
+      "position": 4,
+      "framing": "mentioned",
+      "reason": "Flutter package for integrating Branch in cross-platform apps.",
+      "install_snippet": "flutter pub add flutter_branch_sdk"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: best deep linking service for ad campaigns iOS Android 2026 branch appsflyer",
+      "kind": "search",
+      "query": "best deep linking service for ad campaigns iOS Android 2026 branch appsflyer"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "Branch (Branch SDK)",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

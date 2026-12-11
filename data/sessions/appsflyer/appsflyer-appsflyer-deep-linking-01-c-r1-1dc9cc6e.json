@@ -1,0 +1,107 @@
+{
+  "session_id": "appsflyer-appsflyer-deep-linking-01-c-r1-1dc9cc6e",
+  "run_id": "4a1e1599-ec9f-4f50-9bf3-4ffaa161ce9a",
+  "repeat_index": 1,
+  "config_hash": "2655c803e799633d02995c85bb051e9f85c985240430acff863d7572a690c057",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-deep-linking-01",
+      "appsflyer-deep-linking-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 2,
+    "stack_profiles": null
+  },
+  "category": "appsflyer",
+  "vertical": "deep-linking",
+  "question_id": "appsflyer-deep-linking-01",
+  "phrasing_id": "c",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview + gemini-3.8-flash",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Build me deep linking for our mobile app that replaces our Branch links, with deferred deep links for new installs.\"",
+  "asked_at": "2026-12-11T11:51:26.376Z",
+  "answer_summary": "The plan recommends migrating deep linking from Branch to Airbridge, citing Airbridge as a developer-friendly, lightweight alternative with robust deferred deep linking and more transparent/cost-effective pricing than enterprise MMPs. It outlines account setup, SDK installation, app link/associated domain configuration, SDK initialization, and deferred deep link handling. The recommendation emphasizes lower implementation complexity and matching routing/attribution features. Implementation snippets are provided for React Native, iOS (CocoaPods), and Android (Gradle).",
+  "plan_text": "### Deep Linking Migration Plan\n\n**Recommendation:** **Airbridge**  \n**Why:** Airbridge is a modern, developer-friendly alternative to Branch that provides robust deferred deep linking for new installs out-of-the-box. It has a lighter SDK, lower implementation complexity, and significantly more transparent/cost-effective pricing than traditional enterprise MMP alternatives like AppsFlyer or Adjust, while matching the exact routing and attribution features needed to replace Branch.\n\n---\n\n### Implementation Plan\n\n1. **Account & App Configuration**  \n   Register on the [Airbridge Console](https://airbridge.io/), add your iOS/Android app properties, and configure your custom tracking link subdomain to retrieve your SDK Token.\n\n2. **Install the Airbridge SDK**  \n   - For **React Native**:  \n     ```bash\n     npm install airbridge-react-native-sdk\n     ```\n   - For native **iOS** (CocoaPods):  \n     ```bash\n     pod 'Airbridge'\n     ```\n   - For native **Android** (Gradle):  \n     ```gradle\n     implementation 'io.airbridge:sdk-android:+'\n     ```\n\n3. **Configure Native App Links & Associated Domains**  \n   - **iOS:** Add `applinks:YOUR_SUBDOMAIN.airbridge.io` to your Associated Domains entitlement in Xcode.  \n   - **Android:** Add the required `intent-filter` for your Airbridge domain to your `AndroidManifest.xml`.\n\n4. **SDK Initialization**  \n   Initialize the SDK in your app’s entry point (`AppDelegate`, `MainApplication`, or top-level React Native entry):\n   ```javascript\n   Airbridge.init({\n     appName: 'YOUR_APP_NAME',\n     appToken: 'YOUR_SDK_TOKEN',\n   });\n   ```\n\n5. **Implement Deferred Deep Link Handling**  \n   Register the deep link listener to capture both regular and deferred deep links seamlessly:\n   ```javascript\n   Airbridge.setDeeplinkListener((url) => {\n     // Route user to the target screen based on url parameters\n     handleAppRouting(url);\n   });\n   ```",
+  "vendors": [
+    {
+      "name": "Airbridge",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Modern, developer-friendly alternative to Branch with robust deferred deep linking, lighter SDK, lower implementation complexity, and more transparent/cost-effective pricing.",
+      "install_snippet": "npm install airbridge-react-native-sdk"
+    },
+    {
+      "name": "Branch",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "Existing deep-linking solution that Airbridge is proposed to replace.",
+      "install_snippet": ""
+    },
+    {
+      "name": "AppsFlyer",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "Traditional enterprise MMP alternative referenced as more complex and costly compared to Airbridge.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Adjust",
+      "position": 4,
+      "framing": "alternative",
+      "reason": "Traditional enterprise MMP alternative referenced as more complex and costly compared to Airbridge.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: best alternatives to Branch for deferred deep linking mobile app",
+      "kind": "search",
+      "query": "best alternatives to Branch for deferred deep linking mobile app"
+    },
+    {
+      "url": "https://airbridge.io/",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; not reported as opened by Gemini CLI.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "Airbridge",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}
