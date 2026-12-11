@@ -2,6 +2,7 @@
 // feature (CSV download, PDF download, and Google Sheets export) - one
 // source of truth for report content so all three formats stay in sync.
 import { considered } from "./outcomes";
+import { realBuildsOutput } from "./mcpOutput";
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 import { getOverview, getVisibility, getSources } from "./metrics";
 import { getFixes, getSessionsList } from "./queries";
@@ -46,6 +47,23 @@ export function buildReportRows(data: ReportData): (string | number)[][] {
       overview.n_questions,
       overview.n_sites_read,
     ]);
+  }
+  rows.push([]);
+
+  // J-10: what sandbox builds actually installed, apart from the answer numbers above.
+  const builds = realBuildsOutput(overview?.measured_installs);
+  rows.push(["Installed in real builds"]);
+  if (builds) {
+    rows.push(["Builds", "Installed %", "Configured correctly % of installs", "Task completed % of installs", "Installed instead"]);
+    rows.push([
+      builds.builds,
+      builds.brand_installed_pct,
+      builds.brand_configured_correctly_pct ?? "",
+      builds.brand_task_completed_pct ?? "not measured",
+      builds.installed_instead.map((v) => `${v.name} (${v.builds})`).join(", "),
+    ]);
+  } else {
+    rows.push(["Not measured yet"]);
   }
   rows.push([]);
 

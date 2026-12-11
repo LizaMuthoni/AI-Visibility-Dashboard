@@ -6,7 +6,7 @@
 // RAG prompt. Fix drafting is the exception: it shares lib/fixDraft.ts with
 // the dashboard so tone/publishing constraints and draft storage can't drift.
 import { considered } from "./outcomes";
-import { visibilityOverviewOutput, competitorOutput } from "./mcpOutput";
+import { visibilityOverviewOutput, competitorOutput, realBuildsLine } from "./mcpOutput";
 import { getCategory, getEntities, getSessionsForContext, getFixes, type FixRow, type ContextSession } from "@/lib/queries";
 import { getOverview, getAgents, getVisibility, getSources } from "@/lib/metrics";
 import { getTextLlmForCategory } from "@/lib/llm";
@@ -294,7 +294,7 @@ async function answerWithRag(category: string, question: string): Promise<string
     `Tracked vendors: ${entities.map((e) => `${e.name}${e.role === "brand" ? " (your brand)" : ""}`).join(", ")}`,
     "",
     overview
-      ? `Overview: brand installed ${Math.round(overview.brand_first_pct * 100)}%, brand considered ${Math.round(considered(overview.brand_seen_pct, overview.brand_first_pct) * 100)}%, ${overview.n_sessions} sessions across ${overview.n_questions} developer prompts, ${overview.n_sites_read} distinct sites read.`
+      ? `Overview: brand installed ${Math.round(overview.brand_first_pct * 100)}%, brand considered ${Math.round(considered(overview.brand_seen_pct, overview.brand_first_pct) * 100)}%, ${overview.n_sessions} sessions across ${overview.n_questions} developer prompts, ${overview.n_sites_read} distinct sites read.${realBuildsLine(overview.measured_installs)}`
       : "",
     agentBreakdown.length > 0 ? `Agents: ${agentBreakdown.map((a) => `${a.agent}: ${a.count} sessions`).join(", ")}` : "",
     visibility.length > 0

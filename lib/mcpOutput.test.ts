@@ -12,6 +12,7 @@ test("overview uses Installed, Considered and Not considered, adding up to 100",
     sessions: 36,
     developer_prompts: 12,
     distinct_sites_read: 40,
+    real_builds: null,
   });
   assert.equal(out.brand_installed_pct + out.brand_considered_pct + out.brand_not_considered_pct, 100);
 });
