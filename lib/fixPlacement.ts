@@ -50,7 +50,7 @@ export function buildFixPrompt(
       : `Update the relevant page(s) for ${brand} so that: ${fix.action}`,
     fix.why ? `Context: ${fix.why}` : "",
     sources ? `${offSite ? "Reference these sources while drafting" : "Reference these sources while rewriting"}:\n${sources}` : "",
-    `Goal: improve how often AI coding agents install ${brand} when answering this buyer question.`,
+    `Goal: improve how often AI coding agents install ${brand} when answering this developer prompt.`,
   ]
     .filter(Boolean)
     .join("\n\n");

@@ -41,7 +41,7 @@ const ANALYTICS_SECTIONS: { id: string; label: string; icon: ComponentType<{ cla
 const EXAMPLE_PROMPTS: { label: string; prompt: string }[] = [
   { label: "Overall visibility", prompt: "Summarize this category's overall visibility and the key headline stats." },
   { label: "Agent differences", prompt: "Which AI coding agents have sessions here, and how do their recommendations differ?" },
-  { label: "Losing questions", prompt: "What buyer questions are being asked, and which one is the brand losing?" },
+  { label: "Losing questions", prompt: "Which developer prompts are being run, and which one is the brand losing?" },
   { label: "Competitor gains", prompt: "Which competitors are gaining ground, and how do they compare to the brand?" },
   { label: "Top cited sources", prompt: "What sources/domains do agents cite most often when answering?" },
   { label: "Top fixes", prompt: "What are the top prioritized fixes to improve visibility here?" },

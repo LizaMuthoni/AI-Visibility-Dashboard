@@ -73,7 +73,7 @@ export default async function PromptsPage({
             ? "Every build prompt, in its three phrasings, and who won each one. Edit a prompt, turn one off or add your own: the next run uses the new list."
             : "Every build prompt, in its three phrasings, and who won each one."
         }
-        right={<AssistantEntry category={category} returnPath={`/prompts?category=${category}`} topic="the buyer prompts and who won each" />}
+        right={<AssistantEntry category={category} returnPath={`/prompts?category=${category}`} topic="the developer prompts and who won each" />}
       />
       <FilterChips items={chipItems} />
 

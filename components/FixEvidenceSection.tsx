@@ -69,7 +69,7 @@ export default function FixEvidenceSection({
         ) : (
           <ul className="mt-1 space-y-1 text-xs leading-relaxed text-ink">
             <li>
-              {ev.sessions} session{ev.sessions === 1 ? "" : "s"} across {ev.questions} buyer question{ev.questions === 1 ? "" : "s"} and{" "}
+              {ev.sessions} session{ev.sessions === 1 ? "" : "s"} across {ev.questions} developer prompt{ev.questions === 1 ? "" : "s"} and{" "}
               {ev.agents.length} agent{ev.agents.length === 1 ? "" : "s"}.
             </li>
             <li>
