@@ -1,6 +1,7 @@
 "use client";
 
 import { DEFAULT_CATEGORY } from "@/lib/defaultCategory";
+import { safeNext } from "@/lib/safeNext";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
@@ -29,7 +30,7 @@ function SignInForm() {
         setError(json?.error || "Something went wrong.");
         return;
       }
-      const next = searchParams.get("next");
+      const next = safeNext(searchParams.get("next"));
       const category = typeof json.category === "string" ? json.category : DEFAULT_CATEGORY;
       // Full navigation (not router.push) so the cookie just set by the
       // login response is guaranteed to be picked up by middleware/server
