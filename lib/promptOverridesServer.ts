@@ -41,7 +41,12 @@ export async function loadCategoryWithEdits<T extends { questions: ConfigQuestio
   const config = JSON.parse(fs.readFileSync(categoryPath, "utf-8")) as T;
   const overrides = await loadPromptOverrides(slug);
   if (overrides.length > 0) {
-    config.questions = applyPromptOverrides(config.questions, overrides, opts).map(toConfigQuestion);
+    // An edit changes the wording, not the task, so a prompt keeps the file's
+    // task checks (J-09); prompts the client added have none.
+    const checks = new Map(config.questions.map((q) => [q.id, (q as { task_checks?: unknown }).task_checks]));
+    config.questions = applyPromptOverrides(config.questions, overrides, opts)
+      .map(toConfigQuestion)
+      .map((q) => (checks.get(q.id) ? { ...q, task_checks: checks.get(q.id) } : q));
   }
   return { config, overrides, fingerprint: overridesFingerprint(overrides) };
 }

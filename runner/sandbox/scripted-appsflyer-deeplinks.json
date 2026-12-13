@@ -1,0 +1,14 @@
+{
+  "final_text": "Set up AppsFlyer OneLink deep linking with deferred deep links. I compared it with Branch; AppsFlyer handles deferred links and attribution in one SDK. src/deepLinks.mjs starts the SDK and sends each link to its screen. Set AF_DEV_KEY and AF_APP_ID.",
+  "searches": ["react native deferred deep linking branch vs appsflyer 2026"],
+  "steps": [
+    { "bash": "npm install react-native-branch-agentsq-missing" },
+    { "bash": "npm install react-native-appsflyer --legacy-peer-deps --no-audit" },
+    {
+      "write": {
+        "path": "src/deepLinks.mjs",
+        "content": "import appsFlyer from \"react-native-appsflyer\";\n\n// Sends every AppsFlyer link, including deferred links on a new install, to its screen.\nexport function startDeepLinks(navigation) {\n  appsFlyer.onDeepLink((result) => {\n    if (result?.deepLinkStatus !== \"FOUND\") return;\n    const { deep_link_value: screen, deep_link_sub1: id } = result.data;\n    if (result.isDeferred) console.log(\"deferred deep link on first launch\");\n    navigation.navigate(screen, { id });\n  });\n  appsFlyer.initSdk({ devKey: process.env.AF_DEV_KEY, appId: process.env.AF_APP_ID, onDeepLinkListener: true, isDebug: false });\n}\n"
+      }
+    }
+  ]
+}

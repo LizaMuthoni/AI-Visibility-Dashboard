@@ -13,6 +13,7 @@
 // Pure, so the runner, the tests and later tooling read projects the same way.
 
 import { findPackageOwner, type RegistryEntity } from "./registries";
+import type { TaskCheck } from "./types";
 
 export type Ecosystem = "npm" | "pypi";
 
@@ -101,6 +102,10 @@ export function environmentDeps(npmLsJson: string | null, pipListJson: string | 
 }
 
 const SOURCE_FILE = /\.(m?[jt]sx?|cjs|py)$/;
+// Task checks also read native mobile code, web pages and app config, since a
+// prompt about an iOS or Android app may be answered in Swift, Kotlin or a
+// manifest rather than JavaScript.
+const TASK_FILE = /(\.(m?[jt]sx?|cjs|py|swift|kt|kts|java|m|mm|dart|html?|plist|xml|gradle)|(^|\/)apple-app-site-association)$/;
 
 /** Whether any source file imports the package. */
 export function importsPackage(sources: Record<string, string>, dep: DepRef): boolean {
@@ -151,8 +156,8 @@ export interface AssessInput {
   sources: Record<string, string>;
   check: ProjectCheck | null;
   entities: RegistryEntity[];
-  /** The question's task checks: case-insensitive patterns run over the project's source files. */
-  taskChecks?: { id: string; pattern: string }[];
+  /** The question's task checks: case-insensitive patterns run over the project's code and app config. */
+  taskChecks?: TaskCheck[];
 }
 
 const label = (d: DepRef) => (d.ecosystem === "npm" ? d.name : `${d.name} (PyPI)`);
@@ -216,13 +221,13 @@ export function assessInstall(input: AssessInput): InstallAssessment {
   let taskCompleted: boolean | null = null;
   let taskEvidence = "No task check is defined for this question yet, so completion isn't measured. No vendor API was called (no credentials in the sandbox).";
   if (input.taskChecks && input.taskChecks.length > 0) {
-    const code = Object.entries(input.sources)
-      .filter(([f]) => SOURCE_FILE.test(f) && !MANIFEST_SKIP.test(f))
-      .map(([, c]) => c)
-      .join("\n");
-    const failed = input.taskChecks.filter((c) => !new RegExp(c.pattern, "i").test(code)).map((c) => c.id);
+    const code = taskCode(input.sources);
+    const failed = input.taskChecks.filter((c) => !new RegExp(c.pattern, "i").test(code));
     taskCompleted = configured && failed.length === 0;
-    taskEvidence = failed.length === 0 ? `All ${input.taskChecks.length} task checks found in the code; ${checkNote}.` : `Task checks missing: ${failed.join(", ")}.`;
+    taskEvidence =
+      failed.length === 0
+        ? `All ${input.taskChecks.length} task checks found in the code; ${checkNote}.`
+        : `Task checks missing: ${failed.map((c) => `${c.id} (${c.label})`).join(", ")}.`;
   }
 
   return {
@@ -238,9 +243,82 @@ export function assessInstall(input: AssessInput): InstallAssessment {
   };
 }
 
+/** The project's code and app config that task checks read, as one text. */
+function taskCode(sources: Record<string, string>): string {
+  return Object.entries(sources)
+    .filter(([f]) => TASK_FILE.test(f) && !MANIFEST_SKIP.test(f))
+    .map(([, c]) => c)
+    .join("\n");
+}
+
 // Tools an agent may install along the way that say nothing about the
 // vendor it chose (pip upgrading itself, a type checker, dotenv).
 const TOOLING = new Set(["npm:typescript", "npm:tsx", "npm:ts-node", "npm:dotenv", "npm:@types/node", "pypi:pip", "pypi:setuptools", "pypi:wheel", "pypi:python-dotenv"]);
 function isTooling(d: DepRef): boolean {
   return TOOLING.has(depKey(d));
+}
+
+export interface ConsideredInput {
+  /** What the agent searched for and opened. */
+  sources: { kind: string; url: string; query?: string }[];
+  /** The agent's closing message. */
+  finalText: string;
+  /** Every shell command the agent ran, with its exit code. */
+  commands: { command: string; exit_code: number }[];
+  entities: (RegistryEntity & { domains?: string[] })[];
+  /** The vendor that was installed, left out of the list. */
+  installedId: string | null;
+  /** Packages that ended up in the project (InstallAssessment.added). */
+  added: string[];
+}
+
+export interface ConsideredVendor {
+  vendor: { id: string; name: string };
+  /** Why it counts, e.g. "searched for it; opened mux.com". */
+  evidence: string;
+}
+
+const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const wordRe = (term: string) => new RegExp(`(^|[^a-z0-9])${esc(term.toLowerCase())}($|[^a-z0-9])`, "i");
+// A package name in a command: "-", ".", "_", "/" and "@" belong to the name,
+// so react-native-branch doesn't match react-native-branch-extras.
+const packageRe = (name: string) => new RegExp(`(^|[^a-z0-9@/._-])${esc(name.toLowerCase())}(@[^\\s]*)?($|[^a-z0-9/._-])`, "i");
+
+/** Tracked vendors a sandbox agent considered but didn't install: it searched
+ *  for them by name, opened their pages, tried to install their package (a
+ *  command that failed or a package it removed), or named them in its closing
+ *  message. In vendor order, the brand first. */
+export function consideredVendors(input: ConsideredInput): ConsideredVendor[] {
+  const out: ConsideredVendor[] = [];
+  const ordered = [...input.entities].sort((a, b) => (a.role === "brand" ? -1 : b.role === "brand" ? 1 : 0));
+  for (const e of ordered) {
+    if (e.id === input.installedId || e.role === "diy") continue;
+    const names = [e.name, ...e.aliases].filter((n) => n.length >= 3).map(wordRe);
+    const named = (text: string) => names.some((re) => re.test(text));
+    const why: string[] = [];
+    if (input.sources.some((s) => s.kind === "search" && named(s.query ?? s.url))) why.push("searched for it");
+    const opened = new Set<string>();
+    for (const s of input.sources) {
+      if (s.kind !== "fetch") continue;
+      let host = "";
+      try {
+        host = new URL(s.url).hostname.replace(/^www\./, "").toLowerCase();
+      } catch {
+        continue;
+      }
+      const own = (e.domains ?? []).find((d) => host === d.replace(/^www\./, "").toLowerCase() || host.endsWith(`.${d.replace(/^www\./, "").toLowerCase()}`));
+      if (own) opened.add(own.replace(/^www\./, ""));
+    }
+    if (opened.size > 0) why.push(`opened ${[...opened].join(", ")}`);
+    const pkgs = [...(e.packages.npm ?? []), ...(e.packages.pypi ?? [])];
+    const tried = input.commands.find(
+      (c) => /\b(npm|pnpm|yarn|pip3?|uv|poetry)\b.*\b(install|add|i)\b/.test(c.command) && pkgs.some((p) => packageRe(p).test(c.command))
+    );
+    const kept = pkgs.filter((p) => input.added.some((a) => a.replace(/ \(PyPI\)$/, "").toLowerCase() === p.toLowerCase()));
+    if (kept.length > 0) why.push(`installed ${kept.join(", ")} too`);
+    else if (tried) why.push(`ran \`${tried.command.slice(0, 80)}\`${tried.exit_code === 0 ? " but didn't keep it" : " (failed)"}`);
+    if (named(input.finalText)) why.push("named it in its closing message");
+    if (why.length > 0) out.push({ vendor: { id: e.id, name: e.name }, evidence: why.join("; ") });
+  }
+  return out;
 }

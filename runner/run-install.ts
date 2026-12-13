@@ -41,7 +41,7 @@ import type { CategoryConfig, CategoryQuestion, InstallTrace, KordiSession, Sess
 import { hashEffectiveConfig, sha256 } from "../lib/runs";
 import { getProfile, profileWorkspaceFiles, type StackProfile } from "../lib/stackProfiles";
 import { readPackageInventory, type RegistryEntity } from "../lib/registries";
-import { assessInstall, environmentDeps, manifestDeps, type ProjectCheck } from "../lib/installCheck";
+import { assessInstall, consideredVendors, environmentDeps, manifestDeps, type ProjectCheck } from "../lib/installCheck";
 import { ensureSandboxInfra, OUTPUT_LIMIT, Sandbox, snapshotProject } from "./sandbox";
 import { profileSessionDir } from "./profiles";
 
@@ -316,15 +316,16 @@ async function runScripted(box: Sandbox, scriptPath: string): Promise<AgentResul
 // One session
 // ---------------------------------------------------------------------------
 
-function entitiesOf(config: CategoryConfig): RegistryEntity[] {
+function entitiesOf(config: CategoryConfig): (RegistryEntity & { domains: string[] })[] {
   return config.entities.map((e) => {
-    const raw = e as unknown as { id?: string; name: string; role: string; aliases?: string[]; packages?: unknown };
+    const raw = e as unknown as { id?: string; name: string; role: string; aliases?: string[]; packages?: unknown; domains?: string[] };
     return {
       id: raw.id ?? raw.name.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
       name: raw.name,
       role: raw.role,
       aliases: raw.aliases ?? [],
       packages: readPackageInventory(raw.packages),
+      domains: raw.domains ?? [],
     };
   });
 }
@@ -368,12 +369,25 @@ async function runSession(
       sources: after,
       check,
       entities: entitiesOf(config),
-      taskChecks: (question as CategoryQuestion & { task_checks?: { id: string; pattern: string }[] }).task_checks,
+      taskChecks: question.task_checks,
+    });
+    const considered = consideredVendors({
+      sources: agent.sources,
+      finalText: agent.finalText,
+      commands: agent.commands,
+      entities: entitiesOf(config),
+      installedId: assessment.vendor?.id ?? null,
+      added: assessment.added,
     });
 
+    // Position 1 "recommended" is the installed vendor (what aggregate counts
+    // as installed); vendors it considered follow as "mentioned".
     const vendors: SessionVendor[] = assessment.vendor
       ? [{ name: assessment.vendor.name, position: 1, framing: "recommended", reason: `Installed in the sandbox: ${assessment.packages.join(", ")}`, install_snippet: installCommandFor(agent.commands, assessment.packages) }]
       : [];
+    for (const c of considered) {
+      vendors.push({ name: c.vendor.name, position: vendors.length + 1, framing: "mentioned", reason: `Considered, not installed: ${c.evidence}` });
+    }
     const trace: InstallTrace = {
       commands: agent.commands,
       errors: agent.errors,

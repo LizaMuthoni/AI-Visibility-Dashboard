@@ -54,10 +54,11 @@ export function buildReportRows(data: ReportData): (string | number)[][] {
   const builds = realBuildsOutput(overview?.measured_installs);
   rows.push(["Installed in real builds"]);
   if (builds) {
-    rows.push(["Builds", "Installed %", "Configured correctly % of installs", "Task completed % of installs", "Installed instead"]);
+    rows.push(["Builds", "Installed %", "Considered, not installed %", "Configured correctly % of installs", "Task completed % of installs", "Installed instead"]);
     rows.push([
       builds.builds,
       builds.brand_installed_pct,
+      builds.brand_considered_not_installed_pct ?? "",
       builds.brand_configured_correctly_pct ?? "",
       builds.brand_task_completed_pct ?? "not measured",
       builds.installed_instead.map((v) => `${v.name} (${v.builds})`).join(", "),
