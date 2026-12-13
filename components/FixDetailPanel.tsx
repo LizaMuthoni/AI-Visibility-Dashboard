@@ -16,6 +16,7 @@ import { CHANGE_STATE_LABELS, ROUTE_LABELS } from "@/lib/fixWorkflow";
 import { getAgentInfo } from "@/lib/agents";
 import { draftCanBeDeleted } from "@/lib/fixCleanup";
 import { costNotice } from "@/lib/costEstimates";
+import { checkAgentReady, draftKind, type AgentReadyNote } from "@/lib/agentReadyFormat";
 import { useConnectionState } from "./useConnectionState";
 
 const STATUS_OPTIONS: { value: FixRow["status"]; label: string }[] = [
@@ -163,6 +164,7 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, readO
   const [viewing, setViewing] = useState<StoredDraft | null>(null);
   const [approvalPolicy, setApprovalPolicy] = useState<{ canApprove: boolean; reason: string | null } | null>(null);
   const [draftContext, setDraftContext] = useState<string[] | null>(null);
+  const [formatNotes, setFormatNotes] = useState<AgentReadyNote[] | null>(null);
   const [approving, setApproving] = useState(false);
   const conn = useConnectionState(category, !readOnly);
   const [showPaste, setShowPaste] = useState(false);
@@ -366,6 +368,7 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, readO
           action: fix.action,
           why: fix.why,
           sources: fix.model_urls,
+          surfaceTag: fix.surface_tag,
         }),
       });
       const json = await res.json();
@@ -377,6 +380,7 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, readO
         if (json.stored) setDraftHistory((prev) => [json.stored, ...prev]);
         setViewing(null);
         setDraftContext(json.contextApplied ?? []);
+        setFormatNotes(json.formatNotes ?? []);
         setChangeState("draft_returned");
         // The server records the route and draft_returned state itself.
       }
@@ -495,6 +499,7 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, readO
           title: fix.title,
           action: fix.action,
           why: fix.why,
+          surfaceTag: fix.surface_tag,
           previousDraft: draft,
           feedback: revisionFeedback,
         }),
@@ -508,6 +513,7 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, readO
         if (json.stored) setDraftHistory((prev) => [json.stored, ...prev]);
         setViewing(null);
         setDraftContext(json.contextApplied ?? []);
+        setFormatNotes(json.formatNotes ?? []);
         setShowRevisionBox(false);
         setRevisionFeedback("");
         setDraftPushed(false);
@@ -539,6 +545,7 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, readO
         setDraftHistory((prev) => [json.stored, ...prev]);
         setViewing(null);
         setDraftContext(null);
+        setFormatNotes(checkAgentReady(json.stored.body, draftKind({ surfaceTag: fix.surface_tag, title: fix.title, action: fix.action })));
         setChangeState((c) => (c === "none" ? "draft_returned" : c));
         setPasteText("");
         setShowPaste(false);
@@ -855,6 +862,22 @@ export default function FixDetailPanel({ fix, brand, category, chart, tab, readO
                     ? `Drafted using your saved ${draftContext.join(", ")}.`
                     : "No saved tone or publishing constraints were applied - add them under Preferences in the Context Manager."}
                 </p>
+              )}
+              {formatNotes && !viewing && (
+                <div className="mt-1 text-[11px] text-muted" title="Checks from Tom's research on how coding agents read pages (JA-14)">
+                  {formatNotes.length === 0 ? (
+                    <p>Agent-ready check: nothing flagged.</p>
+                  ) : (
+                    <>
+                      <p className="font-medium text-ink">Agent-ready check</p>
+                      <ul className="mt-0.5 list-disc space-y-0.5 pl-4">
+                        {formatNotes.map((n) => (
+                          <li key={n.id}>{n.message}</li>
+                        ))}
+                      </ul>
+                    </>
+                  )}
+                </div>
               )}
 
               {viewing ? (

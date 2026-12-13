@@ -31,6 +31,7 @@ export async function POST(req: NextRequest) {
   const action = typeof body?.action === "string" ? body.action.trim() : "";
   const why = typeof body?.why === "string" ? body.why.trim() : "";
   const sources = Array.isArray(body?.sources) ? body.sources : [];
+  const surfaceTag = typeof body?.surfaceTag === "string" ? body.surfaceTag : null;
   const previousDraft = typeof body?.previousDraft === "string" ? body.previousDraft.trim() : "";
   const feedback = typeof body?.feedback === "string" ? body.feedback.trim() : "";
 
@@ -39,20 +40,21 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const { draft, stored, contextApplied } = await generateFixDraft({
+    const { draft, stored, contextApplied, formatNotes } = await generateFixDraft({
       category,
       brand,
       title,
       action,
       why,
       sources,
+      surfaceTag,
       previousDraft: previousDraft || undefined,
       feedback: feedback || undefined,
       route: "agent",
       createdBy,
       notifyClient: byTeam,
     });
-    return NextResponse.json({ ok: true, draft, stored, contextApplied });
+    return NextResponse.json({ ok: true, draft, stored, contextApplied, formatNotes });
   } catch (err) {
     return NextResponse.json({ ok: false, error: err instanceof Error ? err.message : String(err) }, { status: 500 });
   }

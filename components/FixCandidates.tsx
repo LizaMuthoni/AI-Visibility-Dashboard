@@ -10,6 +10,7 @@ const TYPE_LABELS: Record<CandidateType, string> = {
   missing_from_vertical: "Missing from a vertical",
   named_not_picked: "Considered",
   setup_failed: "Setup fails",
+  profile_gap: "Loses on a tech stack",
 };
 
 const CONFIDENCE_STYLES: Record<Confidence, string> = {
@@ -91,7 +92,7 @@ export default function FixCandidates({ data, category }: { data: Candidates | n
   const fresh = data.candidates.filter((c) => !c.covered_by_fix).length;
 
   return (
-    <div className="mt-6">
+    <div id="fix-candidates" className="mt-6 scroll-mt-4">
       <Collapsible
         title="Suggested from sessions"
         defaultOpen

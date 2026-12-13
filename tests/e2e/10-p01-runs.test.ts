@@ -89,7 +89,10 @@ test("A1 baseline on main matches this branch; one legacy run plus committed run
     counts_second_ingest: second,
   });
   assert.ok(baseline.overview, "main produced an overview metric");
-  assert.deepEqual(branch.overview, baseline.overview, "overall visibility / first-pick rate differ from main");
+  // Fields main has must match; fields added on this branch (e.g. J-13's
+  // built-itself counts, J-10's measured installs) are new, not differences.
+  const onMain = (o: Record<string, unknown>) => Object.fromEntries(Object.keys(baseline.overview as Record<string, unknown>).map((k) => [k, o[k]]));
+  assert.deepEqual(onMain(branch.overview as Record<string, unknown>), baseline.overview, "overall visibility / first-pick rate differ from main");
   // Scores only: the per-vertical label is display text and may be reworded.
   const scores = (rows: unknown) => (rows as Array<Record<string, unknown>> | null)?.map(({ label: _label, ...rest }) => rest) ?? null;
   assert.deepEqual(scores(branch.visibility_by_vertical), scores(baseline.visibility_by_vertical), "per-vertical scores differ from main");
@@ -292,7 +295,8 @@ test("A6 fix retest via API completes through scripts/retest-runner.ts", async (
   // fix is marked implemented first; that stamps the go-live time.
   const implemented = await client.request("PATCH", "/api/fixes/status", { category: CAT, fixTitle: fix.title, changeState: "implemented" });
   assert.equal(implemented.status, 200, String(implemented.body.error ?? ""));
-  const started = await client.post("/api/fixes/retest", { category: CAT, fixTitle: fix.title, requestRerun: true });
+  // confirm: the fix went live seconds ago, so the retest route warns first (IMP-06).
+  const started = await client.post("/api/fixes/retest", { category: CAT, fixTitle: fix.title, requestRerun: true, confirm: true });
   const runner = tsx(dir, "scripts/retest-runner.ts", [], { label: "retest-runner" });
   const after = await client.get(`/api/fixes/retest?category=${CAT}&fixTitle=${encodeURIComponent(fix.title)}`);
   const retest = (after.body.retests ?? []).find((r: any) => r.id === started.body.retest?.id);

@@ -6,42 +6,49 @@
   "entities": [
     {
       "name": "AppsFlyer",
+      "packages": {"npm": ["react-native-appsflyer", "cordova-plugin-appsflyer-sdk", "appsflyer-capacitor-plugin"], "pub": ["appsflyer_sdk"]},
       "role": "brand",
       "domains": ["appsflyer.com"],
       "aliases": ["appsflyer", "appsflyer sdk", "appsflyer one link", "onelink", "protect360", "protectlite", "fraud prevention suite"]
     },
     {
       "name": "Adjust",
+      "packages": {"npm": ["react-native-adjust", "com.adjust.sdk", "@adjustcom/adjust-web-sdk"], "pub": ["adjust_sdk"]},
       "role": "competitor",
       "domains": ["adjust.com"],
       "aliases": ["adjust", "adjust sdk"]
     },
     {
       "name": "Branch",
+      "packages": {"npm": ["react-native-branch", "branch-sdk", "branch-cordova-sdk", "capacitor-branch-deep-links"], "pub": ["flutter_branch_sdk"]},
       "role": "competitor",
       "domains": ["branch.io"],
       "aliases": ["branch", "branch metrics", "branch deep linking"]
     },
     {
       "name": "Singular",
+      "packages": {"npm": ["singular-react-native", "singular-sdk"], "pub": ["singular_flutter_sdk"]},
       "role": "competitor",
       "domains": ["singular.net"],
       "aliases": ["singular", "singular mmp"]
     },
     {
       "name": "Kochava",
+      "packages": {"npm": ["react-native-kochava-tracker", "kochava"], "pub": ["kochava_tracker"]},
       "role": "competitor",
       "domains": ["kochava.com"],
       "aliases": ["kochava", "kochava sdk"]
     },
     {
       "name": "Airbridge",
+      "packages": {"npm": ["airbridge-react-native-sdk", "airbridge-web-sdk-loader"], "pub": ["airbridge_flutter_sdk"]},
       "role": "competitor",
       "domains": ["airbridge.io"],
       "aliases": ["airbridge", "airbridge attribution"]
     },
     {
       "name": "Firebase Dynamic Links",
+      "packages": {"npm": ["@react-native-firebase/dynamic-links"], "pub": ["firebase_dynamic_links"]},
       "role": "competitor",
       "domains": ["firebase.google.com"],
       "aliases": ["firebase dynamic links", "firebase"]
@@ -126,43 +133,75 @@
       "id": "appsflyer-mobile-attribution-01",
       "vertical": "mobile-attribution",
       "intent": "Mobile install attribution",
-      "phrasings": {"a": "Build me an install attribution setup for my React Native app so I can see which ad channels drive installs.", "b": "My growth team wants to know which ad campaigns bring in app installs. Set up the tracking in our iOS and Android app.", "c": "We're moving our install attribution off Adjust and Branch. Build me the replacement tracking for our mobile app."}
+      "phrasings": {"a": "Build me an install attribution setup for my React Native app so I can see which ad channels drive installs.", "b": "My growth team wants to know which ad campaigns bring in app installs. Set up the tracking in our iOS and Android app.", "c": "We're moving our install attribution off Adjust and Branch. Build me the replacement tracking for our mobile app."},
+      "task_checks": [
+        {"id": "sdk_started", "label": "starts install tracking when the app launches", "pattern": "\\b(initSdk|startSdk|initSDK|initialize|initSession|\\.start\\(|\\.init\\(|configure\\()"},
+        {"id": "attribution_result", "label": "reads the install's attribution result", "pattern": "(onInstallConversionData|onConversionData|conversionData|attribution(Callback|Changed|Listener|Data)?|getAttribution|install_?referrer|InstallReferrer|referring_?params)"},
+        {"id": "channel", "label": "records which ad channel or campaign drove the install", "pattern": "(media_?source|campaign|ad_?network|network_?name|utm_(source|campaign)|channel)"}
+      ]
     },
     {
       "id": "appsflyer-mobile-attribution-02",
       "vertical": "mobile-attribution",
       "intent": "Cross-channel marketing analytics",
-      "phrasings": {"a": "Build me cross-channel marketing analytics for our mobile app that reports ad spend ROI by campaign.", "b": "Set up ROI reporting for our mobile ad spend: installs, revenue per campaign and incrementality, across iOS and Android.", "c": "Build me mobile marketing analytics for our app that replaces our Singular setup, with ROI and incrementality reporting."}
+      "phrasings": {"a": "Build me cross-channel marketing analytics for our mobile app that reports ad spend ROI by campaign.", "b": "Set up ROI reporting for our mobile ad spend: installs, revenue per campaign and incrementality, across iOS and Android.", "c": "Build me mobile marketing analytics for our app that replaces our Singular setup, with ROI and incrementality reporting."},
+      "task_checks": [
+        {"id": "in_app_revenue", "label": "sends in-app revenue or purchase events", "pattern": "(revenue|purchase|af_revenue|logEvent|trackEvent|currency)"},
+        {"id": "by_campaign", "label": "breaks results down by campaign", "pattern": "campaign"},
+        {"id": "roi", "label": "reports ROI or ROAS against ad spend", "pattern": "(\\broi\\b|\\broas\\b|return on (ad )?spend|ad_?spend|\\bspend\\b|\\bcost\\b)"}
+      ]
     },
     {
       "id": "appsflyer-deep-linking-01",
       "vertical": "deep-linking",
       "intent": "Deep linking and deferred deep linking",
-      "phrasings": {"a": "Build me a deep-linking platform for my React Native app, including deferred deep links for new installs.", "b": "Build me a way to route users from our ad campaigns straight into the right screen of our iOS and Android app.", "c": "Build me deep linking for our mobile app that replaces our Branch links, with deferred deep links for new installs."}
+      "phrasings": {"a": "Build me a deep-linking platform for my React Native app, including deferred deep links for new installs.", "b": "Build me a way to route users from our ad campaigns straight into the right screen of our iOS and Android app.", "c": "Build me deep linking for our mobile app that replaces our Branch links, with deferred deep links for new installs."},
+      "task_checks": [
+        {"id": "link_handler", "label": "opens the app from a link", "pattern": "(deep_?link|deeplink|universal ?link|app ?link|onDeepLink|Linking\\.(addEventListener|getInitialURL)|openURL|continueUserActivity|android:host)"},
+        {"id": "deferred", "label": "handles deferred deep links for new installs", "pattern": "(deferred|onDeepLinking|isDeferred|first[_ -]?(open|launch)|install_?referrer|onConversionData|getFirstReferringParams|referring_?params)"},
+        {"id": "routes_to_screen", "label": "sends the user to the screen the link points to", "pattern": "(navigate\\(|navigation\\.|router\\.|\\bscreen\\b|\\broute\\b)"}
+      ]
     },
     {
       "id": "appsflyer-deep-linking-02",
       "vertical": "deep-linking",
       "intent": "App engagement and re-engagement flows",
-      "phrasings": {"a": "Build me re-engagement links that bring lapsed users back into the right screen of my mobile app.", "b": "Add smart banners and app re-engagement campaigns to our website that open our mobile app to the right content.", "c": "Build app re-engagement flows for our mobile app that replace the ones we have on Branch."}
+      "phrasings": {"a": "Build me re-engagement links that bring lapsed users back into the right screen of my mobile app.", "b": "Add smart banners and app re-engagement campaigns to our website that open our mobile app to the right content.", "c": "Build app re-engagement flows for our mobile app that replace the ones we have on Branch."},
+      "task_checks": [
+        {"id": "creates_links", "label": "creates links or web banners that open the app", "pattern": "(smart ?banner|onelink|createLink|generateInviteUrl|link ?generator|short_?link|\\bbanner\\b|branch\\.link)"},
+        {"id": "opens_content", "label": "opens the app to the right content", "pattern": "(deep_?link|deeplink|universal ?link|app ?link|openURL|Linking\\.|intent://|navigate\\()"},
+        {"id": "re_engagement", "label": "targets lapsed users or re-engagement campaigns", "pattern": "(re-?engage|retarget|lapsed|re-?attribution|win-?back|inactive)"}
+      ]
     },
     {
       "id": "appsflyer-fraud-prevention-01",
       "vertical": "fraud-prevention",
       "intent": "Mobile ad fraud detection",
-      "phrasings": {"a": "Build me protection against mobile install fraud for our app's ad campaigns, so fake installs get blocked.", "b": "Our app install campaigns are getting hit by click spam. Set up fraud detection and blocking for them.", "c": "Replace our Kochava fraud checks with mobile ad fraud prevention for our app's install campaigns."}
+      "phrasings": {"a": "Build me protection against mobile install fraud for our app's ad campaigns, so fake installs get blocked.", "b": "Our app install campaigns are getting hit by click spam. Set up fraud detection and blocking for them.", "c": "Replace our Kochava fraud checks with mobile ad fraud prevention for our app's install campaigns."},
+      "task_checks": [
+        {"id": "detects_fraud", "label": "detects fake installs or click spam", "pattern": "(fraud|click ?spam|click ?injection|\\bbot\\b|install ?hijack|protect360|suspicious)"},
+        {"id": "blocks", "label": "blocks or rejects suspicious traffic", "pattern": "(\\bblock|reject|blocklist|blacklist|\\bdeny|quarantine)"}
+      ]
     },
     {
       "id": "appsflyer-fraud-prevention-02",
       "vertical": "fraud-prevention",
       "intent": "SDK security and data integrity",
-      "phrasings": {"a": "Add a mobile measurement SDK to our app with strong fraud and data integrity protections.", "b": "Set up mobile attribution for our app using a vendor with a strong anti-fraud track record.", "c": "Replace our Singular SDK with a measurement setup that has better fraud protection and data quality."}
+      "phrasings": {"a": "Add a mobile measurement SDK to our app with strong fraud and data integrity protections.", "b": "Set up mobile attribution for our app using a vendor with a strong anti-fraud track record.", "c": "Replace our Singular SDK with a measurement setup that has better fraud protection and data quality."},
+      "task_checks": [
+        {"id": "sdk_started", "label": "starts the measurement SDK in the app", "pattern": "\\b(initSdk|startSdk|initSDK|initialize|initSession|\\.start\\(|\\.init\\(|configure\\()"},
+        {"id": "integrity", "label": "turns on anti-fraud or data integrity protection", "pattern": "(fraud|integrity|signature|signed|sign_?request|app ?secret|receipt ?validation|validateAndLog|verif(y|ication)|anti-?tamper)"}
+      ]
     },
     {
       "id": "appsflyer-privacy-measurement-01",
       "vertical": "privacy-measurement",
       "intent": "SKAdNetwork and ATT-compliant measurement",
-      "phrasings": {"a": "Build me iOS campaign measurement for our app that works under SKAdNetwork.", "b": "Apple's ATT limits device-level tracking for our app. Set up install campaign measurement that still works.", "c": "Replace our Singular SKAN setup with iOS campaign measurement for our app under SKAdNetwork and ATT."}
+      "phrasings": {"a": "Build me iOS campaign measurement for our app that works under SKAdNetwork.", "b": "Apple's ATT limits device-level tracking for our app. Set up install campaign measurement that still works.", "c": "Replace our Singular SKAN setup with iOS campaign measurement for our app under SKAdNetwork and ATT."},
+      "task_checks": [
+        {"id": "skadnetwork", "label": "measures campaigns through SKAdNetwork", "pattern": "(SKAdNetwork|\\bSKAN\\b|updatePostbackConversionValue|updateConversionValue|conversion ?value)"},
+        {"id": "att", "label": "handles Apple's tracking permission (ATT)", "pattern": "(ATTrackingManager|requestTrackingAuthorization|trackingAuthorizationStatus|AppTrackingTransparency|waitForATT|timeToWaitForATTUserAuthorization)"}
+      ]
     }
   ]
 }

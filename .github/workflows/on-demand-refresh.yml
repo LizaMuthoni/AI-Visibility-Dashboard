@@ -38,7 +38,6 @@ jobs:
       - name: Run OpenRouter agents
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
-          BRAVE_SEARCH_API_KEY: ${{ secrets.BRAVE_SEARCH_API_KEY }}
           CATEGORY: ${{ github.event.client_payload.category }}
           REPEATS: ${{ github.event.client_payload.repeats || '1' }}
           TASK_SET: ${{ github.event.client_payload.task_set || '' }}
@@ -50,7 +49,7 @@ jobs:
             ARGS=(--category "$CATEGORY" --agent "$agent" --repeats "$REPEATS" --concurrency 4)
             if [[ -n "$TASK_SET" ]]; then ARGS+=(--task-set "$TASK_SET"); fi
             if [[ -n "$CONTROL_SET" ]]; then ARGS+=(--control-set "$CONTROL_SET"); fi
-            npx tsx runner/run-openai.ts "${ARGS[@]}" || echo "agent $agent run failed, continuing"
+            npx tsx runner/run-openai.ts "${ARGS[@]}" || { echo "agent $agent run failed, continuing"; echo "$agent" >> "$RUNNER_TEMP/failed-agents.txt"; }
           done
 
       - name: Transform (ingest + aggregate + Supabase sync)
@@ -59,6 +58,16 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           CATEGORY: ${{ github.event.client_payload.category }}
         run: npm run transform -- --category "$CATEGORY"
+
+      # Failed models don't stop the others; this marks the run failed afterwards,
+      # which also sends the team email below.
+      - name: Fail if any model run failed
+        run: |
+          if [[ -s "$RUNNER_TEMP/failed-agents.txt" ]]; then
+            echo "Model runs that wrote no sessions:"
+            cat "$RUNNER_TEMP/failed-agents.txt"
+            exit 1
+          fi
 
       - name: Tell the team the refresh failed (D-02)
         if: failure()

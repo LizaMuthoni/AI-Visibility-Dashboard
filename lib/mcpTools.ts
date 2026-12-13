@@ -6,7 +6,7 @@
 // RAG prompt. Fix drafting is the exception: it shares lib/fixDraft.ts with
 // the dashboard so tone/publishing constraints and draft storage can't drift.
 import { considered } from "./outcomes";
-import { visibilityOverviewOutput, competitorOutput } from "./mcpOutput";
+import { visibilityOverviewOutput, competitorOutput, realBuildsLine } from "./mcpOutput";
 import { getCategory, getEntities, getSessionsForContext, getFixes, type FixRow, type ContextSession } from "@/lib/queries";
 import { getOverview, getAgents, getVisibility, getSources } from "@/lib/metrics";
 import { getTextLlmForCategory } from "@/lib/llm";
@@ -294,7 +294,7 @@ async function answerWithRag(category: string, question: string): Promise<string
     `Tracked vendors: ${entities.map((e) => `${e.name}${e.role === "brand" ? " (your brand)" : ""}`).join(", ")}`,
     "",
     overview
-      ? `Overview: brand installed ${Math.round(overview.brand_first_pct * 100)}%, brand considered ${Math.round(considered(overview.brand_seen_pct, overview.brand_first_pct) * 100)}%, ${overview.n_sessions} sessions across ${overview.n_questions} developer prompts, ${overview.n_sites_read} distinct sites read.`
+      ? `Overview: brand installed ${Math.round(overview.brand_first_pct * 100)}%, brand considered ${Math.round(considered(overview.brand_seen_pct, overview.brand_first_pct) * 100)}%, ${overview.n_sessions} sessions across ${overview.n_questions} developer prompts, ${overview.n_sites_read} distinct sites read.${realBuildsLine(overview.measured_installs)}`
       : "",
     agentBreakdown.length > 0 ? `Agents: ${agentBreakdown.map((a) => `${a.agent}: ${a.count} sessions`).join(", ")}` : "",
     visibility.length > 0
@@ -416,18 +416,19 @@ export async function callMcpTool(category: string, name: string, args: Record<s
         if (!fix) return errorResult("No fix found - pass fixId (or fixTitle)");
         const categoryRow = await getCategory(category);
         const feedback = typeof args.feedback === "string" ? args.feedback : "";
-        const { draft } = await generateFixDraft({
+        const { draft, formatNotes } = await generateFixDraft({
           category,
           brand: categoryRow?.brand ?? category,
           title: fix.title,
           action: fix.action,
           why: fix.why ?? undefined,
           sources: fix.model_urls,
+          surfaceTag: fix.surface_tag,
           feedback: feedback || undefined,
           route: "agent",
           createdBy: "connected assistant",
         });
-        return textResult(draft);
+        return textResult(formatNotes.length > 0 ? `${draft}\n\n---\nAgent-ready check:\n${formatNotes.map((n) => `- ${n.message}`).join("\n")}` : draft);
       }
 
       case "get_fix_handoff": {

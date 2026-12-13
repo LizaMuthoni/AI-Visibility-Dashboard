@@ -15,6 +15,7 @@ import { AGENT_REGISTRY, CODING_AGENT_REGISTRY, getAgentInfo, type AgentTier } f
 import { pct, truncate } from "@/lib/format";
 import { computeModelResults, MIN_MODEL_SESSIONS, UNKNOWN_MODEL } from "@/lib/agentModels";
 import { getSession, resolveAllowedAgents } from "@/lib/auth/session";
+import { featuresFor } from "@/lib/clientFeaturesServer";
 
 const TIER_COPY: Record<AgentTier, { title: string; path: string; noun: string; note: string; emptyAccess: string }> = {
   "coding-agent": {
@@ -33,6 +34,28 @@ const TIER_COPY: Record<AgentTier, { title: string; path: string; noun: string; 
   },
 };
 
+/** JA-05: the AgentSq Plugin and Sandbox live inside Coding agents in the client menu. */
+function CodingAgentTools({ category, sandbox }: { category: string; sandbox: boolean }) {
+  const tools = [
+    { href: "/agentsq-plugin", label: "AgentSq Plugin", text: "bring these results and fixes into your own Claude or ChatGPT" },
+    ...(sandbox ? [{ href: "/agentsq-sandbox", label: "AgentSq Sandbox", text: "run a study prompt in your own LLM and compare" }] : []),
+  ];
+  return (
+    <p className="mb-4 text-xs text-muted">
+      Also in Coding agents:{" "}
+      {tools.map((t, i) => (
+        <span key={t.href}>
+          {i > 0 && " · "}
+          <Link href={`${t.href}?category=${category}`} className="font-medium text-accent hover:underline">
+            {t.label}
+          </Link>{" "}
+          ({t.text})
+        </span>
+      ))}
+    </p>
+  );
+}
+
 export default async function AgentTierPage({
   tier,
   searchParams,
@@ -45,6 +68,8 @@ export default async function AgentTierPage({
   const registry = tier === "coding-agent" ? CODING_AGENT_REGISTRY : AGENT_REGISTRY;
 
   const session = await getSession();
+  const features = await featuresFor(session);
+  const tools = tier === "coding-agent" ? <CodingAgentTools category={category} sandbox={features.sandbox} /> : null;
   const allowedIds = new Set(session ? resolveAllowedAgents(session) : registry.map((a) => a.id));
   const allCounts = await getAgents(category);
   const legacyIds =
@@ -59,6 +84,7 @@ export default async function AgentTierPage({
     return (
       <div className="p-8">
         <PageHeader title={copy.title} meta={`No ${copy.noun}s have been assigned to this account yet.`} />
+        {tools}
         <EmptyState title={`No ${copy.noun} access yet`} message={copy.emptyAccess} />
       </div>
     );
@@ -104,6 +130,7 @@ export default async function AgentTierPage({
         right={<RequestAgentsButton category={category} />}
       />
       <p className="-mt-3 mb-4 text-xs text-muted">{copy.note}</p>
+      {tools}
 
       <div className="mb-4 flex flex-wrap gap-2">
         {visibleAgents.map((a) => {

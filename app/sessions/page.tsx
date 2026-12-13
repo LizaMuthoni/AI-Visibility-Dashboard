@@ -13,6 +13,7 @@ import { getSession } from "@/lib/auth/session";
 import RunsCompare from "@/components/RunsCompare";
 import { getAgentInfo, getRunnerLabel } from "@/lib/agents";
 import { truncate, pct } from "@/lib/format";
+import { BUILT_ITSELF_LABEL } from "@/lib/builtItself";
 import { currentGroup } from "@/lib/agentGroupServer";
 
 export default async function SessionsPage({
@@ -111,7 +112,12 @@ export default async function SessionsPage({
                     {getRunnerLabel(s.runner)}
                   </span>
                 </TD>
-                <TD className="text-xs font-medium text-ink">{s.winner ?? "-"}</TD>
+                <TD className="text-xs font-medium text-ink">
+                  {s.winner ?? "-"}
+                  {s.built_itself && (
+                    <span className="mt-0.5 block w-fit rounded-full bg-warning-soft px-1.5 py-px text-[10px] font-medium text-warning-ink">{BUILT_ITSELF_LABEL}</span>
+                  )}
+                </TD>
                 <TD>
                   <RankBadge position={s.brand_position} />
                 </TD>

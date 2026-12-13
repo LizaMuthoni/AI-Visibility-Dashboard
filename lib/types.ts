@@ -49,9 +49,11 @@ export interface SessionSource {
   cited_in_answer?: boolean;
   /** Why the search or page could not be read; the agent saw an error note instead. */
   fetch_error?: string;
+  /** For a fetch: the media type the server sent (e.g. text/markdown), where the runner records it. */
+  content_type?: string;
 }
 
-export type RunnerName = "agent-sdk" | "openai-sdk" | "codex-cli" | "gemini-cli" | "cursor" | "cowork-subagent" | "synthetic-demo";
+export type RunnerName = "agent-sdk" | "openai-sdk" | "codex-cli" | "gemini-cli" | "cursor" | "cowork-subagent" | "synthetic-demo" | "sandbox";
 
 export interface SessionRunConfig {
   agent: AgentName;
@@ -117,6 +119,27 @@ export interface KordiSession {
   task_completed_evidence?: string | null;
   /** Stack profile id (lib/stackProfiles.ts) the session ran under; absent = no profile, the baseline. */
   stack_profile?: string | null;
+  /** What the agent did in the install sandbox (J-09, runner "sandbox" only). */
+  install_trace?: InstallTrace;
+}
+
+/** The record of a sandbox session (runner/run-install.ts, lib/installCheck.ts). */
+export interface InstallTrace {
+  /** Every shell command the agent ran, in order, with its exit code. */
+  commands: { command: string; exit_code: number; ms: number }[];
+  /** Commands that failed, with the end of their output: the errors the agent hit. */
+  errors: { command: string; output: string }[];
+  /** Packages added, tracked or not ("name" for npm, "name (PyPI)" for Python). */
+  added: string[];
+  /** Added to the environment but not saved to a manifest. */
+  unsaved: string[];
+  /** The installed vendor's packages. */
+  vendor_packages: string[];
+  built_itself: boolean;
+  /** The build, typecheck or compile run after the agent finished. */
+  check: { command: string; ok: boolean; output: string } | null;
+  duration_ms: number;
+  timed_out: boolean;
 }
 
 export const REQUIRED_SESSION_KEYS: (keyof KordiSession)[] = [
@@ -169,6 +192,18 @@ export interface CategoryQuestion {
   phrasing_b?: string;
   phrasing_c?: string;
   phrasings?: { a?: string; b?: string; c?: string };
+  /** J-09: what a finished build must contain, checked in sandbox sessions. */
+  task_checks?: TaskCheck[];
+}
+
+/** One part of a prompt's task, found in the project's code by a
+ *  case-insensitive pattern. Patterns name the capability, not a vendor, so
+ *  any product (or the agent's own code) can pass. */
+export interface TaskCheck {
+  id: string;
+  /** What the check looks for, in plain words. */
+  label: string;
+  pattern: string;
 }
 
 export type DomainTagName = "yours" | "rival" | "unclassified" | string;

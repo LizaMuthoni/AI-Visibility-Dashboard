@@ -14,14 +14,17 @@ import { fixPlacement, type FixPlacement } from "./fixPlacement";
 import type { FixEvidence, FixConfidence } from "./fixEvidence";
 import { deriveFixId } from "./fixId";
 import { getAgentTier, type AgentTier } from "./agents";
+import { builtItself } from "./builtItself";
+import { isSandboxSession, SANDBOX_RUNNER } from "./measuredInstalls";
 import { getRegistryCoverage } from "./metrics";
 import { computePlatformActions, type Owner, type PlatformAction } from "./platformActions";
 import { TAG_LABELS } from "@/components/TagChip";
 
-/** Session ids of a category belonging to one agent group (coding agents / AI models). */
+/** Answer session ids of a category belonging to one agent group (coding
+ *  agents / AI models). Sandbox builds are left out (J-10). */
 async function sessionIdsInGroup(category: string, group: AgentTier): Promise<Set<string>> {
   const rows = await fetchAllRows<{ session_id: string; agent: string }>((from, to) =>
-    supabase.from("sessions").select("session_id, agent").eq("category", category).range(from, to)
+    supabase.from("sessions").select("session_id, agent").eq("category", category).neq("runner", SANDBOX_RUNNER).range(from, to)
   );
   return new Set(rows.filter((r) => getAgentTier(r.agent) === group).map((r) => r.session_id));
 }
@@ -107,6 +110,13 @@ export async function getBrandEntityId(category: string): Promise<string | null>
     .maybeSingle();
   if (error) throw new Error(`Failed to load brand entity for ${category}: ${error.message}`);
   return data?.id ?? null;
+}
+
+/** The category's do-it-yourself options (entities with role "diy"), for "built it itself" (J-13). */
+export async function getDiyEntityIds(category: string): Promise<Set<string>> {
+  const { data, error } = await supabase.from("entities").select("id").eq("category", category).eq("role", "diy");
+  if (error) throw new Error(`Failed to load do-it-yourself entities for ${category}: ${error.message}`);
+  return new Set((data ?? []).map((e: { id: string }) => e.id));
 }
 
 export interface VerticalRow {
@@ -210,6 +220,8 @@ export interface SessionListRow {
   winner_entity_id: string | null;
   /** The agent chose the brand as the product to install. */
   brand_installed: boolean;
+  /** J-13: the agent built it itself instead of installing a product (lib/builtItself.ts). */
+  built_itself: boolean;
   brand_position: number | null;
   n_sources: number;
 }
@@ -316,7 +328,7 @@ export async function getSessionsList(
   toDate?: string,
   group?: AgentTier
 ): Promise<SessionListRow[]> {
-  const brandEntityId = await getBrandEntityId(category);
+  const [brandEntityId, diyEntityIds] = await Promise.all([getBrandEntityId(category), getDiyEntityIds(category)]);
 
   let q = supabase
     .from("sessions")
@@ -398,6 +410,7 @@ export async function getSessionsList(
       winner: winnerMention ? winnerMention.raw_name : null,
       winner_entity_id: winnerMention?.entity_id ?? null,
       brand_installed: !!brandEntityId && winnerMention?.entity_id === brandEntityId,
+      built_itself: builtItself(winnerMention ? { name: winnerMention.raw_name, entity_id: winnerMention.entity_id } : null, diyEntityIds),
       brand_position: brandMention ? brandMention.position : null,
       n_sources: sourceCountMap.get(s.session_id) ?? 0,
     };
@@ -643,23 +656,21 @@ export async function getEntityWinDomains(category: string, entityId: string, gr
  *    product the agent's plan chooses to install.
  *  - installedWithCommand: installed sessions whose answer also includes a
  *    concrete install snippet for the brand.
- *  - installed / taskCompleted: need an agent that executes the plan. Studies
- *    run in plan mode, so these are null ("not measurable") for every session. */
+ * Answer sessions only: what sandbox builds actually installed is the
+ * overview's measured_installs (J-10). */
 export interface BrandOutcomeMetrics {
   sessions: number;
   installed: number;
   installedWithCommand: number;
-  installedMeasured: number;
-  taskCompletedMeasured: number;
 }
 
 export async function getBrandOutcomeMetrics(category: string, group?: AgentTier): Promise<BrandOutcomeMetrics | null> {
   const brandId = await getBrandEntityId(category);
   if (!brandId) return null;
-  const allSessions = await fetchAllRows<{ session_id: string; agent: string }>((from, to) =>
-    supabase.from("sessions").select("session_id, agent").eq("category", category).range(from, to)
+  const allSessions = await fetchAllRows<{ session_id: string; agent: string; runner: string }>((from, to) =>
+    supabase.from("sessions").select("session_id, agent, runner").eq("category", category).range(from, to)
   );
-  const sessions = allSessions.filter((s) => !group || getAgentTier(s.agent) === group);
+  const sessions = allSessions.filter((s) => (!group || getAgentTier(s.agent) === group) && !isSandboxSession(s));
   if (sessions.length === 0) return null;
   const ids = new Set(sessions.map((s) => s.session_id));
   const mentions = await fetchAllRows<{ session_id: string; position: number; framing: string; install_snippet: string | null }>(
@@ -678,7 +689,7 @@ export async function getBrandOutcomeMetrics(category: string, group?: AgentTier
     if (m.install_snippet && m.install_snippet.trim()) ready.add(m.session_id);
   }
   const installedWithCommand = [...first].filter((id) => ready.has(id)).length;
-  return { sessions: ids.size, installed: first.size, installedWithCommand, installedMeasured: 0, taskCompletedMeasured: 0 };
+  return { sessions: ids.size, installed: first.size, installedWithCommand };
 }
 
 export async function getEntityInstallSnippets(category: string, entityId: string, group?: AgentTier): Promise<string[]> {
@@ -957,7 +968,7 @@ export async function getPagesFiltered(
     buildDomainTagResolver(category),
   ]);
 
-  let sessionsQuery = supabase.from("sessions").select("session_id, agent").eq("category", category);
+  let sessionsQuery = supabase.from("sessions").select("session_id, agent").eq("category", category).neq("runner", SANDBOX_RUNNER);
   if (opts.vertical) sessionsQuery = sessionsQuery.eq("vertical", opts.vertical);
   const categorySessions = (
     await fetchAllRows<{ session_id: string; agent: string }>((from, to) => sessionsQuery.range(from, to))
@@ -1041,7 +1052,7 @@ export async function getPlatformActions(category: string, group?: AgentTier, li
 
   const categorySessions = (
     await fetchAllRows<{ session_id: string; agent: string }>((from, to) =>
-      supabase.from("sessions").select("session_id, agent").eq("category", category).range(from, to)
+      supabase.from("sessions").select("session_id, agent").eq("category", category).neq("runner", SANDBOX_RUNNER).range(from, to)
     )
   ).filter((s) => !group || getAgentTier(s.agent) === group);
   const sessionIds = categorySessions.map((s) => s.session_id);

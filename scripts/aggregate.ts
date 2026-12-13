@@ -21,6 +21,10 @@ import { CODING_AGENT_REGISTRY, getAgentTier, type AgentTier } from "../lib/agen
 import { groupCachePrefix } from "../lib/agentGroup";
 import { computeStackProfileMetrics, type ProfileEntity, type ProfileSessionInput } from "../lib/profileMetrics";
 import { activeProfiles } from "../lib/stackProfiles";
+import { builtItself } from "../lib/builtItself";
+import { mergeProfileGaps, profileGapCandidates } from "../lib/profileGaps";
+import type { FixCandidates } from "../lib/opportunities";
+import { computeMeasuredInstalls, isSandboxSession, type MeasuredSession } from "../lib/measuredInstalls";
 import { sessionContext, validateSession } from "../lib/sessionValidation";
 import type { CategoryConfig, KordiSession } from "../lib/types";
 
@@ -201,8 +205,8 @@ async function aggregateStackProfiles(slug: string) {
     stack_profile: profile,
   });
 
-  const baseline = (db.prepare(`SELECT agent, raw_json FROM sessions WHERE category = ?`).all(slug) as { agent: string; raw_json: string }[])
-    .filter((row) => getAgentTier(row.agent) === "coding-agent")
+  const baseline = (db.prepare(`SELECT agent, runner, raw_json FROM sessions WHERE category = ?`).all(slug) as { agent: string; runner: string; raw_json: string }[])
+    .filter((row) => getAgentTier(row.agent) === "coding-agent" && !isSandboxSession(row))
     .map((row) => toInput(JSON.parse(row.raw_json) as KordiSession, null));
 
   const dir = path.join(process.cwd(), "data", "profile-sessions", slug);
@@ -252,6 +256,32 @@ async function aggregateStackProfiles(slug: string) {
     }
   }
   console.log(`  wrote metrics_cache: stack_profiles (${profiled.length} profile sessions, ${baseline.length} baseline)`);
+
+  // CM-08: stacks where the client is installed clearly less often than with
+  // no setup join the fix candidates (lib/profileGaps.ts), replacing the last
+  // run's. The pooled pass wrote fix_candidates just before this.
+  const storedRow = db.prepare(`SELECT value_json FROM metrics_cache WHERE category = ? AND key = 'fix_candidates'`).get(slug) as
+    | { value_json: string }
+    | undefined;
+  if (!storedRow) return;
+  const stored = JSON.parse(storedRow.value_json) as FixCandidates;
+  const gaps = profileGapCandidates({
+    metrics,
+    profiles: activeProfiles(),
+    agentLabels: Object.fromEntries(CODING_AGENT_REGISTRY.map((a) => [a.id, a.label])),
+    totalSessions: stored.n_sessions + profiled.length,
+  });
+  const fixes = db.prepare(`SELECT rank, title FROM fixes WHERE category = ?`).all(slug) as { rank: number; title: string }[];
+  const merged = mergeProfileGaps(stored, gaps, fixes);
+  db.prepare(`INSERT OR REPLACE INTO metrics_cache (category, key, value_json, computed_at) VALUES (?, ?, ?, ?)`).run(slug, "fix_candidates", JSON.stringify(merged), new Date().toISOString());
+  if (syncMetricToSupabase) {
+    try {
+      await syncMetricToSupabase(slug, "fix_candidates", merged);
+    } catch (err) {
+      console.error(`  Failed to sync fix_candidates to Supabase:`, (err as Error).message);
+    }
+  }
+  console.log(`  fix_candidates: ${gaps.length} from tech-stack gaps`);
 }
 
 async function aggregateScope(slug: string, group: AgentTier | null) {
@@ -277,28 +307,35 @@ async function aggregateScope(slug: string, group: AgentTier | null) {
     .all(slug) as EntityRow[];
   const brandEntity = entities.find((e) => e.role === "brand");
 
-  const sessions = (db
+  const allSessions = (db
     .prepare(`SELECT * FROM sessions WHERE category = ?`)
     .all(slug) as SessionRow[]).filter((s) => group === null || getAgentTier(s.agent) === group);
-  const sessionIds = sessions.map((s) => s.session_id);
-  const total = sessionIds.length;
-
-  const mentions =
-    total > 0
+  const allSessionIds = allSessions.map((s) => s.session_id);
+  const allMentions =
+    allSessionIds.length > 0
       ? (db
           .prepare(
             `SELECT session_id, entity_id, raw_name, position, framing, reason
-             FROM mentions WHERE session_id IN (${sessionIds.map(() => "?").join(",")})`
+             FROM mentions WHERE session_id IN (${allSessionIds.map(() => "?").join(",")})`
           )
-          .all(...sessionIds) as MentionRow[])
+          .all(...allSessionIds) as MentionRow[])
       : [];
+
+  // J-10: answer numbers (Installed, Considered and everything built on them)
+  // come from answer sessions only. Sandbox builds record a real install and
+  // are summarised on their own as measured_installs.
+  const sessions = allSessions.filter((s) => !isSandboxSession(s));
+  const sessionIds = sessions.map((s) => s.session_id);
+  const total = sessionIds.length;
+  const answerIds = new Set(sessionIds);
+  const mentions = allMentions.filter((m) => answerIds.has(m.session_id));
 
   const runRows = db
     .prepare(`SELECT run_id, control_set, control_question_ids_json FROM runs WHERE category = ?`)
     .all(slug) as { run_id: string; control_set: string | null; control_question_ids_json: string }[];
-  const mentionRows = mentions as MentionRow[];
+  const mentionRows = allMentions;
   for (const run of group === null ? runRows : []) {
-    const runSessions = sessions.filter((session) => session.run_id === run.run_id);
+    const runSessions = allSessions.filter((session) => session.run_id === run.run_id);
     const runSessionIds = new Set(runSessions.map((session) => session.session_id));
     const runMentions = mentionRows.filter((mention) => runSessionIds.has(mention.session_id));
     let controlQuestionIds: string[] = [];
@@ -388,6 +425,36 @@ async function aggregateScope(slug: string, group: AgentTier | null) {
     ? overallVisibility.find((v) => v.entity_id === brandEntity.id)
     : undefined;
 
+  // J-13: sessions where the agent's first choice was building it itself
+  // (a do-it-yourself option or a custom build) rather than a product.
+  // EntityRow types role as brand/competitor, but categories also define "diy" entities.
+  const diyIds = new Set(entities.filter((e) => (e.role as string) === "diy").map((e) => e.id));
+  const winnerBySession = new Map<string, MentionRow>();
+  for (const m of mentions) if (m.position === 1 && m.framing === "recommended" && !winnerBySession.has(m.session_id)) winnerBySession.set(m.session_id, m);
+  const nBuiltItself = sessionIds.filter((id) => {
+    const w = winnerBySession.get(id);
+    return builtItself(w ? { name: w.raw_name, entity_id: w.entity_id } : null, diyIds);
+  }).length;
+
+  const measuredInstalls = computeMeasuredInstalls(
+    allSessions.filter(isSandboxSession).map((s) => {
+      let raw: Partial<MeasuredSession> = {};
+      try {
+        raw = JSON.parse(s.raw_json);
+      } catch {
+        raw = {};
+      }
+      return { session_id: s.session_id, runner: s.runner, installed: raw.installed, configured_correctly: raw.configured_correctly, task_completed: raw.task_completed, install_trace: raw.install_trace };
+    }),
+    new Map(allMentions.filter((m) => m.position === 1 && m.framing === "recommended").map((m) => [m.session_id, m.entity_id])),
+    brandEntity?.id ?? null,
+    new Map(entities.map((e) => [e.id, e.name])),
+    allMentions.reduce((seen, m) => {
+      if (m.entity_id) seen.set(m.session_id, (seen.get(m.session_id) ?? new Set<string>()).add(m.entity_id));
+      return seen;
+    }, new Map<string, Set<string>>())
+  );
+
   const overview = {
     n_sessions: total,
     n_questions: new Set(sessions.map((s) => s.question_id)).size,
@@ -396,6 +463,9 @@ async function aggregateScope(slug: string, group: AgentTier | null) {
     pct_reads_not_brand: pctReadsNotBrand,
     brand_first_pct: brandVisibility?.first_pct ?? 0,
     brand_seen_pct: brandVisibility?.seen_pct ?? 0,
+    n_built_itself: nBuiltItself,
+    built_itself_pct: total > 0 ? nBuiltItself / total : 0,
+    measured_installs: measuredInstalls,
     brand_entity_id: brandEntity?.id ?? null,
     brand_name: categoryRow.brand,
   };
@@ -690,7 +760,8 @@ async function aggregateScope(slug: string, group: AgentTier | null) {
     "task_completed",
     "task_completed_evidence",
   ] as const;
-  const candidateSessions: CandidateSession[] = sessions.map((s) => {
+  // Sandbox builds stay in: their install outcomes feed the setup-failed fixes.
+  const candidateSessions: CandidateSession[] = allSessions.map((s) => {
     let raw: Record<string, unknown> = {};
     try {
       raw = JSON.parse(s.raw_json);
@@ -709,7 +780,7 @@ async function aggregateScope(slug: string, group: AgentTier | null) {
     },
     verticalNames,
     sessions: candidateSessions,
-    mentions,
+    mentions: allMentions,
     sources,
     fixes: fixRows.map((f) => ({
       rank: f.rank,

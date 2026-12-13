@@ -5,8 +5,12 @@ import { LearnSections, type DocSection } from "@/components/LearnLayout";
 import { getCategory } from "@/lib/queries";
 import { getSession } from "@/lib/auth/session";
 import { featuresFor } from "@/lib/clientFeaturesServer";
+import Link from "next/link";
+import { menuFor } from "@/lib/navMenu";
+import type { FeatureSet } from "@/lib/clientFeatures";
 
-function buildSections(brand: string, aiModels: boolean): DocSection[] {
+function buildSections(brand: string, features: FeatureSet): DocSection[] {
+  const { ai_models: aiModels, experiments, sandbox } = features;
   return [
     {
       id: "what-is-agentsq",
@@ -171,7 +175,7 @@ function buildSections(brand: string, aiModels: boolean): DocSection[] {
       paragraphs: [
         "Mark the fix done and record where it shipped. Then start a retest on that fix. AgentSq re-asks only the questions the fix affects and compares the new answers with the ones it recorded before the change. The result is improved, no change or regressed.",
         "Allow time between shipping and retesting. Agents read the live web, so a new page or listing has to be published and findable before it can change an answer.",
-        "New fixes come from fresh evidence. When new results arrive, the Overview and the fix list update, and the top of the list moves. You can also ask the Context Manager what changed, look at which competitors gained ground, and use Experiments to test a docs rewrite before you publish it.",
+        `New fixes come from fresh evidence. When new results arrive, the Overview and the fix list update, and the top of the list moves. You can also ask the Context Manager what changed, look at which competitors gained ground${experiments ? ", and use Experiments to test a docs rewrite before you publish it" : ""}.`,
       ],
       seeHeading: "What to do with each result",
       see: [
@@ -184,7 +188,7 @@ function buildSections(brand: string, aiModels: boolean): DocSection[] {
       links: [
         { label: "Open the Fix list", href: "/fixes" },
         { label: "Ask: what should we fix next?", href: "/context-manager", ask: "We have completed our top fixes. What should we fix next?" },
-        { label: "Open Experiments", href: "/experiments" },
+        ...(experiments ? [{ label: "Open Experiments", href: "/experiments" }] : []),
       ],
     },
     {
@@ -210,27 +214,34 @@ function buildSections(brand: string, aiModels: boolean): DocSection[] {
     },
     {
       id: "sandbox-and-plugin",
-      title: "AgentSq Sandbox and Plugin",
-      lead: "Try the questions yourself, and bring AgentSq into your own tools.",
+      title: sandbox ? "AgentSq Sandbox and Plugin" : "AgentSq Plugin",
+      lead: sandbox ? "Try the questions yourself, and bring AgentSq into your own tools." : "Bring AgentSq into your own tools.",
       paragraphs: [
-        "The Sandbox gives you this category's developer prompts to paste into your own Claude, ChatGPT or another LLM, so you can compare what you get with what AgentSq recorded.",
+        ...(sandbox
+          ? ["The Sandbox gives you this category's developer prompts to paste into your own Claude, ChatGPT or another LLM, so you can compare what you get with what AgentSq recorded."]
+          : []),
         "The Plugin brings AgentSq into your own ChatGPT or Claude, so you can ask about your data and work on fixes where you already work.",
+        "You can also reach them from the Coding agents page.",
       ],
       links: [
-        { label: "Open the Sandbox", href: "/agentsq-sandbox" },
+        ...(sandbox ? [{ label: "Open the Sandbox", href: "/agentsq-sandbox" }] : []),
         { label: "Open the Plugin guide", href: "/agentsq-plugin" },
       ],
     },
-    {
-      id: "experiments",
-      title: "Experiments: test a change",
-      lead: "Check that a change moves the answer before you roll it out.",
-      paragraphs: [
-        "Experiments test versions of your docs and quick-starts with coding agents. Each version gets the same tasks and the same search results, and only the docs differ, so any change in the outcome comes from the docs.",
-        "Use this to compare a rewrite with what you have now before you publish it.",
-      ],
-      links: [{ label: "Open Experiments", href: "/experiments" }],
-    },
+    ...(experiments
+      ? [
+          {
+            id: "experiments",
+            title: "Experiments: test a change",
+            lead: "Check that a change moves the answer before you roll it out.",
+            paragraphs: [
+              "Experiments test versions of your docs and quick-starts with coding agents. Each version gets the same tasks and the same search results, and only the docs differ, so any change in the outcome comes from the docs.",
+              "Use this to compare a rewrite with what you have now before you publish it.",
+            ],
+            links: [{ label: "Open Experiments", href: "/experiments" }],
+          },
+        ]
+      : []),
     {
       id: "routine",
       title: "Putting it together: a working routine",
@@ -255,12 +266,29 @@ export default async function GetStartedPage({
   const { category = DEFAULT_CATEGORY } = await searchParams;
   const categoryRow = await getCategory(category);
   const brand = categoryRow?.brand ?? "your brand";
-  const { ai_models: aiModels } = await featuresFor(await getSession());
+  const session = await getSession();
+  const features = await featuresFor(session);
+  const menu = menuFor(session?.role === "client", features);
 
   return (
     <div className="p-8">
-      <PageHeader title="Get started" meta={`A guide to AgentSq for ${brand}, from the Overview to experiments.`} right={<ThemeToggle />} />
-      <LearnSections sections={buildSections(brand, aiModels)} category={category} />
+      <PageHeader title="Get started" meta={`A guide to AgentSq for ${brand}, from the Overview to the fix list${features.experiments ? " and experiments" : ""}.`} right={<ThemeToggle />} />
+      <section id="menu" className="mb-8 rounded-lg border border-border bg-surface p-4">
+        <h2 className="text-sm font-semibold text-ink">What&apos;s in your menu</h2>
+        <dl className="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)]">
+          {menu.map((item) => (
+            <div key={item.href} className="contents">
+              <dt>
+                <Link href={`${item.href}?category=${category}`} className="font-medium text-accent hover:underline">
+                  {item.shownLabel}
+                </Link>
+              </dt>
+              <dd className="text-muted">{item.description}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+      <LearnSections sections={buildSections(brand, features)} category={category} />
     </div>
   );
 }

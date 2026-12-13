@@ -3,6 +3,7 @@
 // One place so the fix is described the same way wherever it travels.
 import { getCategory, getFixes, type FixRow } from "./queries";
 import { PLACEMENT_LABELS } from "./fixPlacement";
+import { draftKind, rulesFor } from "./agentReadyFormat";
 import { getEnv } from "./env";
 
 export function describeEvidence(fix: FixRow): string[] {
@@ -113,6 +114,9 @@ export async function buildFixHandoff(category: string, fixTitle: string): Promi
     "",
     "## Sources to model",
     ...(sources.length > 0 ? sources : ["- None recorded."]),
+    "",
+    "## Write it so agents keep it",
+    ...rulesFor(draftKind({ surfaceTag: fix.surface_tag, title: fix.title, action: fix.action })).map((r) => `- ${r.rule}`),
     "",
     "## Customer context and constraints",
     ...(context.length > 0 ? context.map((l) => `- ${l}`) : ["- None saved. Use a neutral, factual tone and make no claims you cannot source."]),

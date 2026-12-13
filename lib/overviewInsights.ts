@@ -6,6 +6,7 @@ import { supabase, fetchAllRows } from "./supabase";
 import { domainMatchesAny } from "./domains";
 import { getAgentInfo, getAgentTier, type AgentTier } from "./agents";
 import { buildDomainTagResolver, getCategory, getEntities, getQuestions } from "./queries";
+import { SANDBOX_RUNNER } from "./measuredInstalls";
 
 export interface AgentScore {
   agent: string;
@@ -45,7 +46,7 @@ export async function getOverviewInsights(category: string, group: AgentTier): P
     getEntities(category),
     getQuestions(category),
     fetchAllRows<{ session_id: string; agent: string; question_id: string; phrasing_id: string; vertical: string }>((from, to) =>
-      supabase.from("sessions").select("session_id, agent, question_id, phrasing_id, vertical").eq("category", category).range(from, to)
+      supabase.from("sessions").select("session_id, agent, question_id, phrasing_id, vertical").eq("category", category).neq("runner", SANDBOX_RUNNER).range(from, to)
     ),
     fetchAllRows<{ session_id: string; entity_id: string | null; raw_name: string; position: number; framing: string }>((from, to) =>
       supabase.from("mentions").select("session_id, entity_id, raw_name, position, framing").eq("category", category).range(from, to)

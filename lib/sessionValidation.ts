@@ -13,7 +13,7 @@ import { getProfile } from "./stackProfiles";
 
 // Every RunnerName in lib/types.ts (keep the two in step; satisfies catches a
 // misspelt name).
-const RUNNERS: string[] = ["agent-sdk", "openai-sdk", "codex-cli", "gemini-cli", "cursor", "cowork-subagent", "synthetic-demo"] satisfies RunnerName[];
+const RUNNERS: string[] = ["agent-sdk", "openai-sdk", "codex-cli", "gemini-cli", "cursor", "cowork-subagent", "synthetic-demo", "sandbox"] satisfies RunnerName[];
 const FRAMINGS = ["recommended", "alternative", "mentioned", "negative"];
 const SOURCE_KINDS = ["search", "fetch"];
 const PHRASINGS = ["a", "b", "c"];
@@ -141,7 +141,7 @@ export function validateSession(raw: unknown, context: SessionContext, fileName?
       if (src.cited_in_answer !== undefined && typeof src.cited_in_answer !== "boolean") {
         errors.push(`${where}cited_in_answer must be true or false.`);
       }
-      for (const key of ["query", "title", "used_for", "fetch_error"]) optionalText(src, key, where, errors);
+      for (const key of ["query", "title", "used_for", "fetch_error", "content_type"]) optionalText(src, key, where, errors);
     });
   }
 

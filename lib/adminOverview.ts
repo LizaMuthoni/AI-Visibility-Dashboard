@@ -3,6 +3,7 @@
 // the bottom reads the rows from Supabase and feeds them in.
 
 import { getAgentTier } from "./agents";
+import { ACTIVATION_DONE } from "./clientHealth";
 import { estimateActionCostUsd, estimateSessionCostUsd } from "./costEstimates";
 import { loadUsage, type Usage } from "./usage";
 
@@ -170,8 +171,6 @@ export interface WorkloadRow {
   resolved: number;
   oldestOpenAt: string | null;
 }
-
-const ACTIVATION_DONE = new Set(["done", "resolved", "delivered", "closed", "declined"]);
 
 export function buildWorkload(requests: RawActivation[], team: RawTeamMember[]): WorkloadRow[] {
   const name = new Map(team.map((t) => [t.id, t.name]));

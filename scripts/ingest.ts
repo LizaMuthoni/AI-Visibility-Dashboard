@@ -434,7 +434,11 @@ export function ingestCategory(slug: string, overrides: PromptOverride[] = []): 
     }
 
     deleteSources.run(session.session_id);
+    // A search or page that failed (an error, a bot check, a JavaScript-only
+    // shell) wasn't read, so it doesn't count among the sites agents read.
+    // It stays in the session's JSON with its fetch_error.
     session.sources.forEach((s, idx) => {
+      if (s.fetch_error) return;
       const domain = normalizeDomain(s.url, s.kind);
       insertSource.run({
         session_id: session.session_id,

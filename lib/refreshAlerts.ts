@@ -23,7 +23,7 @@ export async function alertRefreshFailed(failure: RefreshFailure): Promise<{ sen
     const { request } = await requestAction({
       category: failure.category,
       actionType: "help_email",
-      payload: { subject: email.subject, html: email.html, kind: "refresh_failed", stage: failure.stage },
+      payload: { subject: email.subject, html: email.html, kind: "refresh_failed", stage: failure.stage, reason: failure.reason },
       actor: { id: null, role: "system", category: failure.category, label: "refresh alert" },
     });
     return request.state === "succeeded" ? { sent: true } : { sent: false, reason: `The alert action ended ${request.state}.` };

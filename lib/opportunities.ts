@@ -19,7 +19,8 @@ export type CandidateType =
   | "third_party_gap" //       a third-party site is read and you aren't named
   | "missing_from_vertical" // agents in a vertical never read or name you
   | "named_not_picked" //      you're named, but as an alternative or a warning
-  | "setup_failed"; //         you're picked, but the install or task fails
+  | "setup_failed" //          you're picked, but the install or task fails
+  | "profile_gap"; //          installed less on one tech stack (CM-08, lib/profileGaps.ts)
 
 export type Confidence = "high" | "medium" | "low";
 
@@ -442,7 +443,7 @@ export function generateFixCandidates(input: CandidateInput, now = new Date()): 
       title: `Fix the steps where ${brandName}'s setup fails`,
       action: `Agents choose to install ${brandName} and then fail to install, configure or finish the task. Fix the quick start and SDK docs at the step that fails${
         reasons.length > 0 ? ` (for example "${reasons[0]}")` : ""
-      }, and add a runnable example that completes the task.`,
+      }: for each failure, add a short block with the literal error, the fix and the expected outcome, and add a runnable example that completes the task.`,
       why: `${setupFailed.length} of ${plural(measured.length, "measured session")} that chose to install ${brandName} didn't finish the setup.`,
       surface_tag: "yours",
       uplift_estimate: `${setupFailed.length} of ${total} sessions (${Math.round((setupFailed.length / total) * 100)}%) chose the install but didn't finish it`,

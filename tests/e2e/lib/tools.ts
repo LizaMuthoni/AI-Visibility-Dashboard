@@ -17,6 +17,9 @@ export function childEnv(opts: { withoutSupabase?: boolean; extra?: Record<strin
   delete base.NODE_OPTIONS;
   delete base.NODE_TEST_CONTEXT; // else nested node --test reports to us in binary, not text
   delete base.INTEGRATION_ENCRYPTION_KEY;
+  // A run started inside a Claude Code session inherits its settings; the
+  // runner's own Claude Code must not pick them up.
+  for (const key of Object.keys(base)) if (key === "CLAUDECODE" || key.startsWith("CLAUDE_CODE_")) delete base[key];
   if (opts.withoutSupabase) {
     for (const key of ["SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY", "SUPABASE_ANON_KEY", "NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_ANON_KEY"]) delete base[key];
   }

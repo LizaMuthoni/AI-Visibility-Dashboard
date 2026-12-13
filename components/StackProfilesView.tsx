@@ -2,12 +2,14 @@
 
 import { considered } from "@/lib/outcomes";
 import { Fragment, useState } from "react";
-import { ChevronDown } from "lucide-react";
+import Link from "next/link";
+import { ChevronDown, Wrench } from "lucide-react";
 import { TableContainer, THead, TBody, TR, TH, TD } from "@/components/Table";
 import { pct } from "@/lib/format";
 import { modelKey, type ProfileCell, type ProfileRow, type StackProfileMetrics } from "@/lib/profileMetrics";
 import { groupProfiles, type GroupBy, type GroupRates, type GroupRow, type PooledCell } from "@/lib/profileGroups";
 import type { ProfileCloud, ProfileOs } from "@/lib/stackProfiles";
+import { profileGap } from "@/lib/profileGaps";
 
 export interface ProfileInfo {
   id: string;
@@ -339,7 +341,7 @@ export default function StackProfilesView({
                     {open && (
                       <TR>
                         <TD colSpan={columns.length + 2} className="bg-bg/30">
-                          <ProfileDetail info={info} cell={profileCell(lead, row) ?? row.all} brand={brand} />
+                          <ProfileDetail info={info} cell={profileCell(lead, row) ?? row.all} brand={brand} hasGap={profileGap(row) !== null} isStaff={isStaff} category={category} />
                         </TD>
                       </TR>
                     )}
@@ -375,65 +377,98 @@ export default function StackProfilesView({
   );
 }
 
-function ProfileDetail({ info, cell, brand }: { info: ProfileInfo; cell: ProfileCell; brand: string }) {
+function ProfileDetail({
+  info,
+  cell,
+  brand,
+  hasGap,
+  isStaff,
+  category,
+}: {
+  info: ProfileInfo;
+  cell: ProfileCell;
+  brand: string;
+  /** CM-08: installed clearly less on this stack, so it's a fix candidate. */
+  hasGap: boolean;
+  isStaff: boolean;
+  category: string;
+}) {
   return (
-    <div className="grid gap-4 py-2 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-      <div className="space-y-2 text-sm">
-        <h3 className="text-xs font-semibold uppercase tracking-wide text-muted">The setup</h3>
-        <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
-          <dt className="text-muted">Devices</dt>
-          <dd className="text-ink">{info.os}</dd>
-          <dt className="text-muted">Cloud</dt>
-          <dd className="text-ink">{info.cloud}</dd>
-          <dt className="text-muted">Tools</dt>
-          <dd className="text-ink">{info.tools.join(", ")}</dd>
-          <dt className="text-muted">Stack</dt>
-          <dd className="text-ink">{info.language}</dd>
-          <dt className="text-muted">Size</dt>
-          <dd className="text-ink">{info.size}</dd>
-        </dl>
-        <p className="text-xs text-muted">{info.why_common}</p>
-      </div>
-      <div className="space-y-3">
-        {cell.n_sessions === 0 ? (
-          <p className="text-sm text-muted">No sessions have run under this profile yet.</p>
-        ) : (
-          <>
-            <div>
-              <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted">Installed most often</h3>
-              <ul className="flex flex-wrap gap-2">
-                {cell.top_picks.map((p) => (
-                  <li
-                    key={p.name}
-                    className={`rounded px-2 py-0.5 text-xs font-medium ${p.role === "brand" ? "bg-accent-soft text-accent" : p.role === "competitor" ? "bg-rival-soft text-rival-ink" : "bg-neutral-soft text-muted"}`}
-                  >
-                    {p.name} {pct(p.first_pct)}
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div>
-              <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted">
-                Sessions behind it ({cell.n_sessions}{cell.sessions.length < cell.n_sessions ? `, showing ${cell.sessions.length}` : ""}, losses first)
-              </h3>
-              <ul className="divide-y divide-border rounded border border-border bg-surface">
-                {cell.sessions.map((s) => (
-                  <li key={s.session_id} className="space-y-0.5 px-3 py-2 text-sm">
-                    <div className="flex flex-wrap items-baseline gap-x-2">
-                      <span className="font-medium text-ink">{s.winner ? `Installs ${s.winner}` : "No clear choice"}</span>
-                      <span className="text-xs text-muted">
-                        {s.brand_position === null ? `${brand} not considered` : s.brand_position === 1 ? `${brand} installed` : `${brand} considered at #${s.brand_position}`} ·{" "}
-                        {s.question_id}
-                      </span>
-                    </div>
-                    {s.winner_reason && <p className="text-xs text-muted">Why: {s.winner_reason}</p>}
-                    <p className="text-xs text-caption">{s.summary}</p>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </>
-        )}
+    <div className="space-y-3 py-2">
+      {hasGap && (
+        <p className="flex items-start gap-2 rounded border border-rival-ink/20 bg-rival-soft px-3 py-2 text-xs text-rival-ink">
+          <Wrench className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+          <span>
+            {brand} is installed clearly less often on this stack than with no setup, so it&apos;s a suggested fix: docs and listings for this
+            setup&apos;s cloud, devices, language and tools.{" "}
+            {isStaff ? (
+              <Link href={`/fixes?category=${category}#fix-candidates`} className="font-medium underline">
+                Review it under fix candidates
+              </Link>
+            ) : (
+              "The AgentSq team reviews it before it joins your fix list."
+            )}
+          </span>
+        </p>
+      )}
+      <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+        <div className="space-y-2 text-sm">
+          <h3 className="text-xs font-semibold uppercase tracking-wide text-muted">The setup</h3>
+          <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
+            <dt className="text-muted">Devices</dt>
+            <dd className="text-ink">{info.os}</dd>
+            <dt className="text-muted">Cloud</dt>
+            <dd className="text-ink">{info.cloud}</dd>
+            <dt className="text-muted">Tools</dt>
+            <dd className="text-ink">{info.tools.join(", ")}</dd>
+            <dt className="text-muted">Stack</dt>
+            <dd className="text-ink">{info.language}</dd>
+            <dt className="text-muted">Size</dt>
+            <dd className="text-ink">{info.size}</dd>
+          </dl>
+          <p className="text-xs text-muted">{info.why_common}</p>
+        </div>
+        <div className="space-y-3">
+          {cell.n_sessions === 0 ? (
+            <p className="text-sm text-muted">No sessions have run under this profile yet.</p>
+          ) : (
+            <>
+              <div>
+                <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted">Installed most often</h3>
+                <ul className="flex flex-wrap gap-2">
+                  {cell.top_picks.map((p) => (
+                    <li
+                      key={p.name}
+                      className={`rounded px-2 py-0.5 text-xs font-medium ${p.role === "brand" ? "bg-accent-soft text-accent" : p.role === "competitor" ? "bg-rival-soft text-rival-ink" : "bg-neutral-soft text-muted"}`}
+                    >
+                      {p.name} {pct(p.first_pct)}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div>
+                <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted">
+                  Sessions behind it ({cell.n_sessions}{cell.sessions.length < cell.n_sessions ? `, showing ${cell.sessions.length}` : ""}, losses first)
+                </h3>
+                <ul className="divide-y divide-border rounded border border-border bg-surface">
+                  {cell.sessions.map((s) => (
+                    <li key={s.session_id} className="space-y-0.5 px-3 py-2 text-sm">
+                      <div className="flex flex-wrap items-baseline gap-x-2">
+                        <span className="font-medium text-ink">{s.winner ? `Installs ${s.winner}` : "No clear choice"}</span>
+                        <span className="text-xs text-muted">
+                          {s.brand_position === null ? `${brand} not considered` : s.brand_position === 1 ? `${brand} installed` : `${brand} considered at #${s.brand_position}`} ·{" "}
+                          {s.question_id}
+                        </span>
+                      </div>
+                      {s.winner_reason && <p className="text-xs text-muted">Why: {s.winner_reason}</p>}
+                      <p className="text-xs text-caption">{s.summary}</p>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </>
+          )}
+        </div>
       </div>
     </div>
   );
