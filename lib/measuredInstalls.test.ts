@@ -44,6 +44,26 @@ test("counts brand installs, configuration, task checks and what was installed i
   ]);
 });
 
+test("builds that considered the brand but installed something else are counted", () => {
+  const seen = new Map([
+    ["s1", new Set(["appsflyer", "branch"])],
+    ["s2", new Set(["appsflyer"])],
+    ["s3", new Set(["branch"])],
+  ]);
+  const m = computeMeasuredInstalls(
+    [build("s1", { installed: true }), build("s2", { installed: true }), build("s3", { installed: false })],
+    new Map([
+      ["s1", "branch"],
+      ["s2", "appsflyer"],
+    ]),
+    "appsflyer",
+    names,
+    seen
+  );
+  assert.equal(m.brand_considered, 1);
+  assert.equal(realBuildsOutput(m)?.brand_considered_not_installed_pct, 33);
+});
+
 test("a vendor credited without a recorded install is not counted", () => {
   const m = computeMeasuredInstalls([build("s1", { installed: null })], new Map([["s1", "appsflyer"]]), "appsflyer", names);
   assert.equal(m.brand_installed, 0);
@@ -66,6 +86,7 @@ test("MCP output says real builds aren't measured until one runs, then reports t
     builds: 2,
     brand_installed_pct: 50,
     brand_configured_correctly_pct: 100,
+    brand_considered_not_installed_pct: 0,
     brand_task_completed_pct: null,
     installed_instead: [{ name: "Branch", builds: 1 }],
   });

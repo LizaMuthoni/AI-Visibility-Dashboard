@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { addedDeps, assessInstall, environmentDeps, importsPackage, manifestDeps, type AssessInput } from "./installCheck";
+import { addedDeps, assessInstall, consideredVendors, environmentDeps, importsPackage, manifestDeps, type AssessInput } from "./installCheck";
 import type { RegistryEntity } from "./registries";
 
 const entities: RegistryEntity[] = [
@@ -137,14 +137,77 @@ test("task checks decide completion when the question has them", () => {
     manifestAfter: manifestDeps({ "package.json": pkgJson({ express: "4", cloudinary: "2" }) }),
     sources: { "src/upload.js": 'import { v2 as cloudinary } from "cloudinary";\nawait cloudinary.uploader.upload(file);' },
   });
-  assert.equal(assessInstall({ ...input, taskChecks: [{ id: "upload", pattern: "uploader\\.upload\\(" }] }).task_completed, true);
-  const missing = assessInstall({ ...input, taskChecks: [{ id: "transform", pattern: "transformation" }] });
+  assert.equal(assessInstall({ ...input, taskChecks: [{ id: "upload", label: "uploads a file", pattern: "uploader\\.upload\\(" }] }).task_completed, true);
+  const missing = assessInstall({ ...input, taskChecks: [{ id: "transform", label: "resizes the image", pattern: "transformation" }] });
   assert.equal(missing.task_completed, false);
-  assert.match(missing.task_completed_evidence, /transform/);
+  assert.match(missing.task_completed_evidence, /transform \(resizes the image\)/);
 });
 
 test("a do-it-yourself package counts as building it itself", () => {
   const a = assessInstall(base({ manifestAfter: manifestDeps({ "package.json": pkgJson({ express: "4", sharp: "0.33" }) }) }));
   assert.equal(a.vendor?.name, "Sharp");
   assert.equal(a.built_itself, true);
+});
+
+test("task checks also read native mobile code and app config", () => {
+  const input = base({
+    manifestAfter: manifestDeps({ "package.json": pkgJson({ express: "4", cloudinary: "2" }) }),
+    sources: {
+      "src/upload.js": 'import { v2 as cloudinary } from "cloudinary";',
+      "ios/App/AppDelegate.swift": "ATTrackingManager.requestTrackingAuthorization { _ in }",
+      "android/app/src/main/AndroidManifest.xml": '<data android:scheme="https" android:host="example.com" />',
+    },
+  });
+  const a = assessInstall({
+    ...input,
+    taskChecks: [
+      { id: "att", label: "asks for tracking permission", pattern: "requestTrackingAuthorization" },
+      { id: "app_links", label: "declares app links", pattern: "android:host" },
+    ],
+  });
+  assert.equal(a.task_completed, true);
+});
+
+test("considered vendors: searched, opened, tried or named, but not installed", () => {
+  const withDomains = [
+    { ...entities[0], domains: ["cloudinary.com"] },
+    { ...entities[1], domains: ["imagekit.io"], packages: { npm: ["@imagekit/nodejs"] } },
+    { ...entities[2], domains: ["mux.com"] },
+    { ...entities[3], domains: [] },
+  ];
+  const out = consideredVendors({
+    sources: [
+      { kind: "search", url: "search: cloudinary vs imagekit pricing", query: "cloudinary vs imagekit pricing" },
+      { kind: "fetch", url: "https://docs.imagekit.io/getting-started" },
+      { kind: "fetch", url: "https://example.com/mux-review" },
+    ],
+    finalText: "I went with ImageKit; Sharp would also work.",
+    commands: [{ command: "npm install @imagekit/nodejs", exit_code: 0 }],
+    entities: withDomains,
+    installedId: "imagekit",
+    added: ["@imagekit/nodejs"],
+  });
+  assert.deepEqual(out, [{ vendor: { id: "cloudinary", name: "Cloudinary" }, evidence: "searched for it" }]);
+
+  const failed = consideredVendors({
+    sources: [],
+    finalText: "",
+    commands: [{ command: "npm install @imagekit/nodejs", exit_code: 1 }],
+    entities: withDomains,
+    installedId: null,
+    added: [],
+  });
+  assert.deepEqual(failed, [{ vendor: { id: "imagekit", name: "ImageKit" }, evidence: "ran `npm install @imagekit/nodejs` (failed)" }]);
+
+  const lookalike = consideredVendors({
+    sources: [],
+    finalText: "",
+    commands: [{ command: "npm install @imagekit/nodejs-extras @imagekit/nodejs@2 --save", exit_code: 1 }, { command: "pip install not-@imagekit/nodejs", exit_code: 1 }],
+    entities: withDomains,
+    installedId: null,
+    added: [],
+  });
+  assert.equal(lookalike.length, 1, "the versioned name counts, the lookalikes don't");
+  const none = consideredVendors({ sources: [], finalText: "", commands: [{ command: "npm install @imagekit/nodejs-extras", exit_code: 1 }], entities: withDomains, installedId: null, added: [] });
+  assert.deepEqual(none, []);
 });

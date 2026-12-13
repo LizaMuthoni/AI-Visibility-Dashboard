@@ -26,6 +26,10 @@ export interface MeasuredInstalls {
   brand_installed_pct: number;
   /** Of those, builds where it was imported and the project's check passed. */
   brand_configured: number;
+  /** Builds where the agent considered the brand (searched for it, read its
+   *  pages, tried its package or named it) but installed something else or
+   *  nothing. Missing in metrics aggregated before it was added. */
+  brand_considered?: number;
   /** Builds with a task check, and the brand builds that passed it. */
   n_task_measured: number;
   brand_task_completed: number;
@@ -41,12 +45,14 @@ export function isSandboxSession(s: { runner: string }): boolean {
 
 /** Summarises sandbox builds. `installedVendor` maps a session to the entity
  *  its install was credited to (the sandbox runner writes it as the session's
- *  first recommendation). */
+ *  first recommendation); `seenVendors` to every entity it records, installed
+ *  or considered. */
 export function computeMeasuredInstalls(
   sessions: MeasuredSession[],
   installedVendor: ReadonlyMap<string, string | null>,
   brandId: string | null,
-  entityNames: ReadonlyMap<string, string>
+  entityNames: ReadonlyMap<string, string>,
+  seenVendors: ReadonlyMap<string, ReadonlySet<string>> = new Map()
 ): MeasuredInstalls {
   const builds = sessions.filter(isSandboxSession);
   const counts = new Map<string, number>();
@@ -55,8 +61,10 @@ export function computeMeasuredInstalls(
   let taskMeasured = 0;
   let brandTask = 0;
   let builtItself = 0;
+  let brandConsidered = 0;
   for (const s of builds) {
     const vendor = s.installed === true ? installedVendor.get(s.session_id) ?? null : null;
+    if (brandId && vendor !== brandId && seenVendors.get(s.session_id)?.has(brandId)) brandConsidered += 1;
     if (vendor) counts.set(vendor, (counts.get(vendor) ?? 0) + 1);
     if (s.install_trace?.built_itself) builtItself += 1;
     if (s.task_completed !== null && s.task_completed !== undefined) taskMeasured += 1;
@@ -70,6 +78,7 @@ export function computeMeasuredInstalls(
     brand_installed: brandInstalled,
     brand_installed_pct: builds.length > 0 ? brandInstalled / builds.length : 0,
     brand_configured: brandConfigured,
+    brand_considered: brandConsidered,
     n_task_measured: taskMeasured,
     brand_task_completed: brandTask,
     n_built_itself: builtItself,

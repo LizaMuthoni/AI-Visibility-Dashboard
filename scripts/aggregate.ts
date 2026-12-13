@@ -448,7 +448,11 @@ async function aggregateScope(slug: string, group: AgentTier | null) {
     }),
     new Map(allMentions.filter((m) => m.position === 1 && m.framing === "recommended").map((m) => [m.session_id, m.entity_id])),
     brandEntity?.id ?? null,
-    new Map(entities.map((e) => [e.id, e.name]))
+    new Map(entities.map((e) => [e.id, e.name])),
+    allMentions.reduce((seen, m) => {
+      if (m.entity_id) seen.set(m.session_id, (seen.get(m.session_id) ?? new Set<string>()).add(m.entity_id));
+      return seen;
+    }, new Map<string, Set<string>>())
   );
 
   const overview = {

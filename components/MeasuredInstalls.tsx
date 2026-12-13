@@ -44,6 +44,7 @@ export default function MeasuredInstalls({ measured, brand }: { measured: Measur
         />
       </div>
       <p className="text-xs text-muted">
+        {m.brand_considered ? `${builds(m.brand_considered)} considered ${brand} (searched for it, read its pages, tried its package or named it) but didn't install it. ` : ""}
         {others.length > 0 ? `Installed instead: ${others.map((v) => `${v.name} (${v.n})`).join(", ")}. ` : ""}
         {m.n_built_itself > 0 ? `${builds(m.n_built_itself)} built it without a tracked product. ` : ""}
         Measured from the project&apos;s files after the agent finished, not from what it said.

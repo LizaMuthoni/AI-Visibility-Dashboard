@@ -192,6 +192,18 @@ export interface CategoryQuestion {
   phrasing_b?: string;
   phrasing_c?: string;
   phrasings?: { a?: string; b?: string; c?: string };
+  /** J-09: what a finished build must contain, checked in sandbox sessions. */
+  task_checks?: TaskCheck[];
+}
+
+/** One part of a prompt's task, found in the project's code by a
+ *  case-insensitive pattern. Patterns name the capability, not a vendor, so
+ *  any product (or the agent's own code) can pass. */
+export interface TaskCheck {
+  id: string;
+  /** What the check looks for, in plain words. */
+  label: string;
+  pattern: string;
 }
 
 export type DomainTagName = "yours" | "rival" | "unclassified" | string;
