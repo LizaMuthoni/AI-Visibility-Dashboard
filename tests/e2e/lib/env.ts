@@ -2,6 +2,7 @@
 // Every script that writes anything must call assertStaging() first.
 import fs from "node:fs";
 import path from "node:path";
+import { parseEnv } from "node:util";
 
 export const ROOT = path.resolve(import.meta.dirname, "..", "..", "..");
 // .env.staging for a real hosted staging project; .env.e2e-local (written
@@ -13,7 +14,10 @@ let loaded = false;
 export function loadStagingEnv(): void {
   if (loaded) return;
   if (!fs.existsSync(ENV_FILE)) throw new Error(`${path.basename(ENV_FILE)} not found at repo root`);
-  process.loadEnvFile(ENV_FILE);
+  // The file wins over the shell. process.loadEnvFile keeps variables that are
+  // already set, so a run started from a shell that has ANTHROPIC_BASE_URL
+  // (e.g. inside Claude Code) sent the runner to the real API instead of the fake.
+  Object.assign(process.env, parseEnv(fs.readFileSync(ENV_FILE, "utf-8")));
   loaded = true;
 }
 
