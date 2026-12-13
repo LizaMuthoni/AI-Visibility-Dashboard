@@ -61,6 +61,27 @@ test("recorded runs with no sessions are flagged, legacy batches and runs in pro
   assert.equal(issues[0].subject, "Run aaaaaaaa (started 2026-12-07)");
 });
 
+test("a refresh run whose sessions a later run of the same agent replaced isn't empty", () => {
+  const run = (id: string, at: string, agent: string, runner = "openai-sdk") => ({ run_id: id, category: "appsflyer", started_at: at, is_legacy: false, runner, agent });
+  const issues = emptyRuns(
+    [
+      run("mon-gpt", "2026-12-15T06:02:00Z", "gpt-5.4-mini"),
+      run("tue-gpt", "2026-12-16T06:02:00Z", "gpt-5.4-mini"),
+      run("mon-grok", "2026-12-15T06:05:00Z", "grok-4.3"),
+      run("tue-grok-failed", "2026-12-16T06:05:00Z", "grok-4.3"),
+      run("mon-claude", "2026-12-15T07:00:00Z", "claude-code-sdk", "agent-sdk"),
+    ],
+    new Map([
+      ["tue-gpt", 21],
+      ["mon-grok", 21],
+    ]),
+    new Date("2026-12-16T13:00:00Z")
+  );
+  // Monday's GPT run was replaced by Tuesday's; Tuesday's failed Grok run and
+  // the Claude Code run that never had sessions are still reported.
+  assert.deepEqual(issues.map((i) => i.ref).sort(), ["run:mon-claude", "run:tue-grok-failed"]);
+});
+
 test("the summary lists what's new and links to Monitoring", () => {
   const email = summaryEmail(ingestIssues("acme", [{ file: "s<1>.json", errors: ["bad"] }]), 4, "https://app.agentsq.co/admin/monitoring?tab=data-quality");
   assert.equal(email.subject, "AgentSq data quality: 1 new issue");

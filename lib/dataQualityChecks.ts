@@ -81,15 +81,23 @@ export async function runDataQualityChecks(): Promise<{ found: number; fresh: Da
     fetchAllRows<SnapshotRow>((from, to) =>
       supabase.from("metrics_snapshots").select("category, computed_at, n_sessions, brand_first_pct, brand_seen_pct").order("computed_at", { ascending: false }).range(from, to)
     ),
-    fetchAllRows<{ run_id: string; category: string; started_at: string; is_legacy: boolean }>((from, to) =>
-      supabase.from("runs").select("run_id, category, started_at, is_legacy").range(from, to)
+    fetchAllRows<{ run_id: string; category: string; started_at: string; is_legacy: boolean; runner: string; config_json: string | null }>((from, to) =>
+      supabase.from("runs").select("run_id, category, started_at, is_legacy, runner, config_json").range(from, to)
     ),
     fetchAllRows<{ run_id: string | null }>((from, to) => supabase.from("sessions").select("run_id").not("run_id", "is", null).range(from, to)),
   ]);
 
   const counts = new Map<string, number>();
   for (const s of sessionRuns) if (s.run_id) counts.set(s.run_id, (counts.get(s.run_id) ?? 0) + 1);
-  const found = [...oddRetests(retests), ...dropsToZero(snapshots), ...emptyRuns(runs, counts)];
+  const agentOf = (json: string | null): string | null => {
+    try {
+      return (JSON.parse(json ?? "{}") as { agent?: string }).agent ?? null;
+    } catch {
+      return null;
+    }
+  };
+  const runsWithAgent = runs.map(({ config_json, ...r }) => ({ ...r, agent: agentOf(config_json) }));
+  const found = [...oddRetests(retests), ...dropsToZero(snapshots), ...emptyRuns(runsWithAgent, counts)];
   const fresh = await recordIssues(found, { kinds: ["odd_retest", "drop_to_zero", "empty_run"] });
 
   // Rejected files found by ingest since the last summary count as new too.
