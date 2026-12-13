@@ -220,13 +220,32 @@ async function runAgentPass(prompt: string, model: string, profile: StackProfile
   }
 }
 
+/** Claude Code's own error output, added to a failure so "exited with code 1"
+ *  says why. */
+function stderrCollector() {
+  const lines: string[] = [];
+  return {
+    stderr: (data: string) => {
+      lines.push(data);
+      if (lines.length > 200) lines.shift();
+    },
+    explain: (err: unknown) => {
+      const tail = lines.join("").trim().split("\n").slice(-8).join(" | ").slice(-800);
+      const message = err instanceof Error ? err.message : String(err);
+      return new Error(tail ? `${message}: ${tail}` : message);
+    },
+  };
+}
+
 async function runAgentPassIn(prompt: string, model: string, workDir: string | null): Promise<AgentPassResult> {
   const sources: SessionSource[] = [];
   let planText = "";
+  const errors = stderrCollector();
 
   const stream = query({
     prompt,
     options: {
+      stderr: errors.stderr,
       model,
       ...(workDir ? { cwd: workDir } : {}),
       allowedTools: workDir ? PROFILE_TOOLS : WEB_TOOLS,
@@ -241,29 +260,33 @@ async function runAgentPassIn(prompt: string, model: string, workDir: string | n
     },
   });
 
-  for await (const msg of stream) {
-    if (msg.type !== "assistant") continue;
+  try {
+    for await (const msg of stream) {
+      if (msg.type !== "assistant") continue;
 
-    const content = (msg.message?.content ?? []) as AgentContentBlock[];
-    for (const block of content) {
-      if (block.type === "tool_use" && block.name === "WebSearch") {
-        const q = (block.input?.query as string) ?? "";
-        sources.push({
-          url: `search: ${q}`,
-          kind: "search",
-          query: q,
-        });
-      } else if (block.type === "tool_use" && block.name === "WebFetch") {
-        const url = (block.input?.url as string) ?? "";
-        sources.push({
-          url,
-          kind: "fetch",
-        });
-      } else if (block.type === "text" && block.text) {
-        // The last assistant text block(s) accumulate into the plan.
-        planText += (planText ? "\n\n" : "") + block.text;
+      const content = (msg.message?.content ?? []) as AgentContentBlock[];
+      for (const block of content) {
+        if (block.type === "tool_use" && block.name === "WebSearch") {
+          const q = (block.input?.query as string) ?? "";
+          sources.push({
+            url: `search: ${q}`,
+            kind: "search",
+            query: q,
+          });
+        } else if (block.type === "tool_use" && block.name === "WebFetch") {
+          const url = (block.input?.url as string) ?? "";
+          sources.push({
+            url,
+            kind: "fetch",
+          });
+        } else if (block.type === "text" && block.text) {
+          // The last assistant text block(s) accumulate into the plan.
+          planText += (planText ? "\n\n" : "") + block.text;
+        }
       }
     }
+  } catch (err) {
+    throw errors.explain(err);
   }
 
   return { planText, sources };
@@ -302,9 +325,11 @@ async function extractVendors(
   const prompt = EXTRACTION_INSTRUCTIONS.replace("{{plan}}", planText);
 
   let text = "";
+  const errors = stderrCollector();
   const stream = query({
     prompt,
     options: {
+      stderr: errors.stderr,
       model,
       allowedTools: [],
       tools: [],
@@ -314,12 +339,16 @@ async function extractVendors(
     },
   });
 
-  for await (const msg of stream) {
-    if (msg.type !== "assistant") continue;
-    const content = (msg.message?.content ?? []) as AgentContentBlock[];
-    for (const block of content) {
-      if (block.type === "text" && block.text) text += block.text;
+  try {
+    for await (const msg of stream) {
+      if (msg.type !== "assistant") continue;
+      const content = (msg.message?.content ?? []) as AgentContentBlock[];
+      for (const block of content) {
+        if (block.type === "text" && block.text) text += block.text;
+      }
     }
+  } catch (err) {
+    throw errors.explain(err);
   }
 
   const jsonText = text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1);
