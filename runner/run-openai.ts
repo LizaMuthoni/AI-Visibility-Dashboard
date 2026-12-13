@@ -580,8 +580,11 @@ async function main() {
   }
 
   if (jobs.length > 0 && sessionsWritten === 0) {
-    // Exit non-zero so the scheduled pipeline reports it instead of re-ingesting old data.
-    console.error(`Error: none of the ${jobs.length} sessions for ${args.category} / ${args.agent} finished.`);
+    // Exit non-zero so the scheduled pipeline reports it instead of re-ingesting
+    // old data, and leave no run record without sessions (it would be flagged
+    // as an empty run).
+    fs.rmSync(runPath, { force: true });
+    console.error(`Error: none of the ${jobs.length} sessions for ${args.category} / ${args.agent} finished; the run record was removed.`);
     process.exit(1);
   }
   console.log(`Wrote ${sessionsWritten} of ${jobs.length} sessions.`);

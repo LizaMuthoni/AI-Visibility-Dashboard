@@ -419,6 +419,7 @@ async function runOne(
   const outDir = sessionOutDir(category, profile);
   fs.mkdirSync(outDir, { recursive: true });
   fs.writeFileSync(path.join(outDir, `${sessionId}.json`), JSON.stringify(session, null, 2));
+  sessionsWritten++;
 }
 
 /** Runs an array of async tasks with a max concurrency, in order of completion. */
@@ -560,8 +561,18 @@ async function main() {
     fs.writeFileSync(runPath, JSON.stringify(runRecord, null, 2));
   }
 
+  if (jobs.length > 0 && sessionsWritten === 0) {
+    // No run record without sessions: an empty run gets committed and then
+    // flagged by the data quality check (two Cognee runs on 8 Dec).
+    fs.rmSync(runPath, { force: true });
+    console.error(`Error: none of the ${jobs.length} sessions for ${args.category} finished; the run record was removed.`);
+    process.exit(1);
+  }
+  console.log(`Wrote ${sessionsWritten} of ${jobs.length} sessions.`);
   console.log("Done. Run `npm run ingest -- --category " + args.category + "` then `npm run aggregate -- --category " + args.category + "` to load results.");
 }
+
+let sessionsWritten = 0;
 
 main().catch((err) => {
   console.error(err);
