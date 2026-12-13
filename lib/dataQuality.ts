@@ -94,15 +94,27 @@ export function dropsToZero(snapshots: SnapshotRow[]): DataIssue[] {
 /** A run this young may still be running or waiting to be ingested. */
 export const EMPTY_RUN_GRACE_HOURS = 6;
 
-/** Recorded runs that brought in no sessions (legacy hand-run batches and runs still in progress aside). */
+/** Recorded runs that brought in no sessions (legacy hand-run batches and runs still in progress aside).
+ *  A refresh doesn't keep earlier refreshes' sessions: each one replaces a
+ *  client's sessions with the committed ones plus its own. So a run whose
+ *  sessions are gone because a later run of the same runner and agent
+ *  brought in new ones was replaced, not empty, and isn't flagged. */
 export function emptyRuns(
-  runs: { run_id: string; category: string; started_at: string; is_legacy: boolean }[],
+  runs: { run_id: string; category: string; started_at: string; is_legacy: boolean; runner?: string | null; agent?: string | null }[],
   sessionCounts: Map<string, number>,
   now: Date = new Date()
 ): DataIssue[] {
   const cutoff = now.getTime() - EMPTY_RUN_GRACE_HOURS * 3_600_000;
+  const sameKind = (r: (typeof runs)[number]) => `${r.category}|${r.runner ?? ""}|${r.agent ?? ""}`;
+  const latestWithSessions = new Map<string, number>();
+  for (const r of runs) {
+    if ((sessionCounts.get(r.run_id) ?? 0) === 0) continue;
+    const at = Date.parse(r.started_at);
+    if (at > (latestWithSessions.get(sameKind(r)) ?? -Infinity)) latestWithSessions.set(sameKind(r), at);
+  }
+  const replaced = (r: (typeof runs)[number]) => (latestWithSessions.get(sameKind(r)) ?? -Infinity) > Date.parse(r.started_at);
   return runs
-    .filter((r) => !r.is_legacy && (sessionCounts.get(r.run_id) ?? 0) === 0 && Date.parse(r.started_at) < cutoff)
+    .filter((r) => !r.is_legacy && (sessionCounts.get(r.run_id) ?? 0) === 0 && Date.parse(r.started_at) < cutoff && !replaced(r))
     .map((r) => ({
       category: r.category,
       kind: "empty_run" as const,
