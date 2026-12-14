@@ -357,6 +357,9 @@ const EXECUTORS: Record<string, ActionExecutor> = {
     targetSystem: "agentsq_pipeline",
     clientControlled: false,
     rollbackCapability: "none",
+    // Every click is a new refresh; startRefresh (lib/refreshAlerts.ts) makes
+    // one while another is running wait for it instead.
+    repeatable: true,
     maxPayloadBytes: 10_000,
     validatePayload: emptyPayload,
     checkCredential: async () => getEnv("GH_DISPATCH_TOKEN")
