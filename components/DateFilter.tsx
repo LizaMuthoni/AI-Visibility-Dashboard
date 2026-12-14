@@ -48,7 +48,7 @@ export function DateFilter({ onDateChange }: DateFilterProps) {
       .then((res) => res.json().catch(() => ({})))
       .then((json) => {
         if (json?.ok) {
-          setRefreshMsg("Triggered a background agent run for this category - new sessions will appear within a few minutes.");
+          setRefreshMsg(json.alreadyRunning ? json.message : "Triggered a background agent run for this category - new sessions will appear within a few minutes.");
         }
       })
       .catch(() => {});

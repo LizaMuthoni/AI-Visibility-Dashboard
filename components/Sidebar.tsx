@@ -167,7 +167,7 @@ export default function Sidebar({
         if (!res.ok || json?.ok === false) {
           setRefreshMsg(json?.error || "Refresh failed");
         } else if (json?.queued) {
-          setRefreshMsg("Refresh queued - checking for new data every 15s…");
+          setRefreshMsg(json.alreadyRunning ? `${json.message} Checking every 15s…` : "Refresh queued - checking for new data every 15s…");
           pollForNewData(beforeComputedAt);
         } else {
           setRefreshMsg(`Refreshed · ${json.n_sessions ?? "?"} sessions`);

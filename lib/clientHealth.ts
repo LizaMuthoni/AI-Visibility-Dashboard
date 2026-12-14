@@ -4,6 +4,8 @@
 // with clients that have no successful refresh in staleDays flagged.
 // Pure, so the Health tab can import it - lib/clientHealthServer.ts loads.
 
+import { refusedAsDuplicate } from "./refreshFailure";
+
 /** Activation request statuses that are finished (shared with the admin Overview). */
 export const ACTIVATION_DONE = new Set(["done", "resolved", "delivered", "closed", "declined"]);
 
@@ -34,6 +36,8 @@ export interface HealthFailedAction {
   requested_at: string;
   execution_result: { error?: unknown } | null;
   payload_snapshot: { kind?: unknown; stage?: unknown; reason?: unknown; html?: unknown } | null;
+  /** A refresh_dispatch's checks: one refused only as a duplicate isn't a failure. */
+  pre_checks?: { name: string; status: string }[] | null;
 }
 export interface HealthCount {
   category: string;
@@ -95,6 +99,7 @@ export function buildHealthRows(input: {
   };
   for (const a of input.failedActions) {
     if (a.action_type === "refresh_dispatch") {
+      if (refusedAsDuplicate(a.pre_checks)) continue; // a second click while one ran (D-02)
       const error = a.execution_result?.error;
       add(a.category, { at: a.requested_at, what: "Refresh couldn't start", error: error ? String(error) : "No reason recorded." });
     } else if (a.payload_snapshot?.kind === "refresh_failed" && a.payload_snapshot.stage === "run") {
