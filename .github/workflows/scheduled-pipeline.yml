@@ -47,27 +47,43 @@ jobs:
           SLUGS=$(node -e "console.log(require('fs').readdirSync('categories').filter(f=>f.endsWith('.json')).map(f=>f.replace(/\.json$/,'')).join(' '))")
           echo "slugs=$SLUGS" >> "$GITHUB_OUTPUT"
 
+      # The 8 models run side by side for each category (one at a time took
+      # about 4.5 hours, over the job's limit, and the transform never ran).
+      # The step stops at 150 minutes so the transform below still loads what
+      # finished.
       - name: Run OpenRouter agents for every category
+        timeout-minutes: 150
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           REPEATS: ${{ github.event.inputs.repeats || '1' }}
         run: |
+          run_agent() {
+            local slug=$1 agent=$2; shift 2
+            npx tsx runner/run-openai.ts --category "$slug" --agent "$agent" --repeats "$REPEATS" "$@" --concurrency 4 2>&1 | sed -u "s|^|[$slug / $agent] |"
+            if [[ ${PIPESTATUS[0]} -ne 0 ]]; then
+              echo "agent $agent failed for $slug, continuing"
+              echo "$slug / $agent" >> "$RUNNER_TEMP/failed-agents.txt"
+            fi
+          }
           for slug in ${{ steps.categories.outputs.slugs }}; do
             CONTROL_ARGS=()
             if [[ "$slug" == "cloudinary" ]]; then CONTROL_ARGS+=(--control-set control); fi
+            echo "=== $slug ==="
             for agent in deepseek-v4-flash gpt-5.4-nano gpt-5.4-mini gpt-5.6-luna sonar gpt-5.6-terra claude-haiku-4.5 grok-4.3; do
-              echo "=== $slug / $agent ==="
-              npx tsx runner/run-openai.ts --category "$slug" --agent "$agent" --repeats "$REPEATS" "${CONTROL_ARGS[@]}" --concurrency 4 || { echo "agent $agent failed for $slug, continuing"; echo "$slug / $agent" >> "$RUNNER_TEMP/failed-agents.txt"; }
+              run_agent "$slug" "$agent" "${CONTROL_ARGS[@]}" &
             done
+            wait
           done
 
       - name: Transform (ingest + aggregate + Supabase sync) every category
+        if: ${{ !cancelled() }}
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: npm run transform
 
       - name: Compare pending fix retests against the new runs
+        if: ${{ !cancelled() }}
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
@@ -76,6 +92,7 @@ jobs:
       # The loop above keeps going past a failed model so the others still
       # land; this marks the run failed afterwards instead of showing green.
       - name: Fail if any model run failed
+        if: ${{ !cancelled() }}
         run: |
           if [[ -s "$RUNNER_TEMP/failed-agents.txt" ]]; then
             echo "Model runs that wrote no sessions:"
