@@ -19,6 +19,38 @@ export interface RefreshFailure {
 /** One alert per client per hour, however many times Refresh data is clicked. */
 export const ALERT_WINDOW_MINUTES = 60;
 
+/** How long a started refresh counts as still running: the on-demand
+ *  workflow's 60-minute limit plus time for the data to land. */
+export const REFRESH_RUNNING_MINUTES = 75;
+
+/** What a client sees when they click Refresh data while one is running. */
+export const REFRESH_ALREADY_RUNNING = "A refresh is already running. New data shows here when it finishes.";
+
+/** metrics_cache.computed_at is a timestamp without a zone, written in UTC. */
+export function utcTime(value: string): number {
+  return Date.parse(/[zZ]|[+-]\d\d:?\d\d$/.test(value) ? value : `${value}Z`);
+}
+
+/** True while the last started refresh is still running: started in the last
+ *  REFRESH_RUNNING_MINUTES, and neither new data nor a failure alert has come
+ *  in since. A second click then waits for it instead of starting another or
+ *  counting as a failure. */
+export function refreshStillRunning(input: { startedAt: string | null; dataAt: string | null; failedAt: string | null; now: Date }): boolean {
+  if (!input.startedAt) return false;
+  const started = utcTime(input.startedAt);
+  if (input.now.getTime() - started > REFRESH_RUNNING_MINUTES * 60_000) return false;
+  if (input.dataAt && utcTime(input.dataAt) >= started) return false;
+  if (input.failedAt && utcTime(input.failedAt) >= started) return false;
+  return true;
+}
+
+/** True when an action request was refused only because an identical one is
+ *  already in flight: for Refresh data, that's two clicks at once, not a failure. */
+export function refusedAsDuplicate(preChecks: { name: string; status: string }[] | null | undefined): boolean {
+  const failed = (preChecks ?? []).filter((c) => c.status === "fail");
+  return failed.length > 0 && failed.every((c) => c.name === "idempotency");
+}
+
 function escapeHtml(value: string): string {
   return value.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 }

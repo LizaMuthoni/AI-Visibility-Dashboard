@@ -394,14 +394,15 @@ CREATE TABLE IF NOT EXISTS action_requests (
 CREATE INDEX IF NOT EXISTS idx_action_requests_category_state ON action_requests(category, state, requested_at DESC);
 CREATE INDEX IF NOT EXISTS idx_action_requests_fix ON action_requests(category, fix_ref, requested_at DESC);
 CREATE INDEX IF NOT EXISTS idx_action_requests_idempotency ON action_requests(category, idempotency_key, state);
--- Report exports and help emails are repeatable: a succeeded one must not
--- block the next. Recreated on every run so existing databases pick up the
--- change.
+-- Report exports, help emails and Refresh data are repeatable: a succeeded
+-- one must not block the next (a refresh while one runs is caught in
+-- lib/refreshAlerts.ts instead). Recreated on every run so existing databases
+-- pick up the change.
 DROP INDEX IF EXISTS idx_action_requests_idempotency_active;
 CREATE UNIQUE INDEX idx_action_requests_idempotency_active
   ON action_requests(category, idempotency_key)
   WHERE state IN ('approved', 'executing')
-     OR (state = 'succeeded' AND action_type NOT IN ('google_sheets_export', 'airtable_export', 'help_email'));
+     OR (state = 'succeeded' AND action_type NOT IN ('google_sheets_export', 'airtable_export', 'help_email', 'refresh_dispatch'));
 
 CREATE TABLE IF NOT EXISTS action_audit_events (
   id             BIGSERIAL PRIMARY KEY,

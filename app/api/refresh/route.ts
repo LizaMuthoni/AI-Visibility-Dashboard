@@ -4,9 +4,9 @@
 // Body: { category?: string }.
 
 import { NextRequest, NextResponse } from "next/server";
-import { canIngestLocally, dispatchRefreshWorkflow, refreshFailedMessage } from "@/lib/githubDispatch";
+import { canIngestLocally } from "@/lib/githubDispatch";
 import { requireCategory, authErrorResponse, requireSession } from "@/lib/auth/session";
-import { auditInternalAction, requestAction } from "@/lib/actionService";
+import { auditInternalAction } from "@/lib/actionService";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -38,15 +38,10 @@ export async function POST(req: NextRequest) {
   // its native binary can't load in a Workers isolate.
   if (!canIngestLocally()) {
     const session = await requireSession();
-    const result = await requestAction({ category, actionType: "refresh_dispatch", payload: {}, actor: { id: session.userId, role: session.role, category: session.category, label: session.email } });
-    if (result.request.state !== "succeeded") {
-      const rawError = String(result.request.execution_result?.error ?? "Refresh dispatch failed");
-      console.error(`Refresh dispatch failed for ${category}: ${rawError}`);
-      // D-02: the client sees a plain message; the team gets the reason.
-      const { alertRefreshFailed } = await import("@/lib/refreshAlerts");
-      await alertRefreshFailed({ category, stage: "start", reason: rawError, who: session.email || session.userId });
-      return NextResponse.json({ ok: false, error: refreshFailedMessage(rawError, session.role) }, { status: 500 });
-    }
+    const { startRefresh } = await import("@/lib/refreshAlerts");
+    const result = await startRefresh(category, { id: session.userId, role: session.role, category: session.category, label: session.email });
+    if (!result.ok) return NextResponse.json({ ok: false, error: result.error }, { status: 500 });
+    if (result.alreadyRunning) return NextResponse.json({ ok: true, category, queued: true, alreadyRunning: true, message: result.message });
     return NextResponse.json({ ok: true, category, queued: true, request: result.request });
   }
 

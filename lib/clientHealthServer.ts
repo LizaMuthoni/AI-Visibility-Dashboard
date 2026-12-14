@@ -19,7 +19,7 @@ export async function loadClientHealth(staleDays: number): Promise<HealthRow[]> 
       "failed refreshes",
       supabase
         .from("action_requests")
-        .select("category, action_type, requested_at, execution_result, payload_snapshot")
+        .select("category, action_type, requested_at, execution_result, payload_snapshot, pre_checks")
         .eq("action_type", "refresh_dispatch")
         .eq("state", "failed")
     ),

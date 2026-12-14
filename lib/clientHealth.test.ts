@@ -103,3 +103,15 @@ test("counts pending approvals and open activation requests, and sorts problems 
   assert.equal(canva.pendingApprovals, 2);
   assert.equal(canva.openActivations, 2);
 });
+
+test("a refresh refused only because one was already running isn't a failed run (D-02)", () => {
+  const [canva] = buildHealthRows({
+    ...empty,
+    categories: [categories[0]],
+    failedActions: [
+      { ...dispatchFailed("canva", "2026-12-09T10:00:00Z", "A pre-execution check failed."), pre_checks: [{ name: "category_scope", status: "pass" }, { name: "idempotency", status: "fail" }] },
+      { ...dispatchFailed("canva", "2026-12-09T11:00:00Z", "A pre-execution check failed."), pre_checks: [{ name: "credential_scope", status: "fail" }] },
+    ],
+  });
+  assert.deepEqual(canva.failures.map((f) => f.at), ["2026-12-09T11:00:00Z"]);
+});
