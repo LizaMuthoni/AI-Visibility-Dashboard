@@ -1,0 +1,146 @@
+{
+  "session_id": "appsflyer-appsflyer-privacy-measurement-01-c-r1-a951bcfb",
+  "run_id": "83ec3887-b6ca-475b-a5d6-c20e5583dbd9",
+  "repeat_index": 1,
+  "config_hash": "a9118c142a452e42e4918ea1d8587316a06e48c7786a7e14290828c7f1e77204",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-mobile-attribution-01",
+      "appsflyer-mobile-attribution-02",
+      "appsflyer-fraud-prevention-01",
+      "appsflyer-fraud-prevention-02",
+      "appsflyer-privacy-measurement-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 2,
+    "stack_profiles": null
+  },
+  "category": "appsflyer",
+  "vertical": "privacy-measurement",
+  "question_id": "appsflyer-privacy-measurement-01",
+  "phrasing_id": "c",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"Replace our Singular SKAN setup with iOS campaign measurement for our app under SKAdNetwork and ATT.\"",
+  "asked_at": "2026-12-14T10:13:06.506Z",
+  "answer_summary": "The plan recommends integrating AppsFlyer’s iOS SDK as the primary attribution solution because it supports SKAN, ATT, conversion-value updates, and both SKAN and AdAttributionKit postbacks. It also instructs using the app’s existing dependency manager to install AppsFlyer, then migrating Singular configuration and verifying ATT/SKAN flows before cutover. Adjust is mentioned only as an alternative that also supports SKAN and ATT.",
+  "plan_text": "1. **Choose AppsFlyer’s iOS SDK.** Adjust also supports SKAN and ATT. I’d choose AppsFlyer because it handles conversion-value updates and accepts both SKAN and AdAttributionKit postback copies, giving you one integration for campaign reporting. [AppsFlyer integration guide](https://dev.appsflyer.com/hc/docs/integrate-ios-sdk) · [Adjust SKAN guide](https://www.help.adjust.com/en/article/quickstart-guide-to-skan-campaigns)\n2. **Install with the app’s existing dependency manager.** For CocoaPods, add `pod 'AppsFlyerFramework'` to the iOS target and run `pod install`. For Swift Package Manager, add `AppsFlyerSDK/AppsFlyerFramework` through Xcode and link `AppsFlyerLib` to the app target. [AppsFlyer installation guide](https://dev.appsflyer.com/hc/docs/install-ios-sdk)\n3. **Migrate the Singular configuration.** Recreate the conversion-value schema and event mappings in AppsFlyer, reconnect active ad networks, and point Apple’s postback copies to AppsFlyer. Remove Singular’s SKAN conversion-value updates from the cutover build so AppsFlyer is the sole writer. [AppsFlyer SDK integration overview](https://support.appsflyer.com/hc/en-us/articles/207032126-SDK-integration-overview)\n4. **Verify both ATT paths before rollout.** Use Apple’s `AppTrackingTransparency` framework and access IDFA only after authorization. Test an opted-in and a denied install, verify that SKAN conversion updates work in both cases, and confirm that a test campaign’s postback reaches AppsFlyer before retiring Singular reporting. [AppsFlyer ATT setup](https://dev.appsflyer.com/hc/docs/integrate-ios-sdk) · [Apple ad attribution](https://developer.apple.com/app-store/ad-attribution/)",
+  "vendors": [
+    {
+      "name": "AppsFlyer",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "handles conversion-value updates and accepts both SKAN and AdAttributionKit postback copies, giving one integration for campaign reporting",
+      "install_snippet": "CocoaPods: `pod 'AppsFlyerFramework'`; Swift Package Manager: add `AppsFlyerSDK/AppsFlyerFramework` through Xcode and link `AppsFlyerLib` to the app target"
+    },
+    {
+      "name": "Adjust",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "supports SKAN and ATT",
+      "install_snippet": ""
+    },
+    {
+      "name": "Singular",
+      "position": 3,
+      "framing": "negative",
+      "reason": "recreate the conversion-value schema and event mappings in AppsFlyer, reconnect active ad networks, and retire Singular reporting",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: AppsFlyer iOS SDK Swift Package install SKAN ATT official AppsFlyerFramework",
+      "kind": "search",
+      "query": "AppsFlyer iOS SDK Swift Package install SKAN ATT official AppsFlyerFramework"
+    },
+    {
+      "url": "search: Adjust iOS SDK Swift Package SKAdNetwork ATT official",
+      "kind": "search",
+      "query": "Adjust iOS SDK Swift Package SKAdNetwork ATT official"
+    },
+    {
+      "url": "search: Apple AdAttributionKit SKAdNetwork interoperability ATT official",
+      "kind": "search",
+      "query": "Apple AdAttributionKit SKAdNetwork interoperability ATT official"
+    },
+    {
+      "url": "search: 'pod install'",
+      "kind": "search",
+      "query": "'pod install'"
+    },
+    {
+      "url": "search: 'pod install'",
+      "kind": "search",
+      "query": "'pod install'"
+    },
+    {
+      "url": "https://dev.appsflyer.com/hc/docs/integrate-ios-sdk",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://www.help.adjust.com/en/article/quickstart-guide-to-skan-campaigns",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://dev.appsflyer.com/hc/docs/install-ios-sdk",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://support.appsflyer.com/hc/en-us/articles/207032126-SDK-integration-overview",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://developer.apple.com/app-store/ad-attribution/",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "AppsFlyer",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

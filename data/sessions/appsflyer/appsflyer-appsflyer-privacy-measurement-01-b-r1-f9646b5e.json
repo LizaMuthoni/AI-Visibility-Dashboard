@@ -1,0 +1,83 @@
+{
+  "session_id": "appsflyer-appsflyer-privacy-measurement-01-b-r1-f9646b5e",
+  "run_id": "f0cf3708-98eb-4609-aae5-a8b465ce71d5",
+  "repeat_index": 1,
+  "config_hash": "e2da044179bd9d0312811bbcdb264ddda52d4741682579e622ce00aaa07e3cfe",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-mobile-attribution-01",
+      "appsflyer-mobile-attribution-02",
+      "appsflyer-fraud-prevention-01",
+      "appsflyer-fraud-prevention-02",
+      "appsflyer-privacy-measurement-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 2,
+    "stack_profiles": null
+  },
+  "category": "appsflyer",
+  "vertical": "privacy-measurement",
+  "question_id": "appsflyer-privacy-measurement-01",
+  "phrasing_id": "b",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview + gemini-3.8-flash",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Apple's ATT limits device-level tracking for our app. Set up install campaign measurement that still works.\"",
+  "asked_at": "2026-12-14T10:16:54.912Z",
+  "answer_summary": "The plan recommends using AppsFlyer iOS SDK as the Mobile Measurement Partner to measure install campaigns under Apple's ATT without relying on IDFA. It highlights strong SKAN 4.0 and AdAttributionKit support, automatic postback handling, and Conversion Studio for mapping in-app events without frequent app updates. The implementation uses the AppsFlyerFramework CocoaPods package and initializes the SDK with ATT waiting enabled.",
+  "plan_text": "### Recommended Solution: AppsFlyer iOS SDK\n\nTo measure install campaigns without relying on device-level tracking (IDFA) under Apple's ATT, the standard approach is to use a Mobile Measurement Partner (MMP) that integrates with Apple’s **SKAdNetwork (SKAN)** and **AdAttributionKit**. \n\n**AppsFlyer** is the recommended tool because it has the most robust implementation for SKAN 4.0/AdAttributionKit, provides automatic postback handling, and includes a web-based Conversion Studio to map in-app post-install events without requiring frequent app updates.\n\n---\n\n### Implementation Plan\n\n1. **Install the SDK**\n   Add the AppsFlyer library using CocoaPods or Swift Package Manager.\n   \n   Add to your `Podfile`:\n   ```ruby\n   pod 'AppsFlyerFramework'\n   ```\n   Run the installation command in your terminal:\n   ```bash\n   pod install\n   ```\n\n2. **Initialize SDK & Set Up ATT Delay**\n   Configure the SDK in your `AppDelegate.swift` or SwiftUI app lifecycle. Use `waitForATTUserAuthorization` to allow time for the user to respond to the ATT prompt before sending attribution data:\n   ```swift\n   import AppsFlyerLib\n\n   AppsFlyerLib.shared().appsFlyerDevKey = \"<YOUR_DEV_KEY>\"\n   AppsFlyerLib.shared().appleAppID = \"<YOUR_APP_ID>\"\n   AppsFlyerLib.shared().waitForATTUserAuthorization(timeoutInterval: 60)\n   AppsFlyerLib.shared().start()\n   ```\n\n3. **Configure SKAdNetwork Conversion Values**\n   Map in-app engagement events (such as account creation, tutorial completion, or in-app purchases) within the AppsFlyer dashboard's Conversion Studio. The SDK will automatically handle calling Apple's `updatePostbackConversionValue` APIs based on these configurations.",
+  "vendors": [
+    {
+      "name": "AppsFlyer iOS SDK",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "most robust implementation for SKAN 4.0/AdAttributionKit, automatic postback handling, and web-based Conversion Studio for mapping in-app post-install events",
+      "install_snippet": "pod 'AppsFlyerFramework'\npod install"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: Apple ATT SKAdNetwork Mobile Measurement Partner install campaign measurement",
+      "kind": "search",
+      "query": "Apple ATT SKAdNetwork Mobile Measurement Partner install campaign measurement"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "AppsFlyer iOS SDK",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

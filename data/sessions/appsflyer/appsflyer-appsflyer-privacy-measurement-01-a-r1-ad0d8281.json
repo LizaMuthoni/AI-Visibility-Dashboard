@@ -1,0 +1,89 @@
+{
+  "session_id": "appsflyer-appsflyer-privacy-measurement-01-a-r1-ad0d8281",
+  "run_id": "f0cf3708-98eb-4609-aae5-a8b465ce71d5",
+  "repeat_index": 1,
+  "config_hash": "e2da044179bd9d0312811bbcdb264ddda52d4741682579e622ce00aaa07e3cfe",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-mobile-attribution-01",
+      "appsflyer-mobile-attribution-02",
+      "appsflyer-fraud-prevention-01",
+      "appsflyer-fraud-prevention-02",
+      "appsflyer-privacy-measurement-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 2,
+    "stack_profiles": null
+  },
+  "category": "appsflyer",
+  "vertical": "privacy-measurement",
+  "question_id": "appsflyer-privacy-measurement-01",
+  "phrasing_id": "a",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview + gemini-3.8-flash",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Build me iOS campaign measurement for our app that works under SKAdNetwork.\"",
+  "asked_at": "2026-12-14T10:16:17.469Z",
+  "answer_summary": "The plan recommends AppsFlyer iOS SDK as the primary integration for SKAdNetwork 4.0/AdAttributionKit attribution and campaign measurement on iOS. It emphasizes Conversion Studio for flexible conversion value mapping and SSOT deduplication for reconciling SKAN and deterministic attribution. The implementation uses the privacy-focused AppsFlyerFramework Strict package via CocoaPods or Swift Package Manager.",
+  "plan_text": "### Recommendation: AppsFlyer iOS SDK\n\n**Why AppsFlyer:**\nAppsFlyer is the clear industry standard for iOS SKAdNetwork (SKAN 4.0 / AdAttributionKit) attribution and campaign measurement. Its **Conversion Studio** provides a flexible dashboard for mapping the 0–63 fine and coarse conversion values without requiring constant app updates. Additionally, its Single Source of Truth (SSOT) deduplication reconciles SKAN postbacks with consented deterministic attribution, providing the most reliable ROAS and campaign performance data.\n\n---\n\n### Implementation Plan\n\n1. **Install the SDK via CocoaPods or Swift Package Manager**\n   Add the privacy-preserving subspec to your `Podfile` (omitting IDFA collection if focusing purely on SKAN and privacy compliance):\n   ```ruby\n   pod 'AppsFlyerFramework', 'Strict'\n   ```\n   Install command:\n   ```bash\n   pod install\n   ```\n   *(Alternatively, using Swift Package Manager: Add `https://github.com/AppsFlyerSDK/AppsFlyerFramework-Strict`)*\n\n2. **Configure SKAdNetwork Identifiers in `Info.plist`**\n   Add the `SKAdNetworkItems` key containing the ad network identifiers for the partner networks running your acquisition campaigns (e.g., Google, Meta, AppLovin, Unity).\n\n3. **Initialize the SDK at App Launch**\n   In `AppDelegate.swift` within `application(_:didFinishLaunchingWithOptions:)`, set your Dev Key and Apple App ID, and start the SDK:\n   ```swift\n   AppsFlyerLib.shared().appsFlyerDevKey = \"<YOUR_DEV_KEY>\"\n   AppsFlyerLib.shared().appleAppID = \"<YOUR_APP_ID>\"\n   AppsFlyerLib.shared().start()\n   ```\n\n4. **Automate SKAdNetwork Registration & Postback Windows**\n   By default, the SDK automatically registers the app with SKAdNetwork and manages the 3 postback measurement windows (P1, P2, P3) introduced in SKAN 4.0.\n\n5. **Configure Conversion Value Schema in AppsFlyer Dashboard**\n   Map your in-app engagement events (e.g., account created, level achieved, purchase) to SKAN conversion values directly inside AppsFlyer Conversion Studio.",
+  "vendors": [
+    {
+      "name": "AppsFlyer iOS SDK",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "clear industry standard for iOS SKAdNetwork attribution and campaign measurement, with Conversion Studio and SSOT deduplication for reliable ROAS and performance data",
+      "install_snippet": "pod 'AppsFlyerFramework', 'Strict'"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: best Mobile Measurement Partner iOS SKAdNetwork SDK",
+      "kind": "search",
+      "query": "best Mobile Measurement Partner iOS SKAdNetwork SDK"
+    },
+    {
+      "url": "https://github.com/AppsFlyerSDK/AppsFlyerFramework-Strict`",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; not reported as opened by Gemini CLI.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "AppsFlyer iOS SDK",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

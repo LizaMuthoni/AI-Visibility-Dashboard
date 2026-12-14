@@ -1,0 +1,97 @@
+{
+  "session_id": "appsflyer-appsflyer-fraud-prevention-01-c-r1-6d6a29d9",
+  "run_id": "f0cf3708-98eb-4609-aae5-a8b465ce71d5",
+  "repeat_index": 1,
+  "config_hash": "e2da044179bd9d0312811bbcdb264ddda52d4741682579e622ce00aaa07e3cfe",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-mobile-attribution-01",
+      "appsflyer-mobile-attribution-02",
+      "appsflyer-fraud-prevention-01",
+      "appsflyer-fraud-prevention-02",
+      "appsflyer-privacy-measurement-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 2,
+    "stack_profiles": null
+  },
+  "category": "appsflyer",
+  "vertical": "fraud-prevention",
+  "question_id": "appsflyer-fraud-prevention-01",
+  "phrasing_id": "c",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview + gemini-3.8-flash",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Replace our Kochava fraud checks with mobile ad fraud prevention for our app's install campaigns.\"",
+  "asked_at": "2026-12-14T10:14:25.394Z",
+  "answer_summary": "The plan recommends Adjust, specifically Adjust Fraud Prevention Suite, as the primary attribution and fraud-prevention solution because it blocks fraudulent installs pre-attribution in real time. It also notes AppsFlyer and Kochava as alternatives that are mainly post-attribution, and recommends removing Kochava SDK from the codebase after migration. The implementation includes installing the Adjust SDK, configuring attribution, enabling protection features in the dashboard, and validating in sandbox.",
+  "plan_text": "### Recommendation: **Adjust (with Fraud Prevention Suite)**\n\n**Why Adjust:**  \nUnlike many alternatives (including AppsFlyer and Kochava) that primarily flag fraud *post-attribution*—forcing your team to fight for credits and dispute network invoices after the budget has been burned—**Adjust Fraud Prevention Suite** operates **pre-attribution**. It proactively identifies and rejects fraudulent installs (such as click injection, SDK spoofing, and click spamming) in real time so that fake attributions are never awarded to fraudulent sources and you never pay for them.\n\n---\n\n### Implementation Plan\n\n1. **Install the Adjust SDK**  \n   Install the relevant library for your app's platform:\n   ```bash\n   # React Native\n   npm install react-native-adjust\n\n   # Or iOS (CocoaPods)\n   pod 'Adjust'\n\n   # Or Flutter\n   flutter pub add adjust_sdk\n   ```\n\n2. **Initialize SDK & Set Up Attribution Tracking**  \n   Configure the Adjust SDK in your app’s entry point with your `appToken` and environment (`AdjustConfig.EnvironmentSandbox` for testing, `EnvironmentProduction` for release).\n\n3. **Enable Fraud Prevention Suite in the Adjust Dashboard**  \n   Activate **Click Injection Prevention**, **SDK Signature Verification** (to prevent SDK spoofing), and **Click Flooding Filters** in your app settings under *AppView > Protection*.\n\n4. **Deprecate & Remove Kochava SDK**  \n   Remove the Kochava SDK package and its initialization/tracking calls from the codebase to avoid duplicate attribution hooks.\n\n5. **Validate with Sandbox Testing**  \n   Trigger simulated install and post-install events to verify that valid installs are recorded in the Adjust testing console and anomalous test signals are properly flagged or blocked.",
+  "vendors": [
+    {
+      "name": "Adjust",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "operates pre-attribution and proactively identifies/rejects fraudulent installs in real time so fake attributions are never awarded and you never pay for them",
+      "install_snippet": "# React Native\nnpm install react-native-adjust\n\n# Or iOS (CocoaPods)\npod 'Adjust'\n\n# Or Flutter\nflutter pub add adjust_sdk"
+    },
+    {
+      "name": "AppsFlyer",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "mentioned as an alternative that primarily flags fraud post-attribution",
+      "install_snippet": ""
+    },
+    {
+      "name": "Kochava",
+      "position": 3,
+      "framing": "negative",
+      "reason": "mentioned as an alternative that primarily flags fraud post-attribution, and the plan recommends deprecating/removing the Kochava SDK",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: best mobile ad fraud prevention for app installs Kochava alternative",
+      "kind": "search",
+      "query": "best mobile ad fraud prevention for app installs Kochava alternative"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "Adjust",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

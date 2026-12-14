@@ -52,7 +52,7 @@ for (const name of ["GEMINI_API_KEY", "OPENAI_API_KEY"]) {
 
 const GEMINI_PACKAGE = "@google/gemini-cli@0.70.0";
 const GEMINI_VERSION = GEMINI_PACKAGE.split("@").pop() ?? null;
-const EXTRACTION_MODEL = "gpt-5-mini";
+const EXTRACTION_MODEL = "gpt-5.4-mini";
 const SESSION_TIMEOUT_MS = 6 * 60 * 1000;
 const PHRASING_KEYS = ["a", "b", "c"] as const;
 type PhrasingKey = (typeof PHRASING_KEYS)[number];

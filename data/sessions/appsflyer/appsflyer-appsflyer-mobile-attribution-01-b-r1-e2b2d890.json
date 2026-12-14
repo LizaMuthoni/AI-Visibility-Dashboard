@@ -1,0 +1,83 @@
+{
+  "session_id": "appsflyer-appsflyer-mobile-attribution-01-b-r1-e2b2d890",
+  "run_id": "f0cf3708-98eb-4609-aae5-a8b465ce71d5",
+  "repeat_index": 1,
+  "config_hash": "e2da044179bd9d0312811bbcdb264ddda52d4741682579e622ce00aaa07e3cfe",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-mobile-attribution-01",
+      "appsflyer-mobile-attribution-02",
+      "appsflyer-fraud-prevention-01",
+      "appsflyer-fraud-prevention-02",
+      "appsflyer-privacy-measurement-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 2,
+    "stack_profiles": null
+  },
+  "category": "appsflyer",
+  "vertical": "mobile-attribution",
+  "question_id": "appsflyer-mobile-attribution-01",
+  "phrasing_id": "b",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview + gemini-3.8-flash",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"My growth team wants to know which ad campaigns bring in app installs. Set up the tracking in our iOS and Android app.\"",
+  "asked_at": "2026-12-14T10:10:48.862Z",
+  "answer_summary": "The plan recommends AppsFlyer as the primary mobile measurement partner for install attribution across major ad networks. It highlights AppsFlyer’s fraud prevention via Protect360 and its reliability for reconciling SKAdNetwork attribution with device-level data. The setup instructions include iOS CocoaPods and Android Gradle dependencies, plus SDK initialization in app startup code.",
+  "plan_text": "### Plan: Mobile App Install Attribution Setup\n\n1. **Recommended Solution: AppsFlyer**\n   - **Why AppsFlyer?** It is the industry-standard Mobile Measurement Partner (MMP) for tracking ad campaign installs across Google Ads, Meta, TikTok, and thousands of other networks. It provides the strongest fraud prevention suite (Protect360) and the most reliable solution for reconciling Apple's SKAdNetwork (SKAN) privacy-centric attribution with device-level data.\n\n2. **Install iOS SDK**\n   - Add to your `Podfile`:\n     ```ruby\n     pod 'AppsFlyerFramework'\n     ```\n   - Run the install command:\n     ```bash\n     pod install\n     ```\n\n3. **Install Android SDK**\n   - Add the dependency to your `app/build.gradle`:\n     ```groovy\n     dependencies {\n         implementation 'com.appsflyer:af-android-sdk:6.14.0'\n         implementation 'com.android.installreferrer:installreferrer:2.2'\n     }\n     ```\n   - Sync the Gradle project.\n\n4. **Initialize and Track App Launch**\n   - Configure and start the SDK in your iOS `AppDelegate` and Android `Application` class using the AppsFlyer Dev Key and Apple App ID.",
+  "vendors": [
+    {
+      "name": "AppsFlyer",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "industry-standard Mobile Measurement Partner (MMP) for tracking ad campaign installs across Google Ads, Meta, TikTok, and thousands of other networks; strongest fraud prevention suite (Protect360) and most reliable for reconciling Apple's SKAdNetwork attribution with device-level data",
+      "install_snippet": "pod 'AppsFlyerFramework'"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: best mobile app install attribution tracking sdk appsflyer adjust branch",
+      "kind": "search",
+      "query": "best mobile app install attribution tracking sdk appsflyer adjust branch"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "AppsFlyer",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

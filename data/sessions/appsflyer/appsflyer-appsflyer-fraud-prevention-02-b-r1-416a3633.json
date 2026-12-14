@@ -1,0 +1,83 @@
+{
+  "session_id": "appsflyer-appsflyer-fraud-prevention-02-b-r1-416a3633",
+  "run_id": "f0cf3708-98eb-4609-aae5-a8b465ce71d5",
+  "repeat_index": 1,
+  "config_hash": "e2da044179bd9d0312811bbcdb264ddda52d4741682579e622ce00aaa07e3cfe",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-mobile-attribution-01",
+      "appsflyer-mobile-attribution-02",
+      "appsflyer-fraud-prevention-01",
+      "appsflyer-fraud-prevention-02",
+      "appsflyer-privacy-measurement-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 2,
+    "stack_profiles": null
+  },
+  "category": "appsflyer",
+  "vertical": "fraud-prevention",
+  "question_id": "appsflyer-fraud-prevention-02",
+  "phrasing_id": "b",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview + gemini-3.8-flash",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Set up mobile attribution for our app using a vendor with a strong anti-fraud track record.\"",
+  "asked_at": "2026-12-14T10:15:21.576Z",
+  "answer_summary": "The plan recommends AppsFlyer with its Protect360 anti-fraud module as the primary choice for mobile attribution and fraud prevention. It cites AppsFlyer’s strong market leadership, real-time and retroactive fraud detection capabilities, and broad network coverage as the reasons for selecting it. The implementation includes SDK installation options for iOS, React Native, and Flutter, plus enabling Protect360 in the dashboard.",
+  "plan_text": "### Recommendation: AppsFlyer (Protect360)\n\n**Why AppsFlyer:**\nAppsFlyer is the clear market leader in mobile attribution with the strongest anti-fraud track record in the industry. Its flagship anti-fraud engine, **Protect360**, uses machine learning to detect and block both basic and sophisticated invalid traffic (SIVT) in real time, as well as retroactively identifying behavioral post-attribution anomalies. They also publish the industry benchmark \"State of Fraud\" reports and have the broadest network coverage.\n\n---\n\n### Implementation Plan\n\n1. **Vendor & Tooling Selection:**\n   * **Service:** AppsFlyer with the **Protect360** module enabled.\n\n2. **Install SDK:**\n   * **iOS (CocoaPods):** Add `pod 'AppsFlyerFramework'` to your `Podfile`, then run:\n     ```bash\n     pod install\n     ```\n   * **React Native:**\n     ```bash\n     npm install react-native-appsflyer\n     ```\n   * **Flutter:**\n     ```bash\n     flutter pub add appsflyer_sdk\n     ```\n\n3. **Initialize the SDK:**\n   * Set up initialization in your application lifecycle (e.g., `application(_:didFinishLaunchingWithOptions:)` on iOS or `onCreate` on Android) using your AppsFlyer Dev Key and App ID.\n\n4. **Configure Anti-Fraud Rules in Dashboard:**\n   * In the AppsFlyer dashboard, enable **Protect360** to turn on automated real-time fraud blocking, validation rules, and install anomaly detection.\n\n5. **Verify Implementation:**\n   * Use AppsFlyer's integration testing dashboard and simulated test devices to confirm that attribution and fraud blocking events are tracked correctly before submitting to app stores.",
+  "vendors": [
+    {
+      "name": "AppsFlyer",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "clear market leader in mobile attribution with the strongest anti-fraud track record, and Protect360 detects and blocks invalid traffic in real time",
+      "install_snippet": "pod 'AppsFlyerFramework'\npod install\nnpm install react-native-appsflyer\nflutter pub add appsflyer_sdk"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: \"mobile attribution\" vendor \"anti-fraud\" track record",
+      "kind": "search",
+      "query": "\"mobile attribution\" vendor \"anti-fraud\" track record"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "AppsFlyer",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

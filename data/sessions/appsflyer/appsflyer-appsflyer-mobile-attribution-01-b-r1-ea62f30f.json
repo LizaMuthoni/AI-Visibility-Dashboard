@@ -1,0 +1,146 @@
+{
+  "session_id": "appsflyer-appsflyer-mobile-attribution-01-b-r1-ea62f30f",
+  "run_id": "83ec3887-b6ca-475b-a5d6-c20e5583dbd9",
+  "repeat_index": 1,
+  "config_hash": "a9118c142a452e42e4918ea1d8587316a06e48c7786a7e14290828c7f1e77204",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-mobile-attribution-01",
+      "appsflyer-mobile-attribution-02",
+      "appsflyer-fraud-prevention-01",
+      "appsflyer-fraud-prevention-02",
+      "appsflyer-privacy-measurement-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 2,
+    "stack_profiles": null
+  },
+  "category": "appsflyer",
+  "vertical": "mobile-attribution",
+  "question_id": "appsflyer-mobile-attribution-01",
+  "phrasing_id": "b",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"My growth team wants to know which ad campaigns bring in app installs. Set up the tracking in our iOS and Android app.\"",
+  "asked_at": "2026-12-14T10:10:48.999Z",
+  "answer_summary": "The plan recommends using Adjust as the primary install attribution platform for tracking campaign installs across multiple ad networks on iOS and Android. It also recommends installing the Adjust SDK in both native apps and connecting ad networks plus SKAdNetwork reporting to verify attribution. Google Analytics for Firebase is mentioned only as a reasonable alternative if Google Ads is the sole channel.",
+  "plan_text": "1. **Use Adjust for install attribution.** Assuming the growth team runs campaigns across multiple ad networks, Adjust gives them one dashboard to compare attributed installs by campaign on iOS and Android. Google Analytics for Firebase is a reasonable option if Google Ads is the only channel. [Adjust Datascape](https://help.adjust.com/en/article/datascape) · [Google Ads conversion tracking](https://support.google.com/google-ads/answer/16056245)\n2. **Install the Adjust SDK.** Assuming native apps, add `pod 'Adjust', '~> 5.8.2'` to the iOS `Podfile` and run `pod install`. On Android, add `com.adjust.sdk:adjust-android:5.8.1` and `com.android.installreferrer:installreferrer:2.2` as app-module Gradle dependencies, then run `./gradlew :app:assembleDebug` to resolve them and verify the build. Initialize the SDK at app launch with the Adjust app token so it records installs on first open. [iOS SDK guide](https://dev.adjust.com/en/sdk/ios) · [Android SDK guide](https://dev.adjust.com/en/sdk/android)\n3. **Connect the ad networks and verify attribution.** Register both platforms in Adjust, connect the growth team’s ad accounts, and configure campaign links and iOS SKAdNetwork reporting where supported. Run a fresh install and first launch on a physical device for each platform. Confirm attribution in Adjust’s Testing Console, then verify that the campaign appears in Datascape. [Ad network setup](https://help.adjust.com/en/article/ad-network-setup) · [SKAdNetwork setup](https://help.adjust.com/en/article/quickstart-guide-to-skan-campaigns) · [Testing Console](https://help.adjust.com/en/article/testing-console)",
+  "vendors": [
+    {
+      "name": "Adjust",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "gives the growth team one dashboard to compare attributed installs by campaign on iOS and Android across multiple ad networks",
+      "install_snippet": "pod 'Adjust', '~> 5.8.2'"
+    },
+    {
+      "name": "Google Analytics for Firebase",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "a reasonable option if Google Ads is the only channel",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: AppsFlyer official iOS Swift Package Manager AppsFlyerFramework Android com.appsflyer af-android-sdk react native npm install attribution installs",
+      "kind": "search",
+      "query": "AppsFlyer official iOS Swift Package Manager AppsFlyerFramework Android com.appsflyer af-android-sdk react native npm install attribution installs"
+    },
+    {
+      "url": "search: Adjust official SDK iOS pod Adjust Android com.adjust.sdk adjust-android install attribution",
+      "kind": "search",
+      "query": "Adjust official SDK iOS pod Adjust Android com.adjust.sdk adjust-android install attribution"
+    },
+    {
+      "url": "search: Firebase Google Ads app install conversion iOS Android official first_open attribution",
+      "kind": "search",
+      "query": "Firebase Google Ads app install conversion iOS Android official first_open attribution"
+    },
+    {
+      "url": "search: site:help.adjust.com Adjust Datascape campaign installs testing console SKAdNetwork partner setup",
+      "kind": "search",
+      "query": "site:help.adjust.com Adjust Datascape campaign installs testing console SKAdNetwork partner setup"
+    },
+    {
+      "url": "https://help.adjust.com/en/article/datascape",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://support.google.com/google-ads/answer/16056245",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://dev.adjust.com/en/sdk/ios",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://dev.adjust.com/en/sdk/android",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://help.adjust.com/en/article/ad-network-setup",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://help.adjust.com/en/article/quickstart-guide-to-skan-campaigns",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://help.adjust.com/en/article/testing-console",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "Adjust",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}
