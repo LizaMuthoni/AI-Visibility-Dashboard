@@ -203,7 +203,7 @@ export default async function OverviewPage({
             text={`Each answer is one ${noun === "coding agents" ? "coding agent" : "model"} given a real developer question and asked which service to use. We record what it installed and what it considered.`}
           />
           <div className={`grid grid-cols-1 gap-4 ${overview.n_built_itself !== undefined ? "sm:grid-cols-2 lg:grid-cols-4" : "sm:grid-cols-3"}`}>
-            <StatTile label="Installed first" value={pct(overview.brand_first_pct)} caption="How often the agent's plan installs the brand." />
+            <StatTile label="Installed" value={pct(overview.brand_first_pct)} caption="How often the agent's plan installs the brand." />
             <StatTile label="Considered, not installed" value={pct(considered(overview.brand_seen_pct, overview.brand_first_pct))} caption="How often the answer mentions the brand but installs something else." />
             <StatTile label="Not considered" value={pct(Math.max(0, 1 - overview.brand_seen_pct))} caption="Answers that never mention the brand. These are the pure discoverability gaps." />
             {overview.n_built_itself !== undefined && (
