@@ -50,7 +50,7 @@ export function OverviewBriefing(p: BriefingProps) {
         </h2>
         <p className="mt-3 max-w-3xl text-sm leading-relaxed text-ink">
           We gave {p.noun} {p.questions} developer prompts across {p.verticals} use cases ({p.sessions} answers in total) and
-          recorded what each one installed. {p.brand} was installed first in <strong>{pct(p.firstPct)}</strong> of the answers. It lost
+          recorded what each one installed. {p.brand} was installed in <strong>{pct(p.firstPct)}</strong> of the answers. It lost
           the install in <strong>{pct(Math.max(0, 1 - p.firstPct))}</strong>: considered but not installed in{" "}
           <strong>{pct(considered(p.seenPct, p.firstPct))}</strong>, not considered at all in <strong>{pct(Math.max(0, 1 - p.seenPct))}</strong>.
           {p.topRival ? ` ${p.topRival.name} is installed most often (${pct(p.topRival.firstPct)}).` : ""} Below is where you lose and to
