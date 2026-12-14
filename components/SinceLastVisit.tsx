@@ -44,7 +44,7 @@ export default function SinceLastVisit({ category }: { category: string }) {
       <div className="text-[11px] font-semibold uppercase tracking-wide text-muted">Since you were last here ({when})</div>
       <ul className="mt-1.5 flex flex-wrap gap-x-6 gap-y-1 text-sm text-ink">
         <li>
-          Installed first: <span className="font-semibold tabular-nums">{changes.installedFrom}% to {changes.installedTo}%</span>{" "}
+          Installed: <span className="font-semibold tabular-nums">{changes.installedFrom}% to {changes.installedTo}%</span>{" "}
           <span className="text-muted">({describeDelta(changes.installedDelta)})</span>
         </li>
         {changes.sessionsAdded !== 0 && (
