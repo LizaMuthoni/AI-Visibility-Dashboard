@@ -35,7 +35,11 @@ jobs:
       - name: Initialize database
         run: npm run db:init
 
+      # The 8 models run side by side; one at a time, Cloudinary alone took
+      # over an hour. The step stops at 45 minutes so the transform below
+      # still loads what finished.
       - name: Run OpenRouter agents
+        timeout-minutes: 45
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           CATEGORY: ${{ github.event.client_payload.category }}
@@ -44,15 +48,24 @@ jobs:
           CONTROL_SET: ${{ github.event.client_payload.control_set || '' }}
         run: |
           if [[ -z "$CONTROL_SET" && "$CATEGORY" == "cloudinary" ]]; then CONTROL_SET=control; fi
+          ARGS=(--category "$CATEGORY" --repeats "$REPEATS" --concurrency 4)
+          if [[ -n "$TASK_SET" ]]; then ARGS+=(--task-set "$TASK_SET"); fi
+          if [[ -n "$CONTROL_SET" ]]; then ARGS+=(--control-set "$CONTROL_SET"); fi
+          run_agent() {
+            local agent=$1
+            npx tsx runner/run-openai.ts "${ARGS[@]}" --agent "$agent" 2>&1 | sed -u "s|^|[$agent] |"
+            if [[ ${PIPESTATUS[0]} -ne 0 ]]; then
+              echo "agent $agent run failed, continuing"
+              echo "$agent" >> "$RUNNER_TEMP/failed-agents.txt"
+            fi
+          }
           for agent in deepseek-v4-flash gpt-5.4-nano gpt-5.4-mini gpt-5.6-luna sonar gpt-5.6-terra claude-haiku-4.5 grok-4.3; do
-            echo "=== agent: $agent ==="
-            ARGS=(--category "$CATEGORY" --agent "$agent" --repeats "$REPEATS" --concurrency 4)
-            if [[ -n "$TASK_SET" ]]; then ARGS+=(--task-set "$TASK_SET"); fi
-            if [[ -n "$CONTROL_SET" ]]; then ARGS+=(--control-set "$CONTROL_SET"); fi
-            npx tsx runner/run-openai.ts "${ARGS[@]}" || { echo "agent $agent run failed, continuing"; echo "$agent" >> "$RUNNER_TEMP/failed-agents.txt"; }
+            run_agent "$agent" &
           done
+          wait
 
       - name: Transform (ingest + aggregate + Supabase sync)
+        if: ${{ !cancelled() }}
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
@@ -62,6 +75,7 @@ jobs:
       # Failed models don't stop the others; this marks the run failed afterwards,
       # which also sends the team email below.
       - name: Fail if any model run failed
+        if: ${{ !cancelled() }}
         run: |
           if [[ -s "$RUNNER_TEMP/failed-agents.txt" ]]; then
             echo "Model runs that wrote no sessions:"
