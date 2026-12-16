@@ -1,13 +1,14 @@
 /** The app menu (JA-05): every item with a one-line explanation, and the
- *  shorter menu clients get, as Josh set it out on the 3 Dec call: Get
- *  started, Overview, Context Manager, Coding agents (with the Plugin and the
- *  Sandbox inside it), Prompts, Sources & Pages as one item, Fix list and
- *  Sessions. Approvals and Experiments are the admin's; they reach a client
- *  only when switched on for them (ADM-05, both off by default), as does AI
- *  models. Admin, team and read-only staff keep the full menu.
+ *  shorter menu clients get: Get started, Overview, Context Manager, Coding
+ *  agents (with the Sandbox inside it), AI models, the AgentSq Plugin,
+ *  Prompts, Competitors, Sources & Pages as one item, Fix list and Sessions.
+ *  Approvals and Experiments are the admin's; they reach a client only when
+ *  switched on for them (ADM-05, both off by default). AI models is on by
+ *  default and can be switched off per client. Admin, team and read-only
+ *  staff keep the full menu.
  *
  *  Pages left out of the client menu still open from inside the pages that
- *  hold them (the Plugin and Sandbox from Coding agents, Pages from Sources).
+ *  hold them (the Sandbox from Coding agents, Pages from Sources).
  *
  *  Pure, so the sidebar, the command palette and Get started agree. */
 
@@ -35,14 +36,14 @@ export const NAV_MENU: NavItem[] = [
     label: "Coding agents",
     href: "/coding-agents",
     client: true,
-    clientIncludes: ["/agentsq-plugin", "/agentsq-sandbox"],
-    description: "Results for each coding agent and the model behind it, plus the AgentSq Plugin and Sandbox.",
+    clientIncludes: ["/agentsq-sandbox"],
+    description: "Results for each coding agent and the model behind it, plus the AgentSq Sandbox.",
   },
   { label: "AI models", href: "/models", client: true, description: "The same prompts answered by AI models in a chat, rather than by coding agents." },
   { label: "AgentSq Sandbox", href: "/agentsq-sandbox", client: false, description: "Run a study prompt in your own Claude or ChatGPT and compare the answer." },
-  { label: "AgentSq Plugin", href: "/agentsq-plugin", client: false, description: "Bring AgentSq's results and fixes into your own Claude or ChatGPT." },
+  { label: "AgentSq Plugin", href: "/agentsq-plugin", client: true, description: "Bring AgentSq's results and fixes into your own Claude or ChatGPT." },
   { label: "Prompts", href: "/prompts", client: true, description: "The developer prompts the agents are given, by use case. You can edit them or add your own." },
-  { label: "Competitors", href: "/competitors", client: false, description: "Who wins instead of you, how often, and why the agents chose them." },
+  { label: "Competitors", href: "/competitors", client: true, description: "Who wins instead of you, how often, and why the agents chose them." },
   {
     label: "Sources",
     clientLabel: "Sources & Pages",

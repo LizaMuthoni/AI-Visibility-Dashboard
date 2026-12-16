@@ -4,7 +4,7 @@
  *  see every feature.
  *
  *  A client with nothing stored gets the defaults: AI models follows the
- *  old NEXT_PUBLIC_SHOW_AI_MODELS variable (JA-04, off unless set), the
+ *  NEXT_PUBLIC_SHOW_AI_MODELS variable (on unless set to "0"), the
  *  Sandbox is on, and Approvals and Experiments are off, since Josh wants
  *  them as the admin's (JA-05).
  *
