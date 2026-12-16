@@ -4,6 +4,9 @@
 //     a random password and emails the requester a one-time link to set
 //     their own. Only categories without a login can be used: a category
 //     login is shared, so a second invite would reset someone else's password.
+//   { action: "invite", newClient: true } - for a brand-new client: first
+//     creates an empty category from the request's company and website, then
+//     the login as above. They see "no data yet" until a study has run.
 //   { action: "resend" } - a new set-password link for an invited request.
 //   { action: "decline" }
 //   { action: "note", note } - the team's own note, at any status (ADM-04).
@@ -15,7 +18,7 @@ import { listCategories } from "@/lib/metrics";
 import { createInvitedClientAccount, listClientAccounts } from "@/lib/auth/provisioning";
 import { sendSetPasswordLink } from "@/lib/auth/setPasswordLinks";
 import { logAdminChange } from "@/lib/adminAuditLog";
-import { allowedActions, cleanTeamNote, type AccessRequestRow } from "@/lib/accessRequests";
+import { allowedActions, cleanTeamNote, domainFromWebsite, newClientSlug, type AccessRequestRow } from "@/lib/accessRequests";
 import { getEnv } from "@/lib/env";
 
 export const runtime = "nodejs";
@@ -64,21 +67,47 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     }
 
     // invite
-    const category = typeof body?.category === "string" ? body.category.trim() : "";
     const [categories, accounts] = await Promise.all([listCategories(), listClientAccounts()]);
-    if (!categories.some((c) => c.slug === category)) {
-      return NextResponse.json({ ok: false, error: "Pick a category that has a study set up." }, { status: 400 });
+    const newClient = body?.newClient === true;
+    let category = typeof body?.category === "string" ? body.category.trim() : "";
+    if (newClient) {
+      category = newClientSlug(request.company, [...categories.map((c) => c.slug), ...accounts.map((a) => a.category)]);
+      if (!category) {
+        return NextResponse.json({ ok: false, error: "The company name has no letters or numbers to make a login name from. Pick an existing category instead." }, { status: 400 });
+      }
+    } else {
+      if (!categories.some((c) => c.slug === category)) {
+        return NextResponse.json({ ok: false, error: "Pick a category that has a study set up." }, { status: 400 });
+      }
+      if (accounts.some((a) => a.category === category)) {
+        return NextResponse.json(
+          { ok: false, error: "That category already has a login. Share it, or reset its password from the table below." },
+          { status: 409 }
+        );
+      }
     }
-    if (accounts.some((a) => a.category === category)) {
-      return NextResponse.json(
-        { ok: false, error: "That category already has a login. Share it, or reset its password from the table below." },
-        { status: 409 }
-      );
+    if (newClient) {
+      const { supabase } = await import("@/lib/supabase");
+      const { error: catError } = await supabase.from("categories").insert({
+        slug: category,
+        brand: request.company.trim().slice(0, 120),
+        brand_domain: domainFromWebsite(request.website),
+        config_json: "{}",
+        is_demo: false,
+      });
+      if (catError) return NextResponse.json({ ok: false, error: `Couldn't create the client's category: ${catError.message}` }, { status: 500 });
+      try {
+        await createInvitedClientAccount(category);
+      } catch (err) {
+        await supabase.from("categories").delete().eq("slug", category);
+        throw err;
+      }
+    } else {
+      await createInvitedClientAccount(category);
     }
-    await createInvitedClientAccount(category);
     const result = await sendInvite(req, request, category);
     await updateAccessRequest(id, { status: "invited", category, invited_at: result.emailed ? new Date().toISOString() : null });
-    await logAdminChange(session, { action: "access_request.invited", targetType: "access_request", target: request.email, category, before: { status: request.status }, after: { status: "invited", category, emailed: result.emailed } });
+    await logAdminChange(session, { action: "access_request.invited", targetType: "access_request", target: request.email, category, before: { status: request.status }, after: { status: "invited", category, emailed: result.emailed, newClient } });
     return NextResponse.json({ ok: true, status: "invited", category, ...result });
   } catch (err) {
     const auth = authErrorResponse(err);

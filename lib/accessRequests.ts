@@ -155,3 +155,37 @@ export function inviteEmail(input: { fullName: string; username: string; link: s
     ].join("\n"),
   };
 }
+
+// ---- inviting a brand-new client ---------------------------------------------
+
+/** A free category slug for a new client's company ("Acme, Inc." -> "acme-inc"),
+ *  numbered when taken ("acme-inc-2"). Empty when the name has no usable letters. */
+export function newClientSlug(company: string, taken: Iterable<string>): string {
+  const base = company
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 40)
+    .replace(/-+$/g, "");
+  if (!base) return "";
+  const used = new Set(taken);
+  if (!used.has(base)) return base;
+  for (let n = 2; n < 1000; n++) {
+    if (!used.has(`${base}-${n}`)) return `${base}-${n}`;
+  }
+  return "";
+}
+
+/** The company's domain from what they typed in the website box ("https://www.acme.com/about" -> "acme.com"). */
+export function domainFromWebsite(website: string | null | undefined): string {
+  const raw = (website ?? "").trim();
+  if (!raw) return "";
+  try {
+    const host = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(raw) ? raw : `https://${raw}`).hostname.toLowerCase();
+    return host.includes(".") ? host.replace(/^www\./, "") : "";
+  } catch {
+    return "";
+  }
+}

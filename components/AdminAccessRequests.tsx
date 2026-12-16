@@ -28,6 +28,9 @@ const STATUS_STYLES: Record<AccessRequestStatus, string> = {
   declined: "bg-neutral-soft text-muted",
 };
 
+/** The dropdown's first choice: a brand-new client, who has no category yet. */
+const NEW_CLIENT = "__new";
+
 interface Invitable {
   category: string;
   brand: string;
@@ -165,7 +168,11 @@ export default function AdminAccessRequests({ onAccountCreated }: { onAccountCre
       const res = await fetch(`/api/admin/access-requests/${request.id}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action, category: chosen[request.id] }),
+        body: JSON.stringify(
+          action === "invite" && (chosen[request.id] ?? NEW_CLIENT) === NEW_CLIENT
+            ? { action, newClient: true }
+            : { action, category: chosen[request.id] }
+        ),
       });
       const json = await res.json().catch(() => ({}));
       if (!json?.ok) {
@@ -197,8 +204,9 @@ export default function AdminAccessRequests({ onAccountCreated }: { onAccountCre
         <div>
           <h2 className="text-sm font-semibold text-ink">Access requests</h2>
           <p className="text-xs text-muted">
-            From the website&apos;s Request access form. Inviting creates the category&apos;s login and emails a link to set the
-            password. New logins start with no agents: grant them in the table below.
+            From the website&apos;s Request access form. Inviting a new client creates their category and login and emails a link to set
+            the password; they see &quot;no data yet&quot; until a study has run. Or pick an existing category instead. New logins start
+            with no agents: grant them in the table below.
           </p>
         </div>
         <span className="text-xs text-muted">{counts.new} waiting</span>
@@ -293,21 +301,25 @@ export default function AdminAccessRequests({ onAccountCreated }: { onAccountCre
                         {actions.includes("invite") && (
                           <>
                             <select
-                              value={chosen[r.id] ?? ""}
+                              value={chosen[r.id] ?? NEW_CLIENT}
                               onChange={(e) => setChosen((prev) => ({ ...prev, [r.id]: e.target.value }))}
                               aria-label={`Category for ${r.full_name}`}
                               className="rounded border border-border bg-bg px-2 py-1 text-xs text-ink outline-none focus:border-accent"
                             >
-                              <option value="">{invitable.length ? "Choose category…" : "No category without a login"}</option>
-                              {invitable.map((c) => (
-                                <option key={c.category} value={c.category}>
-                                  {c.brand} ({c.category})
-                                </option>
-                              ))}
+                              <option value={NEW_CLIENT}>New client: {r.company}</option>
+                              {invitable.length > 0 && (
+                                <optgroup label="Existing category">
+                                  {invitable.map((c) => (
+                                    <option key={c.category} value={c.category}>
+                                      {c.brand} ({c.category})
+                                    </option>
+                                  ))}
+                                </optgroup>
+                              )}
                             </select>
                             <button
                               type="button"
-                              disabled={busyId === r.id || !chosen[r.id]}
+                              disabled={busyId === r.id}
                               onClick={() => act(r, "invite")}
                               className="flex items-center gap-1 rounded bg-accent px-2 py-1 text-xs font-medium text-accent-ink transition hover:bg-accent/90 disabled:opacity-50"
                             >

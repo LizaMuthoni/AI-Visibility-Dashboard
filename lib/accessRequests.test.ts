@@ -6,9 +6,11 @@ import {
   cleanTeamNote,
   daysWaiting,
   defaultFilter,
+  domainFromWebsite,
   filterCounts,
   inviteEmail,
   matchesFilter,
+  newClientSlug,
   passwordProblem,
   setPasswordUrl,
   usernameFor,
@@ -104,4 +106,19 @@ test("the reset version of the email says it's a new password, same username", (
   assert.equal(email.subject, "Set a new AgentSq password");
   assert.match(email.html, /set a new password/);
   assert.match(email.html, /Username: <strong>acme<\/strong>/);
+});
+
+test("a new client's slug comes from the company name and avoids taken ones", () => {
+  assert.equal(newClientSlug("Acme, Inc.", []), "acme-inc");
+  assert.equal(newClientSlug("Café Münch", []), "cafe-munch");
+  assert.equal(newClientSlug("Acme", ["acme"]), "acme-2");
+  assert.equal(newClientSlug("Acme", ["acme", "acme-2"]), "acme-3");
+  assert.equal(newClientSlug("!!!", []), "");
+});
+
+test("a new client's domain comes from the website they typed", () => {
+  assert.equal(domainFromWebsite("https://www.Acme.com/about"), "acme.com");
+  assert.equal(domainFromWebsite("acme.io"), "acme.io");
+  assert.equal(domainFromWebsite("not a site"), "");
+  assert.equal(domainFromWebsite(null), "");
 });
