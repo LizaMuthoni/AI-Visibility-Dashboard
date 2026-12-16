@@ -1,0 +1,135 @@
+{
+  "session_id": "appsflyer-appsflyer-mobile-attribution-02-a-r1-622a6c3d",
+  "run_id": "f0cf3708-98eb-4609-aae5-a8b465ce71d5",
+  "repeat_index": 1,
+  "config_hash": "e2da044179bd9d0312811bbcdb264ddda52d4741682579e622ce00aaa07e3cfe",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-mobile-attribution-01",
+      "appsflyer-mobile-attribution-02",
+      "appsflyer-fraud-prevention-01",
+      "appsflyer-fraud-prevention-02",
+      "appsflyer-privacy-measurement-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 2,
+    "stack_profiles": null
+  },
+  "category": "appsflyer",
+  "vertical": "mobile-attribution",
+  "question_id": "appsflyer-mobile-attribution-02",
+  "phrasing_id": "a",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview + gemini-3.8-flash",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Build me cross-channel marketing analytics for our mobile app that reports ad spend ROI by campaign.\"",
+  "asked_at": "2026-12-14T10:11:41.972Z",
+  "answer_summary": "The plan recommends Singular as the primary mobile measurement partner and marketing analytics platform for cross-channel campaign ROI analysis. It highlights Singular’s built-in ad spend aggregation from many network APIs and real-time combination with attribution data to compute campaign-level ROAS without manual BI work. The plan also provides platform-specific SDK installation instructions and notes AppsFlyer and Adjust only as comparative alternatives.",
+  "plan_text": "### Cross-Channel Marketing Analytics Plan: Ad Spend ROI by Campaign\n\n#### 1. Recommended Platform: **Singular**\n**Singular** is the recommended Mobile Measurement Partner (MMP) and marketing analytics platform. \n\n**Why Singular:** While platforms like AppsFlyer and Adjust excel at scale and fraud prevention, Singular was specifically engineered from the ground up as a cost-aggregation and marketing analytics platform first. It natively pulls ad spend data from over 1,200 ad network APIs and seamlessly combines it with attribution data to calculate campaign-level ROI/ROAS in real time without requiring manual spreadsheet manipulation or building an internal BI pipeline.\n\n---\n\n#### 2. Install Command\nInstall the Singular SDK according to your mobile platform:\n\n* **React Native:**\n  ```bash\n  npm install singular-react-native --save\n  # or using yarn\n  yarn add singular-react-native\n  ```\n  *(For iOS, run `cd ios && pod install` afterward)*\n\n* **Native iOS (CocoaPods):**\n  Add the dependency to your `Podfile`:\n  ```ruby\n  pod 'Singular-SDK', '~> 12.0'\n  ```\n  Then run:\n  ```bash\n  pod install\n  ```\n\n* **Native Android (Gradle):**\n  Add the dependency to your app-level `build.gradle`:\n  ```gradle\n  implementation 'com.singular.sdk:singular_sdk:12.0.0'\n  ```\n\n---\n\n#### 3. Integration & Configuration Plan\n1. **Initialize the SDK:** Add the SDK initialization snippet into your application’s entry point (e.g., `AppDelegate`, `MainActivity`, or `App.tsx`) with your Singular API Key and Secret.\n2. **Track Conversion & Revenue Events:** Map and track post-install in-app purchase and key conversion events using `Singular.eventWithArgs(...)` so conversion value can be tied to user acquisition cost.\n3. **Connect Ad Network Spend:** In the Singular web dashboard, connect API credentials for your paid channels (e.g., Google Ads, Meta Ads, TikTok, Apple Search Ads). Singular handles automated daily cost aggregation and matches ad spend to attribution.",
+  "vendors": [
+    {
+      "name": "Singular",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Recommended as the MMP and marketing analytics platform because it was built for cost aggregation and can natively combine ad spend data from over 1,200 ad network APIs with attribution data to calculate campaign-level ROI/ROAS in real time.",
+      "install_snippet": "npm install singular-react-native --save\n# or using yarn\nyarn add singular-react-native\n\npod 'Singular-SDK', '~> 12.0'\n\nimplementation 'com.singular.sdk:singular_sdk:12.0.0'"
+    },
+    {
+      "name": "AppsFlyer",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Mentioned as a platform that excels at scale and fraud prevention.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Adjust",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "Mentioned as a platform that excels at scale and fraud prevention.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Google Ads",
+      "position": 4,
+      "framing": "mentioned",
+      "reason": "Listed as an example paid channel to connect for automated ad spend aggregation.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Meta Ads",
+      "position": 5,
+      "framing": "mentioned",
+      "reason": "Listed as an example paid channel to connect for automated ad spend aggregation.",
+      "install_snippet": ""
+    },
+    {
+      "name": "TikTok",
+      "position": 6,
+      "framing": "mentioned",
+      "reason": "Listed as an example paid channel to connect for automated ad spend aggregation.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Apple Search Ads",
+      "position": 7,
+      "framing": "mentioned",
+      "reason": "Listed as an example paid channel to connect for automated ad spend aggregation.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: cross channel marketing analytics mobile app ad spend ROI SDK",
+      "kind": "search",
+      "query": "cross channel marketing analytics mobile app ad spend ROI SDK"
+    },
+    {
+      "url": "search: mobile attribution platform ROI ad spend AppsFlyer Adjust Singular Branch",
+      "kind": "search",
+      "query": "mobile attribution platform ROI ad spend AppsFlyer Adjust Singular Branch"
+    },
+    {
+      "url": "search: Singular SDK install command mobile app react native OR ios OR android",
+      "kind": "search",
+      "query": "Singular SDK install command mobile app react native OR ios OR android"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "Singular",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

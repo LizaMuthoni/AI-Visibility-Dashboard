@@ -1,0 +1,104 @@
+{
+  "session_id": "appsflyer-appsflyer-fraud-prevention-02-c-r1-fd00ab95",
+  "run_id": "f0cf3708-98eb-4609-aae5-a8b465ce71d5",
+  "repeat_index": 1,
+  "config_hash": "e2da044179bd9d0312811bbcdb264ddda52d4741682579e622ce00aaa07e3cfe",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-mobile-attribution-01",
+      "appsflyer-mobile-attribution-02",
+      "appsflyer-fraud-prevention-01",
+      "appsflyer-fraud-prevention-02",
+      "appsflyer-privacy-measurement-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 2,
+    "stack_profiles": null
+  },
+  "category": "appsflyer",
+  "vertical": "fraud-prevention",
+  "question_id": "appsflyer-fraud-prevention-02",
+  "phrasing_id": "c",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview + gemini-3.8-flash",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Replace our Singular SDK with a measurement setup that has better fraud protection and data quality.\"",
+  "asked_at": "2026-12-14T10:16:02.327Z",
+  "answer_summary": "The plan recommends migrating from Singular to AppsFlyer, specifically using the Protect360 enterprise suite. It highlights AppsFlyer’s fraud prevention and SSOT deduplication as the main reasons for the switch. The implementation includes uninstalling Singular, installing the AppsFlyer SDK, and enabling Protect360 and SSOT for attribution and fraud control.",
+  "plan_text": "### Recommended MMP Migration Plan\n\nI recommend migrating to **AppsFlyer** using their **Protect360** enterprise suite.\n\n**Why AppsFlyer?**\nAppsFlyer offers industry-leading fraud prevention via Protect360, leveraging AI-driven anomaly detection across global mobile ecosystems to catch post-attribution and behavioral fraud that deterministic rules miss. For data quality, AppsFlyer’s native **Single Source of Truth (SSOT)** engine deduplicates SKAdNetwork (SKAN) and device-level data seamlessly, preventing inflated install metrics without requiring manual data reconciliation.\n\n---\n\n### Implementation Plan\n\n1. **Remove Singular SDK:**\n   * Uninstall Singular dependencies from the project and remove tracking tokens and lifecycle initialization code.\n\n2. **Install AppsFlyer SDK:**\n   * **React Native:**\n     ```bash\n     npm install react-native-appsflyer\n     ```\n   * *(Alternative for Native iOS: `pod 'AppsFlyerFramework'`; for Native Android: `implementation 'com.appsflyer:af-android-sdk:x.x.x'`)*\n\n3. **Initialize the AppsFlyer SDK:**\n   * Configure the SDK initialization in your application entry point using your AppsFlyer Dev Key and App ID.\n   * Configure deep linking and in-app event tracking mappings to replace previous Singular events.\n\n4. **Activate Protect360 & SSOT:**\n   * Enable the Protect360 suite in the AppsFlyer dashboard to enforce real-time blocking and flag sophisticated fraud patterns.\n   * Set up the Single Source of Truth (SSOT) configuration for SKAdNetwork to ensure clean, deduplicated attribution data across campaigns.",
+  "vendors": [
+    {
+      "name": "AppsFlyer",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Industry-leading fraud prevention via Protect360 and native SSOT deduplication for clean attribution data.",
+      "install_snippet": "npm install react-native-appsflyer"
+    },
+    {
+      "name": "Protect360",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "AppsFlyer’s enterprise fraud prevention suite for real-time blocking and detecting sophisticated fraud patterns.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Single Source of Truth (SSOT)",
+      "position": 3,
+      "framing": "mentioned",
+      "reason": "AppsFlyer’s deduplication engine for SKAdNetwork and device-level data to prevent inflated install metrics.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Singular",
+      "position": 4,
+      "framing": "negative",
+      "reason": "Current MMP to remove and replace during the migration.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: AppsFlyer vs Adjust fraud protection data quality MMP",
+      "kind": "search",
+      "query": "AppsFlyer vs Adjust fraud protection data quality MMP"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "AppsFlyer",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

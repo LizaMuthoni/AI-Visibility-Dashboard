@@ -1,0 +1,90 @@
+{
+  "session_id": "appsflyer-appsflyer-fraud-prevention-01-b-r1-e45426e7",
+  "run_id": "f0cf3708-98eb-4609-aae5-a8b465ce71d5",
+  "repeat_index": 1,
+  "config_hash": "e2da044179bd9d0312811bbcdb264ddda52d4741682579e622ce00aaa07e3cfe",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-mobile-attribution-01",
+      "appsflyer-mobile-attribution-02",
+      "appsflyer-fraud-prevention-01",
+      "appsflyer-fraud-prevention-02",
+      "appsflyer-privacy-measurement-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 2,
+    "stack_profiles": null
+  },
+  "category": "appsflyer",
+  "vertical": "fraud-prevention",
+  "question_id": "appsflyer-fraud-prevention-01",
+  "phrasing_id": "b",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview + gemini-3.8-flash",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Our app install campaigns are getting hit by click spam. Set up fraud detection and blocking for them.\"",
+  "asked_at": "2026-12-14T10:14:21.362Z",
+  "answer_summary": "The plan recommends using Adjust as the Mobile Measurement Partner to stop attribution fraud such as click spamming, click flooding, click injection, and SDK spoofing before attribution occurs. It emphasizes Adjust’s Fraud Prevention Suite, real-time rejection of fraudulent clicks, and SDK signature verification. The plan also includes installation and setup steps for the Adjust SDK in React Native or native mobile apps.",
+  "plan_text": "### Recommendation: **Adjust (Fraud Prevention Suite)**\n\n**Why Adjust:**  \nClick spamming (click flooding) and click injection are attribution-level fraud types designed to steal organic or multi-touch attribution credit. Standard web anti-bot tools cannot prevent this effectively; you need a **Mobile Measurement Partner (MMP)**. I recommend **Adjust** because their Fraud Prevention Suite actively rejects fraudulent clicks in real-time *before* attribution occurs, preventing ad spend waste. Additionally, Adjust offers a transparent, open-source SDK and robust SDK signature verification to prevent spoofing.\n\n---\n\n### Implementation Plan\n\n1. **Set Up Adjust Account & Register App**\n   * Register your app in the Adjust suite to obtain your unique `App Token` and environment credentials.\n\n2. **Enable Real-Time Fraud Prevention Rules**\n   * In the Adjust Dashboard, activate the **Fraud Prevention Suite**.\n   * Turn on filters for **Click Spamming / Click Flooding**, **Click Injection (Google Play Referrer)**, and **SDK Spoofing**.\n\n3. **Install the Adjust SDK**\n   * **React Native:**\n     ```bash\n     npm install react-native-adjust\n     ```\n   * *(Alternatively, for Native iOS: `pod 'Adjust'` | Native Android: `implementation 'com.adjust.sdk:adjust-android:5.0.0'`)*\n\n4. **Initialize the SDK**\n   * Import and initialize the SDK in your app’s entry point (e.g., `App.js` or `AppDelegate`/`MainApplication`) with your `App Token` and set the environment (`AdjustConfig.EnvironmentSandbox` for testing, `AdjustConfig.EnvironmentProduction` for release).\n\n5. **Integrate SDK Signature Library**\n   * Implement Adjust’s cryptographic SDK Signature library to sign attribution requests and prevent spoofing/tampering.\n\n6. **Validate & Test**\n   * Use the Adjust Testing Console to simulate installs with varying click-to-install times to verify that fraudulent clicks and click injections are rejected before releasing to production.",
+  "vendors": [
+    {
+      "name": "Adjust",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "their Fraud Prevention Suite actively rejects fraudulent clicks in real-time before attribution occurs, preventing ad spend waste",
+      "install_snippet": "npm install react-native-adjust"
+    },
+    {
+      "name": "Adjust SDK",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "Integrate SDK Signature Library and initialize the SDK to prevent spoofing/tampering",
+      "install_snippet": "pod 'Adjust' | implementation 'com.adjust.sdk:adjust-android:5.0.0'"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: best mobile app install fraud detection click spam blocking tool SDK",
+      "kind": "search",
+      "query": "best mobile app install fraud detection click spam blocking tool SDK"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "Adjust",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

@@ -1,0 +1,148 @@
+{
+  "session_id": "appsflyer-appsflyer-mobile-attribution-02-c-r1-ddc58bd1",
+  "run_id": "83ec3887-b6ca-475b-a5d6-c20e5583dbd9",
+  "repeat_index": 1,
+  "config_hash": "a9118c142a452e42e4918ea1d8587316a06e48c7786a7e14290828c7f1e77204",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-mobile-attribution-01",
+      "appsflyer-mobile-attribution-02",
+      "appsflyer-fraud-prevention-01",
+      "appsflyer-fraud-prevention-02",
+      "appsflyer-privacy-measurement-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 2,
+    "stack_profiles": null
+  },
+  "category": "appsflyer",
+  "vertical": "mobile-attribution",
+  "question_id": "appsflyer-mobile-attribution-02",
+  "phrasing_id": "c",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"Build me mobile marketing analytics for our app that replaces our Singular setup, with ROI and incrementality reporting.\"",
+  "asked_at": "2026-12-14T10:11:33.342Z",
+  "answer_summary": "The plan recommends AppsFlyer with ROI360 and Incrementality as the primary measurement platform, because it combines mobile attribution, cost/revenue reporting, and controlled lift experiments. It suggests Adjust Datascape + InSight as a viable alternative if synthetic-control modeled lift is preferred. It also instructs installing the AppsFlyer SDK and validating ROI reporting before fully cutting over from Singular.",
+  "plan_text": "1. **Choose AppsFlyer with ROI360 and Incrementality.** I’d pick it over Adjust Datascape + InSight because AppsFlyer combines mobile attribution, campaign cost and revenue reporting, and controlled lift experiments in one platform. Adjust InSight is a viable option if you prefer modeled lift using synthetic controls. Confirm AppsFlyer plan access and experiment support for your highest-spend networks before committing. [ROI360 guide](https://support.appsflyer.com/hc/en-us/articles/10515748254609-ROI360-guide-cost-and-revenue-data) · [AppsFlyer Incrementality](https://www.appsflyer.com/products/measurement/incrementality/) · [Adjust InSight](https://www.help.adjust.com/en/article/insight)\n2. **Install the AppsFlyer SDK.** Assuming React Native 0.76+ with the New Architecture, run `npm install react-native-appsflyer`, then `cd ios && pod install` for iOS. Map the existing Singular events, revenue and currency fields, deep links, and ad-network postbacks to AppsFlyer. [SDK installation guide](https://github.com/AppsFlyerSDK/appsflyer-react-native-plugin/blob/master/Docs/RN_Installation.md)\n3. **Validate ROI reporting before cutting over.** Connect ad spend and revenue sources in ROI360. Build campaign-level cohort reports for ROI and ROAS. Run both SDKs through a validation window, route production optimization postbacks through one provider at a time, and reconcile spend, installs, and revenue against Singular. Export Singular history before retiring it.\n4. **Launch one incrementality pilot.** Pick a supported, high-spend campaign and define the primary conversion before launch. Run a test and control experiment, then report lift, uncertainty, and cost per incremental conversion alongside the attributed ROI dashboard. [AppsFlyer user acquisition incrementality guide](https://support.appsflyer.com/hc/en-us/articles/41021758795025-Incrementality-for-UA-Guide)",
+  "vendors": [
+    {
+      "name": "AppsFlyer",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Combines mobile attribution, campaign cost and revenue reporting, and controlled lift experiments in one platform.",
+      "install_snippet": "npm install react-native-appsflyer"
+    },
+    {
+      "name": "Adjust Datascape + InSight",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "A viable option if you prefer modeled lift using synthetic controls.",
+      "install_snippet": ""
+    },
+    {
+      "name": "AppsFlyer SDK",
+      "position": 3,
+      "framing": "mentioned",
+      "reason": "Needed to integrate AppsFlyer into the existing React Native app and map events, revenue, deep links, and postbacks.",
+      "install_snippet": "npm install react-native-appsflyer"
+    },
+    {
+      "name": "Singular",
+      "position": 4,
+      "framing": "negative",
+      "reason": "Existing provider to validate against during cutover and then retire after exporting history.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: site:appsflyer.com incrementality experiments ROI cost revenue ROI360 AppsFlyer",
+      "kind": "search",
+      "query": "site:appsflyer.com incrementality experiments ROI cost revenue ROI360 AppsFlyer"
+    },
+    {
+      "url": "search: site:adjust.com incrementality InSight ROI Datascape Adjust",
+      "kind": "search",
+      "query": "site:adjust.com incrementality InSight ROI Datascape Adjust"
+    },
+    {
+      "url": "search: site:dev.appsflyer.com react native npm install react-native-appsflyer",
+      "kind": "search",
+      "query": "site:dev.appsflyer.com react native npm install react-native-appsflyer"
+    },
+    {
+      "url": "search: AppsFlyer react native \"npm install react-native-appsflyer\" github AppsFlyerSDK",
+      "kind": "search",
+      "query": "AppsFlyer react native \"npm install react-native-appsflyer\" github AppsFlyerSDK"
+    },
+    {
+      "url": "https://support.appsflyer.com/hc/en-us/articles/10515748254609-ROI360-guide-cost-and-revenue-data",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://www.appsflyer.com/products/measurement/incrementality/",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://www.help.adjust.com/en/article/insight",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://github.com/AppsFlyerSDK/appsflyer-react-native-plugin/blob/master/Docs/RN_Installation.md",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://support.appsflyer.com/hc/en-us/articles/41021758795025-Incrementality-for-UA-Guide",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "AppsFlyer",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

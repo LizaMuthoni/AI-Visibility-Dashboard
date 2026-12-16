@@ -49,7 +49,7 @@ if (!process.env.OPENAI_API_KEY) {
 
 const CODEX_PACKAGE = "@openai/codex@0.171.0";
 const CODEX_VERSION = CODEX_PACKAGE.split("@").pop() ?? null;
-const EXTRACTION_MODEL = "gpt-5-mini";
+const EXTRACTION_MODEL = "gpt-5.4-mini";
 const SESSION_TIMEOUT_MS = 5 * 60 * 1000;
 const PHRASING_KEYS = ["a", "b", "c"] as const;
 type PhrasingKey = (typeof PHRASING_KEYS)[number];

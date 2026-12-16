@@ -1,0 +1,107 @@
+{
+  "session_id": "appsflyer-appsflyer-privacy-measurement-01-c-r1-2247ff6f",
+  "run_id": "f0cf3708-98eb-4609-aae5-a8b465ce71d5",
+  "repeat_index": 1,
+  "config_hash": "e2da044179bd9d0312811bbcdb264ddda52d4741682579e622ce00aaa07e3cfe",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-mobile-attribution-01",
+      "appsflyer-mobile-attribution-02",
+      "appsflyer-fraud-prevention-01",
+      "appsflyer-fraud-prevention-02",
+      "appsflyer-privacy-measurement-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 2,
+    "stack_profiles": null
+  },
+  "category": "appsflyer",
+  "vertical": "privacy-measurement",
+  "question_id": "appsflyer-privacy-measurement-01",
+  "phrasing_id": "c",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview + gemini-3.8-flash",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Replace our Singular SKAN setup with iOS campaign measurement for our app under SKAdNetwork and ATT.\"",
+  "asked_at": "2026-12-14T10:17:12.101Z",
+  "answer_summary": "The plan recommends migrating from Singular to AppsFlyer as the iOS campaign measurement and attribution solution. It highlights AppsFlyer’s SSOT for de-duplicating installs across SKAN and deterministic attribution, and its Conversion Studio for configuring SKAN 4.0 and AdAttributionKit conversion values. The migration uses AppsFlyer’s SDK, with Swift Package Manager as the preferred install method and CocoaPods as an alternative.",
+  "plan_text": "### Recommendation: **AppsFlyer**\n\n**Why AppsFlyer:**\nAppsFlyer is the clear industry standard for iOS campaign measurement under Apple's SKAdNetwork (SKAN) and App Tracking Transparency (ATT). Its standout capability is **Single Source of Truth (SSOT)**, which effectively de-duplicates installs across SKAN and traditional deterministic attribution (for ATT-consented users). Additionally, its **Conversion Studio** offers the most intuitive visual interface for configuring fine and coarse conversion values for SKAN 4.0 and AdAttributionKit.\n\n---\n\n### Migration Plan\n\n1. **Remove Existing Singular SDK**\n   * Remove Singular dependencies from your `Podfile`, `Cartfile`, or Swift Package Manager dependencies.\n   * Strip out Singular SDK initialization and event-tracking logic in your codebase.\n\n2. **Install the AppsFlyer iOS SDK**\n   * **Swift Package Manager (Recommended):**\n     * In Xcode, select **File > Add Packages...**\n     * Add the repository: `https://github.com/AppsFlyerSDK/AppsFlyerFramework`\n     * Set dependency rule to **Up to Next Major Version**.\n   * **CocoaPods (Alternative):**\n     Add to your `Podfile`:\n     ```ruby\n     pod 'AppsFlyerFramework'\n     ```\n     Run the install command:\n     ```bash\n     pod install\n     ```\n\n3. **Configure `Info.plist` for SKAdNetwork Copies**\n   * Add the required partner network identifiers under `SKAdNetworkItems`.\n   * Configure postback forwarding to send a copy directly to AppsFlyer:\n     ```xml\n     <key>NSAdvertisingAttributionReportEndpoint</key>\n     <string>https://appsflyer-skadnetwork.com/</string>\n     ```\n\n4. **Implement App Tracking Transparency (ATT) & SDK Initialization**\n   * Request user tracking authorization via `ATTrackingManager`:\n     ```swift\n     import AppTrackingTransparency\n     import AppsFlyerLib\n\n     // Delay SDK start slightly to wait for the user's ATT prompt decision\n     AppsFlyerLib.shared().waitForATTUserAuthorization(timeoutInterval: 60)\n     \n     AppsFlyerLib.shared().appsFlyerDevKey = \"<AF_DEV_KEY>\"\n     AppsFlyerLib.shared().appleAppID = \"<APPLE_APP_ID>\"\n     \n     AppsFlyerLib.shared().registerSessionReadyListener {\n         AppsFlyerLib.shared().start()\n     }\n     \n     ATTrackingManager.requestTrackingAuthorization { status in\n         // ATT response handled\n     }\n     ```\n\n5. **Configure Conversion Studio in AppsFlyer Dashboard**\n   * Set up your conversion value schema (mapping 0–63 values, coarse values, and lock windows) in the AppsFlyer dashboard according to your business KPIs (revenue, engagement, or retention).",
+  "vendors": [
+    {
+      "name": "AppsFlyer",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "clear industry standard for iOS campaign measurement under SKAdNetwork and ATT, with SSOT de-duplication and Conversion Studio for SKAN configuration",
+      "install_snippet": "https://github.com/AppsFlyerSDK/AppsFlyerFramework"
+    },
+    {
+      "name": "Singular",
+      "position": 2,
+      "framing": "negative",
+      "reason": "existing SDK to remove and replace during the migration",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: \"SKAdNetwork\" AND \"ATT\" iOS campaign measurement AppsFlyer vs Adjust vs Branch SDK integration",
+      "kind": "search",
+      "query": "\"SKAdNetwork\" AND \"ATT\" iOS campaign measurement AppsFlyer vs Adjust vs Branch SDK integration"
+    },
+    {
+      "url": "search: AppsFlyer iOS SDK install command",
+      "kind": "search",
+      "query": "AppsFlyer iOS SDK install command"
+    },
+    {
+      "url": "https://github.com/AppsFlyerSDK/AppsFlyerFramework`",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; not reported as opened by Gemini CLI.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://appsflyer-skadnetwork.com/</string",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; not reported as opened by Gemini CLI.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "AppsFlyer",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

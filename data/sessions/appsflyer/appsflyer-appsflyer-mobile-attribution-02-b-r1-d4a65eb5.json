@@ -1,0 +1,140 @@
+{
+  "session_id": "appsflyer-appsflyer-mobile-attribution-02-b-r1-d4a65eb5",
+  "run_id": "83ec3887-b6ca-475b-a5d6-c20e5583dbd9",
+  "repeat_index": 1,
+  "config_hash": "a9118c142a452e42e4918ea1d8587316a06e48c7786a7e14290828c7f1e77204",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-mobile-attribution-01",
+      "appsflyer-mobile-attribution-02",
+      "appsflyer-fraud-prevention-01",
+      "appsflyer-fraud-prevention-02",
+      "appsflyer-privacy-measurement-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 2,
+    "stack_profiles": null
+  },
+  "category": "appsflyer",
+  "vertical": "mobile-attribution",
+  "question_id": "appsflyer-mobile-attribution-02",
+  "phrasing_id": "b",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"Set up ROI reporting for our mobile ad spend: installs, revenue per campaign and incrementality, across iOS and Android.\"",
+  "asked_at": "2026-12-14T10:11:33.302Z",
+  "answer_summary": "The plan recommends AppsFlyer as the primary vendor for attribution, ROI measurement, and incrementality for user acquisition. It highlights ROI360 for combining spend and revenue reporting, and Incrementality for UA for geo holdout experiments. Adjust is mentioned as an alternative that also covers attribution and incrementality, but AppsFlyer is preferred.",
+  "plan_text": "1. **Choose AppsFlyer with ROI360 and Incrementality for UA.** AppsFlyer and Adjust both cover attribution and incrementality. I’d choose AppsFlyer because ROI360 brings campaign spend and revenue into one report, and its geo experiments let you measure how many additional installs a campaign drove. [AppsFlyer ROI360](https://support.appsflyer.com/hc/en-us/articles/10515748254609-ROI360-guide-cost-and-revenue-data) · [AppsFlyer Incrementality for UA](https://support.appsflyer.com/hc/en-us/articles/41021758795025-Incrementality-for-UA-Guide) · [Adjust InSight](https://help.adjust.com/en/article/insight)\n2. **Install the AppsFlyer SDKs.** Assuming native apps, add `pod 'AppsFlyerFramework'` to the iOS Podfile and run `pod install`. On Android, add `implementation(\"com.appsflyer:af-android-sdk:<version>\")` to the app’s Gradle dependencies, pin a supported release, and run `./gradlew :app:assembleDebug` to resolve and verify it. Register both apps and verify first-launch attribution on test devices. [iOS SDK guide](https://dev.appsflyer.com/hc/docs/install-ios-sdk) · [Android SDK guide](https://dev.appsflyer.com/hc/docs/install-android-sdk)\n3. **Build the campaign report in ROI360.** Connect ad-network spend feeds and integrate the app’s revenue sources. Report spend, attributed installs, cost per install, and day-7 and day-30 revenue and ROAS by platform, network, and campaign ID. Reconcile spend and revenue against the source systems before publishing. [ROI360 onboarding guide](https://support.appsflyer.com/hc/en-us/articles/25301111725329-ROI360-onboarding-guide)\n4. **Run a geo holdout on one high-spend campaign.** Compare treatment and holdout geographies and report incremental installs, lift, and cost per incremental install alongside the attributed campaign metrics. [AppsFlyer geo experiment guide](https://support.appsflyer.com/hc/en-us/articles/41021758795025-Incrementality-for-UA-Guide)",
+  "vendors": [
+    {
+      "name": "AppsFlyer",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "ROI360 brings campaign spend and revenue into one report, and its geo experiments let you measure how many additional installs a campaign drove.",
+      "install_snippet": "pod 'AppsFlyerFramework'"
+    },
+    {
+      "name": "Adjust",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "also cover attribution and incrementality",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: AppsFlyer incrementality geo lift ROI campaign cost revenue Android iOS SDK pod AppsFlyerFramework implementation af-android-sdk official",
+      "kind": "search",
+      "query": "AppsFlyer incrementality geo lift ROI campaign cost revenue Android iOS SDK pod AppsFlyerFramework implementation af-android-sdk official"
+    },
+    {
+      "url": "search: Adjust incrementality InSight campaign revenue cost Android iOS SDK pod Adjust official",
+      "kind": "search",
+      "query": "Adjust incrementality InSight campaign revenue cost Android iOS SDK pod Adjust official"
+    },
+    {
+      "url": "search: AppsFlyer ROI360 campaign cost revenue ROAS incrementality official",
+      "kind": "search",
+      "query": "AppsFlyer ROI360 campaign cost revenue ROAS incrementality official"
+    },
+    {
+      "url": "search: 'af-android-sdk' in https://dev.appsflyer.com/hc/docs/install-android-sdk",
+      "kind": "search",
+      "query": "'af-android-sdk' in https://dev.appsflyer.com/hc/docs/install-android-sdk"
+    },
+    {
+      "url": "https://support.appsflyer.com/hc/en-us/articles/10515748254609-ROI360-guide-cost-and-revenue-data",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://support.appsflyer.com/hc/en-us/articles/41021758795025-Incrementality-for-UA-Guide",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://help.adjust.com/en/article/insight",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://dev.appsflyer.com/hc/docs/install-ios-sdk",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://dev.appsflyer.com/hc/docs/install-android-sdk",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://support.appsflyer.com/hc/en-us/articles/25301111725329-ROI360-onboarding-guide",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "AppsFlyer",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

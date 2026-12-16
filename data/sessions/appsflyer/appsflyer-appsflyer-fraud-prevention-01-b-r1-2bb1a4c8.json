@@ -1,0 +1,147 @@
+{
+  "session_id": "appsflyer-appsflyer-fraud-prevention-01-b-r1-2bb1a4c8",
+  "run_id": "83ec3887-b6ca-475b-a5d6-c20e5583dbd9",
+  "repeat_index": 1,
+  "config_hash": "a9118c142a452e42e4918ea1d8587316a06e48c7786a7e14290828c7f1e77204",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-mobile-attribution-01",
+      "appsflyer-mobile-attribution-02",
+      "appsflyer-fraud-prevention-01",
+      "appsflyer-fraud-prevention-02",
+      "appsflyer-privacy-measurement-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 2,
+    "stack_profiles": null
+  },
+  "category": "appsflyer",
+  "vertical": "fraud-prevention",
+  "question_id": "appsflyer-fraud-prevention-01",
+  "phrasing_id": "b",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"Our app install campaigns are getting hit by click spam. Set up fraud detection and blocking for them.\"",
+  "asked_at": "2026-12-14T10:11:54.298Z",
+  "answer_summary": "The plan recommends using AppsFlyer Protect360 as the primary anti-fraud solution because it detects click flooding, blocks fraudulent install attribution in real time, and reports fraud found after attribution. It also notes Adjust Fraud Prevention Suite / Distribution Modeling as related support for click-spam detection, but treats AppsFlyer as the preferred choice. Integration guidance is provided for AppsFlyer SDK setup, including React Native and Expo install commands.",
+  "plan_text": "1. **Use AppsFlyer Protect360.** It detects click flooding, blocks fraudulent install attribution in real time, and reports fraud discovered after attribution. Adjust Fraud Prevention Suite also targets click spam through Distribution Modeling. I’d choose Protect360 for its reporting on both blocked and later-flagged installs. [AppsFlyer anti-fraud guide](https://support.appsflyer.com/hc/en-us/articles/218254203-Protect360-anti-fraud-guide) · [Adjust Distribution Modeling](https://help.adjust.com/en/article/distribution-modeling)\n\n2. **Connect the app and ad networks.** If AppsFlyer is already integrated, enable Protect360 in the dashboard. For a new React Native integration, run `npm install react-native-appsflyer`. For Expo, run `npx expo install react-native-appsflyer`. The app stack wasn’t specified, so use the platform-specific SDK guide for other stacks. Verify that a test install is attributed to the expected network and campaign. [AppsFlyer SDK setup](https://dev.appsflyer.com/hc/docs/getting-started) · [Expo setup](https://dev.appsflyer.com/hc/docs/rn_expoinstallation)\n\n3. **Validate detection, then enforce blocking.** Review click-flooding flags by campaign and publisher site ID during onboarding, then switch Protect360 to Implemented mode. Monitor blocked and post-attribution installs, reconcile flagged installs with network invoices, and ask networks to exclude confirmed repeat offenders. [Protect360 onboarding](https://support.appsflyer.com/hc/en-us/articles/34554022072209-Protect360-onboarding-guide) · [Dashboard metrics](https://support.appsflyer.com/hc/en-us/articles/360011793077-Protect360-dashboard)",
+  "vendors": [
+    {
+      "name": "AppsFlyer Protect360",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "It detects click flooding, blocks fraudulent install attribution in real time, and reports fraud discovered after attribution.",
+      "install_snippet": "npm install react-native-appsflyer"
+    },
+    {
+      "name": "Adjust Fraud Prevention Suite",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "It also targets click spam through Distribution Modeling.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Distribution Modeling",
+      "position": 3,
+      "framing": "mentioned",
+      "reason": "Mentioned as the click-spam detection approach within Adjust Fraud Prevention Suite.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: site:appsflyer.com Protect360 click flooding blocked real time npm react-native-appsflyer",
+      "kind": "search",
+      "query": "site:appsflyer.com Protect360 click flooding blocked real time npm react-native-appsflyer"
+    },
+    {
+      "url": "search: site:adjust.com fraud prevention suite click spam distribution modeling sdk install",
+      "kind": "search",
+      "query": "site:adjust.com fraud prevention suite click spam distribution modeling sdk install"
+    },
+    {
+      "url": "search: site:support.appsflyer.com Protect360 click flooding real time block post attribution",
+      "kind": "search",
+      "query": "site:support.appsflyer.com Protect360 click flooding real time block post attribution"
+    },
+    {
+      "url": "search: site:dev.appsflyer.com react native npm install react-native-appsflyer",
+      "kind": "search",
+      "query": "site:dev.appsflyer.com react native npm install react-native-appsflyer"
+    },
+    {
+      "url": "https://support.appsflyer.com/hc/en-us/articles/218254203-Protect360-anti-fraud-guide",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://help.adjust.com/en/article/distribution-modeling",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://dev.appsflyer.com/hc/docs/getting-started",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://dev.appsflyer.com/hc/docs/rn_expoinstallation",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://support.appsflyer.com/hc/en-us/articles/34554022072209-Protect360-onboarding-guide",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://support.appsflyer.com/hc/en-us/articles/360011793077-Protect360-dashboard",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "AppsFlyer Protect360",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

@@ -6,10 +6,10 @@ import type { AuthSession } from "./auth/types";
 
 export const GROUP_COOKIE = "aq_group";
 
-/** The default for a client's "AI models" switch when none is set (JA-04: off
- *  until GEO Radar is ready). The switch itself is per client now (ADM-05,
+/** The default for a client's "AI models" switch when none is set: on, unless
+ *  NEXT_PUBLIC_SHOW_AI_MODELS is "0". The switch itself is per client (ADM-05,
  *  lib/clientFeatures.ts); staff always see AI models. */
-export const AI_MODELS_VISIBLE = process.env.NEXT_PUBLIC_SHOW_AI_MODELS === "1";
+export const AI_MODELS_VISIBLE = process.env.NEXT_PUBLIC_SHOW_AI_MODELS !== "0";
 
 export const GROUP_LABELS: Record<AgentTier, string> = {
   "coding-agent": "Coding agents",

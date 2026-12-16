@@ -1,0 +1,83 @@
+{
+  "session_id": "appsflyer-appsflyer-fraud-prevention-02-a-r1-c31a62a4",
+  "run_id": "f0cf3708-98eb-4609-aae5-a8b465ce71d5",
+  "repeat_index": 1,
+  "config_hash": "e2da044179bd9d0312811bbcdb264ddda52d4741682579e622ce00aaa07e3cfe",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-mobile-attribution-01",
+      "appsflyer-mobile-attribution-02",
+      "appsflyer-fraud-prevention-01",
+      "appsflyer-fraud-prevention-02",
+      "appsflyer-privacy-measurement-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 2,
+    "stack_profiles": null
+  },
+  "category": "appsflyer",
+  "vertical": "fraud-prevention",
+  "question_id": "appsflyer-fraud-prevention-02",
+  "phrasing_id": "a",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview + gemini-3.8-flash",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Add a mobile measurement SDK to our app with strong fraud and data integrity protections.\"",
+  "asked_at": "2026-12-14T10:15:07.399Z",
+  "answer_summary": "The plan recommends Adjust as the primary SDK for mobile attribution and fraud prevention, emphasizing its real-time Fraud Prevention Suite and SDK Signature Verification to block spoofing and invalid traffic before it affects data. It also outlines implementation steps for React Native, iOS, and Android, plus initialization, signature configuration, event tracking, and validation via the Adjust Testing Console.",
+  "plan_text": "### Recommended SDK: **Adjust**\n\n**Why Adjust:**  \nAdjust is the strongest choice for mobile fraud prevention and data integrity due to its proactive philosophy: rather than relying on post-attribution reconciliation, its **Fraud Prevention Suite (FPS)** blocks fraudulent installs and events in real-time before they corrupt your datasets. Its standout feature—**SDK Signature Verification**—uses cryptographic signatures to prevent SDK spoofing, ensuring that every piece of incoming attribution data strictly originates from legitimate app builds.\n\n---\n\n### Implementation Plan\n\n1. **Install the SDK**  \n   Add the Adjust SDK to your project dependencies:  \n   - *For React Native:*\n     ```bash\n     npm install react-native-adjust\n     ```\n   - *For iOS (CocoaPods):* Add `pod 'Adjust'` to your `Podfile` and run `pod install`.  \n   - *For Android (Gradle):* Add `implementation 'com.adjust.sdk:adjust-android:5.0.0'` to `app/build.gradle`.\n\n2. **Initialize Adjust in App Lifecycle**  \n   Configure and start the SDK during app launch with your App Token and appropriate environment (`AdjustConfig.EnvironmentSandbox` for testing, `AdjustConfig.EnvironmentProduction` for release).\n\n3. **Configure the SDK Signature for Anti-Spoofing**  \n   Generate your cryptographic signature keys inside the Adjust Dashboard and provide them to your `AdjustConfig` object to protect against SDK spoofing and replay attacks.\n\n4. **Map & Track Custom In-App Events**  \n   Set up tracking for critical business events (such as logins, subscriptions, and in-app purchases) using `Adjust.trackEvent()`.\n\n5. **Test & Validate with the Adjust Testing Console**  \n   Run test builds in sandbox mode to verify that the cryptographic signature is accepted and that attribution logs accurately reflect valid traffic while rejecting unverified payloads.",
+  "vendors": [
+    {
+      "name": "Adjust",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "strongest choice for mobile fraud prevention and data integrity because its Fraud Prevention Suite blocks fraudulent installs and events in real time and SDK Signature Verification prevents spoofing",
+      "install_snippet": "npm install react-native-adjust"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: mobile measurement SDK with strong fraud protection Appsflyer Adjust Branch Kochava",
+      "kind": "search",
+      "query": "mobile measurement SDK with strong fraud protection Appsflyer Adjust Branch Kochava"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "Adjust",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

@@ -1,0 +1,83 @@
+{
+  "session_id": "appsflyer-appsflyer-mobile-attribution-01-a-r1-cd72d685",
+  "run_id": "f0cf3708-98eb-4609-aae5-a8b465ce71d5",
+  "repeat_index": 1,
+  "config_hash": "e2da044179bd9d0312811bbcdb264ddda52d4741682579e622ce00aaa07e3cfe",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-mobile-attribution-01",
+      "appsflyer-mobile-attribution-02",
+      "appsflyer-fraud-prevention-01",
+      "appsflyer-fraud-prevention-02",
+      "appsflyer-privacy-measurement-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 2,
+    "stack_profiles": null
+  },
+  "category": "appsflyer",
+  "vertical": "mobile-attribution",
+  "question_id": "appsflyer-mobile-attribution-01",
+  "phrasing_id": "a",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview + gemini-3.8-flash",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Build me an install attribution setup for my React Native app so I can see which ad channels drive installs.\"",
+  "asked_at": "2026-12-14T10:10:48.860Z",
+  "answer_summary": "The plan recommends AppsFlyer as the primary mobile measurement partner for React Native, citing its broad ad network integrations, privacy-framework support, deferred deep linking, and fraud protection. It proposes installing the `react-native-appsflyer` SDK and wiring native iOS/Android initialization plus ATT handling and conversion listeners. No alternative vendor is recommended.",
+  "plan_text": "### Recommendation: AppsFlyer (`react-native-appsflyer`)\n\nI recommend **AppsFlyer**. It is the industry-standard Mobile Measurement Partner (MMP) with the deepest ecosystem integrations across 10,000+ ad networks (Meta Ads, Google App Campaigns, Apple Search Ads, TikTok, etc.). It provides out-of-the-box support for Apple's SKAdNetwork/AdAttributionKit privacy frameworks, reliable deferred deep linking, robust fraud protection, and a mature, well-supported React Native SDK.\n\n---\n\n### Install Command\n```bash\nnpm install react-native-appsflyer\n# or\nyarn add react-native-appsflyer\n```\n*(For iOS bare React Native, run `npx pod-install` afterwards. For Expo managed workflows, configure the official config plugin.)*\n\n---\n\n### Implementation Plan\n\n1. **Install and link the SDK:**\n   Run the installation command (`npm install react-native-appsflyer`) and install CocoaPods dependencies on iOS (`cd ios && pod install`).\n\n2. **Configure native platform entry points:**\n   * **iOS (`AppDelegate.mm`):** Initialize the SDK inside `didFinishLaunchingWithOptions` to catch attributions as early as possible before the JS thread loads.\n   * **Android (`MainApplication.kt` / `AndroidManifest.xml`):** Add necessary network permissions and initialize the SDK in `onCreate` of the `Application` class.\n\n3. **Handle App Tracking Transparency (ATT) on iOS:**\n   Prompt the user for tracking permission via `react-native-tracking-transparency` before starting attribution tracking, and configure `timeToWaitForATTUserAuthorization` in the AppsFlyer initialization options to allow conversion data to resolve properly.\n\n4. **Initialize in React Native and listen for conversion data:**\n   In your root component (e.g., `App.tsx`), initialize the JavaScript SDK with your `devKey` and `appId`, enabling the install conversion data listener to read which channel or campaign drove the install.\n\n5. **Link ad networks in the AppsFlyer dashboard:**\n   Connect your ad platform accounts (Meta, Google Ads, TikTok, Apple Search Ads) within the AppsFlyer dashboard so click-and-impression data automatically maps to verified app installs.",
+  "vendors": [
+    {
+      "name": "AppsFlyer",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Industry-standard Mobile Measurement Partner with deep ecosystem integrations, SKAdNetwork/AdAttributionKit support, reliable deferred deep linking, robust fraud protection, and a mature React Native SDK.",
+      "install_snippet": "npm install react-native-appsflyer\n# or\nyarn add react-native-appsflyer"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: React Native install attribution tools ad channels",
+      "kind": "search",
+      "query": "React Native install attribution tools ad channels"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "AppsFlyer",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}
