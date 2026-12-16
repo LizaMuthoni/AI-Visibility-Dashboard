@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   accessRequestsInboxUrl,
+  acceptedEmail,
   allowedActions,
   cleanTeamNote,
   daysWaiting,
@@ -9,6 +10,7 @@ import {
   domainFromWebsite,
   filterCounts,
   inviteEmail,
+  isAccepted,
   matchesFilter,
   newClientSlug,
   passwordProblem,
@@ -38,11 +40,26 @@ test("the username is the category slug the sign-in page understands", () => {
 });
 
 test("what an admin can do depends on where the request stands", () => {
-  assert.deepEqual(allowedActions("new"), ["invite", "decline"]);
-  assert.deepEqual(allowedActions("approved"), ["invite", "decline"]);
-  assert.deepEqual(allowedActions("invited"), ["resend"]);
-  // A declined request can still be invited if the team changes its mind.
-  assert.deepEqual(allowedActions("declined"), ["invite"]);
+  assert.deepEqual(allowedActions("new"), ["accept", "decline"]);
+  // Back in the inbox after its login was deleted: accept again.
+  assert.deepEqual(allowedActions("approved"), ["accept", "decline"]);
+  // Accepted, working on it: the next step is sending access.
+  assert.deepEqual(allowedActions("approved", "acme"), ["invite", "decline"]);
+  assert.deepEqual(allowedActions("invited", "acme"), ["resend"]);
+  // A declined request can still be accepted if the team changes its mind.
+  assert.deepEqual(allowedActions("declined"), ["accept"]);
+  assert.equal(isAccepted({ status: "approved", category: "acme" }), true);
+  assert.equal(isAccepted({ status: "approved", category: null }), false);
+});
+
+test("the accepted email says we're working on it, with no login or link, escaping the form's text", () => {
+  const sample = acceptedEmail({ fullName: " <i>Ada</i> Lovelace", company: "A&B", sampleReport: true });
+  assert.equal(sample.subject, "We're working on your AgentSq request");
+  assert.match(sample.html, /Hi &lt;i&gt;Ada&lt;\/i&gt;,/);
+  assert.match(sample.html, /for A&amp;B/);
+  assert.match(sample.html, /sample report/);
+  assert.ok(!/set-password|Username|Password/.test(sample.html));
+  assert.ok(!/sample report/.test(acceptedEmail({ fullName: "", company: "", sampleReport: false }).html));
 });
 
 test("the invite email gives the username and link, escaping what the form sent", () => {

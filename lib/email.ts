@@ -47,7 +47,8 @@ export async function sendEmail(input: SendEmailInput): Promise<{ ok: true } | {
   }
 }
 
-/** The two team inboxes that should hear about client-initiated requests
- *  (more agents, "rescue me" help) - kept in one place so both features
- *  stay in sync if the roster changes. */
-export const TEAM_ESCALATION_EMAILS = ["josh@frameworks.social", "elizabeth@frameworks.social", "robley@frameworks.social"];
+/** The team inboxes that should hear about client-initiated requests (more
+ *  agents, "rescue me" help, access requests, sample report requests) and the
+ *  monitoring alerts - kept in one place so every feature stays in sync if the
+ *  roster changes. The first one is the reply-to on emails to clients. */
+export const TEAM_ESCALATION_EMAILS = ["josh@frameworks.social", "elizabeth@frameworks.social", "robley@frameworks.social", "steve@frameworks.social"];
