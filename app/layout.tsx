@@ -9,6 +9,7 @@ import { getSession } from "@/lib/auth/session";
 import { cookies } from "next/headers";
 import { GROUP_COOKIE, pickGroup } from "@/lib/agentGroup";
 import { featuresFor } from "@/lib/clientFeaturesServer";
+import { getEnv } from "@/lib/env";
 import "./globals.css";
 
 const inter = Inter({
@@ -31,9 +32,30 @@ const plexMono = IBM_Plex_Mono({
   display: "swap",
 });
 
+// Same headline, description and share image as agentsq.co, so a link to
+// the app shared on Slack or LinkedIn shows a preview. og-image.png skips
+// the sign-in check (middleware.ts matcher), so link previewers can load it.
+const SHARE_TITLE = "AgentSq · Coding agents can name you, but do they install you?";
+const SHARE_DESCRIPTION = "AgentSq makes sure autonomous coding agents install your product for the use cases that matter. See what they choose, why, and what to change so they choose you.";
+const SHARE_IMAGE = { url: "/og-image.png", width: 1200, height: 630, alt: "AgentSq: Coding agents can name you, but do they install you?" };
+
 export const metadata: Metadata = {
+  metadataBase: new URL(getEnv("APP_URL") || "https://app.agentsq.co"),
   title: "AgentSq",
-  description: "Track which vendors AI coding agents install, what they read, and where your visibility is strongest or weakest.",
+  description: SHARE_DESCRIPTION,
+  openGraph: {
+    type: "website",
+    siteName: "AgentSq",
+    title: SHARE_TITLE,
+    description: SHARE_DESCRIPTION,
+    images: [SHARE_IMAGE],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SHARE_TITLE,
+    description: SHARE_DESCRIPTION,
+    images: [SHARE_IMAGE.url],
+  },
   icons: {
     icon: [
       { url: "/icons/favicon.svg", type: "image/svg+xml" },
