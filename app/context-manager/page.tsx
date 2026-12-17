@@ -8,7 +8,7 @@ import { getCategory } from "@/lib/queries";
 import { getStackProfiles } from "@/lib/metrics";
 import { getSession, resolveAllowedAgents } from "@/lib/auth/session";
 import { activeProfiles, describeProfile } from "@/lib/stackProfiles";
-import { getAgentInfo } from "@/lib/agents";
+import { CODING_AGENT_REGISTRY, getAgentInfo } from "@/lib/agents";
 
 // Two views: Stack profiles (CM-07, the default) shows how coding agents'
 // recommendations change with the buyer's tech stack; Ask is the earlier
@@ -105,8 +105,14 @@ async function ProfilesSection({
     ...describeProfile(p),
   }));
   const allowed = new Set(allowedAgentIds);
-  const visibleAgents = metrics.agents.filter((a) => allowed.has(a));
-  const agentLabels = Object.fromEntries(metrics.agents.map((a) => [a, getAgentInfo(a).label]));
+  // SC-14: every coding agent the viewer has gets its own column, even before it has
+  // run ("Not run"), so the page never looks like one agent. Agents with data but
+  // outside the registry (earlier runners) follow.
+  const visibleAgents = [
+    ...CODING_AGENT_REGISTRY.map((a) => a.id),
+    ...metrics.agents.filter((a) => !CODING_AGENT_REGISTRY.some((r) => r.id === a)),
+  ].filter((a) => allowed.has(a));
+  const agentLabels = Object.fromEntries(visibleAgents.map((a) => [a, getAgentInfo(a).label]));
 
   return (
     <StackProfilesView
@@ -114,7 +120,7 @@ async function ProfilesSection({
       profiles={profiles}
       agentLabels={agentLabels}
       visibleAgents={visibleAgents}
-      showPooled={visibleAgents.length === metrics.agents.length}
+      showPooled={metrics.agents.every((a) => allowed.has(a))}
       isStaff={isStaff}
       category={category}
       initialView={initialView}
