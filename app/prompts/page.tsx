@@ -104,7 +104,6 @@ export default async function PromptsPage({
                 <TableContainer>
                   <THead>
                     <TR>
-                      <TH className="w-36">Question</TH>
                       <TH>Phrasing A</TH>
                       <TH>Phrasing B</TH>
                       <TH>Phrasing C</TH>
@@ -116,13 +115,6 @@ export default async function PromptsPage({
                       const texts = { a: q.phrasing_a, b: q.phrasing_b, c: q.phrasing_c } as const;
                       return (
                         <TR key={q.id} className={q.status === "off" ? "opacity-50" : undefined}>
-                          <TD className="align-top font-mono text-xs text-muted">
-                            {q.id}
-                            <div>
-                              <PromptStatusBadge status={q.status} />
-                            </div>
-                            {canEdit && <PromptActions category={category} prompt={q} />}
-                          </TD>
                           {PHRASING_KEYS.map((k) => {
                             const cell = result?.phrasings[k];
                             const text = texts[k];
@@ -132,6 +124,13 @@ export default async function PromptsPage({
                                 <div className="mb-1.5 line-clamp-3 text-xs text-ink" title={text ?? undefined}>
                                   {text ?? "-"}
                                 </div>
+                                {/* The Question column is hidden; its status and edit controls sit with Phrasing A. */}
+                                {k === "a" && (
+                                  <div className="mb-1.5 empty:hidden">
+                                    <PromptStatusBadge status={q.status} />
+                                    {canEdit && <PromptActions category={category} prompt={q} />}
+                                  </div>
+                                )}
                                 {!cell ? (
                                   <span className="text-xs text-muted">no session</span>
                                 ) : (
