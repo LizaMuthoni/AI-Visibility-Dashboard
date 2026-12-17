@@ -4,20 +4,23 @@ import type { PlatformAction } from "@/lib/platformActions";
 import { pct, truncate } from "@/lib/format";
 import MoreDetail from "@/components/MoreDetail";
 
-/** Where to act first (JA-08): the platforms coding agents read most, each
- *  with who was installed after reading it, the brand's pages there against
- *  its top competitor's, and one action. Leads the Sources and Pages pages. */
+/** Fix by site (JA-08, SC-07): the platforms coding agents read most, each
+ *  with one action and the page it is about; who was installed after reading
+ *  it and the pages read open on Fix this. Sits in the Overview's Fixes
+ *  section and leads the Sources and Pages pages. */
 export default function PlatformActions({
   platforms,
   brand,
   limit,
   moreHref,
+  title = "Fix by site",
 }: {
   platforms: PlatformAction[];
   brand: string;
   limit?: number;
   /** Shown as "All platforms" when the list is cut short, e.g. on the Overview. */
   moreHref?: string;
+  title?: string;
 }) {
   const shown = limit ? platforms.slice(0, limit) : platforms;
   if (shown.length === 0) return null;
@@ -26,8 +29,8 @@ export default function PlatformActions({
     <section className="mb-6 rounded-lg border border-border bg-surface">
       <div className="flex items-start justify-between gap-3 border-b border-border px-4 py-3">
         <div>
-          <h2 className="text-sm font-semibold text-ink">Where to act first</h2>
-          <p className="mt-0.5 text-xs text-muted">The sites coding agents read most before choosing what to install, and what to change on each.</p>
+          <h2 className="text-sm font-semibold text-ink">{title}</h2>
+          <p className="mt-0.5 text-xs text-muted">The sites agents read most before choosing, and one fix for each.</p>
         </div>
         {moreHref && (
           <Link href={moreHref} className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-accent hover:underline">
@@ -52,10 +55,23 @@ export default function PlatformActions({
             </div>
 
             <div className="min-w-0 space-y-2">
-              <p className="break-words text-sm font-medium text-ink">{p.action}</p>
+              {/* SC-07: every row leads with its action item and the page it is about. */}
+              <p className="break-words text-sm font-medium text-ink">{p.step}</p>
+              {p.step_url && (
+                <a
+                  href={p.step_url}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="flex max-w-full items-center gap-1 font-mono text-[11px] text-accent hover:underline"
+                >
+                  <span className="truncate">{truncate(p.step_url.replace(/^https?:\/\//, ""), 80)}</span>
+                  <ExternalLink size={10} className="shrink-0" />
+                </a>
+              )}
 
-              {/* SC-05: who won here, our pages against the rival's, and the pages themselves open on Fix this. */}
+              {/* SC-05: why, who won here, our pages against the rival's, and the pages themselves open on Fix this. */}
               <MoreDetail label="Fix this" className="space-y-2">
+              <p className="break-words text-xs text-ink [overflow-wrap:anywhere]">{p.action}</p>
 
               <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-muted">
                 <span>Installed after reading:</span>

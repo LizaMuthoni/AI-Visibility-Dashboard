@@ -49,6 +49,7 @@ test("GitHub ranks first when it's read most, and says the rival's repos were re
   ]);
   assert.match(gh.action, /Branch's pages in 3 sessions, yours in none/);
   assert.match(gh.action, /Publish AppsFlyer on GitHub/);
+  assert.equal(gh.step, "Publish AppsFlyer on GitHub with an install-ready README");
 
   assert.equal(so.name, "Stack Overflow");
   assert.equal(so.brand_sessions, null, "community pages have no known owner");
@@ -85,12 +86,15 @@ test("vendor sites split into Your site and Competitor sites", () => {
   // 50% on its own site against 33% overall: the page works, so keep it.
   assert.match(yours.action, /Agents read your site in 2 sessions and installed AppsFlyer in 50% of them, above your 33% overall/);
   assert.match(yours.action, /Keep the install step on dev\.appsflyer\.com\/hc\/docs\/react-native-plugin as it is/);
+  assert.equal(yours.step, "Copy this page's install step to your weaker pages");
+  assert.match(yours.step_url ?? "", /dev\.appsflyer\.com\/hc\/docs\/react-native-plugin/);
 
   assert.equal(rivals.name, "Competitor sites");
   assert.equal(rivals.n_sessions, 2);
   assert.equal(rivals.top_rival?.n_sessions, 1);
   assert.match(rivals.action, /then installed Branch 1 time/);
   assert.match(rivals.action, /^Agents read competitor sites in 2 sessions/);
+  assert.equal(rivals.step, "Cover what Branch's page covers, on your equivalent");
   assert.equal(yours.brand_sessions, null);
   assert.equal(rivals.brand_sessions, null);
 });
@@ -126,6 +130,7 @@ test("a platform below the brand's usual install rate gets the fix, one above it
   const gh = out.find((p) => p.name === "GitHub")!;
   assert.match(yours.action, /but installed AppsFlyer in 0% of them, below your 50% overall\. Put a copy-paste install step/);
   assert.match(gh.action, /Agents read your GitHub pages in 1 session and installed AppsFlyer in 100% of them, above your 50% overall\. Keep the one-line install/);
+  assert.equal(gh.step, "Keep the one-line install on top; add patches and examples");
 });
 
 test("source-type groups read naturally mid-sentence", () => {

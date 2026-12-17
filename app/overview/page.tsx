@@ -241,9 +241,6 @@ export default async function OverviewPage({
           <Suspense fallback={<InsightsSkeleton label="Working out why builds went elsewhere..." />}>
             <DiagnosisInsights category={category} group={group} brand={brand} />
           </Suspense>
-          <Suspense fallback={<InsightsSkeleton label="Finding the sites to act on first..." />}>
-            <PlatformInsights category={category} group={group} brand={brand} />
-          </Suspense>
         </section>
 
         <section className="space-y-4">
@@ -271,6 +268,10 @@ export default async function OverviewPage({
               ))}
             </div>
           )}
+          {/* SC-07: "where to fix" lives with the fixes, not as its own block under the diagnosis. */}
+          <Suspense fallback={<InsightsSkeleton label="Finding the sites to fix..." />}>
+            <PlatformInsights category={category} group={group} brand={brand} />
+          </Suspense>
         </section>
 
         <section className="space-y-4">

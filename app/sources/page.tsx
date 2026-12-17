@@ -116,7 +116,7 @@ export default async function SourcesPage({
         right={<AssistantEntry category={category} returnPath={`/sources?category=${category}`} topic="the sources agents read" />}
       />
 
-      <PlatformActions platforms={platforms} brand={overview?.brand_name ?? category} />
+      <PlatformActions platforms={platforms} brand={overview?.brand_name ?? category} title="What to fix on these sites" />
 
       {allSources.length === 0 ? (
         <EmptyState title="No sources match this filter" />
