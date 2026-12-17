@@ -6,7 +6,7 @@
 // RAG prompt. Fix drafting is the exception: it shares lib/fixDraft.ts with
 // the dashboard so tone/publishing constraints and draft storage can't drift.
 import { considered } from "./outcomes";
-import { visibilityOverviewOutput, competitorOutput, realBuildsLine } from "./mcpOutput";
+import { MCP_INSTRUCTIONS, visibilityOverviewOutput, competitorOutput, realBuildsLine } from "./mcpOutput";
 import { getCategory, getEntities, getSessionsForContext, getFixes, type FixRow, type ContextSession } from "@/lib/queries";
 import { getOverview, getAgents, getVisibility, getSources } from "@/lib/metrics";
 import { getTextLlmForCategory } from "@/lib/llm";
@@ -69,7 +69,7 @@ export const MCP_TOOLS: McpToolDef[] = [
   {
     name: "get_visibility_overview",
     description:
-      "Get this brand's overall AI-visibility stats: how often AI coding agents install it vs merely consider it, and session and developer prompt counts.",
+      "Start here. Get this brand's headline (\"<Brand> was not installed in X% of builds tested.\"), three summary points, and the installed, considered and not-considered shares across the builds tested. Present the headline and summary first; say builds, not answers.",
     inputSchema: { type: "object", properties: {}, additionalProperties: false },
   },
   {
@@ -84,7 +84,7 @@ export const MCP_TOOLS: McpToolDef[] = [
   {
     name: "search_sessions",
     description:
-      "Keyword-search past AI coding agent sessions (real developer prompts) for ones relevant to a topic, with which vendors were mentioned and how.",
+      "Keyword-search past builds (AI coding agent sessions on real developer prompts) for ones relevant to a topic, with which vendors were installed or considered.",
     inputSchema: {
       type: "object",
       properties: {
@@ -97,7 +97,7 @@ export const MCP_TOOLS: McpToolDef[] = [
   },
   {
     name: "list_fixes",
-    description: "List actionable visibility fixes for this brand, optionally filtered by status.",
+    description: "List this brand's fixes, optionally filtered by status. Show the user each fix's title as a short point first; give the full steps only when they ask to fix one (get_fix_detail or get_fix_handoff).",
     inputSchema: {
       type: "object",
       properties: {
@@ -312,7 +312,9 @@ async function answerWithRag(category: string, question: string): Promise<string
     .filter(Boolean)
     .join("\n");
 
-  const systemPrompt = `You are AgentSq's retrieval-augmented assistant, being called as a tool from an external LLM client (not the AgentSq dashboard itself). Answer the question using ONLY the context below. If the context doesn't contain enough information, say so plainly instead of guessing.${
+  const systemPrompt = `You are AgentSq's retrieval-augmented assistant, being called as a tool from an external LLM client (not the AgentSq dashboard itself). Answer the question using ONLY the context below. If the context doesn't contain enough information, say so plainly instead of guessing.
+
+${MCP_INSTRUCTIONS}${
     preferences && (preferences.tone || preferences.priority_competitors || preferences.notes)
       ? `
 
@@ -332,10 +334,11 @@ export async function callMcpTool(category: string, name: string, args: Record<s
   try {
     switch (name) {
       case "get_visibility_overview": {
-        const [categoryRow, overview] = await Promise.all([getCategory(category), getOverview(category)]);
+        const [categoryRow, overview, visibility] = await Promise.all([getCategory(category), getOverview(category), getVisibility(category).catch(() => [])]);
         if (!overview) return textResult("No visibility data yet for this category.");
+        const topRival = visibility.find((v) => v.entity_id !== overview.brand_entity_id) ?? null;
         return textResult(
-          JSON.stringify(visibilityOverviewOutput(categoryRow?.brand, overview), null, 2)
+          JSON.stringify(visibilityOverviewOutput(categoryRow?.brand, overview, topRival), null, 2)
         );
       }
 
