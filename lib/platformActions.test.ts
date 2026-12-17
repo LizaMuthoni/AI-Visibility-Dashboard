@@ -185,3 +185,16 @@ test("with no equivalent page, the competitor step asks for one", () => {
   assert.equal(rivals.step, "Publish your own page that covers what Adjust's page does");
   assert.match(rivals.action, /agents read no AppsFlyer page for the same scenarios, so publish one that covers it/);
 });
+
+test("a brand page read in the same build beats one read more often in the same scenario", () => {
+  const scenario: Record<string, string> = { s1: "deep-linking", s2: "deep-linking", s3: "deep-linking" };
+  const reads = [
+    read("s1", "https://help.branch.io/deferred-deep-linking"),
+    read("s1", "https://dev.appsflyer.com/hc/docs/deferred-deep-linking"),
+    read("s2", "https://dev.appsflyer.com/hc/docs/react-native-plugin"),
+    read("s3", "https://dev.appsflyer.com/hc/docs/react-native-plugin"),
+  ];
+  const c = { ...ctx({ s1: branch, s2: appsflyer, s3: appsflyer }, 3), scenarioOf: (sid: string) => scenario[sid] ?? null };
+  const rivals = computePlatformActions(reads, c).find((p) => p.kind === "rivals")!;
+  assert.deepEqual(rivals.top_pages[0].equivalent, { url: "https://dev.appsflyer.com/hc/docs/deferred-deep-linking", n_sessions: 1 });
+});

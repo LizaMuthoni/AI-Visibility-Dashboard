@@ -277,19 +277,21 @@ export function computePlatformActions(reads: PlatformRead[], ctx: PlatformConte
   for (const inst of ctx.installed.values()) if (inst && ctx.brand.id && inst.entity_id === ctx.brand.id) brandInstalls += 1;
   const overall = ctx.totalSessions > 0 ? brandInstalls / ctx.totalSessions : 0;
 
-  /** The brand page read most in the same scenarios as a competitor page (or, without scenarios, the same sessions). */
+  /** The brand page to compare with a competitor page: the one agents read most in the same
+   *  builds; failing that, the one read most in the same scenarios; ties go to the page read most. */
   const equivalentFor = (pageSessions: Set<string>): { url: string; n_sessions: number } | null => {
     const scenarios = new Set<string>();
     if (ctx.scenarioOf) for (const sid of pageSessions) { const sc = ctx.scenarioOf(sid); if (sc) scenarios.add(sc); }
-    const counts = (sids: Set<string>) =>
-      [...sids].filter((sid) => (scenarios.size > 0 ? scenarios.has(ctx.scenarioOf?.(sid) ?? "") : pageSessions.has(sid))).length;
-    let best: { url: string; n_sessions: number; total: number } | null = null;
-    for (const [url, sids] of brandPages) {
-      const n = counts(sids);
-      if (n === 0) continue;
-      if (!best || n > best.n_sessions || (n === best.n_sessions && sids.size > best.total)) best = { url, n_sessions: n, total: sids.size };
-    }
-    return best ? { url: best.url, n_sessions: best.n_sessions } : null;
+    const pick = (inScope: (sid: string) => boolean) => {
+      let best: { url: string; n_sessions: number; total: number } | null = null;
+      for (const [url, sids] of brandPages) {
+        const n = [...sids].filter(inScope).length;
+        if (n === 0) continue;
+        if (!best || n > best.n_sessions || (n === best.n_sessions && sids.size > best.total)) best = { url, n_sessions: n, total: sids.size };
+      }
+      return best ? { url: best.url, n_sessions: best.n_sessions } : null;
+    };
+    return pick((sid) => pageSessions.has(sid)) ?? (scenarios.size > 0 ? pick((sid) => scenarios.has(ctx.scenarioOf?.(sid) ?? "")) : null);
   };
 
   const out: PlatformAction[] = [...byPlatform.values()].map((acc) => {
