@@ -1,5 +1,4 @@
 import { cache } from "react";
-import EmptyState from "@/components/EmptyState";
 import { ResultSplit, AgentScorecard, WhyNotPicked, type ScoreRow } from "@/components/OverviewSections";
 import { getOverviewInsights } from "@/lib/overviewInsights";
 import { getPlatformActions } from "@/lib/queries";
@@ -47,7 +46,8 @@ export async function ScoreboardInsights({ category, group, accentColor, noun }:
 
 export async function DiagnosisInsights({ category, group, brand }: { category: string; group: AgentTier; brand: string }) {
   const insights = await loadInsights(category, group);
-  if (!insights) return <EmptyState title="Diagnosis not available yet" message="This needs session-level data for this group." />;
+  // SC-11: no empty "not available yet" box; the section shows only what has data.
+  if (!insights) return null;
   return <WhyNotPicked insights={insights} brand={brand} category={category} />;
 }
 

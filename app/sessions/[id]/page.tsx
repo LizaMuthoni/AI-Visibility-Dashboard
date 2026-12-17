@@ -63,7 +63,7 @@ function AboutThisTest({ session }: { session: SessionDetail }) {
               Model: <span className="font-mono">{session.model}</span> · Run via {runnerLabel}
             </p>
             <p>
-              Use case: {session.vertical} developer prompt
+              Scenario: {session.vertical} developer prompt
               {session.question_intent ? ` - ${session.question_intent}` : ""}, phrased as variant{" "}
               {session.phrasing_id.toUpperCase()}.
             </p>

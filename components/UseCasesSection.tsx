@@ -49,15 +49,11 @@ export default function UseCasesSection({
     <section className="space-y-4">
       <div id="usecases" className="scroll-mt-6">
         <div className="text-[11px] font-semibold uppercase tracking-wide text-muted">What we tested</div>
-        <h2 className="mt-0.5 text-lg font-semibold tracking-tight text-ink">Use cases and the developer prompts</h2>
-        <p className="mt-1 max-w-3xl text-sm leading-relaxed text-muted">
-          Each use case is a prompt a developer types into a coding agent. The agent decides what to install; we record it. Below each
-          prompt is where the brand lands.
-        </p>
+        <h2 className="mt-0.5 text-lg font-semibold tracking-tight text-ink">Build scenarios and the developer prompts</h2>
       </div>
 
       {byVertical.length === 0 ? (
-        <EmptyState title="No use cases ingested" />
+        <EmptyState title="No scenarios ingested" />
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {byVertical.map((v) => {
@@ -87,7 +83,7 @@ export default function UseCasesSection({
                       href={`/prompts?category=${category}&vertical=${v.vertical}`}
                       className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-medium text-accent hover:underline"
                     >
-                      All {prompts.length} prompts for this use case <ArrowRight size={11} />
+                      All {prompts.length} prompts for this scenario <ArrowRight size={11} />
                     </Link>
                   )}
                 </div>

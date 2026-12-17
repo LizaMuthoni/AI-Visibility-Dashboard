@@ -35,7 +35,7 @@ function buildSections(brand: string, features: FeatureSet): DocSection[] {
       title: "Start with the Overview",
       lead: "One page that tells you where you lose, why, and what to do first.",
       paragraphs: [
-        "The Overview opens with a short briefing written from your data: a one-line verdict on how often another product is installed, the use cases where you lose, and the three fixes to start with. Right after it come the use cases we tested, each with the developer prompt. Below it, the scoreboard shows how often you were installed, considered, or not considered at all.",
+        "The Overview opens with a short briefing written from your data: a one-line verdict on how often another product is installed, the scenarios where you lose, and the three fixes to start with. Right after it come the use cases we tested, each with the developer prompt. Below it, the scoreboard shows how often you were installed, considered, or not considered at all.",
         "The diagnosis section explains why you were not installed: who was installed instead, what type of pages the agent read in those answers, and whether it ever opened your own site. Each lost question links straight to the session so you can read the agent's reasoning.",
       ],
       seeHeading: "What you will find",

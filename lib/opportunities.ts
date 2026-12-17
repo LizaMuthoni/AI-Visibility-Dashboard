@@ -378,7 +378,7 @@ export function generateFixCandidates(input: CandidateInput, now = new Date()): 
         id: `missing_from_vertical:${vertical}`,
         type: "missing_from_vertical",
         title: `Get ${brandName} into ${name} research`,
-        action: `In ${name}, agents neither read a ${brandName} page nor consider ${brandName}. Publish or retitle a ${brandName} page for this use case so it answers the searches agents run${
+        action: `In ${name}, agents neither read a ${brandName} page nor consider ${brandName}. Publish or retitle a ${brandName} page for this scenario so it answers the searches agents run${
           searches.length > 0 ? ` (for example "${searches[0].query}")` : ""
         }, and make sure the rival comparison pages agents read here include ${brandName}.`,
         why: `${unseen.length} of ${plural(inVertical.size, `${name} session`)} never read or considered ${brandName} (${winnersText(topCounts(unseen.map(winnerOf), 3))}).`,

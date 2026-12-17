@@ -42,7 +42,7 @@ export const NAV_MENU: NavItem[] = [
   { label: "AI models", href: "/models", client: true, description: "The same prompts answered by AI models in a chat, rather than by coding agents." },
   { label: "AgentSq Sandbox", href: "/agentsq-sandbox", client: false, description: "Run a study prompt in your own Claude or ChatGPT and compare the answer." },
   { label: "AgentSq Plugin", href: "/agentsq-plugin", client: true, description: "Bring AgentSq's results and fixes into your own Claude or ChatGPT." },
-  { label: "Prompts", href: "/prompts", client: true, description: "The developer prompts the agents are given, by use case. You can edit them or add your own." },
+  { label: "Prompts", href: "/prompts", client: true, description: "The developer prompts the agents are given, by scenario. You can edit them or add your own." },
   { label: "Competitors", href: "/competitors", client: true, description: "Who wins instead of you, how often, and why the agents chose them." },
   {
     label: "Sources",
