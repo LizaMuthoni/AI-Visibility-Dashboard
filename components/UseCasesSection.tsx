@@ -50,10 +50,6 @@ export default function UseCasesSection({
       <div id="usecases" className="scroll-mt-6">
         <div className="text-[11px] font-semibold uppercase tracking-wide text-muted">What we tested</div>
         <h2 className="mt-0.5 text-lg font-semibold tracking-tight text-ink">Use cases and the developer prompts</h2>
-        <p className="mt-1 max-w-3xl text-sm leading-relaxed text-muted">
-          Each use case is a prompt a developer types into a coding agent. The agent decides what to install; we record it. Below each
-          prompt is where the brand lands.
-        </p>
       </div>
 
       {byVertical.length === 0 ? (

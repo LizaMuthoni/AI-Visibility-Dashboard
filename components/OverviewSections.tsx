@@ -27,18 +27,17 @@ export interface BriefingProps {
   askHref: string;
 }
 
-// JA-12: lead with the loss. The headline is how often another product is installed, whatever the brand's score.
-function verdictFor(first: number, seen: number, brand: string, noun: string): { headline: string; tone: "good" | "mixed" | "bad" } {
-  const lost = pct(Math.max(0, 1 - first));
-  const Noun = noun[0].toUpperCase() + noun.slice(1);
-  if (first >= 0.5) return { headline: `${Noun} still install something other than ${brand} in ${lost} of answers.`, tone: "good" };
-  if (first >= 0.25 || seen >= 0.5) return { headline: `${Noun} install something other than ${brand} in ${lost} of answers.`, tone: "mixed" };
-  return { headline: `${Noun} install something other than ${brand} in ${lost} of answers, and most never consider it.`, tone: "bad" };
+// JA-12, SC-02: lead with the loss, in builds, whatever the brand's score.
+function verdictFor(first: number, seen: number, brand: string): { headline: string; tone: "good" | "mixed" | "bad" } {
+  const headline = `${brand} was not installed in ${pct(Math.max(0, 1 - first))} of builds tested.`;
+  if (first >= 0.5) return { headline, tone: "good" };
+  if (first >= 0.25 || seen >= 0.5) return { headline, tone: "mixed" };
+  return { headline, tone: "bad" };
 }
 
 export function OverviewBriefing(p: BriefingProps) {
   const theme = getBrandTheme(p.category);
-  const verdict = verdictFor(p.firstPct, p.seenPct, p.brand, p.noun);
+  const verdict = verdictFor(p.firstPct, p.seenPct, p.brand);
   const small = p.sessions < SMALL_SAMPLE;
   return (
     <section className="overflow-hidden rounded-xl border border-border bg-surface" aria-labelledby="briefing-title">
@@ -48,20 +47,29 @@ export function OverviewBriefing(p: BriefingProps) {
         <h2 id="briefing-title" className="mt-1 text-xl font-semibold tracking-tight text-ink">
           {verdict.headline}
         </h2>
+        {/* SC-03: open with the result and keep to three bullets; the 52%-installed figure and the setup sentence are gone. */}
         <p className="mt-3 max-w-3xl text-sm leading-relaxed text-ink">
-          We gave {p.noun} {p.questions} developer prompts across {p.verticals} use cases ({p.sessions} answers in total) and
-          recorded what each one installed. {p.brand} was installed in <strong>{pct(p.firstPct)}</strong> of the answers. It lost
-          the install in <strong>{pct(Math.max(0, 1 - p.firstPct))}</strong>: considered but not installed in{" "}
-          <strong>{pct(considered(p.seenPct, p.firstPct))}</strong>, not considered at all in <strong>{pct(Math.max(0, 1 - p.seenPct))}</strong>.
-          {p.topRival ? ` ${p.topRival.name} is installed most often (${pct(p.topRival.firstPct)}).` : ""} Below is where you lose and to
-          whom, what the agents read, and the fixes most likely to change the next answer.
+          Across {p.sessions} tests, {p.brand} was not installed <strong>{pct(Math.max(0, 1 - p.firstPct))}</strong> of the time.
         </p>
+        <ul className="mt-2 max-w-3xl list-disc space-y-0.5 pl-5 text-sm text-ink">
+          <li>
+            Considered but not installed: <strong>{pct(considered(p.seenPct, p.firstPct))}</strong>
+          </li>
+          <li>
+            Not considered at all: <strong>{pct(Math.max(0, 1 - p.seenPct))}</strong>
+          </li>
+          {p.topRival && (
+            <li>
+              {p.topRival.name} installed most often: <strong>{pct(p.topRival.firstPct)}</strong>
+            </li>
+          )}
+        </ul>
 
         {small && (
           <div className="mt-4 flex items-start gap-2 rounded-lg border border-warning/40 bg-warning-soft px-3 py-2 text-xs text-warning-ink">
             <Siren size={14} className="mt-0.5 shrink-0" />
             <span>
-              Early read: this is based on {p.sessions} {p.noun} answers. With a sample this small, one answer moves a percentage a lot, so treat the
+              Early read: this is based on {p.sessions} builds. With a sample this small, one build moves a percentage a lot, so treat the
               numbers as direction rather than precision. A larger run will tighten them.
             </span>
           </div>
@@ -79,9 +87,9 @@ export function OverviewBriefing(p: BriefingProps) {
                 {p.losing.slice(0, 4).map((l) => (
                   <li key={l.name} className="text-xs leading-snug">
                     <div className="font-medium text-ink">{l.name}</div>
-                    {l.lostShare > 0 && <div className="text-rival-ink">{pct(l.lostShare)} of the answers you lose are here</div>}
+                    {l.lostShare > 0 && <div className="text-rival-ink">{pct(l.lostShare)} of the builds you lose are here</div>}
                     <div className="text-muted">
-                      {l.brandRank ? `You rank #${l.brandRank}` : "You are not ranked"} ({pct(l.brandFirstPct)} first)
+                      {l.brandRank ? `You rank #${l.brandRank}` : "You are not ranked"} ({pct(l.brandFirstPct)} installed)
                       {l.topName ? ` · ${l.topName} wins at ${pct(l.topFirstPct)}` : ""}
                     </div>
                   </li>
@@ -122,7 +130,7 @@ export function OverviewBriefing(p: BriefingProps) {
                 {p.winning.slice(0, 4).map((w) => (
                   <li key={w.name} className="flex items-center justify-between gap-2 text-xs">
                     <span className="truncate text-ink">{w.name}</span>
-                    <span className="shrink-0 rounded-full bg-neutral-soft px-2 py-0.5 font-medium text-muted">first in {pct(w.firstPct)}</span>
+                    <span className="shrink-0 rounded-full bg-neutral-soft px-2 py-0.5 font-medium text-muted">installed in {pct(w.firstPct)}</span>
                   </li>
                 ))}
               </ul>
@@ -149,8 +157,8 @@ export function ResultSplit({ first, behind, none, accentColor }: { first: numbe
   const seg = (n: number) => `${(n / total) * 100}%`;
   const items = [
     { label: "Installed", n: first, text: "The product the agent chose to install.", style: { background: accentColor } },
-    { label: "Considered", n: behind, text: "Mentioned lower in the answer or as an alternative, not installed.", className: "bg-warning" },
-    { label: "Not considered", n: none, text: "The answer never mentions you.", className: "bg-rival" },
+    { label: "Considered", n: behind, text: "Mentioned as an alternative, not installed.", className: "bg-warning" },
+    { label: "Not considered", n: none, text: "The build never mentions you.", className: "bg-rival" },
   ];
   return (
     <div>
@@ -192,7 +200,7 @@ export function AgentScorecard({ rows, noun }: { rows: ScoreRow[]; noun: string 
         <thead className="bg-bg text-[11px] uppercase tracking-wide text-muted">
           <tr>
             <th className="px-3 py-2 font-medium">{noun === "coding agents" ? "Coding agent" : "AI model"}</th>
-            <th className="px-3 py-2 text-right font-medium">Answers</th>
+            <th className="px-3 py-2 text-right font-medium">Builds</th>
             <th className="px-3 py-2 text-right font-medium">Installs you</th>
             <th className="px-3 py-2 text-right font-medium">Considers you</th>
           </tr>
@@ -224,7 +232,7 @@ export function AgentScorecard({ rows, noun }: { rows: ScoreRow[]; noun: string 
         </tbody>
       </table>
       <p className="border-t border-border bg-bg px-3 py-2 text-[11px] text-muted">
-        Rows with only a handful of answers are a first look, not a verdict.
+        Rows with only a handful of builds are a first look, not a verdict.
       </p>
     </div>
   );
@@ -233,7 +241,7 @@ export function AgentScorecard({ rows, noun }: { rows: ScoreRow[]; noun: string 
 export function WhyNotPicked({ insights, brand, category }: { insights: OverviewInsights; brand: string; category: string }) {
   const lost = insights.lostSessions;
   if (lost === 0) {
-    return <p className="text-sm text-muted">Every answer in this group installed {brand}. There is nothing to diagnose yet.</p>;
+    return <p className="text-sm text-muted">Every build in this group installed {brand}. There is nothing to diagnose yet.</p>;
   }
   const notNamedShare = insights.notNamed / lost;
   const siteShare = insights.ownSiteOpenedInLost / lost;
@@ -243,16 +251,16 @@ export function WhyNotPicked({ insights, brand, category }: { insights: Overview
   const diagnosis: string[] = [];
   diagnosis.push(
     notNamedShare >= 0.5
-      ? `In ${insights.notNamed} of ${lost} answers where ${brand} was not installed, it was not considered at all. That is a discoverability problem: the agent never came across a reason to include you.`
-      : `In ${insights.namedBehind} of ${lost} answers where ${brand} was not installed, it was considered but ranked behind another vendor. That is a persuasion problem: the agent knew you and still preferred someone else.`
+      ? `In ${insights.notNamed} of ${lost} builds where ${brand} was not installed, it was not considered at all. That is a discoverability problem: the agent never came across a reason to include you.`
+      : `In ${insights.namedBehind} of ${lost} builds where ${brand} was not installed, it was considered but ranked behind another vendor. That is a persuasion problem: the agent knew you and still preferred someone else.`
   );
   diagnosis.push(
     siteShare < 0.3
-      ? `Agents opened ${brand}'s own site in only ${insights.ownSiteOpenedInLost} of those ${lost} answers. They decided from other pages, so third-party listings, comparisons and docs matter more than your homepage.`
-      : `Agents opened ${brand}'s own site in ${insights.ownSiteOpenedInLost} of those ${lost} answers and still chose someone else. What they found there is not making the case; compare it with the winners' pages.`
+      ? `Agents opened ${brand}'s own site in only ${insights.ownSiteOpenedInLost} of those ${lost} builds. They decided from other pages, so third-party listings, comparisons and docs matter more than your homepage.`
+      : `Agents opened ${brand}'s own site in ${insights.ownSiteOpenedInLost} of those ${lost} builds and still chose someone else. What they found there is not making the case; compare it with the winners' pages.`
   );
   if (topRival) {
-    diagnosis.push(`${topRival.name} took the top spot in ${topRival.sessions} of those ${lost} answers (${pct(topRival.sessions / lost)}).`);
+    diagnosis.push(`${topRival.name} took the top spot in ${topRival.sessions} of those ${lost} builds (${pct(topRival.sessions / lost)}).`);
   }
 
   return (
@@ -269,13 +277,13 @@ export function WhyNotPicked({ insights, brand, category }: { insights: Overview
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <div className="rounded-lg border border-border bg-surface p-4">
           <h3 className="text-sm font-semibold text-ink">Who is installed instead</h3>
-          <p className="mt-0.5 text-[11px] text-muted">What the agent installed in the {lost} answers where {brand} was not installed.</p>
+          <p className="mt-0.5 text-[11px] text-muted">What the agent installed in the {lost} builds where {brand} was not installed.</p>
           <ul className="mt-3 space-y-2">
             {insights.rivalsPicked.map((r) => (
               <li key={r.name}>
                 <div className="flex items-baseline justify-between text-xs">
                   <span className="font-medium text-ink">{r.name}</span>
-                  <span className="tabular-nums text-muted">{r.sessions} answers</span>
+                  <span className="tabular-nums text-muted">{r.sessions} builds</span>
                 </div>
                 <div className="mt-1 h-1.5 rounded-full bg-bg">
                   <div className="h-1.5 rounded-full bg-rival" style={{ width: `${(r.sessions / maxRival) * 100}%` }} />
@@ -286,10 +294,10 @@ export function WhyNotPicked({ insights, brand, category }: { insights: Overview
         </div>
 
         <div className="rounded-lg border border-border bg-surface p-4">
-          <h3 className="text-sm font-semibold text-ink">What agents read in those answers</h3>
-          <p className="mt-0.5 text-[11px] text-muted">Share of the {lost} answers in which the agent opened at least one page of this type.</p>
+          <h3 className="text-sm font-semibold text-ink">What agents read in those builds</h3>
+          <p className="mt-0.5 text-[11px] text-muted">Share of the {lost} builds in which the agent opened at least one page of this type.</p>
           <ul className="mt-3 space-y-2">
-            {insights.sourceTypesInLost.length === 0 && <li className="text-xs text-muted">No pages were opened in these answers.</li>}
+            {insights.sourceTypesInLost.length === 0 && <li className="text-xs text-muted">No pages were opened in these builds.</li>}
             {insights.sourceTypesInLost.map((t) => (
               <li key={t.tag} className="flex items-center gap-2 text-xs">
                 <TagChip tag={t.tag} />

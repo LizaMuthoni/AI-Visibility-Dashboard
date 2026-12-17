@@ -29,7 +29,6 @@ import {
 import { getVerticals, getQuestions, getFixes, getMetricsComputedAt, getEntities, getBrandOutcomeMetrics } from "@/lib/queries";
 import { getBrandTheme } from "@/lib/brandTheme";
 import { pct } from "@/lib/format";
-import { BUILT_ITSELF_LABEL } from "@/lib/builtItself";
 import { currentGroup } from "@/lib/agentGroupServer";
 import { getSession } from "@/lib/auth/session";
 import { GROUP_LABELS } from "@/lib/agentGroup";
@@ -129,12 +128,12 @@ export default async function OverviewPage({
   )}`;
 
   const goDeeper = [
-    { href: askHref, icon: MessageSquareText, title: "Open the Context Manager", text: `See why ${brand} is or is not installed, in plain English, with the evidence behind each answer.` },
+    { href: askHref, icon: MessageSquareText, title: "Open the Context Manager", text: `See why ${brand} is or is not installed, in plain English, with the evidence behind each build.` },
     { href: `/competitors?category=${category}`, icon: Users, title: "Competitors", text: "See who wins each scenario and what they do that you do not." },
     { href: `/sources?category=${category}`, icon: Globe2, title: "Sources", text: "The sites agents read before they install, and which ones you are missing from." },
     { href: `/prompts?category=${category}`, icon: ListChecks, title: "Prompts", text: "Every buying question we asked, and the result for each one." },
     { href: `/sessions?category=${category}`, icon: FileText, title: "Sessions", text: "Open any single agent run and read its plan, searches and sources." },
-    { href: `/experiments?category=${category}`, icon: FlaskConical, title: "Experiments", text: "Test a change and see whether the next answer moves." },
+    { href: `/experiments?category=${category}`, icon: FlaskConical, title: "Experiments", text: "Test a change and see whether the next build moves." },
     { href: `/get-started`, icon: Compass, title: "Get started guide", text: "A step-by-step guide to the whole product, from overview to experiments." },
   ];
 
@@ -199,19 +198,16 @@ export default async function OverviewPage({
           <SectionHead
             id="scoreboard"
             step="1 · Scoreboard"
-            title={`How ${noun} answered`}
-            text={`Each answer is one ${noun === "coding agents" ? "coding agent" : "model"} given a real developer question and asked which service to use. We record what it installed and what it considered.`}
+            title={`How ${noun} built`}
+            text={`AgentSq shows the decisions ${noun} make on their own.`}
           />
+          {/* SC-06: a figure and a short label per tile, no explainer lines. */}
           <div className={`grid grid-cols-1 gap-4 ${overview.n_built_itself !== undefined ? "sm:grid-cols-2 lg:grid-cols-4" : "sm:grid-cols-3"}`}>
-            <StatTile label="Installed" value={pct(overview.brand_first_pct)} caption="How often the agent's plan installs the brand." />
-            <StatTile label="Considered, not installed" value={pct(considered(overview.brand_seen_pct, overview.brand_first_pct))} caption="How often the answer mentions the brand but installs something else." />
-            <StatTile label="Not considered" value={pct(Math.max(0, 1 - overview.brand_seen_pct))} caption="Answers that never mention the brand. These are the pure discoverability gaps." />
+            <StatTile label={`${brand} installations`} value={pct(overview.brand_first_pct)} />
+            <StatTile label="Considered, not installed" value={pct(considered(overview.brand_seen_pct, overview.brand_first_pct))} />
+            <StatTile label="Not considered" value={pct(Math.max(0, 1 - overview.brand_seen_pct))} />
             {overview.n_built_itself !== undefined && (
-              <StatTile
-                label={BUILT_ITSELF_LABEL}
-                value={pct(overview.built_itself_pct ?? 0)}
-                caption={`${overview.n_built_itself} of ${overview.n_sessions} answers built it from open-source parts or their own code instead of installing a product.`}
-              />
+              <StatTile label="Built from open source or own code" value={pct(overview.built_itself_pct ?? 0)} />
             )}
           </div>
 
@@ -227,7 +223,7 @@ export default async function OverviewPage({
                 <dt className="font-medium text-ink">Installed: {outcomes.installed} of {outcomes.sessions} sessions</dt>
                 <dd className="mt-0.5 text-muted">
                   {outcomes.installedWithCommand} of these include the install command. Installed is the product the agent&apos;s plan chooses to
-                  install; answer studies run in plan mode, so the agent decides what to install but does not run the install. Real builds
+                  install; these tests run in plan mode, so the agent decides what to install but does not run the install. Real builds
                   run it in a sandbox project and count what was actually installed, configured and completed.
                 </dd>
               </dl>
@@ -240,9 +236,9 @@ export default async function OverviewPage({
             id="why"
             step="2 · Diagnosis"
             title={`Why ${noun} are not installing ${brand}`}
-            text="Every answer where the agent chose another product to install, broken down by who won, what the agent read and which questions went the other way."
+            text="Every build where the agent chose another product to install, broken down by who won, what the agent read and which prompts went the other way."
           />
-          <Suspense fallback={<InsightsSkeleton label="Working out why answers went elsewhere..." />}>
+          <Suspense fallback={<InsightsSkeleton label="Working out why builds went elsewhere..." />}>
             <DiagnosisInsights category={category} group={group} brand={brand} />
           </Suspense>
           <Suspense fallback={<InsightsSkeleton label="Finding the sites to act on first..." />}>
@@ -255,7 +251,7 @@ export default async function OverviewPage({
             id="fixes"
             step="3 · Fixes"
             title="What to fix first"
-            text="Each fix is tied to what agents actually did in the sessions above. Work them in order; the first ones are expected to move the most answers."
+            text="Each fix is tied to what agents actually did in the sessions above. Work them in order; the first ones are expected to move the most builds."
           />
           <div className="flex flex-wrap gap-2 text-xs">
             <span className="rounded-full border border-border bg-surface px-3 py-1 text-ink">{allFixes.length} fixes in total</span>
