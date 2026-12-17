@@ -1,15 +1,17 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { competitorOutput, visibilityOverviewOutput } from "./mcpOutput";
+import { MCP_INSTRUCTIONS, competitorOutput, realBuildsLine, visibilityOverviewOutput } from "./mcpOutput";
 
 test("overview uses Installed, Considered and Not considered, adding up to 100", () => {
   const out = visibilityOverviewOutput("Brand X", { brand_first_pct: 0.18, brand_seen_pct: 0.64, n_sessions: 36, n_questions: 12, n_sites_read: 40 });
   assert.deepEqual(out, {
     brand: "Brand X",
+    headline: "Brand X was not installed in 82% of builds tested.",
+    summary: ["Considered, not installed: 46%", "Not considered at all: 36%"],
     brand_installed_pct: 18,
     brand_considered_pct: 46,
     brand_not_considered_pct: 36,
-    sessions: 36,
+    builds_tested: 36,
     developer_prompts: 12,
     distinct_sites_read: 40,
     real_builds: null,
@@ -25,4 +27,25 @@ test("overview has none of the old pick or buyer wording", () => {
 test("competitor rows give installed and considered (mentioned but not installed)", () => {
   assert.deepEqual(competitorOutput({ name: "Vendor A", first_pct: 0.5, seen_pct: 0.75 }), { name: "Vendor A", installed_pct: 50, considered_pct: 25 });
   assert.deepEqual(competitorOutput({ name: "Vendor B", first_pct: 0.3, seen_pct: 0.2 }), { name: "Vendor B", installed_pct: 30, considered_pct: 0 });
+});
+
+test("overview leads with the loss in builds and names the top competitor (SC-15)", () => {
+  const out = visibilityOverviewOutput(
+    "AppsFlyer",
+    { brand_first_pct: 0.52, brand_seen_pct: 0.79, n_sessions: 42, n_questions: 7, n_sites_read: 15 },
+    { name: "Branch", first_pct: 0.19 }
+  );
+  assert.equal(out.headline, "AppsFlyer was not installed in 48% of builds tested.");
+  assert.deepEqual(out.summary, ["Considered, not installed: 27%", "Not considered at all: 21%", "Branch installed most often: 19%"]);
+  assert.ok(!/answer|use case/i.test(JSON.stringify(out)));
+});
+
+test("MCP instructions carry the builds, scenarios and summary-first rules", () => {
+  assert.match(MCP_INSTRUCTIONS, /never "answers"/);
+  assert.match(MCP_INSTRUCTIONS, /"scenarios", not "use cases"/);
+  assert.match(MCP_INSTRUCTIONS, /only when the user asks to fix it/);
+});
+
+test("no real-builds line until a sandbox build has run", () => {
+  assert.equal(realBuildsLine(undefined), "");
 });
