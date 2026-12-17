@@ -36,7 +36,7 @@ const plexMono = IBM_Plex_Mono({
 // the app shared on Slack or LinkedIn shows a preview. og-image.png skips
 // the sign-in check (middleware.ts matcher), so link previewers can load it.
 const SHARE_TITLE = "AgentSq · Coding agents can name you, but do they install you?";
-const SHARE_DESCRIPTION = "AgentSq makes sure autonomous coding agents install your product for the use cases that matter. See what they choose, why, and what to change so they choose you.";
+const SHARE_DESCRIPTION = "AgentSq makes sure autonomous coding agents install your product for the scenarios that matter. See what they choose, why, and what to change so they choose you.";
 const SHARE_IMAGE = { url: "/og-image.png", width: 1200, height: 630, alt: "AgentSq: Coding agents can name you, but do they install you?" };
 
 export const metadata: Metadata = {
