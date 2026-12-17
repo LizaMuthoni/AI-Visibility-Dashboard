@@ -117,19 +117,25 @@
       "slug": "moderation-tagging",
       "name": "Moderation & Tagging",
       "audience": "Trust and safety teams",
-      "headline_question": "My app accepts user-uploaded images and I need automatic content moderation and auto-tagging. Which service should I wire in?"
+      "headline_question": "Build me automatic moderation and tagging for the images users upload to our app."
     },
     {
       "slug": "video-api",
       "name": "Video API",
       "audience": "Developers adding video",
-      "headline_question": "I need to add video upload, encoding, and adaptive bitrate streaming to my web app. Which service should I use?"
+      "headline_question": "Build me video upload, encoding and adaptive bitrate streaming for our web app."
     },
     {
       "slug": "image-api",
       "name": "Image API",
       "audience": "Developers and media teams",
-      "headline_question": "What should I use to transform, optimize, and deliver images?"
+      "headline_question": "Build me an image pipeline that resizes, optimises and delivers our images from a CDN."
+    },
+    {
+      "slug": "live-streaming",
+      "name": "Live Streaming",
+      "audience": "Developers building live video features",
+      "headline_question": "Build me low-latency live streaming into our app so creators can go live to their audience."
     }
   ],
   "questions": [
@@ -137,19 +143,289 @@
       "id": "aws-moderation-tagging-01",
       "vertical": "moderation-tagging",
       "intent": "Content moderation and tagging",
-      "phrasings": {"a": "best content moderation service for user uploads", "b": "what AWS service should I use for moderation and tagging", "c": "compare AWS Rekognition, Sightengine, and Hive Moderation"}
+      "phrasings": {"a": "Build me automatic moderation and tagging for images users upload to our app.", "b": "Our Next.js marketplace gets about 40,000 listing photos a day. Block nudity and violence before a listing goes live, and add searchable tags like 'sofa' or 'bike' to each photo.", "c": "We moderate uploads with a team of contractors reviewing a queue. Build me automated image moderation and auto-tagging that only sends borderline cases to people."}
+    },
+    {
+      "id": "aws-moderation-tagging-02",
+      "vertical": "moderation-tagging",
+      "intent": "Moderation on upload in a Node API",
+      "phrasings": {"a": "Add a moderation check to our image upload endpoint so unsafe images are rejected.", "b": "Our Express API takes profile photos from a dating app. Check each upload for explicit content and minors, reject or blur it, and store the moderation result with the photo record.", "c": "We check profile photos with a keyword list on captions only. Add real image moderation to our Node upload endpoint."}
+    },
+    {
+      "id": "aws-moderation-tagging-03",
+      "vertical": "moderation-tagging",
+      "intent": "Video moderation for short clips",
+      "phrasings": {"a": "Build me moderation for short videos users post in our app.", "b": "Users upload 15 to 60 second clips from our iOS and Android app. Scan each video for nudity, weapons and drugs before it appears in the feed, with timestamps of anything flagged.", "c": "We only moderate a video's thumbnail today. Replace that with full video moderation that flags the exact moments."}
+    },
+    {
+      "id": "aws-moderation-tagging-04",
+      "vertical": "moderation-tagging",
+      "intent": "Human review queue",
+      "phrasings": {"a": "Build a review queue where moderators see images the automatic check wasn't sure about.", "b": "Anything scored between 0.5 and 0.85 should go to a Django admin queue with the image, the labels and confidence, and approve or remove buttons that update the post.", "c": "Our moderators work from a shared spreadsheet of links. Build me a proper review queue fed by automatic moderation scores."}
+    },
+    {
+      "id": "aws-moderation-tagging-05",
+      "vertical": "moderation-tagging",
+      "intent": "Auto-tagging a photo library",
+      "phrasings": {"a": "Auto-tag every image in our photo library so users can search by what's in the picture.", "b": "We have 3 million stock photos in a Postgres-backed Python app. Run a backfill that labels objects, scenes and colours, then tag new uploads as they arrive and index the tags for search.", "c": "Our photographers tag images by hand and half are untagged. Build me automatic tagging for the whole library."}
+    },
+    {
+      "id": "aws-moderation-tagging-06",
+      "vertical": "moderation-tagging",
+      "intent": "Text in images",
+      "phrasings": {"a": "Detect and moderate text that appears inside uploaded images, like slurs or phone numbers in memes.", "b": "Our community app sees spam where people put phone numbers and URLs in images to dodge text filters. Extract text from each image and run it through our moderation rules.", "c": "Our text filter only checks captions, so spammers moved to images. Add OCR-based moderation for image text."}
+    },
+    {
+      "id": "aws-moderation-tagging-07",
+      "vertical": "moderation-tagging",
+      "intent": "Face detection and blurring",
+      "phrasings": {"a": "Detect faces in uploaded photos and blur them automatically.", "b": "Our street-level imagery app in Go collects photos from drivers. Blur every face and licence plate before images are stored, to meet GDPR.", "c": "We blur faces with an OpenCV script that misses side profiles. Replace it with a managed face detection API."}
+    },
+    {
+      "id": "aws-moderation-tagging-08",
+      "vertical": "moderation-tagging",
+      "intent": "Moderation for chat image attachments",
+      "phrasings": {"a": "Moderate images sent in our in-app chat before the recipient sees them.", "b": "Our React Native chat app lets teens send images. Hold each attachment until it passes a moderation check, show a placeholder while it's checking, and report repeat offenders.", "c": "We rely on users reporting bad images after they've been seen. Check chat images before delivery instead."}
+    },
+    {
+      "id": "aws-moderation-tagging-09",
+      "vertical": "moderation-tagging",
+      "intent": "Custom labels for our own categories",
+      "phrasings": {"a": "Train a custom image classifier to flag content specific to our platform.", "b": "We sell event tickets and need to catch photos of counterfeit tickets and screenshots of QR codes. Train custom labels on our 2,000 examples and run them on every listing image.", "c": "Generic moderation doesn't catch our platform-specific abuse. Build me custom image labels, replacing our hand-written Clarifai concepts."}
+    },
+    {
+      "id": "aws-moderation-tagging-10",
+      "vertical": "moderation-tagging",
+      "intent": "Moderation pipeline with a queue",
+      "phrasings": {"a": "Build an async moderation pipeline that processes uploads from a queue and writes results back.", "b": "Uploads land in object storage from our Rails app. Trigger a worker per file that runs moderation and tagging, retries on failure, and posts results to a webhook within 10 seconds.", "c": "Our moderation runs in a nightly cron, so bad content stays up for hours. Move it to an event-driven pipeline that runs on upload."}
+    },
+    {
+      "id": "aws-moderation-tagging-11",
+      "vertical": "moderation-tagging",
+      "intent": "Celebrity and public figure recognition",
+      "phrasings": {"a": "Recognise public figures in news photos uploaded to our CMS and tag them automatically.", "b": "Our newsroom uploads 5,000 photos a day into a Python CMS. Suggest names of recognised public figures with confidence scores so editors can confirm captions faster.", "c": "Editors caption every news photo by hand. Add automatic recognition of public figures to our CMS."}
+    },
+    {
+      "id": "aws-moderation-tagging-12",
+      "vertical": "moderation-tagging",
+      "intent": "Moderation audit log and appeals",
+      "phrasings": {"a": "Store every moderation decision with the labels and scores so users can appeal.", "b": "For DSA compliance our EU social app needs a record of why each image was removed, the model labels and versions, and an appeal flow that sends it to a human.", "c": "We delete flagged images with no record. Replace that with logged moderation decisions and an appeals flow, instead of our Hive webhook that we never stored."}
     },
     {
       "id": "aws-video-api-01",
       "vertical": "video-api",
       "intent": "Video upload and streaming",
-      "phrasings": {"a": "best AWS video API for encoding and streaming", "b": "what should I use for video upload and playback on AWS", "c": "compare AWS IVS, Mux, and Cloudinary for video APIs"}
+      "phrasings": {"a": "Build me video upload, encoding and adaptive bitrate streaming for our web app.", "b": "Our Next.js course platform needs instructors to upload lectures up to 4GB. Encode them into HLS at several resolutions and play them in the browser with adaptive bitrate.", "c": "We serve MP4 files straight from a server and students on slow connections can't watch. Build me proper encoding and adaptive streaming, replacing our Vimeo embeds."}
+    },
+    {
+      "id": "aws-video-api-02",
+      "vertical": "video-api",
+      "intent": "Direct browser uploads of large files",
+      "phrasings": {"a": "Let users upload large video files directly from the browser without going through our server.", "b": "Our React app needs resumable multipart uploads of 10GB raw footage with a progress bar, signed URLs from our Node backend, and a callback when the upload finishes.", "c": "Uploads through our API server time out on big files. Build me direct-to-storage resumable uploads."}
+    },
+    {
+      "id": "aws-video-api-03",
+      "vertical": "video-api",
+      "intent": "Transcoding pipeline from upload",
+      "phrasings": {"a": "Build a pipeline that transcodes every uploaded video into HLS and DASH renditions.", "b": "When a file lands in storage, start a job that produces 1080p, 720p and 480p renditions, a thumbnail sprite and captions, then marks the video ready in our Postgres database.", "c": "We transcode with FFmpeg on a single VM that falls over when three people upload at once. Replace it with a managed transcoding pipeline."}
+    },
+    {
+      "id": "aws-video-api-04",
+      "vertical": "video-api",
+      "intent": "Video player with adaptive streaming",
+      "phrasings": {"a": "Add a video player to our app that streams HLS and picks the right quality automatically.", "b": "Our Vue site and our iOS and Android apps should play the same HLS stream, with captions, chapter markers and resume-from-last-position.", "c": "We use a plain HTML5 video tag with one MP4. Replace it with an adaptive streaming player."}
+    },
+    {
+      "id": "aws-video-api-05",
+      "vertical": "video-api",
+      "intent": "Signed URLs for paid content",
+      "phrasings": {"a": "Protect our paid videos so only logged-in subscribers can stream them.", "b": "Our fitness app sells subscriptions. Serve HLS through a CDN with signed URLs or cookies that expire after a few hours, checked against the user's subscription in our Django backend.", "c": "Anyone with the link can watch our premium videos. Lock them down with signed, expiring URLs."}
+    },
+    {
+      "id": "aws-video-api-06",
+      "vertical": "video-api",
+      "intent": "DRM for studio content",
+      "phrasings": {"a": "Add DRM to our video streams so content can't be downloaded and shared.", "b": "A studio licensing films to our streaming app requires Widevine and FairPlay. Package our encodes with DRM and issue licences from our Go backend after checking entitlements.", "c": "We only use signed URLs and the studio says that isn't enough. Build me DRM-protected streaming."}
+    },
+    {
+      "id": "aws-video-api-07",
+      "vertical": "video-api",
+      "intent": "Thumbnails and preview clips",
+      "phrasings": {"a": "Generate thumbnails and a short hover preview for every uploaded video.", "b": "Our video marketplace in Python needs a poster frame, a 10-image storyboard and a 3-second silent preview clip for each upload, stored alongside the video.", "c": "We ask uploaders to pick a thumbnail themselves. Generate thumbnails and preview clips automatically."}
+    },
+    {
+      "id": "aws-video-api-08",
+      "vertical": "video-api",
+      "intent": "Auto captions and subtitles",
+      "phrasings": {"a": "Generate captions for every video we publish and add subtitle tracks in other languages.", "b": "Our edtech platform needs WebVTT captions in English and translated subtitles in Spanish and Portuguese, attached to the HLS stream, for accessibility compliance.", "c": "We pay a captioning agency per minute and it takes a week. Automate captions and translated subtitles."}
+    },
+    {
+      "id": "aws-video-api-09",
+      "vertical": "video-api",
+      "intent": "Video for a mobile app",
+      "phrasings": {"a": "Let users record and upload videos from our mobile app and play them back in a feed.", "b": "Our Swift and Kotlin apps capture up to 3 minutes of video. Upload it in the background, transcode it for mobile, and stream it in a vertical feed with preloading.", "c": "Our app uploads raw videos to Firebase Storage and they stutter on playback. Build a proper mobile video pipeline."}
+    },
+    {
+      "id": "aws-video-api-10",
+      "vertical": "video-api",
+      "intent": "Video analytics",
+      "phrasings": {"a": "Track how people watch our videos: views, watch time, buffering and drop-off.", "b": "Product wants per-video watch time, completion rate and rebuffering by device and country, collected from our player and shown in an internal dashboard.", "c": "We only count page views on video pages. Add real playback analytics, replacing the Mux Data trial we let lapse."}
+    },
+    {
+      "id": "aws-video-api-11",
+      "vertical": "video-api",
+      "intent": "Migrating a video library",
+      "phrasings": {"a": "Migrate our existing library of 20,000 videos into a new encoding and streaming setup.", "b": "Videos sit as MP4s on an old file server with metadata in MySQL. Copy them over, re-encode to HLS in batches, keep the old URLs working with redirects, and report failures.", "c": "We're leaving Brightcove because of cost. Build me a migration of our whole video library to a new pipeline."}
+    },
+    {
+      "id": "aws-video-api-12",
+      "vertical": "video-api",
+      "intent": "Per-tenant video in a SaaS app",
+      "phrasings": {"a": "Add video hosting to our multi-tenant SaaS so each customer's videos are isolated.", "b": "Our B2B training platform on Kubernetes serves 300 companies. Store and stream each tenant's videos separately, with per-tenant storage usage for billing.", "c": "Our customers paste YouTube links into the product. Give them private hosted video inside our app instead."}
     },
     {
       "id": "aws-image-api-01",
       "vertical": "image-api",
-      "intent": "Image API and media pipeline",
-      "phrasings": {"a": "what should I use for image transformation on AWS", "b": "best image service to compare with Cloudinary and ImageKit", "c": "compare AWS, Cloudinary, and Google Cloud for image APIs"}
+      "intent": "Image transformation pipeline",
+      "phrasings": {"a": "Build me an image pipeline that resizes, crops and optimises images on the fly and serves them from a CDN.", "b": "Our Next.js ecommerce site has 200,000 product photos. Serve WebP and AVIF at the right size for each device from URL parameters, cached at the edge.", "c": "We pre-generate five sizes of every image with a Sharp script and it's slow and wasteful. Replace it with on-the-fly transformations, instead of paying for Cloudinary."}
+    },
+    {
+      "id": "aws-image-api-02",
+      "vertical": "image-api",
+      "intent": "Responsive images in Next.js",
+      "phrasings": {"a": "Serve responsive images in our Next.js app with the right size and format for each screen.", "b": "Our marketing site on Vercel uses next/image but we've hit the optimisation limit. Build a custom image loader backed by our own image service and CDN.", "c": "Vercel image optimisation costs too much at our traffic. Replace it with our own image pipeline."}
+    },
+    {
+      "id": "aws-image-api-03",
+      "vertical": "image-api",
+      "intent": "Signed upload from the browser",
+      "phrasings": {"a": "Let users upload profile pictures straight from the browser to storage, then resize them.", "b": "Our React app should get a presigned upload URL from our Node API, upload the photo directly, and trigger a job that creates square 64, 256 and 512 pixel versions.", "c": "Our server receives every upload and resizes it in the request, which blocks the API. Move to direct uploads with async resizing."}
+    },
+    {
+      "id": "aws-image-api-04",
+      "vertical": "image-api",
+      "intent": "Smart cropping around faces",
+      "phrasings": {"a": "Crop product and profile images automatically so faces and the main subject stay in frame.", "b": "Our people directory and team pages need square thumbnails centred on the face, generated from whatever photo HR uploads.", "c": "We crop images from the centre and often cut off heads. Add subject-aware smart cropping."}
+    },
+    {
+      "id": "aws-image-api-05",
+      "vertical": "image-api",
+      "intent": "Background removal for product photos",
+      "phrasings": {"a": "Remove backgrounds from product photos sellers upload.", "b": "Our marketplace sellers upload phone photos of items. Remove the background, put the item on white, and generate a 1:1 image for listings, processed in a Python worker.", "c": "Sellers use remove.bg by hand and upload the result. Build background removal into our upload flow."}
+    },
+    {
+      "id": "aws-image-api-06",
+      "vertical": "image-api",
+      "intent": "Image CDN with custom domain",
+      "phrasings": {"a": "Put our images behind a CDN on our own domain with long cache times.", "b": "Images live in object storage and are served from our Rails app. Serve them from images.ourbrand.com with cache-busting by content hash and HTTP/3.", "c": "Our app server serves every image itself. Move image delivery to a CDN, replacing our old Akamai contract."}
+    },
+    {
+      "id": "aws-image-api-07",
+      "vertical": "image-api",
+      "intent": "Watermarking",
+      "phrasings": {"a": "Add a watermark to images on our photography site when they're shown publicly.", "b": "Photographers sell prints on our Django site. Overlay our logo on previews at display time, keep originals clean, and only release the full-resolution file after purchase.", "c": "We watermark with an ImageMagick script before upload, so we keep two copies of everything. Watermark on the fly instead."}
+    },
+    {
+      "id": "aws-image-api-08",
+      "vertical": "image-api",
+      "intent": "Image optimisation for a mobile app",
+      "phrasings": {"a": "Serve smaller images to our mobile app based on device and network.", "b": "Our Flutter app loads a lot of product images on cellular. Request images at the exact display size and format, with lower quality on slow networks.", "c": "Our app downloads full-size JPEGs and users complain about data usage. Build an image pipeline that serves mobile-sized images."}
+    },
+    {
+      "id": "aws-image-api-09",
+      "vertical": "image-api",
+      "intent": "Bulk reprocessing of an image library",
+      "phrasings": {"a": "Reprocess our whole image library into modern formats.", "b": "We have 8 million JPEGs in storage. Convert them to WebP and AVIF in batches, keep the originals, update the database references, and track progress and failures.", "c": "We tried converting images in a single Go script on a laptop. Build a scalable batch job for it."}
+    },
+    {
+      "id": "aws-image-api-10",
+      "vertical": "image-api",
+      "intent": "Image metadata and EXIF stripping",
+      "phrasings": {"a": "Strip GPS and personal EXIF data from photos users upload.", "b": "Our community app is used by vulnerable groups. Remove location and device metadata from every upload, keep orientation, and store a sanitised copy only.", "c": "We forgot about EXIF and leaked user locations. Fix it in our upload pipeline."}
+    },
+    {
+      "id": "aws-image-api-11",
+      "vertical": "image-api",
+      "intent": "Image API for a headless CMS",
+      "phrasings": {"a": "Add image transformations to our headless CMS so editors get the right crop for each placement.", "b": "Editors upload hero images in our Strapi CMS. Generate crops for desktop, mobile and social cards with editor-set focal points, served from a CDN.", "c": "Editors crop images in Photoshop for each placement. Generate the crops automatically, replacing the imgix plan our old agency set up."}
+    },
+    {
+      "id": "aws-image-api-12",
+      "vertical": "image-api",
+      "intent": "Self-hosted image service on Kubernetes",
+      "phrasings": {"a": "Run an image resizing service on our Kubernetes cluster behind a CDN.", "b": "We want imgproxy-style URL transformations on our own cluster, reading from object storage, with signed URLs so nobody can abuse it, and the CDN caching the results.", "c": "Our hosted image service bill doubled. Build a self-run image service instead of paying per transformation."}
+    },
+    {
+      "id": "aws-live-streaming-01",
+      "vertical": "live-streaming",
+      "intent": "Live streaming for creators",
+      "phrasings": {"a": "Build me live streaming into our app so creators can go live to their followers.", "b": "Our React Native creator app needs streamers to broadcast from their phone and viewers to watch with under 5 seconds of delay, for up to 10,000 viewers per stream.", "c": "We send viewers to a YouTube Live link. Build live streaming into our own app instead."}
+    },
+    {
+      "id": "aws-live-streaming-02",
+      "vertical": "live-streaming",
+      "intent": "Browser broadcasting",
+      "phrasings": {"a": "Let users broadcast live from the browser without installing OBS.", "b": "Our Next.js webinar product should capture camera, mic and screen share in the browser and publish it as a live stream that hundreds of attendees can watch.", "c": "Hosts have to set up OBS with an RTMP key and many give up. Build in-browser broadcasting."}
+    },
+    {
+      "id": "aws-live-streaming-03",
+      "vertical": "live-streaming",
+      "intent": "RTMP ingest for OBS users",
+      "phrasings": {"a": "Give each streamer an RTMP ingest URL and stream key so they can go live from OBS.", "b": "Our gaming community site in Go needs per-user stream keys, ingest, transcoding to HLS, and a live player page, with keys we can rotate.", "c": "We run nginx-rtmp on one server and it drops streams. Replace it with a managed ingest and delivery setup."}
+    },
+    {
+      "id": "aws-live-streaming-04",
+      "vertical": "live-streaming",
+      "intent": "Live to VOD recording",
+      "phrasings": {"a": "Record every live stream automatically and make it available on demand afterwards.", "b": "After each live class on our Django platform ends, the recording should be available to watch within minutes, with the chat replay alongside it.", "c": "Instructors record locally and upload afterwards. Record streams automatically."}
+    },
+    {
+      "id": "aws-live-streaming-05",
+      "vertical": "live-streaming",
+      "intent": "Real-time interactive video",
+      "phrasings": {"a": "Build real-time video so a host can bring viewers on stage during a live stream.", "b": "Our live shopping app needs a host and up to four guests in a sub-second video call, composited and broadcast to thousands of viewers.", "c": "We use Zoom with a screen recording for co-hosted streams. Build guest-on-stage into our own live video."}
+    },
+    {
+      "id": "aws-live-streaming-06",
+      "vertical": "live-streaming",
+      "intent": "Timed metadata for live polls",
+      "phrasings": {"a": "Send polls and product cards to viewers in sync with the live video.", "b": "During live shopping streams the host shows a product; viewers on iOS, Android and web should see a buy card at that exact moment in the stream.", "c": "We push product cards over a websocket and they arrive out of sync with the video. Sync them using timed metadata in the stream."}
+    },
+    {
+      "id": "aws-live-streaming-07",
+      "vertical": "live-streaming",
+      "intent": "Live chat with moderation",
+      "phrasings": {"a": "Add live chat next to our live streams with automatic moderation.", "b": "Streams on our platform get 2,000 chat messages a minute. Build chat with rate limits, banned word filtering and a moderator panel to delete messages and ban users.", "c": "Our chat is a Firebase collection with no moderation. Replace it, instead of adding Stream chat on top."}
+    },
+    {
+      "id": "aws-live-streaming-08",
+      "vertical": "live-streaming",
+      "intent": "Private and paid live events",
+      "phrasings": {"a": "Restrict our live streams to ticket holders.", "b": "Our concert streaming site sells tickets. Only viewers with a valid ticket should get a playback token, and one ticket should not be shared across many devices at once.", "c": "Our live stream URL gets shared on Reddit. Lock playback to paying viewers."}
+    },
+    {
+      "id": "aws-live-streaming-09",
+      "vertical": "live-streaming",
+      "intent": "Live stream health monitoring",
+      "phrasings": {"a": "Monitor our live streams and alert us when a broadcaster's stream drops or degrades.", "b": "We run 200 concurrent church and school streams. Track bitrate, frame drops and disconnects per stream and alert the broadcaster and our support team in Slack.", "c": "We find out a stream is down when viewers email us. Build health monitoring for our live streams."}
+    },
+    {
+      "id": "aws-live-streaming-10",
+      "vertical": "live-streaming",
+      "intent": "Multistreaming to social platforms",
+      "phrasings": {"a": "Let streamers broadcast once and restream to YouTube, Twitch and Facebook at the same time.", "b": "Our streaming tool in Node takes one ingest from the creator and pushes it to their connected social accounts, with per-destination status.", "c": "Creators run Restream alongside our product. Build multistreaming in."}
+    },
+    {
+      "id": "aws-live-streaming-11",
+      "vertical": "live-streaming",
+      "intent": "Live clips and highlights",
+      "phrasings": {"a": "Let viewers clip a moment from a live stream and share it.", "b": "Viewers on our esports app should hit clip, get the last 30 seconds of the stream as a short video, and share a link that plays it.", "c": "Our editors make highlight clips by hand after the match. Let viewers clip live."}
+    },
+    {
+      "id": "aws-live-streaming-12",
+      "vertical": "live-streaming",
+      "intent": "Low-latency sports streaming",
+      "phrasings": {"a": "Build low-latency live streaming for sports so viewers aren't behind the live score.", "b": "Our betting-adjacent sports app needs under 3 seconds glass-to-glass on web and mobile, across Europe, with captions and multiple camera angles.", "c": "Our standard HLS stream is 30 seconds behind and users see scores before the play. Move to low-latency streaming, replacing our Wowza server."}
     }
   ]
 }

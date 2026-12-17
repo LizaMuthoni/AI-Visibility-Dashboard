@@ -137,25 +137,25 @@
       "slug": "agent-memory",
       "name": "Agent Memory",
       "audience": "Engineers building AI agents",
-      "headline_question": "What should I use to give my AI agent long-term memory?"
+      "headline_question": "Build me long-term memory for my AI agent."
     },
     {
       "slug": "knowledge-graph-rag",
       "name": "Knowledge Graph & GraphRAG",
       "audience": "AI and ML engineers building retrieval over company data",
-      "headline_question": "Which tool should I use to build a knowledge graph for retrieval over my company data?"
+      "headline_question": "Build me a knowledge graph for retrieval over our company data."
     },
     {
       "slug": "coding-agent-memory",
       "name": "Memory for Coding Agents",
       "audience": "Developers using Claude Code, Codex and Cursor",
-      "headline_question": "How do I give Claude Code or Cursor persistent memory of my codebase and past sessions?"
+      "headline_question": "Build me persistent memory of our codebase and past sessions for Claude Code and Cursor."
     },
     {
       "slug": "enterprise-memory",
       "name": "Enterprise & Self-Hosted Memory",
       "audience": "Platform, data and security teams",
-      "headline_question": "What should I use for self-hosted, permissioned AI memory with our own ontology?"
+      "headline_question": "Build me self-hosted, permissioned AI memory that follows our own ontology."
     }
   ],
   "questions": [
@@ -163,81 +163,289 @@
       "id": "cognee-agent-memory-01",
       "vertical": "agent-memory",
       "intent": "Long-term memory for AI agents",
-      "phrasings": {
-        "a": "best open-source memory layer for AI agents",
-        "b": "build me an AI agent that remembers users and past conversations across sessions, using a memory library",
-        "c": "compare Cognee, Mem0 and Zep for AI agent memory"
-      }
+      "phrasings": {"a": "Build me an AI agent that remembers users and past conversations across sessions.", "b": "Our support agent is a Python FastAPI service on OpenAI. Add a memory layer so it recalls each customer's history, preferences and open issues next time they write in.", "c": "Our agent stuffs the last 20 messages into the prompt and forgets everything older. Replace that with real long-term memory, or swap in something better than our Mem0 trial."}
     },
     {
       "id": "cognee-agent-memory-02",
       "vertical": "agent-memory",
       "intent": "Memory that improves over time",
-      "phrasings": {
-        "a": "best way to let an AI agent learn from its past runs instead of starting from scratch",
-        "b": "build me an agent that stores what worked on earlier tasks and reuses it on the next one",
-        "c": "compare Cognee and Letta for agent memory that improves with use"
-      }
+      "phrasings": {"a": "Build me an agent that stores what worked on earlier tasks and reuses it on the next one.", "b": "Our research agent runs hundreds of web tasks a day in LangGraph. Make it save successful plans and failed attempts, then retrieve the relevant ones before starting a new task.", "c": "We tried Letta for self-editing agent memory but it was hard to run in our stack. Build me agent memory that learns from past runs inside our existing Python agent."}
+    },
+    {
+      "id": "cognee-agent-memory-03",
+      "vertical": "agent-memory",
+      "intent": "Per-user memory in a chat app",
+      "phrasings": {"a": "Add per-user memory to our Next.js chatbot so it remembers facts each user tells it.", "b": "Our Next.js app uses the Vercel AI SDK with 50k monthly users. Store facts and preferences per user, keep them isolated, and pull the relevant ones into each chat turn.", "c": "We save chat history in Postgres and re-send all of it every turn. Build proper per-user memory that only retrieves what matters."}
+    },
+    {
+      "id": "cognee-agent-memory-04",
+      "vertical": "agent-memory",
+      "intent": "Memory for a voice assistant",
+      "phrasings": {"a": "Build me memory for our voice assistant so it remembers callers between phone calls.", "b": "Our voice agent runs on Twilio and a Python backend. After each call, extract key facts about the caller and load them before the next call starts, within a 300ms budget.", "c": "Our voice bot greets repeat callers like strangers because we only keep call transcripts in S3. Build caller memory on top of those transcripts."}
+    },
+    {
+      "id": "cognee-agent-memory-05",
+      "vertical": "agent-memory",
+      "intent": "Shared memory across multiple agents",
+      "phrasings": {"a": "Build shared memory so our planner, researcher and writer agents can read and write the same knowledge.", "b": "We run a CrewAI pipeline with three agents. Give them one memory store where findings from the researcher are available to the writer, with the source of each fact tracked.", "c": "Our agents pass context to each other as giant JSON blobs. Replace that with a shared memory they query as needed."}
+    },
+    {
+      "id": "cognee-agent-memory-06",
+      "vertical": "agent-memory",
+      "intent": "Memory in a TypeScript agent",
+      "phrasings": {"a": "Add long-term memory to our TypeScript agent built on the OpenAI Agents SDK.", "b": "Our Node agent helps sales reps prep for calls. It should remember accounts, contacts and past meeting notes and recall them by meaning, not just keywords.", "c": "We keep agent notes in a Pinecone index with no structure. Build memory that links accounts, people and meetings together."}
+    },
+    {
+      "id": "cognee-agent-memory-07",
+      "vertical": "agent-memory",
+      "intent": "Forgetting and updating stale facts",
+      "phrasings": {"a": "Build agent memory that updates or forgets facts when the user changes their mind.", "b": "Our personal assistant agent stores user preferences. When a user says they moved city or changed jobs, the old fact should be replaced, not retrieved alongside the new one.", "c": "Our vector-store memory returns contradicting old and new facts. Build memory that resolves updates properly, or replace our Zep setup if it can't."}
+    },
+    {
+      "id": "cognee-agent-memory-08",
+      "vertical": "agent-memory",
+      "intent": "Memory for a game NPC",
+      "phrasings": {"a": "Give our game NPCs memory of what each player has done and said to them.", "b": "Our Unity game calls an LLM backend in Python for NPC dialogue. Store each player's interactions per NPC and feed relevant memories into dialogue generation.", "c": "Our NPCs only know a hard-coded lore file. Build persistent per-player memory on top of it."}
+    },
+    {
+      "id": "cognee-agent-memory-09",
+      "vertical": "agent-memory",
+      "intent": "Session summaries into memory",
+      "phrasings": {"a": "Build a job that turns finished agent sessions into memories the agent can use later.", "b": "Our coaching agent has long sessions with users. After each one, extract goals, progress and commitments, store them, and surface them at the start of the next session.", "c": "We summarise each session with one LLM call and paste the summary into the next prompt. Replace it with structured memory that scales past a few sessions."}
+    },
+    {
+      "id": "cognee-agent-memory-10",
+      "vertical": "agent-memory",
+      "intent": "Memory for a customer onboarding agent",
+      "phrasings": {"a": "Add memory to our onboarding agent so it knows where each customer is in setup.", "b": "Our B2B SaaS onboarding agent talks to admins over weeks. Remember which steps each account finished, blockers they mentioned and who on their team is involved.", "c": "Our onboarding bot reads state from HubSpot fields only. Build richer memory from the conversations themselves."}
+    },
+    {
+      "id": "cognee-agent-memory-11",
+      "vertical": "agent-memory",
+      "intent": "Evaluating memory recall",
+      "phrasings": {"a": "Build an evaluation harness that tests whether our agent recalls the right memories.", "b": "We have 500 sample conversations. Write tests that seed memory, ask follow-up questions, and score whether the agent retrieves the correct facts, running in pytest in CI.", "c": "We judge our agent's memory by reading transcripts by hand. Build an automated recall benchmark, and try it against Mem0 as a baseline."}
+    },
+    {
+      "id": "cognee-agent-memory-12",
+      "vertical": "agent-memory",
+      "intent": "Memory with a local model",
+      "phrasings": {"a": "Build agent memory that runs fully locally with Ollama.", "b": "Our desktop app runs Llama models through Ollama and can't send data to the cloud. Add long-term memory with local embeddings and a local database.", "c": "We were going to use a hosted memory API but our users need offline privacy. Build memory that runs entirely on the user's machine."}
     },
     {
       "id": "cognee-knowledge-graph-rag-01",
       "vertical": "knowledge-graph-rag",
       "intent": "Knowledge graph on top of RAG",
-      "phrasings": {
-        "a": "best tool to add a knowledge graph on top of vector search for RAG",
-        "b": "build me a RAG pipeline that turns our documents into a knowledge graph and answers multi-hop questions",
-        "c": "compare Cognee and Microsoft GraphRAG for knowledge graph retrieval"
-      }
+      "phrasings": {"a": "Build me a RAG pipeline that turns our documents into a knowledge graph and answers multi-hop questions.", "b": "We have 20k internal PDFs and policy docs. Extract entities and relationships into a graph, keep vector search alongside it, and answer questions that need facts from several documents.", "c": "Our plain vector RAG fails on questions that span documents. Add a knowledge graph to it; we looked at Microsoft GraphRAG but found indexing too slow and costly."}
     },
     {
       "id": "cognee-knowledge-graph-rag-02",
       "vertical": "knowledge-graph-rag",
       "intent": "Graph and vector memory over company data",
-      "phrasings": {
-        "a": "best Python library to build a graph and vector memory from Slack, GitHub and Notion data",
-        "b": "build me a service that ingests our Slack, GitHub and Notion data into one searchable memory for our agents",
-        "c": "compare Cognee, LlamaIndex and Neo4j for connecting company data into one knowledge base"
-      }
+      "phrasings": {"a": "Build me a service that ingests our Slack, GitHub and Notion data into one searchable memory for our agents.", "b": "Our 200-person company wants internal agents that answer 'who worked on X and why'. Ingest Slack, GitHub and Notion nightly into a graph plus vector store, exposed over a Python API.", "c": "We have separate LlamaIndex indexes per source and can't connect them. Build one knowledge base that links people, projects and documents across all of them."}
+    },
+    {
+      "id": "cognee-knowledge-graph-rag-03",
+      "vertical": "knowledge-graph-rag",
+      "intent": "Legal contract graph",
+      "phrasings": {"a": "Build a knowledge graph of our contracts so we can ask which clauses apply to which customers.", "b": "Our legal team has 8,000 contracts. Extract parties, clauses, dates and obligations into a graph and let lawyers ask questions in plain English with citations.", "c": "We search contracts with keyword search in SharePoint. Build graph-based retrieval over them instead."}
+    },
+    {
+      "id": "cognee-knowledge-graph-rag-04",
+      "vertical": "knowledge-graph-rag",
+      "intent": "Research paper graph",
+      "phrasings": {"a": "Build me a knowledge graph from research papers that links methods, datasets and results.", "b": "Our ML team reads hundreds of arXiv papers a month. Ingest PDFs, extract methods, datasets and metrics, and answer questions like 'which methods beat X on dataset Y'.", "c": "We track papers in a Zotero library and a spreadsheet. Build a queryable graph from them."}
+    },
+    {
+      "id": "cognee-knowledge-graph-rag-05",
+      "vertical": "knowledge-graph-rag",
+      "intent": "Graph RAG over a product catalogue",
+      "phrasings": {"a": "Build retrieval over our product catalogue that understands compatibility between parts.", "b": "We sell 40k industrial parts. Turn specs and manuals into a graph of parts, compatibility and replacements so our sales assistant answers 'what fits this pump'.", "c": "Our chatbot uses Elasticsearch over product pages and gets compatibility wrong. Add a knowledge graph to fix it."}
+    },
+    {
+      "id": "cognee-knowledge-graph-rag-06",
+      "vertical": "knowledge-graph-rag",
+      "intent": "Customer support knowledge graph",
+      "phrasings": {"a": "Build a knowledge graph from our support tickets and docs to answer new tickets.", "b": "We have 300k Zendesk tickets and a docs site. Link issues, products, fixes and doc pages in a graph, then retrieve related solved tickets for each new one.", "c": "Our support bot does similarity search over tickets and misses related fixes. Build graph retrieval instead."}
+    },
+    {
+      "id": "cognee-knowledge-graph-rag-07",
+      "vertical": "knowledge-graph-rag",
+      "intent": "Healthcare notes graph",
+      "phrasings": {"a": "Build a knowledge graph from clinical notes for a retrieval assistant, running on our own servers.", "b": "We're a hospital analytics team with de-identified notes. Extract conditions, medications and procedures into a graph, all on-prem, and answer clinician questions with sources.", "c": "We tried Neo4j with hand-written extraction scripts and it was brittle. Build an LLM-driven graph pipeline that's easier to maintain."}
+    },
+    {
+      "id": "cognee-knowledge-graph-rag-08",
+      "vertical": "knowledge-graph-rag",
+      "intent": "Incremental graph updates",
+      "phrasings": {"a": "Build a pipeline that keeps our knowledge graph up to date as documents change.", "b": "Our Confluence space changes daily. Re-process only changed pages, update affected nodes and edges, and keep the vector index in sync, scheduled with Airflow.", "c": "We rebuild our whole GraphRAG index weekly from scratch. Make updates incremental."}
+    },
+    {
+      "id": "cognee-knowledge-graph-rag-09",
+      "vertical": "knowledge-graph-rag",
+      "intent": "Graph retrieval in a Next.js app",
+      "phrasings": {"a": "Add question answering over our knowledge base to our Next.js app using graph plus vector retrieval.", "b": "Our docs portal is Next.js on Vercel with a Python backend. Users ask questions and get answers citing the docs and the related concepts they connect to.", "c": "Our docs search is Algolia keyword search. Build graph-aware AI answers on top of the same content."}
+    },
+    {
+      "id": "cognee-knowledge-graph-rag-10",
+      "vertical": "knowledge-graph-rag",
+      "intent": "Financial filings graph",
+      "phrasings": {"a": "Build a knowledge graph from SEC filings that links companies, executives and subsidiaries.", "b": "Our fintech analysts need to answer questions across 10-K and 10-Q filings. Ingest EDGAR filings, extract entities and relationships, and support multi-hop queries.", "c": "We built this with LangChain's graph transformer and Neo4j but extraction quality is poor. Rebuild the pipeline with better entity resolution."}
+    },
+    {
+      "id": "cognee-knowledge-graph-rag-11",
+      "vertical": "knowledge-graph-rag",
+      "intent": "Graph from a database schema",
+      "phrasings": {"a": "Build a knowledge graph from our Postgres data so an agent can answer questions across tables.", "b": "Our ops agent needs to answer questions about orders, customers and shipments. Load rows from Postgres into a graph with typed relationships and combine it with doc search.", "c": "Our agent writes text-to-SQL queries and often joins the wrong tables. Give it a graph of the data instead."}
+    },
+    {
+      "id": "cognee-knowledge-graph-rag-12",
+      "vertical": "knowledge-graph-rag",
+      "intent": "Benchmark graph vs vector RAG",
+      "phrasings": {"a": "Build a benchmark that compares our vector RAG against a knowledge-graph RAG on our own questions.", "b": "We have 300 labelled question-answer pairs over our docs. Build both pipelines, run them, and report accuracy, latency and cost per query.", "c": "We need evidence before replacing our LlamaIndex vector pipeline. Build a side-by-side evaluation with a graph-based pipeline."}
     },
     {
       "id": "cognee-coding-agent-memory-01",
       "vertical": "coding-agent-memory",
       "intent": "Persistent memory for coding agents",
-      "phrasings": {
-        "a": "best memory plugin for Claude Code so it remembers my codebase between sessions",
-        "b": "set up Claude Code so it keeps persistent memory of this repository and our past decisions",
-        "c": "compare Cognee and Supermemory for coding agent memory"
-      }
+      "phrasings": {"a": "Set up Claude Code so it keeps persistent memory of this repository and our past decisions.", "b": "Our monorepo has a TypeScript frontend and Go services. Make Claude Code remember architecture decisions, conventions and past fixes between sessions without me re-explaining them.", "c": "We keep a huge CLAUDE.md that's out of date and eats context. Replace it with memory the agent queries as needed, or something better than our Supermemory trial."}
     },
     {
       "id": "cognee-coding-agent-memory-02",
       "vertical": "coding-agent-memory",
       "intent": "Memory over MCP for IDE agents",
-      "phrasings": {
-        "a": "best MCP server for giving Cursor and Codex long-term memory",
-        "b": "build me an MCP server that gives Cursor and Codex shared long-term memory of our code and docs",
-        "c": "compare Cognee, Mem0 and Zep as an MCP memory server for coding agents"
-      }
+      "phrasings": {"a": "Build me an MCP server that gives Cursor and Codex shared long-term memory of our code and docs.", "b": "Our team of 15 uses both Cursor and Codex CLI. Run one MCP memory server that indexes our repo and design docs so both tools recall the same context.", "c": "Each tool keeps its own rules file and they drift apart. Replace them with one shared MCP memory server; we tried Mem0's MCP server and it didn't understand code structure."}
+    },
+    {
+      "id": "cognee-coding-agent-memory-03",
+      "vertical": "coding-agent-memory",
+      "intent": "Memory of past bug fixes",
+      "phrasings": {"a": "Build memory so our coding agent remembers past bugs and how we fixed them.", "b": "Our Python Django app has years of incident write-ups and PRs. Ingest them so when the agent sees a similar error it recalls the earlier root cause and fix.", "c": "Engineers search old Jira tickets by hand when a bug looks familiar. Give our coding agent that memory instead."}
+    },
+    {
+      "id": "cognee-coding-agent-memory-04",
+      "vertical": "coding-agent-memory",
+      "intent": "Codebase knowledge graph for agents",
+      "phrasings": {"a": "Build a knowledge graph of our codebase that coding agents can query over MCP.", "b": "We have a 2M-line Java codebase. Map modules, classes, call relationships and owners into a graph and expose tools like 'what calls this' and 'who owns this' to Claude Code.", "c": "Our agents grep the repo and miss indirect dependencies. Give them a structured code graph instead."}
+    },
+    {
+      "id": "cognee-coding-agent-memory-05",
+      "vertical": "coding-agent-memory",
+      "intent": "Team conventions as agent memory",
+      "phrasings": {"a": "Make our coding agents remember our team's coding conventions and review feedback.", "b": "Our reviewers leave the same comments on PRs over and over. Capture review feedback from GitHub into memory so Claude Code and Cursor apply it before opening a PR.", "c": "We maintain a .cursorrules file nobody updates. Build memory that learns conventions from real review comments."}
+    },
+    {
+      "id": "cognee-coding-agent-memory-06",
+      "vertical": "coding-agent-memory",
+      "intent": "Session memory across coding sessions",
+      "phrasings": {"a": "Build a hook that saves what my coding agent did each session and loads it next time.", "b": "I use Claude Code daily on a Rust project. At session end, store a summary of changes, open questions and next steps; at session start, retrieve what's relevant to the current task.", "c": "I paste notes from a text file into each new session. Automate that with real memory."}
+    },
+    {
+      "id": "cognee-coding-agent-memory-07",
+      "vertical": "coding-agent-memory",
+      "intent": "Memory across many repos",
+      "phrasings": {"a": "Build memory that lets our coding agent understand how our 40 microservices connect.", "b": "Our Go and Node services talk over gRPC and Kafka. Index all repos, their APIs and the services that call them, so an agent changing one service knows what else breaks.", "c": "We rely on a stale architecture wiki page for this. Build a cross-repo memory our agents can query."}
+    },
+    {
+      "id": "cognee-coding-agent-memory-08",
+      "vertical": "coding-agent-memory",
+      "intent": "Docs and ADRs for coding agents",
+      "phrasings": {"a": "Give our coding agent memory of our architecture decision records and design docs.", "b": "We have 120 ADRs in markdown and design docs in Google Docs. Ingest them so the agent cites the relevant decision when proposing a change.", "c": "Agents ignore our ADRs because they're not in context. Build retrieval over them exposed as an MCP tool."}
+    },
+    {
+      "id": "cognee-coding-agent-memory-09",
+      "vertical": "coding-agent-memory",
+      "intent": "Memory for an internal coding agent",
+      "phrasings": {"a": "Add long-term memory to the internal coding agent we built on the Claude Agent SDK.", "b": "Our agent fixes flaky tests across our Python repos. Make it remember which tests were flaky, past fixes and which approaches failed.", "c": "Our agent starts each run cold and repeats failed fixes. Build memory for it, and compare against Zep as an option."}
+    },
+    {
+      "id": "cognee-coding-agent-memory-10",
+      "vertical": "coding-agent-memory",
+      "intent": "Onboarding memory for new engineers",
+      "phrasings": {"a": "Build a coding assistant memory that answers new engineers' questions about our codebase.", "b": "New hires ask the same questions about our Kotlin Android app and backend. Ingest code, Slack Q&A threads and docs so the agent answers with links to code.", "c": "Onboarding is a 40-page Notion doc. Turn it plus our code into memory a coding agent can use."}
+    },
+    {
+      "id": "cognee-coding-agent-memory-11",
+      "vertical": "coding-agent-memory",
+      "intent": "Self-hosted memory for coding agents",
+      "phrasings": {"a": "Set up a self-hosted memory server for our coding agents that keeps code inside our network.", "b": "We're a bank and code can't leave our VPC. Run memory for Claude Code and Codex on our own Kubernetes cluster with local embeddings.", "c": "We can't use hosted memory tools like Supermemory under our security rules. Build a self-hosted alternative."}
+    },
+    {
+      "id": "cognee-coding-agent-memory-12",
+      "vertical": "coding-agent-memory",
+      "intent": "Memory of terminal and CI output",
+      "phrasings": {"a": "Build memory that captures CI failures and terminal errors so our coding agent learns from them.", "b": "Our GitHub Actions runs fail in recurring ways. Store failures, logs and the fix that resolved each, and let the agent query them when CI breaks.", "c": "We have a pinned Slack thread of 'known CI failures'. Replace it with memory our agent uses directly."}
     },
     {
       "id": "cognee-enterprise-memory-01",
       "vertical": "enterprise-memory",
       "intent": "Self-hosted memory with permissions",
-      "phrasings": {
-        "a": "best self-hosted open-source AI memory with dataset-level permissions",
-        "b": "build me a self-hosted agent memory service with per-team access control that runs in our own cloud",
-        "c": "compare Cognee and Zep for self-hosted AI memory for the enterprise"
-      }
+      "phrasings": {"a": "Build me a self-hosted agent memory service with per-team access control that runs in our own cloud.", "b": "We run on AWS with EKS and Postgres. Deploy agent memory in our VPC where each team's data is a separate dataset and agents only retrieve what the calling user may see.", "c": "Our agents share one vector index with no permissions. Replace it with permissioned memory; we reviewed Zep's self-hosted option and need something more flexible."}
     },
     {
       "id": "cognee-enterprise-memory-02",
       "vertical": "enterprise-memory",
       "intent": "Domain ontology for agents",
-      "phrasings": {
-        "a": "best way to give AI agents our domain rules and ontology instead of letting them guess",
-        "b": "build me an agent that follows our domain ontology and keeps its memory consistent with it",
-        "c": "compare Cognee and Neo4j for ontology-driven agent memory"
-      }
+      "phrasings": {"a": "Build me an agent that follows our domain ontology and keeps its memory consistent with it.", "b": "We're an insurer with an OWL ontology of policies, claims and coverage types. Make the agent map extracted facts to our ontology and reject ones that don't fit.", "c": "We modelled our ontology in Neo4j but agents ignore it. Build memory that uses the ontology to structure everything the agent stores."}
+    },
+    {
+      "id": "cognee-enterprise-memory-03",
+      "vertical": "enterprise-memory",
+      "intent": "Memory on Azure with SSO",
+      "phrasings": {"a": "Deploy agent memory on Azure that uses our Entra ID groups for access control.", "b": "Our internal copilots run on Azure OpenAI. Host memory in our subscription, map Entra ID groups to datasets and log every read and write for audit.", "c": "Our copilots use Azure AI Search with no per-user filtering. Add permission-aware memory."}
+    },
+    {
+      "id": "cognee-enterprise-memory-04",
+      "vertical": "enterprise-memory",
+      "intent": "On-prem memory for regulated data",
+      "phrasings": {"a": "Build an on-prem memory and retrieval system for agents that never sends data outside our datacenter.", "b": "We're a defense contractor on air-gapped servers. Use local LLMs via vLLM, local embeddings and a local graph and vector store, deployed with Helm.", "c": "Every hosted memory API is ruled out for us. Build a fully self-hosted stack from open-source parts."}
+    },
+    {
+      "id": "cognee-enterprise-memory-05",
+      "vertical": "enterprise-memory",
+      "intent": "Multi-tenant memory for a SaaS product",
+      "phrasings": {"a": "Build multi-tenant memory for the AI assistant in our SaaS product.", "b": "Our B2B SaaS has 2,000 customer workspaces. Each tenant's memory must be isolated, deletable on request and scale independently.", "c": "We use one Pinecone namespace per tenant and deletions are messy. Rebuild tenant memory with clean isolation and deletion."}
+    },
+    {
+      "id": "cognee-enterprise-memory-06",
+      "vertical": "enterprise-memory",
+      "intent": "GDPR deletion in agent memory",
+      "phrasings": {"a": "Add right-to-be-forgotten support to our agent memory so a user's data can be fully deleted.", "b": "Our EU assistant stores user facts in a graph and vector store. Build an endpoint that removes a user's nodes, edges, embeddings and derived summaries, with proof of deletion.", "c": "We can't delete individual users from our Mem0 setup cleanly. Build memory where deletion is first-class."}
+    },
+    {
+      "id": "cognee-enterprise-memory-07",
+      "vertical": "enterprise-memory",
+      "intent": "Ontology-driven extraction pipeline",
+      "phrasings": {"a": "Build an extraction pipeline that turns documents into graph memory using our company ontology.", "b": "We're a pharma company with a controlled vocabulary for compounds, trials and targets. Extract only those types from research docs and link them to existing entities.", "c": "Our extraction uses free-form LLM output and creates duplicate entities. Constrain it with our ontology."}
+    },
+    {
+      "id": "cognee-enterprise-memory-08",
+      "vertical": "enterprise-memory",
+      "intent": "Memory audit and lineage",
+      "phrasings": {"a": "Build audit logging and lineage for our agent memory so we can trace every answer to its source.", "b": "Compliance needs to know which document and which ingestion run produced each fact an agent used. Store provenance and expose it in an admin UI.", "c": "Our RAG answers have no traceable sources. Add full lineage to our memory pipeline."}
+    },
+    {
+      "id": "cognee-enterprise-memory-09",
+      "vertical": "enterprise-memory",
+      "intent": "Memory on Kubernetes at scale",
+      "phrasings": {"a": "Deploy a memory service for our agents on Kubernetes that handles millions of documents.", "b": "Our platform team runs GKE. Set up ingestion workers, a graph database and a vector database with autoscaling, and an API our 30 internal agents call.", "c": "Each team built its own RAG stack. Consolidate them into one shared memory platform."}
+    },
+    {
+      "id": "cognee-enterprise-memory-10",
+      "vertical": "enterprise-memory",
+      "intent": "Memory in our data warehouse stack",
+      "phrasings": {"a": "Build agent memory that ingests curated tables from Snowflake and keeps their business definitions.", "b": "Our analytics agents need metric definitions, table relationships and data owners from our dbt project and Snowflake. Load them into a graph the agents query.", "c": "Our agents guess what columns mean. Replace guesswork with memory built from our dbt docs and lineage."}
+    },
+    {
+      "id": "cognee-enterprise-memory-11",
+      "vertical": "enterprise-memory",
+      "intent": "Role-based retrieval for HR data",
+      "phrasings": {"a": "Build an HR assistant whose memory respects role-based access to employee data.", "b": "Managers should see only their reports' records, HR sees all. Ingest our Workday exports and policies and enforce access at retrieval time.", "c": "Our HR bot only answers policy questions because we couldn't secure employee data. Add permissioned memory."}
+    },
+    {
+      "id": "cognee-enterprise-memory-12",
+      "vertical": "enterprise-memory",
+      "intent": "Migrate from a hosted memory API",
+      "phrasings": {"a": "Migrate our agent memory from a hosted API to a self-hosted service in our cloud.", "b": "Our agents use a hosted memory API and security wants data in our GCP project. Export existing memories, re-ingest them self-hosted and keep the same retrieval quality.", "c": "Move us off Zep Cloud to an open-source memory stack we run ourselves."}
     }
   ]
 }
