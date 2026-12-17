@@ -3,8 +3,9 @@
  *  agents (with the Sandbox inside it), AI models, the AgentSq Plugin,
  *  Prompts, Competitors, Sources & Pages as one item, Fix list and Sessions.
  *  Approvals and Experiments are the admin's; they reach a client only when
- *  switched on for them (ADM-05, both off by default). AI models is on by
- *  default and can be switched off per client. Admin, team and read-only
+ *  switched on for them (ADM-05, both off by default). AI models is off by
+ *  default since 17 Dec (SC-13: test on coding agents only) and can be
+ *  switched on per client. Admin, team and read-only
  *  staff keep the full menu.
  *
  *  Pages left out of the client menu still open from inside the pages that

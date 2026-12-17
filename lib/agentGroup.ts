@@ -6,8 +6,8 @@ import type { AuthSession } from "./auth/types";
 
 export const GROUP_COOKIE = "aq_group";
 
-/** The default for a client's "AI models" switch when none is set: on, unless
- *  NEXT_PUBLIC_SHOW_AI_MODELS is "0". The switch itself is per client (ADM-05,
+/** Whether AI models may be shown at all: yes, unless NEXT_PUBLIC_SHOW_AI_MODELS
+ *  is "0". Clients get them only when an admin switches them on (ADM-05, SC-13,
  *  lib/clientFeatures.ts); staff always see AI models. */
 export const AI_MODELS_VISIBLE = process.env.NEXT_PUBLIC_SHOW_AI_MODELS !== "0";
 
