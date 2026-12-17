@@ -55,7 +55,12 @@ export interface PlatformAction {
   /** The competitor whose pages here were read in the most sessions. */
   top_rival: { name: string; n_sessions: number } | null;
   top_pages: { url: string; n_sessions: number; owner: string | null }[];
+  /** What the numbers show, as one or two sentences (the detail behind Fix this). */
   action: string;
+  /** SC-07: the action item itself, short and imperative. */
+  step: string;
+  /** The page the step is about, when there is one. */
+  step_url: string | null;
 }
 
 // Big community and media sites, named on their own rather than lumped by source type.
@@ -131,7 +136,7 @@ function inSentence(name: string): string {
 }
 
 /** overall: the brand's install rate across every session, to tell a platform that already works from one that doesn't. */
-function actionFor(p: Omit<PlatformAction, "action">, brand: string, overall: number): string {
+function actionFor(p: Omit<PlatformAction, "action" | "step" | "step_url">, brand: string, overall: number): string {
   const where = p.kind === "yours" ? "your site" : p.kind === "rivals" ? "competitor sites" : p.kind === "other" ? inSentence(p.name) : p.name;
   const read = `Agents read ${where} in ${plural(p.n_sessions, "session")}`;
   // Above the brand's usual install rate, the page is working: say so, and keep it.
@@ -168,6 +173,53 @@ function actionFor(p: Omit<PlatformAction, "action">, brand: string, overall: nu
       return winner
         ? `${read} and then installed ${winner.is_brand ? brand : winner.name} most often. Start with the page they read most: ${short(p.top_pages[0].url)}.`
         : `${read}. Start with the page they read most: ${short(p.top_pages[0].url)}.`;
+  }
+}
+
+/** SC-07: one short action per platform, so every row says what to do. */
+function stepFor(p: Omit<PlatformAction, "action" | "step" | "step_url">, brand: string, overall: number): { step: string; step_url: string | null } {
+  const working = p.brand_installed_pct > overall;
+  const brandPage = p.top_pages.find((pg) => pg.owner === brand);
+  const topUrl = (brandPage ?? p.top_pages[0])?.url ?? null;
+  switch (p.kind) {
+    case "yours":
+      return working
+        ? { step: "Copy this page's install step to your weaker pages", step_url: topUrl }
+        : { step: "Put a copy-paste install and first call at the top", step_url: topUrl };
+    case "rivals": {
+      // Name whoever owns the linked page, not whoever was installed most after reading it.
+      const owner = p.top_pages[0]?.owner ?? p.top_rival?.name ?? null;
+      return {
+        step: owner ? `Cover what ${owner}'s page covers, on your equivalent` : "Cover what this competitor page covers, on your equivalent",
+        step_url: p.top_pages[0]?.url ?? null,
+      };
+    }
+    case "registry": {
+      // Josh, 16 Dec: GitHub matters most; keep the install line on top and add patches and examples there.
+      const github = p.id === "github";
+      if (p.brand_sessions === 0 && p.top_rival) return { step: `Publish ${brand} on ${p.name} with an install-ready README`, step_url: null };
+      if (p.brand_sessions && p.brand_sessions > 0) {
+        if (github) {
+          return working
+            ? { step: "Keep the one-line install on top; add patches and examples", step_url: topUrl }
+            : { step: "Put a one-line install and example at the top of the README", step_url: topUrl };
+        }
+        return working
+          ? { step: "Keep the one-line install and example up to date", step_url: topUrl }
+          : { step: "Put a one-line install and example at the top", step_url: topUrl };
+      }
+      return { step: `List ${brand} on ${p.name} and link it from your docs`, step_url: null };
+    }
+    case "community":
+      return { step: `Post a current ${brand} answer where agents read most`, step_url: p.top_pages[0]?.url ?? null };
+    default: {
+      // Where the brand already wins after this page, keep it; otherwise get onto it.
+      const brandWins = p.installed_after.find((w) => w.name !== NOTHING)?.is_brand ?? false;
+      return {
+        step: brandWins ? `Keep ${brand} current on the page agents read most` : `Get ${brand} onto the page agents read most`,
+        step_url: p.top_pages[0]?.url ?? null,
+      };
+    }
   }
 }
 
@@ -219,7 +271,7 @@ export function computePlatformActions(reads: PlatformRead[], ctx: PlatformConte
     }
     const rivals = [...acc.rivalSessions.entries()].map(([name, s]) => ({ name, n_sessions: s.size })).sort((a, b) => b.n_sessions - a.n_sessions);
     const n = acc.sessions.size;
-    const base: Omit<PlatformAction, "action"> = {
+    const base: Omit<PlatformAction, "action" | "step" | "step_url"> = {
       id: acc.c.id,
       name: acc.c.name,
       kind: acc.c.kind,
@@ -238,7 +290,7 @@ export function computePlatformActions(reads: PlatformRead[], ctx: PlatformConte
         .sort((a, b) => b.n_sessions - a.n_sessions)
         .slice(0, 3),
     };
-    return { ...base, action: actionFor(base, ctx.brand.name, overall) };
+    return { ...base, action: actionFor(base, ctx.brand.name, overall), ...stepFor(base, ctx.brand.name, overall) };
   });
 
   // Most-read first; on a tie, where the brand is installed least.

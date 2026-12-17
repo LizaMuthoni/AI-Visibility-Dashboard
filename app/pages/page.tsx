@@ -109,7 +109,7 @@ export default async function PagesPage({
       <SourcesPagesTabs current="/pages" category={category} />
       <PageHeader title="Pages" meta="The most-fetched URLs, and what agents installed after reading them." />
 
-      <PlatformActions platforms={platforms} brand={overview?.brand_name ?? category} />
+      <PlatformActions platforms={platforms} brand={overview?.brand_name ?? category} title="What to fix on these sites" />
 
       <div className="mb-4 space-y-2">
         <div>
