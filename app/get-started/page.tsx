@@ -288,7 +288,7 @@ export default async function GetStartedPage({
           ))}
         </dl>
       </section>
-      <LearnSections sections={buildSections(brand, features)} category={category} />
+      <LearnSections sections={buildSections(brand, features)} category={category} collapsed />
     </div>
   );
 }
