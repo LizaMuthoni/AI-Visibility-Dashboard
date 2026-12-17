@@ -94,7 +94,11 @@ test("vendor sites split into Your site and Competitor sites", () => {
   assert.equal(rivals.top_rival?.n_sessions, 1);
   assert.match(rivals.action, /then installed Branch 1 time/);
   assert.match(rivals.action, /^Agents read competitor sites in 2 sessions/);
-  assert.equal(rivals.step, "Cover what Branch's page covers, on your equivalent");
+  // s1 read Branch's page and AppsFlyer's own docs, so that is the equivalent (SC-08).
+  assert.equal(rivals.step, "Cover what Branch's page covers, on your page");
+  assert.equal(rivals.equivalent_url, "https://dev.appsflyer.com/hc/docs/react-native-plugin");
+  assert.match(rivals.action, /compare it with your dev\.appsflyer\.com\/hc\/docs\/react-native-plugin/);
+  assert.equal(yours.equivalent_url, null);
   assert.equal(yours.brand_sessions, null);
   assert.equal(rivals.brand_sessions, null);
 });
@@ -151,4 +155,33 @@ test("a registry read partly on the brand's pages lists both counts in one sente
   ];
   const [gh] = computePlatformActions(reads, ctx(installed, 4));
   assert.match(gh.action, /^Agents read GitHub in 3 sessions, opened your pages there in 2 sessions, and installed AppsFlyer in 67% of them, above your 50% overall\./);
+});
+
+test("a competitor page is matched with the brand page read for the same scenario, or flagged as missing (SC-08)", () => {
+  const scenario: Record<string, string> = { s1: "deep-linking", s2: "deep-linking", s3: "fraud", s4: "fraud", s5: "attribution" };
+  const reads = [
+    read("s1", "https://help.branch.io/deep-links"),
+    read("s2", "https://dev.appsflyer.com/hc/docs/onelink"),
+    read("s3", "https://dev.appsflyer.com/hc/docs/protect360"),
+    read("s4", "https://dev.appsflyer.com/hc/docs/protect360"),
+    read("s5", "https://www.adjust.com/attribution"),
+    read("s1", "https://help.branch.io/deep-links/setup"),
+  ];
+  const c = { ...ctx({ s1: branch, s2: appsflyer, s3: null, s4: null, s5: null }, 5), scenarioOf: (sid: string) => scenario[sid] ?? null };
+  const rivals = computePlatformActions(reads, c).find((p) => p.kind === "rivals")!;
+  const branchPage = rivals.top_pages.find((pg) => pg.url === "https://help.branch.io/deep-links")!;
+  const adjustPage = rivals.top_pages.find((pg) => pg.url === "https://www.adjust.com/attribution")!;
+  // Deep linking: OneLink, though Protect360 is read more often overall.
+  assert.deepEqual(branchPage.equivalent, { url: "https://dev.appsflyer.com/hc/docs/onelink", n_sessions: 1 });
+  // Attribution: no AppsFlyer page was read for it, so there is no equivalent to show.
+  assert.equal(adjustPage.equivalent, null);
+});
+
+test("with no equivalent page, the competitor step asks for one", () => {
+  const reads = [read("s1", "https://www.adjust.com/attribution")];
+  const c = { ...ctx({ s1: null }, 1), scenarioOf: () => "attribution" };
+  const rivals = computePlatformActions(reads, c).find((p) => p.kind === "rivals")!;
+  assert.equal(rivals.equivalent_url, null);
+  assert.equal(rivals.step, "Publish your own page that covers what Adjust's page does");
+  assert.match(rivals.action, /agents read no AppsFlyer page for the same scenarios, so publish one that covers it/);
 });
