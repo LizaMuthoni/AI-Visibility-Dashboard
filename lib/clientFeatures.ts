@@ -3,10 +3,11 @@
  *  turning one on needs no redeploy. Admin, team and read-only staff always
  *  see every feature.
  *
- *  A client with nothing stored gets the defaults: AI models follows the
- *  NEXT_PUBLIC_SHOW_AI_MODELS variable (on unless set to "0"), the
- *  Sandbox is on, and Approvals and Experiments are off, since Josh wants
- *  them as the admin's (JA-05).
+ *  A client with nothing stored gets the defaults: AI models off (SC-13: the
+ *  17 Dec decision to test on coding agents only), the Sandbox on, and
+ *  Approvals and Experiments off, since Josh wants them as the admin's
+ *  (JA-05). An admin can still switch AI models on for one client, unless
+ *  NEXT_PUBLIC_SHOW_AI_MODELS is "0", which keeps it off for every client.
  *
  *  Pure functions only - lib/clientFeaturesServer.ts loads and saves them. */
 
@@ -24,19 +25,21 @@ export type FeatureSet = Record<FeatureId, boolean>;
 
 export const ALL_FEATURES_ON: FeatureSet = { ai_models: true, sandbox: true, approvals: true, experiments: true };
 
-export function defaultFeatures(aiModelsByDefault: boolean): FeatureSet {
-  return { ai_models: aiModelsByDefault, sandbox: true, approvals: false, experiments: false };
+export function defaultFeatures(): FeatureSet {
+  return { ai_models: false, sandbox: true, approvals: false, experiments: false };
 }
 
-/** Stored switches over the defaults; anything unknown or not a boolean is ignored. */
-export function resolveFeatures(stored: unknown, aiModelsByDefault: boolean): FeatureSet {
-  const out = defaultFeatures(aiModelsByDefault);
+/** Stored switches over the defaults; anything unknown or not a boolean is ignored.
+ *  aiModelsAllowed false (NEXT_PUBLIC_SHOW_AI_MODELS "0") keeps AI models off whatever is stored. */
+export function resolveFeatures(stored: unknown, aiModelsAllowed: boolean): FeatureSet {
+  const out = defaultFeatures();
   if (stored && typeof stored === "object") {
     for (const f of FEATURES) {
       const v = (stored as Record<string, unknown>)[f.id];
       if (typeof v === "boolean") out[f.id] = v;
     }
   }
+  if (!aiModelsAllowed) out.ai_models = false;
   return out;
 }
 

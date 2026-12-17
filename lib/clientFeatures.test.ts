@@ -2,13 +2,13 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { ALL_FEATURES_ON, featureForHref, featuresForSession, parseFeatureUpdate, resolveFeatures } from "./clientFeatures";
 
-test("with nothing stored, a client gets the defaults: Approvals and Experiments off (JA-05)", () => {
-  assert.deepEqual(resolveFeatures(null, false), { ai_models: false, sandbox: true, approvals: false, experiments: false });
-  assert.equal(resolveFeatures(undefined, true).ai_models, true);
+test("with nothing stored, a client gets the defaults: AI models, Approvals and Experiments off (JA-05, SC-13)", () => {
+  assert.deepEqual(resolveFeatures(null, true), { ai_models: false, sandbox: true, approvals: false, experiments: false });
+  assert.equal(resolveFeatures(undefined, false).ai_models, false);
 });
 
 test("stored switches win; junk is ignored", () => {
-  assert.deepEqual(resolveFeatures({ ai_models: true, approvals: true, sandbox: "yes", other: true }, false), {
+  assert.deepEqual(resolveFeatures({ ai_models: true, approvals: true, sandbox: "yes", other: true }, true), {
     ai_models: true,
     sandbox: true,
     approvals: true,
@@ -20,8 +20,10 @@ test("stored switches win; junk is ignored", () => {
 test("staff see every feature; a client sees their own switches", () => {
   assert.deepEqual(featuresForSession({ role: "admin" }, { ai_models: false }, false), ALL_FEATURES_ON);
   assert.deepEqual(featuresForSession({ role: "viewer" }, null, false), ALL_FEATURES_ON);
-  assert.equal(featuresForSession({ role: "client" }, { ai_models: true }, false).ai_models, true);
-  assert.equal(featuresForSession({ role: "client" }, null, false).ai_models, false);
+  assert.equal(featuresForSession({ role: "client" }, { ai_models: true }, true).ai_models, true);
+  assert.equal(featuresForSession({ role: "client" }, null, true).ai_models, false);
+  // NEXT_PUBLIC_SHOW_AI_MODELS "0" keeps them off even when switched on for a client.
+  assert.equal(featuresForSession({ role: "client" }, { ai_models: true }, false).ai_models, false);
 });
 
 test("pages map to their feature", () => {
