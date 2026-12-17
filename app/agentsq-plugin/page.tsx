@@ -57,6 +57,8 @@ export default async function AgentSqPluginPage({
         "On a Team or Enterprise plan, an Owner may need to add the connector for everyone.",
       ],
       extra: <AgentSqPluginPanel category={category} brand={brand} returnTo={returnTo} fixTitle={fixTitle} />,
+      // Arriving from a fix to connect: the setup panel is what they came for.
+      open: Boolean(returnTo),
     },
     {
       id: "ask",
@@ -110,7 +112,7 @@ export default async function AgentSqPluginPage({
   return (
     <div className="p-8">
       <PageHeader title="AgentSq Plugin" meta="Bring AgentSq into your own ChatGPT or Claude." right={<ThemeToggle />} />
-      <LearnSections sections={sections} category={category} />
+      <LearnSections sections={sections} category={category} collapsed />
     </div>
   );
 }

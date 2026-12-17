@@ -131,7 +131,7 @@ function parseArgs(argv: string[]): RunArgs {
     repeats,
     taskSet: raw["task-set"],
     controlSet: raw["control-set"],
-    profiles: raw.profile ? resolveProfileArg(raw.profile) : null,
+    profiles: raw.profile ? resolveProfileArg(raw.profile, raw.category) : null,
   };
 }
 

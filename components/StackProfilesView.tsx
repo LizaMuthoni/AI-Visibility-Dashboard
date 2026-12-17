@@ -8,7 +8,7 @@ import { TableContainer, THead, TBody, TR, TH, TD } from "@/components/Table";
 import { pct } from "@/lib/format";
 import { modelKey, type ProfileCell, type ProfileRow, type StackProfileMetrics } from "@/lib/profileMetrics";
 import { GROUP_LABELS, groupProfiles, type GroupBy, type GroupRates, type GroupRow, type PooledCell } from "@/lib/profileGroups";
-import type { CompanySize, ProfileCloud, ProfileLanguage, ProfileOs } from "@/lib/stackProfiles";
+import type { CompanySize, ProfileFramework, ProfileCloud, ProfileLanguage, ProfileOs } from "@/lib/stackProfiles";
 import { profileGap } from "@/lib/profileGaps";
 
 export interface ProfileInfo {
@@ -22,6 +22,7 @@ export interface ProfileInfo {
   tool_keys: string[];
   language_key: ProfileLanguage;
   size_key: CompanySize;
+  framework_key?: ProfileFramework;
   tools: string[];
   language: string;
   size: string;
@@ -212,7 +213,7 @@ export default function StackProfilesView({
       ? []
       : groupProfiles(
           metrics,
-          profiles.map((p) => ({ id: p.id, os: p.os_keys, cloud: p.cloud_keys, tools: p.tool_keys, language: p.language_key, size: p.size_key })),
+          profiles.map((p) => ({ id: p.id, os: p.os_keys, cloud: p.cloud_keys, tools: p.tool_keys, language: p.language_key, size: p.size_key, framework: p.framework_key })),
           view
         ).sort(
           (a, b) => groupSortKey(a) - groupSortKey(b)

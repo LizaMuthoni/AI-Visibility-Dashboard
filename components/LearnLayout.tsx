@@ -23,6 +23,8 @@ export interface DocSection {
   links?: DocLink[];
   /** Extra content shown under the section, such as a setup panel. */
   extra?: ReactNode;
+  /** With collapsed: this step starts open. */
+  open?: boolean;
 }
 
 export function withCategory(href: string, category: string, ask?: string): string {
@@ -110,7 +112,7 @@ export function LearnSections({
             {collapsed ? (
               <>
                 {heading}
-                <MoreDetail label="More" openLabel="Less" className="mt-3">
+                <MoreDetail label="More" openLabel="Less" className="mt-3" defaultOpen={s.open}>
                   <div className="grid gap-8 lg:grid-cols-[1.25fr_1fr]">
                     {paragraphs}
                     <div className="lg:mt-3">{aside}</div>
