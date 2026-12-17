@@ -9,6 +9,7 @@
 // Connect Tools (see /api/integrations/mcp/token).
 import { NextRequest, NextResponse } from "next/server";
 import { MCP_TOOLS, MCP_EXPENSIVE_TOOLS, describeMcpToolCall, callMcpTool } from "@/lib/mcpTools";
+import { MCP_INSTRUCTIONS } from "@/lib/mcpOutput";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -81,6 +82,7 @@ export async function POST(req: NextRequest) {
       protocolVersion: PROTOCOL_VERSION,
       capabilities: { tools: {} },
       serverInfo: { name: "agentsq", version: "1.0.0" },
+      instructions: MCP_INSTRUCTIONS,
     });
   }
 

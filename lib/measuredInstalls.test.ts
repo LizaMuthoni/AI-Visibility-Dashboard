@@ -70,9 +70,9 @@ test("a vendor credited without a recorded install is not counted", () => {
   assert.deepEqual(m.installed_by_vendor, []);
 });
 
-test("MCP output says real builds aren't measured until one runs, then reports them", () => {
+test("MCP output says nothing about real builds until one runs, then reports them", () => {
   assert.equal(realBuildsOutput(undefined), null);
-  assert.match(realBuildsLine(undefined), /not measured yet/);
+  assert.equal(realBuildsLine(undefined), "");
   const m = computeMeasuredInstalls(
     [build("s1", { installed: true, configured_correctly: true }), build("s2", { installed: true })],
     new Map([
