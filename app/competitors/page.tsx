@@ -129,7 +129,7 @@ export default async function CompetitorsPage({
             <section className="mt-8">
               <h2 className="mb-1 text-sm font-semibold text-ink">Visibility by vertical</h2>
               <p className="mb-3 text-xs text-muted">
-                Installed rate per entity, broken out by vertical/use case. Darker = installed more often.
+                Installed rate per entity, broken out by scenario. Darker = installed more often.
               </p>
               <div className="overflow-x-auto rounded-lg border border-border bg-surface">
                 <table className="w-full border-collapse text-sm">

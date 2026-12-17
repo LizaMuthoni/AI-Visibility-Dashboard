@@ -53,7 +53,7 @@ export async function POST(req: NextRequest) {
 
     if (action === "add") {
       const vertical = typeof body?.vertical === "string" ? body.vertical : "";
-      if (!verticals.some((v) => v.slug === vertical)) return bad("Pick one of this study's use cases.");
+      if (!verticals.some((v) => v.slug === vertical)) return bad("Pick one of this study's scenarios.");
       const phrasings = readPhrasings(body?.phrasings);
       const problem = phrasingProblem(phrasings);
       if (problem) return bad(problem);

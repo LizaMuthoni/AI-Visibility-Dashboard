@@ -8,6 +8,7 @@ import { SkeletonLines } from "./Skeleton";
 import {
   allowedActions,
   daysWaiting,
+  isAccepted,
   defaultFilter,
   filterCounts,
   isWaiting,
@@ -27,6 +28,9 @@ const STATUS_STYLES: Record<AccessRequestStatus, string> = {
   invited: "bg-positive-soft text-positive-ink",
   declined: "bg-neutral-soft text-muted",
 };
+
+/** The dropdown's first choice: a brand-new client, who has no category yet. */
+const NEW_CLIENT = "__new";
 
 interface Invitable {
   category: string;
@@ -157,7 +161,7 @@ export default function AdminAccessRequests({ onAccountCreated }: { onAccountCre
     load();
   }, []);
 
-  async function act(request: AccessRequestRow, action: "invite" | "resend" | "decline") {
+  async function act(request: AccessRequestRow, action: "accept" | "invite" | "resend" | "decline") {
     if (action === "decline" && !window.confirm(`Decline the request from ${request.full_name} (${request.company})?`)) return;
     setBusyId(request.id);
     setMessage(null);
@@ -165,7 +169,11 @@ export default function AdminAccessRequests({ onAccountCreated }: { onAccountCre
       const res = await fetch(`/api/admin/access-requests/${request.id}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action, category: chosen[request.id] }),
+        body: JSON.stringify(
+          action === "accept" && (chosen[request.id] ?? NEW_CLIENT) === NEW_CLIENT
+            ? { action, newClient: true }
+            : { action, category: chosen[request.id] }
+        ),
       });
       const json = await res.json().catch(() => ({}));
       if (!json?.ok) {
@@ -173,7 +181,13 @@ export default function AdminAccessRequests({ onAccountCreated }: { onAccountCre
         return;
       }
       if (action === "decline") setMessage(`Declined ${request.full_name}'s request.`);
-      else if (json.emailed) setMessage(`Sent ${request.email} a link to set their password.`);
+      else if (action === "accept") {
+        setMessage(
+          json.emailed
+            ? `Accepted. Told ${request.email} we're working on it. Send access when their report is ready.`
+            : `Accepted, but the "we're working on it" email failed (${json.error}). Let them know another way.`
+        );
+      } else if (json.emailed) setMessage(`Sent ${request.email} a link to set their password.`);
       else {
         setMessage(`The login is ready, but the email failed (${json.error}). Send them the link below.`);
         if (json.link) setLinks((prev) => ({ ...prev, [request.id]: json.link }));
@@ -197,7 +211,8 @@ export default function AdminAccessRequests({ onAccountCreated }: { onAccountCre
         <div>
           <h2 className="text-sm font-semibold text-ink">Access requests</h2>
           <p className="text-xs text-muted">
-            From the website&apos;s Request access form. Inviting creates the category&apos;s login and emails a link to set the
+            From the website&apos;s Request access form. Accepting a new client creates their category and emails them that we&apos;re
+            working on it; no login yet. When their report is ready, Send access creates the login and emails the link to set a
             password. New logins start with no agents: grant them in the table below.
           </p>
         </div>
@@ -243,7 +258,8 @@ export default function AdminAccessRequests({ onAccountCreated }: { onAccountCre
             </THead>
             <TBody>
               {shown.map((r) => {
-                const actions = allowedActions(r.status);
+                const actions = allowedActions(r.status, r.category);
+                const accepted = isAccepted(r);
                 const waiting = isWaiting(r.status);
                 const days = daysWaiting(r.created_at);
                 return (
@@ -274,7 +290,7 @@ export default function AdminAccessRequests({ onAccountCreated }: { onAccountCre
                       {waiting && !r.emailed_at && <div className="text-warning-ink">Team email not sent</div>}
                     </TD>
                     <TD className="!px-3">
-                      <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${STATUS_STYLES[r.status]}`}>{r.status}</span>
+                      <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${STATUS_STYLES[r.status]}`}>{accepted ? "working on it" : r.status}</span>
                       {r.category && (
                         <div className="mt-1 text-[11px] text-muted">
                           Login:{" "}
@@ -290,31 +306,46 @@ export default function AdminAccessRequests({ onAccountCreated }: { onAccountCre
                     </TD>
                     <TD className="!px-3 text-right">
                       <div className="flex flex-wrap items-center justify-end gap-2">
-                        {actions.includes("invite") && (
+                        {actions.includes("accept") && (
                           <>
                             <select
-                              value={chosen[r.id] ?? ""}
+                              value={chosen[r.id] ?? NEW_CLIENT}
                               onChange={(e) => setChosen((prev) => ({ ...prev, [r.id]: e.target.value }))}
                               aria-label={`Category for ${r.full_name}`}
                               className="rounded border border-border bg-bg px-2 py-1 text-xs text-ink outline-none focus:border-accent"
                             >
-                              <option value="">{invitable.length ? "Choose category…" : "No category without a login"}</option>
-                              {invitable.map((c) => (
-                                <option key={c.category} value={c.category}>
-                                  {c.brand} ({c.category})
-                                </option>
-                              ))}
+                              <option value={NEW_CLIENT}>New client: {r.company}</option>
+                              {invitable.length > 0 && (
+                                <optgroup label="Existing category">
+                                  {invitable.map((c) => (
+                                    <option key={c.category} value={c.category}>
+                                      {c.brand} ({c.category})
+                                    </option>
+                                  ))}
+                                </optgroup>
+                              )}
                             </select>
                             <button
                               type="button"
-                              disabled={busyId === r.id || !chosen[r.id]}
-                              onClick={() => act(r, "invite")}
+                              disabled={busyId === r.id}
+                              onClick={() => act(r, "accept")}
                               className="flex items-center gap-1 rounded bg-accent px-2 py-1 text-xs font-medium text-accent-ink transition hover:bg-accent/90 disabled:opacity-50"
                             >
                               <Mail className="h-3.5 w-3.5" />
-                              Invite
+                              Accept
                             </button>
                           </>
+                        )}
+                        {actions.includes("invite") && (
+                          <button
+                            type="button"
+                            disabled={busyId === r.id}
+                            onClick={() => act(r, "invite")}
+                            className="flex items-center gap-1 rounded bg-accent px-2 py-1 text-xs font-medium text-accent-ink transition hover:bg-accent/90 disabled:opacity-50"
+                          >
+                            <Mail className="h-3.5 w-3.5" />
+                            Send access
+                          </button>
                         )}
                         {actions.includes("resend") && (
                           <button

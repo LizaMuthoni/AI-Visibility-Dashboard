@@ -30,7 +30,7 @@ const FEATURES = [
   {
     icon: Layers,
     title: "Vertical segmentation",
-    text: "Split results by use case or audience segment to see where you're winning outright and where a competitor consistently edges you out.",
+    text: "Split results by scenario or audience segment to see where you're winning outright and where a competitor consistently edges you out.",
   },
   {
     icon: Wrench,

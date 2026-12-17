@@ -117,11 +117,22 @@ export function usernameFor(category: string): string {
   return category;
 }
 
-/** What an admin can do with a request in its current state. */
-export function allowedActions(status: AccessRequestStatus): ("invite" | "resend" | "decline")[] {
+export type RequestAction = "accept" | "invite" | "resend" | "decline";
+
+/** Accepted: the team said yes and is working on the request (a category is set),
+ *  but the client has no login yet. A request sent back to the inbox has no category. */
+export function isAccepted(r: { status: AccessRequestStatus; category: string | null }): boolean {
+  return r.status === "approved" && !!r.category;
+}
+
+/** What an admin can do with a request in its current state. Accepting tells
+ *  the requester we're on it; sending access (invite) is the later step that
+ *  creates the login and emails the set-password link. */
+export function allowedActions(status: AccessRequestStatus, category: string | null = null): RequestAction[] {
   if (status === "invited") return ["resend"];
-  if (status === "declined") return ["invite"];
-  return ["invite", "decline"];
+  if (status === "declined") return ["accept"];
+  if (isAccepted({ status, category })) return ["invite", "decline"];
+  return ["accept", "decline"];
 }
 
 function escapeHtml(value: string): string {
@@ -154,4 +165,56 @@ export function inviteEmail(input: { fullName: string; username: string; link: s
       "<p>The AgentSq team</p>",
     ].join("\n"),
   };
+}
+
+/** The email sent when the team accepts a request, before any login exists. */
+export function acceptedEmail(input: { fullName: string; company: string; sampleReport: boolean }): { subject: string; html: string } {
+  const firstName = input.fullName.trim().split(/\s+/)[0] || "there";
+  const company = escapeHtml(input.company.trim() || "your company");
+  return {
+    subject: "We're working on your AgentSq request",
+    html: [
+      `<p>Hi ${escapeHtml(firstName)},</p>`,
+      `<p>Thanks for your request. We've accepted it and the team is working on it for ${company}.</p>`,
+      input.sampleReport
+        ? "<p>You asked for a sample report. We're running builder prompts for your product, three builds, and putting the results into one report.</p>"
+        : "<p>We're setting up your workspace.</p>",
+      "<p>We'll email you again when it's ready, along with how to sign in. There's nothing you need to do until then. If you have questions, reply to this email.</p>",
+      "<p>The AgentSq team</p>",
+    ].join("\n"),
+  };
+}
+
+// ---- accepting a brand-new client ---------------------------------------------
+
+/** A free category slug for a new client's company ("Acme, Inc." -> "acme-inc"),
+ *  numbered when taken ("acme-inc-2"). Empty when the name has no usable letters. */
+export function newClientSlug(company: string, taken: Iterable<string>): string {
+  const base = company
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 40)
+    .replace(/-+$/g, "");
+  if (!base) return "";
+  const used = new Set(taken);
+  if (!used.has(base)) return base;
+  for (let n = 2; n < 1000; n++) {
+    if (!used.has(`${base}-${n}`)) return `${base}-${n}`;
+  }
+  return "";
+}
+
+/** The company's domain from what they typed in the website box ("https://www.acme.com/about" -> "acme.com"). */
+export function domainFromWebsite(website: string | null | undefined): string {
+  const raw = (website ?? "").trim();
+  if (!raw) return "";
+  try {
+    const host = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(raw) ? raw : `https://${raw}`).hostname.toLowerCase();
+    return host.includes(".") ? host.replace(/^www\./, "") : "";
+  } catch {
+    return "";
+  }
 }

@@ -18,7 +18,7 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ ok: true, waiting: await countWaitingAccessRequests() });
     }
     const [requests, categories, accounts] = await Promise.all([listAccessRequests(), listCategories(), listClientAccounts()]);
-    const provisioned = new Set(accounts.map((a) => a.category));
+    const provisioned = new Set([...accounts.map((a) => a.category), ...requests.filter((r) => r.category && r.status !== "declined").map((r) => r.category as string)]);
     const invitable = categories
       .filter((c) => !provisioned.has(c.slug))
       .map((c) => ({ category: c.slug, brand: c.brand }));
