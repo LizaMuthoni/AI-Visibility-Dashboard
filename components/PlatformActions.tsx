@@ -57,16 +57,18 @@ export default function PlatformActions({
             <div className="min-w-0 space-y-2">
               {/* SC-07: every row leads with its action item and the page it is about. */}
               <p className="break-words text-sm font-medium text-ink">{p.step}</p>
-              {p.step_url && (
-                <a
-                  href={p.step_url}
-                  target="_blank"
-                  rel="noreferrer noopener"
-                  className="flex max-w-full items-center gap-1 font-mono text-[11px] text-accent hover:underline"
-                >
-                  <span className="truncate">{truncate(p.step_url.replace(/^https?:\/\//, ""), 80)}</span>
-                  <ExternalLink size={10} className="shrink-0" />
-                </a>
+              {p.kind === "rivals" && p.step_url ? (
+                // SC-08: the competitor page next to the client's own page for the same scenarios.
+                <div className="space-y-0.5">
+                  <PageLink label="Theirs" url={p.step_url} />
+                  {p.equivalent_url ? (
+                    <PageLink label="Yours" url={p.equivalent_url} />
+                  ) : (
+                    <div className="text-[11px] text-warning-ink">Yours: none read for these scenarios</div>
+                  )}
+                </div>
+              ) : (
+                p.step_url && <PageLink url={p.step_url} />
               )}
 
               {/* SC-05: why, who won here, our pages against the rival's, and the pages themselves open on Fix this. */}
@@ -101,8 +103,8 @@ export default function PlatformActions({
 
               <div className="space-y-0.5">
                 {p.top_pages.map((pg) => (
+                  <div key={pg.url}>
                   <a
-                    key={pg.url}
                     href={pg.url}
                     target="_blank"
                     rel="noreferrer noopener"
@@ -114,7 +116,19 @@ export default function PlatformActions({
                     {pg.owner && <span className="shrink-0">· {pg.owner}</span>}
                     <ExternalLink size={10} className="shrink-0" />
                   </a>
+                  {/* SC-08: each competitor page with the client's own page for the same scenarios. */}
+                  {pg.equivalent !== undefined && (
+                    <div className="mb-1 pl-3">
+                      {pg.equivalent ? (
+                        <PageLink label="Yours" url={pg.equivalent.url} />
+                      ) : (
+                        <span className="text-[11px] text-warning-ink">Yours: none read for these scenarios</span>
+                      )}
+                    </div>
+                  )}
+                  </div>
                 ))}
+
               </div>
               </MoreDetail>
             </div>
@@ -122,5 +136,20 @@ export default function PlatformActions({
         ))}
       </ol>
     </section>
+  );
+}
+
+function PageLink({ url, label }: { url: string; label?: string }) {
+  return (
+    <a
+      href={url}
+      target="_blank"
+      rel="noreferrer noopener"
+      className="flex max-w-full items-center gap-1 font-mono text-[11px] text-accent hover:underline"
+    >
+      {label && <span className="shrink-0 font-sans text-muted">{label}:</span>}
+      <span className="truncate">{truncate(url.replace(/^https?:\/\//, ""), 80)}</span>
+      <ExternalLink size={10} className="shrink-0" />
+    </a>
   );
 }

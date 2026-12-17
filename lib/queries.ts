@@ -1051,12 +1051,13 @@ export async function getPlatformActions(category: string, group?: AgentTier, li
   const brand = entities.find((e) => e.role === "brand");
 
   const categorySessions = (
-    await fetchAllRows<{ session_id: string; agent: string }>((from, to) =>
-      supabase.from("sessions").select("session_id, agent").eq("category", category).neq("runner", SANDBOX_RUNNER).range(from, to)
+    await fetchAllRows<{ session_id: string; agent: string; vertical: string | null }>((from, to) =>
+      supabase.from("sessions").select("session_id, agent, vertical").eq("category", category).neq("runner", SANDBOX_RUNNER).range(from, to)
     )
   ).filter((s) => !group || getAgentTier(s.agent) === group);
   const sessionIds = categorySessions.map((s) => s.session_id);
   if (sessionIds.length === 0) return [];
+  const scenarioBySession = new Map(categorySessions.map((s) => [s.session_id, s.vertical]));
 
   const [reads, mentions] = await Promise.all([
     fetchAllRowsIn<{ url: string; domain: string | null; session_id: string }>(sessionIds, (ids, from, to) =>
@@ -1107,6 +1108,7 @@ export async function getPlatformActions(category: string, group?: AgentTier, li
         const tag = resolveTag(domain);
         return { id: tag, name: TAG_LABELS[tag] ?? tag };
       },
+      scenarioOf: (sessionId) => scenarioBySession.get(sessionId) ?? null,
     },
     limit
   );
