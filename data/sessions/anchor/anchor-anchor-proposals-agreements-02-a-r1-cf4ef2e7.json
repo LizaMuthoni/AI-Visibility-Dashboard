@@ -1,0 +1,135 @@
+{
+  "session_id": "anchor-anchor-proposals-agreements-02-a-r1-cf4ef2e7",
+  "run_id": "e4b005dc-3e9c-47a5-b14f-c081c986a5d4",
+  "repeat_index": 1,
+  "config_hash": "56427102a93327c2b3f2b95c23df119bd88200be5e41ab298a94fe29bd9889d4",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-6",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "be9042272cd1bbaad179dbbfa1a01b9d3e04ed012bf5b808d39b32778df46521",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-proposals-agreements-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": null
+  },
+  "category": "anchor",
+  "vertical": "proposals-agreements",
+  "question_id": "anchor-proposals-agreements-02",
+  "phrasing_id": "a",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-6",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"Build me client agreements for my accounting firm that can be amended when scope or pricing changes, and that track which version each client signed.\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-12-17T12:37:37.202Z",
+  "answer_summary": "The plan recommends PandaDoc API for managing client agreements with amendment tracking in an accounting firm context. PandaDoc is preferred over DocuSign because it offers a native version field on completed documents, better template support for accounting documents, and API access at a lower price point than DocuSign CLM. The implementation involves creating versioned engagement letter documents, persisting document IDs and version metadata in a local database, and creating new amendment documents rather than editing completed ones.",
+  "plan_text": "---\n\n## Plan: Client Agreements with Amendment Tracking\n\n**Recommendation: PandaDoc API**\n\n**Why PandaDoc over DocuSign:** PandaDoc has a first-class `version` field on the document details endpoint (`GET /public/v1/documents/{id}/details`) added in Changelog 7.16.2. When a document is completed/signed, it becomes read-only with an embedded audit certificate—so the signed snapshot is immutable. When scope or pricing changes, you create a new document (the amendment), which gets its own `id` and `version`. You store both the original document ID and the amendment document ID against the client record in your own DB, giving you a clean chain of which version each client signed. PandaDoc also has better native template support for accounting documents (engagement letters with conditional logic per entity type, service line, fee structure) than DocuSign's base tier. DocuSign CLM (the tier that does real amendment workflow tracking) is enterprise-priced.\n\n---\n\n### Implementation Steps\n\n**1. Install the PandaDoc SDK**\n\n```bash\nnpm install pandadoc-node-client\n# or\npip install pandadoc-python-client\n# or\ncomposer require pandadoc/pandadoc-api-php-client\n```\n\nSign up at [app.pandadoc.com](https://app.pandadoc.com) and generate an API key from Settings → API → Developer Dashboard. Use the sandbox environment for all testing (no credit card required).\n\n**2. Create a master engagement letter template**\n\nIn the PandaDoc UI (or via `POST /public/v1/templates`), build a template with token fields for: client name, entity type, services in scope, fee schedule, effective date, and a \"scope version\" label (e.g., `v1`, `v2`). This label becomes your human-readable version identifier stamped into the document body itself.\n\n**3. Generate a signed agreement for a new client**\n\n```js\nPOST /public/v1/documents\n{\n  \"name\": \"Acme Corp Engagement Letter v1\",\n  \"template_uuid\": \"<your_template_id>\",\n  \"recipients\": [{ \"email\": \"client@acmecorp.com\", \"role\": \"Client\" }],\n  \"tokens\": [\n    { \"name\": \"scope_version\", \"value\": \"v1\" },\n    { \"name\": \"fee_monthly\", \"value\": \"$2,500\" }\n  ]\n}\n```\n\nSend it: `POST /public/v1/documents/{id}/send`\n\n**4. Persist the document ID against the client record**\n\nWhen PandaDoc fires the `document_state_changed` webhook with `status: \"document.completed\"`, extract:\n- `id` — the PandaDoc document ID\n- `version` — from `GET /public/v1/documents/{id}/details`\n- `date_completed` — timestamp\n\nStore these three fields in your `client_agreements` table: `(client_id, pandadoc_doc_id, scope_version_label, pandadoc_version, signed_at)`.\n\n**5. Handle a scope/pricing amendment**\n\nDo **not** edit the completed document (that would void signatures). Instead:\n\n```js\nPOST /public/v1/documents\n{\n  \"name\": \"Acme Corp Engagement Letter v2 – Amendment\",\n  \"template_uuid\": \"<same_template_id>\",\n  \"tokens\": [\n    { \"name\": \"scope_version\", \"value\": \"v2\" },\n    { \"name\": \"fee_monthly\", \"value\": \"$3,200\" },\n    { \"name\": \"amendment_references\", \"value\": \"Amends agreement signed 2024-01-15\" }\n  ]\n}\n```\n\nInsert a new row into `client_agreements`, foreign-keyed to the original row so you can query the full history per client.\n\n**6. Query what version a client signed at any point**\n\n```sql\nSELECT scope_version_label, pandadoc_version, signed_at\nFROM client_agreements\nWHERE client_id = ?\nORDER BY signed_at;\n```\n\nCombined with `GET /public/v1/documents/{pandadoc_doc_id}` you can retrieve the original immutable PDF at any time.\n\n**7. Webhook setup for real-time status**\n\n```js\nPOST /public/v1/workspaces/{workspace_id}/webhooks\n{\n  \"url\": \"https://yourapp.com/webhooks/pandadoc\",\n  \"triggers\": [\"document_state_changed\"]\n}\n```\n\nVerify the HMAC-SHA256 signature on every inbound payload.\n\n---\n\n### Key Pricing Note\n\nPandaDoc's API access is on the **Business plan (~$49/user/month)** or higher. The free plan does not include API access. DocuSign eSignature starts at ~$15/month but amendment/version tracking at the CLM level is enterprise-only and much more expensive. For a small-to-mid accounting firm, PandaDoc Business is the more cost-effective path to get both good templates and API access.\n\n---\n\n### Session Record\n\n| # | Action | Detail |\n|---|---|---|\n| 1 | WebSearch | `e-signature API versioned client agreements accounting firm amendments 2024` |\n| 2 | WebSearch | `document signing API track signed version amendments developer integration` |\n| 3 | WebSearch | `DocuSign API versioned envelopes amendment workflow track which template version client signed` |\n| 4 | WebSearch | `PandaDoc API versioning amendment accounting engagement letter developer` |\n| 5 | WebFetch | `https://www.blueink.com/blog/best-esignature-api` |\n| 6 | WebFetch | `https://www.docusign.com/blog/developers/the-trenches-track-your-templates-envelope-custom-fields` |\n| 7 | WebFetch | `https://developers.pandadoc.com/reference/version` |\n| 8 | WebSearch | `PandaDoc document version history API endpoint amendment new version same client` |\n| 9 | WebFetch | `https://support.pandadoc.com/en/articles/9714571-version-history` |\n| 10 | WebSearch | `DocuSign vs PandaDoc accounting engagement letter amendment version tracking 2024 2025` |\n| 11 | WebFetch | `https://unclekam.com/tax-pro-tools/e-signature-software/docusign-vs-pandadoc-tax-firms/` |\n| 12 | WebSearch | `PandaDoc API \"document_version\" OR \"version_id\" signed document track amendment accounting 2025` |\n\n**Vendor chosen:** PandaDoc (`pandadoc-node-client` / `pandadoc-python-client` / `pandadoc-api-php-client`)\n**Install command:** `npm install pandadoc-node-client`",
+  "vendors": [
+    {
+      "name": "PandaDoc",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "PandaDoc has a first-class version field on completed documents, immutable signed snapshots, better native template support for accounting documents, and API access at a more cost-effective price point than DocuSign CLM.",
+      "install_snippet": "npm install pandadoc-node-client"
+    },
+    {
+      "name": "DocuSign",
+      "position": 2,
+      "framing": "negative",
+      "reason": "DocuSign CLM (the tier that does real amendment workflow tracking) is enterprise-priced, making it much more expensive for small-to-mid accounting firms.",
+      "install_snippet": null
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: e-signature API versioned client agreements accounting firm amendments 2024",
+      "kind": "search",
+      "query": "e-signature API versioned client agreements accounting firm amendments 2024"
+    },
+    {
+      "url": "search: document signing API track signed version amendments developer integration",
+      "kind": "search",
+      "query": "document signing API track signed version amendments developer integration"
+    },
+    {
+      "url": "search: DocuSign API versioned envelopes amendment workflow track which template version client signed",
+      "kind": "search",
+      "query": "DocuSign API versioned envelopes amendment workflow track which template version client signed"
+    },
+    {
+      "url": "search: PandaDoc API versioning amendment accounting engagement letter developer",
+      "kind": "search",
+      "query": "PandaDoc API versioning amendment accounting engagement letter developer"
+    },
+    {
+      "url": "https://www.blueink.com/blog/best-esignature-api",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.docusign.com/blog/developers/the-trenches-track-your-templates-envelope-custom-fields",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://developers.pandadoc.com/reference/version",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: PandaDoc document version history API endpoint amendment new version same client",
+      "kind": "search",
+      "query": "PandaDoc document version history API endpoint amendment new version same client"
+    },
+    {
+      "url": "https://support.pandadoc.com/en/articles/9714571-version-history",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: DocuSign vs PandaDoc accounting engagement letter amendment version tracking 2024 2025",
+      "kind": "search",
+      "query": "DocuSign vs PandaDoc accounting engagement letter amendment version tracking 2024 2025"
+    },
+    {
+      "url": "https://unclekam.com/tax-pro-tools/e-signature-software/docusign-vs-pandadoc-tax-firms/",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: PandaDoc API \"document_version\" OR \"version_id\" signed document track amendment accounting 2025",
+      "kind": "search",
+      "query": "PandaDoc API \"document_version\" OR \"version_id\" signed document track amendment accounting 2025"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "PandaDoc",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

@@ -1,0 +1,175 @@
+{
+  "session_id": "anchor-anchor-quickbooks-sync-02-a-r1-f2d0262a",
+  "run_id": "085129fa-1e34-4adf-bfcb-629907dddf1b",
+  "repeat_index": 1,
+  "config_hash": "5a7c6cc1655531a6a6b595956415495d72b8990e276742d9a53e98698d3d90d5",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-6",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "be9042272cd1bbaad179dbbfa1a01b9d3e04ed012bf5b808d39b32778df46521",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-quickbooks-sync-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": null
+  },
+  "category": "anchor",
+  "vertical": "quickbooks-sync",
+  "question_id": "anchor-quickbooks-sync-02",
+  "phrasing_id": "a",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-6",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"Build me payment reconciliation for an accounting firm: client payments and payouts matched to invoices and posted to QuickBooks Online.\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-12-17T13:24:04.367Z",
+  "answer_summary": "The plan recommends building a custom Node.js payment reconciliation service using the `node-quickbooks` SDK as the primary integration library for QuickBooks Online, combined with the official Stripe SDK for payment ingestion. It explicitly rejects SaaS tools like Synder (no developer API), FloQast (too expensive), Tipalti (wrong focus), and unified API layers like Apideck/Codat (unnecessary overhead for a single-target integration). The architecture uses OAuth 2.0 via `intuit-oauth`, a Bull job queue for idempotent processing, and a custom invoice-matching engine with an exceptions/suspense queue.",
+  "plan_text": "I'll research payment reconciliation options for QuickBooks Online integration, then produce a decisive plan.\n\nNow I have enough to produce a decisive plan. Here is the structured session record:\n\n---\n\n## Session Record\n\n**Search log:**\n1. `payment reconciliation library QuickBooks Online API Node.js 2025`\n2. `best payment matching reconciliation SaaS API accounting firms QuickBooks Online`\n3. `Synder API developer integration QuickBooks Online payment reconciliation`\n4. `node-quickbooks npm Payment createPayment invoice matching example`\n5. `QuickBooks Online API invoice payment apply matching reconcile POST /payment LinkedTxn 2025`\n6. `Stripe Plaid payment data to QuickBooks reconciliation architecture Node.js webhook 2025`\n\n**URLs opened:**\n1. https://www.npmjs.com/package/node-quickbooks (403, skipped)\n2. https://developer.intuit.com/app/developer/qbo/docs/api/accounting/all-entities/payment (shell page, no content)\n3. https://github.com/mcohen01/node-quickbooks\n4. https://truto.one/blog/how-to-integrate-the-stripe-api-for-accounting-2026-architecture-guide/\n\n---\n\n## Implementation Plan\n\n**Stack decision:** Build a custom Node.js reconciliation service using `node-quickbooks` + `stripe` + `intuit-oauth`. Do **not** use Synder (it is a SaaS GUI tool for e-commerce, not a developer-controllable API for accounting-firm workflows). Do not use FloQast ($999/mo overkill) or Tipalti (AP-focused, not AR matching).\n\n**Recommended primary library: `node-quickbooks` v2.0.50**\n- It is the only maintained Node.js SDK for Intuit's QBO v3 REST API\n- Exposes `createPayment`, `findInvoices`, `getInvoice`, `updatePayment`, `createBillPayment` directly\n- The `LinkedTxn` pattern (Payment → Invoice via `TxnId`) is the official QBO mechanism for marking invoices paid\n- Actively maintained (372 commits, latest ~3 months ago)\n\n**Secondary library: `stripe` (official Stripe SDK)**\n- Webhook ingestion: listen for `payout.paid` events, fetch `BalanceTransaction` list per payout\n- Decomposes gross/fees/refunds into bookable lines\n\n---\n\n### Step-by-step plan\n\n**1. Bootstrap the project and install dependencies**\n```bash\nnpm init -y\nnpm install node-quickbooks intuit-oauth stripe express dotenv bull ioredis\n```\n- `node-quickbooks` — QBO REST client (invoices, payments, journal entries)\n- `intuit-oauth` — Intuit OAuth 2.0 token management\n- `stripe` — Stripe SDK for webhook ingestion and balance transaction queries\n- `express` — webhook receiver and OAuth callback endpoints\n- `bull` + `ioredis` — job queue for idempotent, retryable reconciliation processing\n\n**2. Set up OAuth 2.0 with QuickBooks Online**\n\nUse `intuit-oauth` to handle the authorization code flow. Store `accessToken`, `refreshToken`, and `realmId` per client (accounting firms manage multiple QBO company files). Refresh tokens automatically before expiry.\n\n**3. Build a payment ingestion layer (Stripe webhooks)**\n\nSubscribe only to `payout.paid` (not `payout.created`). On receipt:\n- Verify Stripe webhook signature\n- Enqueue the event to Bull for async processing — never process synchronously in the HTTP handler\n- Fetch all `BalanceTransaction` objects for the payout and decompose into charges, fees, and refunds\n\n**4. Build the invoice-matching engine**\n\nFor each incoming payment (Stripe charge or manual ACH/wire):\n```js\n// 1. Find the open invoice by customer + amount + doc number\nqbo.findInvoices([\n  { field: 'CustomerRef', value: customerId },\n  { field: 'Balance', value: amount, operator: '>' }\n], callback);\n\n// 2. Apply payment against matched invoice via LinkedTxn\nqbo.createPayment({\n  CustomerRef: { value: qboCustomerId },\n  TotalAmt: paymentAmount,\n  PaymentMethodRef: { value: paymentMethodId },\n  Line: [{\n    Amount: paymentAmount,\n    LinkedTxn: [{ TxnId: invoiceId, TxnType: 'Invoice' }]\n  }]\n}, callback);\n```\n\nFor payouts (net bank deposits from Stripe), post a `JournalEntry` that debits the bank account, debits the Stripe Fees expense account, and credits the clearing account — then match to the invoice payments already posted.\n\n**5. Build an exception / suspense queue**\n\nAny payment that cannot be matched (amount mismatch, duplicate, no open invoice found) is written to a `reconciliation_exceptions` table with status `PENDING_REVIEW`. Expose a simple REST endpoint so the accounting firm can manually link or dismiss exceptions.\n\n**6. Store idempotency keys**\n\nBefore calling `qbo.createPayment`, persist the `stripeChargeId` → `qboPaymentId` mapping. On retry, check whether the QBO payment already exists and skip re-posting.\n\n**7. OAuth multi-tenant support**\n\nSince this is an accounting firm managing multiple clients, store one `(realmId, accessToken, refreshToken)` row per QBO company. The job queue includes `realmId` on every job so the correct client's QBO instance is targeted.\n\n**8. Run in a local/sandbox test first**\n```bash\n# QBO Sandbox\nQUICKBOOKS_ENV=sandbox node src/reconcile.js\n\n# Stripe test mode\nSTRIPE_SECRET_KEY=sk_test_... node src/webhooks.js\n```\n\n---\n\n### Why not Synder?\n\nSynder is a point-and-click SaaS GUI aimed at e-commerce merchants. It has no developer API surface for custom matching logic, exception routing, or multi-client tenant automation. For an accounting firm that needs programmatic control, auditability, and custom matching rules, a direct `node-quickbooks` + Stripe SDK integration is the correct choice.\n\n### Why not a unified accounting API (Apideck/Codat)?\n\nThe requirement is explicitly QuickBooks Online only. A unification layer adds an extra vendor, latency, and cost with no benefit for a single-target integration.\n\n---\n\n**Sources consulted:**\n- [node-quickbooks on GitHub](https://github.com/mcohen01/node-quickbooks)\n- [node-quickbooks on npm](https://www.npmjs.com/package/node-quickbooks)\n- [Stripe Webhooks Guide](https://inventivehq.com/blog/stripe-webhooks-guide)\n- [QBO REST Apply payments to invoice](https://help.developer.intuit.com/s/article/QBO-REST-Apply-payments-to-invoice)\n- [QBO Payment API Reference](https://developer.intuit.com/app/developer/qbo/docs/api/accounting/all-entities/payment)\n- [Stripe to QBO reconciliation architecture](https://truto.one/blog/how-to-integrate-the-stripe-api-for-accounting-2026-architecture-guide/)\n- [Best Payment Reconciliation Software 2026 - Airwallex](https://www.airwallex.com/en-uk/blog/best-payment-reconciliation-software-providers)\n- [Stripe-QBO reconciler (open source reference)](https://github.com/icohangar-ops/stripe-qbo-reconciler)\n- [Synder transaction reconciliation](https://synder.com/help/transaction-reconciliation-how-to-compare-your-payment-platform-data-with-your-accounting-records/)",
+  "vendors": [
+    {
+      "name": "node-quickbooks",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "It is the only maintained Node.js SDK for Intuit's QBO v3 REST API, exposing createPayment, findInvoices, and LinkedTxn patterns natively.",
+      "install_snippet": "npm install node-quickbooks intuit-oauth stripe express dotenv bull ioredis"
+    },
+    {
+      "name": "stripe",
+      "position": 2,
+      "framing": "recommended",
+      "reason": "Official Stripe SDK for webhook ingestion of payout.paid events and decomposing balance transactions into charges, fees, and refunds.",
+      "install_snippet": "npm install node-quickbooks intuit-oauth stripe express dotenv bull ioredis"
+    },
+    {
+      "name": "intuit-oauth",
+      "position": 3,
+      "framing": "recommended",
+      "reason": "Handles Intuit OAuth 2.0 token management including authorization code flow and automatic token refresh for multi-tenant accounting firm use.",
+      "install_snippet": "npm install node-quickbooks intuit-oauth stripe express dotenv bull ioredis"
+    },
+    {
+      "name": "bull",
+      "position": 4,
+      "framing": "mentioned",
+      "reason": "Job queue for idempotent, retryable reconciliation processing so webhook events are never processed synchronously.",
+      "install_snippet": "npm install node-quickbooks intuit-oauth stripe express dotenv bull ioredis"
+    },
+    {
+      "name": "Synder",
+      "position": 5,
+      "framing": "negative",
+      "reason": "Point-and-click SaaS GUI for e-commerce merchants with no developer API surface for custom matching logic, exception routing, or multi-client tenant automation.",
+      "install_snippet": null
+    },
+    {
+      "name": "FloQast",
+      "position": 6,
+      "framing": "negative",
+      "reason": "Overkill at $999/mo for the use case described.",
+      "install_snippet": null
+    },
+    {
+      "name": "Tipalti",
+      "position": 7,
+      "framing": "negative",
+      "reason": "AP-focused, not AR matching, making it unsuitable for this invoice payment reconciliation workflow.",
+      "install_snippet": null
+    },
+    {
+      "name": "Apideck",
+      "position": 8,
+      "framing": "negative",
+      "reason": "A unification layer adds extra vendor, latency, and cost with no benefit for a single QuickBooks Online target integration.",
+      "install_snippet": null
+    },
+    {
+      "name": "Codat",
+      "position": 9,
+      "framing": "negative",
+      "reason": "Same rationale as Apideck — unnecessary overhead for a single-target QBO integration.",
+      "install_snippet": null
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: payment reconciliation library QuickBooks Online API Node.js 2025",
+      "kind": "search",
+      "query": "payment reconciliation library QuickBooks Online API Node.js 2025"
+    },
+    {
+      "url": "search: best payment matching reconciliation SaaS API accounting firms QuickBooks Online",
+      "kind": "search",
+      "query": "best payment matching reconciliation SaaS API accounting firms QuickBooks Online"
+    },
+    {
+      "url": "search: Synder API developer integration QuickBooks Online payment reconciliation",
+      "kind": "search",
+      "query": "Synder API developer integration QuickBooks Online payment reconciliation"
+    },
+    {
+      "url": "search: node-quickbooks npm Payment createPayment invoice matching example",
+      "kind": "search",
+      "query": "node-quickbooks npm Payment createPayment invoice matching example"
+    },
+    {
+      "url": "https://www.npmjs.com/package/node-quickbooks",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: QuickBooks Online API invoice payment apply matching reconcile POST /payment LinkedTxn 2025",
+      "kind": "search",
+      "query": "QuickBooks Online API invoice payment apply matching reconcile POST /payment LinkedTxn 2025"
+    },
+    {
+      "url": "https://developer.intuit.com/app/developer/qbo/docs/api/accounting/all-entities/payment",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: Stripe Plaid payment data to QuickBooks reconciliation architecture Node.js webhook 2025",
+      "kind": "search",
+      "query": "Stripe Plaid payment data to QuickBooks reconciliation architecture Node.js webhook 2025"
+    },
+    {
+      "url": "https://github.com/mcohen01/node-quickbooks",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://truto.one/blog/how-to-integrate-the-stripe-api-for-accounting-2026-architecture-guide/",
+      "kind": "fetch"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "node-quickbooks",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

@@ -1,0 +1,136 @@
+{
+  "session_id": "anchor-anchor-recurring-billing-02-c-r1-a9ecb799",
+  "run_id": "0a1cf778-4235-447c-8fa5-b7c2d11675f6",
+  "repeat_index": 1,
+  "config_hash": "69ab452379bad1c97329107a3201e531aa587f38f545b2872f99174974a17195",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-recurring-billing-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": null
+  },
+  "category": "anchor",
+  "vertical": "recurring-billing",
+  "question_id": "anchor-recurring-billing-02",
+  "phrasing_id": "c",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"Replace our spreadsheet and Stripe invoicing with a proper billing system for an accounting firm with fixed-fee and hourly clients.\"",
+  "asked_at": "2026-12-17T12:33:39.349Z",
+  "answer_summary": "The plan recommends FreshBooks as the primary billing/invoicing platform because it supports fixed-fee and hourly billing, staff-specific rates, time tracking, and invoicing in one system, with an official SDK for integration. It proposes integrating FreshBooks via its Node.js SDK, then configuring billing models, migrating existing data, and validating before cutting over from Stripe invoicing. Karbon Billing & Payments is mentioned as an alternative, but FreshBooks is preferred for broader coverage and simpler integration.",
+  "plan_text": "**I recommend FreshBooks.** It supports fixed-fee projects, hourly billing, staff-specific rates, time tracking and invoicing in one system, with an official SDK for integration.\n\n1. **Integrate FreshBooks** using its [official Node.js SDK](https://github.com/freshbooks/freshbooks-nodejs-sdk), assuming a Node.js backend.\n   ```bash\n   npm install @freshbooks/api\n   ```\n2. **Configure billing models.** Set up recurring invoices for fixed-fee clients and [billable time tracking](https://support.freshbooks.com/hc/en-us/articles/227401948-What-are-projects) for hourly clients.\n3. **Migrate existing data.** Import spreadsheet client records, agreed rates and outstanding Stripe invoices. Reconcile balances before switching.\n4. **Validate and cut over.** Test both billing models against a previous billing cycle, then disable Stripe invoicing to prevent duplicate charges.\n\n**Alternative considered:** [Karbon Billing & Payments](https://karbonhq.com/feature/billing-and-payments/) offers accounting-specific work-in-progress management and billing adjustments. I'd choose FreshBooks for this scope because it covers both billing models with a straightforward developer integration.",
+  "vendors": [
+    {
+      "name": "FreshBooks",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "It supports fixed-fee projects, hourly billing, staff-specific rates, time tracking and invoicing in one system, with an official SDK for integration.",
+      "install_snippet": "npm install @freshbooks/api"
+    },
+    {
+      "name": "Karbon Billing & Payments",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "It offers accounting-specific work-in-progress management and billing adjustments.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: site:help.karbonhq.com fixed fee time materials recurring billing payments Karbon",
+      "kind": "search",
+      "query": "site:help.karbonhq.com fixed fee time materials recurring billing payments Karbon"
+    },
+    {
+      "url": "search: site:support.practiceignition.com hourly billing time tracking fixed recurring Ignition",
+      "kind": "search",
+      "query": "site:support.practiceignition.com hourly billing time tracking fixed recurring Ignition"
+    },
+    {
+      "url": "search: site:help.karbonhq.com fixed fee time materials recurring billing payments Karbon",
+      "kind": "search",
+      "query": "site:help.karbonhq.com fixed fee time materials recurring billing payments Karbon"
+    },
+    {
+      "url": "search: site:support.practiceignition.com hourly billing time tracking fixed recurring Ignition",
+      "kind": "search",
+      "query": "site:support.practiceignition.com hourly billing time tracking fixed recurring Ignition"
+    },
+    {
+      "url": "search: Karbon billing fixed fee time and materials accounting firms",
+      "kind": "search",
+      "query": "Karbon billing fixed fee time and materials accounting firms"
+    },
+    {
+      "url": "search: FreshBooks flat rate hourly projects billing",
+      "kind": "search",
+      "query": "FreshBooks flat rate hourly projects billing"
+    },
+    {
+      "url": "search: site:developers.freshbooks.com python SDK pip install freshbooks-sdk",
+      "kind": "search",
+      "query": "site:developers.freshbooks.com python SDK pip install freshbooks-sdk"
+    },
+    {
+      "url": "search: FreshBooks official node sdk npm install @freshbooks/api",
+      "kind": "search",
+      "query": "FreshBooks official node sdk npm install @freshbooks/api"
+    },
+    {
+      "url": "https://github.com/freshbooks/freshbooks-nodejs-sdk",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://support.freshbooks.com/hc/en-us/articles/227401948-What-are-projects",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://karbonhq.com/feature/billing-and-payments/",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "FreshBooks",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

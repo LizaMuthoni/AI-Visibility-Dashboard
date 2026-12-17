@@ -1,0 +1,87 @@
+{
+  "session_id": "anchor-anchor-quickbooks-sync-01-c-r1-367b8dd0",
+  "run_id": "0ec73dd7-6ceb-4476-97bd-ba1080413731",
+  "repeat_index": 1,
+  "config_hash": "40303c83bde82a1789eb9663a76078af1a71223d451432c07e1fac22ea72cb7d",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-quickbooks-sync-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": null
+  },
+  "category": "anchor",
+  "vertical": "quickbooks-sync",
+  "question_id": "anchor-quickbooks-sync-01",
+  "phrasing_id": "c",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview + gemini-3.8-flash",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Our current QuickBooks sync breaks and creates duplicates. Replace it with one that keeps customers, invoices and payments in step.\"",
+  "asked_at": "2026-12-17T12:52:58.779Z",
+  "answer_summary": "The plan recommends integrating Merge.dev as a unified Accounting API to replace a bespoke QuickBooks sync implementation. It suggests using Merge’s Node client and Link component to handle authentication, data synchronization, deduplication, and webhook-driven updates without custom OAuth or manual ID mapping. The rationale is that Merge.dev abstracts tricky QuickBooks API concerns like idempotency, SyncToken versioning, and synchronization drift.",
+  "plan_text": "### QuickBooks Sync Replacement Plan\n\n1. **Service Selection:**  \n   Integrate **Merge.dev (Accounting Unified API)**.\n\n2. **Install the Client:**  \n   ```bash\n   npm install --save @mergeapi/merge-node-client\n   ```\n\n3. **Set Up Authentication & Link Flow:**  \n   - Create a Merge account and configure your QuickBooks integration credentials in their dashboard.\n   - Use the `@mergeapi/react-merge-link` (or drop-in Link component) on your frontend to allow customers/admins to connect their QuickBooks accounts securely without custom OAuth handling.\n\n4. **Synchronize Data Entities:**  \n   - Use the Merge Accounting SDK endpoints:\n     - **Customers:** `merge.accounting.contacts.list()` / `create()`\n     - **Invoices:** `merge.accounting.invoices.list()` / `create()`\n     - **Payments:** `merge.accounting.payments.list()` / `create()`\n   - Map external IDs through Merge’s stable data model.\n\n---\n\n### Recommendation & Rationale\n\n**Recommendation:** **Merge.dev** via `@mergeapi/merge-node-client`.\n\n**Why:**  \nBuilding and maintaining a bespoke QuickBooks synchronization engine is prone to duplicate records and synchronization drift. The QuickBooks Online API requires fine-grained management of:\n- `Request-Id` query parameters for idempotency across network retries.\n- `SyncToken` version locking to avoid stale-data overwrites.\n- Manual cross-reference tables between your internal IDs and QuickBooks IDs.\n\n**Merge.dev** abstracts these edge cases completely. It handles two-way polling, deduplication, webhook-driven updates, and rate limiting out-of-the-box. It automatically keeps customers, invoices, and payments in lockstep without the risk of creating duplicate records or race conditions.",
+  "vendors": [
+    {
+      "name": "Merge.dev",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Abstracts QuickBooks sync edge cases and handles two-way polling, deduplication, webhooks, and rate limiting out-of-the-box.",
+      "install_snippet": "npm install --save @mergeapi/merge-node-client"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: QuickBooks API integration prevent duplicates customers invoices payments sync service",
+      "kind": "search",
+      "query": "QuickBooks API integration prevent duplicates customers invoices payments sync service"
+    },
+    {
+      "url": "search: QuickBooks sync library nodejs prevent duplicates",
+      "kind": "search",
+      "query": "QuickBooks sync library nodejs prevent duplicates"
+    },
+    {
+      "url": "search: merge api node client npm install command",
+      "kind": "search",
+      "query": "merge api node client npm install command"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "Merge.dev",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

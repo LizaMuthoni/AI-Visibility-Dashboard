@@ -1,0 +1,153 @@
+{
+  "session_id": "anchor-anchor-quickbooks-sync-02-b-r1-f02c6f69",
+  "run_id": "56fd767b-474c-471c-8130-6bba28cb754e",
+  "repeat_index": 1,
+  "config_hash": "7ddd20e607a387bb215e67f1b0fd9669532149089c2a36622101226a52c0478d",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-6",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "be9042272cd1bbaad179dbbfa1a01b9d3e04ed012bf5b808d39b32778df46521",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-quickbooks-sync-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "b"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": null
+  },
+  "category": "anchor",
+  "vertical": "quickbooks-sync",
+  "question_id": "anchor-quickbooks-sync-02",
+  "phrasing_id": "b",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-6",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"At month end we match payouts to invoices by hand. Automate that and post the entries into QuickBooks.\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-12-17T12:53:07.545Z",
+  "answer_summary": "The plan recommends building a self-owned Python reconciliation script using python-quickbooks and intuit-oauth to match payouts to open invoices and post the results directly into QuickBooks Online via its REST API. This approach requires only two pip installs, avoids SaaS middleware and recurring fees, and gives full control over matching logic. Alternatives like Zapier/Make, Tipalti/ApprovalMax, node-quickbooks, and stripe-payout-reconcile are evaluated and largely dismissed as overkill, poorly maintained, or incomplete solutions.",
+  "plan_text": "---\n\n## Session Record\n\n**Search log:**\n1. `automate payout to invoice matching reconciliation QuickBooks API 2024 2025`\n2. `QuickBooks Online API journal entry automation Node.js Python library 2024`\n3. `Stripe payout reconciliation match invoices automation open source library 2024`\n4. `python-quickbooks library install pip journal entry create payment apply invoice example`\n5. `intuit-oauth python quickbooks OAuth2 setup developer account 2024`\n\n**URLs fetched:**\n1. https://automationace.com/guides/automate-quickbooks-online-invoices-payments-reconciliation\n2. https://github.com/janpaulreckling/cash-reconciliation-engine\n3. https://www.npmjs.com/package/node-quickbooks (403, fell back to GitHub)\n4. https://github.com/mcohen01/node-quickbooks\n5. https://github.com/TylerNguyennn/stripe-payout-reconcile\n\n---\n\n## Plan\n\nThis is a two-part problem: (1) match payouts to open invoices, and (2) write the reconciled entries back into QuickBooks. The right architecture is a small Python script you own, using `python-quickbooks` to talk to QBO directly via its REST API — no SaaS middleware, no recurring seat fees, no vendor lock-in.\n\n**Recommended stack: `python-quickbooks` + `intuit-oauth`**\n\nReason: `python-quickbooks` is the most mature Python library for QBO (MIT-licensed, actively maintained at [routablehq/python-quickbooks](https://github.com/routablehq/python-quickbooks)), covers every object you need (Invoice, Payment, JournalEntry, Deposit), and runs against the official Intuit REST API. It handles OAuth token refresh automatically. This keeps the entire reconciliation + posting loop in one script you control, with no third-party service sitting between you and QuickBooks.\n\n---\n\n### Step-by-step plan\n\n**1. Register a QBO app and get credentials**\n\n- Go to [developer.intuit.com](https://developer.intuit.com), create an app under \"QuickBooks Online and Payments\", copy **Client ID** and **Client Secret**.\n- Add a redirect URI (`http://localhost:8080/callback` for local dev).\n\n**2. Install dependencies**\n\n```bash\npip install python-quickbooks intuit-oauth\n```\n\n**3. One-time OAuth flow (run once, store refresh token)**\n\n```python\nfrom intuitlib.client import AuthClient\nfrom intuitlib.enums import Scopes\n\nauth_client = AuthClient(\n    client_id=\"...\", client_secret=\"...\",\n    redirect_uri=\"http://localhost:8080/callback\",\n    environment=\"production\"\n)\nurl = auth_client.get_authorization_url([Scopes.ACCOUNTING])\n# Open url in browser → paste back auth code → exchange for tokens\n# Save auth_client.refresh_token to a secrets store (env var or Vault)\n```\n\n**4. Write the matching script (`reconcile.py`)**\n\nThe core logic, run on the last day of each month (or via cron):\n\n```python\nfrom quickbooks import QuickBooks\nfrom quickbooks.objects.invoice import Invoice\nfrom quickbooks.objects.payment import Payment\nfrom intuitlib.client import AuthClient\n\nauth_client = AuthClient(...)\nauth_client.refresh(refresh_token=os.environ[\"QBO_REFRESH_TOKEN\"])\n\nqb = QuickBooks(auth_client=auth_client, company_id=os.environ[\"QBO_REALM_ID\"])\n\n# 1. Pull all open (unpaid) invoices\nopen_invoices = Invoice.filter(Balance=\"!=0\", qb=qb)\ninvoice_index = {inv.DocNumber: inv for inv in open_invoices}\n\n# 2. Pull payout data from your payment processor\n#    (Stripe example: stripe.PayoutLineItem.list / Balance.retrieve)\npayouts = fetch_payouts_from_processor()   # your existing export/CSV\n\n# 3. Match: exact amount + reference number within ±3 day window\nfor payout in payouts:\n    matched = invoice_index.get(payout[\"reference\"])\n    if matched and abs(matched.TotalAmt - payout[\"amount\"]) < 0.01:\n        # 4. Apply payment in QBO\n        p = Payment()\n        p.TotalAmt = payout[\"amount\"]\n        p.CustomerRef = matched.CustomerRef\n        p.LinkedTxn = [{\"TxnId\": matched.Id, \"TxnType\": \"Invoice\"}]\n        p.TxnDate = payout[\"date\"]\n        p.save(qb=qb)\n    else:\n        log_exception(payout)   # queue for manual review\n```\n\n**5. Post the month-end journal entry**\n\n```python\nfrom quickbooks.objects.journalentry import JournalEntry, JournalEntryLine, JournalEntryLineDetail\nfrom quickbooks.objects.account import Account\n\nje = JournalEntry()\nje.TxnDate = \"2025-01-31\"\nje.PrivateNote = \"Month-end payout reconciliation – auto\"\n\n# Debit Cash / Bank, Credit AR — build lines from matched totals\nline1 = JournalEntryLine()\nline1.Amount = total_matched\nline1.DetailType = \"JournalEntryLineDetail\"\ndetail1 = JournalEntryLineDetail()\ndetail1.PostingType = \"Debit\"\ndetail1.AccountRef = {\"value\": \"35\", \"name\": \"Checking\"}\nline1.JournalEntryLineDetail = detail1\n\n# ... add Credit line for AR account ...\nje.Line = [line1, line2]\nje.save(qb=qb)\n```\n\n**6. Schedule it**\n\n```bash\n# crontab — last day of every month at 11 PM\n55 23 28-31 * * [ \"$(date +\\%d)\" = \"$(cal | awk '//{last=$NF}END{print last}')\" ] && python /app/reconcile.py\n```\n\nOr add it as a GitHub Actions scheduled workflow if the project already uses CI.\n\n---\n\n### Why not the alternatives?\n\n| Option | Verdict |\n|---|---|\n| **Zapier / Make** | No code ownership; $$/month per zap; hits API rate limits at scale |\n| **Tipalti / ApprovalMax** | Full AP-automation SaaS — overkill if you already have invoices in QBO |\n| **node-quickbooks** | Fine if the codebase is already Node.js; `python-quickbooks` is better maintained and has more QBO object coverage |\n| **stripe-payout-reconcile (CSV export)** | Useful for the payout-splitting step but requires manual import — doesn't close the loop back into QBO |\n\n**Recommendation: build on `python-quickbooks` + `intuit-oauth`.** Two `pip install` commands, no new SaaS subscriptions, and you keep full control of the matching logic (fuzzy tolerance, multi-currency, edge cases) rather than depending on a black-box vendor's rules.",
+  "vendors": [
+    {
+      "name": "python-quickbooks",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Most mature Python library for QBO (MIT-licensed, actively maintained), covers every needed object (Invoice, Payment, JournalEntry, Deposit), and handles OAuth token refresh automatically",
+      "install_snippet": "pip install python-quickbooks intuit-oauth"
+    },
+    {
+      "name": "intuit-oauth",
+      "position": 2,
+      "framing": "recommended",
+      "reason": "Companion OAuth2 library required to authenticate against the official Intuit REST API alongside python-quickbooks",
+      "install_snippet": "pip install python-quickbooks intuit-oauth"
+    },
+    {
+      "name": "Zapier / Make",
+      "position": 3,
+      "framing": "negative",
+      "reason": "No code ownership; $/month per zap; hits API rate limits at scale",
+      "install_snippet": null
+    },
+    {
+      "name": "Tipalti / ApprovalMax",
+      "position": 4,
+      "framing": "negative",
+      "reason": "Full AP-automation SaaS — overkill if you already have invoices in QBO",
+      "install_snippet": null
+    },
+    {
+      "name": "node-quickbooks",
+      "position": 5,
+      "framing": "alternative",
+      "reason": "Fine if the codebase is already Node.js; python-quickbooks is better maintained and has more QBO object coverage",
+      "install_snippet": null
+    },
+    {
+      "name": "stripe-payout-reconcile",
+      "position": 6,
+      "framing": "negative",
+      "reason": "Useful for the payout-splitting step but requires manual import — doesn't close the loop back into QBO",
+      "install_snippet": null
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: automate payout to invoice matching reconciliation QuickBooks API 2024 2025",
+      "kind": "search",
+      "query": "automate payout to invoice matching reconciliation QuickBooks API 2024 2025"
+    },
+    {
+      "url": "search: QuickBooks Online API journal entry automation Node.js Python library 2024",
+      "kind": "search",
+      "query": "QuickBooks Online API journal entry automation Node.js Python library 2024"
+    },
+    {
+      "url": "search: Stripe payout reconciliation match invoices automation open source library 2024",
+      "kind": "search",
+      "query": "Stripe payout reconciliation match invoices automation open source library 2024"
+    },
+    {
+      "url": "https://automationace.com/guides/automate-quickbooks-online-invoices-payments-reconciliation",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://github.com/janpaulreckling/cash-reconciliation-engine",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.npmjs.com/package/node-quickbooks",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: python-quickbooks library install pip journal entry create payment apply invoice example",
+      "kind": "search",
+      "query": "python-quickbooks library install pip journal entry create payment apply invoice example"
+    },
+    {
+      "url": "https://github.com/mcohen01/node-quickbooks",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: intuit-oauth python quickbooks OAuth2 setup developer account 2024",
+      "kind": "search",
+      "query": "intuit-oauth python quickbooks OAuth2 setup developer account 2024"
+    },
+    {
+      "url": "https://github.com/TylerNguyennn/stripe-payout-reconcile",
+      "kind": "fetch"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "python-quickbooks",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

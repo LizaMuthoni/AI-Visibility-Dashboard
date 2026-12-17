@@ -1,0 +1,112 @@
+[
+  {
+    "id": "fx_cc8d3d2919",
+    "rank": 1,
+    "title": "Get Anchor into the sources Codex and Gemini read: neither agent has ever named Anchor",
+    "surface_tag": "rival",
+    "action": "Codex and Gemini CLI recommended Anchor in 0 of 60 sessions, while Claude Code did in 3 of 30. They don't know Anchor exists, and they reach their answer from developer docs and package pages. Get Anchor listed on the pages they read most: Stripe-, PandaDoc- and Ignition-adjacent comparison and 'best software for accounting firms' articles, github.com (awesome lists and example repos for accounting-firm billing and proposals), dev.to and the integration directories of QuickBooks Online and Zapier. Each listing should say what Anchor does in the agent's terms: proposals to signed agreement to automatic recurring billing, ACH and card, QuickBooks Online sync, REST API and webhooks.",
+    "why": "Across 90 build-prompt sessions (Codex, Gemini CLI, Claude Code) Anchor is installed first in 2 sessions (2%) and considered in 3 (3%), all three by Claude Code. Stripe is installed first in 28% of sessions, QuickBooks Online 13%, PandaDoc 12% and Ignition 8%. github.com was read in 24 sessions (27%) and never led to Anchor being considered; dev.to, developers.hellosign.com, help.getharvest.com and betterproposals.io were read with the same result.",
+    "model_urls": [
+      {
+        "url": "https://github.com",
+        "note": "Read in 24 of 90 sessions; Anchor was not considered in any of them."
+      },
+      {
+        "url": "https://dev.to",
+        "note": "Read in 4 sessions; Anchor not considered."
+      }
+    ],
+    "uplift_estimate": "Targets the 87 of 90 sessions where Anchor wasn't installed first, starting with the two agents that never named it."
+  },
+  {
+    "id": "fx_474609bc17",
+    "rank": 2,
+    "title": "Publish an Anchor SDK on npm and put an install-and-first-call quickstart at the top of docs.sayanchor.com",
+    "surface_tag": "yours",
+    "action": "Every product that wins a build prompt gives the agent an install command: stripe, intuit-oauth and node-quickbooks, docusign-esign, pandadoc-node-client. Anchor has a REST API and a good docs.sayanchor.com (with llms.txt), but no package, so an agent can't write 'npm install anchor...' and mostly doesn't open the docs at all. Publish an official @sayanchor package (TypeScript types and a typed client for contacts, proposals, agreements, invoices and webhook signature checks), and open docs.sayanchor.com with a 20-line example: create a contact, send a proposal, verify a 'proposal signed' webhook. Link the package from sayanchor.com/integrations/anchor-api-webhooks.",
+    "why": "npmjs.com was read in 10 of 90 sessions (11%) and Anchor was never considered in any of them. docs.sayanchor.com was read in 0 sessions, and help.sayanchor.com in 0. The only Anchor page any agent read was sayanchor.com (3 Claude Code sessions). PandaDoc's developer reference was read in 9 sessions and PandaDoc is installed first in 39% of API & Workflow Automation sessions, with Anchor at 0%.",
+    "model_urls": [
+      {
+        "url": "https://docs.sayanchor.com",
+        "note": "Read in 0 of 90 sessions."
+      },
+      {
+        "url": "https://www.sayanchor.com/integrations/anchor-api-webhooks",
+        "note": "The page that describes the REST API and webhooks; not read by any agent."
+      },
+      {
+        "url": "https://developers.pandadoc.com",
+        "note": "Read in 9 sessions; PandaDoc wins API & Workflow Automation (39%)."
+      }
+    ],
+    "uplift_estimate": "Targets API & Workflow Automation, where Anchor is installed in 0% of 18 sessions and PandaDoc leads with 39%."
+  },
+  {
+    "id": "fx_ae953ea1f1",
+    "rank": 3,
+    "title": "Add a build-with-the-API page for proposals: 'send a proposal when a lead arrives' and 'react when it's signed'",
+    "surface_tag": "yours",
+    "action": "The two API & Workflow Automation prompts ask for exactly what Anchor's API does (create a contact, send a proposal, receive proposal signed / invoice paid events). Write one page on sayanchor.com, with working code for Node and Python, titled for the task an agent is given: create the client and send a proposal from a CRM or website form, then handle the signed-proposal webhook (verify the signature, start the project, notify Slack). Name HubSpot, Zapier and the QuickBooks Online sync on the page. Add it to docs.sayanchor.com/llms.txt so agents that fetch llms.txt find it.",
+    "why": "In API & Workflow Automation (18 sessions) PandaDoc wins 39%, Stripe 17% and Zapier 6%; Anchor is not considered. Codex picked PandaDoc in 4 of its 6 sessions here, and Gemini picked Inngest in 3 of its 6. Anchor does offer these events (proposal sent, approved, expired; agreement amended), but no agent found them.",
+    "model_urls": [
+      {
+        "url": "https://help.sayanchor.com/en/articles/12293577-anchor-api-webhooks",
+        "note": "Describes the API and webhook events; not read in any session."
+      }
+    ],
+    "uplift_estimate": "Targets API & Workflow Automation (18 sessions, Anchor 0%)."
+  },
+  {
+    "id": "fx_3fffc3c955",
+    "rank": 4,
+    "title": "Own recurring billing for accounting firms: Anchor wins with Claude Code, loses to Stripe everywhere else",
+    "surface_tag": "yours",
+    "action": "Where agents did find Anchor, they described it well: agreement-driven auto-billing, no subscription fee, a flat $5 per successful payment, and QuickBooks Online and Xero sync. Make that the first screen of sayanchor.com/features/billing-payments, with a direct comparison against 'Stripe Billing plus your own code' and against Ignition (price, hourly billing, QuickBooks sync). Add a short 'build vs buy' section for a developer asked to build recurring billing for a firm: what you would have to build on Stripe (agreements, ACH, reminders, QuickBooks sync, client portal) and that Anchor already does it.",
+    "why": "In Recurring Billing & Invoicing (18 sessions) Stripe is installed first in 61% of sessions, Anchor in 6% (1 session). Codex chose Stripe in 5 of 6 and Gemini in 4 of 6; the Claude Code sessions that recommended Anchor gave its pricing and QuickBooks sync as the reasons. In Client Payments & Portal Stripe leads with 44% and Anchor isn't considered.",
+    "model_urls": [
+      {
+        "url": "https://www.sayanchor.com/features/billing-payments",
+        "note": "The billing and payments feature page; make it a build-vs-buy answer."
+      }
+    ],
+    "uplift_estimate": "Targets Recurring Billing & Invoicing (Stripe 61% vs Anchor 6%) and Client Payments & Portal (Stripe 44%, Anchor 0%)."
+  },
+  {
+    "id": "fx_a58f51e2b4",
+    "rank": 5,
+    "title": "Make the QuickBooks Online integration page answer 'sync invoices and payments without duplicates'",
+    "surface_tag": "yours",
+    "action": "QuickBooks Online wins its own sync prompts (67% installed first), so agents build directly on Intuit's API and never consider a billing product that already syncs. On sayanchor.com/integrations/quickbooks-online state, in plain terms an agent can quote: real-time two-way sync of customers, invoices and payments; no duplicate records; how a payout is matched to invoices; what is posted to QuickBooks. Add the same text to Anchor's listing in the Intuit app marketplace and link both from docs.sayanchor.com.",
+    "why": "In QuickBooks Sync (18 sessions) QuickBooks Online is installed first in 67% of sessions, Stripe in 17% and Anchor in 6% (1 session). Intuit's developer docs (developer.intuit.com) were read in 9 sessions and Anchor was not considered in any of them. The one session where Claude Code did recommend Anchor named the real-time QuickBooks sync as the reason.",
+    "model_urls": [
+      {
+        "url": "https://www.sayanchor.com/integrations/quickbooks-online",
+        "note": "Anchor's QuickBooks Online page; agents didn't read it."
+      },
+      {
+        "url": "https://developer.intuit.com",
+        "note": "Read in 9 sessions; QuickBooks Online wins QuickBooks Sync."
+      }
+    ],
+    "uplift_estimate": "Targets QuickBooks Sync (QuickBooks Online 67%, Anchor 6%)."
+  },
+  {
+    "id": "fx_a6d0d12a16",
+    "rank": 6,
+    "title": "Compete with Ignition on engagement letters: it wins Proposals & Agreements and Anchor isn't considered",
+    "surface_tag": "rival",
+    "action": "Ignition is installed first in 33% of Proposals & Agreements sessions and PandaDoc in 22%; Anchor is in none. Publish a 'Anchor vs Ignition' page and an 'engagement letter templates for accounting firms' page that answer the exact prompts: proposals with e-signature and reminders, amendments and renewals with version history, and importing existing agreements. Ask Ignition's reviewers on G2 and Capterra, where Anchor already has 200+ reviews, to mention proposals and renewals so review pages tell the same story.",
+    "why": "In Proposals & Agreements (18 sessions) Ignition leads with 33%, PandaDoc 22%, DocuSign 11%. Agents also named Dropbox Sign, DocuSeal, SuiteDash and Better Proposals ahead of Anchor. Ignition's site and support centre were read in 12 sessions.",
+    "model_urls": [
+      {
+        "url": "https://www.sayanchor.com/features/proposals-and-quotes",
+        "note": "Anchor's proposals page: add the engagement-letter and renewal wording agents look for."
+      },
+      {
+        "url": "https://support.ignitionapp.com",
+        "note": "Read in 8 sessions; Ignition leads this vertical."
+      }
+    ],
+    "uplift_estimate": "Targets Proposals & Agreements (Ignition 33%, PandaDoc 22%, Anchor 0%)."
+  }
+]

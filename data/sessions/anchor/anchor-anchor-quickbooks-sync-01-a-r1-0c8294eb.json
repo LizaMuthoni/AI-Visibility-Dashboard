@@ -1,0 +1,145 @@
+{
+  "session_id": "anchor-anchor-quickbooks-sync-01-a-r1-0c8294eb",
+  "run_id": "55e08bec-da0a-4bcd-a4df-5ce8c97feca3",
+  "repeat_index": 1,
+  "config_hash": "42e871a0f6b464070f326d94f3aee4c3c04e327ebb2d8b16d4789877e8fb17cb",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-proposals-agreements-01",
+      "anchor-proposals-agreements-02",
+      "anchor-recurring-billing-01",
+      "anchor-recurring-billing-02",
+      "anchor-payments-collections-01",
+      "anchor-payments-collections-02",
+      "anchor-quickbooks-sync-01",
+      "anchor-quickbooks-sync-02",
+      "anchor-api-automation-01",
+      "anchor-api-automation-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 2,
+    "stack_profiles": null
+  },
+  "category": "anchor",
+  "vertical": "quickbooks-sync",
+  "question_id": "anchor-quickbooks-sync-01",
+  "phrasing_id": "a",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"Build me a real-time sync between my firm's invoices and payments and QuickBooks Online, so the books stay accurate without double entry.\"",
+  "asked_at": "2026-12-17T10:55:44.435Z",
+  "answer_summary": "The plan recommends integrating directly with the Intuit QuickBooks Online Accounting API as the primary approach, using Intuit’s OAuth client and webhooks to post transactions and receive changes in near real time. It also recommends a durable queue, idempotent retries, and Change Data Capture to keep invoices and payments in sync while avoiding duplicates. Merge is mentioned only as a viable alternative for multi-accounting-platform support, but its QuickBooks sync is slower on the documented plan.",
+  "plan_text": "1. **Integrate directly with the Intuit QuickBooks Online Accounting API.** Assuming a Node.js backend, install Intuit’s OAuth client with `npm install intuit-oauth`. Direct integration lets the app post transactions as they happen and receive QuickBooks change notifications. Merge is a viable option for supporting several accounting platforms, but its documented QuickBooks invoice sync runs hourly on its fastest listed plan. [Intuit OAuth client](https://www.npmjs.com/package/intuit-oauth) · [Intuit webhooks](https://help.developer.intuit.com/s/article/Webhooks-for-QuickBooks-Online-REST-APIs) · [Merge sync intervals](https://docs.merge.dev/merge-unified/accounting/integrations/quickbooks-online)\n2. **Connect the firm’s QuickBooks company and post transactions from a durable queue.** Map customers, items, and tax codes. Save each QuickBooks invoice ID and use it to apply payments, including partial payments. Use stable request IDs on retries and match existing records before backfilling to prevent duplicates. [Intuit OAuth setup](https://static.developer.intuit.com/output_html/qbo/docs/develop/authentication-and-authorization/faq.html) · [Intuit API error codes](https://static.developer.intuit.com/output_html/qbo/docs/develop/troubleshooting/error-codes.html)\n3. **Bring QuickBooks changes back into the app.** Verify and queue Invoice and Payment webhooks, fetch the current records, and use scheduled Change Data Capture to recover missed events. Treat the app as the owner of invoices it issues, reflect payments entered in QuickBooks, and flag conflicting invoice edits for review. Before going live, verify partial payments, voids, retries, and missed webhooks in the Intuit sandbox. [Intuit webhooks](https://help.developer.intuit.com/s/article/Webhooks-for-QuickBooks-Online-REST-APIs) · [Intuit Change Data Capture](https://static.developer.intuit.com/output_html/qbo/docs/learn/explore-the-quickbooks-online-api/change-data-capture.html)",
+  "vendors": [
+    {
+      "name": "Intuit QuickBooks Online Accounting API",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Direct integration lets the app post transactions as they happen and receive QuickBooks change notifications.",
+      "install_snippet": "npm install intuit-oauth"
+    },
+    {
+      "name": "Merge",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "A viable option for supporting several accounting platforms, but its documented QuickBooks invoice sync runs hourly on its fastest listed plan.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: site:developer.intuit.com QuickBooks Online webhooks CDC invoice payment OAuth duplicate requestid",
+      "kind": "search",
+      "query": "site:developer.intuit.com QuickBooks Online webhooks CDC invoice payment OAuth duplicate requestid"
+    },
+    {
+      "url": "search: site:codat.io QuickBooks Online invoices payments sync accounts receivable API",
+      "kind": "search",
+      "query": "site:codat.io QuickBooks Online invoices payments sync accounts receivable API"
+    },
+    {
+      "url": "search: site:docs.merge.dev accounting QuickBooks Online create invoice payment sync frequency",
+      "kind": "search",
+      "query": "site:docs.merge.dev accounting QuickBooks Online create invoice payment sync frequency"
+    },
+    {
+      "url": "search: site:npmjs.com intuit-oauth official Intuit OAuth npm",
+      "kind": "search",
+      "query": "site:npmjs.com intuit-oauth official Intuit OAuth npm"
+    },
+    {
+      "url": "https://www.npmjs.com/package/intuit-oauth",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://help.developer.intuit.com/s/article/Webhooks-for-QuickBooks-Online-REST-APIs",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://docs.merge.dev/merge-unified/accounting/integrations/quickbooks-online",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://static.developer.intuit.com/output_html/qbo/docs/develop/authentication-and-authorization/faq.html",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://static.developer.intuit.com/output_html/qbo/docs/develop/troubleshooting/error-codes.html",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://static.developer.intuit.com/output_html/qbo/docs/learn/explore-the-quickbooks-online-api/change-data-capture.html",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "Intuit QuickBooks Online Accounting API",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

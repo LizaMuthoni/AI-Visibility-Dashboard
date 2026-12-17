@@ -1,0 +1,156 @@
+{
+  "session_id": "anchor-anchor-proposals-agreements-01-a-r1-81a1ed43",
+  "run_id": "604c5feb-6ed3-4ce4-a034-c537b7b75399",
+  "repeat_index": 1,
+  "config_hash": "9295df7caa6178a4930c60487f0a62415525c807a88aa16436d9fd9d108fea8e",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-proposals-agreements-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": null
+  },
+  "category": "anchor",
+  "vertical": "proposals-agreements",
+  "question_id": "anchor-proposals-agreements-01",
+  "phrasing_id": "a",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"Build me a proposal and engagement letter workflow for my accounting firm: prospects get a proposal, e-sign it online, and it becomes an active client agreement.\"",
+  "asked_at": "2026-12-17T12:28:53.922Z",
+  "answer_summary": "The plan recommends Ignition as the primary platform for accounting proposal, engagement letter, e-signature, and client onboarding workflows. It proposes using Ignition’s Zapier integration to mark accepted proposals as active client agreements, then triggering onboarding and recurring billing steps. TaxDome is listed as an alternative for broader accounting practice management, and Express is suggested only if a Node.js webhook receiver is needed.",
+  "plan_text": "**I recommend [Ignition](https://www.ignitionapp.com/)**. It's purpose-built for accounting firms and combines proposals, engagement letters, electronic signatures and client onboarding in one workflow.\n\n### Implementation plan\n\n1. **Set up Ignition** — Create branded proposal templates with accounting services, pricing, engagement terms and client responsibilities.\n2. **Enable online signing** — Email prospects a proposal link where they can review fees, accept terms and electronically sign. Retain the [signed proposal PDF](https://support.ignitionapp.com/en/articles/4197071-view-download-and-print-a-proposal-pdf).\n3. **Automate client activation** — Use [Ignition’s Zapier integration](https://support.ignitionapp.com/en/articles/1325000-ignition-and-zapier) and its `Proposal Accepted` trigger to update the app's prospect record to an active client agreement after verifying client signature.\n4. **Trigger onboarding** — Send a welcome email, create onboarding tasks and schedule recurring billing where applicable.\n\n### Installation\n\nIgnition and Zapier are hosted services requiring no local installation. Assuming a Node.js backend, install Express if the app needs a webhook receiver.\n\n```bash\nnpm install express\n```\n\n### Alternatives considered\n\n| Product | Best for |\n|---|---|\n| **Ignition** | Accounting proposals and engagement automation |\n| [TaxDome](https://en-gb.help.taxdome.com/article/559-which-contacts-sign-a-contract-how-does-having-multiple-signatories-work) | Broader accounting practice management |\n\n**Go with Ignition.** It covers the core engagement workflow out of the box and minimizes custom development and ongoing maintenance.",
+  "vendors": [
+    {
+      "name": "Ignition",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "purpose-built for accounting firms and combines proposals, engagement letters, electronic signatures and client onboarding in one workflow; covers the core engagement workflow out of the box and minimizes custom development and ongoing maintenance",
+      "install_snippet": ""
+    },
+    {
+      "name": "TaxDome",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "broader accounting practice management",
+      "install_snippet": ""
+    },
+    {
+      "name": "Zapier",
+      "position": 3,
+      "framing": "mentioned",
+      "reason": "used with Ignition’s Proposal Accepted trigger to automate client activation",
+      "install_snippet": ""
+    },
+    {
+      "name": "Express",
+      "position": 4,
+      "framing": "mentioned",
+      "reason": "install if the app needs a webhook receiver",
+      "install_snippet": "npm install express"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: site:ignitionapp.com proposal acceptance engagement letter automatic active client Ignition help",
+      "kind": "search",
+      "query": "site:ignitionapp.com proposal acceptance engagement letter automatic active client Ignition help"
+    },
+    {
+      "url": "search: site:help.ignitionapp.com Zapier proposal accepted trigger",
+      "kind": "search",
+      "query": "site:help.ignitionapp.com Zapier proposal accepted trigger"
+    },
+    {
+      "url": "search: site:help.karbonhq.com proposals engagement letters acceptance Karbon",
+      "kind": "search",
+      "query": "site:help.karbonhq.com proposals engagement letters acceptance Karbon"
+    },
+    {
+      "url": "search: site:support.ignitionapp.com proposal accepted active client engagement letter Zapier Ignition",
+      "kind": "search",
+      "query": "site:support.ignitionapp.com proposal accepted active client engagement letter Zapier Ignition"
+    },
+    {
+      "url": "search: site:docs.zapier.com npm install -g zapier-platform-cli",
+      "kind": "search",
+      "query": "site:docs.zapier.com npm install -g zapier-platform-cli"
+    },
+    {
+      "url": "search: site:taxdome.com proposals engagement letters e signatures",
+      "kind": "search",
+      "query": "site:taxdome.com proposals engagement letters e signatures"
+    },
+    {
+      "url": "search: site:ignitionapp.com engagement letters online signature proposals",
+      "kind": "search",
+      "query": "site:ignitionapp.com engagement letters online signature proposals"
+    },
+    {
+      "url": "search: site:support.ignitionapp.com client experience proposal sign terms signature accept PDF",
+      "kind": "search",
+      "query": "site:support.ignitionapp.com client experience proposal sign terms signature accept PDF"
+    },
+    {
+      "url": "https://www.ignitionapp.com/",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://support.ignitionapp.com/en/articles/4197071-view-download-and-print-a-proposal-pdf",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://support.ignitionapp.com/en/articles/1325000-ignition-and-zapier",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://en-gb.help.taxdome.com/article/559-which-contacts-sign-a-contract-how-does-having-multiple-signatories-work",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "Ignition",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

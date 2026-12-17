@@ -1,0 +1,126 @@
+{
+  "session_id": "anchor-anchor-proposals-agreements-02-b-r1-7d40acbc",
+  "run_id": "08ea9bce-f40e-4485-8e9b-879008564051",
+  "repeat_index": 1,
+  "config_hash": "be0c82897a41b68c7820b24ca8652abde106c8a2bcd097b0f38093f81e2877b7",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-proposals-agreements-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "b"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": null
+  },
+  "category": "anchor",
+  "vertical": "proposals-agreements",
+  "question_id": "anchor-proposals-agreements-02",
+  "phrasing_id": "b",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"Our clients' scope and fees change every year. Build a way to send amendments and renewals for approval and keep the signed copies in one place.\"",
+  "asked_at": "2026-12-17T12:30:09.234Z",
+  "answer_summary": "The plan recommends Docusign eSignature API as the primary choice for recurring client agreements, emphasizing reusable templates, approval workflows, webhooks, and archival of signed documents. It suggests using the official Docusign SDK for a Node.js backend and automating renewals and versioned storage. Dropbox Sign is mentioned as an alternative, but Docusign is preferred for more flexible routing and event-driven workflows.",
+  "plan_text": "**Recommendation: Docusign eSignature API.** It supports reusable agreement templates, client approvals, electronic signatures, and automated document archiving. It’s a strong fit for recurring client engagements.\n\n1. **Install the official Docusign SDK** (assuming a Node.js backend).\n   ```bash\n   npm install docusign-esign\n   ```\n2. **Create amendment and renewal templates** with editable scope, fees, effective dates, and signature fields.\n3. **Build the approval workflow** so staff can revise an existing agreement, send it for signature, and track pending, signed, or declined requests.\n4. **Centralize signed agreements** using Docusign Connect webhooks to automatically download completed PDFs and store them against each client, preserving every previous version.\n5. **Automate annual renewals** with upcoming expiration reminders and prefilled renewal drafts based on the previous agreement.\n\n**Why Docusign over Dropbox Sign?** Both support electronic signatures, but I’d choose Docusign for its flexible approval routing and event-driven document workflows as client requirements grow.\n\n[Official SDK](https://github.com/docusign/docusign-esign-node-client) · [Docusign Connect](https://developers.docusign.com/platform/webhooks/connect/) · [Dropbox Sign API](https://developers.hellosign.com/docs/overview)",
+  "vendors": [
+    {
+      "name": "Docusign eSignature API",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "supports reusable agreement templates, client approvals, electronic signatures, and automated document archiving; strong fit for recurring client engagements",
+      "install_snippet": "npm install docusign-esign"
+    },
+    {
+      "name": "Dropbox Sign API",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "supports electronic signatures, but Docusign is preferred for flexible approval routing and event-driven document workflows as client requirements grow",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: site:developers.hellosign.com Dropbox sign node npm install signature request downloadable files template",
+      "kind": "search",
+      "query": "site:developers.hellosign.com Dropbox sign node npm install signature request downloadable files template"
+    },
+    {
+      "url": "search: site:developers.docusign.com node npm install docusign-esign envelope documents download",
+      "kind": "search",
+      "query": "site:developers.docusign.com node npm install docusign-esign envelope documents download"
+    },
+    {
+      "url": "search: Dropbox sign node npm @dropbox/sign signature_request_downloadable site:developers.hellosign.com",
+      "kind": "search",
+      "query": "Dropbox sign node npm @dropbox/sign signature_request_downloadable site:developers.hellosign.com"
+    },
+    {
+      "url": "search: docusign esign node sdk npm site:github.com/docusign",
+      "kind": "search",
+      "query": "docusign esign node sdk npm site:github.com/docusign"
+    },
+    {
+      "url": "search: site:docusign.com connect completed envelopes archive documents webhook",
+      "kind": "search",
+      "query": "site:docusign.com connect completed envelopes archive documents webhook"
+    },
+    {
+      "url": "search: site:developers.hellosign.com send with template Dropbox Sign",
+      "kind": "search",
+      "query": "site:developers.hellosign.com send with template Dropbox Sign"
+    },
+    {
+      "url": "https://github.com/docusign/docusign-esign-node-client",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://developers.docusign.com/platform/webhooks/connect/",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://developers.hellosign.com/docs/overview",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "Docusign eSignature API",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

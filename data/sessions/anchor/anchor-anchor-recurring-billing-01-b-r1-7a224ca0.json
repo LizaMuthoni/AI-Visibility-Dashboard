@@ -1,0 +1,84 @@
+{
+  "session_id": "anchor-anchor-recurring-billing-01-b-r1-7a224ca0",
+  "run_id": "c295f332-bacd-4298-b00b-eb25ce95ab7f",
+  "repeat_index": 1,
+  "config_hash": "68cdbd18fcd4296af614c6a25c7ca4e0bbfeb6dd79ae94f262e53d745fe39275",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-recurring-billing-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "b"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": null
+  },
+  "category": "anchor",
+  "vertical": "recurring-billing",
+  "question_id": "anchor-recurring-billing-01",
+  "phrasing_id": "b",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview + gemini-3.8-flash",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"I do the books for 80 clients and invoice each of them by hand every month. Set up billing that issues the right invoice automatically from each client's agreement.\"",
+  "asked_at": "2026-12-17T12:36:05.804Z",
+  "answer_summary": "The plan recommends Stripe Billing as the best fit for automating recurring invoicing and subscription management for 80 clients. It suggests using Stripe's Subscriptions and Invoicing APIs to model client agreements, create customers, and generate monthly invoices automatically. The implementation also includes listening for payment webhooks to reconcile receipts.",
+  "plan_text": "### Recommendation: **Stripe Billing**\n\nI recommend using **Stripe Billing**. It is the industry standard for developer-first recurring billing and subscription management. With 80 clients, manually issuing invoices is prone to error and a waste of time. Stripe's `Subscriptions` and `Invoicing` APIs allow you to map each client's specific agreement terms directly into scheduled, automated monthly invoices.\n\n---\n\n### Implementation Plan\n\n1. **Install the Stripe SDK**\n   Install the official Stripe library in your Node/JavaScript project:\n   ```bash\n   npm install stripe\n   ```\n\n2. **Model Agreements as Prices & Products**\n   Define `Products` and `Prices` in Stripe that match your service offerings and fee structures outlined in your client agreements (e.g., standard retainer tiers or custom pricing).\n\n3. **Migrate Clients into Customers**\n   Write a one-time script using `stripe.customers.create()` to import your 80 clients with their billing emails, payment preferences, and metadata.\n\n4. **Automate Invoicing via Subscriptions**\n   Create a recurring `Subscription` for each client using `stripe.subscriptions.create()`. Configure `collection_method: 'send_invoice'` and `days_until_due` (e.g., net 30). Stripe will automatically generate and email the correct invoice to each client every month based on their agreement terms.\n\n5. **Listen for Payment Events (Optional Webhook)**\n   Set up a webhook endpoint listening for `invoice.paid` events to automatically reconcile received payments back into your bookkeeping system.",
+  "vendors": [
+    {
+      "name": "Stripe Billing",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "It is the industry standard for developer-first recurring billing and subscription management, and its Subscriptions and Invoicing APIs can automate monthly invoices based on client agreement terms.",
+      "install_snippet": "npm install stripe"
+    },
+    {
+      "name": "Stripe",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "The official Stripe library is used to implement the billing workflow, including customers, products, prices, subscriptions, and webhooks.",
+      "install_snippet": "npm install stripe"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: best automated billing API developer integrate recurring invoicing client agreements software",
+      "kind": "search",
+      "query": "best automated billing API developer integrate recurring invoicing client agreements software"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "Stripe Billing",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

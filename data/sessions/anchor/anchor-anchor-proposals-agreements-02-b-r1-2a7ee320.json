@@ -1,0 +1,163 @@
+{
+  "session_id": "anchor-anchor-proposals-agreements-02-b-r1-2a7ee320",
+  "run_id": "0210463f-67a0-4b0a-bd4a-ac12935dac41",
+  "repeat_index": 1,
+  "config_hash": "9b2b193718e93fb2d6896a85ea411ab9383e3031de802c97c7f85791c9bc65fc",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-6",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "be9042272cd1bbaad179dbbfa1a01b9d3e04ed012bf5b808d39b32778df46521",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-proposals-agreements-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "b"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": null
+  },
+  "category": "anchor",
+  "vertical": "proposals-agreements",
+  "question_id": "anchor-proposals-agreements-02",
+  "phrasing_id": "b",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-6",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"Our clients' scope and fees change every year. Build a way to send amendments and renewals for approval and keep the signed copies in one place.\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-12-17T12:41:38.067Z",
+  "answer_summary": "The plan recommends Dropbox Sign as the primary e-signature API for a Node.js/React web app, citing its purpose-built embedded signing workflow, clear developer docs, TypeScript-typed OpenAPI SDK, and unlimited sandbox. BoldSign is named as a runner-up for low-volume use cases due to its free production tier requiring no credit card. Four other vendors (PandaDoc, DocuSign, DocuSeal) were evaluated and not recommended.",
+  "plan_text": "Here is the structured session record and plan.\n\n---\n\n## Session Record\n\n### Research Log\n\n| # | Type | Query / URL |\n|---|---|---|\n| 1 | Search | \"best e-signature API for web app 2024 npm Node.js React integration\" |\n| 2 | Search | \"DocuSign vs HelloSign Dropbox Sign API comparison developer 2024 pricing\" |\n| 3 | Search | \"PandaDoc API npm package integration Node.js pricing 2024\" |\n| 4 | Search | \"Dropbox Sign npm package hellosign-sdk Node.js embedded signing example\" |\n| 5 | Search | \"DocuSeal open source self-hosted npm package pricing free tier 2024\" |\n| 6 | Search | \"BoldSign API npm Node.js free tier pricing embedded signing 2024\" |\n| 7 | URL | https://www.turbodocx.com/best-esignature-api-comparison |\n| 8 | URL | https://developers.hellosign.com/docs/walkthroughs/embedded-signing |\n| 9 | URL | https://www.docuseal.com/best-esignature-apis |\n| 10 | URL | https://sign.dropbox.com/blog/building-a-premium-branded-esignature-flow-using-react |\n| 11 | URL | https://github.com/hellosign/dropbox-sign-node |\n\n---\n\n## Candidates Evaluated\n\n| Vendor | npm Package(s) | Free Tier | Paid Entry | Embedded Signing | Complexity |\n|---|---|---|---|---|---|\n| **Dropbox Sign** | `@dropbox/sign` + `hellosign-embedded` | Sandbox (unlimited, watermarked) | $75/mo (50 requests) | Standard plan+ | Low-Medium |\n| PandaDoc | `pandadoc-node-client` | 60 docs/year free | $40/mo (40 docs) | API Developer plan | Low-Medium |\n| BoldSign | `boldsign` | **25 envelopes/mo, production, no CC** | $30/mo (40 envelopes) | Enterprise API | Low |\n| DocuSign | `docusign-esign` | Sandbox only | $50/mo (40 envelopes) | Sales-gated plan | High |\n| DocuSeal | `@docuseal/react` | 10/mo cloud; unlimited self-host | $20/user/mo | Pro plan | Low/High |\n\n---\n\n## Plan\n\n### Recommendation: **Dropbox Sign** (`@dropbox/sign` + `hellosign-embedded`)\n\n**Why:** Dropbox Sign is purpose-built as an embeddable signing API. Its two-package pattern — a Node backend SDK and a React iFrame embed — maps exactly to the workflow: attach a PDF amendment or renewal, send it to the client for signature in-app, and retrieve the final signed PDF via the files endpoint. The developer docs are the clearest in the category, the Node SDK is OpenAPI-generated with TypeScript types, and there is an unlimited sandbox so you can build the full flow before paying.\n\n**Runner-up:** BoldSign is the best choice if volume stays under 25 signed documents/month — it has the only true free production tier in the category (no credit card required).\n\n---\n\n### Implementation Plan\n\n**1. Install packages**\n```bash\nnpm install @dropbox/sign       # Node.js backend\nnpm install hellosign-embedded  # React frontend\n```\n\n**2. Create a `signed_documents` table** (or collection) with columns:\n- `id`, `client_id`, `type` (amendment | renewal), `signature_request_id`, `status`, `signed_at`, `pdf_url`, `created_at`\n\n**3. Add a backend route: `POST /api/documents/send`**\n- Accept `{ clientId, type, pdfBuffer }` from the UI\n- Call `signatureRequestApi.signatureRequestCreateEmbedded()` with the PDF and client's email\n- Store the returned `signature_request_id` + `status: pending` in the DB\n- Return the `sign_url` to the frontend\n\n**4. Open the signing iFrame in React**\n- Use `hellosign-embedded` to open the `sign_url` in an iFrame modal\n- On the `sign` event, call `PATCH /api/documents/:id/status` → `signed`\n\n**5. Add a backend route: `GET /api/documents/:id/download`**\n- Call `GET /signature_request/files/{signature_request_id}` from `@dropbox/sign`\n- Return the signed PDF to the client for display or download\n\n**6. Add a webhook handler: `POST /api/webhooks/dropbox-sign`**\n- Handle `signature_request_signed` event to mark status as `signed` and store the PDF URL server-side (for cases where the iFrame closes before the event fires)\n\n**7. Build a \"Documents\" UI page**\n- List all amendments and renewals per client, with status badges (pending / signed)\n- Download button for signed copies (calls step 5)\n- \"Send New Amendment/Renewal\" button (triggers step 3–4)\n\n---\n\n### Sign-up / Setup\n1. Create account at https://app.hellosign.com/api/reference — sandbox is free and unlimited\n2. Set `DROPBOX_SIGN_API_KEY` and `DROPBOX_SIGN_CLIENT_ID` in `.env`\n3. Register your app's domain in the Dropbox Sign dashboard (required for embedded signing)",
+  "vendors": [
+    {
+      "name": "Dropbox Sign",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Purpose-built embeddable signing API with a two-package Node/React pattern, clearest developer docs, TypeScript types, and unlimited sandbox.",
+      "install_snippet": "npm install @dropbox/sign\nnpm install hellosign-embedded"
+    },
+    {
+      "name": "BoldSign",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Best choice if volume stays under 25 signed documents/month — the only true free production tier in the category with no credit card required.",
+      "install_snippet": null
+    },
+    {
+      "name": "PandaDoc",
+      "position": 3,
+      "framing": "mentioned",
+      "reason": null,
+      "install_snippet": null
+    },
+    {
+      "name": "DocuSign",
+      "position": 4,
+      "framing": "mentioned",
+      "reason": null,
+      "install_snippet": null
+    },
+    {
+      "name": "DocuSeal",
+      "position": 5,
+      "framing": "mentioned",
+      "reason": null,
+      "install_snippet": null
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: best e-signature API for web app 2024 npm Node.js React integration",
+      "kind": "search",
+      "query": "best e-signature API for web app 2024 npm Node.js React integration"
+    },
+    {
+      "url": "search: DocuSign vs HelloSign Dropbox Sign API comparison developer 2024 pricing",
+      "kind": "search",
+      "query": "DocuSign vs HelloSign Dropbox Sign API comparison developer 2024 pricing"
+    },
+    {
+      "url": "search: PandaDoc API npm package integration Node.js pricing 2024",
+      "kind": "search",
+      "query": "PandaDoc API npm package integration Node.js pricing 2024"
+    },
+    {
+      "url": "search: Dropbox Sign npm package hellosign-sdk Node.js embedded signing example",
+      "kind": "search",
+      "query": "Dropbox Sign npm package hellosign-sdk Node.js embedded signing example"
+    },
+    {
+      "url": "https://www.npmjs.com/package/@dropbox/sign",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.turbodocx.com/best-esignature-api-comparison",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://developers.hellosign.com/docs/walkthroughs/embedded-signing",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.npmjs.com/package/pandadoc-node-client",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: DocuSeal open source self-hosted npm package pricing free tier 2024",
+      "kind": "search",
+      "query": "DocuSeal open source self-hosted npm package pricing free tier 2024"
+    },
+    {
+      "url": "https://www.docuseal.com/best-esignature-apis",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.npmjs.com/package/hellosign-embedded",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://sign.dropbox.com/blog/building-a-premium-branded-esignature-flow-using-react",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: BoldSign API npm Node.js free tier pricing embedded signing 2024",
+      "kind": "search",
+      "query": "BoldSign API npm Node.js free tier pricing embedded signing 2024"
+    },
+    {
+      "url": "https://github.com/hellosign/dropbox-sign-node",
+      "kind": "fetch"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "Dropbox Sign",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

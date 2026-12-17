@@ -1,0 +1,89 @@
+{
+  "session_id": "anchor-anchor-recurring-billing-01-a-r1-32e57696",
+  "run_id": "1aa6f540-7bef-48d2-9b08-19e372f5435d",
+  "repeat_index": 1,
+  "config_hash": "2577931ed8ed74ec68d8fa5fc03c0a64b7c1465cff4e153b1fa33da2ba13a59b",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-recurring-billing-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": null
+  },
+  "category": "anchor",
+  "vertical": "recurring-billing",
+  "question_id": "anchor-recurring-billing-01",
+  "phrasing_id": "a",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview + gemini-3.8-flash",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Build me automated recurring billing for my accounting firm: fixed monthly fees, hourly work and one-time projects, all invoiced from one client agreement.\"",
+  "asked_at": "2026-12-17T12:35:01.359Z",
+  "answer_summary": "The plan recommends Stripe Billing as the primary solution for implementing automated recurring billing in a custom Node.js application. It emphasizes Stripe’s flexibility for combining fixed monthly subscriptions, metered hourly usage, and one-off project charges into a single consolidated invoice and payment flow. The only install step given is the official Stripe Node.js library.",
+  "plan_text": "### Automated Recurring Billing Implementation Plan\n\n**Recommendation:** **Stripe Billing** (via the Node.js SDK)  \n**Why:** Because you are building a custom solution into your application, Stripe Billing provides the most reliable and flexible primitives for blending multiple pricing models into a single invoice. It natively supports recurring monthly subscriptions, metered usage (for hourly work), and pending invoice items (for one-off projects), allowing you to consolidate all three billing types under a single client agreement and payment method.\n\n---\n\n### Implementation Plan\n\n1. **Install the Integration Library**  \n   Install the official Stripe library:\n   ```bash\n   npm install stripe\n   ```\n\n2. **Configure Billing Products**  \n   Set up your billing catalog with the necessary pricing types:\n   * **Fixed monthly fees:** Create a recurring monthly subscription product (flat fee).\n   * **Hourly work:** Create a metered subscription product configured for sum-of-usage billing per month.\n   * **One-time projects:** Define standard products for one-off deliverables.\n\n3. **Establish the Unified Client Agreement**  \n   Create a single Stripe `Customer` representing the client when their agreement is signed, securely storing their default payment method (ACH Direct Debit or Credit Card).\n\n4. **Automate Invoice Consolidation**  \n   * **Subscribe:** Attach the customer to a single subscription containing both the fixed fee and the metered hourly plan items.\n   * **Track Hours:** Push recorded hourly units via the Stripe `UsageRecord` API throughout the billing cycle.\n   * **Append One-Time Work:** Add project fees to the customer’s upcoming invoice using the `InvoiceItem` API. When the monthly subscription renews, all items are consolidated into one unified invoice and charged automatically.",
+  "vendors": [
+    {
+      "name": "Stripe Billing",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "provides the most reliable and flexible primitives for blending multiple pricing models into a single invoice, with native support for recurring subscriptions, metered usage, and pending invoice items",
+      "install_snippet": "npm install stripe"
+    },
+    {
+      "name": "Stripe",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "the official Stripe library is used to integrate the billing solution via the Node.js SDK",
+      "install_snippet": "npm install stripe"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: automated recurring billing accounting firm fixed monthly hourly one-time single client agreement software",
+      "kind": "search",
+      "query": "automated recurring billing accounting firm fixed monthly hourly one-time single client agreement software"
+    },
+    {
+      "url": "search: accounting firm billing software fixed fees hourly one-time projects single agreement",
+      "kind": "search",
+      "query": "accounting firm billing software fixed fees hourly one-time projects single agreement"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "Stripe Billing",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

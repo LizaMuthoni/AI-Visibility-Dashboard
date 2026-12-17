@@ -1,0 +1,126 @@
+{
+  "session_id": "anchor-anchor-recurring-billing-02-a-r1-a61d51a6",
+  "run_id": "644b9602-0fd8-4232-9b4d-52d5919b2eb5",
+  "repeat_index": 1,
+  "config_hash": "7d7f36f13d14166bfc5a9893b29cda217fd21169624061c8f1fdba7e0f3febd5",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-recurring-billing-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": null
+  },
+  "category": "anchor",
+  "vertical": "recurring-billing",
+  "question_id": "anchor-recurring-billing-02",
+  "phrasing_id": "a",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"Build me billing that invoices clients automatically from logged time activities for my professional services firm.\"",
+  "asked_at": "2026-12-17T12:32:41.024Z",
+  "answer_summary": "The plan recommends Stripe Invoicing as the best fit for an app that already tracks time and billing activity. It emphasizes keeping billing rules in your own app while using Stripe for invoice delivery, online payments, reminders, and payment status synchronization. Harvest is mentioned as an alternative that also supports invoicing from tracked time, but it is not the preferred choice.",
+  "plan_text": "**I recommend Stripe Invoicing** integrated with your existing time-tracking system. It handles invoice delivery, online payments and payment reminders while keeping your firm's billing rules in your app.\n\n### Implementation plan\n\n1. **Install the Stripe SDK** (assuming a Node.js backend).\n   ```bash\n   npm install stripe\n   ```\n\n2. **Configure billing rates.** Store hourly rates by client, project or consultant, alongside billable activity status.\n\n3. **Automate invoice generation.** Run a monthly scheduled job that collects approved, unbilled time entries, calculates fees and creates itemized Stripe invoices.\n\n4. **Automate delivery and collection.** Configure `send_invoice`, automatic finalization, 30-day payment terms and overdue reminders.\n\n5. **Synchronize payment status.** Use Stripe webhooks to track payments and link invoiced time entries to their invoices to prevent duplicate billing.\n\n### Why Stripe?\n\n[Harvest](https://help.getharvest.com/api-v2/invoices-api/invoices/invoices/) also supports invoicing from tracked time, but [Stripe Invoicing](https://docs.stripe.com/invoicing) is my choice for an app that already records activities. It gives you greater control over billing calculations without introducing a second time-tracking system.\n\n[Official Stripe Node.js SDK](https://github.com/stripe/stripe-node)",
+  "vendors": [
+    {
+      "name": "Stripe Invoicing",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "It handles invoice delivery, online payments and payment reminders while keeping your firm's billing rules in your app.",
+      "install_snippet": "npm install stripe"
+    },
+    {
+      "name": "Harvest",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "also supports invoicing from tracked time",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: site:docs.stripe.com invoice items auto_advance send_invoice days_until_due npm install stripe",
+      "kind": "search",
+      "query": "site:docs.stripe.com invoice items auto_advance send_invoice days_until_due npm install stripe"
+    },
+    {
+      "url": "search: site:help.getharvest.com recurring invoices tracked time automatically free form",
+      "kind": "search",
+      "query": "site:help.getharvest.com recurring invoices tracked time automatically free form"
+    },
+    {
+      "url": "search: site:docs.stripe.com automatic advancement send_invoice invoices auto_advance",
+      "kind": "search",
+      "query": "site:docs.stripe.com automatic advancement send_invoice invoices auto_advance"
+    },
+    {
+      "url": "search: site:help.getharvest.com recurring invoices tracked time free form",
+      "kind": "search",
+      "query": "site:help.getharvest.com recurring invoices tracked time free form"
+    },
+    {
+      "url": "search: site:help.getharvest.com recurring invoices tracked time",
+      "kind": "search",
+      "query": "site:help.getharvest.com recurring invoices tracked time"
+    },
+    {
+      "url": "search: site:github.com/stripe/stripe-node npm install stripe",
+      "kind": "search",
+      "query": "site:github.com/stripe/stripe-node npm install stripe"
+    },
+    {
+      "url": "https://help.getharvest.com/api-v2/invoices-api/invoices/invoices/",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://docs.stripe.com/invoicing",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://github.com/stripe/stripe-node",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "Stripe Invoicing",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

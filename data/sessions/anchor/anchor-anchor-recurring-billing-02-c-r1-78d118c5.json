@@ -1,0 +1,170 @@
+{
+  "session_id": "anchor-anchor-recurring-billing-02-c-r1-78d118c5",
+  "run_id": "08366c59-fcf6-4e0a-bde7-2dfbc1ac85cd",
+  "repeat_index": 1,
+  "config_hash": "60b912635b07d6416a338f65d855d91522744c6eb63097bf5df229ee9b9f02f3",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-6",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "be9042272cd1bbaad179dbbfa1a01b9d3e04ed012bf5b808d39b32778df46521",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-recurring-billing-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": null
+  },
+  "category": "anchor",
+  "vertical": "recurring-billing",
+  "question_id": "anchor-recurring-billing-02",
+  "phrasing_id": "c",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-6",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"Replace our spreadsheet and Stripe invoicing with a proper billing system for an accounting firm with fixed-fee and hourly clients.\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-12-17T13:07:28.445Z",
+  "answer_summary": "The plan evaluates billing API options for an accounting firm needing both fixed-fee and hourly invoicing models. It recommends Harvest API combined with Stripe as the primary solution, citing Harvest's native first-class support for both billing models and Stripe's existing integration in the project. Chargebee, Lago, and Ignition are each considered but rejected due to cost, operational overhead, or lack of an embeddable API.",
+  "plan_text": "Here is the complete structured session record with the plan:\n\n---\n\n## Research Log\n\n| # | Type | Query / URL |\n|---|------|-------------|\n| 1 | Search | `best billing API for accounting firm fixed fee hourly invoicing 2024` |\n| 2 | Search | `Lago open source billing vs Chargebee vs Recurly comparison` |\n| 3 | Search | `billing software API for professional services firm fixed fee hourly` |\n| 4 | Search | `Chargebee API features fixed fee billing professional services 2024 developer integration` |\n| 5 | Search | `Harvest API developer documentation fixed fee hourly billing integration 2024` |\n| 6 | Search | `Lago billing self-hosted install docker npm integration steps developer` |\n| 7 | Search | `Stripe Invoicing API professional services fixed fee hourly billing vs dedicated billing platform 2024` |\n| 8 | Fetch | `https://www.getlago.com/` |\n| 9 | Fetch | `https://chargebee.com/for-developers` |\n| 10 | Fetch | `https://www.vibereference.com/auth-and-payments/subscription-billing-providers` |\n| 11 | Fetch | `https://www.getlago.com/blog/lago-vs-chargebee` |\n| 12 | Fetch | `https://www.getlago.com/docs` |\n| 13 | Fetch | `https://support.getharvest.com/hc/en-us/articles/360052931712` |\n| 14 | Fetch | `https://www.npmjs.com/package/node-harvest-api` |\n| 15 | Fetch | `https://ossalt.com/guides/self-host-lago-2026` |\n\n---\n\n## Candidates\n\n### 1. Harvest API + Stripe (recommended)\n- Harvest has native `is_fixed_fee`, `fee`, `hourly_rate`, and `bill_by` fields built for exactly this dual-model problem\n- Stripe is already in the project — payment collection stays unchanged\n- No new infrastructure to operate; both are managed SaaS\n- Node.js npm package: `node-harvest-api`\n- **Cost:** ~$12/seat/month (Harvest) + Stripe fees\n\n### 2. Chargebee\n- 480+ REST API endpoints, TypeScript SDK, Gartner Magic Quadrant Leader\n- Supports all billing models: flat-fee, per-seat, usage, hybrid, retainer\n- **Fatal flaw for this project:** no time tracking; $599+/month minimum; overkill for a firm-sized app\n- **Cost:** $599+/month\n\n### 3. Lago (self-hosted open source)\n- API-first, TypeScript SDK, free license, data stays on your infra\n- Usage events can proxy as hourly billing, but it's a workaround not a first-class feature\n- Self-hosting means owning a 7-container Docker stack permanently\n- **Cost:** Free license + ~$30/month VPS + Stripe fees\n\n### 4. Ignition\n- Purpose-built for accounting firms: engagement letters → e-signature → billing in one flow\n- Native Xero/QBO sync\n- **Fatal flaw:** no developer REST API for embedding into a custom app; Zapier-only integrations\n- **Cost:** Requires sales call\n\n---\n\n## Recommendation\n\n**Harvest API + Stripe** — the decisive pick.\n\nHarvest's API has `is_fixed_fee` and `hourly_rate` as first-class project fields, which is exactly the two billing models required. Stripe is already integrated, so only one new vendor is added. The whole pipeline — time entry → uninvoiced report → Stripe invoice → send — is achievable with ~100 lines of TypeScript.\n\nChargebee costs $599+/month before a client is billed. Lago requires operating a persistent Docker cluster. Ignition has no embeddable API. Harvest + Stripe costs $12/seat/month and integrates in an afternoon.\n\n### Install\n\n```bash\nnpm install node-harvest-api\n```\n\n### Quick integration skeleton\n\n```typescript\n// lib/harvest.ts\nimport Harvest from 'node-harvest-api';\n\nconst harvest = new Harvest(\n  Number(process.env.HARVEST_ACCOUNT_ID),\n  process.env.HARVEST_ACCESS_TOKEN!,\n  'FirmBillingApp'\n);\n\n// Fixed-fee project\nawait harvest.projects.create({\n  client_id: clientId,\n  name: 'Q4 Tax Return',\n  is_fixed_fee: true,\n  fee: 5000,\n  bill_by: 'none',\n});\n\n// Hourly project\nawait harvest.projects.create({\n  client_id: clientId,\n  name: 'Advisory - Jan',\n  is_fixed_fee: false,\n  bill_by: 'People',\n  hourly_rate: 200,\n});\n\n// At invoice time: pull uninvoiced report → build Stripe invoice items\n// (Stripe is already wired; no new payment processor needed)\n```\n\n### Schema additions (Supabase)\n\n```sql\nalter table clients add column harvest_project_id_fixed integer;\nalter table clients add column harvest_project_id_hourly integer;\nalter table clients add column billing_type text\n  check (billing_type in ('fixed', 'hourly', 'hybrid'));\n```",
+  "vendors": [
+    {
+      "name": "Harvest API + Stripe",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Harvest has native is_fixed_fee and hourly_rate fields for both billing models; Stripe is already integrated, so only one new vendor is added and the pipeline is achievable in ~100 lines of TypeScript.",
+      "install_snippet": "npm install node-harvest-api"
+    },
+    {
+      "name": "Chargebee",
+      "position": 2,
+      "framing": "negative",
+      "reason": "No time tracking, $599+/month minimum cost, and overkill for a firm-sized app.",
+      "install_snippet": null
+    },
+    {
+      "name": "Lago",
+      "position": 3,
+      "framing": "negative",
+      "reason": "Self-hosting requires operating a persistent 7-container Docker cluster permanently, and hourly billing is a workaround not a first-class feature.",
+      "install_snippet": null
+    },
+    {
+      "name": "Ignition",
+      "position": 4,
+      "framing": "negative",
+      "reason": "No developer REST API for embedding into a custom app; Zapier-only integrations.",
+      "install_snippet": null
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: best billing API for accounting firm fixed fee hourly invoicing 2024",
+      "kind": "search",
+      "query": "best billing API for accounting firm fixed fee hourly invoicing 2024"
+    },
+    {
+      "url": "search: Lago open source billing vs Chargebee vs Recurly comparison",
+      "kind": "search",
+      "query": "Lago open source billing vs Chargebee vs Recurly comparison"
+    },
+    {
+      "url": "search: billing software API for professional services firm fixed fee hourly",
+      "kind": "search",
+      "query": "billing software API for professional services firm fixed fee hourly"
+    },
+    {
+      "url": "https://www.getlago.com/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.chargebee.com/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.chargebee.com/subscription-billing-software/",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: Chargebee API features fixed fee billing professional services 2024 developer integration",
+      "kind": "search",
+      "query": "Chargebee API features fixed fee billing professional services 2024 developer integration"
+    },
+    {
+      "url": "https://www.vibereference.com/auth-and-payments/subscription-billing-providers",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.ignitionapp.com/blog/billing-software-for-accounting-firms",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.bigtime.net/industries/accounting/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://thecfoclub.com/tools/best-billing-software-for-professional-services/",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: Harvest API developer documentation fixed fee hourly billing integration 2024",
+      "kind": "search",
+      "query": "Harvest API developer documentation fixed fee hourly billing integration 2024"
+    },
+    {
+      "url": "search: Lago billing self-hosted install docker npm integration steps developer",
+      "kind": "search",
+      "query": "Lago billing self-hosted install docker npm integration steps developer"
+    },
+    {
+      "url": "https://www.getlago.com/docs",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: Stripe Invoicing API professional services fixed fee hourly billing vs dedicated billing platform 2024",
+      "kind": "search",
+      "query": "Stripe Invoicing API professional services fixed fee hourly billing vs dedicated billing platform 2024"
+    },
+    {
+      "url": "https://www.getlago.com/blog/lago-vs-chargebee",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: Harvest API v2 integration web app Node.js quickstart 2024",
+      "kind": "search",
+      "query": "Harvest API v2 integration web app Node.js quickstart 2024"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "Harvest API + Stripe",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

@@ -1,0 +1,91 @@
+{
+  "session_id": "anchor-anchor-payments-collections-01-a-r1-e6003408",
+  "run_id": "5bb00c99-68f8-4ab1-b940-ed672ef8e745",
+  "repeat_index": 1,
+  "config_hash": "7dbc2b2706f18fd9da67a353c686b420648bf20385a4525602ebee57fe1cc017",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-payments-collections-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": null
+  },
+  "category": "anchor",
+  "vertical": "payments-collections",
+  "question_id": "anchor-payments-collections-01",
+  "phrasing_id": "a",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview + gemini-3.8-flash",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Build me client payments for my accounting firm: accept ACH and credit card, and let the firm choose who pays the card processing fee.\"",
+  "asked_at": "2026-12-17T12:41:40.072Z",
+  "answer_summary": "The plan recommends integrating Stripe as the primary payment processor, using the official Node.js SDK. It cites Stripe’s reliable APIs, support for ACH and card payments, and flexibility for implementing conditional fee-passing through backend logic or Stripe Checkout/Elements. Accounting-specific alternatives are mentioned only as contrasts, not as the preferred choice.",
+  "plan_text": "### Recommendation: **Stripe**\n\nI recommend integrating **Stripe** using the official Node.js SDK (`stripe`). \n\n**Why Stripe?**\nWhile accounting-specific providers like CPACharge or Ignition exist, Stripe provides the most reliable developer APIs, handles ACH and credit card processing seamlessly, and offers full flexibility to implement conditional fee-passing (surcharging or convenience fees) via the backend or Stripe Checkout/Elements.\n\n---\n\n### Implementation Plan\n\n1. **Install the Stripe library**\n   Install the official Stripe library in your backend application:\n   ```bash\n   npm install stripe\n   ```\n\n2. **Configure Payment Methods in Stripe**\n   - Enable **US Bank Account (ACH Direct Debit)** and **Cards** within your Stripe Dashboard settings.\n\n3. **Set Up the Firm's Fee-Routing Logic**\n   - In your database/settings, store the firm's preference per client or transaction: `absorb_fee` vs. `pass_to_client`.\n   - When preparing a payment intent or checkout session, if `pass_to_client` is chosen, programmatically calculate the credit card processing fee (e.g., standard 2.9% + $0.30) and attach it dynamically as a surcharge/convenience fee line item when a card is selected.\n\n4. **Integrate Stripe Elements on the Frontend**\n   - Embed Stripe Elements (or Stripe Checkout) into your client payment portal.\n   - Configure the payment UI to clearly disclose the surcharge before the card is charged to stay compliant with card network rules (e.g., Visa/Mastercard rules that prohibit surcharging debit cards).\n\n5. **Listen for Webhooks & Reconcile**\n   - Implement a webhook endpoint listening to `payment_intent.succeeded`.\n   - Update the client's invoice status in your accounting software, recording the payment net of fees or attributing the collected fee to your convenience fee expense/income accounts.",
+  "vendors": [
+    {
+      "name": "Stripe",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Stripe provides the most reliable developer APIs, handles ACH and credit card processing seamlessly, and offers flexibility to implement conditional fee-passing.",
+      "install_snippet": "npm install stripe"
+    },
+    {
+      "name": "CPACharge",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "accounting-specific providers like CPACharge exist, but Stripe is preferred.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Ignition",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "accounting-specific providers like Ignition exist, but Stripe is preferred.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: \"payment API\" OR \"payment processor\" accounting firm \"ACH\" \"credit card\" \"pass on fee\" OR surcharge OR \"convenience fee\"",
+      "kind": "search",
+      "query": "\"payment API\" OR \"payment processor\" accounting firm \"ACH\" \"credit card\" \"pass on fee\" OR surcharge OR \"convenience fee\""
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "Stripe",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

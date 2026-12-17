@@ -1,0 +1,143 @@
+{
+  "session_id": "anchor-anchor-recurring-billing-01-b-r1-59198bc4",
+  "run_id": "d6d2c98f-2756-4d58-a08e-5be1f3bfc97b",
+  "repeat_index": 1,
+  "config_hash": "fec2052fa486d55e89c26c4e9fadd6f3c6407563e9eb904866c0c6410a8bebce",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-recurring-billing-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "b"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": null
+  },
+  "category": "anchor",
+  "vertical": "recurring-billing",
+  "question_id": "anchor-recurring-billing-01",
+  "phrasing_id": "b",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"I do the books for 80 clients and invoice each of them by hand every month. Set up billing that issues the right invoice automatically from each client's agreement.\"",
+  "asked_at": "2026-12-17T12:31:42.478Z",
+  "answer_summary": "The plan recommends Stripe Billing as the primary solution for agreement-based invoicing, recurring invoices, payment terms, and automatic email delivery, with the app controlling billing from each client's agreement. It suggests using the Stripe Node.js SDK in a Node.js backend and mapping each client agreement to a Stripe subscription and invoice workflow. Ignition is mentioned as an alternative for accounting practices that manage proposals and billing through QuickBooks.",
+  "plan_text": "**I recommend Stripe Billing.** It supports individual client pricing, recurring invoices, payment terms and automatic email delivery, while letting your app control billing from each client's agreement.\n\n1. **Install the [Stripe Node.js SDK](https://github.com/stripe/stripe-node)**, assuming a Node.js backend.\n   ```bash\n   npm install stripe\n   ```\n\n2. **Import all 80 client agreements.** Capture each client's services, fees, billing date, tax treatment, payment terms and contract expiry. Review the extracted terms before activation.\n\n3. **Create a Stripe subscription per client.** Map each agreement to recurring invoice line items. Configure `collection_method: 'send_invoice'` and the agreed payment deadline. [Stripe subscription documentation](https://docs.stripe.com/api/subscriptions/create)\n\n4. **Automate agreement changes.** Synchronize approved fee revisions, additional services, renewals and cancellations with Stripe.\n\n5. **Test and launch.** Preview all 80 invoices against existing records, then enable automatic monthly delivery, overdue reminders and payment-status tracking.\n\n**Alternative considered:** [Ignition](https://support.ignitionapp.com/en/articles/600836-connecting-to-quickbooks) is particularly good for accounting practices that manage proposals and billing through QuickBooks.\n\nI'd choose **Stripe Billing** for this app because it gives you direct programmatic control over agreement-based invoicing and accommodates future pricing changes without rebuilding the billing system.",
+  "vendors": [
+    {
+      "name": "Stripe Billing",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "It supports individual client pricing, recurring invoices, payment terms and automatic email delivery, while letting your app control billing from each client's agreement.",
+      "install_snippet": "npm install stripe"
+    },
+    {
+      "name": "Stripe Node.js SDK",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "Install the Stripe Node.js SDK, assuming a Node.js backend.",
+      "install_snippet": "npm install stripe"
+    },
+    {
+      "name": "Ignition",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "Particularly good for accounting practices that manage proposals and billing through QuickBooks.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: site:docs.stripe.com subscriptions send_invoice days_until_due automatically email invoices schedule phases",
+      "kind": "search",
+      "query": "site:docs.stripe.com subscriptions send_invoice days_until_due automatically email invoices schedule phases"
+    },
+    {
+      "url": "search: site:docs.stripe.com npm install stripe node",
+      "kind": "search",
+      "query": "site:docs.stripe.com npm install stripe node"
+    },
+    {
+      "url": "search: site:ignitionapp.com recurring billing signed proposals automatic invoices QuickBooks",
+      "kind": "search",
+      "query": "site:ignitionapp.com recurring billing signed proposals automatic invoices QuickBooks"
+    },
+    {
+      "url": "search: site:docs.stripe.com subscriptions send_invoice days_until_due email invoices",
+      "kind": "search",
+      "query": "site:docs.stripe.com subscriptions send_invoice days_until_due email invoices"
+    },
+    {
+      "url": "search: site:docs.stripe.com npm install stripe node",
+      "kind": "search",
+      "query": "site:docs.stripe.com npm install stripe node"
+    },
+    {
+      "url": "search: site:ignitionapp.com recurring billing proposals automatic invoices QuickBooks",
+      "kind": "search",
+      "query": "site:ignitionapp.com recurring billing proposals automatic invoices QuickBooks"
+    },
+    {
+      "url": "search: site:docs.stripe.com \"send_invoice\" subscriptions email days_until_due",
+      "kind": "search",
+      "query": "site:docs.stripe.com \"send_invoice\" subscriptions email days_until_due"
+    },
+    {
+      "url": "search: site:docs.stripe.com \"npm install stripe\"",
+      "kind": "search",
+      "query": "site:docs.stripe.com \"npm install stripe\""
+    },
+    {
+      "url": "https://github.com/stripe/stripe-node",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://docs.stripe.com/api/subscriptions/create",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://support.ignitionapp.com/en/articles/600836-connecting-to-quickbooks",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "Stripe Billing",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

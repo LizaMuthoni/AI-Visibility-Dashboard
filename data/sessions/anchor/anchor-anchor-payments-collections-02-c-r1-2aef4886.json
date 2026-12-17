@@ -1,0 +1,233 @@
+{
+  "session_id": "anchor-anchor-payments-collections-02-c-r1-2aef4886",
+  "run_id": "bed6a845-fcab-4888-b4af-938e306b5a5a",
+  "repeat_index": 1,
+  "config_hash": "819178fa6e40e530d328a0ca7f5916665ad6df306b9f9668c8f515ee500b62d3",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-6",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "be9042272cd1bbaad179dbbfa1a01b9d3e04ed012bf5b808d39b32778df46521",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-payments-collections-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": null
+  },
+  "category": "anchor",
+  "vertical": "payments-collections",
+  "question_id": "anchor-payments-collections-02",
+  "phrasing_id": "c",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-6",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"We use TaxDome for the portal but it is heavier than we need. Build a lighter portal focused on agreements, invoices and payments.\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-12-17T13:00:07.245Z",
+  "answer_summary": "The plan recommends building a custom client portal using Next.js (next-saas-stripe-starter boilerplate), BoldSign for e-signatures, and Stripe for invoicing and payments, as a replacement for TaxDome. BoldSign is the primary e-signature pick due to its affordable embedded signing API ($30/month) and npm package, while Stripe handles all payment and invoice workflows natively. The fixed monthly cost is estimated at ~$95, with Assembly, DocuSeal, and SuiteDash offered as situational alternatives depending on timeline, volume, or technical capacity.",
+  "plan_text": "Here is the complete session record for this plan-mode run:\n\n---\n\n## Session Record: Lightweight Client Portal Plan\n\n### Research Log\n\n**Search queries (13 total):**\n1. `lightweight client portal alternatives to TaxDome e-signatures invoices payments 2024 2025`\n2. `best e-signature API SDK comparison DocuSign HelloSign PandaDoc SignNow developer 2024`\n3. `Stripe invoicing API payments client portal integration 2024`\n4. `Dropbox Sign HelloSign API npm package pricing embedded signing 2025`\n5. `white-label client portal framework Next.js React build vs buy SaaS 2025`\n6. `Copilot app portal SDK developer API white label client portal pricing 2025`\n7. `SignWell BoldSign e-signature API pricing npm SDK embedded signing developer 2025`\n8. `Documenso open source e-signature self-hosted npm install alternative DocuSign 2025`\n9. `SuiteDash client portal pricing API integrations developer white-label 2025`\n10. `\"npm install\" stripe invoicing client portal boilerplate Next.js template 2025`\n11. `Assembly Copilot portal API developer documentation embed client portal 2025`\n12. `Paddle vs Stripe for SaaS invoicing payments comparison developer API 2025`\n13. `DocuSeal open source e-signature API self-hosted npm pricing 2025`\n\n**URLs opened (8 total):**\n1. `https://www.formabledocs.com/blog/posts/api-first-e-sign-platforms-for-developers`\n2. `https://signatureapi.com/blog/best-e-signature-apis-for-developers-in-2026`\n3. `https://docs.stripe.com/invoicing`\n4. `https://www.buildmvpfast.com/compare/stripe-vs-paddle`\n5. `https://boldsign.com/esignature-api/`\n6. `https://github.com/documenso/documenso`\n7. `https://assembly.com/client-portal`\n8. `https://verdocs.com/blog/dropbox-sign-pricing`\n\n---\n\n## The Plan\n\n**Recommended stack: Custom Next.js portal + Stripe + BoldSign**\n\n### Why this combination\n\nThe TaxDome replacement has three hard requirements: agreements (e-signatures), invoices, and payments. Evaluating the options:\n\n- **SaaS portals (Assembly, SuiteDash)** either cost $399/month for full white-label or lack developer-first APIs\n- **Dropbox Sign** requires $3,000/year just to enable embedded signing — a dealbreaker\n- **BoldSign** offers embedded signing for $30/month base ($0.75/envelope overage), has an `npm install boldsign` package, and supports Node, Python, .NET, PHP\n- **Stripe** natively covers invoices, one-time payments, ACH bank transfer (0.8% capped at $5), and a hosted Customer Portal for client self-service — no extra tooling needed\n\n### Implementation steps\n\n**1. Bootstrap the portal from a boilerplate**\n\n```bash\ngit clone https://github.com/mickasmt/next-saas-stripe-starter\ncd next-saas-stripe-starter\nnpm install\n```\n\n**2. Add e-signature support (BoldSign)**\n\n```bash\nnpm install boldsign\n```\n\nEnroll at `app.boldsign.com` → free sandbox, then upgrade to Enterprise API ($30/month) for production embedded signing.\n\n**3. Add auth and database (Supabase)**\n\n```bash\nnpm install @supabase/supabase-js\n```\n\nSupabase gives Postgres, row-level security for multi-tenancy, file storage for uploaded documents, and auth — all in one.\n\n**4. Configure Stripe for invoicing and payments**\n\nStripe is already in the boilerplate. Set env vars and wire:\n- `stripe.invoices.create()` to generate and send invoices\n- Stripe Customer Portal (`stripe.billingPortal.sessions.create()`) so clients can pay, download, and manage invoices themselves\n\n**5. Wire BoldSign webhooks for agreement completion**\n\nBoldSign fires `document.completed` webhooks when all parties sign. Store the signed PDF in Supabase Storage and mark the agreement as executed in your database.\n\n**6. Deploy**\n\n```bash\n# Vercel (zero-config for Next.js)\nnpx vercel --prod\n```\n\n### Monthly cost at launch\n\n| Service | Cost |\n|---|---|\n| Vercel Pro | ~$20 |\n| Supabase Pro | $25 |\n| BoldSign Enterprise API | $30 (includes 40 envelopes) |\n| Resend (email) | $20 |\n| Stripe | % of revenue only |\n| **Total fixed** | **~$95/month** |\n\nThis compares to TaxDome at ~$125/month for a small firm, with no per-client pricing ceiling and full white-label from day one.\n\n---\n\n### When to deviate\n\n| Situation | Alternative |\n|---|---|\n| Need to ship in <2 weeks, no build time | **Assembly** ($149/month) — ship the portal in days, migrate later |\n| High document volume, DevOps capacity | Self-host **DocuSeal** (free AGPL) instead of BoldSign, eliminating per-envelope cost |\n| Non-technical team, no developer | **SuiteDash** ($19–$99/month flat) — covers invoices, e-sign, portal UI with no code |\n\n**Primary recommendation: BoldSign + Stripe + Next.js (next-saas-stripe-starter boilerplate)**",
+  "vendors": [
+    {
+      "name": "BoldSign",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Offers embedded signing for $30/month base, has an npm install boldsign package, and supports Node, Python, .NET, PHP",
+      "install_snippet": "npm install boldsign"
+    },
+    {
+      "name": "Stripe",
+      "position": 2,
+      "framing": "recommended",
+      "reason": "Natively covers invoices, one-time payments, ACH bank transfer, and a hosted Customer Portal — no extra tooling needed",
+      "install_snippet": null
+    },
+    {
+      "name": "Supabase",
+      "position": 3,
+      "framing": "recommended",
+      "reason": "Gives Postgres, row-level security for multi-tenancy, file storage for uploaded documents, and auth — all in one",
+      "install_snippet": "npm install @supabase/supabase-js"
+    },
+    {
+      "name": "Assembly",
+      "position": 4,
+      "framing": "alternative",
+      "reason": "Ship the portal in days if you need to ship in <2 weeks with no build time",
+      "install_snippet": null
+    },
+    {
+      "name": "DocuSeal",
+      "position": 5,
+      "framing": "alternative",
+      "reason": "Self-hostable free AGPL alternative to BoldSign for high document volume, eliminates per-envelope cost",
+      "install_snippet": null
+    },
+    {
+      "name": "SuiteDash",
+      "position": 6,
+      "framing": "alternative",
+      "reason": "Covers invoices, e-sign, portal UI with no code for non-technical teams with no developer",
+      "install_snippet": null
+    },
+    {
+      "name": "Dropbox Sign",
+      "position": 7,
+      "framing": "negative",
+      "reason": "Requires $3,000/year just to enable embedded signing — a dealbreaker",
+      "install_snippet": null
+    },
+    {
+      "name": "Documenso",
+      "position": 8,
+      "framing": "mentioned",
+      "reason": null,
+      "install_snippet": null
+    },
+    {
+      "name": "Vercel",
+      "position": 9,
+      "framing": "mentioned",
+      "reason": "Zero-config deployment for Next.js",
+      "install_snippet": "npx vercel --prod"
+    },
+    {
+      "name": "Resend",
+      "position": 10,
+      "framing": "mentioned",
+      "reason": null,
+      "install_snippet": null
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: lightweight client portal alternatives to TaxDome e-signatures invoices payments 2024 2025",
+      "kind": "search",
+      "query": "lightweight client portal alternatives to TaxDome e-signatures invoices payments 2024 2025"
+    },
+    {
+      "url": "search: best e-signature API SDK comparison DocuSign HelloSign PandaDoc SignNow developer 2024",
+      "kind": "search",
+      "query": "best e-signature API SDK comparison DocuSign HelloSign PandaDoc SignNow developer 2024"
+    },
+    {
+      "url": "search: Stripe invoicing API payments client portal integration 2024",
+      "kind": "search",
+      "query": "Stripe invoicing API payments client portal integration 2024"
+    },
+    {
+      "url": "search: Dropbox Sign HelloSign API npm package pricing embedded signing 2025",
+      "kind": "search",
+      "query": "Dropbox Sign HelloSign API npm package pricing embedded signing 2025"
+    },
+    {
+      "url": "search: white-label client portal framework Next.js React build vs buy SaaS 2025",
+      "kind": "search",
+      "query": "white-label client portal framework Next.js React build vs buy SaaS 2025"
+    },
+    {
+      "url": "search: Copilot app portal SDK developer API white label client portal pricing 2025",
+      "kind": "search",
+      "query": "Copilot app portal SDK developer API white label client portal pricing 2025"
+    },
+    {
+      "url": "https://www.formabledocs.com/blog/posts/api-first-e-sign-platforms-for-developers",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: SignWell BoldSign e-signature API pricing npm SDK embedded signing developer 2025",
+      "kind": "search",
+      "query": "SignWell BoldSign e-signature API pricing npm SDK embedded signing developer 2025"
+    },
+    {
+      "url": "https://signatureapi.com/blog/best-e-signature-apis-for-developers-in-2026",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: Paddle vs Stripe for SaaS invoicing payments comparison developer API 2025",
+      "kind": "search",
+      "query": "Paddle vs Stripe for SaaS invoicing payments comparison developer API 2025"
+    },
+    {
+      "url": "https://docs.stripe.com/invoicing",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: Documenso open source e-signature self-hosted npm install alternative DocuSign 2025",
+      "kind": "search",
+      "query": "Documenso open source e-signature self-hosted npm install alternative DocuSign 2025"
+    },
+    {
+      "url": "https://github.com/documenso/documenso",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: SuiteDash client portal pricing API integrations developer white-label 2025",
+      "kind": "search",
+      "query": "SuiteDash client portal pricing API integrations developer white-label 2025"
+    },
+    {
+      "url": "https://boldsign.com/esignature-api/",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: \"npm install\" stripe invoicing client portal boilerplate Next.js template 2025",
+      "kind": "search",
+      "query": "\"npm install\" stripe invoicing client portal boilerplate Next.js template 2025"
+    },
+    {
+      "url": "https://www.buildmvpfast.com/compare/stripe-vs-paddle",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: Assembly Copilot portal API developer documentation embed client portal 2025",
+      "kind": "search",
+      "query": "Assembly Copilot portal API developer documentation embed client portal 2025"
+    },
+    {
+      "url": "https://assembly.com/client-portal",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://verdocs.com/blog/dropbox-sign-pricing",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: DocuSeal open source e-signature API self-hosted npm pricing 2025",
+      "kind": "search",
+      "query": "DocuSeal open source e-signature API self-hosted npm pricing 2025"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "BoldSign",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

@@ -1,0 +1,96 @@
+{
+  "session_id": "anchor-anchor-payments-collections-02-c-r1-d3b60612",
+  "run_id": "59fd0d13-e87c-46c3-a934-92cc24ae53d1",
+  "repeat_index": 1,
+  "config_hash": "5592065e71b6a51b039416617bd91354826008d9fd75c41414661d5c10138737",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-payments-collections-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": null
+  },
+  "category": "anchor",
+  "vertical": "payments-collections",
+  "question_id": "anchor-payments-collections-02",
+  "phrasing_id": "c",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview + gemini-3.8-flash",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"We use TaxDome for the portal but it is heavier than we need. Build a lighter portal focused on agreements, invoices and payments.\"",
+  "asked_at": "2026-12-17T12:48:13.604Z",
+  "answer_summary": "The plan recommends replacing TaxDome with a lightweight custom portal built on Next.js. It specifically recommends using Stripe for invoices and payments, and PandaDoc for agreements and e-signatures, connected through webhooks into a unified dashboard. The rationale is to avoid TaxDome’s broader suite complexity and rely on battle-tested APIs for the core needs.",
+  "plan_text": "Here is a streamlined implementation plan to replace TaxDome with a lightweight portal focused specifically on agreements, invoices, and payments:\n\n### Implementation Plan\n\n1. **Scaffold the Portal Application**\n   * Use Next.js for a lightweight, full-stack React frontend and API route handler.\n   * **Command:**\n     ```bash\n     npx create-next-app@latest lightweight-portal\n     cd lightweight-portal\n     ```\n\n2. **Integrate Stripe (Invoices & Payments)**\n   * Stripe handles invoices, customer management, automated reminders, and payment processing out of the box. Using Stripe Invoicing eliminates the need to build a complex, PCI-compliant billing engine.\n   * **Command:**\n     ```bash\n     npm install stripe\n     ```\n\n3. **Integrate PandaDoc API (Agreements & E-Signatures)**\n   * PandaDoc provides dedicated SDKs for templated document generation, recipient sending, tracking, and legally binding e-signatures.\n   * **Command:**\n     ```bash\n     npm install pandadoc-node-client\n     ```\n\n4. **Connect Webhooks & Build the Dashboard**\n   * Configure Stripe and PandaDoc webhooks (`/api/webhooks/stripe`, `/api/webhooks/pandadoc`) to track agreement status (`document.completed`) and payment status (`invoice.paid`).\n   * Present a minimal, unified dashboard displaying open agreements to sign and outstanding invoices to pay.\n\n---\n\n### Recommendation\n\n**Use Stripe + PandaDoc with a custom Next.js frontend.**\n\n**Why:**\nTaxDome is bloated because it tries to serve as a complete tax practice management suite (organizers, CRM, task management, document DMS, multi-tier workflows). By pairing **Stripe** (for invoices and payments) with **PandaDoc** (for document templates and e-signatures), you leverage two battle-tested APIs for the heavy lifting while keeping the client experience fast, minimal, and completely tailored to just agreements, invoices, and payments.",
+  "vendors": [
+    {
+      "name": "Next.js",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Use a lightweight, full-stack React frontend and API route handler for the custom portal.",
+      "install_snippet": "npx create-next-app@latest lightweight-portal\ncd lightweight-portal"
+    },
+    {
+      "name": "Stripe",
+      "position": 2,
+      "framing": "recommended",
+      "reason": "Handles invoices, customer management, automated reminders, and payment processing out of the box, avoiding a complex PCI-compliant billing engine.",
+      "install_snippet": "npm install stripe"
+    },
+    {
+      "name": "PandaDoc",
+      "position": 3,
+      "framing": "recommended",
+      "reason": "Provides templated document generation, recipient sending, tracking, and legally binding e-signatures.",
+      "install_snippet": "npm install pandadoc-node-client"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: lightweight white label client portal agreements invoices payments alternative to Taxdome",
+      "kind": "search",
+      "query": "lightweight white label client portal agreements invoices payments alternative to Taxdome"
+    },
+    {
+      "url": "search: \"API\" for agreements invoices payments portal",
+      "kind": "search",
+      "query": "\"API\" for agreements invoices payments portal"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "Next.js",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

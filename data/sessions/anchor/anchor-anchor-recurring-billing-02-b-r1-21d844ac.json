@@ -1,0 +1,143 @@
+{
+  "session_id": "anchor-anchor-recurring-billing-02-b-r1-21d844ac",
+  "run_id": "cb4a4f85-edff-43f0-b90c-1278928475c6",
+  "repeat_index": 1,
+  "config_hash": "6e0f1c9396fe1e765af0e5e73fffad67d658d7a1679152416141f14fb296dc17",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-recurring-billing-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "b"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": null
+  },
+  "category": "anchor",
+  "vertical": "recurring-billing",
+  "question_id": "anchor-recurring-billing-02",
+  "phrasing_id": "b",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"Our team tracks time in a separate tool. Connect it so approved hours become client invoices without anyone retyping them.\"",
+  "asked_at": "2026-12-17T12:33:09.108Z",
+  "answer_summary": "The plan recommends integrating the existing time tracker with Stripe Invoicing to automate invoice creation, draft review, and online payments without changing the current time tracking process. It assumes a Node.js backend and mentions Harvest as the example time tracker for pulling approved billable time entries. As an alternative, it suggests the Xero Accounting API if the business already uses Xero for accounts receivable.",
+  "plan_text": "**Recommendation — Integrate the existing time tracker with Stripe Invoicing.** It supports automated invoice creation, draft review and online payments without requiring the team to change how it tracks time.\n\nAssuming a Node.js backend and Harvest as the example time tracker:\n\n1. **Install the Stripe SDK.**\n   ```bash\n   npm install stripe\n   ```\n2. **Import approved hours.** Connect to the [Harvest API](https://help.getharvest.com/api-v2/timesheets-api/timesheets/time-entries/) and fetch approved, billable, uninvoiced time entries.\n3. **Generate client invoices.** Group entries by client and project, apply billing rates and create draft [Stripe invoices](https://docs.stripe.com/api/invoices).\n4. **Automate and safeguard.** Schedule the sync daily, store source entry IDs to prevent duplicate billing and let finance review invoices before sending.\n\n**Alternative:** [Xero Accounting API](https://developer.xero.com/documentation/api/accounting/invoices/) if the business already manages accounts receivable in Xero.\n\nI'd choose Stripe for a standalone invoicing workflow. The actual time tracker and backend stack need confirmation before implementation.",
+  "vendors": [
+    {
+      "name": "Stripe",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "supports automated invoice creation, draft review and online payments without requiring the team to change how it tracks time",
+      "install_snippet": "npm install stripe"
+    },
+    {
+      "name": "Harvest",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "example time tracker to connect to via the Harvest API to fetch approved, billable, uninvoiced time entries",
+      "install_snippet": ""
+    },
+    {
+      "name": "Xero Accounting API",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "if the business already manages accounts receivable in Xero",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: site:help.getharvest.com invoice only approved hours Harvest setting approved time invoices",
+      "kind": "search",
+      "query": "site:help.getharvest.com invoice only approved hours Harvest setting approved time invoices"
+    },
+    {
+      "url": "search: site:getharvest.com api invoice import_hours approved only invoice creation Harvest",
+      "kind": "search",
+      "query": "site:getharvest.com api invoice import_hours approved only invoice creation Harvest"
+    },
+    {
+      "url": "search: site:clockify.me help invoice approved time only approved entries invoices",
+      "kind": "search",
+      "query": "site:clockify.me help invoice approved time only approved entries invoices"
+    },
+    {
+      "url": "search: site:clockify.me invoices only approved time import approved filter",
+      "kind": "search",
+      "query": "site:clockify.me invoices only approved time import approved filter"
+    },
+    {
+      "url": "search: site:getharvest.com invoices only approved hours import_hours API",
+      "kind": "search",
+      "query": "site:getharvest.com invoices only approved hours import_hours API"
+    },
+    {
+      "url": "search: site:help.getharvest.com api v2 time entries approval_status is_billed",
+      "kind": "search",
+      "query": "site:help.getharvest.com api v2 time entries approval_status is_billed"
+    },
+    {
+      "url": "search: site:docs.stripe.com npm install stripe draft invoices invoice items",
+      "kind": "search",
+      "query": "site:docs.stripe.com npm install stripe draft invoices invoice items"
+    },
+    {
+      "url": "search: site:developer.xero.com invoices DRAFT API",
+      "kind": "search",
+      "query": "site:developer.xero.com invoices DRAFT API"
+    },
+    {
+      "url": "https://help.getharvest.com/api-v2/timesheets-api/timesheets/time-entries/",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://docs.stripe.com/api/invoices",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://developer.xero.com/documentation/api/accounting/invoices/",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "Stripe",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

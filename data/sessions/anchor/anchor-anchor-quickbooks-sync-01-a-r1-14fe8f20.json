@@ -1,0 +1,89 @@
+{
+  "session_id": "anchor-anchor-quickbooks-sync-01-a-r1-14fe8f20",
+  "run_id": "d9260b6f-72c5-44e4-9768-14167f54e5d2",
+  "repeat_index": 1,
+  "config_hash": "c5247d59d2aea3ec7acdb5bc285d930f8fb6d775c32a74c3c1d543ddbff3db36",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-quickbooks-sync-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": null
+  },
+  "category": "anchor",
+  "vertical": "quickbooks-sync",
+  "question_id": "anchor-quickbooks-sync-01",
+  "phrasing_id": "a",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview + gemini-3.8-flash",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Build me a real-time sync between my firm's invoices and payments and QuickBooks Online, so the books stay accurate without double entry.\"",
+  "asked_at": "2026-12-17T12:50:14.611Z",
+  "answer_summary": "The plan recommends using the Node.js ecosystem for QuickBooks synchronization, centered on Intuit's official OAuth library and a community QuickBooks SDK. It emphasizes `intuit-oauth` for OAuth 2.0 and automatic token refresh, and `node-quickbooks` for interacting with the QBO Accounting API and webhook-driven sync. The implementation plan includes installing both libraries and using them for inbound and outbound real-time synchronization.",
+  "plan_text": "### Recommended Approach\n\nI recommend building the synchronization using the **Node.js** ecosystem with Intuit's official OAuth library (**`intuit-oauth`**) paired with the battle-tested community SDK **`node-quickbooks`**.\n\n**Why:**\n- `intuit-oauth` is maintained directly by Intuit and handles the complexities of OAuth 2.0 and automatic token refreshing.\n- `node-quickbooks` provides the most comprehensive Node.js wrapper for the QBO Accounting API (Invoices, Customers, Payments), simplifying API interactions without requiring manual HTTP request and schema mapping.\n- The Node.js event-driven runtime is ideal for listening to incoming webhooks from QuickBooks and processing real-time asynchronous sync queues.\n\n---\n\n### Implementation Plan\n\n1. **Install Core Libraries**\n   Install the official OAuth client alongside the QuickBooks API wrapper:\n   ```bash\n   npm install intuit-oauth node-quickbooks\n   ```\n\n2. **Configure OAuth 2.0 & Token Refresh**\n   - Implement the Intuit OAuth 2.0 flow using `intuit-oauth` to link the firm's QuickBooks company (`realmId`).\n   - Securely store the access token, refresh token, and token expiration dates in your database.\n   - Configure an automated refresh mechanism so background sync processes continue to run uninterrupted when the short-lived access token expires.\n\n3. **Inbound Real-Time Sync (QuickBooks → App via Webhooks)**\n   - Expose a webhook endpoint in your app to receive event notifications from QuickBooks Online.\n   - In the Intuit Developer Portal, subscribe to the `Invoice` and `Payment` entity lifecycle events (`Create`, `Update`, `Delete`).\n   - When a webhook event arrives, verify the payload signature using your Intuit webhook token, query the latest entity via `node-quickbooks`, and update your local database.\n\n4. **Outbound Real-Time Sync (App → QuickBooks)**\n   - Attach an event listener or background queue job to your app's invoice and payment creation/update logic.\n   - Whenever an invoice is generated or a payment is recorded internally, construct the corresponding QuickBooks payload and use `node-quickbooks.createInvoice` or `node-quickbooks.createPayment` to push the update instantly to QBO.",
+  "vendors": [
+    {
+      "name": "intuit-oauth",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Maintained directly by Intuit and handles OAuth 2.0 and automatic token refreshing.",
+      "install_snippet": "npm install intuit-oauth node-quickbooks"
+    },
+    {
+      "name": "node-quickbooks",
+      "position": 2,
+      "framing": "recommended",
+      "reason": "Provides the most comprehensive Node.js wrapper for the QBO Accounting API, simplifying API interactions without manual HTTP requests and schema mapping.",
+      "install_snippet": "npm install intuit-oauth node-quickbooks"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: QuickBooks Online API real-time sync invoices payments webhooks",
+      "kind": "search",
+      "query": "QuickBooks Online API real-time sync invoices payments webhooks"
+    },
+    {
+      "url": "search: QuickBooks Online Accounting API nodejs python SDK",
+      "kind": "search",
+      "query": "QuickBooks Online Accounting API nodejs python SDK"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "intuit-oauth",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

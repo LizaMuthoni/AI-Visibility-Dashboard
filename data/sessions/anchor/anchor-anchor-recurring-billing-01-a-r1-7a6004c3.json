@@ -1,0 +1,145 @@
+{
+  "session_id": "anchor-anchor-recurring-billing-01-a-r1-7a6004c3",
+  "run_id": "5d2c2a85-046d-4884-8129-4cded43a5b92",
+  "repeat_index": 1,
+  "config_hash": "89fe901b71b96a24afc2dee4281fb177ae731f5bc19b0bcc6b6c1a82afba2ab6",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-6",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "be9042272cd1bbaad179dbbfa1a01b9d3e04ed012bf5b808d39b32778df46521",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-recurring-billing-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": null
+  },
+  "category": "anchor",
+  "vertical": "recurring-billing",
+  "question_id": "anchor-recurring-billing-01",
+  "phrasing_id": "a",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-6",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"Build me automated recurring billing for my accounting firm: fixed monthly fees, hourly work and one-time projects, all invoiced from one client agreement.\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-12-17T12:50:08.215Z",
+  "answer_summary": "The plan recommends Ignition as the primary billing solution for accounting firms, citing its ability to handle mixed billing types (recurring, hourly, one-time) within a single engagement letter and payment authorization flow. Anchor is named as a runner-up for smaller firms sensitive to fixed costs, though it lacks Ignition's depth in hourly billing and integrations. SaaS subscription platforms like Stripe Billing, Chargebee, and Recurly are dismissed as unsuitable for professional-services engagement workflows.",
+  "plan_text": "---\n\n## Session Record\n\n### Search & Fetch Log\n\n| # | Type | Query / URL |\n|---|------|-------------|\n| 1 | Search | `recurring billing software for accounting firms fixed monthly hourly one-time invoicing 2024` |\n| 2 | Search | `stripe billing vs chargebee vs recurly for professional services accounting invoicing` |\n| 3 | Fetch | `https://www.sayanchor.com/post/best-online-invoicing-system` |\n| 4 | Fetch | `https://www.ignitionapp.com/blog/billing-software-for-accounting-firms` (403) |\n| 5 | Search | `Ignition app pricing billing types fixed monthly hourly one-time accounting firms 2024` |\n| 6 | Fetch | `https://financial-cents.com/resources/articles/accounting-billing-software/` |\n| 7 | Fetch | `https://dupple.com/reviews/ignition` |\n| 8 | Search | `Ignition \"engagement letter\" \"automated billing\" \"hourly\" \"fixed fee\" \"one-time\" single proposal accounting firm` |\n| 9 | Fetch | `https://www.sayanchor.com/post/billing-platform-accountants` |\n| 10 | Fetch | `https://www.sayanchor.com/post/professional-services-billing-workflow-guide` |\n\n---\n\n## Plan\n\n### Recommendation: **Ignition**\n\n**Why:** Ignition is purpose-built for accounting firms and is the only product in this space that closes the full loop in one tool: a client signs the engagement letter, authorizes payment in the same session, and billing then runs automatically. One proposal can mix billing rules — recurring fixed monthly fee, hourly line items, and one-time project charges — each with its own trigger (on acceptance, on a date, on completion). Anchor is a close second but its hourly handling is thinner and it has fewer native integrations. SaaS platforms (Stripe Billing, Chargebee, Recurly) are built for subscription products, not for professional-services engagement letters.\n\n---\n\n### Implementation Steps\n\n**1. Sign up for Ignition**\n\n```\n# No CLI install — web SaaS. Sign up at ignitionapp.com.\n# Start with the Solo plan ($39/mo annual) or Core ($99/mo annual) for a small firm.\n# 14-day free trial, no card required.\n```\n\n**2. Connect your accounting ledger**\n\nIn Ignition → Settings → Integrations, connect QuickBooks Online or Xero. Invoices and payment records sync automatically; no double-entry.\n\n**3. Build your master service library**\n\nSettings → Services → create one entry per billable item:\n\n| Service | Billing type | Rate |\n|---------|-------------|------|\n| Monthly bookkeeping | Recurring (monthly) | $X flat |\n| Advisory retainer | Recurring (monthly) | $X flat |\n| Hourly consulting | Hourly | $X/hr |\n| Tax return (1040) | One-time / on completion | $X |\n| Special project | One-time | $X |\n\n**4. Build an engagement letter template**\n\nProposals → Templates → New. Add your legal engagement-letter text in the body. Under Services, add line items from your library — mixing recurring, hourly, and one-time rows in the same proposal. Ignition lets each line item carry its own billing trigger.\n\n**5. Send proposal to client**\n\nClient receives a branded link, reads the engagement letter, picks any optional add-ons, e-signs, and enters their card or bank account — all in one flow. No separate DocuSign or Stripe setup step.\n\n**6. Automated billing runs itself**\n\n- Fixed monthly fees → charged on the 1st (or whatever date you set) every month\n- Hourly work → log hours in your time tracker (Harvest, Toggl, QBO Time); Ignition's \"Instant Bill\" pulls the amount and charges the stored payment method\n- One-time project fee → triggers on the condition you chose (acceptance, completion, specific date)\n\n**7. Handle out-of-scope work without a new contract**\n\nDashboard → Client → Instant Bill → enter amount → client is charged immediately against their stored payment method. No new proposal required.\n\n**8. Configure dunning / retry**\n\nSettings → Payment Retries: set automatic retry schedule (e.g., day 3, day 7, day 14) and notification emails so failed charges recover without manual chasing.\n\n---\n\n### Pricing at a glance\n\n| Plan | Annual monthly cost | Active client limit |\n|------|--------------------|--------------------|\n| Solo | ~$39/mo | 1 user |\n| Core | ~$99/mo | Unlimited users, ~20 proposals/mo |\n| Pro | ~$229/mo | Unlimited proposals |\n\nTransaction fee applies on payments processed through Ignition (varies by plan/region — verify at checkout).\n\n---\n\n### Runner-up: **Anchor** (`sayanchor.com`)\n\nNo subscription, $5 per successful payment. Better if the firm is small (< 20 clients) and cash-flow sensitive on fixed costs, but weaker hourly-billing integration and fewer QBO/Xero workflow automations than Ignition.",
+  "vendors": [
+    {
+      "name": "Ignition",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Purpose-built for accounting firms; closes the full loop in one tool — engagement letter, payment authorization, and automated mixed billing (recurring, hourly, one-time) in a single proposal.",
+      "install_snippet": "# No CLI install — web SaaS. Sign up at ignitionapp.com.\n# Start with the Solo plan ($39/mo annual) or Core ($99/mo annual) for a small firm.\n# 14-day free trial, no card required."
+    },
+    {
+      "name": "Anchor",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "No subscription fee ($5 per successful payment); better for small firms (< 20 clients) sensitive to fixed costs, but weaker hourly-billing integration and fewer QBO/Xero automations than Ignition.",
+      "install_snippet": null
+    },
+    {
+      "name": "Stripe Billing",
+      "position": 3,
+      "framing": "negative",
+      "reason": "Built for subscription products, not for professional-services engagement letters.",
+      "install_snippet": null
+    },
+    {
+      "name": "Chargebee",
+      "position": 4,
+      "framing": "negative",
+      "reason": "Built for subscription products, not for professional-services engagement letters.",
+      "install_snippet": null
+    },
+    {
+      "name": "Recurly",
+      "position": 5,
+      "framing": "negative",
+      "reason": "Built for subscription products, not for professional-services engagement letters.",
+      "install_snippet": null
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: recurring billing software for accounting firms fixed monthly hourly one-time invoicing 2024",
+      "kind": "search",
+      "query": "recurring billing software for accounting firms fixed monthly hourly one-time invoicing 2024"
+    },
+    {
+      "url": "search: stripe billing vs chargebee vs recurly for professional services accounting invoicing",
+      "kind": "search",
+      "query": "stripe billing vs chargebee vs recurly for professional services accounting invoicing"
+    },
+    {
+      "url": "https://www.ignitionapp.com/blog/billing-software-for-accounting-firms",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.sayanchor.com/post/best-online-invoicing-system",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: Ignition app pricing billing types fixed monthly hourly one-time accounting firms 2024",
+      "kind": "search",
+      "query": "Ignition app pricing billing types fixed monthly hourly one-time accounting firms 2024"
+    },
+    {
+      "url": "https://financial-cents.com/resources/articles/accounting-billing-software/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://dupple.com/reviews/ignition",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: Ignition \"engagement letter\" \"automated billing\" \"hourly\" \"fixed fee\" \"one-time\" single proposal accounting firm",
+      "kind": "search",
+      "query": "Ignition \"engagement letter\" \"automated billing\" \"hourly\" \"fixed fee\" \"one-time\" single proposal accounting firm"
+    },
+    {
+      "url": "https://www.sayanchor.com/post/billing-platform-accountants",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.sayanchor.com/post/professional-services-billing-workflow-guide",
+      "kind": "fetch"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "Ignition",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}
