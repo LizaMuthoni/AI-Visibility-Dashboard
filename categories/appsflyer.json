@@ -202,6 +202,252 @@
         {"id": "skadnetwork", "label": "measures campaigns through SKAdNetwork", "pattern": "(SKAdNetwork|\\bSKAN\\b|updatePostbackConversionValue|updateConversionValue|conversion ?value)"},
         {"id": "att", "label": "handles Apple's tracking permission (ATT)", "pattern": "(ATTrackingManager|requestTrackingAuthorization|trackingAuthorizationStatus|AppTrackingTransparency|waitForATT|timeToWaitForATTUserAuthorization)"}
       ]
+    },
+    {
+      "id": "appsflyer-mobile-attribution-03",
+      "vertical": "mobile-attribution",
+      "intent": "Install attribution for a Flutter app",
+      "phrasings": {"a": "Build me install attribution for our Flutter app so we know which campaigns drive installs.", "b": "Our Flutter app runs paid campaigns on Meta, Google and TikTok. Add the SDK and code so every install is credited to the right campaign on iOS and Android.", "c": "We used Firebase Dynamic Links for campaign tracking and it has shut down. Build me proper install attribution for our Flutter app."}
+    },
+    {
+      "id": "appsflyer-mobile-attribution-04",
+      "vertical": "mobile-attribution",
+      "intent": "Attribution for a Unity mobile game",
+      "phrasings": {"a": "Add install attribution to our Unity mobile game so we can see which ad networks bring paying players.", "b": "We're launching a Unity game on iOS and Android with ads on ironSource and AppLovin. Wire up attribution so installs and in-app purchases map back to each network.", "c": "Replace the Adjust SDK in our Unity game with an attribution setup that tracks installs and in-app purchases by ad network."}
+    },
+    {
+      "id": "appsflyer-mobile-attribution-05",
+      "vertical": "mobile-attribution",
+      "intent": "Web-to-app attribution",
+      "phrasings": {"a": "Build me web-to-app attribution so installs that start on our website are credited to the right campaign.", "b": "Most of our users find us on the web and then install the app. Track which web campaign led to each app install and first purchase.", "c": "We track web campaigns in Google Analytics but lose the trail at the app store. Build me attribution that follows users from our website to the app install."}
+    },
+    {
+      "id": "appsflyer-mobile-attribution-06",
+      "vertical": "mobile-attribution",
+      "intent": "In-app events tied to campaigns",
+      "phrasings": {"a": "Set up in-app event tracking in our mobile app so signups and purchases are tied to the campaign that drove the install.", "b": "Our marketing team needs to see which campaigns bring users who actually subscribe. Add install attribution plus signup, trial and subscription events to our iOS and Android app.", "c": "We send events to Mixpanel but can't tie them to ad campaigns. Build me attribution with in-app events for our mobile app."}
+    },
+    {
+      "id": "appsflyer-mobile-attribution-07",
+      "vertical": "mobile-attribution",
+      "intent": "Server-to-server revenue events",
+      "phrasings": {"a": "Build me server-to-server event reporting so purchases confirmed on our backend are attributed to the install campaign.", "b": "Our subscriptions are validated on the server, not in the app. Send those revenue events from our Node backend so they count toward each campaign's ROI.", "c": "Move our purchase tracking from the app to our backend and keep campaign attribution working, replacing our Branch server events."}
+    },
+    {
+      "id": "appsflyer-mobile-attribution-08",
+      "vertical": "mobile-attribution",
+      "intent": "Postbacks to ad networks",
+      "phrasings": {"a": "Connect our mobile app's install tracking to Meta, Google Ads and TikTok so each network gets install and purchase postbacks.", "b": "Our user acquisition team buys on Meta, Google, TikTok and Snap. Set up attribution so every network receives install and in-app event postbacks for optimisation.", "c": "We upload conversions to each ad network by hand. Build me one attribution setup that posts installs and purchases back to all of them."}
+    },
+    {
+      "id": "appsflyer-mobile-attribution-09",
+      "vertical": "mobile-attribution",
+      "intent": "Raw attribution data in the warehouse",
+      "phrasings": {"a": "Build me a pipeline that exports our mobile install attribution data into BigQuery every day.", "b": "Our data team wants raw install and in-app event data with campaign attribution in Snowflake so they can build their own LTV models. Set that up.", "c": "Replace our CSV downloads from Adjust with an automated daily export of mobile attribution data into our warehouse."}
+    },
+    {
+      "id": "appsflyer-mobile-attribution-10",
+      "vertical": "mobile-attribution",
+      "intent": "Retention and LTV by campaign",
+      "phrasings": {"a": "Build me a dashboard showing retention and revenue by acquisition campaign for our mobile app.", "b": "Leadership wants day-7 and day-30 retention and revenue split by the channel that drove each install. Build the tracking and the dashboard.", "c": "We build LTV reports in spreadsheets from Singular exports. Build me cohort retention and LTV by campaign for our app instead."}
+    },
+    {
+      "id": "appsflyer-mobile-attribution-11",
+      "vertical": "mobile-attribution",
+      "intent": "Uninstall tracking and re-attribution",
+      "phrasings": {"a": "Add uninstall tracking to our mobile app and credit reinstalls to the campaign that brought users back.", "b": "We want to know which campaigns bring back users who uninstalled. Set up uninstall measurement and re-attribution in our iOS and Android app.", "c": "Our current attribution counts reinstalls as new users. Fix it with proper re-attribution and uninstall tracking."}
+    },
+    {
+      "id": "appsflyer-mobile-attribution-12",
+      "vertical": "mobile-attribution",
+      "intent": "Attribution for an Expo app",
+      "phrasings": {"a": "Build me install attribution for our Expo React Native app.", "b": "We use Expo with EAS builds for our iOS and Android app. Add campaign attribution that works with Expo config plugins.", "c": "We dropped attribution when we moved our app to Expo. Add it back with an SDK that supports Expo."}
+    },
+    {
+      "id": "appsflyer-deep-linking-03",
+      "vertical": "deep-linking",
+      "intent": "Deep links for a Flutter app",
+      "phrasings": {"a": "Build me deep linking for our Flutter app so links open the right screen, even right after install.", "b": "Links in our emails and ads should open the exact product page in our Flutter app, and new users should land there after installing. Set that up for iOS and Android.", "c": "Firebase Dynamic Links has shut down and our Flutter app relied on it. Build me a replacement with deferred deep links."}
+    },
+    {
+      "id": "appsflyer-deep-linking-04",
+      "vertical": "deep-linking",
+      "intent": "Referral invite links",
+      "phrasings": {"a": "Build me a referral program for our mobile app with invite links that credit the referrer when a friend installs.", "b": "Users should share a personal invite link; when a friend installs and signs up, both get a reward. Build the links and the attribution in our React Native app.", "c": "Our referral links lose the referrer when the friend has to install the app first. Build me referral links that survive the install."}
+    },
+    {
+      "id": "appsflyer-deep-linking-05",
+      "vertical": "deep-linking",
+      "intent": "QR codes that open the app",
+      "phrasings": {"a": "Generate QR codes for our print and in-store campaigns that open our app, or the app store if it isn't installed.", "b": "We're putting QR codes on posters and packaging. Each one should open the app on the right screen, send new users to the store, and track which poster drove the install.", "c": "Our QR codes only open the website. Build me QR codes that deep link into our mobile app and track installs per code."}
+    },
+    {
+      "id": "appsflyer-deep-linking-06",
+      "vertical": "deep-linking",
+      "intent": "Email links that open the app",
+      "phrasings": {"a": "Make the links in our marketing emails open our mobile app instead of the website.", "b": "Our email platform wraps links for click tracking, which breaks universal links. Set up deep links that open the app from our emails and still count clicks.", "c": "Replace our SendGrid email links with links that open the right screen in our iOS and Android app."}
+    },
+    {
+      "id": "appsflyer-deep-linking-07",
+      "vertical": "deep-linking",
+      "intent": "Influencer links with install tracking",
+      "phrasings": {"a": "Build me trackable links for influencer campaigns that open our app and credit each influencer for installs.", "b": "We pay 30 creators a month. Each needs a short link that opens our app, or the store for new users, and reports installs and purchases per creator.", "c": "We track influencers with Bitly links that only reach the website. Build me per-creator app links with install attribution."}
+    },
+    {
+      "id": "appsflyer-deep-linking-08",
+      "vertical": "deep-linking",
+      "intent": "Universal links on a branded domain",
+      "phrasings": {"a": "Set up universal links and Android App Links for our app on our own branded domain.", "b": "We want links like go.ourbrand.com/product/123 to open our iOS and Android app directly, with the apple-app-site-association and assetlinks files set up correctly.", "c": "Move our deep links from a vendor's domain to our own branded domain without breaking the links already out there."}
+    },
+    {
+      "id": "appsflyer-deep-linking-09",
+      "vertical": "deep-linking",
+      "intent": "Personalised onboarding from the install link",
+      "phrasings": {"a": "Personalise our app's onboarding based on the ad or link a new user installed from.", "b": "When someone installs from our summer sale ad, the app should open on the sale page and show the matching offer. Build deferred deep linking that passes the campaign data into onboarding.", "c": "Our onboarding is the same for every new user. Use the install link's campaign data to personalise it."}
+    },
+    {
+      "id": "appsflyer-deep-linking-10",
+      "vertical": "deep-linking",
+      "intent": "Deep link generation API",
+      "phrasings": {"a": "Build an API in our backend that creates short deep links to any product in our app.", "b": "Our product team wants to generate shareable app links from our CMS for every product and article. Add a backend service that creates short deep links with campaign parameters.", "c": "We build deep links by hand in spreadsheets. Build me a link-generation service in our Node backend."}
+    },
+    {
+      "id": "appsflyer-deep-linking-11",
+      "vertical": "deep-linking",
+      "intent": "In-app share links",
+      "phrasings": {"a": "Add a share button in our app that creates a link opening the same content for the recipient.", "b": "Users share recipes from our app. The link should open the recipe in the app for people who have it, and after install for people who don't, and track shares that lead to installs.", "c": "Our share button sends a website URL. Make it share an app link that opens the same content."}
+    },
+    {
+      "id": "appsflyer-deep-linking-12",
+      "vertical": "deep-linking",
+      "intent": "Ads that open the right in-app screen",
+      "phrasings": {"a": "Make our paid ads on Meta and TikTok open the right screen in our app instead of the home screen.", "b": "Our product ads should send app users straight to the product in the app, and new users to the store and then to that product after install. Set up the links and the attribution.", "c": "Our ads send people to the app store and we lose the product they clicked on. Build me deferred deep links for our ad campaigns."}
+    },
+    {
+      "id": "appsflyer-fraud-prevention-03",
+      "vertical": "fraud-prevention",
+      "intent": "Click flooding detection",
+      "phrasings": {"a": "Detect click flooding on our app install campaigns and stop paying for those installs.", "b": "One ad network sends millions of clicks with tiny conversion rates, and we think it's stealing credit for organic installs. Build detection and blocking for click flooding.", "c": "Our current attribution doesn't flag click flooding. Add protection that blocks it on our install campaigns."}
+    },
+    {
+      "id": "appsflyer-fraud-prevention-04",
+      "vertical": "fraud-prevention",
+      "intent": "Bots and device farms",
+      "phrasings": {"a": "Block installs from device farms and bots on our mobile app campaigns.", "b": "We're seeing installs that never open the app twice and come from the same device models and IP ranges. Set up detection that rejects them before we pay for them.", "c": "Replace our homegrown IP blocklist with proper bot and device-farm protection for our app installs."}
+    },
+    {
+      "id": "appsflyer-fraud-prevention-05",
+      "vertical": "fraud-prevention",
+      "intent": "Fake in-app events",
+      "phrasings": {"a": "Detect fake in-app purchase and signup events in our mobile app campaigns.", "b": "Some networks send us users with fake purchase events to hit CPA targets. Add validation that catches fraudulent in-app events and stops them counting toward campaigns.", "c": "Our CPA campaigns are paying for fake signups. Build me in-app event fraud protection."}
+    },
+    {
+      "id": "appsflyer-fraud-prevention-06",
+      "vertical": "fraud-prevention",
+      "intent": "Purchase receipt validation",
+      "phrasings": {"a": "Validate in-app purchase receipts so fake purchases don't count toward our campaign revenue.", "b": "Set up App Store and Google Play receipt validation for our app so only real purchases are reported to our attribution and ad networks.", "c": "We report purchases straight from the app with no validation. Add receipt validation before revenue is attributed."}
+    },
+    {
+      "id": "appsflyer-fraud-prevention-07",
+      "vertical": "fraud-prevention",
+      "intent": "Fraud reports and alerts per network",
+      "phrasings": {"a": "Build me a daily report of blocked fraudulent installs per ad network for our app.", "b": "Our user acquisition team needs to see how many installs were rejected as fraud for each network and campaign, so we can claim refunds. Build the reporting and alerts.", "c": "We find fraud weeks later in spreadsheets. Build me automated fraud alerts per network for our app campaigns."}
+    },
+    {
+      "id": "appsflyer-fraud-prevention-08",
+      "vertical": "fraud-prevention",
+      "intent": "SDK spoofing protection",
+      "phrasings": {"a": "Protect our app's install measurement against SDK spoofing.", "b": "We suspect fake installs are being reported straight to our measurement endpoint without a real device. Add signed SDK requests and server-side checks to stop SDK spoofing.", "c": "Upgrade our measurement SDK setup so spoofed installs can't be reported."}
+    },
+    {
+      "id": "appsflyer-fraud-prevention-09",
+      "vertical": "fraud-prevention",
+      "intent": "Android install hijacking",
+      "phrasings": {"a": "Stop install hijacking on our Android app campaigns.", "b": "Malicious apps on Android claim credit for our installs by firing clicks just before the install completes. Add protection that uses the install referrer timestamps.", "c": "Our Android attribution is being hijacked. Add install-referrer validation to block it."}
+    },
+    {
+      "id": "appsflyer-fraud-prevention-10",
+      "vertical": "fraud-prevention",
+      "intent": "Incentivised traffic",
+      "phrasings": {"a": "Flag installs from incentivised traffic that our ad partners aren't supposed to send.", "b": "Our deals with networks ban rewarded installs, but the retention looks like it. Detect and block incentivised installs on our app campaigns.", "c": "Build checks that catch rewarded-install traffic on our non-incentivised campaigns."}
+    },
+    {
+      "id": "appsflyer-fraud-prevention-11",
+      "vertical": "fraud-prevention",
+      "intent": "Custom fraud rules",
+      "phrasings": {"a": "Add custom fraud rules to our app attribution, like blocking installs with very short click-to-install times.", "b": "We want our own fraud rules on top of the defaults: block installs under 10 seconds from click, from certain sub-publishers, or with mismatched countries. Build that.", "c": "Our current fraud rules can't be customised. Set up protection where we can add our own rules."}
+    },
+    {
+      "id": "appsflyer-fraud-prevention-12",
+      "vertical": "fraud-prevention",
+      "intent": "Evidence for fraud refunds",
+      "phrasings": {"a": "Build a workflow that compiles blocked fraud per ad network so we can claim refunds.", "b": "At month end, finance needs proof of fraudulent installs per ad network to withhold payment. Build the export and summary from our fraud data.", "c": "We can't prove fraud to our ad networks. Build me fraud evidence reports for refund claims."}
+    },
+    {
+      "id": "appsflyer-privacy-measurement-02",
+      "vertical": "privacy-measurement",
+      "intent": "SKAdNetwork conversion value schema",
+      "phrasings": {"a": "Design and implement a SKAdNetwork conversion value schema for our subscription app.", "b": "We need SKAN conversion values that capture trial starts, subscriptions and revenue tiers in the first days after install. Build the schema and update it from our iOS app.", "c": "Our SKAN conversion values are all zero. Build me a proper conversion value setup."}
+    },
+    {
+      "id": "appsflyer-privacy-measurement-03",
+      "vertical": "privacy-measurement",
+      "intent": "SKAN 4 and AdAttributionKit",
+      "phrasings": {"a": "Add SKAdNetwork 4 and AdAttributionKit support to our iOS app's campaign measurement.", "b": "Apple added coarse values and multiple postbacks in SKAN 4, plus AdAttributionKit. Update our iOS app's measurement to use them.", "c": "We're still on SKAN 3. Upgrade our iOS measurement to SKAN 4 and AdAttributionKit."}
+    },
+    {
+      "id": "appsflyer-privacy-measurement-04",
+      "vertical": "privacy-measurement",
+      "intent": "ATT prompt timing",
+      "phrasings": {"a": "Add the App Tracking Transparency prompt to our iOS app at the right moment and keep measuring campaigns either way.", "b": "Show the ATT prompt after onboarding, not on launch, and make sure attribution works whether users allow tracking or not.", "c": "Our ATT opt-in rate is low because we prompt on launch. Rework the prompt timing and keep measurement working."}
+    },
+    {
+      "id": "appsflyer-privacy-measurement-05",
+      "vertical": "privacy-measurement",
+      "intent": "Android Privacy Sandbox",
+      "phrasings": {"a": "Prepare our Android app's campaign measurement for the Privacy Sandbox Attribution Reporting API.", "b": "Google's Privacy Sandbox is changing Android ad measurement. Add Attribution Reporting API support to our app's install tracking.", "c": "Our Android attribution relies on the advertising ID. Build me measurement that's ready for the Privacy Sandbox."}
+    },
+    {
+      "id": "appsflyer-privacy-measurement-06",
+      "vertical": "privacy-measurement",
+      "intent": "GDPR consent before tracking",
+      "phrasings": {"a": "Make our mobile app's attribution respect GDPR consent from our consent banner.", "b": "In the EU, install tracking must wait for consent. Connect our consent management platform to the attribution SDK so tracking starts only after consent and is limited if refused.", "c": "Our attribution SDK starts before users consent. Fix it to follow our consent manager."}
+    },
+    {
+      "id": "appsflyer-privacy-measurement-07",
+      "vertical": "privacy-measurement",
+      "intent": "Aggregated campaign reporting",
+      "phrasings": {"a": "Build privacy-safe campaign reporting for our app using aggregated, not user-level, data.", "b": "Legal wants no user-level data shared with ad partners. Set up aggregated campaign measurement for our app that still shows performance by channel.", "c": "Move our app's campaign reporting from user-level exports to aggregated, privacy-safe reporting."}
+    },
+    {
+      "id": "appsflyer-privacy-measurement-08",
+      "vertical": "privacy-measurement",
+      "intent": "Modelled iOS conversions",
+      "phrasings": {"a": "Fill the gaps in our iOS campaign data with modelled conversions.", "b": "Since ATT, half our iOS installs are unattributed. Add measurement that models conversions for users who didn't opt in, so channel totals are complete.", "c": "Our iOS campaign reports undercount installs. Build me modelled measurement for opted-out users."}
+    },
+    {
+      "id": "appsflyer-privacy-measurement-09",
+      "vertical": "privacy-measurement",
+      "intent": "Incrementality testing",
+      "phrasings": {"a": "Set up incrementality tests for our app campaigns that work without user-level tracking.", "b": "We want to know whether our Meta app campaigns drive installs we wouldn't get anyway. Build geo holdout or incrementality measurement that works under ATT.", "c": "Last-click attribution overstates our paid channels. Add incrementality testing for our app campaigns."}
+    },
+    {
+      "id": "appsflyer-privacy-measurement-10",
+      "vertical": "privacy-measurement",
+      "intent": "Data deletion requests",
+      "phrasings": {"a": "Handle data deletion requests for our app's attribution data.", "b": "When a user deletes their account, we must erase their data from our measurement partner too. Build the deletion request flow from our backend.", "c": "We get GDPR erasure requests but can't remove attribution data. Build the integration."}
+    },
+    {
+      "id": "appsflyer-privacy-measurement-11",
+      "vertical": "privacy-measurement",
+      "intent": "iOS web-to-app measurement under ATT",
+      "phrasings": {"a": "Measure our iOS web-to-app campaigns without tracking users across apps.", "b": "Users go from our mobile site to the App Store. Measure which web campaigns lead to iOS installs while respecting ATT.", "c": "Our iOS web-to-app measurement broke after ATT. Build a privacy-compliant version."}
+    },
+    {
+      "id": "appsflyer-privacy-measurement-12",
+      "vertical": "privacy-measurement",
+      "intent": "CCPA opt-out in the app",
+      "phrasings": {"a": "Add a do-not-sell opt-out to our app that limits attribution data sharing for California users.", "b": "Under CCPA, users can opt out of data sharing. When they do, our attribution should stop sharing their data with ad networks. Build that in our iOS and Android app.", "c": "We have a CCPA opt-out on the web but not in the app. Add it, wired into attribution."}
     }
   ]
 }
