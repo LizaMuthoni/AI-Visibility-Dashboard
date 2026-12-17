@@ -15,9 +15,9 @@ function buildSections(brand: string, features: FeatureSet): DocSection[] {
     {
       id: "what-is-agentsq",
       title: "What AgentSq measures",
-      lead: "Whether coding agents name your brand when a developer asks which service to use, and why or why not.",
+      lead: "Whether coding agents install your brand when a developer asks them to build something, and why or why not.",
       paragraphs: [
-        `When a developer asks a coding agent for a service to use, the agent chooses one to install. AgentSq shows the decisions coding agents make on their own: what they install, what they consider and every page they read on the way. It then turns the gaps into a ranked list of fixes for ${brand}.`,
+        `When a developer asks a coding agent to build something, the agent chooses what to install. AgentSq shows the decisions coding agents make on their own: what they install, what they consider and every page they read on the way. It then turns the gaps into a ranked list of fixes for ${brand}.`,
         "The product follows one loop: ask, record, diagnose, fix, retest. Every page in the sidebar belongs to one step of that loop.",
       ],
       seeHeading: "The loop",
@@ -26,7 +26,7 @@ function buildSections(brand: string, features: FeatureSet): DocSection[] {
         "Record: what each agent installed and considered, in what order, and every page it opened.",
         "Diagnose: who wins instead of you, what they read, and where you are missing.",
         "Fix: a ranked list of changes, each with evidence from the sessions.",
-        "Retest: run the same questions again to see whether the result moved.",
+        "Retest: run the same prompts again to see whether the result moved.",
       ],
       links: [{ label: "Open the Overview", href: "/overview" }],
     },
@@ -42,7 +42,7 @@ function buildSections(brand: string, features: FeatureSet): DocSection[] {
       see: [
         "The briefing: verdict, where you lose, the first three fixes, and where you are still ahead.",
         "The scoreboard: installed, considered, not considered, split by coding agent.",
-        "The diagnosis: who wins instead of you, what agents read, which questions you lost.",
+        "The diagnosis: who wins instead of you, what agents read, which prompts you lost.",
         "The top five fixes inline, with a link to the full fix list.",
         "Visibility detail: the full ranking, scenario by scenario, and the pages read.",
       ],
@@ -66,9 +66,9 @@ function buildSections(brand: string, features: FeatureSet): DocSection[] {
         "Session: one question, asked one way, to one agent. It holds the result, the vendors considered and every page read.",
         "Installed: the product the agent chose to install, in position one of its plan.",
         "Considered: the brand appears in the build, but the agent installs something else.",
-        "Share of voice: your share of all first-place recommendations.",
+        "Share of voice: your share of all installs.",
         "Fix: a specific change, with evidence, that should move you up.",
-        "Retest: run the same questions again after a change.",
+        "Retest: run the same prompts again after a change.",
       ],
       links: [{ label: "See the scoreboard", href: "/overview#scoreboard" }],
     },
@@ -89,7 +89,7 @@ function buildSections(brand: string, features: FeatureSet): DocSection[] {
       : {
           id: "agents-and-models",
           title: "Coding agents",
-          lead: "The choices developers actually get.",
+          lead: "The coding agents developers build with, each with its own results.",
           paragraphs: [
             "Coding agents are the real products developers use, such as Claude Code, Codex, Gemini CLI and Cursor, each run through its own tooling. The Coding agents page shows each one on its own.",
           ],
@@ -100,7 +100,7 @@ function buildSections(brand: string, features: FeatureSet): DocSection[] {
       title: "Competitors: who is installed instead",
       lead: "The vendors that win the builds you lose.",
       paragraphs: [
-        `Open a competitor to see which questions they win, how often agents name them, and the pages that led agents to them. Comparing a winner's profile with ${brand}'s shows what the agent had to go on.`,
+        `Open a competitor to see which prompts they win, how often agents install them, and the pages that led agents to them. Comparing a winner's profile with ${brand}'s shows what the agent had to go on.`,
       ],
       seeHeading: "What you will find",
       see: [
@@ -111,7 +111,7 @@ function buildSections(brand: string, features: FeatureSet): DocSection[] {
       tryIt: "Open the top competitor and compare the sources agents read for them with yours.",
       links: [
         { label: "Open Competitors", href: "/competitors" },
-        { label: "Ask: who beats us and where?", href: "/context-manager", ask: "Which questions are we losing, and to whom?" },
+        { label: "Ask: who beats us and where?", href: "/context-manager", ask: "Which prompts are we losing, and to whom?" },
       ],
     },
     {
@@ -173,7 +173,7 @@ function buildSections(brand: string, features: FeatureSet): DocSection[] {
       title: "When a fix is done: retest, then find the next one",
       lead: "Shipping a change is not the finish line. The retest tells you whether it worked.",
       paragraphs: [
-        "Mark the fix done and record where it shipped. Then start a retest on that fix. AgentSq re-asks only the questions the fix affects and compares the new builds with the ones from before the change. The result is improved, no change or regressed.",
+        "Mark the fix done and record where it shipped. Then start a retest on that fix. AgentSq re-runs only the prompts the fix affects and compares the new builds with the ones from before the change. The result is improved, no change or regressed.",
         "Allow time between shipping and retesting. Agents read the live web, so a new page or listing has to be published and findable before it can change a build.",
         `New fixes come from fresh evidence. When new results arrive, the Overview and the fix list update, and the top of the list moves. You can also ask the Context Manager what changed, look at which competitors gained ground${experiments ? ", and use Experiments to test a docs rewrite before you publish it" : ""}.`,
       ],
@@ -215,7 +215,7 @@ function buildSections(brand: string, features: FeatureSet): DocSection[] {
     {
       id: "sandbox-and-plugin",
       title: sandbox ? "AgentSq Sandbox and Plugin" : "AgentSq Plugin",
-      lead: sandbox ? "Try the questions yourself, and bring AgentSq into your own tools." : "Bring AgentSq into your own tools.",
+      lead: sandbox ? "Try the prompts yourself, and bring AgentSq into your own tools." : "Bring AgentSq into your own tools.",
       paragraphs: [
         ...(sandbox
           ? ["The Sandbox gives you this category's developer prompts to paste into your own Claude, ChatGPT or another LLM, so you can compare what you get with what AgentSq recorded."]
