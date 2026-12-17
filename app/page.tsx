@@ -73,7 +73,7 @@ export default function HomePage() {
             Coding agents can name you, but do they <span className="site-hl">install</span> you?
           </h1>
           <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted">
-            AgentSq makes sure autonomous coding agents install your product for the use cases that matter. We show what
+            AgentSq makes sure autonomous coding agents install your product for the scenarios that matter. We show what
             they choose, why, and what to change so they choose you.
           </p>
           <div className="mt-9 flex flex-col gap-4 sm:flex-row">
