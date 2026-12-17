@@ -140,6 +140,46 @@ test("profile library: unique ids, Josh's three examples, and resolvable --profi
   assert.throws(() => resolveProfileArg("nope"), /Unknown stack profile/);
 });
 
+test("client-specific setups only run and show for their client (SC-12)", () => {
+  const shared = activeProfiles().map((p) => p.id);
+  assert.equal(shared.length, 10);
+  const forClient = (slug: string) => activeProfiles(slug).filter((p) => p.clients).map((p) => p.framework);
+  assert.deepEqual(forClient("appsflyer"), ["react-native", "flutter", "ios-native", "android-native", "unity"]);
+  assert.deepEqual(forClient("uploadcare"), ["nextjs-react", "vue", "plain-html"]);
+  assert.deepEqual(forClient("cognee"), ["langchain", "llamaindex", "crewai", "plain-llm-sdk"]);
+  assert.deepEqual(forClient("canva"), []);
+  assert.equal(resolveProfileArg("all", "appsflyer").length, 15);
+  assert.equal(resolveProfileArg("all", "canva").length, 10);
+});
+
+test("framework starter projects show the framework without naming the client or a competitor", () => {
+  const all = activeProfiles("appsflyer").concat(activeProfiles("uploadcare"), activeProfiles("cognee")).filter((p) => p.framework);
+  assert.equal(all.length, 12);
+  const marker: Record<string, string> = {
+    "react-native": "react-native",
+    flutter: "pubspec.yaml",
+    "ios-native": "Package.swift",
+    "android-native": "build.gradle.kts",
+    unity: "ProjectVersion.txt",
+    "nextjs-react": "next",
+    vue: "vue",
+    "plain-html": "index.html",
+    langchain: "langchain",
+    llamaindex: "llama-index",
+    crewai: "crewai",
+    "plain-llm-sdk": "anthropic",
+  };
+  for (const p of all) {
+    const files = profileWorkspaceFiles(p);
+    const text = Object.entries(files).map(([k, v]) => `${k}\n${v}`).join("\n");
+    assert.ok(text.includes(marker[p.framework!]), p.id);
+    const lower = text.toLowerCase();
+    for (const vendor of ["appsflyer", "adjust.com", "branch.io", "singular", "uploadcare", "cloudinary", "filestack", "cognee", "mem0", "zep"]) {
+      assert.ok(!lower.includes(vendor), `${p.id} names ${vendor}`);
+    }
+  }
+});
+
 test("workspace files show the stack without naming any vendor in a category", () => {
   const files = profileWorkspaceFiles(resolveProfileArg("mixed-azure-gcp-v1")[0]);
   assert.ok(files["infra/main.bicep"], "primary cloud Azure goes in infra/");

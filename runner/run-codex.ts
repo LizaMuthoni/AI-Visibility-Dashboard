@@ -97,7 +97,7 @@ function parseArgs(argv: string[]): RunArgs {
     concurrency: raw.concurrency ? Math.max(1, parseInt(raw.concurrency, 10)) : 2,
     model: raw.model ?? null,
     repeats,
-    profiles: raw.profile ? resolveProfileArg(raw.profile) : null,
+    profiles: raw.profile ? resolveProfileArg(raw.profile, raw.category) : null,
   };
 }
 

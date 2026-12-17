@@ -96,7 +96,7 @@ async function ProfilesSection({
     );
   }
 
-  const profiles: ProfileInfo[] = activeProfiles().map((p) => ({
+  const profiles: ProfileInfo[] = activeProfiles(category).map((p) => ({
     id: p.id,
     name: p.name,
     why_common: p.why_common,
@@ -106,6 +106,7 @@ async function ProfilesSection({
     tool_keys: p.tools,
     language_key: p.language,
     size_key: p.size,
+    framework_key: p.framework,
     ...describeProfile(p),
   }));
   const allowed = new Set(allowedAgentIds);
