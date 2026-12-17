@@ -17,7 +17,7 @@ function buildSections(brand: string, features: FeatureSet): DocSection[] {
       title: "What AgentSq measures",
       lead: "Whether coding agents name your brand when a developer asks which service to use, and why or why not.",
       paragraphs: [
-        `When a developer asks a coding agent for a service to use, the agent chooses one to install. AgentSq runs the prompts developers type into coding agents, records which vendor each one installs, and keeps every page the agent read on the way. It then turns the gaps into a ranked list of fixes for ${brand}.`,
+        `When a developer asks a coding agent for a service to use, the agent chooses one to install. AgentSq shows the decisions coding agents make on their own: what they install, what they consider and every page they read on the way. It then turns the gaps into a ranked list of fixes for ${brand}.`,
         "The product follows one loop: ask, record, diagnose, fix, retest. Every page in the sidebar belongs to one step of that loop.",
       ],
       seeHeading: "The loop",
@@ -26,7 +26,7 @@ function buildSections(brand: string, features: FeatureSet): DocSection[] {
         "Record: what each agent installed and considered, in what order, and every page it opened.",
         "Diagnose: who wins instead of you, what they read, and where you are missing.",
         "Fix: a ranked list of changes, each with evidence from the sessions.",
-        "Retest: run the same questions again to see whether the answer moved.",
+        "Retest: run the same questions again to see whether the result moved.",
       ],
       links: [{ label: "Open the Overview", href: "/overview" }],
     },
@@ -36,7 +36,7 @@ function buildSections(brand: string, features: FeatureSet): DocSection[] {
       lead: "One page that tells you where you lose, why, and what to do first.",
       paragraphs: [
         "The Overview opens with a short briefing written from your data: a one-line verdict on how often another product is installed, the scenarios where you lose, and the three fixes to start with. Right after it come the use cases we tested, each with the developer prompt. Below it, the scoreboard shows how often you were installed, considered, or not considered at all.",
-        "The diagnosis section explains why you were not installed: who was installed instead, what type of pages the agent read in those answers, and whether it ever opened your own site. Each lost question links straight to the session so you can read the agent's reasoning.",
+        "The diagnosis section explains why you were not installed: who was installed instead, what type of pages the agent read in those builds, and whether it ever opened your own site. Each lost question links straight to the session so you can read the agent's reasoning.",
       ],
       seeHeading: "What you will find",
       see: [
@@ -57,15 +57,15 @@ function buildSections(brand: string, features: FeatureSet): DocSection[] {
       title: "Understand the numbers",
       lead: "Three outcomes, and why small samples need care.",
       paragraphs: [
-        "Every answer lands in one of three outcomes. Installed means the agent, choosing the products for a build itself, chose you to install. Considered means you appeared, but another vendor was installed. Not considered means the answer never mentions you.",
+        "Every build lands in one of three outcomes. Installed means the agent, choosing the products for a build itself, chose you to install. Considered means you appeared, but another vendor was installed. Not considered means the answer never mentions you.",
         "Installed is the agent's own decision, with no person in the loop. AgentSq runs agents in plan mode, so the agent decides what it would install and how, but does not run the install. The Overview shows how many plans included a concrete install snippet.",
-        "Percentages depend on how many answers sit behind them. With only a handful of answers, one answer moves a figure a lot. The Overview flags small samples and the per-agent table shows how many answers each row has.",
+        "Percentages depend on how many builds sit behind them. With only a handful of builds, one build moves a figure a lot. The Overview flags small samples and the per-agent table shows how many builds each row has.",
       ],
       seeHeading: "Terms",
       see: [
-        "Session: one question, asked one way, to one agent. It holds the answer, the vendors considered and every page read.",
+        "Session: one question, asked one way, to one agent. It holds the result, the vendors considered and every page read.",
         "Installed: the product the agent chose to install, in position one of its plan.",
-        "Considered: the brand appears in the answer, but the agent installs something else.",
+        "Considered: the brand appears in the build, but the agent installs something else.",
         "Share of voice: your share of all first-place recommendations.",
         "Fix: a specific change, with evidence, that should move you up.",
         "Retest: run the same questions again after a change.",
@@ -76,7 +76,7 @@ function buildSections(brand: string, features: FeatureSet): DocSection[] {
       ? {
           id: "agents-and-models",
           title: "Coding agents and AI models",
-          lead: "Two groups of answers, kept separate on purpose.",
+          lead: "Two groups of results, kept separate on purpose.",
           paragraphs: [
             "Coding agents are the real products developers use, such as Claude Code, Codex, Gemini CLI and Cursor, each run through its own tooling. AI models are language models prompted to behave like a coding assistant. The first group tells you what developers actually get; the second shows how the underlying models think.",
             "If your account includes both groups, use the switch at the top of the sidebar to change between them. Every page follows it. The Coding agents and AI models pages show each agent or model on its own.",
@@ -89,7 +89,7 @@ function buildSections(brand: string, features: FeatureSet): DocSection[] {
       : {
           id: "agents-and-models",
           title: "Coding agents",
-          lead: "The answers developers actually get.",
+          lead: "The choices developers actually get.",
           paragraphs: [
             "Coding agents are the real products developers use, such as Claude Code, Codex, Gemini CLI and Cursor, each run through its own tooling. The Coding agents page shows each one on its own.",
           ],
@@ -98,7 +98,7 @@ function buildSections(brand: string, features: FeatureSet): DocSection[] {
     {
       id: "competitors",
       title: "Competitors: who is installed instead",
-      lead: "The vendors that win the answers you lose.",
+      lead: "The vendors that win the builds you lose.",
       paragraphs: [
         `Open a competitor to see which questions they win, how often agents name them, and the pages that led agents to them. Comparing a winner's profile with ${brand}'s shows what the agent had to go on.`,
       ],
@@ -138,7 +138,7 @@ function buildSections(brand: string, features: FeatureSet): DocSection[] {
     {
       id: "prompts-and-sessions",
       title: "Prompts and Sessions: the evidence",
-      lead: "Every question we asked and every answer we got.",
+      lead: "Every prompt we ran and every result we got.",
       paragraphs: [
         "Prompts lists every developer prompt in its three phrasings and shows who won each one. Sessions lists each individual agent run. Open one to read the plan, the vendors considered in order, the searches the agent made and the pages it opened.",
         "When a number on the Overview surprises you, a session is where you check it. Every claim in the product traces back to one.",
@@ -173,8 +173,8 @@ function buildSections(brand: string, features: FeatureSet): DocSection[] {
       title: "When a fix is done: retest, then find the next one",
       lead: "Shipping a change is not the finish line. The retest tells you whether it worked.",
       paragraphs: [
-        "Mark the fix done and record where it shipped. Then start a retest on that fix. AgentSq re-asks only the questions the fix affects and compares the new answers with the ones it recorded before the change. The result is improved, no change or regressed.",
-        "Allow time between shipping and retesting. Agents read the live web, so a new page or listing has to be published and findable before it can change an answer.",
+        "Mark the fix done and record where it shipped. Then start a retest on that fix. AgentSq re-asks only the questions the fix affects and compares the new builds with the ones from before the change. The result is improved, no change or regressed.",
+        "Allow time between shipping and retesting. Agents read the live web, so a new page or listing has to be published and findable before it can change a build.",
         `New fixes come from fresh evidence. When new results arrive, the Overview and the fix list update, and the top of the list moves. You can also ask the Context Manager what changed, look at which competitors gained ground${experiments ? ", and use Experiments to test a docs rewrite before you publish it" : ""}.`,
       ],
       seeHeading: "What to do with each result",
@@ -233,7 +233,7 @@ function buildSections(brand: string, features: FeatureSet): DocSection[] {
           {
             id: "experiments",
             title: "Experiments: test a change",
-            lead: "Check that a change moves the answer before you roll it out.",
+            lead: "Check that a change moves the result before you roll it out.",
             paragraphs: [
               "Experiments test versions of your docs and quick-starts with coding agents. Each version gets the same tasks and the same search results, and only the docs differ, so any change in the outcome comes from the docs.",
               "Use this to compare a rewrite with what you have now before you publish it.",

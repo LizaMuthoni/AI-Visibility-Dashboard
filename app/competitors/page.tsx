@@ -55,7 +55,7 @@ export default async function CompetitorsPage({
     <div className="p-8">
       <PageHeader
         title="Competitors"
-        meta="Every entity that shows up in an answer, ranked by how often it's installed."
+        meta="Every entity that shows up in a build, ranked by how often it's installed."
         right={<AssistantEntry category={category} returnPath={`/competitors?category=${category}`} topic="the competitor ranking" />}
       />
 

@@ -236,7 +236,7 @@ export default function AnalyticsView({ category }: { category: string }) {
         <StatTile
           label="Brand considered"
           value={pct(considered(overview.brand_seen_pct, overview.brand_first_pct))}
-          caption="How often the brand appears in the answer but something else is installed."
+          caption="How often the brand appears in the build but something else is installed."
         />
         <StatTile
           label="Sessions analyzed"
@@ -246,7 +246,7 @@ export default function AnalyticsView({ category }: { category: string }) {
         <StatTile
           label="Sites read"
           value={String(overview.n_sites_read)}
-          caption="Distinct domains agents opened while researching an answer."
+          caption="Distinct domains agents opened while deciding what to install."
         />
       </div>
 
