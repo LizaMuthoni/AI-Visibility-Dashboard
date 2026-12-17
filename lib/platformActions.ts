@@ -36,6 +36,8 @@ export interface PlatformContext {
   ownerOfPackage: (registry: RegistryId, pkg: string) => Owner | null;
   /** Fallback group for any other page, e.g. "docs" / "Docs & references". */
   otherGroup: (domain: string | null) => { id: string; name: string };
+  /** SC-08: the scenario (vertical) a session belongs to, to match a competitor page with the brand's own. */
+  scenarioOf?: (sessionId: string) => string | null;
 }
 
 export type PlatformKind = "yours" | "rivals" | "registry" | "community" | "other";
@@ -54,7 +56,11 @@ export interface PlatformAction {
   brand_sessions: number | null;
   /** The competitor whose pages here were read in the most sessions. */
   top_rival: { name: string; n_sessions: number } | null;
-  top_pages: { url: string; n_sessions: number; owner: string | null }[];
+  /** equivalent (competitor sites only): the brand's own page agents read most
+   *  for the same scenarios; null when none was read there. */
+  top_pages: { url: string; n_sessions: number; owner: string | null; equivalent?: { url: string; n_sessions: number } | null }[];
+  /** SC-08: competitor sites only - the brand's page to compare with the top competitor page; null when none was read. */
+  equivalent_url: string | null;
   /** What the numbers show, as one or two sentences (the detail behind Fix this). */
   action: string;
   /** SC-07: the action item itself, short and imperative. */
@@ -136,7 +142,7 @@ function inSentence(name: string): string {
 }
 
 /** overall: the brand's install rate across every session, to tell a platform that already works from one that doesn't. */
-function actionFor(p: Omit<PlatformAction, "action" | "step" | "step_url">, brand: string, overall: number): string {
+function actionFor(p: Omit<PlatformAction, "action" | "step" | "step_url" | "equivalent_url">, brand: string, overall: number): string {
   const where = p.kind === "yours" ? "your site" : p.kind === "rivals" ? "competitor sites" : p.kind === "other" ? inSentence(p.name) : p.name;
   const read = `Agents read ${where} in ${plural(p.n_sessions, "session")}`;
   // Above the brand's usual install rate, the page is working: say so, and keep it.
@@ -153,8 +159,14 @@ function actionFor(p: Omit<PlatformAction, "action" | "step" | "step_url">, bran
       return working
         ? `${read} and ${installedText}. Keep the install step on ${short(topPage.url)} as it is, and copy it to the pages that do worse.`
         : `${read} but ${installedText}. Put a copy-paste install step and a working first call at the top of ${short(topPage.url)}.`;
-    case "rivals":
-      return `${read}${winner && !winner.is_brand ? ` and then installed ${winner.name} ${plural(winner.count, "time")}` : ""}. The competitor page they read most is ${short(p.top_pages[0].url)}: compare it with your equivalent and close what it covers that yours doesn't.`;
+    case "rivals": {
+      const eq = p.top_pages[0].equivalent;
+      return `${read}${winner && !winner.is_brand ? ` and then installed ${winner.name} ${plural(winner.count, "time")}` : ""}. The competitor page they read most is ${short(p.top_pages[0].url)}: ${
+        eq
+          ? `compare it with your ${short(eq.url)}, which agents read for the same scenarios, and close what it covers that yours doesn't.`
+          : `agents read no ${brand} page for the same scenarios, so publish one that covers it.`
+      }`;
+    }
     case "registry":
       if (p.brand_sessions === 0 && p.top_rival) {
         return `${read}: ${p.top_rival.name}'s pages in ${plural(p.top_rival.n_sessions, "session")}, yours in none. Publish ${brand} on ${p.name} with an install-ready README, and link it from your docs.`;
@@ -177,7 +189,7 @@ function actionFor(p: Omit<PlatformAction, "action" | "step" | "step_url">, bran
 }
 
 /** SC-07: one short action per platform, so every row says what to do. */
-function stepFor(p: Omit<PlatformAction, "action" | "step" | "step_url">, brand: string, overall: number): { step: string; step_url: string | null } {
+function stepFor(p: Omit<PlatformAction, "action" | "step" | "step_url" | "equivalent_url">, brand: string, overall: number): { step: string; step_url: string | null } {
   const working = p.brand_installed_pct > overall;
   const brandPage = p.top_pages.find((pg) => pg.owner === brand);
   const topUrl = (brandPage ?? p.top_pages[0])?.url ?? null;
@@ -188,9 +200,10 @@ function stepFor(p: Omit<PlatformAction, "action" | "step" | "step_url">, brand:
         : { step: "Put a copy-paste install and first call at the top", step_url: topUrl };
     case "rivals": {
       // Name whoever owns the linked page, not whoever was installed most after reading it.
-      const owner = p.top_pages[0]?.owner ?? p.top_rival?.name ?? null;
+      const owner = p.top_pages[0]?.owner ?? p.top_rival?.name ?? "this competitor";
+      const theirs = owner === "this competitor" ? "this competitor page" : `${owner}'s page`;
       return {
-        step: owner ? `Cover what ${owner}'s page covers, on your equivalent` : "Cover what this competitor page covers, on your equivalent",
+        step: p.top_pages[0]?.equivalent ? `Cover what ${theirs} covers, on your page` : `Publish your own page that covers what ${theirs} does`,
         step_url: p.top_pages[0]?.url ?? null,
       };
     }
@@ -234,9 +247,15 @@ export function computePlatformActions(reads: PlatformRead[], ctx: PlatformConte
     pages: Map<string, { sessions: Set<string>; owner: string | null }>;
   }
   const byPlatform = new Map<string, Acc>();
+  // SC-08: every brand-owned page read, on any platform, by session.
+  const brandPages = new Map<string, Set<string>>();
 
   for (const read of reads) {
     const c = classify(read, ctx);
+    if (c.owner?.role === "brand") {
+      if (!brandPages.has(read.url)) brandPages.set(read.url, new Set());
+      brandPages.get(read.url)!.add(read.session_id);
+    }
     let acc = byPlatform.get(c.id);
     if (!acc) {
       acc = { c, sessions: new Set(), brandSessions: new Set(), ownerKnown: false, rivalSessions: new Map(), pages: new Map() };
@@ -258,6 +277,21 @@ export function computePlatformActions(reads: PlatformRead[], ctx: PlatformConte
   for (const inst of ctx.installed.values()) if (inst && ctx.brand.id && inst.entity_id === ctx.brand.id) brandInstalls += 1;
   const overall = ctx.totalSessions > 0 ? brandInstalls / ctx.totalSessions : 0;
 
+  /** The brand page read most in the same scenarios as a competitor page (or, without scenarios, the same sessions). */
+  const equivalentFor = (pageSessions: Set<string>): { url: string; n_sessions: number } | null => {
+    const scenarios = new Set<string>();
+    if (ctx.scenarioOf) for (const sid of pageSessions) { const sc = ctx.scenarioOf(sid); if (sc) scenarios.add(sc); }
+    const counts = (sids: Set<string>) =>
+      [...sids].filter((sid) => (scenarios.size > 0 ? scenarios.has(ctx.scenarioOf?.(sid) ?? "") : pageSessions.has(sid))).length;
+    let best: { url: string; n_sessions: number; total: number } | null = null;
+    for (const [url, sids] of brandPages) {
+      const n = counts(sids);
+      if (n === 0) continue;
+      if (!best || n > best.n_sessions || (n === best.n_sessions && sids.size > best.total)) best = { url, n_sessions: n, total: sids.size };
+    }
+    return best ? { url: best.url, n_sessions: best.n_sessions } : null;
+  };
+
   const out: PlatformAction[] = [...byPlatform.values()].map((acc) => {
     const installedCounts = new Map<string, { count: number; is_brand: boolean }>();
     let brandInstalled = 0;
@@ -271,7 +305,7 @@ export function computePlatformActions(reads: PlatformRead[], ctx: PlatformConte
     }
     const rivals = [...acc.rivalSessions.entries()].map(([name, s]) => ({ name, n_sessions: s.size })).sort((a, b) => b.n_sessions - a.n_sessions);
     const n = acc.sessions.size;
-    const base: Omit<PlatformAction, "action" | "step" | "step_url"> = {
+    const base: Omit<PlatformAction, "action" | "step" | "step_url" | "equivalent_url"> = {
       id: acc.c.id,
       name: acc.c.name,
       kind: acc.c.kind,
@@ -286,11 +320,21 @@ export function computePlatformActions(reads: PlatformRead[], ctx: PlatformConte
       brand_sessions: acc.c.kind === "registry" && acc.ownerKnown ? acc.brandSessions.size : null,
       top_rival: rivals[0] ?? null,
       top_pages: [...acc.pages.entries()]
-        .map(([url, v]) => ({ url, n_sessions: v.sessions.size, owner: v.owner }))
-        .sort((a, b) => b.n_sessions - a.n_sessions)
-        .slice(0, 3),
+        .sort((a, b) => b[1].sessions.size - a[1].sessions.size)
+        .slice(0, 3)
+        .map(([url, v]) => ({
+          url,
+          n_sessions: v.sessions.size,
+          owner: v.owner,
+          ...(acc.c.kind === "rivals" ? { equivalent: equivalentFor(v.sessions) } : {}),
+        })),
     };
-    return { ...base, action: actionFor(base, ctx.brand.name, overall), ...stepFor(base, ctx.brand.name, overall) };
+    return {
+      ...base,
+      equivalent_url: acc.c.kind === "rivals" ? base.top_pages[0]?.equivalent?.url ?? null : null,
+      action: actionFor(base, ctx.brand.name, overall),
+      ...stepFor(base, ctx.brand.name, overall),
+    };
   });
 
   // Most-read first; on a tie, where the brand is installed least.
