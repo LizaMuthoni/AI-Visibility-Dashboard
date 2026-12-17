@@ -7,8 +7,8 @@ import { ChevronDown, Wrench } from "lucide-react";
 import { TableContainer, THead, TBody, TR, TH, TD } from "@/components/Table";
 import { pct } from "@/lib/format";
 import { modelKey, type ProfileCell, type ProfileRow, type StackProfileMetrics } from "@/lib/profileMetrics";
-import { groupProfiles, type GroupBy, type GroupRates, type GroupRow, type PooledCell } from "@/lib/profileGroups";
-import type { ProfileCloud, ProfileOs } from "@/lib/stackProfiles";
+import { GROUP_LABELS, groupProfiles, type GroupBy, type GroupRates, type GroupRow, type PooledCell } from "@/lib/profileGroups";
+import type { CompanySize, ProfileCloud, ProfileLanguage, ProfileOs } from "@/lib/stackProfiles";
 import { profileGap } from "@/lib/profileGaps";
 
 export interface ProfileInfo {
@@ -18,6 +18,10 @@ export interface ProfileInfo {
   cloud: string;
   os_keys: ProfileOs[];
   cloud_keys: ProfileCloud[];
+  /** Keys for grouping by office suite, main language and company size (SC-12). */
+  tool_keys: string[];
+  language_key: ProfileLanguage;
+  size_key: CompanySize;
   tools: string[];
   language: string;
   size: string;
@@ -36,12 +40,6 @@ const MEASURES: { id: Measure; label: string; explain: (brand: string) => string
 ];
 
 type View = "stack" | GroupBy;
-
-const VIEWS: { id: View; label: string }[] = [
-  { id: "stack", label: "Each tech stack" },
-  { id: "cloud", label: "By cloud" },
-  { id: "devices", label: "By devices" },
-];
 
 interface Shown {
   n_sessions: number;
@@ -134,6 +132,7 @@ export default function StackProfilesView({
   category,
   initialView,
   highlightId,
+  comparisons = ["cloud", "devices"],
 }: {
   metrics: StackProfileMetrics;
   profiles: ProfileInfo[];
@@ -148,9 +147,15 @@ export default function StackProfilesView({
   initialView?: GroupBy;
   /** Group row to highlight in a grouped view, e.g. "aws". */
   highlightId?: string;
+  /** SC-12: the comparisons this client is offered, its main one first (lib/contextComparison.ts). */
+  comparisons?: GroupBy[];
 }) {
   const [measure, setMeasure] = useState<Measure>("installed");
   const [view, setView] = useState<View>(initialView ?? "stack");
+  const views: { id: View; label: string }[] = [
+    { id: "stack", label: "Each tech stack" },
+    ...comparisons.map((c) => ({ id: c as View, label: GROUP_LABELS[c].option })),
+  ];
   const [openId, setOpenId] = useState<string | null>(null);
   // CM-13: All agents shows every agent side by side; one agent narrows the
   // table to it, and then to one of its models.
@@ -205,7 +210,11 @@ export default function StackProfilesView({
   const groups =
     view === "stack"
       ? []
-      : groupProfiles(metrics, profiles.map((p) => ({ id: p.id, os: p.os_keys, cloud: p.cloud_keys })), view).sort(
+      : groupProfiles(
+          metrics,
+          profiles.map((p) => ({ id: p.id, os: p.os_keys, cloud: p.cloud_keys, tools: p.tool_keys, language: p.language_key, size: p.size_key })),
+          view
+        ).sort(
           (a, b) => groupSortKey(a) - groupSortKey(b)
         );
 
@@ -243,7 +252,7 @@ export default function StackProfilesView({
 
       <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6">
         <Toggle label="Measure" options={MEASURES} value={measure} onChange={setMeasure} />
-        <Toggle label="Compare" options={VIEWS} value={view} onChange={setView} />
+        <Toggle label="Compare" options={views} value={view} onChange={setView} />
       </div>
       <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4">
         <Toggle
@@ -279,7 +288,7 @@ export default function StackProfilesView({
       <TableContainer>
         <THead>
           <TR>
-            <TH className="min-w-[220px]">{view === "stack" ? "Tech stack" : view === "cloud" ? "Cloud" : "Devices"}</TH>
+            <TH className="min-w-[220px]">{view === "stack" ? "Tech stack" : GROUP_LABELS[view].column}</TH>
             {columns.map((c) => (
               <TH key={c}>{headerLabel(c)}</TH>
             ))}
@@ -370,7 +379,8 @@ export default function StackProfilesView({
       </TableContainer>
       {view !== "stack" && (
         <p className="text-xs text-caption">
-          Each row pools the tech stacks listed under it. A stack on more than one cloud, or with both Macs and Windows PCs, sits in its own row.
+          Each row pools the tech stacks listed under it.
+          {view === "cloud" || view === "devices" ? " A stack on more than one cloud, or with both Macs and Windows PCs, sits in its own row." : ""}
         </p>
       )}
     </div>

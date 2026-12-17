@@ -113,3 +113,12 @@ test("groups pool each model against the same model's baseline", () => {
   assert.ok(Math.abs(aws.cells[key].installed_pct - 0.5) < 1e-9);
   assert.equal(aws.baselines[key]!.installed_pct, 1);
 });
+
+test("profiles group by office suite, main language and company size (SC-12)", () => {
+  const p = { id: "x", os: ["windows"], cloud: ["aws"], tools: ["microsoft-365", "slack"], language: "dotnet", size: "enterprise" } as GroupableProfile;
+  assert.equal(groupOf(p, "suite"), "microsoft-365");
+  assert.equal(groupOf({ ...p, tools: ["google-workspace"] }, "suite"), "google-workspace");
+  assert.equal(groupOf({ ...p, tools: ["slack"] }, "suite"), "other");
+  assert.equal(groupOf(p, "language"), "dotnet");
+  assert.equal(groupOf(p, "size"), "enterprise");
+});

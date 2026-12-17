@@ -1,21 +1,26 @@
 // Groups the Context Manager's stack profiles by what they share: the main
-// cloud, or the devices the team works on. Answers "is the product installed
-// for teams on AWS? on Azure? on more than one cloud? on Windows? on Macs?"
-// with one row each, instead of one row per named profile.
+// cloud, the devices the team works on, its office suite, main language or
+// company size (SC-12). Answers "is the product installed for teams on AWS?
+// on Windows? on Microsoft 365? in Python?" with one row each, instead of one
+// row per named profile.
 //
 // Pools the per-profile cells already stored in the stack_profiles metric
 // (lib/profileMetrics.ts), so it needs no new aggregate run.
 
 import { considered } from "./outcomes";
 import { modelKey, type ProfileCell, type StackProfileMetrics } from "./profileMetrics";
-import type { ProfileCloud, ProfileOs } from "./stackProfiles";
+import type { CompanySize, ProfileCloud, ProfileLanguage, ProfileOs } from "./stackProfiles";
 
-export type GroupBy = "cloud" | "devices";
+export type GroupBy = "cloud" | "devices" | "suite" | "language" | "size";
 
 export interface GroupableProfile {
   id: string;
   os: ProfileOs[];
   cloud: ProfileCloud[];
+  /** Tool keys (lib/stackProfiles.ts TOOL_CATALOG); needed for "suite". */
+  tools?: string[];
+  language?: ProfileLanguage;
+  size?: CompanySize;
 }
 
 export interface GroupRates {
@@ -54,10 +59,44 @@ const GROUPS: Record<GroupBy, { id: string; label: string }[]> = {
     { id: "linux", label: "Linux" },
     { id: "mixed", label: "Mixed devices" },
   ],
+  suite: [
+    { id: "microsoft-365", label: "Microsoft 365" },
+    { id: "google-workspace", label: "Google Workspace" },
+    { id: "other", label: "Neither suite" },
+  ],
+  language: [
+    { id: "dotnet", label: ".NET" },
+    { id: "node", label: "Node.js" },
+    { id: "python", label: "Python" },
+    { id: "go", label: "Go" },
+    { id: "php", label: "PHP" },
+  ],
+  size: [
+    { id: "startup", label: "Startup" },
+    { id: "smb", label: "Small business" },
+    { id: "mid-market", label: "Mid-market" },
+    { id: "enterprise", label: "Enterprise" },
+  ],
 };
 
-/** The group a profile belongs to: its one cloud (or OS), or multi/mixed when it uses several. */
+/** What each comparison is called in the Compare switch and the table heading. */
+export const GROUP_LABELS: Record<GroupBy, { option: string; column: string }> = {
+  cloud: { option: "By cloud", column: "Cloud" },
+  devices: { option: "By devices", column: "Devices" },
+  suite: { option: "By office suite", column: "Office suite" },
+  language: { option: "By main language", column: "Main language" },
+  size: { option: "By company size", column: "Company size" },
+};
+
+/** The group a profile belongs to: its one cloud (or OS), or multi/mixed when it uses several;
+ *  its office suite, main language or company size. */
 export function groupOf(profile: GroupableProfile, by: GroupBy): string {
+  if (by === "suite") {
+    const tools = profile.tools ?? [];
+    return tools.includes("microsoft-365") ? "microsoft-365" : tools.includes("google-workspace") ? "google-workspace" : "other";
+  }
+  if (by === "language") return profile.language ?? "";
+  if (by === "size") return profile.size ?? "";
   const values = by === "cloud" ? profile.cloud : profile.os;
   if (values.length > 1) return by === "cloud" ? "multi" : "mixed";
   return values[0];
