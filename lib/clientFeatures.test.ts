@@ -17,9 +17,12 @@ test("stored switches win; junk is ignored", () => {
   assert.deepEqual(resolveFeatures({ experiments: true }, false).experiments, true);
 });
 
-test("staff see every feature; a client sees their own switches", () => {
-  assert.deepEqual(featuresForSession({ role: "admin" }, { ai_models: false }, false), ALL_FEATURES_ON);
-  assert.deepEqual(featuresForSession({ role: "viewer" }, null, false), ALL_FEATURES_ON);
+test("staff see every feature, AI models only while they are shown at all; a client sees their own switches", () => {
+  assert.deepEqual(featuresForSession({ role: "admin" }, { ai_models: false }, true), ALL_FEATURES_ON);
+  assert.deepEqual(featuresForSession({ role: "viewer" }, null, true), ALL_FEATURES_ON);
+  // Off for everyone since 17 Dec, staff included.
+  assert.equal(featuresForSession({ role: "admin" }, null, false).ai_models, false);
+  assert.equal(featuresForSession({ role: "team" }, null, false).sandbox, true);
   assert.equal(featuresForSession({ role: "client" }, { ai_models: true }, true).ai_models, true);
   assert.equal(featuresForSession({ role: "client" }, null, true).ai_models, false);
   // NEXT_PUBLIC_SHOW_AI_MODELS "0" keeps them off even when switched on for a client.

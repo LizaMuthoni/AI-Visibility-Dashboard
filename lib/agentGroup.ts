@@ -6,10 +6,11 @@ import type { AuthSession } from "./auth/types";
 
 export const GROUP_COOKIE = "aq_group";
 
-/** Whether AI models may be shown at all: yes, unless NEXT_PUBLIC_SHOW_AI_MODELS
- *  is "0". Clients get them only when an admin switches them on (ADM-05, SC-13,
- *  lib/clientFeatures.ts); staff always see AI models. */
-export const AI_MODELS_VISIBLE = process.env.NEXT_PUBLIC_SHOW_AI_MODELS !== "0";
+/** Whether AI models are shown at all. Off since 17 Dec (the move to coding agents
+ *  only): nobody, staff included, sees the AI models view or the Coding agents /
+ *  AI models switch unless NEXT_PUBLIC_SHOW_AI_MODELS is "1". With it on, staff see
+ *  them and clients only when an admin switches them on (ADM-05, SC-13). */
+export const AI_MODELS_VISIBLE = process.env.NEXT_PUBLIC_SHOW_AI_MODELS === "1";
 
 export const GROUP_LABELS: Record<AgentTier, string> = {
   "coding-agent": "Coding agents",
