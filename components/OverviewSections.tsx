@@ -2,6 +2,7 @@ import { considered } from "@/lib/outcomes";
 import Link from "next/link";
 import { ArrowRight, Siren, CheckCircle2, Swords, Wrench } from "lucide-react";
 import TagChip from "@/components/TagChip";
+import MoreDetail from "@/components/MoreDetail";
 import { getBrandTheme } from "@/lib/brandTheme";
 import type { OverviewInsights } from "@/lib/overviewInsights";
 import { pct } from "@/lib/format";
@@ -263,10 +264,17 @@ export function WhyNotPicked({ insights, brand, category }: { insights: Overview
     diagnosis.push(`${topRival.name} took the top spot in ${topRival.sessions} of those ${lost} builds (${pct(topRival.sessions / lost)}).`);
   }
 
+  // SC-05: short points first; the reasoning, the breakdowns and the lost prompts open on See why.
+  const points = [
+    notNamedShare >= 0.5 ? `Not considered in ${insights.notNamed} of ${lost} lost builds` : `Considered, then passed over in ${insights.namedBehind} of ${lost}`,
+    siteShare < 0.3 ? `Your site opened in only ${insights.ownSiteOpenedInLost} of ${lost}` : `Your site opened in ${insights.ownSiteOpenedInLost} of ${lost}, still lost`,
+    ...(topRival ? [`${topRival.name} installed instead in ${topRival.sessions} of ${lost}`] : []),
+  ];
+
   return (
-    <div className="space-y-4">
-      <ul className="space-y-1.5 rounded-lg border border-border bg-bg p-4 text-sm leading-relaxed text-ink">
-        {diagnosis.map((d) => (
+    <div className="space-y-3">
+      <ul className="space-y-1.5 rounded-lg border border-border bg-bg p-4 text-sm text-ink">
+        {points.map((d) => (
           <li key={d} className="flex gap-2">
             <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
             <span>{d}</span>
@@ -274,7 +282,17 @@ export function WhyNotPicked({ insights, brand, category }: { insights: Overview
         ))}
       </ul>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+      <MoreDetail label="See why" className="space-y-4">
+      <ul className="mb-4 space-y-1.5 rounded-lg border border-border bg-surface p-4 text-sm leading-relaxed text-ink">
+        {diagnosis.map((d) => (
+          <li key={d} className="flex gap-2">
+            <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-muted" />
+            <span>{d}</span>
+          </li>
+        ))}
+      </ul>
+
+      <div className="mb-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
         <div className="rounded-lg border border-border bg-surface p-4">
           <h3 className="text-sm font-semibold text-ink">Who is installed instead</h3>
           <p className="mt-0.5 text-[11px] text-muted">What the agent installed in the {lost} builds where {brand} was not installed.</p>
@@ -314,7 +332,7 @@ export function WhyNotPicked({ insights, brand, category }: { insights: Overview
       {insights.lost.length > 0 && (
         <div className="rounded-lg border border-border bg-surface">
           <div className="border-b border-border px-4 py-3">
-            <h3 className="text-sm font-semibold text-ink">Questions where you were not installed</h3>
+            <h3 className="text-sm font-semibold text-ink">Prompts where you were not installed</h3>
             <p className="mt-0.5 text-[11px] text-muted">Open one to see the agent&apos;s plan, the pages it read and why it chose the winner.</p>
           </div>
           <ul className="divide-y divide-border">
@@ -335,6 +353,7 @@ export function WhyNotPicked({ insights, brand, category }: { insights: Overview
           </ul>
         </div>
       )}
+      </MoreDetail>
     </div>
   );
 }
