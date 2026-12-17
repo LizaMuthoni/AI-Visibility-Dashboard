@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight, ExternalLink } from "lucide-react";
 import type { PlatformAction } from "@/lib/platformActions";
 import { pct, truncate } from "@/lib/format";
+import MoreDetail from "@/components/MoreDetail";
 
 /** Where to act first (JA-08): the platforms coding agents read most, each
  *  with who was installed after reading it, the brand's pages there against
@@ -53,6 +54,9 @@ export default function PlatformActions({
             <div className="min-w-0 space-y-2">
               <p className="break-words text-sm font-medium text-ink">{p.action}</p>
 
+              {/* SC-05: who won here, our pages against the rival's, and the pages themselves open on Fix this. */}
+              <MoreDetail label="Fix this" className="space-y-2">
+
               <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-muted">
                 <span>Installed after reading:</span>
                 {p.installed_after.map((w) => (
@@ -96,6 +100,7 @@ export default function PlatformActions({
                   </a>
                 ))}
               </div>
+              </MoreDetail>
             </div>
           </li>
         ))}

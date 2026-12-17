@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Copy, Check, Loader2 } from "lucide-react";
+import MoreDetail from "./MoreDetail";
 import PutAgentOnItButton from "./PutAgentOnItButton";
 import { useSignedIn } from "./SignedInContext";
 import { buildFixPrompt, PLACEMENT_LABELS, type FixPlacement } from "@/lib/fixPlacement";
@@ -85,8 +86,9 @@ export default function InlineFixCard({
           <span className="ml-auto shrink-0 whitespace-nowrap text-[11px] text-caption">{PLACEMENT_LABELS[fix.placement]}</span>
         )}
       </div>
-      <p className="mt-1.5 pl-7 text-xs text-muted">{fix.action}</p>
-      <div className="mt-2 pl-7">
+      {/* SC-05: the title is the summary; what to do and the agent button open on Fix this. */}
+      <MoreDetail label="Fix this" className="mt-2 pl-7">
+        <p className="break-words text-xs text-muted [overflow-wrap:anywhere]">{fix.action}</p>
         {signedIn && (
           <PutAgentOnItButton category={category} localPrompt={prompt} fixTitle={fix.title} onRunPlatform={handleRunPlatform} compact />
         )}
@@ -114,7 +116,7 @@ export default function InlineFixCard({
             </pre>
           </div>
         )}
-      </div>
+      </MoreDetail>
     </div>
   );
 }
