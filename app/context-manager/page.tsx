@@ -9,6 +9,7 @@ import { getStackProfiles } from "@/lib/metrics";
 import { getSession, resolveAllowedAgents } from "@/lib/auth/session";
 import { activeProfiles, describeProfile } from "@/lib/stackProfiles";
 import { CODING_AGENT_REGISTRY, getAgentInfo } from "@/lib/agents";
+import { comparisonsFor, hasClientComparison } from "@/lib/contextComparison";
 
 // Two views: Stack profiles (CM-07, the default) shows how coding agents'
 // recommendations change with the buyer's tech stack; Ask is the earlier
@@ -102,6 +103,9 @@ async function ProfilesSection({
     origin: p.origin,
     os_keys: p.os,
     cloud_keys: p.cloud,
+    tool_keys: p.tools,
+    language_key: p.language,
+    size_key: p.size,
     ...describeProfile(p),
   }));
   const allowed = new Set(allowedAgentIds);
@@ -123,7 +127,8 @@ async function ProfilesSection({
       showPooled={metrics.agents.every((a) => allowed.has(a))}
       isStaff={isStaff}
       category={category}
-      initialView={initialView}
+      initialView={initialView ?? (hasClientComparison(category) ? comparisonsFor(category)[0] : undefined)}
+      comparisons={[...new Set([...(initialView ? [initialView] : []), ...comparisonsFor(category)])]}
       highlightId={highlightId}
     />
   );
