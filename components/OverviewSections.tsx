@@ -53,7 +53,7 @@ export function OverviewBriefing(p: BriefingProps) {
         </p>
         <ul className="mt-2 max-w-3xl list-disc space-y-0.5 pl-5 text-sm text-ink">
           <li>
-            Considered but not installed: <strong>{pct(considered(p.seenPct, p.firstPct))}</strong>
+            Considered, not installed: <strong>{pct(considered(p.seenPct, p.firstPct))}</strong>
           </li>
           <li>
             Not considered at all: <strong>{pct(Math.max(0, 1 - p.seenPct))}</strong>
@@ -81,7 +81,7 @@ export function OverviewBriefing(p: BriefingProps) {
               <Swords size={15} className="text-rival-ink" /> Where you are losing
             </div>
             {p.losing.length === 0 ? (
-              <p className="mt-2 text-xs leading-relaxed text-muted">No use case is clearly lost. Keep watching the trend.</p>
+              <p className="mt-2 text-xs leading-relaxed text-muted">No scenario is clearly lost. Keep watching the trend.</p>
             ) : (
               <ul className="mt-2 space-y-2">
                 {p.losing.slice(0, 4).map((l) => (
@@ -94,7 +94,7 @@ export function OverviewBriefing(p: BriefingProps) {
                     </div>
                   </li>
                 ))}
-                {p.losing.length > 4 && <li className="text-[11px] text-muted">+ {p.losing.length - 4} more use cases below</li>}
+                {p.losing.length > 4 && <li className="text-[11px] text-muted">+ {p.losing.length - 4} more scenarios below</li>}
               </ul>
             )}
           </div>
@@ -124,7 +124,7 @@ export function OverviewBriefing(p: BriefingProps) {
               <CheckCircle2 size={15} className="text-muted" /> Where you are still ahead
             </div>
             {p.winning.length === 0 ? (
-              <p className="mt-2 text-xs leading-relaxed text-muted">No use case is won outright yet.</p>
+              <p className="mt-2 text-xs leading-relaxed text-muted">No scenario is won outright yet.</p>
             ) : (
               <ul className="mt-2 space-y-1.5">
                 {p.winning.slice(0, 4).map((w) => (

@@ -417,7 +417,7 @@ export default function AnalyticsView({ category }: { category: string }) {
           >
             <p className="mb-2 flex items-center gap-1.5 text-xs text-muted">
               <Layers className="h-3.5 w-3.5" />
-              Brand's installed rate vs. the current leader, per vertical/use case.
+              Brand's installed rate vs. the current leader, per scenario.
             </p>
             {verticalRadarData.length === 0 ? (
               <EmptyState title="No vertical data yet" />

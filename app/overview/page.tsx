@@ -153,7 +153,7 @@ export default async function OverviewPage({
       <nav aria-label="On this page" className="mt-4 flex flex-wrap gap-1.5 text-xs">
         {[
           ["#today", "Today"],
-          ["#usecases", "Use cases"],
+          ["#usecases", "Scenarios"],
           ["#scoreboard", "Scoreboard"],
           ["#why", "Why not installed"],
           ["#fixes", "Fixes"],
@@ -203,7 +203,7 @@ export default async function OverviewPage({
           />
           {/* SC-06: a figure and a short label per tile, no explainer lines. */}
           <div className={`grid grid-cols-1 gap-4 ${overview.n_built_itself !== undefined ? "sm:grid-cols-2 lg:grid-cols-4" : "sm:grid-cols-3"}`}>
-            <StatTile label={`${brand} installations`} value={pct(overview.brand_first_pct)} />
+            <StatTile label="Installations" value={pct(overview.brand_first_pct)} />
             <StatTile label="Considered, not installed" value={pct(considered(overview.brand_seen_pct, overview.brand_first_pct))} />
             <StatTile label="Not considered" value={pct(Math.max(0, 1 - overview.brand_seen_pct))} />
             {overview.n_built_itself !== undefined && (
