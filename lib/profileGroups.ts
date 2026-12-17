@@ -1,6 +1,6 @@
 // Groups the Context Manager's stack profiles by what they share: the main
-// cloud, the devices the team works on, its office suite, main language or
-// company size (SC-12). Answers "is the product installed for teams on AWS?
+// cloud, the devices the team works on, its office suite, main language,
+// company size, CRM or framework (SC-12). Answers "is the product installed for teams on AWS?
 // on Windows? on Microsoft 365? in Python?" with one row each, instead of one
 // row per named profile.
 //
@@ -9,18 +9,19 @@
 
 import { considered } from "./outcomes";
 import { modelKey, type ProfileCell, type StackProfileMetrics } from "./profileMetrics";
-import type { CompanySize, ProfileCloud, ProfileLanguage, ProfileOs } from "./stackProfiles";
+import type { CompanySize, ProfileCloud, ProfileFramework, ProfileLanguage, ProfileOs } from "./stackProfiles";
 
-export type GroupBy = "cloud" | "devices" | "suite" | "language" | "size";
+export type GroupBy = "cloud" | "devices" | "suite" | "language" | "size" | "crm" | "framework";
 
 export interface GroupableProfile {
   id: string;
   os: ProfileOs[];
   cloud: ProfileCloud[];
-  /** Tool keys (lib/stackProfiles.ts TOOL_CATALOG); needed for "suite". */
+  /** Tool keys (lib/stackProfiles.ts TOOL_CATALOG); needed for "suite" and "crm". */
   tools?: string[];
   language?: ProfileLanguage;
   size?: CompanySize;
+  framework?: ProfileFramework;
 }
 
 export interface GroupRates {
@@ -70,12 +71,35 @@ const GROUPS: Record<GroupBy, { id: string; label: string }[]> = {
     { id: "python", label: "Python" },
     { id: "go", label: "Go" },
     { id: "php", label: "PHP" },
+    { id: "dart", label: "Dart" },
+    { id: "swift", label: "Swift" },
+    { id: "kotlin", label: "Kotlin" },
   ],
   size: [
     { id: "startup", label: "Startup" },
     { id: "smb", label: "Small business" },
     { id: "mid-market", label: "Mid-market" },
     { id: "enterprise", label: "Enterprise" },
+  ],
+  crm: [
+    { id: "salesforce", label: "Salesforce" },
+    { id: "hubspot", label: "HubSpot" },
+    { id: "dynamics", label: "Dynamics 365" },
+    { id: "none", label: "No CRM" },
+  ],
+  framework: [
+    { id: "react-native", label: "React Native" },
+    { id: "flutter", label: "Flutter" },
+    { id: "ios-native", label: "Native iOS (Swift)" },
+    { id: "android-native", label: "Native Android (Kotlin)" },
+    { id: "unity", label: "Unity" },
+    { id: "nextjs-react", label: "React / Next.js" },
+    { id: "vue", label: "Vue" },
+    { id: "plain-html", label: "Plain HTML and JavaScript" },
+    { id: "langchain", label: "LangChain" },
+    { id: "llamaindex", label: "LlamaIndex" },
+    { id: "crewai", label: "CrewAI" },
+    { id: "plain-llm-sdk", label: "Plain LLM SDK" },
   ],
 };
 
@@ -86,10 +110,13 @@ export const GROUP_LABELS: Record<GroupBy, { option: string; column: string }> =
   suite: { option: "By office suite", column: "Office suite" },
   language: { option: "By main language", column: "Main language" },
   size: { option: "By company size", column: "Company size" },
+  crm: { option: "By CRM", column: "CRM in use" },
+  framework: { option: "By framework", column: "Framework" },
 };
 
 /** The group a profile belongs to: its one cloud (or OS), or multi/mixed when it uses several;
- *  its office suite, main language or company size. */
+ *  its office suite, main language, company size, CRM or framework. A profile without a
+ *  framework is in no framework group. */
 export function groupOf(profile: GroupableProfile, by: GroupBy): string {
   if (by === "suite") {
     const tools = profile.tools ?? [];
@@ -97,6 +124,8 @@ export function groupOf(profile: GroupableProfile, by: GroupBy): string {
   }
   if (by === "language") return profile.language ?? "";
   if (by === "size") return profile.size ?? "";
+  if (by === "framework") return profile.framework ?? "";
+  if (by === "crm") return ["salesforce", "hubspot", "dynamics"].find((t) => profile.tools?.includes(t)) ?? "none";
   const values = by === "cloud" ? profile.cloud : profile.os;
   if (values.length > 1) return by === "cloud" ? "multi" : "mixed";
   return values[0];

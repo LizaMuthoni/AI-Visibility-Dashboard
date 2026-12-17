@@ -242,7 +242,7 @@ async function aggregateStackProfiles(slug: string) {
   const metrics = computeStackProfileMetrics({
     sessions: [...baseline, ...profiled],
     entities,
-    profileIds: activeProfiles().map((p) => p.id),
+    profileIds: activeProfiles(slug).map((p) => p.id),
     agentOrder: CODING_AGENT_REGISTRY.map((a) => a.id),
   });
 
@@ -267,7 +267,7 @@ async function aggregateStackProfiles(slug: string) {
   const stored = JSON.parse(storedRow.value_json) as FixCandidates;
   const gaps = profileGapCandidates({
     metrics,
-    profiles: activeProfiles(),
+    profiles: activeProfiles(slug),
     agentLabels: Object.fromEntries(CODING_AGENT_REGISTRY.map((a) => [a.id, a.label])),
     totalSessions: stored.n_sessions + profiled.length,
   });

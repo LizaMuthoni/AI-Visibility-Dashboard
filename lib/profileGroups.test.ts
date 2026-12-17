@@ -122,3 +122,13 @@ test("profiles group by office suite, main language and company size (SC-12)", (
   assert.equal(groupOf(p, "language"), "dotnet");
   assert.equal(groupOf(p, "size"), "enterprise");
 });
+
+test("CRM and framework groups (SC-12)", () => {
+  assert.equal(groupOf({ id: "a", os: ["macos"], cloud: ["aws"], tools: ["slack", "hubspot"] }, "crm"), "hubspot");
+  assert.equal(groupOf({ id: "b", os: ["macos"], cloud: ["aws"], tools: ["slack"] }, "crm"), "none");
+  assert.equal(groupOf({ id: "c", os: ["macos"], cloud: ["aws"], framework: "flutter" }, "framework"), "flutter");
+  // A shared profile has no framework, so it sits in no framework group.
+  assert.equal(groupOf({ id: "d", os: ["macos"], cloud: ["aws"] }, "framework"), "");
+  const crm = new Set(activeProfiles("clay").map((p) => groupOf(p, "crm")));
+  assert.deepEqual([...crm].sort(), ["dynamics", "hubspot", "none", "salesforce"]);
+});

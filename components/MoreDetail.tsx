@@ -6,15 +6,18 @@ export default function MoreDetail({
   label,
   openLabel = "Hide",
   className = "",
+  defaultOpen = false,
   children,
 }: {
   label: string;
   openLabel?: string;
   className?: string;
+  /** Starts open, e.g. when the reader arrived to use what is inside. */
+  defaultOpen?: boolean;
   children: React.ReactNode;
 }) {
   return (
-    <details className={`group ${className}`}>
+    <details className={`group ${className}`} open={defaultOpen}>
       <summary className="inline-flex cursor-pointer list-none items-center gap-1 rounded-md border border-border px-2 py-1 text-xs font-medium text-accent hover:bg-bg [&::-webkit-details-marker]:hidden">
         <span className="group-open:hidden">{label}</span>
         <span className="hidden group-open:inline">{openLabel}</span>

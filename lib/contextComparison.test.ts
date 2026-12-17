@@ -8,15 +8,18 @@ test("each client opens on its own comparison; others keep cloud and devices (SC
   assert.deepEqual(comparisonsFor("canva"), ["suite", "size"]);
   assert.deepEqual(comparisonsFor("docker"), ["devices"]);
   assert.deepEqual(comparisonsFor("transloadit"), ["language"]);
-  assert.deepEqual(comparisonsFor("appsflyer"), ["cloud", "devices"]);
+  assert.deepEqual(comparisonsFor("clay"), ["crm", "size"]);
+  assert.deepEqual(comparisonsFor("appsflyer"), ["framework", "size"]);
+  assert.deepEqual(comparisonsFor("some-new-client"), ["cloud", "devices"]);
   assert.equal(hasClientComparison("aws"), true);
-  assert.equal(hasClientComparison("appsflyer"), false);
+  assert.equal(hasClientComparison("some-new-client"), false);
 });
 
-test("every comparison a client uses splits today's profiles into at least two groups", () => {
-  for (const slug of ["canva", "asana", "aws", "cloudinary", "groundcover", "docker", "transloadit"]) {
+test("every comparison a client uses splits that client's profiles into at least two groups", () => {
+  const slugs = ["canva", "asana", "aws", "cloudinary", "groundcover", "docker", "transloadit", "clay", "appsflyer", "uploadcare", "cognee"];
+  for (const slug of slugs) {
     for (const by of comparisonsFor(slug)) {
-      const groups = new Set(activeProfiles().map((p) => groupOf({ id: p.id, os: p.os, cloud: p.cloud, tools: p.tools, language: p.language, size: p.size }, by)));
+      const groups = new Set(activeProfiles(slug).map((p) => groupOf(p, by)).filter(Boolean));
       assert.ok(groups.size >= 2, `${slug} by ${by}`);
     }
   }

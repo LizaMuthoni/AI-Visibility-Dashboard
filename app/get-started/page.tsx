@@ -275,9 +275,10 @@ export default async function GetStartedPage({
       <PageHeader title="Get started" meta={`A guide to AgentSq for ${brand}, from the Overview to the fix list${features.experiments ? " and experiments" : ""}.`} right={<ThemeToggle />} />
       <section id="menu" className="mb-8 rounded-lg border border-border bg-surface p-4">
         <h2 className="text-sm font-semibold text-ink">What&apos;s in your menu</h2>
-        <dl className="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)]">
+        {/* Faint lines between rows so each page lines up with its explanation. */}
+        <dl className="mt-3 divide-y divide-border text-sm">
           {menu.map((item) => (
-            <div key={item.href} className="contents">
+            <div key={item.href} className="grid gap-x-6 gap-y-0.5 rounded-sm px-2 py-2 hover:bg-bg sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)]">
               <dt>
                 <Link href={`${item.href}?category=${category}`} className="font-medium text-accent hover:underline">
                   {item.shownLabel}
