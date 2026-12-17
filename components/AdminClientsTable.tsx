@@ -9,6 +9,7 @@ import RoleBadge from "./RoleBadge";
 import { AGENT_REGISTRY, CODING_AGENT_REGISTRY, type AgentInfo } from "@/lib/agents";
 import { LOGIN_STATE_LABELS, type LoginAction, type LoginState } from "@/lib/clientLogins";
 import { FEATURES, type FeatureId, type FeatureSet } from "@/lib/clientFeatures";
+import { AI_MODELS_VISIBLE } from "@/lib/agentGroup";
 
 interface ClientRow {
   category: string;
@@ -496,7 +497,7 @@ export default function AdminClientsTable() {
               <TH className="!px-3">Status</TH>
               <TH className="!px-3">Coding agents</TH>
               <TH className="!px-3">AI models</TH>
-              <TH className="!px-3" title="Which optional parts of the app this client sees. Staff always see all of them.">Features</TH>
+              <TH className="!px-3" title="Which optional parts of the app this client sees. Staff see all of them (AI models only while they are switched on for the app).">Features</TH>
               <TH className="!px-3">Created</TH>
               <TH className="!px-3 text-right">Actions</TH>
             </TR>
@@ -621,7 +622,7 @@ export default function AdminClientsTable() {
                 </TD>
                 <TD className="!px-3">
                   <div className="flex max-w-[220px] flex-wrap gap-1" role="group" aria-label={`Features for ${c.brand}`}>
-                    {FEATURES.map((f) => {
+                    {FEATURES.filter((f) => f.id !== "ai_models" || AI_MODELS_VISIBLE).map((f) => {
                       const on = c.features?.[f.id] ?? false;
                       return (
                         <button

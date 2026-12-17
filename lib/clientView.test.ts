@@ -30,10 +30,12 @@ test("a client sees only the tokens they generated", () => {
   assert.deepEqual(tokensVisibleTo(tokens, { role: "admin", userId: "staff-user" }).map((t) => t.id), ["t1", "t2", "t3"]);
 });
 
-test("AI models are on by default and off when the switch is off", () => {
+test("AI models are off for everyone by default, admins included, and on only when switched on", () => {
   const admin = { role: "admin" } as AuthSession;
-  assert.deepEqual(availableGroups(admin), ["coding-agent", "model"]);
-  assert.equal(pickGroup("model", admin), "model");
+  assert.deepEqual(availableGroups(admin), ["coding-agent"]);
+  assert.equal(pickGroup("model", admin), "coding-agent");
+  assert.deepEqual(availableGroups(admin, true), ["coding-agent", "model"]);
+  assert.equal(pickGroup("model", admin, true), "model");
   assert.deepEqual(availableGroups(admin, false), ["coding-agent"]);
   assert.equal(pickGroup("model", admin, false), "coding-agent");
 });

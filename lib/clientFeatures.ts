@@ -6,8 +6,8 @@
  *  A client with nothing stored gets the defaults: AI models off (SC-13: the
  *  17 Dec decision to test on coding agents only), the Sandbox on, and
  *  Approvals and Experiments off, since Josh wants them as the admin's
- *  (JA-05). An admin can still switch AI models on for one client, unless
- *  NEXT_PUBLIC_SHOW_AI_MODELS is "0", which keeps it off for every client.
+ *  (JA-05). AI models stay off for everyone, staff included, unless
+ *  NEXT_PUBLIC_SHOW_AI_MODELS is "1"; then an admin can switch them on per client.
  *
  *  Pure functions only - lib/clientFeaturesServer.ts loads and saves them. */
 
@@ -43,10 +43,11 @@ export function resolveFeatures(stored: unknown, aiModelsAllowed: boolean): Feat
   return out;
 }
 
-/** What one viewer sees: everything for staff, their category's switches for a client. */
-export function featuresForSession(session: Pick<AuthSession, "role"> | null, stored: unknown, aiModelsByDefault: boolean): FeatureSet {
-  if (session && session.role !== "client") return ALL_FEATURES_ON;
-  return resolveFeatures(stored, aiModelsByDefault);
+/** What one viewer sees: everything for staff (AI models only while they are shown
+ *  at all), their category's switches for a client. */
+export function featuresForSession(session: Pick<AuthSession, "role"> | null, stored: unknown, aiModelsAllowed: boolean): FeatureSet {
+  if (session && session.role !== "client") return { ...ALL_FEATURES_ON, ai_models: aiModelsAllowed };
+  return resolveFeatures(stored, aiModelsAllowed);
 }
 
 /** The feature a page or menu item belongs to, if it's switchable. */
