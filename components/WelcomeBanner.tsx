@@ -32,8 +32,7 @@ export default function WelcomeBanner({
             {signedIn ? `Welcome, ${brand}` : `${brand} sample report`}
           </h2>
           <p className="mt-1 max-w-2xl text-sm text-muted">
-            AgentSq runs the prompts developers type into coding agents, records which vendor each one installs and every
-            page it read, then shows you what to change.
+            AgentSq shows the decisions coding agents make on their own, and what to change so they install you.
           </p>
         </div>
         {signedIn && (

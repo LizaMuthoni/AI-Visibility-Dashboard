@@ -199,7 +199,7 @@ export default async function OverviewPage({
             id="scoreboard"
             step="1 · Scoreboard"
             title={`How ${noun} built`}
-            text={`AgentSq shows the decisions ${noun} make on their own.`}
+            text={`What ${noun} installed, considered or left out.`}
           />
           {/* SC-06: a figure and a short label per tile, no explainer lines. */}
           <div className={`grid grid-cols-1 gap-4 ${overview.n_built_itself !== undefined ? "sm:grid-cols-2 lg:grid-cols-4" : "sm:grid-cols-3"}`}>

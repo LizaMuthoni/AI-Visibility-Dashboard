@@ -46,7 +46,7 @@ function AboutThisTest({ session }: { session: SessionDetail }) {
         <h2 className="text-xs font-semibold uppercase tracking-wide text-muted">About this test</h2>
         <span
           className="flex items-center gap-1 rounded-full border border-border bg-bg px-2 py-0.5 text-[10px] font-medium text-muted"
-          title="Every test starts a brand-new session with no memory of any other test - nothing it saw before could bias this answer."
+          title="Every test starts a brand-new session with no memory of any other test - nothing it saw before could bias this build."
         >
           <Sparkles className="h-3 w-3 text-accent" /> Clean session - no memory from other tests
         </span>
@@ -183,7 +183,7 @@ export default async function SessionDetailPage({
       {session.answer_summary && (
         <section className="mb-6 rounded-lg border border-border bg-surface p-4">
           <h2 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-muted">
-            Answer summary
+            Build summary
           </h2>
           <p className="text-sm leading-relaxed text-ink">{session.answer_summary}</p>
         </section>
