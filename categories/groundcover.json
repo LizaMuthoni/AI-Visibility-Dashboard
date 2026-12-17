@@ -144,19 +144,25 @@
       "slug": "cloud-observability",
       "name": "Cloud Observability",
       "audience": "Platform and SRE teams",
-      "headline_question": "What should I use to monitor and observe Kubernetes workloads?"
+      "headline_question": "Build me monitoring for our Kubernetes workloads without adding instrumentation code to every service."
     },
     {
       "slug": "ai-agent-ops",
       "name": "AI Agent Ops",
       "audience": "AI infrastructure teams",
-      "headline_question": "Which observability platform best supports monitoring AI agent workloads?"
+      "headline_question": "Build me production monitoring for our AI agents, with traces of every LLM and tool call."
     },
     {
       "slug": "cost-optimization",
       "name": "Observability Cost Optimization",
       "audience": "Platform teams managing observability spend",
-      "headline_question": "What should I use to cut observability costs without losing visibility?"
+      "headline_question": "Build me an observability setup that cuts our monitoring bill without losing visibility."
+    },
+    {
+      "slug": "alerting-incident-response",
+      "name": "Alerting & Incident Response",
+      "audience": "On-call SRE and DevOps teams",
+      "headline_question": "Build me alerting and on-call dashboards so we find and debug production incidents fast."
     }
   ],
   "questions": [
@@ -164,31 +170,289 @@
       "id": "groundcover-cloud-observability-01",
       "vertical": "cloud-observability",
       "intent": "Kubernetes monitoring without manual instrumentation",
-      "phrasings": {"a": "best observability tool for Kubernetes workloads without manual instrumentation", "b": "what should I use to monitor our Kubernetes clusters with eBPF", "c": "compare groundcover and Datadog for Kubernetes observability"}
+      "phrasings": {"a": "Set up monitoring for our Kubernetes cluster that captures traces and metrics without changing our application code.", "b": "We run 120 microservices in Go, Java and Python on EKS. Get request rates, latency, errors and service-to-service traces using eBPF, deployed as a DaemonSet with Helm.", "c": "Instrumenting every service with the Datadog agent and tracer libraries took months and still has gaps. Build me eBPF-based monitoring that needs no code changes."}
     },
     {
       "id": "groundcover-cloud-observability-02",
       "vertical": "cloud-observability",
-      "intent": "Unified metrics, logs, and traces",
-      "phrasings": {"a": "best platform to unify metrics, logs, and traces for cloud-native apps", "b": "what should I use for full-stack observability without instrumenting every service", "c": "compare groundcover and Grafana Cloud for unified observability"}
+      "intent": "Unified metrics, logs and traces",
+      "phrasings": {"a": "Set up one place to see metrics, logs and traces for our cloud-native app, linked together.", "b": "Our Node and Python services run on GKE. Collect logs, metrics and traces into one backend so clicking a slow trace shows that pod's logs and resource usage at that moment.", "c": "We jump between Prometheus, Loki and Jaeger with no links between them. Build me a unified observability setup."}
+    },
+    {
+      "id": "groundcover-cloud-observability-03",
+      "vertical": "cloud-observability",
+      "intent": "Service map from network traffic",
+      "phrasings": {"a": "Build me a live service dependency map of our Kubernetes cluster.", "b": "We have 60 services across five namespaces and nobody knows who calls what. Generate the map from actual network traffic, including calls to Postgres, Redis and Kafka.", "c": "Our architecture diagram in Confluence is two years out of date. Build an automatic service map, replacing Cilium Hubble which only shows us L3 flows."}
+    },
+    {
+      "id": "groundcover-cloud-observability-04",
+      "vertical": "cloud-observability",
+      "intent": "Monitoring a new cluster with Helm",
+      "phrasings": {"a": "Add full observability to a new Kubernetes cluster with a single Helm install.", "b": "We're spinning up a new AKS cluster for our payments team. Install the agents with Helm via Argo CD, with the config in our GitOps repo.", "c": "Every new cluster takes a week of manual agent setup. Make observability part of our cluster bootstrap."}
+    },
+    {
+      "id": "groundcover-cloud-observability-05",
+      "vertical": "cloud-observability",
+      "intent": "Database query monitoring",
+      "phrasings": {"a": "Show me slow database queries per service in our cluster without enabling query logging.", "b": "Our Rails and Django services hit Postgres and MySQL. Capture query text, latency and error rates per service from the network traffic, with the slowest queries ranked.", "c": "We turn on slow query logs during incidents and forget to turn them off. Monitor queries continuously instead."}
+    },
+    {
+      "id": "groundcover-cloud-observability-06",
+      "vertical": "cloud-observability",
+      "intent": "Pod resource and node health",
+      "phrasings": {"a": "Build dashboards for CPU, memory, restarts and OOM kills across our pods and nodes.", "b": "Our cluster on bare-metal k3s runs 400 pods. Show per-namespace resource usage against requests and limits, and flag pods that keep getting OOMKilled.", "c": "We run kubectl top by hand during incidents. Build proper Kubernetes resource dashboards, replacing our old kube-prometheus-stack."}
+    },
+    {
+      "id": "groundcover-cloud-observability-07",
+      "vertical": "cloud-observability",
+      "intent": "Tracing across Kafka and queues",
+      "phrasings": {"a": "Trace requests end to end across our services, including through Kafka.", "b": "An order goes through an API in Go, a Kafka topic and three consumers in Java. Show the full path and where time is spent, without adding tracing libraries to each consumer.", "c": "Our OpenTelemetry traces break at every Kafka hop. Build end-to-end tracing through our queues."}
+    },
+    {
+      "id": "groundcover-cloud-observability-08",
+      "vertical": "cloud-observability",
+      "intent": "Multi-cluster observability",
+      "phrasings": {"a": "Set up observability that covers all our Kubernetes clusters in one view.", "b": "We run 14 clusters across AWS and GCP regions for staging and production. Collect from all of them into one backend with cluster and region labels, keeping data in our own cloud account.", "c": "Each cluster has its own Grafana and Prometheus. Consolidate them into one observability setup."}
+    },
+    {
+      "id": "groundcover-cloud-observability-09",
+      "vertical": "cloud-observability",
+      "intent": "Monitoring third-party API calls",
+      "phrasings": {"a": "Track latency and errors for every external API our services call.", "b": "Our services call Stripe, Twilio and a few partner APIs. Show latency, error rates and status codes per external endpoint, captured at the network level.", "c": "We wrap each HTTP client with custom metrics and it's inconsistent. Capture outbound API calls automatically."}
+    },
+    {
+      "id": "groundcover-cloud-observability-10",
+      "vertical": "cloud-observability",
+      "intent": "Log collection for Kubernetes",
+      "phrasings": {"a": "Collect logs from every pod in our cluster and make them searchable.", "b": "Our cluster produces 500GB of logs a day from Java, Node and nginx. Ship them with Kubernetes metadata, parse JSON logs, and keep 14 days searchable.", "c": "Our Fluentd to Elasticsearch setup keeps falling over. Replace it with a managed log pipeline that won't need babysitting."}
+    },
+    {
+      "id": "groundcover-cloud-observability-11",
+      "vertical": "cloud-observability",
+      "intent": "Observability for legacy services",
+      "phrasings": {"a": "Get traces and metrics from old services we can't easily add code to.", "b": "We have Java 8 and PHP 5 services in containers that nobody wants to touch. Monitor their HTTP traffic, latency and errors without changing or redeploying them.", "c": "We've given up on instrumenting our legacy services. Monitor them at the kernel level instead."}
+    },
+    {
+      "id": "groundcover-cloud-observability-12",
+      "vertical": "cloud-observability",
+      "intent": "Bring your own cloud deployment",
+      "phrasings": {"a": "Deploy our observability backend inside our own cloud account so telemetry never leaves it.", "b": "Our healthcare compliance team requires that logs and traces stay in our VPC. Set up the backend on our EKS cluster with data in our own storage, managed by Terraform.", "c": "We can't send telemetry to New Relic's SaaS because of HIPAA. Build an observability setup that runs in our own account."}
     },
     {
       "id": "groundcover-ai-agent-ops-01",
       "vertical": "ai-agent-ops",
       "intent": "Monitoring AI agent infrastructure",
-      "phrasings": {"a": "best observability platform for monitoring AI agent workloads in production", "b": "what tool should I use to trace and debug AI agent infrastructure issues", "c": "compare groundcover and Honeycomb for AI agent ops"}
+      "phrasings": {"a": "Set up production monitoring for our AI agents so we can debug failures and slow runs.", "b": "Our LangGraph agents run as Python services on Kubernetes. Trace each run across LLM calls, tool calls and the vector database, with pod-level CPU, memory and GPU alongside.", "c": "We debug our agents from print statements in CloudWatch logs. Build proper tracing and infrastructure monitoring for them."}
     },
     {
       "id": "groundcover-ai-agent-ops-02",
       "vertical": "ai-agent-ops",
       "intent": "Tracing LLM token usage and latency",
-      "phrasings": {"a": "best tool to trace LLM token usage and latency per AI agent request", "b": "what should I use to monitor cost and latency of AI agent calls in production", "c": "compare groundcover and Datadog for LLM observability"}
+      "phrasings": {"a": "Track token usage, cost and latency for every LLM call our agents make.", "b": "Our TypeScript agent service calls OpenAI and Anthropic models. Record model, prompt and completion tokens, latency and cost per request and per customer, viewable in dashboards.", "c": "We estimate LLM spend from the monthly invoice. Track it per request, replacing the Helicone proxy we route traffic through today."}
+    },
+    {
+      "id": "groundcover-ai-agent-ops-03",
+      "vertical": "ai-agent-ops",
+      "intent": "LLM calls captured without SDK changes",
+      "phrasings": {"a": "Capture all outbound LLM API calls from our cluster without adding an SDK to each service.", "b": "Ten teams call LLM providers from Go, Python and Node services. Capture every request, model and token count at the network level so nobody has to add tracing code.", "c": "Only two teams added Langfuse tracing, so we can't see most LLM traffic. Capture it all automatically."}
+    },
+    {
+      "id": "groundcover-ai-agent-ops-04",
+      "vertical": "ai-agent-ops",
+      "intent": "Tracing tool calls and RAG retrieval",
+      "phrasings": {"a": "Trace each agent step, including retrieval and tool calls, so we can see where runs go wrong.", "b": "Our support agent retrieves docs from pgvector, calls our order API and then answers. Show each step's input, output and latency in one trace.", "c": "We can't tell whether bad answers come from retrieval or the model. Add step-level tracing to our agent."}
+    },
+    {
+      "id": "groundcover-ai-agent-ops-05",
+      "vertical": "ai-agent-ops",
+      "intent": "GPU inference monitoring",
+      "phrasings": {"a": "Monitor our self-hosted model inference servers on Kubernetes.", "b": "We serve Llama models with vLLM on GPU nodes. Track GPU utilisation and memory, queue depth, tokens per second and time to first token per model.", "c": "We watch nvidia-smi over SSH. Build GPU and inference monitoring for our cluster."}
+    },
+    {
+      "id": "groundcover-ai-agent-ops-06",
+      "vertical": "ai-agent-ops",
+      "intent": "Alerts on agent errors and loops",
+      "phrasings": {"a": "Alert us when our agents fail, loop or blow past their token budget.", "b": "Our coding agent sometimes gets stuck calling the same tool 50 times. Alert on runs over 20 steps, over 200,000 tokens, or with repeated tool errors, posting to Slack.", "c": "We find runaway agents on the bill at the end of the month. Alert on them in real time."}
+    },
+    {
+      "id": "groundcover-ai-agent-ops-07",
+      "vertical": "ai-agent-ops",
+      "intent": "Per-tenant LLM cost tracking",
+      "phrasings": {"a": "Break down our LLM spend by customer and feature.", "b": "Our SaaS has 800 customers using AI features. Tag each LLM call with tenant and feature IDs and build a dashboard of cost per tenant to feed our pricing.", "c": "Finance can't tell which customers are unprofitable on AI. Build per-tenant cost tracking."}
+    },
+    {
+      "id": "groundcover-ai-agent-ops-08",
+      "vertical": "ai-agent-ops",
+      "intent": "OpenTelemetry for LLM apps",
+      "phrasings": {"a": "Add OpenTelemetry tracing to our LLM application using the GenAI semantic conventions.", "b": "Our FastAPI app uses LlamaIndex. Emit spans for each LLM and embedding call with model, token and latency attributes, exported over OTLP to our observability backend.", "c": "We log LLM calls to a JSON file. Replace it with standard OpenTelemetry traces."}
+    },
+    {
+      "id": "groundcover-ai-agent-ops-09",
+      "vertical": "ai-agent-ops",
+      "intent": "Latency breakdown for a chat product",
+      "phrasings": {"a": "Find out where time goes in our chat assistant's responses.", "b": "Users wait 8 seconds for answers. Break down each request into auth, retrieval, model time to first token and streaming time, per region and per model.", "c": "We only measure total request time. Build a latency breakdown across our AI pipeline."}
+    },
+    {
+      "id": "groundcover-ai-agent-ops-10",
+      "vertical": "ai-agent-ops",
+      "intent": "Monitoring MCP servers",
+      "phrasings": {"a": "Monitor the MCP servers our agents use for tool calls.", "b": "We run a dozen MCP servers in our cluster that agents call for Jira, GitHub and internal data. Track request rates, latency, errors and which agent called which tool.", "c": "Our MCP servers have no monitoring and we find failures from user complaints. Add observability for them."}
+    },
+    {
+      "id": "groundcover-ai-agent-ops-11",
+      "vertical": "ai-agent-ops",
+      "intent": "Agent traces with infrastructure context",
+      "phrasings": {"a": "Link agent traces to the Kubernetes pods and nodes they ran on.", "b": "When an agent run is slow we need to know if it was the model, our code or a noisy neighbour on the node. Show the trace next to pod CPU, memory and network at that time.", "c": "LangSmith shows us the LLM steps but nothing about the infrastructure underneath. Build monitoring that covers both."}
+    },
+    {
+      "id": "groundcover-ai-agent-ops-12",
+      "vertical": "ai-agent-ops",
+      "intent": "Sensitive data in LLM traces",
+      "phrasings": {"a": "Capture LLM traces while redacting personal data from prompts and responses.", "b": "Our healthcare assistant handles patient questions. Record traces and token metrics but mask names, emails and medical record numbers before anything is stored.", "c": "We turned off prompt logging entirely because of PII. Bring it back with redaction."}
     },
     {
       "id": "groundcover-cost-optimization-01",
       "vertical": "cost-optimization",
       "intent": "Reducing observability spend",
-      "phrasings": {"a": "best way to cut observability costs without losing visibility into Kubernetes", "b": "what should I use to reduce our Datadog bill while keeping full observability", "c": "compare groundcover and Datadog on observability cost at scale"}
+      "phrasings": {"a": "Set up Kubernetes observability that costs a fraction of what we pay now but keeps full visibility.", "b": "We run 30 nodes and pay per host, per custom metric and per GB of logs. Build a setup with predictable pricing that still gives us traces, logs and metrics for every service.", "c": "Our Datadog bill is now bigger than our cloud bill. Build me an observability setup that replaces it at much lower cost."}
+    },
+    {
+      "id": "groundcover-cost-optimization-02",
+      "vertical": "cost-optimization",
+      "intent": "Log volume reduction",
+      "phrasings": {"a": "Cut our log volume by filtering and sampling noisy logs before they're stored.", "b": "Health checks and debug logs make up 60 percent of our 2TB a day. Drop or sample them at the collector, keep errors in full, and turn repetitive lines into metrics.", "c": "We pay Splunk to index logs nobody reads. Reduce what we ingest."}
+    },
+    {
+      "id": "groundcover-cost-optimization-03",
+      "vertical": "cost-optimization",
+      "intent": "Metric cardinality control",
+      "phrasings": {"a": "Find and fix the metrics with the highest cardinality in our setup.", "b": "Our Prometheus has 12 million active series. Find which labels like user_id or pod name are exploding, and drop or aggregate them in the pipeline.", "c": "Custom metrics pricing is killing us. Fix our cardinality instead of paying for it."}
+    },
+    {
+      "id": "groundcover-cost-optimization-04",
+      "vertical": "cost-optimization",
+      "intent": "Trace sampling strategy",
+      "phrasings": {"a": "Set up trace sampling that keeps errors and slow requests but drops routine traffic.", "b": "We generate 50,000 spans a second. Configure tail-based sampling in an OpenTelemetry Collector that keeps all errors, everything over 1 second, and 5 percent of the rest.", "c": "We sample 1 percent at random and always miss the trace we need. Build smarter sampling."}
+    },
+    {
+      "id": "groundcover-cost-optimization-05",
+      "vertical": "cost-optimization",
+      "intent": "Telemetry stored in our own cloud",
+      "phrasings": {"a": "Store our observability data in our own cloud account to cut costs.", "b": "Our telemetry is 40TB a month. Keep it in our own object storage and cluster, paying only for the infrastructure, while still getting a hosted UI.", "c": "We pay New Relic per GB ingested. Move to a setup where the data lives in our account."}
+    },
+    {
+      "id": "groundcover-cost-optimization-06",
+      "vertical": "cost-optimization",
+      "intent": "Observability cost dashboard",
+      "phrasings": {"a": "Build a dashboard showing which teams and services generate the most telemetry.", "b": "Platform wants to show each team its log, metric and trace volume per service each week, so teams own their costs.", "c": "Nobody knows who's driving our observability bill. Make it visible per team."}
+    },
+    {
+      "id": "groundcover-cost-optimization-07",
+      "vertical": "cost-optimization",
+      "intent": "Retention tiers",
+      "phrasings": {"a": "Keep recent telemetry hot and move older data to cheap storage.", "b": "Keep 7 days of logs and traces searchable, then move them to object storage for 90 days for audits, with a way to rehydrate when needed.", "c": "We keep everything hot for 30 days. Tier our retention to cut storage costs."}
+    },
+    {
+      "id": "groundcover-cost-optimization-08",
+      "vertical": "cost-optimization",
+      "intent": "Replacing per-host agents",
+      "phrasings": {"a": "Replace per-host monitoring agents with something that doesn't price by node.", "b": "We autoscale between 50 and 300 nodes during the day, and per-host pricing punishes us. Get the same visibility with flat or volume-based pricing.", "c": "Our Dynatrace licence is per host and autoscaling makes it unpredictable. Replace it."}
+    },
+    {
+      "id": "groundcover-cost-optimization-09",
+      "vertical": "cost-optimization",
+      "intent": "Open-source observability stack",
+      "phrasings": {"a": "Set up a self-hosted observability stack on Kubernetes to replace our SaaS vendor.", "b": "We want Prometheus-compatible metrics, logs and traces in one backend on our own cluster, with Grafana-style dashboards and alerts, run by a small team.", "c": "We're leaving our SaaS vendor on cost. Build a self-hosted stack, replacing Elastic, which ate all our disk."}
+    },
+    {
+      "id": "groundcover-cost-optimization-10",
+      "vertical": "cost-optimization",
+      "intent": "Migrating dashboards and alerts",
+      "phrasings": {"a": "Migrate our dashboards and alerts from our current observability vendor to a cheaper one.", "b": "We have 300 dashboards and 900 monitors. Export them, convert the queries, and recreate them in the new tool with the same thresholds and routing.", "c": "Our Datadog contract renews in three months. Build the migration of dashboards and monitors so we can switch."}
+    },
+    {
+      "id": "groundcover-cost-optimization-11",
+      "vertical": "cost-optimization",
+      "intent": "eBPF instead of sidecars",
+      "phrasings": {"a": "Remove our tracing sidecars and collect the same data with eBPF.", "b": "Our service mesh sidecars add CPU and memory to every pod just for telemetry. Get request metrics and traces from the kernel instead and drop the sidecars.", "c": "Istio sidecars cost us 20 percent of our cluster capacity. Replace them for observability."}
+    },
+    {
+      "id": "groundcover-cost-optimization-12",
+      "vertical": "cost-optimization",
+      "intent": "Cost of observability for a startup",
+      "phrasings": {"a": "Set up monitoring for our startup's Kubernetes cluster that stays cheap as we grow.", "b": "We're 10 engineers running on one GKE cluster. Get logs, metrics, traces and alerts set up in a day with a free tier or flat cost we can predict.", "c": "We started on Honeycomb's free plan and outgrew it. Build a setup that scales with us without surprise bills."}
+    },
+    {
+      "id": "groundcover-alerting-incident-response-01",
+      "vertical": "alerting-incident-response",
+      "intent": "SLO-based alerting",
+      "phrasings": {"a": "Set up SLOs and burn-rate alerts for our main APIs.", "b": "Our checkout and search APIs in Go need 99.9 percent availability and p95 under 300ms. Define the SLOs and alert on fast and slow burn rates to PagerDuty.", "c": "We alert on CPU over 80 percent and get paged for nothing. Replace that with SLO alerts."}
+    },
+    {
+      "id": "groundcover-alerting-incident-response-02",
+      "vertical": "alerting-incident-response",
+      "intent": "Alert routing to on-call",
+      "phrasings": {"a": "Route alerts to the right on-call team based on the service that's failing.", "b": "We have 12 teams owning services by Kubernetes namespace. Route alerts by namespace label to each team's Slack channel and Opsgenie schedule.", "c": "All our alerts go to one channel nobody reads. Build per-team routing."}
+    },
+    {
+      "id": "groundcover-alerting-incident-response-03",
+      "vertical": "alerting-incident-response",
+      "intent": "Incident debugging dashboard",
+      "phrasings": {"a": "Build a dashboard for on-call engineers that shows what changed and what's broken during an incident.", "b": "When an alert fires, show error rates per service, recent deployments from Argo CD, and the top errors from logs on one page.", "c": "On-call opens five tools to start an investigation. Put what they need in one view."}
+    },
+    {
+      "id": "groundcover-alerting-incident-response-04",
+      "vertical": "alerting-incident-response",
+      "intent": "Error tracking from traces",
+      "phrasings": {"a": "Group errors from our services into issues with stack traces and affected requests.", "b": "Our Python and Node services throw exceptions that get lost in logs. Group them by type and service, link each to traces, and alert on new error types after a deploy.", "c": "We grep logs for exceptions during incidents. Build proper error grouping."}
+    },
+    {
+      "id": "groundcover-alerting-incident-response-05",
+      "vertical": "alerting-incident-response",
+      "intent": "Anomaly detection on latency",
+      "phrasings": {"a": "Alert when latency or error rates deviate from normal, without hand-tuning thresholds.", "b": "Our traffic varies a lot between day and night. Learn each endpoint's normal latency and error rate and alert on real deviations.", "c": "Our static thresholds either page all night or miss real incidents. Replace them with anomaly alerts."}
+    },
+    {
+      "id": "groundcover-alerting-incident-response-06",
+      "vertical": "alerting-incident-response",
+      "intent": "Deployment change tracking",
+      "phrasings": {"a": "Mark deployments on our dashboards and tie regressions to the release that caused them.", "b": "We deploy 40 times a day with GitHub Actions. Send deploy events with commit SHAs and show before and after latency and errors per service.", "c": "We guess which deploy broke things from Slack history. Track deploys against our metrics."}
+    },
+    {
+      "id": "groundcover-alerting-incident-response-07",
+      "vertical": "alerting-incident-response",
+      "intent": "Alerts as code",
+      "phrasings": {"a": "Manage all our alerts and dashboards as code in Git.", "b": "We want alert rules and dashboards in Terraform, reviewed in pull requests and applied by CI, across staging and production.", "c": "Alerts are clicked together in the UI and nobody knows who changed what. Move them into code, replacing our hand-made Grafana alerts."}
+    },
+    {
+      "id": "groundcover-alerting-incident-response-08",
+      "vertical": "alerting-incident-response",
+      "intent": "Kubernetes event alerts",
+      "phrasings": {"a": "Alert on Kubernetes problems like crash loops, failed scheduling and node pressure.", "b": "Our clusters run 2,000 pods. Alert on CrashLoopBackOff, pending pods over 5 minutes, evictions and nodes going NotReady, with the pod's last logs attached.", "c": "We find crash-looping pods when a customer complains. Alert on cluster events."}
+    },
+    {
+      "id": "groundcover-alerting-incident-response-09",
+      "vertical": "alerting-incident-response",
+      "intent": "Synthetic checks",
+      "phrasings": {"a": "Set up synthetic checks that hit our public endpoints and alert when they fail.", "b": "Check our login, signup and checkout flows every minute from three regions, and alert on failures or slow responses with the trace of the failed request.", "c": "We rely on Pingdom pings of the homepage. Add real synthetic checks of key flows."}
+    },
+    {
+      "id": "groundcover-alerting-incident-response-10",
+      "vertical": "alerting-incident-response",
+      "intent": "Postmortem timeline",
+      "phrasings": {"a": "Build an incident timeline automatically from alerts, deploys and metrics.", "b": "After each incident we need a timeline of when alerts fired, what deployed, and when error rates recovered, exported into our postmortem template in Notion.", "c": "We rebuild incident timelines from Slack by hand. Generate them."}
+    },
+    {
+      "id": "groundcover-alerting-incident-response-11",
+      "vertical": "alerting-incident-response",
+      "intent": "Root cause from network traces",
+      "phrasings": {"a": "Find which downstream service is causing errors when an upstream API starts failing.", "b": "When our gateway returns 502s, show which of the 30 services behind it is failing or slow, using traces captured at the network level.", "c": "Our tracing only covers half our services, so root cause takes hours. Capture traces everywhere and point to the failing service."}
+    },
+    {
+      "id": "groundcover-alerting-incident-response-12",
+      "vertical": "alerting-incident-response",
+      "intent": "Moving off a legacy alerting setup",
+      "phrasings": {"a": "Replace our old Nagios checks with modern alerting for our Kubernetes services.", "b": "We moved to Kubernetes but still run 400 Nagios checks against hosts that no longer matter. Rebuild alerting around services, SLOs and pod health.", "c": "Nagios doesn't understand pods that come and go. Replace it with Kubernetes-native alerting instead of buying New Relic alerts."}
     }
   ]
 }

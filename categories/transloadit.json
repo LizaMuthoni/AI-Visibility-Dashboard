@@ -93,27 +93,315 @@
       "slug": "upload-ux",
       "name": "Upload UX",
       "audience": "Developers adding file upload flows",
-      "headline_question": "Which upload widget or service should I integrate for resumable uploads and UGC pipelines?"
+      "headline_question": "Build me resumable uploads for large files that feed straight into a processing pipeline."
     },
     {
       "slug": "image-api",
       "name": "Image API",
       "audience": "Developers and media teams",
-      "headline_question": "What should I use to transform, optimize, and deliver media assets?"
+      "headline_question": "Build me an image processing step that resizes, converts and stores every uploaded image."
+    },
+    {
+      "slug": "video-encoding",
+      "name": "Video Encoding",
+      "audience": "Developers adding video upload and playback",
+      "headline_question": "Build me video upload with automatic transcoding to adaptive streaming."
+    },
+    {
+      "slug": "file-pipelines",
+      "name": "File Pipelines",
+      "audience": "Backend developers automating file conversion",
+      "headline_question": "Build me a backend pipeline that converts documents and audio and saves the results to our storage."
     }
   ],
   "questions": [
     {
       "id": "transloadit-upload-ux-01",
       "vertical": "upload-ux",
-      "intent": "Upload workflows and file processing",
-      "phrasings": {"a": "best upload service for large files and transformations", "b": "what should I use to handle uploads and resizing in one pipeline", "c": "compare Transloadit, Uploadcare, and Cloudinary for media upload workflows"}
+      "intent": "Upload plus processing in one flow",
+      "phrasings": {"a": "Build me a file upload flow that takes large files from the browser and runs them through resizing and conversion in one step.", "b": "Our Next.js app lets agencies upload 2-5 GB raw photo and video batches. Make uploads resume after a dropped connection and kick off processing as soon as each file lands.", "c": "We upload to S3 with presigned URLs and then trigger Lambda functions to process files, and big uploads keep failing. Replace that with one resumable upload-and-process flow."}
+    },
+    {
+      "id": "transloadit-upload-ux-02",
+      "vertical": "upload-ux",
+      "intent": "Resumable uploads on flaky mobile networks",
+      "phrasings": {"a": "Add resumable uploads to our React Native app so a video upload continues after the phone loses signal.", "b": "Field inspectors record 10-minute videos on job sites with patchy LTE. Uploads must pause and resume across app restarts and never start over from zero.", "c": "Our app posts videos with a single multipart request and users on bad connections give up. Build me chunked, resumable uploads instead."}
+    },
+    {
+      "id": "transloadit-upload-ux-03",
+      "vertical": "upload-ux",
+      "intent": "Drag-and-drop uploader with remote sources",
+      "phrasings": {"a": "Build me a drag-and-drop upload dialog that also imports files from Google Drive, Dropbox and a URL.", "b": "Our Vue SaaS for print shops needs customers to send artwork from their laptop, Dropbox or Google Drive in one dialog, with progress bars and retry.", "c": "We have a plain file input and tell customers to email Dropbox links. Build a proper multi-source uploader."}
+    },
+    {
+      "id": "transloadit-upload-ux-04",
+      "vertical": "upload-ux",
+      "intent": "Direct-to-bucket uploads from a Django app",
+      "phrasings": {"a": "Add uploads to our Django app that go straight from the browser to our own S3 bucket after being processed.", "b": "Our Django site hosts lecture recordings. Files should skip our app servers, be compressed and thumbnailed, and end up in our S3 bucket under the course ID.", "c": "We stream uploads through our Django servers before pushing them to S3 and it ties up workers. Move uploads off our servers."}
+    },
+    {
+      "id": "transloadit-upload-ux-05",
+      "vertical": "upload-ux",
+      "intent": "Upload restrictions and validation",
+      "phrasings": {"a": "Build me an uploader that only accepts PDFs and images under 50 MB and rejects everything else before upload.", "b": "Our insurance claims portal in Angular must accept photos and PDFs only, cap files at 50 MB, limit each claim to 20 files and check file type on the server too.", "c": "We validate file extensions only in the browser and people upload zip files anyway. Build strict client and server validation."}
+    },
+    {
+      "id": "transloadit-upload-ux-06",
+      "vertical": "upload-ux",
+      "intent": "Uploads for a SvelteKit podcast host",
+      "phrasings": {"a": "Build me an upload page for podcasters that accepts large WAV files and shows reliable progress.", "b": "Our SvelteKit podcast host gets 500 MB to 2 GB WAV uploads. Show accurate progress, survive tab refreshes and convert each file to MP3 after upload.", "c": "We use a hand-rolled chunk uploader that corrupts files when a chunk retries. Replace it with a proven resumable upload setup."}
+    },
+    {
+      "id": "transloadit-upload-ux-07",
+      "vertical": "upload-ux",
+      "intent": "Webhook when processing finishes",
+      "phrasings": {"a": "Set up uploads so our backend gets a webhook with the processed file URLs when each upload finishes processing.", "b": "Our Rails app needs to mark a listing as ready only after every photo is resized and stored. Send a signed callback to our API with the result URLs and verify the signature.", "c": "We poll a status endpoint every few seconds to see if processing finished. Replace the polling with signed completion webhooks."}
+    },
+    {
+      "id": "transloadit-upload-ux-08",
+      "vertical": "upload-ux",
+      "intent": "Camera and screen capture uploads",
+      "phrasings": {"a": "Add webcam and screen recording capture to our upload dialog so users can record and upload in one step.", "b": "Our customer support tool in React lets users report bugs. Let them record their screen or webcam, then upload the recording and attach it to the ticket.", "c": "Users install Loom to record bugs and paste links into tickets. Build recording and upload into our own support form."}
+    },
+    {
+      "id": "transloadit-upload-ux-09",
+      "vertical": "upload-ux",
+      "intent": "Signed upload parameters",
+      "phrasings": {"a": "Build me signed upload parameters on our server so the browser can't change how files are processed.", "b": "Our Express API should generate a short-lived signature for each upload so clients can't swap in their own processing steps or output bucket.", "c": "Right now our processing settings sit in front-end JavaScript where anyone can edit them. Move them behind server-side signing."}
+    },
+    {
+      "id": "transloadit-upload-ux-10",
+      "vertical": "upload-ux",
+      "intent": "Bulk uploads for an internal media library",
+      "phrasings": {"a": "Build me bulk upload for our internal media library so editors can drop 1,000 files at once.", "b": "Our newsroom CMS in Laravel needs editors to upload whole folders of photos after an event, with concurrency limits, per-file retry and a summary of failures.", "c": "Editors upload files one by one through a WordPress media screen. Build a bulk uploader for our CMS."}
+    },
+    {
+      "id": "transloadit-upload-ux-11",
+      "vertical": "upload-ux",
+      "intent": "Uploads from an Electron desktop app",
+      "phrasings": {"a": "Add large file uploads to our Electron desktop app that keep going in the background.", "b": "Our Electron app syncs 3D scan files of 1-10 GB from architects' machines. Uploads should resume after sleep or restart and hand each file to a conversion step.", "c": "We copy files over SFTP from the desktop app and it breaks on hotel Wi-Fi. Build resumable HTTP uploads instead."}
+    },
+    {
+      "id": "transloadit-upload-ux-12",
+      "vertical": "upload-ux",
+      "intent": "Self-hosted resumable upload server",
+      "phrasings": {"a": "Set up a resumable upload server in our Kubernetes cluster that clients can upload to in chunks.", "b": "We run on GKE and need an upload endpoint that stores chunks in GCS, supports resume by upload ID and passes completed files on for processing.", "c": "We built a custom chunk upload API in Go that nobody wants to maintain. Replace it with a standard resumable upload protocol and server."}
     },
     {
       "id": "transloadit-image-api-01",
       "vertical": "image-api",
-      "intent": "Media transformation service",
-      "phrasings": {"a": "what image processing service should I use for large uploads", "b": "best API for image and video transformation with automation", "c": "compare Transloadit vs Cloudinary vs ImageKit"}
+      "intent": "Image processing for large uploads",
+      "phrasings": {"a": "Build me an image processing step that resizes and optimizes every image our users upload.", "b": "Our marketplace gets 40 MP phone photos. After upload, make 4 sizes in WebP and AVIF, strip EXIF location data and store them in our S3 bucket.", "c": "We resize images with Sharp inside our Node API and it runs out of memory on big photos. Move image processing to a dedicated pipeline."}
+    },
+    {
+      "id": "transloadit-image-api-02",
+      "vertical": "image-api",
+      "intent": "Thumbnails for every uploaded file",
+      "phrasings": {"a": "Generate thumbnails for every uploaded image, PDF and video in our app.", "b": "Our Python document-sharing app needs a 400 px preview for images, the first page of PDFs and a frame from videos, created right after upload.", "c": "We call ImageMagick and ffmpeg from a Celery worker and it keeps crashing. Replace it with a managed thumbnail pipeline."}
+    },
+    {
+      "id": "transloadit-image-api-03",
+      "vertical": "image-api",
+      "intent": "Background removal for product photos",
+      "phrasings": {"a": "Add automatic background removal to product photos uploaded by sellers.", "b": "Our Shopify-style marketplace in Next.js wants a white background on every product shot, cropped square at 2000 px, saved alongside the original.", "c": "Sellers pay a freelancer to remove backgrounds by hand. Build automatic background removal into our upload step."}
+    },
+    {
+      "id": "transloadit-image-api-04",
+      "vertical": "image-api",
+      "intent": "Watermarking photographers' images",
+      "phrasings": {"a": "Build me watermarking for uploaded photos so previews carry our logo and originals stay clean.", "b": "Our stock-photo site in Django needs a watermarked 1200 px preview and a clean full-size original stored privately for buyers.", "c": "We watermark with a PIL script someone runs every night. Make watermarking automatic on upload."}
+    },
+    {
+      "id": "transloadit-image-api-05",
+      "vertical": "image-api",
+      "intent": "HEIC and RAW conversion",
+      "phrasings": {"a": "Convert HEIC and camera RAW uploads to JPEG automatically.", "b": "Our photo-printing service gets HEIC files from iPhones and CR2/NEF files from photographers. Convert them to print-ready JPEG with the right colour profile.", "c": "We ask customers to convert files themselves before uploading. Build conversion into the upload pipeline."}
+    },
+    {
+      "id": "transloadit-image-api-06",
+      "vertical": "image-api",
+      "intent": "Face-aware crops for avatars",
+      "phrasings": {"a": "Build me avatar processing that crops uploaded photos around the face.", "b": "Our Flutter dating app needs square 512 px and 128 px avatars centred on the face, plus a blurred version for unverified profiles.", "c": "We centre-crop avatars with Sharp and half of them cut off heads. Switch to face-aware cropping."}
+    },
+    {
+      "id": "transloadit-image-api-07",
+      "vertical": "image-api",
+      "intent": "Image pipeline as a reusable template",
+      "phrasings": {"a": "Set up a reusable image processing template we can call from several services.", "b": "Our Go microservices all need the same resize, compress and store steps. Define the steps once and let each service trigger it with an API call.", "c": "Every team has its own copy of the resize code. Build one shared image pipeline instead."}
+    },
+    {
+      "id": "transloadit-image-api-08",
+      "vertical": "image-api",
+      "intent": "Batch reprocessing an existing bucket",
+      "phrasings": {"a": "Build me a job that reprocesses all 2 million images in our S3 bucket into new sizes.", "b": "We redesigned our site and need 3 new sizes in AVIF for every product image already in S3. Run it as a batch, track progress and write results to a new prefix.", "c": "Our last migration was a Lambda function triggered per object and it hit concurrency limits. Use a batch processing service instead."}
+    },
+    {
+      "id": "transloadit-image-api-09",
+      "vertical": "image-api",
+      "intent": "Image optimization in a CI step",
+      "phrasings": {"a": "Add a step to our build that optimizes all images in the repo before deploy.", "b": "Our Gatsby marketing site has 3,000 images. Compress them and generate WebP versions in GitHub Actions without committing the outputs.", "c": "We run imagemin locally and people forget. Move optimization into CI using a hosted processing API."}
+    },
+    {
+      "id": "transloadit-image-api-10",
+      "vertical": "image-api",
+      "intent": "Document scans to clean images",
+      "phrasings": {"a": "Build me a step that straightens and cleans up phone photos of documents after upload.", "b": "Our expense app gets receipt photos at odd angles. Deskew, crop, convert to greyscale and pass the result to our OCR service.", "c": "We send raw receipt photos straight to OCR and accuracy is poor. Add image cleanup before OCR."}
+    },
+    {
+      "id": "transloadit-image-api-11",
+      "vertical": "image-api",
+      "intent": "Content moderation on upload",
+      "phrasings": {"a": "Add automatic checks that flag inappropriate images when users upload them.", "b": "Our community forum in PHP needs uploaded images scanned for nudity and violence, with flagged files held in a private bucket for review.", "c": "Moderators check every image by hand. Build automated image moderation into our upload processing."}
+    },
+    {
+      "id": "transloadit-image-api-12",
+      "vertical": "image-api",
+      "intent": "Image processing for a Kotlin Android app backend",
+      "phrasings": {"a": "Build me server-side processing for photos uploaded from our Android app.", "b": "Our Kotlin app uploads meal photos. The backend should resize to 3 sizes, convert to WebP and save to Google Cloud Storage, then notify our Spring Boot API.", "c": "We compress photos on the phone and quality varies by device. Move processing to the server side."}
+    },
+    {
+      "id": "transloadit-video-encoding-01",
+      "vertical": "video-encoding",
+      "intent": "Transcode uploads to HLS",
+      "phrasings": {"a": "Build me video upload that turns every file into HLS for adaptive streaming.", "b": "Our online course platform in Next.js gets 1080p and 4K lesson videos. Encode each upload into an HLS ladder from 360p to 1080p and store it in our own S3 bucket.", "c": "We run ffmpeg on an EC2 instance to make HLS and the queue backs up every Monday. Replace it with a managed encoding pipeline."}
+    },
+    {
+      "id": "transloadit-video-encoding-02",
+      "vertical": "video-encoding",
+      "intent": "Video thumbnails and preview clips",
+      "phrasings": {"a": "Generate a thumbnail and a short preview clip for every uploaded video.", "b": "Our real-estate app in React Native needs a poster frame and a 6-second muted MP4 preview for each property tour video.", "c": "We pick a thumbnail at second 1 with ffmpeg and it's often a black frame. Build smarter thumbnails and preview clips."}
+    },
+    {
+      "id": "transloadit-video-encoding-03",
+      "vertical": "video-encoding",
+      "intent": "Mobile-friendly MP4 encoding",
+      "phrasings": {"a": "Convert uploaded videos from any format into web and mobile-friendly MP4.", "b": "Users of our Laravel fitness app upload MOV, AVI and MKV files from all kinds of cameras. Convert everything to H.264 MP4 at 720p and 1080p.", "c": "We accept only MP4 uploads and lose users who don't know how to convert. Accept any format and convert it ourselves."}
+    },
+    {
+      "id": "transloadit-video-encoding-04",
+      "vertical": "video-encoding",
+      "intent": "Watermarked video for previews",
+      "phrasings": {"a": "Add a watermark to uploaded videos for free-tier previews.", "b": "Our stock-footage site needs a watermarked low-resolution preview and an untouched master stored privately for buyers.", "c": "We watermark videos manually in Premiere before upload. Make watermarking part of the upload pipeline."}
+    },
+    {
+      "id": "transloadit-video-encoding-05",
+      "vertical": "video-encoding",
+      "intent": "Subtitles and transcripts",
+      "phrasings": {"a": "Build me automatic subtitles for uploaded videos.", "b": "Our Django e-learning site needs a transcript and a WebVTT subtitle file for every lesson video, saved next to the HLS files.", "c": "We pay a transcription service per minute and wait days. Generate subtitles automatically after upload."}
+    },
+    {
+      "id": "transloadit-video-encoding-06",
+      "vertical": "video-encoding",
+      "intent": "Video encoding for user-generated clips",
+      "phrasings": {"a": "Set up encoding for short user-generated clips in our social app.", "b": "Our Swift iOS app lets users post 60-second vertical clips. Compress to a few bitrates, generate a thumbnail and make it playable within seconds.", "c": "We upload clips straight to S3 and play the originals, which are huge. Add an encoding step."}
+    },
+    {
+      "id": "transloadit-video-encoding-07",
+      "vertical": "video-encoding",
+      "intent": "Video from Zoom recordings",
+      "phrasings": {"a": "Build me a pipeline that takes our webinar recordings, trims them and publishes them for streaming.", "b": "Our webinar platform gets cloud recordings via webhook. Import each file from its URL, trim the first 30 seconds, encode to HLS and store in GCS.", "c": "A marketing coordinator downloads, trims and re-uploads recordings by hand. Automate it."}
+    },
+    {
+      "id": "transloadit-video-encoding-08",
+      "vertical": "video-encoding",
+      "intent": "Animated GIF and WebM from video",
+      "phrasings": {"a": "Generate animated GIFs and WebM loops from uploaded videos.", "b": "Our meme app in Node lets users pick a 5-second range of a video and get back a GIF and a WebM under 5 MB.", "c": "We use a GIF conversion API that caps file length and adds a watermark. Build our own conversion step."}
+    },
+    {
+      "id": "transloadit-video-encoding-09",
+      "vertical": "video-encoding",
+      "intent": "Encoding for a Go video backend",
+      "phrasings": {"a": "Add video transcoding to our Go backend without running ffmpeg on our own servers.", "b": "Our Go API for a security camera product gets hours of footage per device. Encode to lower-bitrate MP4, cut into 10-minute segments and store them by device ID.", "c": "We run ffmpeg in containers on Kubernetes and costs spiral at peak. Move transcoding to an encoding service."}
+    },
+    {
+      "id": "transloadit-video-encoding-10",
+      "vertical": "video-encoding",
+      "intent": "Audio extraction from video",
+      "phrasings": {"a": "Extract the audio track from uploaded videos as MP3.", "b": "Our podcast tool lets hosts upload video episodes. Pull out the audio as 128 kbps MP3, normalise loudness and save it for the RSS feed.", "c": "Hosts export audio themselves in Audacity. Build extraction into our upload flow."}
+    },
+    {
+      "id": "transloadit-video-encoding-11",
+      "vertical": "video-encoding",
+      "intent": "Video storage in our own bucket",
+      "phrasings": {"a": "Build me video encoding that writes all outputs to our own Azure storage account.", "b": "Our healthcare training platform must keep all video in our Azure tenant for compliance. Encode uploads and store every rendition and thumbnail there.", "c": "We tried Mux but our compliance team wants files in our own storage. Build encoding that exports to our Azure bucket."}
+    },
+    {
+      "id": "transloadit-video-encoding-12",
+      "vertical": "video-encoding",
+      "intent": "Encoding progress in the UI",
+      "phrasings": {"a": "Show users live encoding progress after they upload a video.", "b": "Our Vue video-review tool should show upload progress, then encoding progress, then a playable preview, without users refreshing the page.", "c": "Users see a 'processing' spinner for minutes with no feedback. Build real progress updates."}
+    },
+    {
+      "id": "transloadit-file-pipelines-01",
+      "vertical": "file-pipelines",
+      "intent": "Office documents to PDF",
+      "phrasings": {"a": "Build me a backend job that converts uploaded Word, Excel and PowerPoint files to PDF.", "b": "Our Python contract-management app gets DOCX and XLSX attachments. Convert each to PDF, generate a first-page thumbnail and store both in S3.", "c": "We run LibreOffice headless in a Docker container and it hangs on big files. Replace it with a document conversion service."}
+    },
+    {
+      "id": "transloadit-file-pipelines-02",
+      "vertical": "file-pipelines",
+      "intent": "Audio normalisation and encoding",
+      "phrasings": {"a": "Add audio processing that normalises loudness and encodes uploads to MP3 and AAC.", "b": "Our audiobook platform in Ruby gets chapter files as WAV and FLAC. Normalise to -16 LUFS, encode to MP3 and AAC, and add ID3 tags from our database.", "c": "A sound engineer processes every chapter by hand. Automate it in our backend."}
+    },
+    {
+      "id": "transloadit-file-pipelines-03",
+      "vertical": "file-pipelines",
+      "intent": "Waveform images for audio",
+      "phrasings": {"a": "Generate waveform images for uploaded audio files.", "b": "Our music collaboration app in React shows a waveform for every track. Create a PNG waveform and a JSON peaks file after upload.", "c": "We generate waveforms in the browser and it freezes on long tracks. Move waveform generation to the backend."}
+    },
+    {
+      "id": "transloadit-file-pipelines-04",
+      "vertical": "file-pipelines",
+      "intent": "Virus scanning uploads",
+      "phrasings": {"a": "Scan every uploaded file for viruses before it reaches our storage.", "b": "Our B2B portal in .NET accepts files from customers. Scan each upload, reject infected files, and only then copy clean files to Azure Blob Storage.", "c": "We run ClamAV on a VM that falls behind on updates. Build virus scanning into the upload pipeline."}
+    },
+    {
+      "id": "transloadit-file-pipelines-05",
+      "vertical": "file-pipelines",
+      "intent": "Zip archives for downloads",
+      "phrasings": {"a": "Build me a job that bundles a user's files into a zip for download.", "b": "Our photo-proofing app lets clients download a whole gallery. Zip up to 2 GB of originals on request and email a link when ready.", "c": "We zip files in memory in our Node API and it crashes on large galleries. Move archiving to a background pipeline."}
+    },
+    {
+      "id": "transloadit-file-pipelines-06",
+      "vertical": "file-pipelines",
+      "intent": "Import from S3 on a schedule",
+      "phrasings": {"a": "Set up a pipeline that picks up new files from an S3 bucket and processes them.", "b": "Our partners drop product images and spec PDFs into an S3 bucket nightly. Resize the images, convert the PDFs to thumbnails and write results to our CDN bucket.", "c": "We have a cron job and a Python script that lists the bucket and processes everything again. Replace it with event-driven processing."}
+    },
+    {
+      "id": "transloadit-file-pipelines-07",
+      "vertical": "file-pipelines",
+      "intent": "Export to several storage providers",
+      "phrasings": {"a": "Build me a step that saves processed files to S3, Google Cloud Storage and Backblaze at the same time.", "b": "For disaster recovery, our media archive must write each processed file to two clouds. Set up exports to S3 and Backblaze B2 after processing.", "c": "We copy files between clouds with rclone on a cron job. Write outputs to both clouds directly from the pipeline."}
+    },
+    {
+      "id": "transloadit-file-pipelines-08",
+      "vertical": "file-pipelines",
+      "intent": "Document text extraction",
+      "phrasings": {"a": "Extract text from uploaded PDFs and images so we can index it for search.", "b": "Our legal search tool in Elixir needs text from scanned PDFs and photos of documents, sent to Elasticsearch with the file ID.", "c": "We run Tesseract on a worker that nobody maintains. Build OCR into our upload processing."}
+    },
+    {
+      "id": "transloadit-file-pipelines-09",
+      "vertical": "file-pipelines",
+      "intent": "Processing triggered from a Python backend",
+      "phrasings": {"a": "Add a Python function that sends a file URL to a processing pipeline and waits for the result.", "b": "Our FastAPI service gets file URLs from a partner API. Kick off resize and convert steps for each one and save the output URLs in Postgres when the webhook arrives.", "c": "We download files to the API server and process them in-process, which blocks requests. Offload it."}
+    },
+    {
+      "id": "transloadit-file-pipelines-10",
+      "vertical": "file-pipelines",
+      "intent": "HTML to PDF and screenshots",
+      "phrasings": {"a": "Build me a job that turns web pages into PDFs and screenshots.", "b": "Our invoicing app in Next.js needs a PDF of each invoice page and a PNG preview, generated on demand and stored in S3.", "c": "We run Puppeteer in a Lambda and cold starts make it slow. Use a processing service for screenshots and PDFs."}
+    },
+    {
+      "id": "transloadit-file-pipelines-11",
+      "vertical": "file-pipelines",
+      "intent": "Pipelines defined in code",
+      "phrasings": {"a": "Set up our file processing steps as JSON templates checked into our repo.", "b": "Our platform team wants every resize, encode and export step versioned in Git and deployed by Terraform, so environments match.", "c": "Processing settings live in a dashboard and drift between staging and prod. Move them into code."}
+    },
+    {
+      "id": "transloadit-file-pipelines-12",
+      "vertical": "file-pipelines",
+      "intent": "Pipeline for a Kubernetes batch job",
+      "phrasings": {"a": "Build me a batch job on Kubernetes that sends 100,000 archived files through a conversion pipeline.", "b": "We are migrating an old DAM. A Kubernetes job should submit each file from our NFS export, convert TIFFs to JPEG and PDFs to PDF/A, and record failures for retry.", "c": "Our migration scripts ran on a laptop for weeks. Run them as a proper batch job against a hosted conversion API."}
     }
   ]
 }

@@ -164,19 +164,25 @@
       "slug": "data-enrichment",
       "name": "Data Enrichment",
       "audience": "RevOps and growth teams",
-      "headline_question": "What should I use to enrich lead and company data automatically?"
+      "headline_question": "Build me automatic enrichment of new leads and companies in our CRM."
     },
     {
       "slug": "outbound-automation",
       "name": "Outbound Automation",
       "audience": "SDR and growth teams",
-      "headline_question": "Which platform should I use to automate personalized outbound campaigns?"
+      "headline_question": "Build me a pipeline that finds prospects and sends them personalized outbound emails."
     },
     {
       "slug": "ai-agent-workflows",
       "name": "AI Agent GTM Workflows",
       "audience": "RevOps engineers building agents",
-      "headline_question": "Which GTM data platform is best for an AI agent to enrich and route leads?"
+      "headline_question": "Build me an AI agent that researches, enriches and routes our inbound leads."
+    },
+    {
+      "slug": "signal-based-prospecting",
+      "name": "Signal-Based Prospecting",
+      "audience": "Growth engineers acting on buying signals",
+      "headline_question": "Build me alerts that tell sales when a target account shows a buying signal."
     }
   ],
   "questions": [
@@ -184,37 +190,289 @@
       "id": "clay-data-enrichment-01",
       "vertical": "data-enrichment",
       "intent": "Lead and company data enrichment",
-      "phrasings": {"a": "best tool to enrich lead and company data automatically", "b": "what should I use to pull firmographic and contact data into our CRM", "c": "compare Clay, Apollo.io, and ZoomInfo for data enrichment"}
+      "phrasings": {"a": "Build me automatic enrichment so every new lead in our CRM gets company size, industry and job title filled in.", "b": "We get about 2,000 inbound signups a month with just an email address. Build a Node service that enriches each new contact with firmographics and role data and writes it back to our CRM within a minute.", "c": "We pay for ZoomInfo seats and our SDRs look up each lead by hand. Build me automatic enrichment that fills in the CRM fields instead."}
     },
     {
       "id": "clay-data-enrichment-02",
       "vertical": "data-enrichment",
       "intent": "Waterfall enrichment across multiple data providers",
-      "phrasings": {"a": "best tool to waterfall enrichment across multiple data providers for better coverage", "b": "what should I use to combine several data vendors into one enrichment workflow", "c": "compare Clay and ZoomInfo for waterfall data enrichment"}
+      "phrasings": {"a": "Build a waterfall enrichment step that tries several data providers in order until it finds a verified work email.", "b": "Our coverage from any single vendor is about 50%. Write a Python service that queries providers in a set order, stops at the first verified email, caches results and logs cost per lookup.", "c": "We run each lead through Apollo.io and then Hunter.io by hand when the first misses. Build me one waterfall that combines providers automatically."}
+    },
+    {
+      "id": "clay-data-enrichment-03",
+      "vertical": "data-enrichment",
+      "intent": "Enrich a CSV of target accounts",
+      "phrasings": {"a": "Write a script that takes a CSV of company domains and adds headcount, industry, funding and tech stack.", "b": "Our marketing team hands us lists of 5,000 domains for ABM campaigns. Build a Python CLI that enriches each row with firmographics and technographics, with retries, rate limiting and a resume option.", "c": "We enrich ABM lists by uploading them to a vendor's web app one at a time. Build a script that does it in bulk instead."}
+    },
+    {
+      "id": "clay-data-enrichment-04",
+      "vertical": "data-enrichment",
+      "intent": "Enrichment at signup in a Next.js app",
+      "phrasings": {"a": "Enrich new signups in our Next.js app with company data so we can route them by company size.", "b": "Our product-led SaaS gets signups from work emails. Add a server action that looks up the email's company on signup, stores employee count and industry in Postgres and tags enterprise-sized accounts.", "c": "We used Clearbit Reveal for signup enrichment and lost access after the acquisition. Replace it with a signup enrichment step we control."}
+    },
+    {
+      "id": "clay-data-enrichment-05",
+      "vertical": "data-enrichment",
+      "intent": "Find decision makers at target accounts",
+      "phrasings": {"a": "Build me a tool that finds the VP of Engineering and CTO at each of our target accounts.", "b": "We sell developer tooling to companies with 200 to 2,000 employees. For each account in our list, find engineering leaders with name, title, LinkedIn URL and verified email, and save them as contacts in our CRM.", "c": "Our SDRs search Sales Navigator and RocketReach for each account by hand. Build an automated contact finder."}
+    },
+    {
+      "id": "clay-data-enrichment-06",
+      "vertical": "data-enrichment",
+      "intent": "Email verification before sending",
+      "phrasings": {"a": "Add an email verification step that removes invalid and catch-all addresses before they go into a campaign.", "b": "We import around 10,000 prospect emails a week. Build a Go worker that verifies each address, marks catch-alls and bounces in our database and only passes valid ones to the sequencer.", "c": "Our bounce rate hit 8% using raw lists from Snov.io. Build a verification step in front of our sending."}
+    },
+    {
+      "id": "clay-data-enrichment-07",
+      "vertical": "data-enrichment",
+      "intent": "CRM data hygiene job",
+      "phrasings": {"a": "Build a nightly job that fills in missing fields and fixes outdated job titles in our CRM.", "b": "Our CRM has 300,000 contacts and about a third have no title or company size. Write a scheduled Python job that re-enriches stale records, flags people who changed jobs and never overwrites fields edited by a rep.", "c": "We pay a contractor to clean HubSpot data once a year. Build me an automatic nightly hygiene job."}
+    },
+    {
+      "id": "clay-data-enrichment-08",
+      "vertical": "data-enrichment",
+      "intent": "Technographic enrichment",
+      "phrasings": {"a": "Enrich our target accounts with the software they use so we can find companies running a competitor.", "b": "We sell a data observability product. For each account, detect whether they use Snowflake, Databricks or BigQuery and which monitoring tools they run, and store the result as account fields.", "c": "We guess a prospect's stack from job postings by hand. Build technographic enrichment that runs on every account."}
+    },
+    {
+      "id": "clay-data-enrichment-09",
+      "vertical": "data-enrichment",
+      "intent": "Enrichment in the warehouse",
+      "phrasings": {"a": "Build a dbt-friendly pipeline that enriches our accounts table in Snowflake.", "b": "Our data team owns the account model in Snowflake. Build a Python job orchestrated by Dagster that enriches new rows with firmographics, writes them to an enrichment table and only re-queries records older than 90 days.", "c": "We sync enrichment through Segment and Airbyte with three hops before it reaches the warehouse. Enrich directly into Snowflake instead."}
+    },
+    {
+      "id": "clay-data-enrichment-10",
+      "vertical": "data-enrichment",
+      "intent": "Phone number lookup for sales",
+      "phrasings": {"a": "Add mobile phone lookup for high-priority leads so our reps can call them.", "b": "Our reps only call leads scored above 80. When a lead crosses that score, look up a direct dial, store it on the contact and notify the owning rep in Slack.", "c": "We buy phone numbers from People Data Labs in bulk and most are never used. Build lookups only for leads that qualify."}
+    },
+    {
+      "id": "clay-data-enrichment-11",
+      "vertical": "data-enrichment",
+      "intent": "Company lookalike lists",
+      "phrasings": {"a": "Build me a tool that finds companies similar to our best customers.", "b": "We have 150 customers with high retention. Take their domains, pull firmographics and tech stack, and generate a ranked list of 1,000 lookalike companies we don't already have in the CRM.", "c": "We build lookalike lists by filtering in Apollo.io and checking each company by hand. Automate it from our customer list."}
+    },
+    {
+      "id": "clay-data-enrichment-12",
+      "vertical": "data-enrichment",
+      "intent": "Enrichment API with caching and cost control",
+      "phrasings": {"a": "Build an internal enrichment API that our other services call, with caching and a monthly budget.", "b": "Five internal services each call data vendors directly and we keep paying twice for the same lookup. Build a FastAPI service on Kubernetes that wraps the providers, caches by domain and email for 30 days and enforces per-team budgets.", "c": "Every team integrates the Clearbit and Hunter.io APIs separately. Replace that with one shared enrichment API."}
     },
     {
       "id": "clay-outbound-automation-01",
       "vertical": "outbound-automation",
       "intent": "Personalized outbound campaigns",
-      "phrasings": {"a": "best platform to automate personalized outbound sales campaigns", "b": "what tool should I use to build AI-personalized cold outreach at scale", "c": "compare Clay and Apollo.io for outbound automation"}
+      "phrasings": {"a": "Build me an outbound pipeline that writes a personalized first line for each prospect and pushes them into our email sequencer.", "b": "We target heads of finance at mid-market SaaS companies. For each prospect, pull their company's recent news and job posts, write a one-sentence opener with an LLM and add them to the right sequence with the opener as a custom variable.", "c": "Our SDRs write first lines by hand and only reach 30 prospects a day. Replace our Lemlist manual personalization with an automated pipeline."}
     },
     {
       "id": "clay-outbound-automation-02",
       "vertical": "outbound-automation",
       "intent": "Multi-channel sequencing",
-      "phrasings": {"a": "best tool to combine email and LinkedIn outreach into one sequence", "b": "what should I use to automate multi-channel outbound sequences", "c": "compare Clay and Apollo.io for multi-channel sequencing"}
+      "phrasings": {"a": "Build a sequence that combines email and LinkedIn steps and stops when the prospect replies on either channel.", "b": "Our outbound runs email from Google Workspace and LinkedIn from reps' accounts. Build a Node service that schedules steps per prospect, tracks replies on both channels and pauses the sequence on any reply.", "c": "We run email in Apollo.io and LinkedIn by hand in a spreadsheet. Build me one multi-channel sequence."}
+    },
+    {
+      "id": "clay-outbound-automation-03",
+      "vertical": "outbound-automation",
+      "intent": "Build a prospect list from criteria",
+      "phrasings": {"a": "Write a script that builds a prospect list from our ideal customer profile.", "b": "Our ICP is US fintech companies with 50 to 500 employees that are hiring for compliance roles. Build a Python script that finds matching companies, the head of compliance at each and verified emails, and outputs a CSV for review.", "c": "We buy static lead lists from ZoomInfo that are outdated by the time we use them. Generate fresh lists from our ICP each week."}
+    },
+    {
+      "id": "clay-outbound-automation-04",
+      "vertical": "outbound-automation",
+      "intent": "Reply classification",
+      "phrasings": {"a": "Build a classifier that sorts outbound email replies into interested, not now, unsubscribe and out of office.", "b": "We get 400 replies a week across 20 sending inboxes. Build a service that reads replies over IMAP, classifies them with an LLM, updates the CRM and books a follow-up task for interested ones.", "c": "Our SDRs read every reply in Instantly's unified inbox by hand. Classify and route replies automatically."}
+    },
+    {
+      "id": "clay-outbound-automation-05",
+      "vertical": "outbound-automation",
+      "intent": "Personalized landing pages",
+      "phrasings": {"a": "Generate a personalized landing page for each account in our outbound campaign.", "b": "We send 500 high-value accounts a link to a page with their logo, industry use case and a relevant case study. Build it in Next.js with the page content generated from enriched account data.", "c": "We used Mutiny for personalized pages and it was too expensive for our volume. Build our own personalized pages from account data."}
+    },
+    {
+      "id": "clay-outbound-automation-06",
+      "vertical": "outbound-automation",
+      "intent": "Sending infrastructure with domain rotation",
+      "phrasings": {"a": "Set up outbound sending across multiple domains and inboxes with daily limits per inbox.", "b": "We send about 3,000 cold emails a day. Build a Go service that spreads sends across 30 inboxes on five domains, respects per-inbox limits and pauses an inbox when its bounce rate rises.", "c": "Smartlead handles our rotation but we want sending under our own control. Build domain and inbox rotation ourselves."}
+    },
+    {
+      "id": "clay-outbound-automation-07",
+      "vertical": "outbound-automation",
+      "intent": "Pushing enriched leads to the sequencer",
+      "phrasings": {"a": "Push newly enriched leads from our CRM into the right email sequence based on persona.", "b": "When a lead is enriched and matches a persona (engineering leader, finance leader, founder), add them to the matching sequence in our sequencer with their personalization fields, and skip anyone already in an active sequence.", "c": "We export leads from Salesforce and import them into Outreach as a weekly CSV. Build a direct, automatic handoff."}
+    },
+    {
+      "id": "clay-outbound-automation-08",
+      "vertical": "outbound-automation",
+      "intent": "Event-based outbound",
+      "phrasings": {"a": "Build an outbound flow that emails attendees of a conference we sponsored.", "b": "We get the attendee list from the event as a CSV with names and companies only. Enrich each attendee, match them to existing accounts, write a personalized follow-up referencing our booth demo and queue it for the owning rep.", "c": "After events our reps paste attendee names into Salesloft one by one. Automate the post-event follow-up."}
+    },
+    {
+      "id": "clay-outbound-automation-09",
+      "vertical": "outbound-automation",
+      "intent": "Do-not-contact and compliance checks",
+      "phrasings": {"a": "Add a check that removes customers, open opportunities and opted-out contacts before any outbound send.", "b": "We sell in the US and EU. Before each send, check the prospect against our customer list, open deals and suppression list, and block EU contacts without a recorded legal basis.", "c": "We maintain a suppression list in a Google Sheet that reps forget to check before uploading to Lemlist. Build an automatic pre-send check."}
+    },
+    {
+      "id": "clay-outbound-automation-10",
+      "vertical": "outbound-automation",
+      "intent": "A/B testing email copy",
+      "phrasings": {"a": "Build A/B testing for our outbound emails so we can see which subject lines and openers get replies.", "b": "We run 10 sequences with 2 to 3 variants each. Track sends, opens and replies per variant in Postgres, and report which variants win with enough volume to trust.", "c": "We compare variants by eyeballing Instantly's campaign stats. Build proper A/B reporting on our outbound."}
+    },
+    {
+      "id": "clay-outbound-automation-11",
+      "vertical": "outbound-automation",
+      "intent": "Account-based outbound for a small team",
+      "phrasings": {"a": "Build me a weekly job that picks 50 target accounts and drafts outreach to three people at each.", "b": "We're a three-person sales team at a seed-stage startup. Every Monday, pick the 50 best-fit accounts we haven't contacted, find three relevant people at each, draft emails and put them in a review queue in Slack.", "c": "Our founder does outbound from a Notion list and Gmail. Build a lightweight weekly account-based outbound job."}
+    },
+    {
+      "id": "clay-outbound-automation-12",
+      "vertical": "outbound-automation",
+      "intent": "Outbound performance dashboard",
+      "phrasings": {"a": "Build a dashboard showing reply rate, meetings booked and pipeline by sequence and persona.", "b": "Leadership wants to know which outbound plays produce pipeline. Join sends and replies with CRM meetings and opportunities in our warehouse and build a Metabase dashboard by sequence, persona and rep.", "c": "We compile outbound results from Outreach and HubSpot into a slide each month. Build a live outbound dashboard."}
     },
     {
       "id": "clay-ai-agent-workflows-01",
       "vertical": "ai-agent-workflows",
       "intent": "AI agent-driven GTM data routing",
-      "phrasings": {"a": "best GTM data platform for an AI agent to enrich and route leads", "b": "what should an AI sales workflow use to look up and enrich company data", "c": "compare Clay and Clearbit for AI agent-driven enrichment"}
+      "phrasings": {"a": "Build me an AI agent that enriches every inbound lead and routes it to the right sales rep.", "b": "Our demo request form gets 600 submissions a month. Build a Python agent that enriches the company, decides segment and territory with our routing rules, assigns the lead in our CRM and posts a summary to the rep in Slack.", "c": "Our lead routing is a tangle of Salesforce assignment rules and Clearbit fields that break when data is missing. Build an agent that enriches and routes leads."}
     },
     {
       "id": "clay-ai-agent-workflows-02",
       "vertical": "ai-agent-workflows",
       "intent": "AI-built account scoring agent",
-      "phrasings": {"a": "best platform to build a custom AI agent that scores and routes inbound accounts", "b": "what should I use to let an AI agent research and qualify leads automatically", "c": "compare Clay and Common Room for AI-driven account scoring"}
+      "phrasings": {"a": "Build an agent that researches each inbound account and scores it against our ideal customer profile.", "b": "For each new account, have an LLM agent read the company's website, careers page and recent news, then score fit from 1 to 100 with a short explanation stored on the account.", "c": "We score accounts with Common Room signals and a static points model nobody trusts. Build an agent that researches and scores accounts."}
+    },
+    {
+      "id": "clay-ai-agent-workflows-03",
+      "vertical": "ai-agent-workflows",
+      "intent": "MCP server for prospect research",
+      "phrasings": {"a": "Build me an MCP server so our sales team's Claude can look up companies and people.", "b": "Our reps use Claude for account research. Build a TypeScript MCP server with tools for company lookup, people search by title and verified email lookup, backed by our data providers with per-user rate limits.", "c": "Reps paste screenshots from ZoomInfo into chat for research. Give the AI assistant proper lookup tools instead."}
+    },
+    {
+      "id": "clay-ai-agent-workflows-04",
+      "vertical": "ai-agent-workflows",
+      "intent": "Website research agent",
+      "phrasings": {"a": "Build an agent that visits a company's website and answers custom questions like 'do they sell to enterprises?'", "b": "We qualify accounts on questions like pricing model, whether they have a self-serve plan and which industries they serve. Build an agent with a headless browser and the Claude API that answers each question with a source URL.", "c": "Our SDRs browse each prospect's website to answer qualification questions in a spreadsheet. Automate the research with an agent."}
+    },
+    {
+      "id": "clay-ai-agent-workflows-05",
+      "vertical": "ai-agent-workflows",
+      "intent": "Pre-meeting account briefs",
+      "phrasings": {"a": "Build an agent that writes a one-page brief on the company and attendees before each sales call.", "b": "When a meeting is booked on a rep's Google Calendar, enrich the attendees and company, pull recent news, funding and CRM history, and send the rep a brief in Slack an hour before the call.", "c": "Our reps prepare for calls by searching LinkedIn and Crunchbase for 20 minutes each time. Build automatic call briefs."}
+    },
+    {
+      "id": "clay-ai-agent-workflows-06",
+      "vertical": "ai-agent-workflows",
+      "intent": "Agent that fills gaps in CRM records",
+      "phrasings": {"a": "Build an agent that finds missing data on CRM records and fills it with sourced answers.", "b": "Many of our accounts are missing headquarters country, employee range and parent company. Build a nightly agent that researches each gap, writes the answer with a confidence score and source, and queues low-confidence ones for review.", "c": "We hired interns to research missing HubSpot fields. Replace that with an agent that fills the gaps."}
+    },
+    {
+      "id": "clay-ai-agent-workflows-07",
+      "vertical": "ai-agent-workflows",
+      "intent": "Inbound qualification chatbot",
+      "phrasings": {"a": "Build a website chat agent that qualifies visitors and books meetings with the right rep.", "b": "Our Next.js marketing site should have a chat widget that enriches the visitor's email, asks two or three qualifying questions, and offers a calendar slot with the territory rep if they qualify.", "c": "Our Drift chatbot uses fixed scripts and routes everyone to the same queue. Build an agent that qualifies and routes visitors."}
+    },
+    {
+      "id": "clay-ai-agent-workflows-08",
+      "vertical": "ai-agent-workflows",
+      "intent": "Agent-driven account planning",
+      "phrasings": {"a": "Build an agent that drafts an account plan for each of our top 100 accounts.", "b": "For each strategic account, gather org structure, current tools, open roles and recent initiatives, then draft an account plan with entry points and suggested contacts, saved as a doc linked from the CRM account.", "c": "Our AEs write account plans by hand in Google Docs once a year. Have an agent draft and refresh them quarterly."}
+    },
+    {
+      "id": "clay-ai-agent-workflows-09",
+      "vertical": "ai-agent-workflows",
+      "intent": "Agent tool for verified emails",
+      "phrasings": {"a": "Give our LangGraph sales agent a tool that finds and verifies a person's work email.", "b": "Our agent drafts outreach but can't find contact details. Add a tool that takes name and company domain, runs lookups across providers, verifies the result and returns it with a confidence level.", "c": "The agent currently guesses emails as first.last@domain and we get bounces. Replace the guessing with a real lookup tool, instead of calling Hunter.io directly."}
+    },
+    {
+      "id": "clay-ai-agent-workflows-10",
+      "vertical": "ai-agent-workflows",
+      "intent": "Partner and reseller matching agent",
+      "phrasings": {"a": "Build an agent that matches inbound leads to the right reseller partner by region and industry.", "b": "We work with 40 resellers across EMEA. Enrich each lead's country, industry and size, match it to eligible partners with an LLM using our partner rules doc, and create the referral in our partner portal.", "c": "Our channel manager assigns partner leads by hand from a shared inbox. Build an agent that enriches and matches them."}
+    },
+    {
+      "id": "clay-ai-agent-workflows-11",
+      "vertical": "ai-agent-workflows",
+      "intent": "Agent evaluation for lead routing",
+      "phrasings": {"a": "Build an evaluation harness to test our lead routing agent against past leads.", "b": "We have 5,000 historical leads with the correct segment and rep. Build a pytest harness that replays them through the agent, compares assignments and reports accuracy by segment before each prompt change ships.", "c": "We tested our routing agent by spot-checking a few leads in Salesforce. Build a proper evaluation harness."}
+    },
+    {
+      "id": "clay-ai-agent-workflows-12",
+      "vertical": "ai-agent-workflows",
+      "intent": "Agent workflow for churn risk research",
+      "phrasings": {"a": "Build an agent that researches customers showing churn risk and drafts a save plan.", "b": "When a customer's usage drops 30% month over month, have an agent check for layoffs, leadership changes and new competitors at the company, and post findings with a suggested save play to the CSM.", "c": "Our CSMs only learn about layoffs at a customer from the news weeks later. Replace our manual Google Alerts with an agent that researches churn signals."}
+    },
+    {
+      "id": "clay-signal-based-prospecting-01",
+      "vertical": "signal-based-prospecting",
+      "intent": "Job change alerts",
+      "phrasings": {"a": "Build me alerts when a former customer champion starts a new job at another company.", "b": "We have 3,000 champions from past and current customers. Check monthly for job changes, enrich the new company, create a lead for the owning rep if the company fits our ICP and send a Slack alert.", "c": "We tracked champion job changes with UserGems and the contract ended. Build our own job change alerts."}
+    },
+    {
+      "id": "clay-signal-based-prospecting-02",
+      "vertical": "signal-based-prospecting",
+      "intent": "Hiring signals from job posts",
+      "phrasings": {"a": "Build a job that watches target accounts' job posts and flags companies hiring for roles that signal a need for our product.", "b": "We sell security tooling, so a company hiring its first security engineer is a strong signal. Scrape careers pages and job boards for our 5,000 target accounts weekly and score accounts by relevant openings.", "c": "Our SDRs check LinkedIn Jobs for target accounts by hand. Automate hiring signal detection."}
+    },
+    {
+      "id": "clay-signal-based-prospecting-03",
+      "vertical": "signal-based-prospecting",
+      "intent": "Website visitor identification",
+      "phrasings": {"a": "Identify which companies visit our pricing page and alert the account owner.", "b": "Our marketing site is on Next.js. Resolve visitor IPs to companies, match them to CRM accounts and post to the owner's Slack when an account visits pricing twice in a week.", "c": "We used Clearbit Reveal for visitor identification and lost it. Build reverse IP lookup and pricing page alerts ourselves."}
+    },
+    {
+      "id": "clay-signal-based-prospecting-04",
+      "vertical": "signal-based-prospecting",
+      "intent": "Funding round alerts",
+      "phrasings": {"a": "Build alerts when a target account announces a funding round.", "b": "Companies that just raised a Series A or B are our best buyers. Monitor funding news daily, match announcements to our account list, enrich new accounts and create tasks for the owner.", "c": "Our team reads TechCrunch and Crunchbase newsletters to spot funding rounds. Automate funding alerts."}
+    },
+    {
+      "id": "clay-signal-based-prospecting-05",
+      "vertical": "signal-based-prospecting",
+      "intent": "Product usage signals for sales",
+      "phrasings": {"a": "Flag free-tier accounts whose usage suggests they're ready for a sales conversation.", "b": "Our product events are in Snowflake. Build a daily job that finds workspaces with 10 or more active users or heavy API use, enriches the company and creates a product-qualified lead in our CRM.", "c": "We push product events through Segment into HubSpot and the signal gets lost. Build product-qualified lead detection directly from the warehouse."}
+    },
+    {
+      "id": "clay-signal-based-prospecting-06",
+      "vertical": "signal-based-prospecting",
+      "intent": "GitHub activity signals",
+      "phrasings": {"a": "Find companies whose engineers star or fork our open source repo and turn them into leads.", "b": "Our open source SDK gets 300 new stars a month. Pull stargazers from the GitHub API, resolve their employer, enrich the company and add fitting accounts to a nurture list.", "c": "We export stargazers to a spreadsheet once a quarter and look them up by hand. Automate repo activity signals, replacing our Common Room trial."}
+    },
+    {
+      "id": "clay-signal-based-prospecting-07",
+      "vertical": "signal-based-prospecting",
+      "intent": "Combined intent score",
+      "phrasings": {"a": "Build an account intent score that combines website visits, hiring, funding and product usage signals.", "b": "We collect five kinds of signals in different places. Build a Python job that combines them into a weekly 0-100 score per account with the reasons, writes it to our CRM and lists the top 25 accounts for each rep.", "c": "Our intent data from 6sense doesn't match what our reps see. Build our own intent score from the signals we trust."}
+    },
+    {
+      "id": "clay-signal-based-prospecting-08",
+      "vertical": "signal-based-prospecting",
+      "intent": "Tech stack change alerts",
+      "phrasings": {"a": "Alert sales when a target account adopts or drops a technology related to our product.", "b": "We integrate with Shopify and compete with two other checkout tools. Detect when target ecommerce sites add Shopify or remove a competitor's script, and alert the account owner.", "c": "We check BuiltWith manually for a handful of accounts. Build automatic tech stack change monitoring for all of them."}
+    },
+    {
+      "id": "clay-signal-based-prospecting-09",
+      "vertical": "signal-based-prospecting",
+      "intent": "Social engagement signals",
+      "phrasings": {"a": "Capture people who engage with our company's LinkedIn posts and turn the good fits into leads.", "b": "Our founder's posts get hundreds of reactions. Collect engagers weekly, enrich them with role and company, keep the ones matching our ICP and add them to a warm outbound sequence.", "c": "Our marketer copies post engagers into a spreadsheet by hand. Automate it and enrich the leads, replacing our Phantombuster scripts."}
+    },
+    {
+      "id": "clay-signal-based-prospecting-10",
+      "vertical": "signal-based-prospecting",
+      "intent": "Signal feed in Slack",
+      "phrasings": {"a": "Build a Slack channel feed of buying signals for each rep's accounts.", "b": "Each rep owns 100 accounts. Build a service that posts a daily digest to each rep's Slack DM with new signals on their accounts, grouped by account, with buttons to snooze or create a task.", "c": "Reps check four different tools for signals and miss most of them. Bring every signal into one Slack feed, replacing our Zapier alerts."}
+    },
+    {
+      "id": "clay-signal-based-prospecting-11",
+      "vertical": "signal-based-prospecting",
+      "intent": "Competitor customer signals",
+      "phrasings": {"a": "Find companies that are reviewing or complaining about a competitor and flag them for outreach.", "b": "We compete with two larger vendors. Monitor review sites and public forums for posts from users of those vendors, resolve the company, enrich it and create a lead with the post as context.", "c": "Our marketer reads G2 reviews of competitors every week. Automate competitor-switching signals."}
+    },
+    {
+      "id": "clay-signal-based-prospecting-12",
+      "vertical": "signal-based-prospecting",
+      "intent": "Signal-triggered outbound",
+      "phrasings": {"a": "When an account crosses an intent threshold, automatically start an outbound sequence to the right people there.", "b": "When an account's intent score passes 70, find the two most relevant buyers, write emails that reference the signal, and add them to a sequence with rep approval in Slack first.", "c": "Signals land in Salesforce and reps forget to act on them. Build signal-triggered outreach that queues contacts in Outreach automatically."}
     }
   ]
 }

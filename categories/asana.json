@@ -147,51 +147,315 @@
       "slug": "project-management",
       "name": "Project Management",
       "audience": "Operations and PM teams at growing companies",
-      "headline_question": "What project management tool should a growing team use?"
+      "headline_question": "Build me project and task tracking wired into our team's tools."
     },
     {
       "slug": "agentic-workflows",
       "name": "Agentic Work Management",
       "audience": "AI-driven ops teams",
-      "headline_question": "Which work management platform best supports AI agent workflows?"
+      "headline_question": "Build me an AI agent that creates, assigns and updates our team's tasks."
     },
     {
       "slug": "goal-tracking",
       "name": "Goal & OKR Tracking",
       "audience": "Leadership and ops teams tracking company goals",
-      "headline_question": "What should we use to track company goals and OKRs across teams?"
+      "headline_question": "Build me OKR tracking that links our team's tasks to company goals."
+    },
+    {
+      "slug": "work-api-integrations",
+      "name": "Work API Integrations",
+      "audience": "Developers connecting products and internal systems to team task tracking",
+      "headline_question": "Build me a sync that turns events in our systems into tasks for the right team."
     }
   ],
   "questions": [
     {
       "id": "asana-project-management-01",
       "vertical": "project-management",
-      "intent": "Team project and task management",
-      "phrasings": {"a": "best project management tool for a growing team", "b": "what should we use to track team projects, tasks, and deadlines", "c": "compare Asana, Monday.com, and ClickUp for project management"}
+      "intent": "Team project and task tracking",
+      "phrasings": {"a": "Set up project and task tracking for our team so every piece of work has an owner and a due date.", "b": "We're a 40-person agency running about 15 client projects at once. Build a project setup with sections, assignees and due dates, and a script that creates a new project from our standard template when a deal closes.", "c": "We track client projects in a shared Google Sheet that nobody keeps up to date. Replace it with proper project and task tracking our team will use."}
     },
     {
       "id": "asana-project-management-02",
       "vertical": "project-management",
       "intent": "Cross-team timeline and dependency planning",
-      "phrasings": {"a": "best tool for timeline and Gantt-style planning across multiple teams", "b": "what should we use to manage project dependencies and deadlines across teams", "c": "compare Asana Timeline and Monday.com for cross-team planning"}
+      "phrasings": {"a": "Build me a cross-team project timeline with task dependencies so we can see what blocks a launch.", "b": "Our product launch involves engineering, design, marketing and support. Set up a project where tasks have start dates, due dates and dependencies, and flag any task whose blocker slips past its date.", "c": "We plan launches in a Smartsheet Gantt chart that drifts out of date every week. Move it to a timeline that updates when tasks are rescheduled."}
+    },
+    {
+      "id": "asana-project-management-03",
+      "vertical": "project-management",
+      "intent": "Create projects from a Python script",
+      "phrasings": {"a": "Write a Python script that creates a project with tasks, subtasks and assignees from a YAML file.", "b": "Our ops team runs the same 30-step onboarding for every new enterprise customer. Build a Python CLI that reads a YAML checklist and creates the project, tasks and owners through the work management API.", "c": "We copy last month's Trello board by hand for each customer onboarding. Build me a script that creates the project from a template instead."}
+    },
+    {
+      "id": "asana-project-management-04",
+      "vertical": "project-management",
+      "intent": "Intake form to triaged tasks",
+      "phrasings": {"a": "Build me an intake form that turns requests from other teams into tasks in our team's queue.", "b": "Our design team gets requests through Slack DMs and email. Build a request form with fields for deadline and priority that creates a task in the right section and assigns it by request type.", "c": "We collect design requests with a Google Form and copy them into Jira manually. Build an intake flow that creates the tasks directly."}
+    },
+    {
+      "id": "asana-project-management-05",
+      "vertical": "project-management",
+      "intent": "Weekly workload report",
+      "phrasings": {"a": "Build me a weekly report of open tasks per person so I can see who is overloaded.", "b": "I manage 12 engineers and contractors across three projects. Write a Node script that pulls open tasks with due dates, groups them by assignee and posts a workload summary to Slack every Monday.", "c": "I build our team workload view by exporting tasks to Excel each Friday. Automate it with a script that reads the tasks directly."}
+    },
+    {
+      "id": "asana-project-management-06",
+      "vertical": "project-management",
+      "intent": "Recurring operational checklists",
+      "phrasings": {"a": "Set up recurring tasks for our monthly finance close so the checklist recreates itself every month.", "b": "Our finance team has a 25-step month-end close with fixed owners and relative due dates. Build it as a template project that is created automatically on the first business day of each month.", "c": "We run month-end close from a Notion checklist we duplicate by hand. Replace it with recurring tasks that create themselves."}
+    },
+    {
+      "id": "asana-project-management-07",
+      "vertical": "project-management",
+      "intent": "Project portfolio dashboard",
+      "phrasings": {"a": "Build me a dashboard showing the status, owner and due date of every active project.", "b": "Leadership wants one view of our 40 active projects with status (on track, at risk, off track) and percent complete. Build a small Next.js page that reads project data from our work management API.", "c": "Our PMO compiles a portfolio status slide from Monday.com boards every week. Build me a live portfolio dashboard instead."}
+    },
+    {
+      "id": "asana-project-management-08",
+      "vertical": "project-management",
+      "intent": "Customer feedback to product tasks",
+      "phrasings": {"a": "Build me a flow that turns tagged customer feedback into tasks for our product team.", "b": "Our support team tags Zendesk tickets with 'feature-request'. Create or update a task in the product backlog for each tagged ticket, linking back to the ticket and counting duplicates.", "c": "We collect feature requests in an Airtable base that product managers rarely check. Send them straight into the product team's task list."}
+    },
+    {
+      "id": "asana-project-management-09",
+      "vertical": "project-management",
+      "intent": "Event planning project",
+      "phrasings": {"a": "Set up a project to plan our annual conference with tasks, milestones and owners.", "b": "We run a 500-person user conference with venue, speakers, sponsors and marketing workstreams. Build the project structure with milestones and dependencies, and email owners when a milestone is a week out.", "c": "We planned last year's conference across Trello, email and a spreadsheet. Put everything in one project with milestones and dependencies."}
+    },
+    {
+      "id": "asana-project-management-10",
+      "vertical": "project-management",
+      "intent": "Migrate tasks from another tool",
+      "phrasings": {"a": "Write a migration script that moves our projects, tasks and comments into a new task tracker.", "b": "We have 3,000 tasks across 60 projects, with assignees, due dates, attachments and comments. Build a Python migration that maps users by email and keeps task history.", "c": "We're leaving ClickUp. Write a migration script that moves all our projects, tasks and comments into the new tool."}
+    },
+    {
+      "id": "asana-project-management-11",
+      "vertical": "project-management",
+      "intent": "Approval workflow for content",
+      "phrasings": {"a": "Build me an approval step so blog posts can't be published until a reviewer approves the task.", "b": "Our content team drafts in Google Docs. Add approval tasks assigned to legal and brand reviewers, and only move the post to 'Ready to publish' when both approve.", "c": "We approve content by reacting with a thumbs-up in Slack and lose track of what's approved. Build a proper approval workflow on our tasks."}
+    },
+    {
+      "id": "asana-project-management-12",
+      "vertical": "project-management",
+      "intent": "Status updates in Slack",
+      "phrasings": {"a": "Build a Slack bot that lets people create tasks and check their open work from Slack.", "b": "Our team lives in Slack. Build a Bolt for Python app with a /task command to create a task in the right project and a /mywork command that lists the user's tasks due this week.", "c": "We use a Zapier zap that creates tasks from starred Slack messages and often breaks. Replace it with a proper Slack app."}
     },
     {
       "id": "asana-agentic-workflows-01",
       "vertical": "agentic-workflows",
       "intent": "AI agent work orchestration",
-      "phrasings": {"a": "best work management platform for an AI agent to create and track tasks", "b": "what tool should an AI workflow use to manage team work automatically", "c": "compare Asana and Linear for AI-driven work management"}
+      "phrasings": {"a": "Build me an AI agent that reads our meeting notes and creates tasks with owners and due dates.", "b": "We record every client call and get a transcript. Build a Python agent with the Claude API that extracts action items, matches owners to our team and creates the tasks in our work tracker.", "c": "We tried having Linear's triage pick up action items but it only works for engineering. Build an agent that turns any meeting's action items into tasks for the whole company."}
     },
     {
       "id": "asana-agentic-workflows-02",
       "vertical": "agentic-workflows",
       "intent": "AI-generated status reporting",
-      "phrasings": {"a": "best tool for AI-generated project status reports and summaries", "b": "what work management platform can automatically summarize project progress with AI", "c": "compare Asana AI and ClickUp AI for status reporting"}
+      "phrasings": {"a": "Build me an agent that writes a weekly status update for each project from its task activity.", "b": "Every Friday our PMs spend hours writing status reports. Build a job that reads completed, overdue and blocked tasks for each project, writes a short summary with an LLM and posts it as a project status update.", "c": "ClickUp's AI summaries don't match our report format. Build me our own weekly status generator from task data."}
+    },
+    {
+      "id": "asana-agentic-workflows-03",
+      "vertical": "agentic-workflows",
+      "intent": "MCP server for task management",
+      "phrasings": {"a": "Build me an MCP server so Claude Code can create and update tasks in our team's task tracker.", "b": "Our engineers want their coding agent to open follow-up tasks, mark tasks done and comment on them while they work. Build a TypeScript MCP server with tools for search, create, update and comment.", "c": "Our engineers paste TODOs into GitHub Issues by hand after agent sessions. Give the agent tools to manage our team's tasks directly."}
+    },
+    {
+      "id": "asana-agentic-workflows-04",
+      "vertical": "agentic-workflows",
+      "intent": "Agent triage of incoming requests",
+      "phrasings": {"a": "Build an agent that triages incoming requests, sets priority and assigns them to the right person.", "b": "Our IT team gets 200 requests a week. Build an agent that reads each new task, classifies it (access, hardware, software), sets priority from the text and assigns it based on our on-call rota.", "c": "We triage IT tickets by hand from a shared Jira queue. Build an agent that does the first pass of triage for us."}
+    },
+    {
+      "id": "asana-agentic-workflows-05",
+      "vertical": "agentic-workflows",
+      "intent": "Agents as assignees",
+      "phrasings": {"a": "Set up our task tracker so AI agents can be assigned tasks and report back when they finish.", "b": "We run several Python agents for research and data cleanup. Let us assign a task to an agent, have the agent pick it up through a webhook, do the work and post the result as a comment before closing it.", "c": "Our agents run off a Redis queue nobody on the business side can see. Move their work into the same task tracker the team uses."}
+    },
+    {
+      "id": "asana-agentic-workflows-06",
+      "vertical": "agentic-workflows",
+      "intent": "Stale task cleanup agent",
+      "phrasings": {"a": "Build an agent that finds stale tasks each week and nudges the owner or closes them.", "b": "Our backlog has thousands of tasks with no activity in months. Write a scheduled Go job that finds tasks untouched for 30 days, asks the owner in a comment whether it's still needed and archives it after 7 more days.", "c": "We clean up our Trello boards once a quarter by hand. Build an agent that keeps the backlog clean every week."}
+    },
+    {
+      "id": "asana-agentic-workflows-07",
+      "vertical": "agentic-workflows",
+      "intent": "Project plan from a brief",
+      "phrasings": {"a": "Build me an agent that turns a one-page project brief into a full project plan with tasks and dates.", "b": "Our marketing team writes a brief for each campaign. Build a Next.js tool where they paste the brief and an LLM drafts sections, tasks, owners and due dates, which they review before it's created in our task tracker.", "c": "We use a Taskade AI template to draft plans and then retype them into our real tracker. Build a tool that creates the plan where we track work."}
+    },
+    {
+      "id": "asana-agentic-workflows-08",
+      "vertical": "agentic-workflows",
+      "intent": "Risk detection on projects",
+      "phrasings": {"a": "Build an agent that flags projects likely to miss their deadline.", "b": "We have about 80 active projects. Build a nightly Python job that looks at overdue tasks, slipping dependencies and comment sentiment, and sets the project status to 'at risk' with an explanation.", "c": "We only find out a project is late at the Monday meeting. Build me early warnings from our task data, replacing our manual RAG status spreadsheet."}
+    },
+    {
+      "id": "asana-agentic-workflows-09",
+      "vertical": "agentic-workflows",
+      "intent": "Auto-subtasks from task descriptions",
+      "phrasings": {"a": "When someone creates a task, have an agent break it into subtasks with estimates.", "b": "Our engineering managers create high-level tasks for each feature. Build a webhook handler in Node that, when a task is added to the 'Planning' section, uses an LLM to add subtasks with effort estimates.", "c": "We break down work in Notion docs and then copy the pieces into tasks. Have an agent create the subtasks directly."}
+    },
+    {
+      "id": "asana-agentic-workflows-10",
+      "vertical": "agentic-workflows",
+      "intent": "Agent that answers 'what's the status of X'",
+      "phrasings": {"a": "Build a Slack bot that answers questions about project status using our task data.", "b": "People keep asking PMs 'where are we on the billing migration?'. Build a Slack bot that searches our projects and tasks, then answers with an LLM, citing the tasks it used.", "c": "We tried Atlassian Rovo but most of our project work isn't in Jira. Build a status bot over the task tracker we actually use."}
+    },
+    {
+      "id": "asana-agentic-workflows-11",
+      "vertical": "agentic-workflows",
+      "intent": "Human approval for agent actions",
+      "phrasings": {"a": "Build a workflow where an AI agent drafts work and a human approves it through a task.", "b": "Our AI agent drafts customer refund decisions. For each one, create an approval task for the finance lead with the draft attached, and only let the agent proceed once the task is approved.", "c": "Our agent's approvals go through a Microsoft Power Automate flow and emails that get missed. Move approvals into tasks with clear owners."}
+    },
+    {
+      "id": "asana-agentic-workflows-12",
+      "vertical": "agentic-workflows",
+      "intent": "Agent orchestration with handoffs",
+      "phrasings": {"a": "Build a multi-agent workflow where each agent picks up the next task when the previous one finishes.", "b": "We have agents for research, drafting and fact-checking on our content pipeline. Build a Python orchestrator that moves each piece through sections in our task tracker, assigns the next agent and lets editors step in at any stage.", "c": "Our agent pipeline runs in n8n and editors can't see where each piece is. Track every handoff as a task the team can follow."}
     },
     {
       "id": "asana-goal-tracking-01",
       "vertical": "goal-tracking",
       "intent": "Company goal and OKR tracking",
-      "phrasings": {"a": "best tool to track company goals and OKRs across teams", "b": "what should we use to connect daily tasks to quarterly company goals", "c": "compare Asana Goals and Monday.com for OKR tracking"}
+      "phrasings": {"a": "Build me OKR tracking where each team's tasks roll up to company goals.", "b": "We're a 200-person company with five departments setting quarterly OKRs. Set up company, team and individual goals, link each key result to the projects behind it and show progress automatically.", "c": "Our OKRs live in a Google Sheet that is updated once a quarter. Replace it with goal tracking that updates as work gets done."}
+    },
+    {
+      "id": "asana-goal-tracking-02",
+      "vertical": "goal-tracking",
+      "intent": "Key results from metrics",
+      "phrasings": {"a": "Build a job that updates key result progress from our real metrics every day.", "b": "Our key results are numbers like weekly active users and NPS. Write a Python job that reads them from Snowflake each morning and updates the matching key result's current value.", "c": "We type key result numbers into Perdoo by hand every week. Build me an automatic metrics sync for our goals."}
+    },
+    {
+      "id": "asana-goal-tracking-03",
+      "vertical": "goal-tracking",
+      "intent": "Goal check-in reminders",
+      "phrasings": {"a": "Set up weekly goal check-ins so each goal owner posts a status and confidence score.", "b": "We have 60 goals with owners across the company. Build a scheduled job that reminds owners in Slack every Thursday, collects a status and a 1-10 confidence score, and saves it on the goal.", "c": "We run goal check-ins through 15Five and nobody connects them to the actual work. Build check-ins on the goals we track our projects against."}
+    },
+    {
+      "id": "asana-goal-tracking-04",
+      "vertical": "goal-tracking",
+      "intent": "Goals dashboard for leadership",
+      "phrasings": {"a": "Build me a dashboard of company goals showing progress, owner and status.", "b": "Our exec team reviews goals every two weeks. Build a React dashboard that pulls goals and sub-goals from our work management API and highlights anything off track.", "c": "Our goal review deck is rebuilt by hand from Quantive exports. Build a live dashboard instead."}
+    },
+    {
+      "id": "asana-goal-tracking-05",
+      "vertical": "goal-tracking",
+      "intent": "Link projects to goals",
+      "phrasings": {"a": "Write a script that links each project to the company goal it supports and flags projects with no goal.", "b": "We have 150 active projects and 20 company goals. Build a script that suggests the right goal for each project from its name and description using an LLM, and lists unlinked projects for review.", "c": "We map projects to goals in a spreadsheet that is always out of date. Link them in our work tracker and flag the gaps."}
+    },
+    {
+      "id": "asana-goal-tracking-06",
+      "vertical": "goal-tracking",
+      "intent": "Quarterly OKR setup automation",
+      "phrasings": {"a": "Automate creating next quarter's goals and key results from a planning doc.", "b": "Each team writes OKRs in a shared doc with a fixed format. Build a Node script that parses the doc and creates goals, key results, owners and time periods for the new quarter.", "c": "Every quarter someone re-enters all OKRs from our planning doc into Monday.com by hand. Build me an import script."}
+    },
+    {
+      "id": "asana-goal-tracking-07",
+      "vertical": "goal-tracking",
+      "intent": "Engineering goals from delivery data",
+      "phrasings": {"a": "Build me goal tracking for our engineering team that updates from GitHub data.", "b": "Our engineering key results include deploy frequency and median PR review time. Write a GitHub Actions workflow that calculates these weekly and updates the matching goals.", "c": "We track DORA metrics in a separate Grafana dashboard nobody connects to our OKRs. Push them into our goal tracking."}
+    },
+    {
+      "id": "asana-goal-tracking-08",
+      "vertical": "goal-tracking",
+      "intent": "Sales goals from the CRM",
+      "phrasings": {"a": "Build a sync that updates our sales team's goals from closed-won revenue in the CRM.", "b": "Our sales key results are quarterly bookings by region. Write a nightly job that sums closed-won opportunities from Salesforce by region and updates each region's goal.", "c": "Our sales managers copy bookings into an OKR spreadsheet every Friday. Automate it from the CRM."}
+    },
+    {
+      "id": "asana-goal-tracking-09",
+      "vertical": "goal-tracking",
+      "intent": "AI goal progress summaries",
+      "phrasings": {"a": "Build an agent that writes a monthly summary of progress on every company goal.", "b": "Our CEO wants a monthly memo on goal progress. Build a job that reads each goal's status updates, linked project progress and metrics, and drafts the memo with the Claude API for review.", "c": "We write the monthly goals memo by hand from a dozen spreadsheets. Generate the first draft from our goal and project data."}
+    },
+    {
+      "id": "asana-goal-tracking-10",
+      "vertical": "goal-tracking",
+      "intent": "Team goal alignment view",
+      "phrasings": {"a": "Build me a tree view showing how team goals ladder up to company goals.", "b": "New managers don't understand how their team's goals connect to the company's. Build a Next.js page that renders the goal hierarchy from our API, with progress on each node.", "c": "We draw our goal tree in Miro once a year and it goes stale. Build a live goal hierarchy from our goal data."}
+    },
+    {
+      "id": "asana-goal-tracking-11",
+      "vertical": "goal-tracking",
+      "intent": "Off-track goal alerts",
+      "phrasings": {"a": "Send an alert when a company goal goes off track or misses its check-in.", "b": "We have goals owned by 30 managers. Build a Go service that checks goal status daily and posts to the owner's Slack channel when a goal changes to off track or has no update for two weeks.", "c": "We only learn about off-track goals at the quarterly review. Replace our manual Gtmhub review with automatic alerts."}
+    },
+    {
+      "id": "asana-goal-tracking-12",
+      "vertical": "goal-tracking",
+      "intent": "Individual goals for performance reviews",
+      "phrasings": {"a": "Set up individual goals for each employee that link to their team's goals.", "b": "We're introducing goals into our review cycle for 120 employees. Create an individual goal for each person from our HRIS export, linked to their team goal, with the manager as a collaborator.", "c": "Individual goals live in Lattice and team goals live somewhere else. Build a setup where both are connected to the work."}
+    },
+    {
+      "id": "asana-work-api-integrations-01",
+      "vertical": "work-api-integrations",
+      "intent": "Two-way sync with a ticketing system",
+      "phrasings": {"a": "Build me a two-way sync between our support tickets and our team's tasks.", "b": "When a Zendesk ticket is escalated to engineering we want a task created, and when the task is completed the ticket gets an internal note. Build it as a Node service using webhooks on both sides.", "c": "Our Zapier zaps for ticket escalation only go one way and break silently. Build a proper two-way sync."}
+    },
+    {
+      "id": "asana-work-api-integrations-02",
+      "vertical": "work-api-integrations",
+      "intent": "GitHub PRs linked to tasks",
+      "phrasings": {"a": "Link our GitHub pull requests to tasks so tasks update when a PR is merged.", "b": "Engineers put a task link in the PR description. Build a GitHub Action that comments the PR link on the task, moves it to 'In review' when opened and completes it when merged.", "c": "We used Jira's GitHub integration and are moving product work out of Jira. Build the same PR-to-task linking for our new tracker."}
+    },
+    {
+      "id": "asana-work-api-integrations-03",
+      "vertical": "work-api-integrations",
+      "intent": "Webhook listener for task events",
+      "phrasings": {"a": "Build a webhook listener that receives task events and writes them to our database.", "b": "We want an audit trail of every task change across our workspace. Build a FastAPI service that registers webhooks, verifies their signatures and stores events in Postgres, deployed on Kubernetes.", "c": "We poll for task changes every five minutes with a cron script and hit rate limits. Replace it with webhooks."}
+    },
+    {
+      "id": "asana-work-api-integrations-04",
+      "vertical": "work-api-integrations",
+      "intent": "Tasks from CRM deals",
+      "phrasings": {"a": "When a deal closes in our CRM, create an onboarding project for the customer.", "b": "Our customer success team onboards every new account. Build a HubSpot webhook handler that creates an onboarding project from a template, assigns the CSM and sets dates from the deal's start date.", "c": "We currently use Make to copy closed deals into a Trello board. Build me a reliable deal-to-project integration."}
+    },
+    {
+      "id": "asana-work-api-integrations-05",
+      "vertical": "work-api-integrations",
+      "intent": "Embed task creation in our product",
+      "phrasings": {"a": "Add a 'Send to my task list' button in our SaaS app that creates a task for the user.", "b": "Our compliance app surfaces findings for customers. Let customers connect their work management account with OAuth and push a finding as a task with a link back to our app.", "c": "Our customers copy findings from our app into their task tracker by hand. Build an integration they can connect with OAuth."}
+    },
+    {
+      "id": "asana-work-api-integrations-06",
+      "vertical": "work-api-integrations",
+      "intent": "Data warehouse export of tasks",
+      "phrasings": {"a": "Build a pipeline that loads all our projects and tasks into BigQuery every night.", "b": "Our ops analysts want to report on cycle time and workload. Build a Python pipeline that pulls projects, tasks, custom fields and stories incrementally and loads them into BigQuery.", "c": "We export tasks to CSV for analysis every month. Replace that with an automated warehouse load, like the Airbyte connector we use for our other tools."}
+    },
+    {
+      "id": "asana-work-api-integrations-07",
+      "vertical": "work-api-integrations",
+      "intent": "Calendar sync for due dates",
+      "phrasings": {"a": "Sync task due dates to people's Google Calendar.", "b": "Our account managers plan their week in Google Calendar. Build a service that adds their assigned tasks with due dates as calendar events and updates or removes them when the task changes.", "c": "We used a third-party calendar sync that stopped working. Build our own sync from tasks to Google Calendar."}
+    },
+    {
+      "id": "asana-work-api-integrations-08",
+      "vertical": "work-api-integrations",
+      "intent": "Email to task",
+      "phrasings": {"a": "Build an email address that turns forwarded emails into tasks with the attachments included.", "b": "Our legal team receives contract requests by email. Build a SendGrid inbound parse handler that creates a task in the legal queue with the email body and attachments, and assigns it by requesting department.", "c": "We forward emails to a shared inbox and someone copies them into Wrike. Build email-to-task directly."}
+    },
+    {
+      "id": "asana-work-api-integrations-09",
+      "vertical": "work-api-integrations",
+      "intent": "Custom fields synced from our product",
+      "phrasings": {"a": "Keep a custom field on each customer task updated with data from our product database.", "b": "Each customer has a project in our task tracker. Write a Go job that updates custom fields like plan tier and monthly active users on each project nightly from our Postgres database.", "c": "Our CSMs look up plan and usage in an admin panel and type it into the project. Sync those fields automatically."}
+    },
+    {
+      "id": "asana-work-api-integrations-10",
+      "vertical": "work-api-integrations",
+      "intent": "Incident follow-ups",
+      "phrasings": {"a": "When an incident is resolved, create follow-up tasks for each action item from the postmortem.", "b": "We run incidents in PagerDuty and write postmortems in our wiki. Build a script that reads the action item table from the postmortem and creates tasks with owners and due dates in the engineering project.", "c": "Postmortem action items stay in Confluence and never get done. Turn them into tracked tasks, replacing our manual Jira copy step."}
+    },
+    {
+      "id": "asana-work-api-integrations-11",
+      "vertical": "work-api-integrations",
+      "intent": "iOS app with task capture",
+      "phrasings": {"a": "Build an iOS share extension that saves links and notes as tasks.", "b": "Our field team uses iPhones. Build a SwiftUI share extension that takes a URL, photo or note, lets the user pick a project and creates the task through the API with OAuth sign-in.", "c": "Our field team emails themselves links to follow up on later. Build them a share sheet that creates tasks instead of using Todoist."}
+    },
+    {
+      "id": "asana-work-api-integrations-12",
+      "vertical": "work-api-integrations",
+      "intent": "Bulk task updates from a spreadsheet",
+      "phrasings": {"a": "Write a script that bulk updates task assignees and due dates from a CSV.", "b": "During reorgs we reassign hundreds of tasks at once. Build a Python CLI that reads a CSV of task IDs, new assignees and new due dates, previews the changes and applies them with retries and rate-limit handling.", "c": "We reassign tasks one by one after every reorg, or ask Smartsheet admins to do it in bulk. Build me a bulk update script."}
     }
   ]
 }

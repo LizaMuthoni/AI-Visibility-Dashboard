@@ -99,27 +99,315 @@
       "slug": "upload-ux",
       "name": "Upload UX",
       "audience": "Developers adding file and image upload",
-      "headline_question": "Which upload widget or service should I integrate for resumable uploads and UGC pipelines?"
+      "headline_question": "Build me a polished upload widget for user photos and files in our web app."
     },
     {
       "slug": "image-api",
       "name": "Image API",
       "audience": "Developers and media teams",
-      "headline_question": "What should I use to transform, optimize, and deliver images?"
+      "headline_question": "Build me on-the-fly image transformations through the image URL."
+    },
+    {
+      "slug": "ugc-safety",
+      "name": "UGC Safety",
+      "audience": "Developers accepting files from the public",
+      "headline_question": "Build me safe handling for user uploads, with malware scanning, file checks and content moderation."
+    },
+    {
+      "slug": "image-delivery",
+      "name": "Image Delivery",
+      "audience": "Front-end developers improving page speed",
+      "headline_question": "Build me responsive image delivery from a CDN that serves the right size and format to every device."
     }
   ],
   "questions": [
     {
       "id": "uploadcare-upload-ux-01",
       "vertical": "upload-ux",
-      "intent": "Upload widgets and resuming",
-      "phrasings": {"a": "best upload service for image uploads in a web app", "b": "what should I use for resumable uploads and UGC pipelines", "c": "compare Uploadcare, Transloadit, and Cloudinary for upload UX"}
+      "intent": "Image upload widget for a web app",
+      "phrasings": {"a": "Build me an image upload widget for our web app with previews and cropping before upload.", "b": "Our React SaaS lets users upload profile photos and team logos. Add a drop zone with preview, a square crop step and a CDN URL saved to our Postgres row.", "c": "We use a plain input type=file and an Express route that writes to disk. Replace it with a hosted upload widget and storage."}
+    },
+    {
+      "id": "uploadcare-upload-ux-02",
+      "vertical": "upload-ux",
+      "intent": "Profile photo upload in Next.js",
+      "phrasings": {"a": "Add profile photo upload with a circular crop to our Next.js app.", "b": "Our Next.js 15 app router project needs users to upload or take a photo, crop it to a circle and save the result URL with a server action.", "c": "We built avatar uploads on Firebase Storage and the crop UI is clunky. Replace it with a ready-made upload and crop component."}
+    },
+    {
+      "id": "uploadcare-upload-ux-03",
+      "vertical": "upload-ux",
+      "intent": "Upload from social and cloud sources",
+      "phrasings": {"a": "Build me an uploader that lets users pick photos from Instagram, Facebook, Google Photos and their device.", "b": "Our photo book app in Vue lets customers fill a 40-page album. Let them import from Google Photos, Instagram and their phone in one picker with multi-select.", "c": "Customers download photos to their laptop and re-upload them. Build a picker that pulls straight from their accounts."}
+    },
+    {
+      "id": "uploadcare-upload-ux-04",
+      "vertical": "upload-ux",
+      "intent": "Multi-file upload in a form",
+      "phrasings": {"a": "Add a multi-file upload field to our job application form.", "b": "Our Remix careers site needs candidates to attach a CV and up to 5 portfolio files, see upload status, and submit the form only when all uploads are done.", "c": "Our form posts files with the rest of the data and times out on large portfolios. Upload files first, then submit the form with the file IDs."}
+    },
+    {
+      "id": "uploadcare-upload-ux-05",
+      "vertical": "upload-ux",
+      "intent": "Uploads in a mobile web checkout",
+      "phrasings": {"a": "Build me photo upload for our mobile checkout so customers can attach a picture to a custom order.", "b": "Customers of our custom-print shop order from their phones. Let them take a photo or pick one from the camera roll, show a preview and attach the file to the Shopify cart.", "c": "Customers email photos after ordering and we match them by hand. Add uploads to checkout."}
+    },
+    {
+      "id": "uploadcare-upload-ux-06",
+      "vertical": "upload-ux",
+      "intent": "Upload component for an Angular admin",
+      "phrasings": {"a": "Add an upload component to our Angular admin panel for product images.", "b": "Merchandisers in our Angular back office need to upload up to 12 images per product, reorder them by drag and drop and pick a main image.", "c": "Merchandisers upload images over FTP and a script links them to products. Build uploads into the admin."}
+    },
+    {
+      "id": "uploadcare-upload-ux-07",
+      "vertical": "upload-ux",
+      "intent": "Signed uploads for a Rails app",
+      "phrasings": {"a": "Set up signed uploads so only logged-in users of our Rails app can upload files.", "b": "Our Rails 7 app with Hotwire should sign each upload request on the server with an expiry, so the public key can't be used to upload from elsewhere.", "c": "We use Active Storage with direct uploads to S3 and want a hosted widget instead, without opening uploads to anyone."}
+    },
+    {
+      "id": "uploadcare-upload-ux-08",
+      "vertical": "upload-ux",
+      "intent": "Upload widget in a WordPress plugin",
+      "phrasings": {"a": "Build me a WordPress plugin that adds an image upload field to our customer form.", "b": "Our agency builds WordPress sites for real-estate agents. The plugin should add a multi-image upload field to Gravity Forms and store the CDN URLs with the entry.", "c": "The default WordPress uploader fills the media library with unoptimised photos. Store uploads on a CDN instead."}
+    },
+    {
+      "id": "uploadcare-upload-ux-09",
+      "vertical": "upload-ux",
+      "intent": "Uploads with a localised UI",
+      "phrasings": {"a": "Add a file uploader with its interface translated into German, French and Spanish.", "b": "Our Svelte B2B app sells across Europe. The upload dialog must follow the user's locale and match our brand colours.", "c": "We built a custom uploader and translating it is painful. Replace it with a themable, localised widget."}
+    },
+    {
+      "id": "uploadcare-upload-ux-10",
+      "vertical": "upload-ux",
+      "intent": "Uploads from a Flutter app",
+      "phrasings": {"a": "Build me photo and document upload from our Flutter app to a CDN.", "b": "Our Flutter app for tradespeople uploads job photos and signed PDFs. Upload directly from the device, then send the file URLs to our Dart backend.", "c": "We use Firebase Storage and want transformations and a CDN on the same uploads. Switch the upload target."}
+    },
+    {
+      "id": "uploadcare-upload-ux-11",
+      "vertical": "upload-ux",
+      "intent": "Large file uploads for a design agency portal",
+      "phrasings": {"a": "Add uploads of large design files to our client portal.", "b": "Our Nuxt portal receives 1-2 GB PSD and video files from clients. Use multipart uploads, show progress and email our team when a file arrives.", "c": "Clients send files with WeTransfer links that expire. Build uploads into our portal instead."}
+    },
+    {
+      "id": "uploadcare-upload-ux-12",
+      "vertical": "upload-ux",
+      "intent": "Headless uploads from our own UI",
+      "phrasings": {"a": "Build me uploads through an API from our own custom-designed drop zone.", "b": "Our design system has its own drop zone component in React. Wire it to an upload client library so we keep our UI and get CDN URLs back.", "c": "We wrote our own S3 multipart code and it breaks on retries. Use an upload client library behind our component instead of Uploadthing."}
     },
     {
       "id": "uploadcare-image-api-01",
       "vertical": "image-api",
-      "intent": "Image transformation and optimization",
-      "phrasings": {"a": "which image API is best for uploading and transforming images", "b": "what backend should I choose for images plus transformation workflow", "c": "compare Uploadcare, ImageKit, and Cloudinary for media pipelines"}
+      "intent": "Upload and transform images by URL",
+      "phrasings": {"a": "Build me image uploads where every size and crop comes from changing the image URL.", "b": "Our recipe site in Astro needs hero, card and thumbnail versions of each uploaded photo. Generate them on the fly from URL parameters instead of storing copies.", "c": "We generate 5 sizes per image with a Sharp script and store them all in S3. Switch to URL-based transformations."}
+    },
+    {
+      "id": "uploadcare-image-api-02",
+      "vertical": "image-api",
+      "intent": "Smart crop for product cards",
+      "phrasings": {"a": "Add smart cropping so product images fill square and portrait slots without cutting off the product.", "b": "Our fashion store in Next.js shows items in 1:1 grid tiles and 4:5 detail views. Crop around the main object automatically.", "c": "We centre-crop images and shoes get cut in half. Use object-aware cropping in the image URL."}
+    },
+    {
+      "id": "uploadcare-image-api-03",
+      "vertical": "image-api",
+      "intent": "Face-centred avatars",
+      "phrasings": {"a": "Build me avatar URLs that crop around the person's face at any size.", "b": "Our Django community app shows avatars at 32, 64 and 256 px. Crop around the face and fall back to centre when no face is found.", "c": "We store three avatar sizes made with Pillow. Replace them with face-aware transformations on one original."}
+    },
+    {
+      "id": "uploadcare-image-api-04",
+      "vertical": "image-api",
+      "intent": "Background removal on demand",
+      "phrasings": {"a": "Add background removal for uploaded product photos through an image URL option.", "b": "Sellers on our Laravel marketplace upload phone photos. Remove the background and place the item on white only when the listing is published.", "c": "We send photos to remove.bg one by one from a queue. Do it through the image CDN instead."}
+    },
+    {
+      "id": "uploadcare-image-api-05",
+      "vertical": "image-api",
+      "intent": "Text and logo overlays",
+      "phrasings": {"a": "Build me image URLs that overlay a logo and a caption on a photo.", "b": "Our events app in Vue makes share images for each ticket buyer. Overlay the event logo and the buyer's name on a background photo, generated per request.", "c": "We render share images with Puppeteer on a server. Use image overlays in the URL instead."}
+    },
+    {
+      "id": "uploadcare-image-api-06",
+      "vertical": "image-api",
+      "intent": "Image filters for a photo app",
+      "phrasings": {"a": "Add a few photo filters and brightness controls to our photo editing screen.", "b": "Our React photo-journal app lets users adjust brightness, contrast and saturation, and preview the change live before saving.", "c": "We apply CSS filters that don't carry over to the saved image. Apply them as real image transformations."}
+    },
+    {
+      "id": "uploadcare-image-api-07",
+      "vertical": "image-api",
+      "intent": "Image editor in the browser",
+      "phrasings": {"a": "Build me an in-browser image editor for crops, rotation and filters before saving.", "b": "Our Ember CRM lets sales reps upload business card photos. Let them rotate, crop and boost contrast, then save the edited version.", "c": "We embedded an old open-source editor that is no longer maintained. Replace it with a supported editor tied to our uploads."}
+    },
+    {
+      "id": "uploadcare-image-api-08",
+      "vertical": "image-api",
+      "intent": "Transformations in a Python backend",
+      "phrasings": {"a": "Add image transformation URLs to our Python API responses.", "b": "Our FastAPI backend returns product JSON to iOS and Android. Include URLs for 3 image sizes built from the stored file ID.", "c": "Mobile apps download full-size images and resize them on the device. Serve the right size from the server."}
+    },
+    {
+      "id": "uploadcare-image-api-09",
+      "vertical": "image-api",
+      "intent": "Document previews",
+      "phrasings": {"a": "Build me thumbnails and previews for uploaded PDFs and Office files.", "b": "Our Next.js team wiki shows attachments inline. Make a PNG preview of page 1 for each PDF, DOCX or PPTX and show it in the list view.", "c": "We show a generic file icon for every attachment. Generate real previews."}
+    },
+    {
+      "id": "uploadcare-image-api-10",
+      "vertical": "image-api",
+      "intent": "HEIC to JPEG on upload",
+      "phrasings": {"a": "Convert iPhone HEIC photos to JPEG automatically when users upload them.", "b": "Our real-estate listing site gets many HEIC photos from agents' iPhones. Convert to JPEG on delivery so every browser can show them.", "c": "We reject HEIC uploads and agents complain. Accept them and convert on the fly."}
+    },
+    {
+      "id": "uploadcare-image-api-11",
+      "vertical": "image-api",
+      "intent": "Image metadata and colours",
+      "phrasings": {"a": "Get the dominant colours and dimensions of each uploaded image.", "b": "Our Pinterest-style board in Next.js shows a colour placeholder while images load. Read the dominant colour and size of each upload and store them.", "c": "We compute colours in a Node worker with node-vibrant. Get them from the image service instead."}
+    },
+    {
+      "id": "uploadcare-image-api-12",
+      "vertical": "image-api",
+      "intent": "Migrating transformations off a competitor",
+      "phrasings": {"a": "Move our image transformations to a new image CDN without breaking existing image URLs.", "b": "We have 200,000 images and URL transformations spread across a Gatsby site and an iOS app. Map the old parameters to the new ones and redirect.", "c": "Our Cloudinary bill grew too fast. Move our uploads and URL transformations to another service."}
+    },
+    {
+      "id": "uploadcare-ugc-safety-01",
+      "vertical": "ugc-safety",
+      "intent": "Malware scanning for uploads",
+      "phrasings": {"a": "Add malware scanning to every file users upload.", "b": "Our Node patient portal accepts lab reports and photos from the public. Scan each file and block or quarantine infected uploads before staff can open them.", "c": "We run ClamAV in a sidecar container and signatures go stale. Use a hosted upload service with built-in scanning."}
+    },
+    {
+      "id": "uploadcare-ugc-safety-02",
+      "vertical": "ugc-safety",
+      "intent": "Content moderation for profile photos",
+      "phrasings": {"a": "Build me automatic moderation that flags explicit or violent profile photos.", "b": "Our Swift and Kotlin dating apps need every profile photo checked before it goes live, with flagged images sent to a review queue in our admin.", "c": "Moderators review every photo by hand. Add automated detection to our upload flow."}
+    },
+    {
+      "id": "uploadcare-ugc-safety-03",
+      "vertical": "ugc-safety",
+      "intent": "File type and size validation",
+      "phrasings": {"a": "Add strict file type and size limits to our uploads, checked on the server and not just in the browser.", "b": "Our Next.js tax filing app should allow only PDF, JPG and PNG under 20 MB, check the real file type rather than the extension, and reject the rest.", "c": "Our checks are only in front-end code and someone uploaded an HTML file. Enforce validation on upload."}
+    },
+    {
+      "id": "uploadcare-ugc-safety-04",
+      "vertical": "ugc-safety",
+      "intent": "Stripping metadata from photos",
+      "phrasings": {"a": "Remove GPS location and other EXIF data from photos users upload.", "b": "Our neighbourhood marketplace app shows seller photos publicly. Strip location data from every image before it's served.", "c": "We strip EXIF with a Python script on our server but some images slip through. Do it in the upload pipeline."}
+    },
+    {
+      "id": "uploadcare-ugc-safety-05",
+      "vertical": "ugc-safety",
+      "intent": "Private files with signed URLs",
+      "phrasings": {"a": "Build me private file storage where uploaded files are only viewable with expiring signed URLs.", "b": "Our HR app in Rails stores ID documents. Only HR staff should see them, through links that expire after 10 minutes.", "c": "Our files sit in a public S3 bucket behind long random names. Move them to private storage with signed delivery."}
+    },
+    {
+      "id": "uploadcare-ugc-safety-06",
+      "vertical": "ugc-safety",
+      "intent": "Webhooks for moderation results",
+      "phrasings": {"a": "Set up a webhook that tells our backend when an upload passes or fails safety checks.", "b": "Our Go forum backend should publish a post only after its images pass scanning and moderation, then notify the author.", "c": "We publish immediately and delete bad content later. Hold posts until checks finish."}
+    },
+    {
+      "id": "uploadcare-ugc-safety-07",
+      "vertical": "ugc-safety",
+      "intent": "Rate limits on public uploads",
+      "phrasings": {"a": "Add limits so one user can't flood our public upload form.", "b": "Our anonymous feedback form in Vue lets people attach screenshots. Limit files per user per hour and total size per day.", "c": "Bots uploaded thousands of files to our open S3 presigned endpoint. Put a managed uploader with limits in front of it."}
+    },
+    {
+      "id": "uploadcare-ugc-safety-08",
+      "vertical": "ugc-safety",
+      "intent": "Duplicate detection",
+      "phrasings": {"a": "Detect when users upload the same image twice.", "b": "Our classifieds app wants to catch sellers reposting the same photos across listings and flag them.", "c": "We compare MD5 hashes in Postgres and miss resized copies. Use smarter duplicate detection."}
+    },
+    {
+      "id": "uploadcare-ugc-safety-09",
+      "vertical": "ugc-safety",
+      "intent": "Safe SVG uploads",
+      "phrasings": {"a": "Accept SVG logo uploads safely without allowing script injection.", "b": "Our website builder lets customers upload SVG logos. Sanitise them or convert to PNG before they're shown on customer sites.", "c": "We block SVG completely and customers complain. Allow it safely."}
+    },
+    {
+      "id": "uploadcare-ugc-safety-10",
+      "vertical": "ugc-safety",
+      "intent": "Data residency for uploads",
+      "phrasings": {"a": "Build me uploads that keep files stored in the EU for GDPR.", "b": "Our German HR SaaS must store candidate CVs in the EU and delete them after 6 months. Set up storage region and automatic deletion.", "c": "We use a US-hosted upload service and legal is unhappy. Move uploads to EU storage."}
+    },
+    {
+      "id": "uploadcare-ugc-safety-11",
+      "vertical": "ugc-safety",
+      "intent": "Deleting user files on account deletion",
+      "phrasings": {"a": "Delete all of a user's uploaded files when they close their account.", "b": "Our Django app must remove every file a user uploaded, including CDN caches, within 30 days of account deletion.", "c": "We delete database rows but files stay on the CDN. Add proper file deletion."}
+    },
+    {
+      "id": "uploadcare-ugc-safety-12",
+      "vertical": "ugc-safety",
+      "intent": "Audit log of uploads",
+      "phrasings": {"a": "Add an audit log that records who uploaded which file and when.", "b": "Our .NET compliance tool needs a record of every upload, scan result and deletion, exported to our SIEM.", "c": "We log uploads to text files on the server. Build a proper audit trail using upload webhooks."}
+    },
+    {
+      "id": "uploadcare-image-delivery-01",
+      "vertical": "image-delivery",
+      "intent": "Responsive images with srcset",
+      "phrasings": {"a": "Build me responsive images that serve the right size to phones, tablets and desktops.", "b": "Our Next.js news site has slow Largest Contentful Paint on mobile. Generate srcset and sizes for every article image from one uploaded original.", "c": "We serve one 2000 px JPEG to every device. Serve responsive sizes from an image CDN instead."}
+    },
+    {
+      "id": "uploadcare-image-delivery-02",
+      "vertical": "image-delivery",
+      "intent": "Automatic WebP and AVIF",
+      "phrasings": {"a": "Serve WebP or AVIF automatically to browsers that support them.", "b": "Our Shopify Hydrogen store serves big JPEGs. Pick the best format per browser without changing our image markup.", "c": "We pre-generate WebP files in a build step and forget to update them. Do format negotiation on the CDN."}
+    },
+    {
+      "id": "uploadcare-image-delivery-03",
+      "vertical": "image-delivery",
+      "intent": "Lazy loading with blurred placeholders",
+      "phrasings": {"a": "Add lazy loading with blurred placeholders to our image-heavy pages.", "b": "Our Gatsby travel blog has 50 photos per post. Show a tiny blurred version first, then load the full image when it scrolls into view.", "c": "We use a jQuery lazy-load plugin from 2016. Replace it with a modern setup."}
+    },
+    {
+      "id": "uploadcare-image-delivery-04",
+      "vertical": "image-delivery",
+      "intent": "Image CDN for a React Native app",
+      "phrasings": {"a": "Serve images to our React Native app at the right size for each screen density.", "b": "Our Expo shopping app shows product grids on phones and tablets. Request 1x, 2x and 3x images from the CDN and cache them on the device.", "c": "We bundle images at one size from S3 and they look blurry on tablets. Use an image CDN."}
+    },
+    {
+      "id": "uploadcare-image-delivery-05",
+      "vertical": "image-delivery",
+      "intent": "Next.js image loader",
+      "phrasings": {"a": "Set up a custom image loader for next/image that points at an image CDN.", "b": "Our Next.js app hits our host's image optimisation limits at 5 million images a month. Route next/image through an external CDN loader with our transformations.", "c": "Vercel image optimisation costs too much at our traffic. Switch the loader to another image CDN."}
+    },
+    {
+      "id": "uploadcare-image-delivery-06",
+      "vertical": "image-delivery",
+      "intent": "Adaptive images in plain HTML",
+      "phrasings": {"a": "Add adaptive images to our static HTML site with a script tag.", "b": "Our Hugo documentation site has hundreds of screenshots. Serve each one at the size the layout needs without editing every page.", "c": "We resize screenshots by hand in Photoshop. Automate it with an image CDN."}
+    },
+    {
+      "id": "uploadcare-image-delivery-07",
+      "vertical": "image-delivery",
+      "intent": "Custom domain for image delivery",
+      "phrasings": {"a": "Serve our uploaded images from our own subdomain instead of a third-party domain.", "b": "Our SaaS wants images at images.ourapp.com with HTTPS and long cache headers.", "c": "We serve images from an S3 URL that looks unprofessional. Put a branded CDN domain in front."}
+    },
+    {
+      "id": "uploadcare-image-delivery-08",
+      "vertical": "image-delivery",
+      "intent": "Image performance audit fixes",
+      "phrasings": {"a": "Fix the image problems Lighthouse reports on our home page.", "b": "Lighthouse flags oversized images, missing dimensions and old formats on our Vue storefront. Fix them by serving sized, compressed images from a CDN.", "c": "We tried compressing images with TinyPNG by hand and the scores barely moved. Fix it at the delivery layer."}
+    },
+    {
+      "id": "uploadcare-image-delivery-09",
+      "vertical": "image-delivery",
+      "intent": "Art direction for hero images",
+      "phrasings": {"a": "Build me hero images that crop differently on mobile and desktop.", "b": "Our marketing site in Astro needs a wide crop on desktop and a tall crop centred on the subject on mobile, from one uploaded photo.", "c": "Designers export two versions of every hero image. Generate both crops from one file."}
+    },
+    {
+      "id": "uploadcare-image-delivery-10",
+      "vertical": "image-delivery",
+      "intent": "Cache invalidation after edits",
+      "phrasings": {"a": "Make sure edited images refresh on the CDN right away.", "b": "When a merchant replaces a product photo in our Laravel admin, the old image keeps showing for hours. Purge or version CDN URLs on change.", "c": "We append ?v= by hand and miss some places. Build automatic versioning."}
+    },
+    {
+      "id": "uploadcare-image-delivery-11",
+      "vertical": "image-delivery",
+      "intent": "Images in email newsletters",
+      "phrasings": {"a": "Serve correctly sized images in our email newsletters.", "b": "Our Python newsletter service inserts product images into Mailchimp templates. Serve 600 px JPEGs that render in Outlook and Gmail.", "c": "We link full-size images and emails load slowly. Serve email-sized versions from the CDN."}
+    },
+    {
+      "id": "uploadcare-image-delivery-12",
+      "vertical": "image-delivery",
+      "intent": "Moving delivery off a self-hosted proxy",
+      "phrasings": {"a": "Replace our self-hosted image resizing proxy with a managed image CDN.", "b": "We run imgproxy on Kubernetes in front of S3 and it needs constant tuning at 20 million requests a day. Move delivery to a managed CDN and keep our URL format.", "c": "Our imgproxy cluster is costly to run. Switch to a managed image CDN that also handles our uploads."}
     }
   ]
 }
