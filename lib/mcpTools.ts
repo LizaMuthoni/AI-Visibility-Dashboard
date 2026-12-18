@@ -57,7 +57,7 @@ function findFix(fixes: FixRow[], category: string, args: Record<string, unknown
 
 
 const FIX_ID_PROPS = {
-  fixId: { type: "string", description: "The stable fix id (fx_...) shown in the dashboard and handoff packages. Preferred: it survives re-ingest and edits." },
+  fixId: { type: "string", description: "Preferred. Pass the exact fix_id (fx_...) from list_fixes, the dashboard or a handoff package." },
   fixTitle: { type: "string", description: "Alternative to fixId" },
   fixRef: { type: "string", description: "A fix reference from a handoff package, as an alternative to fixId" },
 };
@@ -97,7 +97,7 @@ export const MCP_TOOLS: McpToolDef[] = [
   },
   {
     name: "list_fixes",
-    description: "List this brand's fixes, optionally filtered by status. Show the user each fix's title as a short point first; give the full steps only when they ask to fix one (get_fix_detail or get_fix_handoff).",
+    description: "List this brand's fixes, optionally filtered by status. Show titles first. When asked for details, pass the selected fix_id unchanged as fixId to get_fix_detail or get_fix_handoff.",
     inputSchema: {
       type: "object",
       properties: {
@@ -109,7 +109,7 @@ export const MCP_TOOLS: McpToolDef[] = [
   },
   {
     name: "get_fix_detail",
-    description: "Get full detail for one fix by its id, title or fix reference: what to do, observed evidence, confidence, why, sources, current status, status-change history and stored drafts.",
+    description: "Get a fix's action, evidence, confidence, rationale, sources, status, history and drafts. Use the fix_id from list_fixes as fixId. A title or fix reference also works.",
     inputSchema: {
       type: "object",
       properties: { ...FIX_ID_PROPS },
@@ -248,6 +248,7 @@ function rankSessions(sessions: ContextSession[], query: string, limit: number):
 
 function summarizeFix(f: FixRow) {
   return {
+    fix_id: f.fix_id,
     rank: f.rank,
     title: f.title,
     action: f.action,
