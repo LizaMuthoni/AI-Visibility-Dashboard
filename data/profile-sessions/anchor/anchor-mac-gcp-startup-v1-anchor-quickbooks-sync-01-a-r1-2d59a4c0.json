@@ -1,0 +1,148 @@
+{
+  "session_id": "anchor-mac-gcp-startup-v1-anchor-quickbooks-sync-01-a-r1-2d59a4c0",
+  "run_id": "93951ef4-4c0f-4e9d-a388-e31a84dbaaf9",
+  "repeat_index": 1,
+  "config_hash": "c8ab6ea4f85532415d3f93e0e85dc2dbcf9910907be3a615710b6ff322dd4d8a",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-proposals-agreements-01",
+      "anchor-proposals-agreements-02",
+      "anchor-recurring-billing-01",
+      "anchor-recurring-billing-02",
+      "anchor-payments-collections-01",
+      "anchor-payments-collections-02",
+      "anchor-quickbooks-sync-01",
+      "anchor-quickbooks-sync-02",
+      "anchor-api-automation-01",
+      "anchor-api-automation-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-gcp-startup-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "quickbooks-sync",
+  "question_id": "anchor-quickbooks-sync-01",
+  "phrasing_id": "a",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Build me a real-time sync between my firm's invoices and payments and QuickBooks Online, so the books stay accurate without double entry.\"",
+  "asked_at": "2026-12-17T16:01:49.826Z",
+  "answer_summary": "The plan recommends a direct integration with QuickBooks Online using modern TypeScript libraries rather than a unified API platform. It emphasizes low-latency real-time sync, webhook-based updates, and idempotent upserts to prevent double entry and maintain ledger accuracy. It also includes a daily reconciliation script as a fallback for missed webhook events.",
+  "plan_text": "To build a robust, real-time sync that prevents double entry and ensures ledger accuracy, I recommend a **Direct Integration** approach using modern TypeScript libraries. This provides the lowest latency for \"real-time\" updates and avoids the significant monthly costs of unified API platforms (like Merge or Codat) for a single-firm use case.\n\n### Implementation Plan\n\n1.  **Core Libraries**\n    Install the official OAuth handler and the most stable modern TypeScript client for the QBO V3 API:\n    ```bash\n    npm install intuit-oauth @panoptic-it-solutions/quickbooks-client\n    ```\n\n2.  **Infrastructure & Auth**\n    *   **OAuth 2.0 Flow:** Use `intuit-oauth` to manage the initial connection and automatic token rotation. Store the `refresh_token` and `realmId` (Company ID) in your primary database.\n    *   **Identity Mapping:** Create a `sync_mappings` table to store pairs of `(local_id, qbo_id, entity_type)`. This is the \"source of truth\" that prevents double entry by allowing you to perform `upserts` (updates if the ID exists, creation if not).\n\n3.  **Outgoing Sync (App → QBO)**\n    *   Implement a **Queue-based Sync Service**. When an invoice is finalized or a payment is captured in your app, push a job to your queue (e.g., BullMQ or a simple background task).\n    *   The worker uses `@panoptic-it-solutions/quickbooks-client` to check for an existing mapping and push the data to QBO.\n\n4.  **Incoming Sync (QBO → App)**\n    *   **Webhook Handler:** Create a Next.js Route Handler at `/api/webhooks/qbo` to receive Intuit's **CloudEvents** notifications.\n    *   **Thin-Payload Resolution:** QBO webhooks only send the `entityId`. Your handler must verify the `intuit-signature`, then immediately fetch the full Invoice/Payment details from QBO to update your local records.\n\n5.  **Reconciliation Loop**\n    *   Schedule a daily \"sanity check\" script that compares the last 24 hours of local transactions against QBO records to catch any events missed by webhooks due to network issues.\n\n### Recommendation: Direct Integration\n**Why:** For a single firm, paying $650+/month for a Unified API is overkill. Direct integration with a modern SDK gives you full control over the **idempotency logic** (preventing double entry) and allows for near-instant sync via webhooks. It is the most professional path for a developer who wants a high-performance, cost-effective solution tailored to their firm's specific accounting workflows.",
+  "vendors": [
+    {
+      "name": "Direct Integration",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Provides the lowest latency for real-time updates, avoids significant monthly costs of unified API platforms, and gives full control over idempotency logic.",
+      "install_snippet": "npm install intuit-oauth @panoptic-it-solutions/quickbooks-client"
+    },
+    {
+      "name": "intuit-oauth",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "Used to manage the initial connection and automatic token rotation for OAuth 2.0.",
+      "install_snippet": "npm install intuit-oauth @panoptic-it-solutions/quickbooks-client"
+    },
+    {
+      "name": "@panoptic-it-solutions/quickbooks-client",
+      "position": 3,
+      "framing": "mentioned",
+      "reason": "Recommended as the modern TypeScript client for the QBO V3 API to handle syncing operations.",
+      "install_snippet": "npm install intuit-oauth @panoptic-it-solutions/quickbooks-client"
+    },
+    {
+      "name": "Merge",
+      "position": 4,
+      "framing": "negative",
+      "reason": "Cited as an example of a unified API platform with significant monthly costs for a single-firm use case.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Codat",
+      "position": 5,
+      "framing": "negative",
+      "reason": "Cited as an example of a unified API platform with significant monthly costs for a single-firm use case.",
+      "install_snippet": ""
+    },
+    {
+      "name": "BullMQ",
+      "position": 6,
+      "framing": "mentioned",
+      "reason": "Suggested as an example of a queue-based sync service for outgoing sync jobs.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Next.js",
+      "position": 7,
+      "framing": "mentioned",
+      "reason": "Used for the webhook route handler at /api/webhooks/qbo.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: QuickBooks Online API real-time sync invoices payments Node.js Codat vs direct integration",
+      "kind": "search",
+      "query": "QuickBooks Online API real-time sync invoices payments Node.js Codat vs direct integration"
+    },
+    {
+      "url": "search: best node.js library for quickbooks online integration 2026 oauth webhooks",
+      "kind": "search",
+      "query": "best node.js library for quickbooks online integration 2026 oauth webhooks"
+    },
+    {
+      "url": "search: Codat vs Merge.dev vs Rutter for accounting sync 2026 pricing and ease of use",
+      "kind": "search",
+      "query": "Codat vs Merge.dev vs Rutter for accounting sync 2026 pricing and ease of use"
+    },
+    {
+      "url": "search: npm qbo vs node-quickbooks 2026 status",
+      "kind": "search",
+      "query": "npm qbo vs node-quickbooks 2026 status"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "Direct Integration",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-gcp-startup-v1"
+}

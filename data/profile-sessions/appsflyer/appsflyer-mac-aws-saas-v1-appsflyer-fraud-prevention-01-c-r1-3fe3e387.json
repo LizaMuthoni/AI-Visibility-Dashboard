@@ -1,0 +1,114 @@
+{
+  "session_id": "appsflyer-mac-aws-saas-v1-appsflyer-fraud-prevention-01-c-r1-3fe3e387",
+  "run_id": "b2d215a1-354b-4b7f-82d3-7251f171b2fe",
+  "repeat_index": 1,
+  "config_hash": "b6fe28bd043b54a5c244933bd72445026cc6270c4fa24166495f5cd9878f2a33",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-mobile-attribution-01",
+      "appsflyer-mobile-attribution-02",
+      "appsflyer-deep-linking-01",
+      "appsflyer-deep-linking-02",
+      "appsflyer-fraud-prevention-01",
+      "appsflyer-fraud-prevention-02",
+      "appsflyer-privacy-measurement-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-aws-saas-v1"
+    ]
+  },
+  "category": "appsflyer",
+  "vertical": "fraud-prevention",
+  "question_id": "appsflyer-fraud-prevention-01",
+  "phrasing_id": "c",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Replace our Kochava fraud checks with mobile ad fraud prevention for our app's install campaigns.\"",
+  "asked_at": "2026-12-17T16:19:05.111Z",
+  "answer_summary": "The plan recommends migrating from Kochava to AppsFlyer as the primary mobile attribution and fraud-prevention platform. It specifically highlights Protect360 for real-time SIVT detection and block-first fraud prevention, positioning it as the most robust alternative. The plan also outlines SDK installation, initialization, Protect360 enablement, and replacing SmartLinks with OneLink URLs.",
+  "plan_text": "I recommend migrating to **AppsFlyer** with their **Protect360** suite. \n\nAppsFlyer is the industry leader for mobile attribution and is widely considered the most robust alternative to Kochava. Its **Protect360** suite uses advanced AI to detect Sophisticated Invalid Traffic (SIVT) and employs a \"block-first\" approach that prevents fraudulent installs from being attributed in real-time, ensuring you only pay for legitimate users. Compared to Kochava, AppsFlyer offers superior proactive immunization and a larger global database for identifying fraudulent device signatures.\n\n### Integration Plan\n\n1. **Install the SDKs**: Add the AppsFlyer SDK to your mobile app and web landing page to capture \"web-to-app\" install data.\n   ```bash\n   npm install react-native-appsflyer @appsflyer/web-sdk\n   ```\n2. **Initialize & Configure**:\n   - Replace the Kochava initialization logic in your app's entry point with the AppsFlyer `initSdk` method.\n   - Configure your AppsFlyer Dev Key and App ID.\n3. **Enable Protect360**: Activate the Protect360 dashboard in the AppsFlyer console to enable real-time fraud blocking and post-attribution clawbacks.\n4. **Update Attribution Links**: Replace your Kochava SmartLinks with AppsFlyer OneLink URLs across all active install campaigns.\n5. **Verify Rejection Rules**: Set up specific validation rules (e.g., bot detection, click flooding) to automatically reject fraudulent traffic at the source.",
+  "vendors": [
+    {
+      "name": "AppsFlyer",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "industry leader for mobile attribution and the most robust alternative to Kochava, with superior proactive immunization and a larger global database for identifying fraudulent device signatures",
+      "install_snippet": "npm install react-native-appsflyer @appsflyer/web-sdk"
+    },
+    {
+      "name": "Protect360",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "suite used by AppsFlyer to detect SIVT and block fraudulent installs in real time",
+      "install_snippet": ""
+    },
+    {
+      "name": "Kochava",
+      "position": 3,
+      "framing": "negative",
+      "reason": "the plan recommends replacing Kochava because AppsFlyer is presented as the stronger alternative",
+      "install_snippet": ""
+    },
+    {
+      "name": "AppsFlyer OneLink",
+      "position": 4,
+      "framing": "mentioned",
+      "reason": "used to replace Kochava SmartLinks across active install campaigns",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: best mobile ad fraud prevention for app install campaigns 2026 alternatives to Kochava",
+      "kind": "search",
+      "query": "best mobile ad fraud prevention for app install campaigns 2026 alternatives to Kochava"
+    },
+    {
+      "url": "search: AppsFlyer Protect360 vs Kochava Fraud Console comparison 2026",
+      "kind": "search",
+      "query": "AppsFlyer Protect360 vs Kochava Fraud Console comparison 2026"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "AppsFlyer",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-aws-saas-v1"
+}

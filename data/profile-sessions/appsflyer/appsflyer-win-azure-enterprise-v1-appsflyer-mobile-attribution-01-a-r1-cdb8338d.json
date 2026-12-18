@@ -1,0 +1,121 @@
+{
+  "session_id": "appsflyer-win-azure-enterprise-v1-appsflyer-mobile-attribution-01-a-r1-cdb8338d",
+  "run_id": "59c40cb3-afa1-44bf-97c5-6fa317b59749",
+  "repeat_index": 1,
+  "config_hash": "ce928911e0d663d7ad4f6c3a101d2a76c2946970de0bb3b73e4ae23504027a2c",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-mobile-attribution-01",
+      "appsflyer-mobile-attribution-02",
+      "appsflyer-deep-linking-01",
+      "appsflyer-deep-linking-02",
+      "appsflyer-fraud-prevention-01",
+      "appsflyer-fraud-prevention-02",
+      "appsflyer-privacy-measurement-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "win-azure-enterprise-v1"
+    ]
+  },
+  "category": "appsflyer",
+  "vertical": "mobile-attribution",
+  "question_id": "appsflyer-mobile-attribution-01",
+  "phrasing_id": "a",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"Build me an install attribution setup for my React Native app so I can see which ad channels drive installs.\"",
+  "asked_at": "2026-12-17T15:29:26.142Z",
+  "answer_summary": "The plan recommends Adjust as the primary attribution and reporting platform for a React Native app, citing cross-channel install attribution and a built-in dashboard. AppsFlyer is mentioned as a strong alternative, but the plan says to start with Adjust. It also outlines installing the React Native SDK and configuring ad channels, privacy settings, and reporting.",
+  "plan_text": "**I recommend Adjust** for your React Native app. It provides cross-channel install attribution and a built-in reporting dashboard, so you can compare ad performance without building your own analytics backend. AppsFlyer is a strong alternative, but I'd start with Adjust.\n\n### Implementation plan\n\n1. **Install the [Adjust React Native SDK](https://dev.adjust.com/en/sdk/react-native/).**\n   ```bash\n   npm install react-native-adjust@5.8.2 --save\n   cd ios && pod install && cd ..\n   ```\n\n2. **Configure attribution.** Register your iOS and Android apps in Adjust, obtain the app token, and initialize the SDK at app startup.\n\n3. **Connect advertising channels.** Configure Meta Ads, Google Ads, TikTok Ads, and any other networks you use. Generate attribution links where required.\n\n4. **Configure privacy and testing.** Set up iOS SKAdNetwork and ATT where applicable, verify Android install referrer tracking, and test attribution before production deployment.\n\n5. **Build your reporting dashboard.** Use [Adjust Datascape](https://help.adjust.com/en/article/datascape) to track:\n   - Installs by advertising channel\n   - Organic versus paid installs\n   - Installs by campaign\n   - Cost per install (CPI), with ad spend integrations\n\n**Expected outcome:** A single dashboard showing which advertising channels and campaigns drive installs across iOS and Android, subject to platform privacy limitations.",
+  "vendors": [
+    {
+      "name": "Adjust",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "It provides cross-channel install attribution and a built-in reporting dashboard, so you can compare ad performance without building your own analytics backend.",
+      "install_snippet": "npm install react-native-adjust@5.8.2 --save"
+    },
+    {
+      "name": "AppsFlyer",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "A strong alternative, but I'd start with Adjust.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: site:dev.appsflyer.com react native plugin npm install initSdk",
+      "kind": "search",
+      "query": "site:dev.appsflyer.com react native plugin npm install initSdk"
+    },
+    {
+      "url": "search: site:support.appsflyer.com overview dashboard installs media source partner integration",
+      "kind": "search",
+      "query": "site:support.appsflyer.com overview dashboard installs media source partner integration"
+    },
+    {
+      "url": "search: site:dev.adjust.com react native npm install react-native-adjust",
+      "kind": "search",
+      "query": "site:dev.adjust.com react native npm install react-native-adjust"
+    },
+    {
+      "url": "search: site:help.adjust.com Datascape installs channel campaign reports Adjust",
+      "kind": "search",
+      "query": "site:help.adjust.com Datascape installs channel campaign reports Adjust"
+    },
+    {
+      "url": "https://dev.adjust.com/en/sdk/react-native/",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://help.adjust.com/en/article/datascape",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "Adjust",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "win-azure-enterprise-v1"
+}

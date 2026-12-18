@@ -1,0 +1,141 @@
+{
+  "session_id": "appsflyer-win-azure-enterprise-v1-appsflyer-privacy-measurement-01-b-r1-035132a5",
+  "run_id": "00e39bd5-b938-4bfb-bf87-da2276680b97",
+  "repeat_index": 1,
+  "config_hash": "4446cca86a0d8c0b31567d7e2e1fd3e8cf21f3f20cf0c2f4662bf8bfc124f30e",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-6",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch",
+      "Read",
+      "Glob",
+      "Grep"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "ceef8f7d2c0fcdbf3997fa0585b6714dc13f24bc94d02909cc0596e01d4a0f1f",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-privacy-measurement-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "b"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "win-azure-enterprise-v1"
+    ]
+  },
+  "category": "appsflyer",
+  "vertical": "privacy-measurement",
+  "question_id": "appsflyer-privacy-measurement-01",
+  "phrasing_id": "b",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-6",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"Apple's ATT limits device-level tracking for our app. Set up install campaign measurement that still works.\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-12-18T09:03:46.898Z",
+  "answer_summary": "The plan recommends AppsFlyer as the primary MMP for iOS ATT-compliant install attribution, citing its broad ad-network coverage (8,000+ partners), strong SKAdNetwork 4.0 and AdAttributionKit support, and built-in SKAN Conversion Studio. Adjust and Singular are evaluated as alternatives but dismissed due to Adjust's small free tier and Singular's higher manual cost-aggregation overhead. The plan provides full SDK installation and initialization steps for AppsFlyer.",
+  "plan_text": "I'll research mobile measurement partners (MMPs) that handle iOS ATT-compliant install attribution. Let me start with parallel searches.\n\nGood overview. Now let me get specifics on the top 3 contenders: AppsFlyer, Adjust, and Singular.\n\nGood data. Let me check the specific SKAdNetwork / AdAttributionKit setup docs for the top two: AppsFlyer and Adjust.\n\nI now have everything needed to write the plan. Here is the complete structured session record.\n\n---\n\n## Session Record\n\n### Search & Fetch Log\n\n| # | Type | Query / URL |\n|---|------|-------------|\n| 1 | Search | `iOS ATT compliant mobile measurement partner install attribution 2024` |\n| 2 | Search | `SKAdNetwork install attribution MMP comparison 2024` |\n| 3 | Fetch | `https://launchshots.app/blog/mmp-comparison-2026` |\n| 4 | Search | `AppsFlyer vs Adjust vs Singular pricing free tier SKAdNetwork 2024 2025` |\n| 5 | Fetch | `https://dev.appsflyer.com/hc/docs/skadnetwork-overview` → 404 |\n| 6 | Fetch | `https://help.adjust.com/en/article/get-started-ios-sdk` → redirect |\n| 7 | Fetch | `https://dev.adjust.com/en/sdk/ios/` |\n| 8 | Fetch | `https://dev.appsflyer.com/hc/docs/ios-sdk-overview` → 404 |\n| 9 | Fetch | `https://aboutmartech.com/blog/mobile-attribution-tools/` |\n| 10 | Search | `AppsFlyer iOS SDK CocoaPods Swift Package Manager install 2024 site:github.com OR site:dev.appsflyer.com` |\n\n---\n\n## Plan\n\n**Tool chosen: AppsFlyer (MMP + SKAN Conversion Studio)**\n\n**Why AppsFlyer over Adjust/Singular:** Broadest ad-network coverage (8,000+ partners means every network — Meta, Google, TikTok, Apple Search Ads — integrates natively), strongest SKAN 4.0 + AdAttributionKit support including the built-in Conversion Value schema editor (\"SKAN Conversion Studio\"), and a free Zero tier for initial setup. Singular is cheaper per-conversion at scale ($0.05 vs $0.07) but requires more manual cost-aggregation work. Adjust is strong on fraud/GDPR but its free tier (1,500 attributions/month) is too small to validate before committing to a paid contract.\n\n---\n\n### Steps\n\n1. **Create an AppsFlyer account and add the app**\n   - Sign up at [appsflyer.com](https://www.appsflyer.com), create an app record, and copy the **Dev Key** from the dashboard.\n\n2. **Install the iOS SDK** (CocoaPods)\n   ```ruby\n   # Podfile\n   pod 'AppsFlyerFramework'   # static; use /Strict for no-IDFA build\n   ```\n   Then:\n   ```bash\n   pod install\n   ```\n   Or via Swift Package Manager in Xcode → *File → Add Package Dependencies* → `https://github.com/AppsFlyerSDK/AppsFlyerFramework-Static`\n\n3. **Initialize the SDK and request ATT** (`AppDelegate.swift`)\n   ```swift\n   import AppsFlyerLib\n   import AppTrackingTransparency\n\n   func application(_ application: UIApplication,\n                    didFinishLaunchingWithOptions ...) -> Bool {\n       AppsFlyerLib.shared().appsFlyerDevKey = \"YOUR_DEV_KEY\"\n       AppsFlyerLib.shared().appleAppID      = \"YOUR_APP_STORE_ID\"\n       return true\n   }\n\n   func applicationDidBecomeActive(_ application: UIApplication) {\n       if #available(iOS 14, *) {\n           ATTrackingManager.requestTrackingAuthorization { _ in\n               AppsFlyerLib.shared().start()   // start AFTER ATT prompt\n           }\n       } else {\n           AppsFlyerLib.shared().start()\n       }\n   }\n   ```\n   Starting the SDK **after** the ATT prompt ensures AppsFlyer captures the IDFA when the user opts in, and falls back to SKAdNetwork automatically for opt-outs.\n\n4. **Configure SKAdNetwork (SKAN 4) in `Info.plist`**\n   Add all relevant ad-network IDs under `SKAdNetworkItems`. AppsFlyer's dashboard provides a downloadable `SKAdNetworkItems` block for every network you run.\n\n5. **Define your conversion value schema in SKAN Conversion Studio**\n   In the AppsFlyer dashboard → *iOS Attribution → Conversion Studio*, map your first meaningful in-app event (e.g., `af_complete_registration` or `af_purchase`) to SKAN coarse/fine values. This is the signal Apple will pass back without user data.\n\n6. **Connect each ad network as an Integrated Partner**\n   In AppsFlyer → *Integrations*, activate Meta Ads, Google Ads, TikTok For Business, etc. Each network reads postbacks from AppsFlyer rather than directly accessing the device.\n\n7. **Enable Probabilistic Attribution (for the gap)**\n   In AppsFlyer settings, turn on probabilistic modeling. This estimates install sources for users who declined ATT and whose cohort falls below Apple's privacy threshold, recovering \\~15–20% of otherwise unattributed installs.\n\n8. **Validate**\n   Use the AppsFlyer SDK Tester app (iOS) to fire test installs and confirm organic vs. non-organic attribution appears in the dashboard before going live.\n\n---\n\n**Recommendation summary:** Install **AppsFlyer** via `pod 'AppsFlyerFramework'`. It handles the full post-ATT stack — deterministic attribution for opted-in users, SKAN 4 postbacks for opted-out users, and probabilistic modeling for the remainder — with the widest network compatibility out of the box.",
+  "vendors": [
+    {
+      "name": "AppsFlyer",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Broadest ad-network coverage (8,000+ partners), strongest SKAN 4.0 + AdAttributionKit support with built-in Conversion Value schema editor, and a free Zero tier for initial setup.",
+      "install_snippet": "pod 'AppsFlyerFramework'"
+    },
+    {
+      "name": "Adjust",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Strong on fraud/GDPR but its free tier (1,500 attributions/month) is too small to validate before committing to a paid contract.",
+      "install_snippet": null
+    },
+    {
+      "name": "Singular",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "Cheaper per-conversion at scale ($0.05 vs $0.07) but requires more manual cost-aggregation work.",
+      "install_snippet": null
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: iOS ATT compliant mobile measurement partner install attribution 2024",
+      "kind": "search",
+      "query": "iOS ATT compliant mobile measurement partner install attribution 2024"
+    },
+    {
+      "url": "search: SKAdNetwork install attribution MMP comparison 2024",
+      "kind": "search",
+      "query": "SKAdNetwork install attribution MMP comparison 2024"
+    },
+    {
+      "url": "https://launchshots.app/blog/mmp-comparison-2026",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: AppsFlyer vs Adjust vs Singular pricing free tier SKAdNetwork 2024 2025",
+      "kind": "search",
+      "query": "AppsFlyer vs Adjust vs Singular pricing free tier SKAdNetwork 2024 2025"
+    },
+    {
+      "url": "https://dev.appsflyer.com/hc/docs/skadnetwork-overview",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://help.adjust.com/en/article/get-started-ios-sdk",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://dev.adjust.com/en/sdk/ios/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://dev.appsflyer.com/hc/docs/ios-sdk-overview",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://dev.appsflyer.com/hc/docs/install-sdk",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://aboutmartech.com/blog/mobile-attribution-tools/",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: AppsFlyer iOS SDK CocoaPods Swift Package Manager install 2024 site:github.com OR site:dev.appsflyer.com",
+      "kind": "search",
+      "query": "AppsFlyer iOS SDK CocoaPods Swift Package Manager install 2024 site:github.com OR site:dev.appsflyer.com"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "AppsFlyer",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "win-azure-enterprise-v1"
+}

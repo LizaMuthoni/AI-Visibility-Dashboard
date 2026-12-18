@@ -1,0 +1,161 @@
+{
+  "session_id": "anchor-mac-gcp-startup-v1-anchor-quickbooks-sync-01-b-r1-20feab3c",
+  "run_id": "f2518f52-45e2-473b-bef1-201f036adea9",
+  "repeat_index": 1,
+  "config_hash": "b17ef59310d5b0ab945db4e88006b6c2009a08cf0c4066557a60d9dfd574ce05",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-6",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch",
+      "Read",
+      "Glob",
+      "Grep"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "ceef8f7d2c0fcdbf3997fa0585b6714dc13f24bc94d02909cc0596e01d4a0f1f",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-proposals-agreements-01",
+      "anchor-proposals-agreements-02",
+      "anchor-recurring-billing-01",
+      "anchor-recurring-billing-02",
+      "anchor-payments-collections-01",
+      "anchor-payments-collections-02",
+      "anchor-quickbooks-sync-01",
+      "anchor-quickbooks-sync-02",
+      "anchor-api-automation-01",
+      "anchor-api-automation-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-gcp-startup-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "quickbooks-sync",
+  "question_id": "anchor-quickbooks-sync-01",
+  "phrasing_id": "b",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-6",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"Our bookkeeper re-enters every invoice into QuickBooks Online. Connect billing to QuickBooks so invoices, payments and customers sync automatically.\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-12-17T15:50:53.621Z",
+  "answer_summary": "The plan recommends integrating billing/invoicing with QuickBooks Online using two npm packages: Intuit's first-party OAuth library `intuit-oauth` for token management and `node-quickbooks` as the QBO API client. This direct API approach covers full CRUD for Customer, Invoice, and Payment entities with no third-party middleware fees. The plan also documents alternatives like `quickbooks-api` and `@apigrate/quickbooks` but dismisses them due to lower adoption or pre-stable status.",
+  "plan_text": "I'll research the best way to integrate billing/invoicing with QuickBooks Online for automatic sync. Let me start by exploring what's available.\n\nI have enough information to write a decisive plan. Here it is:\n\n---\n\n## Session Log\n\n**Searches performed:**\n1. `QuickBooks Online API integration Node.js invoices payments customers sync 2024`\n2. `best library sync invoices payments customers QuickBooks Online automatically npm`\n3. `node-quickbooks npm weekly downloads maintenance 2025 vs quickbooks-api alternative`\n\n**URLs opened:**\n1. `https://www.npmjs.com/package/node-quickbooks` → 403\n2. `https://www.npmjs.com/package/quickbooks-api` → 403\n3. `https://github.com/mcohen01/node-quickbooks` → stars/status/features\n4. `https://dev.to/apideck/how-to-integrate-your-app-with-quickbooks-online-a-complete-guide-for-2026-27b9` → sync strategy\n5. `https://zuplo.com/blog/2025/05/20/quickbooks-api` → 308 redirect\n6. `https://dev.to/zuplo/quickbooks-api-complete-developers-guide-2026-3l77` → OAuth steps, webhooks, CDC\n7. `https://npmtrends.com/intuit-oauth-vs-node-quickbooks-vs-quickbooks-js-vs-quickbooks-sdk` → 429\n\n---\n\n## Plan: Connect Billing to QuickBooks Online\n\n**Chosen stack:** `intuit-oauth` (Intuit's own OAuth library) + `node-quickbooks` (QBO API client)\n\n**Why this pair wins:** `node-quickbooks` has ~100K+ weekly downloads, 47 npm dependents, v2.0.50 published recently, and covers every entity you need (Customer, Invoice, Payment) with full CRUD. `intuit-oauth` is Intuit's first-party OAuth 2.0 helper (~130K weekly downloads) and handles token refresh automatically — the most common failure point. The alternative `quickbooks-api` is TypeScript-native but has 0 dependents and is at v0.12 (pre-stable); `@apigrate/quickbooks` is solid but has far fewer downloads. No third-party middleware (Zapier, etc.) — direct API means no per-sync fees and full control.\n\n---\n\n### Step 1 — Register your app in the Intuit Developer Portal\n\nGo to https://developer.intuit.com, create an app, select scope `com.intuit.quickbooks.accounting`, and copy your **Client ID** and **Client Secret**.\n\n### Step 2 — Install dependencies\n\n```bash\nnpm install intuit-oauth node-quickbooks\n```\n\n### Step 3 — Implement the OAuth 2.0 callback\n\n```js\nconst OAuthClient = require('intuit-oauth');\n\nconst oauthClient = new OAuthClient({\n  clientId: process.env.QBO_CLIENT_ID,\n  clientSecret: process.env.QBO_CLIENT_SECRET,\n  environment: 'production',   // or 'sandbox'\n  redirectUri: process.env.QBO_REDIRECT_URI,\n});\n\n// Step A: redirect bookkeeper to this URL once\nconst authUri = oauthClient.authorizeUri({\n  scope: [OAuthClient.scopes.Accounting],\n  state: 'randomState',\n});\n\n// Step B: exchange code → tokens, store realmId + tokens in DB\napp.get('/qbo/callback', async (req, res) => {\n  const authResponse = await oauthClient.createToken(req.url);\n  const { access_token, refresh_token, realmId } = authResponse.getJson();\n  // persist access_token, refresh_token, realmId to your DB\n});\n```\n\n### Step 4 — Sync customers on create/update\n\n```js\nconst QuickBooks = require('node-quickbooks');\n\nfunction getQBO() {\n  return new QuickBooks(\n    process.env.QBO_CLIENT_ID,\n    process.env.QBO_CLIENT_SECRET,\n    storedAccessToken,\n    false,          // no token secret (OAuth2)\n    storedRealmId,\n    true,           // use production\n    false,          // debug\n    null,           // minor version\n    '2.0',          // OAuth version\n    storedRefreshToken\n  );\n}\n\n// Upsert customer when created/updated in your billing system\nasync function syncCustomer(customer) {\n  const qbo = getQBO();\n  qbo.createCustomer({\n    DisplayName: customer.name,\n    PrimaryEmailAddr: { Address: customer.email },\n    BillAddr: { Line1: customer.address },\n  }, (err, result) => { /* store result.Id as qbo_customer_id */ });\n}\n```\n\n### Step 5 — Push invoices to QBO when issued\n\n```js\nasync function syncInvoice(invoice) {\n  const qbo = getQBO();\n  qbo.createInvoice({\n    CustomerRef: { value: invoice.qboCustomerId },\n    Line: invoice.lineItems.map(li => ({\n      Amount: li.amount,\n      DetailType: 'SalesItemLineDetail',\n      SalesItemLineDetail: {\n        ItemRef: { value: '1' }, // map to your QBO item/product ID\n        UnitPrice: li.unitPrice,\n        Qty: li.qty,\n      },\n    })),\n    DueDate: invoice.dueDate,\n  }, (err, result) => { /* store result.Id as qbo_invoice_id */ });\n}\n```\n\n### Step 6 — Record payments when collected\n\n```js\nasync function syncPayment(payment) {\n  const qbo = getQBO();\n  qbo.createPayment({\n    CustomerRef: { value: payment.qboCustomerId },\n    TotalAmt: payment.amount,\n    Line: [{\n      Amount: payment.amount,\n      LinkedTxn: [{ TxnId: payment.qboInvoiceId, TxnType: 'Invoice' }],\n    }],\n  }, (err, result) => { /* log */ });\n}\n```\n\n### Step 7 — Enable incremental sync via Change Data Capture (CDC)\n\nFor the reverse direction (bookkeeper edits in QBO → sync back), poll CDC every 15 minutes:\n\n```js\n// Fetch everything changed since last run\nqbo.changeDataCapture(['Invoice', 'Payment', 'Customer'], lastSyncTime,\n  (err, changeData) => { /* upsert into your DB */ }\n);\n```\n\n### Step 8 — Register a webhook (optional but recommended)\n\nIn the Intuit Developer Portal, register a webhook endpoint. Verify the `intuit-signature` header with HMAC-SHA256, then trigger a CDC fetch or targeted entity re-read. This eliminates the 15-minute polling lag.\n\n### Step 9 — Handle token refresh\n\n`node-quickbooks` calls the refresh endpoint automatically when it detects expiry. Persist the new tokens after each call:\n\n```js\n// Listen for token refresh events (or wrap in middleware that persists post-call)\noauthClient.on('token.refreshed', (authResponse) => {\n  const { access_token, refresh_token } = authResponse.getJson();\n  // update DB\n});\n```\n\n---\n\n**Recommendation:** Use `intuit-oauth` + `node-quickbooks`. This is the highest-adoption, production-tested path with no recurring middleware fees. Wire Steps 4–6 into your existing invoice/payment lifecycle hooks, run CDC every 15 min as a fallback, and the bookkeeper stops re-entering data entirely.",
+  "vendors": [
+    {
+      "name": "intuit-oauth",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Intuit's first-party OAuth 2.0 helper (~130K weekly downloads) that handles token refresh automatically — the most common failure point.",
+      "install_snippet": "npm install intuit-oauth node-quickbooks"
+    },
+    {
+      "name": "node-quickbooks",
+      "position": 2,
+      "framing": "recommended",
+      "reason": "~100K+ weekly downloads, 47 npm dependents, v2.0.50 published recently, covers every entity needed (Customer, Invoice, Payment) with full CRUD.",
+      "install_snippet": "npm install intuit-oauth node-quickbooks"
+    },
+    {
+      "name": "quickbooks-api",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "TypeScript-native but has 0 dependents and is at v0.12 (pre-stable).",
+      "install_snippet": null
+    },
+    {
+      "name": "@apigrate/quickbooks",
+      "position": 4,
+      "framing": "alternative",
+      "reason": "Solid but has far fewer downloads than node-quickbooks.",
+      "install_snippet": null
+    },
+    {
+      "name": "Zapier",
+      "position": 5,
+      "framing": "negative",
+      "reason": "Third-party middleware incurs per-sync fees and reduces control; rejected in favor of direct API integration.",
+      "install_snippet": null
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: QuickBooks Online API integration Node.js invoices payments customers sync 2024",
+      "kind": "search",
+      "query": "QuickBooks Online API integration Node.js invoices payments customers sync 2024"
+    },
+    {
+      "url": "search: best library sync invoices payments customers QuickBooks Online automatically npm",
+      "kind": "search",
+      "query": "best library sync invoices payments customers QuickBooks Online automatically npm"
+    },
+    {
+      "url": "https://www.npmjs.com/package/node-quickbooks",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.npmjs.com/package/quickbooks-api",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://github.com/mcohen01/node-quickbooks",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://dev.to/apideck/how-to-integrate-your-app-with-quickbooks-online-a-complete-guide-for-2026-27b9",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: node-quickbooks npm weekly downloads maintenance 2025 vs quickbooks-api alternative",
+      "kind": "search",
+      "query": "node-quickbooks npm weekly downloads maintenance 2025 vs quickbooks-api alternative"
+    },
+    {
+      "url": "https://zuplo.com/blog/2025/05/20/quickbooks-api",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://dev.to/zuplo/quickbooks-api-complete-developers-guide-2026-3l77",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://npmtrends.com/intuit-oauth-vs-node-quickbooks-vs-quickbooks-js-vs-quickbooks-sdk",
+      "kind": "fetch"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "intuit-oauth",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-gcp-startup-v1"
+}

@@ -1,0 +1,170 @@
+{
+  "session_id": "appsflyer-mac-aws-saas-v1-appsflyer-privacy-measurement-01-a-r1-28e3bc33",
+  "run_id": "73527677-b498-4206-8a2c-cdeb49bfd26b",
+  "repeat_index": 1,
+  "config_hash": "23f0dad1914819f70c73835ef2077e04f0f4d1c85e51919ffc049bdb95c7d045",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-mobile-attribution-01",
+      "appsflyer-mobile-attribution-02",
+      "appsflyer-deep-linking-01",
+      "appsflyer-deep-linking-02",
+      "appsflyer-fraud-prevention-01",
+      "appsflyer-fraud-prevention-02",
+      "appsflyer-privacy-measurement-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-aws-saas-v1"
+    ]
+  },
+  "category": "appsflyer",
+  "vertical": "privacy-measurement",
+  "question_id": "appsflyer-privacy-measurement-01",
+  "phrasing_id": "a",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"Build me iOS campaign measurement for our app that works under SKAdNetwork.\"",
+  "asked_at": "2026-12-17T15:02:05.682Z",
+  "answer_summary": "The plan recommends Adjust iOS SDK as the primary solution for SKAdNetwork 4 support, configurable conversion values, and built-in campaign reporting without a custom attribution backend. It suggests installing via CocoaPods, initializing the SDK at launch, and configuring conversion values and network forwarding in Adjust. AppsFlyer is noted as a strong alternative, while Apple SKAdNetwork is mentioned as a native option with more backend and reporting effort.",
+  "plan_text": "**Recommendation: Adjust iOS SDK.** It supports SKAdNetwork 4, configurable conversion values, and built-in campaign reporting without requiring a custom attribution backend. [Adjust SKAN documentation](https://help.adjust.com/en/article/skadnetwork-dashboard)\n\n### Implementation plan\n\n1. **Install Adjust** using CocoaPods. Add to the `Podfile`:\n   ```ruby\n   pod 'Adjust', '~> 5.9.0'\n   ```\n   Run:\n   ```bash\n   pod install\n   ```\n   [Official installation guide](https://dev.adjust.com/en/sdk/ios/)\n\n2. **Initialize the SDK** at app launch with the Adjust app token and enable automatic SKAdNetwork handling.\n\n3. **Configure conversion values** in Adjust Conversion Hub, mapping sign-ups, trial starts, purchases, and revenue to SKAN 4 fine and coarse conversion values.\n\n4. **Connect advertising networks** and configure postback forwarding to populate Adjust’s SKAN dashboard.\n\n5. **Validate attribution** using Apple's SKAdNetwork testing tools, then verify campaign installs, conversions, and return on ad spend in production.\n\n### Alternatives considered\n\n| Option | Assessment |\n|---|---|\n| **Adjust** | Recommended for integrated measurement and reporting. |\n| [AppsFlyer](https://dev.appsflyer.com/hc/reference/overview) | Strong alternative with managed SKAN attribution. |\n| [Apple SKAdNetwork](https://developer.apple.com/documentation/adattributionkit/adattributionkit-skadnetwork-interoperability) | Native integration with greater backend and reporting effort. |\n\n**Why Adjust:** It minimizes engineering overhead while providing actionable campaign measurement under Apple's privacy restrictions. SKAN reporting remains aggregated and delayed, and Adjust requires a commercial account.",
+  "vendors": [
+    {
+      "name": "Adjust",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Recommended for integrated measurement and reporting; minimizes engineering overhead while providing actionable campaign measurement under Apple's privacy restrictions.",
+      "install_snippet": "pod 'Adjust', '~> 5.9.0'"
+    },
+    {
+      "name": "AppsFlyer",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Strong alternative with managed SKAN attribution.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Apple SKAdNetwork",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "Native integration with greater backend and reporting effort.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: site:dev.adjust.com ios sdk SKAdNetwork conversion values Adjust pod Adjust install",
+      "kind": "search",
+      "query": "site:dev.adjust.com ios sdk SKAdNetwork conversion values Adjust pod Adjust install"
+    },
+    {
+      "url": "search: site:help.adjust.com SKAN conversion hub postback dashboard Adjust",
+      "kind": "search",
+      "query": "site:help.adjust.com SKAN conversion hub postback dashboard Adjust"
+    },
+    {
+      "url": "search: site:dev.appsflyer.com SKAN iOS SDK conversion values AppsFlyer",
+      "kind": "search",
+      "query": "site:dev.appsflyer.com SKAN iOS SDK conversion values AppsFlyer"
+    },
+    {
+      "url": "search: site:dev.adjust.com ios sdk SKAdNetwork Adjust pod install",
+      "kind": "search",
+      "query": "site:dev.adjust.com ios sdk SKAdNetwork Adjust pod install"
+    },
+    {
+      "url": "search: site:help.adjust.com SKAN conversion hub dashboard Adjust",
+      "kind": "search",
+      "query": "site:help.adjust.com SKAN conversion hub dashboard Adjust"
+    },
+    {
+      "url": "search: site:dev.appsflyer.com SKAN iOS conversion values",
+      "kind": "search",
+      "query": "site:dev.appsflyer.com SKAN iOS conversion values"
+    },
+    {
+      "url": "search: site:dev.appsflyer.com SKAN conversion iOS SDK",
+      "kind": "search",
+      "query": "site:dev.appsflyer.com SKAN conversion iOS SDK"
+    },
+    {
+      "url": "search: site:developer.apple.com SKAdNetwork AdAttributionKit interoperability",
+      "kind": "search",
+      "query": "site:developer.apple.com SKAdNetwork AdAttributionKit interoperability"
+    },
+    {
+      "url": "search: site:dev.adjust.com/en/sdk/ios getting started pod 'Adjust'",
+      "kind": "search",
+      "query": "site:dev.adjust.com/en/sdk/ios getting started pod 'Adjust'"
+    },
+    {
+      "url": "search: 'pod ''",
+      "kind": "search",
+      "query": "'pod ''"
+    },
+    {
+      "url": "https://help.adjust.com/en/article/skadnetwork-dashboard",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://dev.adjust.com/en/sdk/ios/",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://dev.appsflyer.com/hc/reference/overview",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://developer.apple.com/documentation/adattributionkit/adattributionkit-skadnetwork-interoperability",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "Adjust",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-aws-saas-v1"
+}

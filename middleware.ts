@@ -37,7 +37,10 @@ export async function middleware(req: NextRequest) {
     return NextResponse.next();
   }
 
-  if (BEARER_TOKEN_PATHS.has(pathname) && req.headers.get("authorization")?.match(/^Bearer\s+.+/i)) {
+  // The MCP route also takes its token as ?token= (Claude's "Add custom connector" dialog only has a URL
+  // field). The route validates it, so letting it through here doesn't weaken enforcement.
+  const mcpQueryToken = pathname === "/api/mcp" && !!searchParams.get("token");
+  if (BEARER_TOKEN_PATHS.has(pathname) && (req.headers.get("authorization")?.match(/^Bearer\s+.+/i) || mcpQueryToken)) {
     return NextResponse.next();
   }
 

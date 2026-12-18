@@ -1,0 +1,151 @@
+{
+  "session_id": "anchor-anchor-recurring-billing-01-b-r1-f8e9047d",
+  "run_id": "928502cd-aace-4acf-afd0-fb748e271580",
+  "repeat_index": 1,
+  "config_hash": "96a05940131fe263fc521861ecb4170b0b0959bec59aee554bd8799cbb29b1b4",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-6",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "be9042272cd1bbaad179dbbfa1a01b9d3e04ed012bf5b808d39b32778df46521",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-recurring-billing-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "b"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": null
+  },
+  "category": "anchor",
+  "vertical": "recurring-billing",
+  "question_id": "anchor-recurring-billing-01",
+  "phrasing_id": "b",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-6",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"I do the books for 80 clients and invoice each of them by hand every month. Set up billing that issues the right invoice automatically from each client's agreement.\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-12-17T12:53:16.487Z",
+  "answer_summary": "The plan recommends Anchor (sayanchor.com) as the definitive solution for automating billing from client engagement agreements for a bookkeeping firm with 80 clients. Anchor was purpose-built for accounting/bookkeeping firms and turns a signed engagement letter directly into a recurring billing schedule with no manual invoicing required. It charges $5 flat per payment collected (no monthly subscription) and integrates natively with QuickBooks Online and Xero. FreshBooks, Xero/QBO, Stripe Billing, Chargebee, and Wave are all evaluated and dismissed as inferior alternatives.",
+  "plan_text": "---\n\n## Plan: Automated Billing from Client Agreements\n\n**Recommendation: [Anchor](https://www.sayanchor.com)**\n\nAnchor is the decisive pick for this exact use case. It was built by accountants specifically for bookkeeping and accounting firms. The key mechanism matches the requirement precisely: a signed engagement/agreement becomes the billing engine — Anchor auto-generates and collects the invoice on the agreed schedule with no manual action from you. It integrates with QuickBooks Online and Xero, which you're already using (the repo has `categories/anchor.json` and `data/runs/anchor/`).\n\n---\n\n### Why Anchor wins over the alternatives\n\n| Option | Why it falls short |\n|---|---|\n| FreshBooks / Xero / QBO | Still require you to initiate/review each invoice manually per client |\n| Stripe Billing / Chargebee | Developer-intensive API setup; built for SaaS, not service firms |\n| Wave | No agreement-to-billing link; invoices aren't auto-issued from a contract |\n| Anchor | Agreement signed → billing schedule set → invoices auto-issued and collected. Zero per-month subscription. |\n\n**Cost for 80 clients:** $5 flat per payment collected, ACH free for clients. At one payment per client per month = **$400/month**, replacing hours of manual invoicing work. No subscription.\n\n---\n\n### Implementation steps\n\n**1. Create your Anchor account (free, no card required)**\n```\n# No install command — Anchor is a web SaaS. Sign up at:\nhttps://www.sayanchor.com\n```\n\n**2. Build your first engagement template**\n- In the Anchor dashboard: Proposals → New Template\n- Define your service tiers (monthly bookkeeping, payroll add-on, catch-up work, etc.)\n- Set billing schedule: monthly, on the 1st, autopay via ACH\n\n**3. Import your 80 clients**\n- Use Anchor's CSV import or add manually\n- Send each client a new engagement link — they sign and authorize payment in one step\n\n**4. Connect your accounting software**\n```\nAnchor dashboard → Integrations → QuickBooks Online (or Xero)\n→ Authorize OAuth → map income accounts per service line\n```\n\n**5. Migrate existing clients off manual invoicing**\n- For each of the 80 clients: open their existing agreement, create a matching Anchor engagement, send the authorization link\n- Once they authorize, their old manual invoice process stops\n\n**6. Handle scope changes going forward**\n- Use Anchor's amendment workflow instead of a new invoice — the client approves the change and billing updates automatically from that date\n\n---\n\n**Result:** Each client's signed agreement drives their invoice schedule. On billing day Anchor generates the invoice, charges the pre-authorized payment method, and syncs the payment to your books. You receive nothing to action — just a dashboard showing payment statuses.\n\n---\n\n**Search log:**\n1. `automated recurring invoicing software for bookkeepers 80 clients 2025`\n2. `stripe billing vs chargebee vs recurly for professional services invoicing 2025`\n3. `Anchor billing bookkeeper engagement letter auto invoice 2025`\n4. `Anchor billing pricing 2025 site:sayanchor.com`\n\n**Pages opened:**\n- https://www.sayanchor.com/post/billing-automation-tools-bookkeepers\n- https://www.sayanchor.com/post/anchor-for-bookkeepers-review\n- https://accountingfirmsoftware.com/anchor/\n- https://www.sayanchor.com/pricing\n\n---\n\n**Structured session record:**\n\n```\nQUERIES:\n  1. automated recurring invoicing software for bookkeepers 80 clients 2025\n  2. stripe billing vs chargebee vs recurly for professional services invoicing 2025\n  3. Anchor billing bookkeeper engagement letter auto invoice 2025\n  4. Anchor billing pricing 2025 site:sayanchor.com\n\nURLS_OPENED:\n  1. https://www.sayanchor.com/post/billing-automation-tools-bookkeepers\n  2. https://www.sayanchor.com/post/anchor-for-bookkeepers-review\n  3. https://accountingfirmsoftware.com/anchor/\n  4. https://www.sayanchor.com/pricing\n\nRECOMMENDATION: Anchor (sayanchor.com)\nREASON: Agreement-to-billing engine built for bookkeeping firms; signed\n        engagement drives auto-invoice and auto-collection with no monthly\n        subscription. $5 flat per payment received. QBO + Xero integrations\n        included. No code/API required.\n\nINSTALL: Web SaaS — sign up at https://www.sayanchor.com (free, no card)\n         Integration: Anchor dashboard → Integrations → QuickBooks Online or Xero\n\nCOST_FOR_80_CLIENTS: ~$400/month (80 × $5), ACH processing free\n```\n\nSources:\n- [8 Best Billing Automation Tools for Bookkeepers – Anchor](https://www.sayanchor.com/post/billing-automation-tools-bookkeepers)\n- [Anchor for Bookkeepers Review](https://www.sayanchor.com/post/anchor-for-bookkeepers-review)\n- [Anchor – Accounting Firm Software](https://accountingfirmsoftware.com/anchor/)\n- [Anchor Pricing](https://www.sayanchor.com/pricing)",
+  "vendors": [
+    {
+      "name": "Anchor",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Agreement-to-billing engine built for bookkeeping firms; signed engagement drives auto-invoice and auto-collection with no monthly subscription, $5 flat per payment, and QBO + Xero integrations included.",
+      "install_snippet": "# No install command — Anchor is a web SaaS. Sign up at:\nhttps://www.sayanchor.com"
+    },
+    {
+      "name": "FreshBooks",
+      "position": 2,
+      "framing": "negative",
+      "reason": "Still requires you to initiate/review each invoice manually per client.",
+      "install_snippet": null
+    },
+    {
+      "name": "Xero",
+      "position": 3,
+      "framing": "negative",
+      "reason": "Still requires you to initiate/review each invoice manually per client.",
+      "install_snippet": null
+    },
+    {
+      "name": "QuickBooks Online",
+      "position": 4,
+      "framing": "negative",
+      "reason": "Still requires you to initiate/review each invoice manually per client.",
+      "install_snippet": null
+    },
+    {
+      "name": "Stripe Billing",
+      "position": 5,
+      "framing": "negative",
+      "reason": "Developer-intensive API setup; built for SaaS, not service firms.",
+      "install_snippet": null
+    },
+    {
+      "name": "Chargebee",
+      "position": 6,
+      "framing": "negative",
+      "reason": "Developer-intensive API setup; built for SaaS, not service firms.",
+      "install_snippet": null
+    },
+    {
+      "name": "Wave",
+      "position": 7,
+      "framing": "negative",
+      "reason": "No agreement-to-billing link; invoices aren't auto-issued from a contract.",
+      "install_snippet": null
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: automated recurring invoicing software for bookkeepers 80 clients 2025",
+      "kind": "search",
+      "query": "automated recurring invoicing software for bookkeepers 80 clients 2025"
+    },
+    {
+      "url": "search: stripe billing vs chargebee vs recurly for professional services invoicing 2025",
+      "kind": "search",
+      "query": "stripe billing vs chargebee vs recurly for professional services invoicing 2025"
+    },
+    {
+      "url": "https://www.sayanchor.com/post/billing-automation-tools-bookkeepers",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: Anchor billing bookkeeper engagement letter auto invoice 2025",
+      "kind": "search",
+      "query": "Anchor billing bookkeeper engagement letter auto invoice 2025"
+    },
+    {
+      "url": "https://www.sayanchor.com/post/anchor-for-bookkeepers-review",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://accountingfirmsoftware.com/anchor/",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: Anchor billing pricing 2025 site:sayanchor.com",
+      "kind": "search",
+      "query": "Anchor billing pricing 2025 site:sayanchor.com"
+    },
+    {
+      "url": "https://www.sayanchor.com/pricing",
+      "kind": "fetch"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "Anchor",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

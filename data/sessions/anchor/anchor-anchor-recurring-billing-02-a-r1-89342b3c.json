@@ -1,0 +1,84 @@
+{
+  "session_id": "anchor-anchor-recurring-billing-02-a-r1-89342b3c",
+  "run_id": "a513981b-829a-4c76-9d49-86a647969952",
+  "repeat_index": 1,
+  "config_hash": "075c69c66e2b9e11fa20af405dafd73e1012be12842f57ff2e30d37a64ce7376",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-recurring-billing-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": null
+  },
+  "category": "anchor",
+  "vertical": "recurring-billing",
+  "question_id": "anchor-recurring-billing-02",
+  "phrasing_id": "a",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview + gemini-3.8-flash",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Build me billing that invoices clients automatically from logged time activities for my professional services firm.\"",
+  "asked_at": "2026-12-17T12:37:43.809Z",
+  "answer_summary": "The plan recommends Stripe Billing as the primary solution for metered, usage-based billing of logged hours. It proposes using the official Stripe Node.js SDK to report usage records, then relying on Stripe to handle invoice generation, tax calculation, email delivery, and payment processing automatically.",
+  "plan_text": "### Recommended Solution: **Stripe Billing** (Metered / Usage-Based Billing)\n\n* **Library:** `stripe` (Official Node.js SDK)\n* **Install Command:** `npm install stripe`\n\n#### Why Stripe?\nStripe is the industry standard for developer-first billing. Using **Stripe Billing's metered (usage-based) model**, you don't need to reinvent an invoicing pipeline or stitch together disparate SaaS tools. You simply report logged hours via the API as \"usage records,\" and Stripe automatically handles billing cycle aggregation, tax calculation, professional invoice generation, email delivery, and payment processing.\n\n---\n\n### Implementation Plan\n\n1. **Install the Stripe SDK**\n   Initialize your backend environment and install the Stripe client library:\n   ```bash\n   npm install stripe\n   ```\n\n2. **Define Products and Metered Pricing**\n   Create a \"Professional Services\" product in Stripe with metered pricing configured to your hourly rate (e.g., billing per unit/hour consumed).\n\n3. **Subscribe Clients**\n   Create a customer in Stripe for each client and attach them to a subscription using the metered price ID.\n\n4. **Report Logged Hours via API**\n   Whenever a time entry is logged (or through a nightly cron job), push the billable hours to Stripe using the Usage Records API:\n   ```javascript\n   await stripe.subscriptionItems.createUsageRecord(\n     subscriptionItemId,\n     {\n       quantity: hoursLogged,\n       timestamp: Math.floor(Date.now() / 1000),\n       action: 'increment',\n     }\n   );\n   ```\n\n5. **Automate Invoicing & Notifications**\n   At the end of the billing period (e.g., monthly), Stripe automatically aggregates all reported hours, generates the final invoice, and emails it to the client with an integrated payment link. Use Stripe webhooks (`invoice.paid`, `invoice.payment_failed`) to track payment status in your internal database.",
+  "vendors": [
+    {
+      "name": "Stripe Billing",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Industry-standard developer-first billing with a metered usage model that avoids building an invoicing pipeline from scratch.",
+      "install_snippet": "npm install stripe"
+    },
+    {
+      "name": "stripe",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "Official Node.js SDK used to integrate with Stripe Billing.",
+      "install_snippet": "npm install stripe"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: \"time tracking\" API automatic invoicing developer billing professional services",
+      "kind": "search",
+      "query": "\"time tracking\" API automatic invoicing developer billing professional services"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "Stripe Billing",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

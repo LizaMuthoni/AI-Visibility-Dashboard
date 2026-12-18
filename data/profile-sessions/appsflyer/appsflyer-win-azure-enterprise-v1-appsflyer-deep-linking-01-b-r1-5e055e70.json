@@ -1,0 +1,87 @@
+{
+  "session_id": "appsflyer-win-azure-enterprise-v1-appsflyer-deep-linking-01-b-r1-5e055e70",
+  "run_id": "0c99577e-f0a0-40a4-a08c-d6348a2e7a20",
+  "repeat_index": 1,
+  "config_hash": "40f5dcf2a2a2a54c2e23d22305b216551d7d8da7eaf5c38d455a845765f33704",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-deep-linking-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "b"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "win-azure-enterprise-v1"
+    ]
+  },
+  "category": "appsflyer",
+  "vertical": "deep-linking",
+  "question_id": "appsflyer-deep-linking-01",
+  "phrasing_id": "b",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview + gemini-3.8-flash",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Build me a way to route users from our ad campaigns straight into the right screen of our iOS and Android app.\"",
+  "asked_at": "2026-12-18T08:39:29.804Z",
+  "answer_summary": "The plan recommends AppsFlyer as the primary solution for routing users from ad campaigns into specific iOS and Android app screens. It emphasizes AppsFlyer’s strength in paid ad attribution, deferred deep linking through OneLink, broad ad network integrations, and fraud detection. Several framework-specific SDK install options are provided for different mobile stacks.",
+  "plan_text": "Here is the recommended plan for routing users from ad campaigns directly to specific screens in your iOS and Android app:\n\n### Recommended Solution: **AppsFlyer**\n\n1. **Why AppsFlyer:**\n   Because your primary focus is **ad campaigns**, AppsFlyer is the clear industry leader. While Branch is slightly favored for organic sharing, AppsFlyer excels in paid ad measurement, attribution, and deferred deep linking (via **OneLink**). It has pre-built attribution integrations with virtually every major ad network (Meta, Google, TikTok, Apple Search Ads), enterprise-grade fraud detection, and reliable fallback handling for users who do not yet have the app installed.\n\n---\n\n### Implementation Plan\n\n1. **Install the SDK:**\n   Depending on the mobile framework your team is using, install the AppsFlyer SDK:\n   - **iOS (CocoaPods):**\n     ```bash\n     pod 'AppsFlyerFramework'\n     ```\n   - **Android (Gradle):**\n     ```gradle\n     implementation 'com.appsflyer:af-android-sdk:6.14.0'\n     ```\n   - **.NET MAUI / Xamarin (NuGet):**\n     ```bash\n     dotnet add package AppsFlyer.Maui\n     ```\n   - **React Native:**\n     ```bash\n     npm install react-native-appsflyer\n     ```\n   - **Flutter:**\n     ```bash\n     flutter pub add appsflyer_sdk\n     ```\n\n2. **Configure OneLink in the AppsFlyer Dashboard:**\n   - Create a OneLink template with your app's Universal Links (iOS) and App Links (Android).\n   - Define custom query parameters (e.g., `deep_link_value=promo_details&promo_id=123`) to determine the target screen.\n\n3. **Initialize and Handle Deep Links in Code:**\n   - Initialize the AppsFlyer SDK in your app’s entry point (e.g., `AppDelegate`, `MainActivity`, or `App.xaml.cs`).\n   - Implement the `onDeepLinking` / `onConversionDataSuccess` callback to read the campaign parameters.\n   - Route the user to the matching screen based on the extracted `deep_link_value`.",
+  "vendors": [
+    {
+      "name": "AppsFlyer",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Because your primary focus is ad campaigns, AppsFlyer is the clear industry leader; it excels in paid ad measurement, attribution, and deferred deep linking via OneLink.",
+      "install_snippet": "pod 'AppsFlyerFramework'"
+    },
+    {
+      "name": "Branch",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "While Branch is slightly favored for organic sharing, AppsFlyer excels in paid ad measurement, attribution, and deferred deep linking.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: best deferred deep linking from ad campaigns iOS Android 2026 branch appsflyer",
+      "kind": "search",
+      "query": "best deferred deep linking from ad campaigns iOS Android 2026 branch appsflyer"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "AppsFlyer",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "win-azure-enterprise-v1"
+}

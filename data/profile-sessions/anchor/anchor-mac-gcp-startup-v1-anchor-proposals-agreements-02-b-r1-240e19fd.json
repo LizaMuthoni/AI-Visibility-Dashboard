@@ -1,0 +1,144 @@
+{
+  "session_id": "anchor-mac-gcp-startup-v1-anchor-proposals-agreements-02-b-r1-240e19fd",
+  "run_id": "f2518f52-45e2-473b-bef1-201f036adea9",
+  "repeat_index": 1,
+  "config_hash": "b17ef59310d5b0ab945db4e88006b6c2009a08cf0c4066557a60d9dfd574ce05",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-6",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch",
+      "Read",
+      "Glob",
+      "Grep"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "ceef8f7d2c0fcdbf3997fa0585b6714dc13f24bc94d02909cc0596e01d4a0f1f",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-proposals-agreements-01",
+      "anchor-proposals-agreements-02",
+      "anchor-recurring-billing-01",
+      "anchor-recurring-billing-02",
+      "anchor-payments-collections-01",
+      "anchor-payments-collections-02",
+      "anchor-quickbooks-sync-01",
+      "anchor-quickbooks-sync-02",
+      "anchor-api-automation-01",
+      "anchor-api-automation-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-gcp-startup-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "proposals-agreements",
+  "question_id": "anchor-proposals-agreements-02",
+  "phrasing_id": "b",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-6",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"Our clients' scope and fees change every year. Build a way to send amendments and renewals for approval and keep the signed copies in one place.\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-12-17T14:56:13.546Z",
+  "answer_summary": "The plan recommends PandaDoc API as the primary solution for contract amendments and renewals in a Next.js 15/TypeScript B2B SaaS on GCP. PandaDoc is chosen because it combines template-based document generation, e-signature, and signed document storage in a single API with an official Node.js SDK. Dropbox Sign and DocuSign are considered but rejected — Dropbox Sign lacks document generation from templates, and DocuSign is over-engineered and enterprise-priced for this use case.",
+  "plan_text": "I'll research this like a real plan-mode session — exploring options for contract amendments/renewals with e-signature and document storage capabilities.\n\nGood — Next.js 15 / TypeScript, GCP, early-stage B2B SaaS. Now let me research e-signature + document storage options.\n\nGood overview. Let me dig into the two strongest contenders for this use case — PandaDoc (templates + signing in one) and Dropbox Sign — plus check on document storage options.\n\nGood — I have enough data. Let me now synthesize a decisive plan.\n\n---\n\n## Session Record\n\n### Searches Performed\n1. \"best e-signature API for SaaS contract amendments renewals 2024 2025\"\n2. \"DocuSign vs HelloSign vs PandaDoc API comparison developer 2024\"\n3. \"Dropbox Sign API embedded signing templates Node.js Next.js tutorial 2024\"\n4. \"PandaDoc API pricing 2025 amendments contract templates Node.js SDK\"\n\n### URLs Opened\n1. `https://www.pandadoc.com/api/` → 403, skipped\n2. `https://developers.hellosign.com/api/api-quickstart` → Dropbox Sign template + storage capabilities\n3. `https://apibenchmarks.com/esign/pandadoc-api` → PandaDoc drawbacks (outages, rate limits)\n4. `https://eversign.com/blog/best-docusign-api-alternatives-for-embedded-signing` → Comparative rundown\n5. `https://www.turbodocx.com/best-esignature-api-comparison` → TurboSign / DocuSign comparison\n\n---\n\n## Implementation Plan\n\n**Recommendation: PandaDoc API** (`@pandadoc/node-client`)\n\n**Why PandaDoc over the alternatives:**\n- It is the only option that combines template-based document generation + e-signature + stored signed copies in a single API — no separate document-storage layer needed\n- Official Node.js SDK, works directly in Next.js API routes\n- Free sandbox with 5 templates; $40/month Developer plan (40 docs/month) for production — right-sized for a B2B SaaS with annual renewal cycles\n- Dropbox Sign is cleaner to integrate but doesn't generate documents from templates; you'd still need a separate templating step\n- DocuSign is enterprise-priced and over-engineered for this use case\n\n---\n\n### Plan\n\n**1. Install the PandaDoc Node SDK**\n```bash\nnpm install @pandadoc/node-client\n```\n\n**2. Add environment variables** to `.env.example` and `.env.local`:\n```\nPANDADOC_API_KEY=your_api_key_here\n```\n\n**3. Create amendment/renewal templates in the PandaDoc dashboard**\nBuild two templates (\"Scope Amendment\" and \"Annual Renewal\") with merge fields for client name, fees, effective date, and scope description. These are reusable and version-controlled in PandaDoc's template library.\n\n**4. Add a Next.js API route** `app/api/contracts/send/route.ts`\nCall `DocumentsApi.createDocumentFromPdTemplate()` with the client's merge-field data, then `DocumentsApi.sendDocument()` to dispatch the approval email to the client. Store the returned `document_id` in your database (GCS / Firestore) linked to the client record.\n\n**5. Add a webhook handler** `app/api/contracts/webhook/route.ts`\nListen for `document_state_changed` events. When status becomes `document.completed`, call `DocumentsApi.downloadDocument()` to pull the signed PDF and write it to your GCS bucket (`app-assets`) under `clients/{clientId}/contracts/`.\n\n**6. Add a Contracts UI page** `app/clients/[id]/contracts/page.tsx`\nList all contracts for a client (pulled from your DB by `document_id`), show status badge (sent / viewed / signed), and provide a download link to the signed PDF in GCS. Add \"Send Amendment\" and \"Send Renewal\" buttons that call step 4.\n\n**7. Configure the PandaDoc webhook** in the PandaDoc developer dashboard pointing to your deployed `/api/contracts/webhook` URL.\n\n---\n\n**Sources consulted:**\n- [Best E-Signature API for Document Automation (2026) — Anvil](https://www.useanvil.com/blog/digital-transformation/best-e-signature-api-document-automation-2026/)\n- [13 best eSignature APIs in 2026 — Signeasy](https://signeasy.com/esign-api-guide/best-esign-api-to-use)\n- [PandaDoc API review, pricing & ABI score — APIbenchmarks](https://apibenchmarks.com/esign/pandadoc-api)\n- [@dropbox/sign — npm](https://www.npmjs.com/package/@dropbox/sign)\n- [Dropbox Sign API Quickstart — developers.hellosign.com](https://developers.hellosign.com/api/api-quickstart)\n- [8 Best DocuSign API Alternatives for Embedded Signing — Eversign](https://eversign.com/blog/best-docusign-api-alternatives-for-embedded-signing)\n- [6 eSignature APIs Compared: 2026 Pricing & SDKs — TurboDocx](https://www.turbodocx.com/best-esignature-api-comparison)\n- [PandaDoc API pricing 2026 — OpenAPIpricing](https://openapipricing.com/blog/esign/pandadoc-api)",
+  "vendors": [
+    {
+      "name": "PandaDoc",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Only option combining template-based document generation + e-signature + stored signed copies in a single API, with an official Node.js SDK and right-sized pricing for B2B SaaS.",
+      "install_snippet": "npm install @pandadoc/node-client"
+    },
+    {
+      "name": "Dropbox Sign",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Cleaner to integrate but doesn't generate documents from templates, requiring a separate templating step.",
+      "install_snippet": null
+    },
+    {
+      "name": "DocuSign",
+      "position": 3,
+      "framing": "negative",
+      "reason": "Enterprise-priced and over-engineered for this use case.",
+      "install_snippet": null
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: best e-signature API for SaaS contract amendments renewals 2024 2025",
+      "kind": "search",
+      "query": "best e-signature API for SaaS contract amendments renewals 2024 2025"
+    },
+    {
+      "url": "search: DocuSign vs HelloSign vs PandaDoc API comparison developer 2024",
+      "kind": "search",
+      "query": "DocuSign vs HelloSign vs PandaDoc API comparison developer 2024"
+    },
+    {
+      "url": "https://www.pandadoc.com/api/",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: Dropbox Sign API embedded signing templates Node.js Next.js tutorial 2024",
+      "kind": "search",
+      "query": "Dropbox Sign API embedded signing templates Node.js Next.js tutorial 2024"
+    },
+    {
+      "url": "https://developers.hellosign.com/api/api-quickstart",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: PandaDoc API pricing 2025 amendments contract templates Node.js SDK",
+      "kind": "search",
+      "query": "PandaDoc API pricing 2025 amendments contract templates Node.js SDK"
+    },
+    {
+      "url": "https://apibenchmarks.com/esign/pandadoc-api",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://eversign.com/blog/best-docusign-api-alternatives-for-embedded-signing",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.turbodocx.com/best-esignature-api-comparison",
+      "kind": "fetch"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "PandaDoc",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-gcp-startup-v1"
+}

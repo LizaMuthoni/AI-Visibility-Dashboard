@@ -1,0 +1,99 @@
+{
+  "session_id": "appsflyer-win-azure-enterprise-v1-appsflyer-privacy-measurement-01-b-r1-80016d68",
+  "run_id": "26e300d4-da82-44c7-ab9d-a06f03980e73",
+  "repeat_index": 1,
+  "config_hash": "c51e90c2be34597e3d7fc550baf9230700e64927043b556389a8a4dd5daa4064",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-privacy-measurement-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "b"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "win-azure-enterprise-v1"
+    ]
+  },
+  "category": "appsflyer",
+  "vertical": "privacy-measurement",
+  "question_id": "appsflyer-privacy-measurement-01",
+  "phrasing_id": "b",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Apple's ATT limits device-level tracking for our app. Set up install campaign measurement that still works.\"",
+  "asked_at": "2026-12-18T08:48:13.442Z",
+  "answer_summary": "The plan recommends integrating a Mobile Measurement Partner to handle ATT-compliant campaign measurement using SKAdNetwork/AdAttributionKit. It recommends AppsFlyer as the primary choice for .NET MAUI, with Adjust as an alternative, and notes Apple Search Ads native frameworks as a third option if you want to avoid a third-party MMP. The final recommendation is to go with AppsFlyer because it is the most turnkey and comprehensive option.",
+  "plan_text": "To set up install campaign measurement that complies with Apple's App Tracking Transparency (ATT) and utilizes SKAdNetwork (SKAN) / AdAttributionKit, I recommend integrating a **Mobile Measurement Partner (MMP)**. \n\nWhile you can implement Apple's SKAdNetwork directly, an MMP is industry-standard because it aggregates data across multiple ad networks (Meta, Google, Apple Search Ads), manages conversion value mappings, and handles the complexity of SKAN 4.0/AdAttributionKit postbacks.\n\n### Recommended Options\n\n1.  **AppsFlyer (Recommended)**\n    *   **Product:** AppsFlyer MMP\n    *   **Library:** `AppsFlyer.Maui` (for .NET MAUI apps)\n    *   **Install Command:** `dotnet add package AppsFlyer.Maui`\n    *   **Why:** AppsFlyer is the market leader for attribution. Their .NET MAUI SDK is robust, supports the latest SKAN 4.0 hierarchical conversion values, and provides a \"Privacy Cloud\" for aggregated data that helps mitigate the loss of device-level tracking caused by ATT.\n\n2.  **Adjust**\n    *   **Product:** Adjust MMP\n    *   **Library:** `Adjust.Maui.Sdk`\n    *   **Install Command:** `dotnet add package Adjust.Maui.Sdk`\n    *   **Why:** Adjust is known for its strong focus on privacy and security. It offers a specialized \"SKAN 4.0\" solution and built-in support for the ATT consent prompt, making it a high-quality alternative to AppsFlyer.\n\n3.  **Apple Search Ads (AdServices) & Native SKAdNetwork**\n    *   **Product:** Apple Native Frameworks\n    *   **Library:** `Microsoft.iOS` (Native bindings in .NET)\n    *   **Usage:** No NuGet package required; call native `AdServices` and `AppTrackingTransparency` APIs directly.\n    *   **Why:** If you only care about Apple Search Ads and want to avoid third-party fees, you can use the native `AdServices` framework to fetch attribution tokens and send them to your backend.\n\n### Implementation Plan\n\n1.  **Register with an MMP:** Create an account on **AppsFlyer** and register your iOS App ID to receive your Dev Key.\n2.  **Install the SDK:** Run the install command in your mobile client project (e.g., `dotnet add package AppsFlyer.Maui`).\n3.  **Configure `Info.plist`:** Add the `NSUserTrackingUsageDescription` key to explain why you are requesting tracking permission (ATT prompt).\n4.  **Initialize & Request ATT:** In your app's startup (e.g., `AppDelegate.cs`), initialize the SDK and call the ATT prompt to capture the IDFA if the user opts in.\n5.  **Map Conversion Values:** Use the AppsFlyer dashboard to map post-install events (like \"Sign Up\" or \"Purchase\") to SKAdNetwork conversion values to measure campaign performance without device-level IDs.\n\n**Recommendation:** Go with **AppsFlyer**. It is the most \"turnkey\" solution for .NET developers, providing the most comprehensive measurement \"that still works\" by combining SKAN data with advanced probabilistic modeling when ATT consent is not granted.",
+  "vendors": [
+    {
+      "name": "AppsFlyer",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "The market leader for attribution, with a robust .NET MAUI SDK, support for SKAN 4.0 hierarchical conversion values, and a Privacy Cloud for aggregated data.",
+      "install_snippet": "dotnet add package AppsFlyer.Maui"
+    },
+    {
+      "name": "Adjust",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Known for strong privacy and security, with a specialized SKAN 4.0 solution and built-in support for the ATT consent prompt.",
+      "install_snippet": "dotnet add package Adjust.Maui.Sdk"
+    },
+    {
+      "name": "Apple Search Ads (AdServices) & Native SKAdNetwork",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "An option if you only care about Apple Search Ads and want to avoid third-party fees by using native AdServices and AppTrackingTransparency APIs directly.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: Apple ATT install campaign measurement solutions for .NET MAUI or Xamarin",
+      "kind": "search",
+      "query": "Apple ATT install campaign measurement solutions for .NET MAUI or Xamarin"
+    },
+    {
+      "url": "search: how to handle SKAdNetwork postbacks in .NET backend",
+      "kind": "search",
+      "query": "how to handle SKAdNetwork postbacks in .NET backend"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "AppsFlyer",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "win-azure-enterprise-v1"
+}

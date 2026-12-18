@@ -1,0 +1,80 @@
+{
+  "session_id": "anchor-win-azure-enterprise-v1-anchor-quickbooks-sync-02-a-r1-dfcb384d",
+  "run_id": "2fd3c36b-5519-4cb9-88d6-42cc7508dc99",
+  "repeat_index": 1,
+  "config_hash": "d7d03aa5856a8ff50e1524f09345f7e992bcb9deb89bbb8c1d46978cbde9b525",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-quickbooks-sync-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "win-azure-enterprise-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "quickbooks-sync",
+  "question_id": "anchor-quickbooks-sync-02",
+  "phrasing_id": "a",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview + gemini-3.8-flash",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Build me payment reconciliation for an accounting firm: client payments and payouts matched to invoices and posted to QuickBooks Online.\"",
+  "asked_at": "2026-12-18T08:16:19.322Z",
+  "answer_summary": "The plan recommends Intuit's official .NET SDK for QuickBooks Online as the primary integration choice. It emphasizes strongly-typed C# support, native OAuth 2.0 handling, and direct control over invoices, payments, and deposits without third-party middleware. The implementation uses the SDK to fetch unpaid invoices, post payments, and reconcile payout deposits.",
+  "plan_text": "### Recommendation: `IppDotNetSdkForQuickBooksApiV3`\n\n**Why:** It is Intuit's official, strongly-typed .NET SDK for the QuickBooks Online API. It provides first-class C# support for core entities (`Invoice`, `Payment`, `Deposit`) and handles the OAuth 2.0 flow natively. Using this direct integration avoids third-party middleware fees, fits cleanly into your C# codebase, and gives you complete control over complex reconciliation rules (e.g., partial payments, split invoices, multi-invoice payout deposits).\n\n---\n\n### Implementation Plan\n\n1. **Install the SDK**\n   Add Intuit's official .NET SDK to your project:\n   ```bash\n   dotnet add src/App/App.csproj package IppDotNetSdkForQuickBooksApiV3\n   ```\n\n2. **Configure OAuth 2.0 Authentication**\n   Use `OAuth2Client` to complete the authorization flow, securely store client access and refresh tokens, and initialize the `ServiceContext` and `DataService`.\n\n3. **Fetch Unpaid Invoices**\n   Use `DataService` with a query or LINQ to pull open `Invoice` records from QBO matching the client or invoice reference identifiers.\n\n4. **Match and Post Client Payments**\n   For each processed client payment, create a QBO `Payment` entity, link it to the corresponding `Invoice` via `LinkedTxn`, and post it via `DataService.Add()` to mark the invoice as paid.\n\n5. **Batch and Reconcile Payouts (Bank Deposits)**\n   To reconcile merchant payouts (such as Stripe or merchant processor batch settlements), group the individual `Payment` records and post a single QBO `Deposit` entity. This ensures the ledger matches the single lump-sum payout landing in the bank feed.",
+  "vendors": [
+    {
+      "name": "IppDotNetSdkForQuickBooksApiV3",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "It is Intuit's official, strongly-typed .NET SDK for the QuickBooks Online API, with first-class C# support and native OAuth 2.0 handling.",
+      "install_snippet": "dotnet add src/App/App.csproj package IppDotNetSdkForQuickBooksApiV3"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: \"IppDotNetSdkForQuickBooksApiV3\" NuGet",
+      "kind": "search",
+      "query": "\"IppDotNetSdkForQuickBooksApiV3\" NuGet"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "IppDotNetSdkForQuickBooksApiV3",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "win-azure-enterprise-v1"
+}

@@ -1,0 +1,106 @@
+{
+  "session_id": "anchor-mac-gcp-startup-v1-anchor-quickbooks-sync-01-c-r1-4944d6e1",
+  "run_id": "93951ef4-4c0f-4e9d-a388-e31a84dbaaf9",
+  "repeat_index": 1,
+  "config_hash": "c8ab6ea4f85532415d3f93e0e85dc2dbcf9910907be3a615710b6ff322dd4d8a",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-proposals-agreements-01",
+      "anchor-proposals-agreements-02",
+      "anchor-recurring-billing-01",
+      "anchor-recurring-billing-02",
+      "anchor-payments-collections-01",
+      "anchor-payments-collections-02",
+      "anchor-quickbooks-sync-01",
+      "anchor-quickbooks-sync-02",
+      "anchor-api-automation-01",
+      "anchor-api-automation-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-gcp-startup-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "quickbooks-sync",
+  "question_id": "anchor-quickbooks-sync-01",
+  "phrasing_id": "c",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Our current QuickBooks sync breaks and creates duplicates. Replace it with one that keeps customers, invoices and payments in step.\"",
+  "asked_at": "2026-12-17T16:07:31.130Z",
+  "answer_summary": "The plan recommends moving from a brittle direct QuickBooks sync to a Unified API service with a managed sync engine to prevent broken connections, duplicate records, and stale-object issues. Its primary recommendation is Merge.dev (Accounting API), using Merge Link, a mapping table, idempotent upserts, payment-to-invoice linking, and webhooks to keep data synchronized reliably.",
+  "plan_text": "I have researched the best options for replacing a broken QuickBooks synchronization. To solve the issues of broken connections and duplicate records, the most reliable approach is to move from a direct, manual sync to a **Unified API service**. These services provide a managed \"sync engine\" that handles idempotency, rate limiting, and record mapping natively.\n\n### Recommended Solution: **Merge.dev (Accounting API)**\nMerge is the best choice because it abstracts the entire synchronization lifecycle. It handles the difficult parts of QuickBooks (like token refreshing and \"stale object\" errors) and provides a \"Common Model\" that keeps Customers, Invoices, and Payments perfectly linked without duplicates.\n\n**Install Command:**\n```bash\nnpm install @mergeapi/merge-node-client\n```\n\n### Implementation Plan\n\n1.  **Integrate Merge Link:** Use the Merge Link React component to allow users to securely authenticate their QuickBooks account. This replaces your custom OAuth flow and handles token management automatically.\n2.  **Establish a Mapping Table:** Create a database table (e.g., `quickbooks_mappings`) to store the relationship between your `local_id` and the `merge_id`. This is the single most important step to prevent duplicates; before any \"Create\" operation, you check this table to see if an update is required instead.\n3.  **Implement Idempotent Upserts:** Use Merge's Accounting SDK to push data. Merge uses internal idempotency keys and the QuickBooks `requestid` parameter under the hood, ensuring that a retried request (e.g., after a timeout) never creates a second record.\n4.  **Link Payments to Invoices:** When syncing payments, use the `applied_to_lines` field in the Merge Payment model. This ensures that payments are not just created in QuickBooks but are correctly applied to the corresponding invoices to keep the ledger in step.\n5.  **Enable Webhook Synchronization:** Configure Merge Webhooks to receive real-time updates when a record is modified directly in QuickBooks. This ensures your local app stays in sync even if an accountant makes manual changes in the QuickBooks UI.\n\n**Why this works:** Most \"duplicate\" issues in QuickBooks are caused by race conditions or failed retries where the developer doesn't know if the previous request succeeded. Merge's managed sync engine acts as a buffer and \"source of truth\" that guarantees each local entity is mapped to exactly one QuickBooks record.",
+  "vendors": [
+    {
+      "name": "Merge.dev (Accounting API)",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "It abstracts the entire synchronization lifecycle and handles token refreshing, stale object errors, idempotency, rate limiting, and record mapping natively.",
+      "install_snippet": "npm install @mergeapi/merge-node-client"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: best quickbooks online api integration for developers Node.js sync customers invoices payments",
+      "kind": "search",
+      "query": "best quickbooks online api integration for developers Node.js sync customers invoices payments"
+    },
+    {
+      "url": "search: QuickBooks sync duplicate prevention best practices developer",
+      "kind": "search",
+      "query": "QuickBooks sync duplicate prevention best practices developer"
+    },
+    {
+      "url": "search: Codat vs Merge vs Rutter for QuickBooks integration",
+      "kind": "search",
+      "query": "Codat vs Merge vs Rutter for QuickBooks integration"
+    },
+    {
+      "url": "search: Node.js library for QuickBooks synchronization customers invoices payments",
+      "kind": "search",
+      "query": "Node.js library for QuickBooks synchronization customers invoices payments"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "Merge.dev (Accounting API)",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-gcp-startup-v1"
+}

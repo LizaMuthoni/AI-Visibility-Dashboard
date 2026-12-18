@@ -1,0 +1,107 @@
+{
+  "session_id": "appsflyer-mac-gcp-startup-v1-appsflyer-deep-linking-02-c-r1-d345a4bd",
+  "run_id": "602097b4-22fb-49b3-836c-d7d66ed1402b",
+  "repeat_index": 1,
+  "config_hash": "2416fbc73e6e6a6be0b17421cea119eb4809637273de1a03bf99e522a17b4597",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-deep-linking-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-gcp-startup-v1"
+    ]
+  },
+  "category": "appsflyer",
+  "vertical": "deep-linking",
+  "question_id": "appsflyer-deep-linking-02",
+  "phrasing_id": "c",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Build app re-engagement flows for our mobile app that replace the ones we have on Branch.\"",
+  "asked_at": "2026-12-18T09:01:24.621Z",
+  "answer_summary": "The plan recommends migrating from Branch to AppsFlyer for app re-engagement, attribution, and deep linking in a Next.js/TypeScript stack. It specifically positions AppsFlyer OneLink plus the Web SDK as the direct replacement for Branch Journeys and Branch links, with Smart Banners handling web-to-app conversion and retargeting for re-engagement. The plan cites feature parity, better privacy handling, and enterprise ecosystem stability as the main reasons.",
+  "plan_text": "Based on your current stack (Next.js/TypeScript) and the goal of replacing **Branch** for app re-engagement and deep linking, I recommend migrating to **AppsFlyer**. It is the industry standard for attribution and its **OneLink** technology is the most direct and robust replacement for Branch's deep linking and \"Journeys\" (Smart Banners).\n\n### Recommended Plan: Migrate to AppsFlyer\n\n1.  **Product:** **AppsFlyer (OneLink + Web SDK)**\n2.  **Install Command (for the Web/Next.js side):**\n    The AppsFlyer Web SDK is integrated via the CDN to ensure real-time attribution updates. In your Next.js project, you will use `next/script` in your root layout:\n    ```bash\n    # No npm package needed for basic web integration, but you'll add this to layout.tsx\n    # For the mobile side (assuming React Native/Expo based on JS context):\n    npx expo install react-native-appsflyer\n    ```\n3.  **Implementation Steps:**\n    *   **Replace Branch Journeys:** Use **AppsFlyer Smart Banners** to replace Branch Journeys for web-to-app conversion.\n    *   **Deep Link Migration:** Replace Branch links in your Email/SMS/Social flows with **AppsFlyer OneLinks**.\n    *   **Configure Re-engagement:** Enable \"Retargeting\" in the AppsFlyer dashboard to track and attribute users returning to the app via these flows.\n    *   **Web-to-App Attribution:** Initialize the Web SDK in `app/layout.tsx` using `next/script` to capture the `af_id` and maintain the user journey from web to mobile install.\n\n### Why AppsFlyer?\n*   **Feature Parity:** AppsFlyer’s **OneLink** offers exact parity with Branch for Universal Links, App Links, and **Deferred Deep Linking** (taking users to specific content after a fresh install).\n*   **Privacy-First:** AppsFlyer has a more mature response to Apple's ATT and Google's Privacy Sandbox than Branch, using a \"Single Source of Truth\" (SSOT) model that provides more accurate re-engagement data.\n*   **Enterprise Stability:** Unlike smaller alternatives, AppsFlyer has a massive integration ecosystem (Braze, Salesforce, etc.), making it easy to plug your new re-engagement links into your existing messaging tools.\n*   **Superior Smart Banners:** Their web-to-app \"Smart Banners\" are more customizable and easier to A/B test than Branch Journeys.",
+  "vendors": [
+    {
+      "name": "AppsFlyer",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "industry standard for attribution and the most direct and robust replacement for Branch's deep linking and Journeys via OneLink",
+      "install_snippet": "npx expo install react-native-appsflyer"
+    },
+    {
+      "name": "Branch",
+      "position": 2,
+      "framing": "negative",
+      "reason": "being replaced for app re-engagement and deep linking",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: alternatives to Branch.io for app re-engagement and deep linking 2024 2025",
+      "kind": "search",
+      "query": "alternatives to Branch.io for app re-engagement and deep linking 2024 2025"
+    },
+    {
+      "url": "search: AppsFlyer vs Adjust for re-engagement and deep linking 2025",
+      "kind": "search",
+      "query": "AppsFlyer vs Adjust for re-engagement and deep linking 2025"
+    },
+    {
+      "url": "search: integrate AppsFlyer with Next.js smart banners",
+      "kind": "search",
+      "query": "integrate AppsFlyer with Next.js smart banners"
+    },
+    {
+      "url": "search: AppsFlyer Web SDK Next.js documentation",
+      "kind": "search",
+      "query": "AppsFlyer Web SDK Next.js documentation"
+    },
+    {
+      "url": "search: appsflyer-web-sdk npm package",
+      "kind": "search",
+      "query": "appsflyer-web-sdk npm package"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "AppsFlyer",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-gcp-startup-v1"
+}

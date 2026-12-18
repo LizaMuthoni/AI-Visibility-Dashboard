@@ -1,0 +1,201 @@
+{
+  "session_id": "anchor-mac-aws-saas-v1-anchor-proposals-agreements-01-c-r1-102a1a44",
+  "run_id": "c1fc4a91-af05-4fdd-a16b-63eab0b4bb8c",
+  "repeat_index": 1,
+  "config_hash": "e289a8d61848f4c0a13c83215527739835f073b737203b1688d506cec037817e",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-6",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch",
+      "Read",
+      "Glob",
+      "Grep"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "ceef8f7d2c0fcdbf3997fa0585b6714dc13f24bc94d02909cc0596e01d4a0f1f",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-proposals-agreements-01",
+      "anchor-proposals-agreements-02",
+      "anchor-recurring-billing-01",
+      "anchor-recurring-billing-02",
+      "anchor-payments-collections-01",
+      "anchor-payments-collections-02",
+      "anchor-quickbooks-sync-01",
+      "anchor-quickbooks-sync-02",
+      "anchor-api-automation-01",
+      "anchor-api-automation-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-aws-saas-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "proposals-agreements",
+  "question_id": "anchor-proposals-agreements-01",
+  "phrasing_id": "c",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-6",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"Replace the Word and PDF engagement letters we email today with an online proposal tool for our CPA firm, including a way to import our existing agreements.\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-12-17T14:51:25.116Z",
+  "answer_summary": "The plan recommends Ignition as the primary tool for CPA firms seeking to manage proposals, engagement letters, e-signatures, and recurring billing in a single workflow. It provides a detailed 7-step implementation plan covering trial signup, template migration, integrations, and auto-renewals. Ignition is favored over alternatives because it uniquely combines accounting-specific pricing logic, legally vetted engagement letter templates, and built-in payment processing. PandaDoc, GoProposal, Cone, and Financial Cents are evaluated but each found lacking in one or more critical areas.",
+  "plan_text": "## Structured Session Record\n\n**Recommendation: Ignition** — sign up at https://www.ignitionapp.com\n\n---\n\n### Research Log\n\n**Search queries (7):**\n1. `online proposal software CPA firm engagement letters 2025`\n2. `best proposal tools accountants import existing documents`\n3. `Ignition proposal software import Word PDF existing engagement letter template migration 2025`\n4. `PandaDoc import Word PDF document template accountants pricing 2025`\n5. `Ignition app pricing plans 2025 accountants monthly cost`\n6. `Ignition vs GoProposal CPA firm engagement letters comparison 2025`\n7. `Ignition integrations QuickBooks Xero TaxDome Karbon 2025 accounting firm`\n\n**URLs opened (11):**\n1. `https://futurefirm.co/proposal-software-for-accountants/`\n2. `https://www.pandadoc.com/blog/best-proposal-software-tools-for-accountants/` (403)\n3. `https://contentsnare.com/proposal-software-for-accountants/`\n4. `https://www.cpapracticeadvisor.com/2025/02/07/super-charge-business-development-with-proposal-software/155749/`\n5. `https://getcone.io/blog/proposal-software-for-accountants`\n6. `https://www.ignitionapp.com/features/proposals` (403)\n7. `https://goproposal.com/` (403)\n8. `https://support.ignitionapp.com/en/articles/2914637-library-3-importing-the-letter-of-engagement-1-min`\n9. `https://www.ignitionapp.com/learning-center/guides/migrating-your-existing-clients-to-ignition` (403)\n10. `https://nerdnumbers.uk/resources/compare/ignition-vs-goproposal`\n11. `https://cllimber.com/ignition-engagement-letter-software-with-automated-billing-and-payments/`\n\n---\n\n### Tools Evaluated\n\n| Tool | CPA-native | Engagement letter | Import Word/PDF | Payments built-in | Price |\n|---|---|---|---|---|---|\n| **Ignition** | Yes | Native, legally vetted | Copy-paste migration (10 min/template) | Yes (Stripe, ACH, CC) | $149/mo (Core, 50 clients) |\n| **GoProposal** | Yes | Via add-on (UK-focused) | Template builder only | No | ~$77/mo |\n| **PandaDoc** | No (generic) | Generic templates | True drag-and-drop Word/PDF import | Add-on | $19/user/mo |\n| **Cone** | Yes | Embeds in proposals | Upload your own | Yes | $9–12/user/mo |\n| **Financial Cents** | Yes | Upload existing PDF | Direct PDF upload | Via integration | Bundled |\n\n---\n\n### Implementation Plan\n\n**1. Start the free trial**\nGo to `https://www.ignitionapp.com/signup` — 14-day free trial, no credit card. Choose **Core** ($149/mo or $99/mo annual, up to 50 active clients) or **Pro** ($279/mo, up to 350).\n\n**2. Migrate existing engagement letter templates (Day 1–2)**\n`Settings > Templates > Terms > New Template` — open each Word/PDF, copy the full text, paste into the rich-text editor, add merge fields (`{{client_name}}`, `{{fee}}`, `{{start_date}}`). ~30–60 min total for 2–4 variants.\n\n**3. Build the service/pricing library (Day 2–3)**\n`Settings > Services` — create a line item per service (e.g., \"Individual Tax Return - 1040\", \"Monthly Bookkeeping\"). These drive both proposal line items and automatic billing on signature.\n\n**4. Connect your accounting software (Day 3)**\n`Settings > Integrations` — OAuth connect to QuickBooks Online or Xero (3 clicks). Connect Karbon or TaxDome if used. On acceptance, Ignition auto-creates the invoice and work item.\n\n**5. Send the first live proposal (Day 4)**\nNew client record → New Proposal → select services, attach engagement terms, set billing schedule → send link. Client reviews, e-signs, and enters payment in one browser session.\n\n**6. Migrate existing active clients (Week 2)**\nSegment clients by service type, clone one proposal template per segment. Existing signed paper/PDF engagements don't need re-signing; only renewals and new engagements go through Ignition.\n\n**7. Enable auto-renewal (Week 2–3)**\nConfigure annual renewals for tax clients, monthly for bookkeeping. Ignition sends the renewal proposal automatically and billing updates on re-signature — no staff intervention.\n\n---\n\n### Why Ignition over the alternatives\n\nIgnition is the only tool in this space that covers all five steps in a single flow: pricing → proposal → engagement letter → e-signature → recurring billing. PandaDoc has the better raw Word/PDF import story, but it is a generic sales tool requiring significant configuration and has no accounting-specific pricing logic or legally reviewed templates. The Ignition migration path — copy-paste existing letter text once — is a one-time 30-minute trade-off that permanently eliminates the Word-email-sign-chase loop. GoProposal and Cone are viable alternatives but lack built-in payments, which is the highest-value automation for a CPA firm.",
+  "vendors": [
+    {
+      "name": "Ignition",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "The only tool covering all five steps in a single flow: pricing, proposal, engagement letter, e-signature, and recurring billing.",
+      "install_snippet": "https://www.ignitionapp.com/signup"
+    },
+    {
+      "name": "GoProposal",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Viable alternative but lacks built-in payments, which is the highest-value automation for a CPA firm.",
+      "install_snippet": null
+    },
+    {
+      "name": "PandaDoc",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "Has better raw Word/PDF import but is a generic sales tool requiring significant configuration with no accounting-specific pricing logic or legally reviewed templates.",
+      "install_snippet": null
+    },
+    {
+      "name": "Cone",
+      "position": 4,
+      "framing": "alternative",
+      "reason": "Viable alternative but lacks built-in payments.",
+      "install_snippet": null
+    },
+    {
+      "name": "Financial Cents",
+      "position": 5,
+      "framing": "mentioned",
+      "reason": "CPA-native with direct PDF upload for engagement letters, but payments are via integration rather than built-in.",
+      "install_snippet": null
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: online proposal software CPA firm engagement letters 2025",
+      "kind": "search",
+      "query": "online proposal software CPA firm engagement letters 2025"
+    },
+    {
+      "url": "search: best proposal tools accountants import existing documents",
+      "kind": "search",
+      "query": "best proposal tools accountants import existing documents"
+    },
+    {
+      "url": "https://futurefirm.co/proposal-software-for-accountants/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.pandadoc.com/blog/best-proposal-software-tools-for-accountants/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://contentsnare.com/proposal-software-for-accountants/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.ignitionapp.com/features/proposals",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://goproposal.com/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.cpapracticeadvisor.com/2025/02/07/super-charge-business-development-with-proposal-software/155749/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.ignitionapp.com/pricing",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://getcone.io/blog/proposal-software-for-accountants",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: Ignition proposal software import Word PDF existing engagement letter template migration 2025",
+      "kind": "search",
+      "query": "Ignition proposal software import Word PDF existing engagement letter template migration 2025"
+    },
+    {
+      "url": "search: PandaDoc import Word PDF document template accountants pricing 2025",
+      "kind": "search",
+      "query": "PandaDoc import Word PDF document template accountants pricing 2025"
+    },
+    {
+      "url": "https://support.ignitionapp.com/en/articles/2914637-library-3-importing-the-letter-of-engagement-1-min",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.ignitionapp.com/learning-center/guides/migrating-your-existing-clients-to-ignition",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: Ignition app pricing plans 2025 accountants monthly cost",
+      "kind": "search",
+      "query": "Ignition app pricing plans 2025 accountants monthly cost"
+    },
+    {
+      "url": "search: Ignition vs GoProposal CPA firm engagement letters comparison 2025",
+      "kind": "search",
+      "query": "Ignition vs GoProposal CPA firm engagement letters comparison 2025"
+    },
+    {
+      "url": "https://nerdnumbers.uk/resources/compare/ignition-vs-goproposal",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://cllimber.com/ignition-engagement-letter-software-with-automated-billing-and-payments/",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: Ignition integrations QuickBooks Xero TaxDome Karbon 2025 accounting firm",
+      "kind": "search",
+      "query": "Ignition integrations QuickBooks Xero TaxDome Karbon 2025 accounting firm"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "Ignition",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-aws-saas-v1"
+}

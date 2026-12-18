@@ -408,13 +408,13 @@ export async function callMcpTool(category: string, name: string, args: Record<s
       case "ask_agent_squared": {
         const question = typeof args.question === "string" ? args.question.trim() : "";
         if (!question) return errorResult("question is required");
-        const missingKey = platformLlmMissingKey(category);
+        const missingKey = platformLlmMissingKey();
         if (missingKey) return errorResult(missingKey);
         return textResult(await answerWithRag(category, question));
       }
 
       case "draft_fix_content": {
-        const missingKey = platformLlmMissingKey(category);
+        const missingKey = platformLlmMissingKey();
         if (missingKey) return errorResult(missingKey);
         const fixes = await getFixes(category);
         const fix = findFix(fixes, category, args);

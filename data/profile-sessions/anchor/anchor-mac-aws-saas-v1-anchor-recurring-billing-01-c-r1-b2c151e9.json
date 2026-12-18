@@ -1,0 +1,117 @@
+{
+  "session_id": "anchor-mac-aws-saas-v1-anchor-recurring-billing-01-c-r1-b2c151e9",
+  "run_id": "d7bfe7e4-aeb0-4df5-b51d-bc3c07807f42",
+  "repeat_index": 1,
+  "config_hash": "3b975e95f9c3b0470783246584079e5bf7d74ff94cc02ae79084aec19f7fc643",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-proposals-agreements-01",
+      "anchor-proposals-agreements-02",
+      "anchor-recurring-billing-01",
+      "anchor-recurring-billing-02",
+      "anchor-payments-collections-01",
+      "anchor-payments-collections-02",
+      "anchor-quickbooks-sync-01",
+      "anchor-quickbooks-sync-02",
+      "anchor-api-automation-01",
+      "anchor-api-automation-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-aws-saas-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "recurring-billing",
+  "question_id": "anchor-recurring-billing-01",
+  "phrasing_id": "c",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview + gemini-3.8-flash",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"We're moving off FreshBooks invoicing. Build recurring and by-the-hour billing for our professional services firm.\"",
+  "asked_at": "2026-12-17T14:55:40.101Z",
+  "answer_summary": "The plan recommends using Stripe Billing to replace FreshBooks for a hybrid billing setup that combines recurring retainers with by-the-hour usage billing. It emphasizes Stripe’s unified SDK, developer experience, and built-in support for subscriptions, invoicing, customer portal, and metered billing via the Billing Meters API. Alternatives mentioned include Chargebee and Lago, but they are not preferred because they add complexity or infrastructure overhead.",
+  "plan_text": "Here is the plan for replacing FreshBooks with recurring and by-the-hour billing:\n\n### Billing Migration Plan\n\n1. **Install Billing SDK**\n   * Service: **Stripe Billing**\n   * Library: `stripe`\n   * Command:\n     ```bash\n     npm install stripe\n     ```\n\n2. **Configure Client & Webhooks**\n   * Initialize the Stripe SDK in the application backend using API keys.\n   * Set up an endpoint with Stripe Webhooks to handle events like `invoice.paid`, `invoice.payment_failed`, and `customer.subscription.updated`.\n\n3. **Define Products and Pricing Models**\n   * **Recurring Billing:** Create recurring subscription prices (e.g., monthly retainers) using standard Stripe `Price` objects with `recurring: { interval: 'month' }`.\n   * **Hourly Billing:** Configure metered/usage-based pricing (by-the-hour) attached to the subscription using Stripe Billing Meters or metered prices (`recurring: { usage_type: 'metered' }`).\n\n4. **Implement Customer Onboarding & Portals**\n   * Create or link Stripe Customer records for clients.\n   * Integrate Stripe Customer Portal to allow clients to update payment methods and view past invoices.\n\n5. **Ingest Billable Hours & Generate Invoices**\n   * Track billable hours in the platform and push usage records to Stripe's Billing Meters API before the end of each billing cycle to automatically draft and finalize combined invoices.\n\n---\n\n### Recommendation\n\n**Use Stripe Billing (`stripe`).**\n\n**Why:**\nFor a professional services firm transitioning away from FreshBooks, Stripe offers the best developer experience, unified payment processing, and built-in handling for hybrid models (combining a recurring retainer with metered hourly usage via the Meters API). Alternative platforms like Chargebee sit on top of third-party gateways and add complexity and cost, while open-source tools like Lago require managing additional infrastructure. Stripe provides the entire payment collection, invoicing, and subscription stack in a single SDK.",
+  "vendors": [
+    {
+      "name": "Stripe Billing",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Stripe offers the best developer experience, unified payment processing, and built-in handling for hybrid recurring plus metered hourly billing in a single SDK.",
+      "install_snippet": "npm install stripe"
+    },
+    {
+      "name": "stripe",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "Library used to initialize the Stripe SDK and integrate billing functionality.",
+      "install_snippet": "npm install stripe"
+    },
+    {
+      "name": "Chargebee",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "Alternative platform that sits on top of third-party gateways and adds complexity and cost.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Lago",
+      "position": 4,
+      "framing": "alternative",
+      "reason": "Open-source tool that requires managing additional infrastructure.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: developer api recurring hourly billing professional services replace FreshBooks",
+      "kind": "search",
+      "query": "developer api recurring hourly billing professional services replace FreshBooks"
+    },
+    {
+      "url": "search: recurring and usage based billing API Stripe vs Chargebee vs Lago",
+      "kind": "search",
+      "query": "recurring and usage based billing API Stripe vs Chargebee vs Lago"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "Stripe Billing",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-aws-saas-v1"
+}

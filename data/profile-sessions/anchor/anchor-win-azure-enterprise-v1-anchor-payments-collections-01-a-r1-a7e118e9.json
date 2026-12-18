@@ -1,0 +1,104 @@
+{
+  "session_id": "anchor-win-azure-enterprise-v1-anchor-payments-collections-01-a-r1-a7e118e9",
+  "run_id": "ff66e42a-d878-4b44-98ce-d93dc977873e",
+  "repeat_index": 1,
+  "config_hash": "fd6a4aa4b8f3f7c986a4cdc074709dceda2741a67f4fff656d357c0b3765dbbc",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-payments-collections-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "win-azure-enterprise-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "payments-collections",
+  "question_id": "anchor-payments-collections-01",
+  "phrasing_id": "a",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Build me client payments for my accounting firm: accept ACH and credit card, and let the firm choose who pays the card processing fee.\"",
+  "asked_at": "2026-12-18T09:36:20.393Z",
+  "answer_summary": "The plan recommends integrating CPACharge (by AffiniPay) as the primary payment processor for an accounting firm, mainly because it supports fee recovery/surcharging, accounting-friendly gross deposits, and built-in compliance handling. It proposes using the official .NET client library (ChargeIO), configuring surcharge support on the merchant account, and implementing toggleable client-pays vs. firm-absorbs logic. It also mentions using AffiniPay Hosted Fields for PCI-compliant payment collection and TransactionService for backend charge execution.",
+  "plan_text": "I recommend integrating **CPACharge (by AffiniPay)** for this accounting firm. CPACharge is the industry standard for professional services because it specifically handles the legal and accounting complexities of \"fee recovery\" (surcharging) and uses a \"Gross Deposit\" model that simplifies bank reconciliation for accountants.\n\n### Proposed Plan\n\n1.  **Integrate CPACharge (AffiniPay) via NuGet**\n    Install the official .NET client library to handle secure tokenization and payment processing.\n    *   **Install Command:** `dotnet add package ChargeIO`\n\n2.  **Configure Merchant Account for Surcharging**\n    Contact CPACharge support to enable the **Surcharge/Convenience Fee** feature on the merchant account. This is a prerequisite for programmatically passing fees to clients.\n\n3.  **Implement Toggleable Fee Logic**\n    Create a configuration setting (e.g., in `appsettings.json` or a database) that allows the firm to switch between \"Firm Absorbs\" and \"Client Pays\" modes.\n    *   **Firm Absorbs:** Charge the invoice amount normally.\n    *   **Client Pays:** Calculate the 3% surcharge for Credit Cards (or 1% for ACH) and use the `SurchargeAmount` field in the API request.\n\n4.  **Develop the Payment Flow**\n    *   **Frontend:** Use **AffiniPay Hosted Fields** to collect payment info. This ensures PCI compliance and identifies if a card is \"Surcharge Eligible\" (credit vs. debit) in real-time.\n    *   **Backend:** Use the `TransactionService` to execute the charge. If \"Client Pays\" is active, populate the `SurchargeAmount` property. CPACharge will then itemize the fee on the receipt automatically.\n\n5.  **Enable ACH/eCheck Support**\n    CPACharge allows for 1% ACH surcharging, which is rare among competitors. Implement this using the same `ChargeIO` service by passing bank account tokens instead of card tokens.\n\n### Why CPACharge?\n*   **Industry Specific:** Unlike Stripe, CPACharge is designed for accountants. It deposits the **gross amount** of every payment into the bank and debits processing fees once a month as a lump sum, making it significantly easier for the firm to reconcile their books.\n*   **Built-in Compliance:** Their API handles the legal requirement of *not* surcharging debit cards automatically via their \"Surcharge Eligible\" check.\n*   **Lower Fees:** It offers flat 1% fees for ACH, which can be passed to the client to make the system virtually \"zero-cost\" for the firm.",
+  "vendors": [
+    {
+      "name": "CPACharge",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Industry standard for professional services; handles fee recovery/surcharging and uses a Gross Deposit model that simplifies bank reconciliation for accountants.",
+      "install_snippet": "dotnet add package ChargeIO"
+    },
+    {
+      "name": "AffiniPay",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "Parent company of CPACharge and provider of Hosted Fields for PCI-compliant payment collection.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Stripe",
+      "position": 3,
+      "framing": "negative",
+      "reason": "Used as a comparison point; the plan says CPACharge is designed for accountants unlike Stripe.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: payment provider ACH credit card surcharge fee firm or client pays accounting",
+      "kind": "search",
+      "query": "payment provider ACH credit card surcharge fee firm or client pays accounting"
+    },
+    {
+      "url": "search: Stripe vs Helcim vs CPACharge for developer building accounting payment system surcharging ACH",
+      "kind": "search",
+      "query": "Stripe vs Helcim vs CPACharge for developer building accounting payment system surcharging ACH"
+    },
+    {
+      "url": "search: AffiniPay .NET SDK CPACharge API documentation surcharging",
+      "kind": "search",
+      "query": "AffiniPay .NET SDK CPACharge API documentation surcharging"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "CPACharge",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "win-azure-enterprise-v1"
+}

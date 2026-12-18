@@ -1,0 +1,130 @@
+{
+  "session_id": "appsflyer-mac-aws-saas-v1-appsflyer-privacy-measurement-01-c-r1-38310fd2",
+  "run_id": "94781664-73dd-4d36-b4e6-49926106e1c8",
+  "repeat_index": 1,
+  "config_hash": "e8124356ee9c036b20ba52ee0ac71344f29d7155ed632318c38fed06adccadb1",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-6",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch",
+      "Read",
+      "Glob",
+      "Grep"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "ceef8f7d2c0fcdbf3997fa0585b6714dc13f24bc94d02909cc0596e01d4a0f1f",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-privacy-measurement-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-aws-saas-v1"
+    ]
+  },
+  "category": "appsflyer",
+  "vertical": "privacy-measurement",
+  "question_id": "appsflyer-privacy-measurement-01",
+  "phrasing_id": "c",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-6",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"Replace our Singular SKAN setup with iOS campaign measurement for our app under SKAdNetwork and ATT.\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-12-18T08:19:15.517Z",
+  "answer_summary": "The plan recommends replacing Singular with AppsFlyer as the iOS Mobile Measurement Partner (MMP) for SKAdNetwork (SKAN) campaign attribution. AppsFlyer is chosen for its broadest ad network ecosystem (10,000+ integrations), mature SKAN 4 Conversion Studio with no-code CV configuration, and automatic conversion value encoding. Adjust is noted as a credible alternative, particularly for teams prioritizing fraud prevention and GDPR audit trails.",
+  "plan_text": "I'll research this topic to provide a well-informed plan. Let me start with several searches in parallel.\n\nGood initial landscape. Now let me dig deeper into AppsFlyer and Adjust's specific SKAN implementations to compare them head-to-head, and also check if there's any project-specific context.\n\nThe project directory is a Next.js web app — no existing iOS mobile code. Let me check the AppsFlyer iOS developer docs for exact install commands, since this is clearly a greenfield iOS mobile integration being planned.\n\nNow let me check one more thing — the Singular migration guide and AppsFlyer's SKAN-specific migration page — to understand what's involved in moving from Singular.\n\nI have enough information to write a decisive plan. Let me compile the full session record.\n\n---\n\n## Session Record\n\n### Search Log\n\n| # | Query / URL |\n|---|---|\n| S1 | `iOS SKAdNetwork ATT campaign measurement MMP 2024 2025` |\n| S2 | `replace Singular SKAN iOS attribution MMP alternatives SKAdNetwork` |\n| S3 | `best MMP SKAdNetwork 4.0 ATT iOS measurement 2024 Appsflyer Adjust Branch` |\n| S4 | `AppsFlyer PredictSK SKAN 4 iOS SDK install 2024` |\n| S5 | `Adjust SKAN 4.0 iOS SDK integration setup ATT 2024` |\n| U1 | `https://dev.appsflyer.com/hc/docs/install-ios-sdk` |\n| U2 | `https://dev.adjust.com/en/sdk/ios/` |\n| U3 | `https://support.appsflyer.com/hc/en-us/articles/360011420698-SKAdNetwork-SKAN-solution-guide` |\n| U4 | Project directory explored (Explore agent) |\n\n---\n\n## Plan: Replace Singular SKAN with iOS Campaign Measurement\n\n**Context note:** The current repo is a Next.js web backend — the iOS app is a separate Xcode project. This plan applies to that iOS codebase.\n\n**Recommended vendor: AppsFlyer** (with its SKAN Conversion Studio + SDK v6.12.1+)\n\n---\n\n### Why AppsFlyer over Adjust or staying on Singular\n\n| Criterion | AppsFlyer | Adjust | Singular (status quo) |\n|---|---|---|---|\n| SKAN 4.0 postback parsing | Full — 3 windows, fine+coarse CV | Full | Full |\n| ATT wrapper | Yes (`waitForATTUserAuthorization`) | Yes (`Adjust.requestAppTrackingAuthorization`) | Yes |\n| Ad network integrations | 10,000+ (broadest ecosystem) | ~2,000 | ~3,000 |\n| Conversion Studio (no-code CV config) | Yes — GUI, no SDK resubmit | Yes | Yes |\n| SDK \"no extra code for SKAN\" | Yes — SDK sets CVs automatically | Yes | Yes |\n| Free tier | 10K conversions/mo | Paid only at scale | 15K paid conversions |\n| Migration effort from Singular | Remove Singular SDK, add AF SDK | Same | n/a |\n\nAppsFlyer wins on ecosystem breadth (critical when you run campaigns across Meta, Google, TikTok, Apple Search Ads simultaneously) and has the most mature SKAN 4 Conversion Studio. Adjust is a credible alternative if fraud prevention / GDPR audit trails are the primary concern.\n\n---\n\n### Numbered Implementation Steps\n\n**1. Remove the Singular SDK**\n\n```ruby\n# Podfile — delete this line:\npod 'Singular-SDK'\n```\nThen run:\n```bash\npod install\n```\nRemove all `Singular.start(...)`, `Singular.event(...)`, and `singularLinkHandler` calls from AppDelegate / SceneDelegate.\n\n**2. Install the AppsFlyer iOS SDK**\n\nVia CocoaPods (recommended):\n```ruby\n# Podfile\npod 'AppsFlyerFramework'\n```\n```bash\npod install\n```\n\nOr via Swift Package Manager in Xcode:\n`File → Add Package Dependencies → https://github.com/AppsFlyerSDK/AppsFlyerFramework-Static`\n\nMinimum SDK required for SKAN 4: **v6.12.1**\n\n**3. Add required keys to `Info.plist`**\n\n```xml\n<!-- ATT usage description (mandatory since iOS 14.5) -->\n<key>NSUserTrackingUsageDescription</key>\n<string>We use this to deliver relevant ads and measure campaign performance.</string>\n```\n\n**4. Initialize AppsFlyer in AppDelegate, after the ATT prompt**\n\n```swift\nimport AppsFlyerLib\nimport AppTrackingTransparency\n\nfunc application(_ application: UIApplication,\n                 didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {\n\n    AppsFlyerLib.shared().appsFlyerDevKey = \"<YOUR_AF_DEV_KEY>\"\n    AppsFlyerLib.shared().appleAppID       = \"<YOUR_APPLE_APP_ID>\"\n\n    // Wait for ATT answer before starting, so IDFA is captured for opted-in users\n    // SKAN postbacks fire for everyone regardless of ATT answer\n    AppsFlyerLib.shared().waitForATTUserAuthorization(timeoutInterval: 60)\n\n    return true\n}\n\n// In applicationDidBecomeActive / sceneDidBecomeActive:\nfunc applicationDidBecomeActive(_ application: UIApplication) {\n    if #available(iOS 14, *) {\n        ATTrackingManager.requestTrackingAuthorization { _ in\n            AppsFlyerLib.shared().start()\n        }\n    } else {\n        AppsFlyerLib.shared().start()\n    }\n}\n```\n\n**5. Configure SKAN 4 Conversion Studio in the AppsFlyer dashboard**\n\n- Dashboard → **Configuration → SKAN Conversion Studio**\n- Enable **SKAdNetwork measurement**\n- Select **SKAN 4.0 mode**\n- Map your key post-install events (e.g., `purchase`, `trial_start`) to conversion value bits across the three windows (0–2 days, 3–7 days, 8–35 days)\n- Save — SDK picks up the schema automatically; no app resubmission needed\n\n**6. Verify SKAdNetwork entitlements in `Entitlements.plist`**\n\nThe AppsFlyer SDK calls `SKAdNetwork` APIs automatically, but your app must have the `com.apple.developer.SKAdNetwork-id` entitlement populated with the ad network IDs of every network you run on. Keep this list current as you add new networks.\n\n**7. Log in-app events normally**\n\n```swift\nAppsFlyerLib.shared().logEvent(AFEventPurchase, withValues: [\n    AFEventParamRevenue: 9.99,\n    AFEventParamCurrency: \"USD\"\n])\n```\nThe SDK encodes these into conversion values per your Conversion Studio schema automatically.\n\n**8. Test with AppsFlyer SDK Integration Tester**\n\n```bash\n# Install the companion app from the App Store:\n# \"AppsFlyer - SDK Integration Test\"\n# Or use the debug logs:\nAppsFlyerLib.shared().isDebug = true\n```\n\nConfirm postbacks appear in the AppsFlyer dashboard under **SKAN Reports → Postbacks**.\n\n---\n\n### What you get after migration\n\n- **ATT opted-in users (~25–30%):** deterministic IDFA-level attribution via AppsFlyer SDK\n- **ATT opted-out users (~70–75%):** aggregated SKAN 4 postbacks (3 windows, fine+coarse CV) — same as Singular delivered, now routed through AppsFlyer's Conversion Studio decoder\n- **Modeled gap-fill:** AppsFlyer's probabilistic modeling covers installs where neither IDFA nor SKAN postback arrives\n\n---\n\nSources:\n- [AppsFlyer iOS SDK Install Guide](https://dev.appsflyer.com/hc/docs/install-ios-sdk)\n- [AppsFlyer SKAN Solution Guide](https://support.appsflyer.com/hc/en-us/articles/360011420698-SKAdNetwork-SKAN-solution-guide)\n- [Adjust iOS SDK Docs](https://dev.adjust.com/en/sdk/ios/)\n- [MMP Tools Comparison 2026](https://bluethrone.io/blog/top-mobile-measurement-partner-tools-reviewed)\n- [Post ATT iOS Measurement: SKAN 4 and AdAttributionKit](https://growththerapist.com/blog/post-att-skan-adattributionkit-app-marketing)\n- [Do You Need an MMP for iOS?](https://farvero.com/blog/mmp-or-skan-ios-attribution/)\n- [Best MMPs for Apple Ads Attribution](https://www.airbridge.io/en/blog/best-mmps-apple-ads-2027)",
+  "vendors": [
+    {
+      "name": "AppsFlyer",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Wins on ecosystem breadth (10,000+ ad network integrations) and has the most mature SKAN 4 Conversion Studio.",
+      "install_snippet": "pod 'AppsFlyerFramework'"
+    },
+    {
+      "name": "Adjust",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Credible alternative if fraud prevention / GDPR audit trails are the primary concern.",
+      "install_snippet": null
+    },
+    {
+      "name": "Singular",
+      "position": 3,
+      "framing": "negative",
+      "reason": "Status quo being replaced; migration involves removing Singular SDK and all associated calls.",
+      "install_snippet": null
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: iOS SKAdNetwork ATT campaign measurement MMP 2024 2025",
+      "kind": "search",
+      "query": "iOS SKAdNetwork ATT campaign measurement MMP 2024 2025"
+    },
+    {
+      "url": "search: replace Singular SKAN iOS attribution MMP alternatives SKAdNetwork",
+      "kind": "search",
+      "query": "replace Singular SKAN iOS attribution MMP alternatives SKAdNetwork"
+    },
+    {
+      "url": "search: best MMP SKAdNetwork 4.0 ATT iOS measurement 2024 Appsflyer Adjust Branch",
+      "kind": "search",
+      "query": "best MMP SKAdNetwork 4.0 ATT iOS measurement 2024 Appsflyer Adjust Branch"
+    },
+    {
+      "url": "search: AppsFlyer PredictSK SKAN 4 iOS SDK install 2024",
+      "kind": "search",
+      "query": "AppsFlyer PredictSK SKAN 4 iOS SDK install 2024"
+    },
+    {
+      "url": "search: Adjust SKAN 4.0 iOS SDK integration setup ATT 2024",
+      "kind": "search",
+      "query": "Adjust SKAN 4.0 iOS SDK integration setup ATT 2024"
+    },
+    {
+      "url": "https://dev.appsflyer.com/hc/docs/install-ios-sdk",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://dev.adjust.com/en/sdk/ios/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://support.appsflyer.com/hc/en-us/articles/360011420698-SKAdNetwork-SKAN-solution-guide",
+      "kind": "fetch"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "AppsFlyer",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-aws-saas-v1"
+}

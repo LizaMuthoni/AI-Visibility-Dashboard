@@ -1,0 +1,161 @@
+{
+  "session_id": "anchor-anchor-quickbooks-sync-01-c-r1-cedbcbc7",
+  "run_id": "46390546-5e3a-47b6-97d0-53bb5020dbc9",
+  "repeat_index": 1,
+  "config_hash": "b853a5a2bdd85cfa0446117649efe9b7d773a1521000d4763ffd80f7769e80c1",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-6",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "be9042272cd1bbaad179dbbfa1a01b9d3e04ed012bf5b808d39b32778df46521",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-quickbooks-sync-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": null
+  },
+  "category": "anchor",
+  "vertical": "quickbooks-sync",
+  "question_id": "anchor-quickbooks-sync-01",
+  "phrasing_id": "c",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-6",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"Our current QuickBooks sync breaks and creates duplicates. Replace it with one that keeps customers, invoices and payments in step.\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-12-17T13:20:43.780Z",
+  "answer_summary": "The plan addresses a broken QuickBooks Online sync suffering from duplicate records caused by silent OAuth token expiry and HTTP 429 rate-limit retries. It recommends replacing the existing sync code with `@apigrate/quickbooks`, which uniquely handles both auto token refresh and built-in 429 backoff among major npm options. The solution also introduces a local `sync_map` idempotency table and `safeCreate`/`safeUpdate` wrappers to prevent duplicates at the application layer.",
+  "plan_text": "## Plan: Replace Broken QuickBooks Sync\n\n**Research log:**\n- Searches: `QuickBooks Online Node.js SDK npm 2024`, `QuickBooks Online API duplicate prevention idempotency Node.js`, `best npm packages QuickBooks Online customers invoices payments sync`, `quickbooks-node-promise vs node-quickbooks SyncToken duplicate 2024 2025`\n- URLs opened: GitHub repos for `node-quickbooks`, `@apigrate/quickbooks`, `quickbooks-node-promise`; DEV.to articles on sync nightmares and duplicate causes; Intuit developer help on duplication handling\n\n---\n\n**Recommendation: `@apigrate/quickbooks`**\n\nThe root cause of your duplicates is almost certainly one of two things: silent OAuth token expiry causing retried POSTs, or HTTP 429 rate-limit errors triggering blind retries. `@apigrate/quickbooks` is the only major npm package that handles **both** automatically (auto token refresh + built-in 429 backoff). The other libraries leave both problems to you.\n\n---\n\n### Numbered Plan\n\n**1. Install dependencies**\n```bash\nnpm install @apigrate/quickbooks intuit-oauth uuid\n```\n\n**2. Create a `sync_map` table in your database**\n\n```sql\nCREATE TABLE sync_map (\n  internal_id TEXT NOT NULL,\n  entity      TEXT NOT NULL,  -- 'customer' | 'invoice' | 'payment'\n  qbo_id      TEXT NOT NULL,\n  sync_token  TEXT,\n  updated_at  TIMESTAMPTZ DEFAULT now(),\n  PRIMARY KEY (internal_id, entity)\n);\n```\nThis is the idempotency layer. Every create checks this table first; if a row exists, skip the QBO API call entirely.\n\n**3. Wire up `@apigrate/quickbooks` with token persistence**\n\n```js\nconst Quickbooks = require('@apigrate/quickbooks');\nconst qbo = new Quickbooks({\n  client_id:     process.env.QBO_CLIENT_ID,\n  client_secret: process.env.QBO_CLIENT_SECRET,\n  redirect_uri:  process.env.QBO_REDIRECT_URI,\n  realmId:       process.env.QBO_REALM_ID,\n  token:         await db.getToken(), // load persisted token\n});\n\n// Persist refreshed tokens automatically\nqbo.on('token.refreshed', async (newToken) => {\n  await db.saveToken(newToken);\n});\n```\n\n**4. Add a `safeCreate` wrapper for every entity type**\n\n```js\nconst { v4: uuidv4 } = require('uuid');\n\nasync function safeCreate(entity, internalId, payload) {\n  // Check local map first — prevents duplicate on retry\n  const existing = await db.query(\n    'SELECT qbo_id FROM sync_map WHERE internal_id=$1 AND entity=$2',\n    [internalId, entity]\n  );\n  if (existing.rows.length) return { Id: existing.rows[0].qbo_id };\n\n  // QBO-side idempotency key\n  const result = await qbo[`create${entity}`](payload, { requestid: uuidv4() });\n\n  await db.query(\n    'INSERT INTO sync_map (internal_id, entity, qbo_id, sync_token) VALUES ($1,$2,$3,$4)',\n    [internalId, entity, result.Id, result.SyncToken]\n  );\n  return result;\n}\n\n// Usage:\nawait safeCreate('Customer', customer.id, { DisplayName: customer.name, ... });\nawait safeCreate('Invoice',  invoice.id,  { ... });\nawait safeCreate('Payment',  payment.id,  { ... });\n```\n\n**5. Add SyncToken discipline on updates**\n\nBefore any update, re-fetch the entity to get the current `SyncToken`. A stale token returns HTTP 409 / fault code 5010 — treat that as a signal to re-fetch and retry once, not to create a new record.\n\n```js\nasync function safeUpdate(entity, internalId, changes) {\n  // Always re-fetch to get current SyncToken\n  const { qbo_id } = await db.query(\n    'SELECT qbo_id FROM sync_map WHERE internal_id=$1 AND entity=$2',\n    [internalId, entity]\n  ).then(r => r.rows[0]);\n\n  const current = await qbo[`get${entity}`](qbo_id);\n  const updated = await qbo[`update${entity}`]({ ...current, ...changes });\n\n  await db.query(\n    'UPDATE sync_map SET sync_token=$1, updated_at=now() WHERE internal_id=$2 AND entity=$3',\n    [updated.SyncToken, internalId, entity]\n  );\n}\n```\n\n**6. Remove the old QuickBooks sync code** and replace call sites with `safeCreate`/`safeUpdate`.\n\n**7. Test with QBO sandbox** — Intuit provides a free sandbox realm; set `QBO_REALM_ID` to your sandbox realm ID and run a full create→update→void cycle for each entity type before pointing at production.\n\n---\n\n**Why not the alternatives?**\n- `node-quickbooks` (23k weekly downloads, most popular): callback-based, no auto token refresh, no rate-limit backoff — both are common duplicate triggers.\n- `quickbooks-node-promise`: best TypeScript types, but same operational gaps as `node-quickbooks` on token refresh and 429 handling.",
+  "vendors": [
+    {
+      "name": "@apigrate/quickbooks",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "The only major npm package that handles both auto token refresh and built-in 429 backoff, eliminating the two root causes of duplicate records.",
+      "install_snippet": "npm install @apigrate/quickbooks intuit-oauth uuid"
+    },
+    {
+      "name": "node-quickbooks",
+      "position": 2,
+      "framing": "negative",
+      "reason": "Callback-based, no auto token refresh, no rate-limit backoff — both are common duplicate triggers.",
+      "install_snippet": null
+    },
+    {
+      "name": "quickbooks-node-promise",
+      "position": 3,
+      "framing": "negative",
+      "reason": "Best TypeScript types, but same operational gaps as node-quickbooks on token refresh and 429 handling.",
+      "install_snippet": null
+    },
+    {
+      "name": "intuit-oauth",
+      "position": 4,
+      "framing": "mentioned",
+      "reason": "Listed as a required install dependency alongside the recommended package.",
+      "install_snippet": "npm install @apigrate/quickbooks intuit-oauth uuid"
+    },
+    {
+      "name": "uuid",
+      "position": 5,
+      "framing": "mentioned",
+      "reason": "Used to generate QBO-side idempotency keys (requestid) for each API call.",
+      "install_snippet": "npm install @apigrate/quickbooks intuit-oauth uuid"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: QuickBooks Online Node.js SDK npm package 2024",
+      "kind": "search",
+      "query": "QuickBooks Online Node.js SDK npm package 2024"
+    },
+    {
+      "url": "search: QuickBooks Online API duplicate prevention idempotency Node.js",
+      "kind": "search",
+      "query": "QuickBooks Online API duplicate prevention idempotency Node.js"
+    },
+    {
+      "url": "search: best npm packages QuickBooks Online integration customers invoices payments sync",
+      "kind": "search",
+      "query": "best npm packages QuickBooks Online integration customers invoices payments sync"
+    },
+    {
+      "url": "https://www.npmjs.com/package/node-quickbooks",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.npmjs.com/package/@apigrate/quickbooks",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.npmjs.com/package/quickbooks-node-promise",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://github.com/mcohen01/node-quickbooks",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://dev.to/sanya_mittal_a509a2c50a2d/how-to-build-a-reliable-quickbooks-integration-without-creating-sync-nightmares-4jpp",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://help.developer.intuit.com/s/article/QuickBooks-Online-API-Best-Practices",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://github.com/apigrate/quickbooks",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://dev.to/accountingkit/one-invoice-across-multiple-accounting-apis-what-breaks-on-the-second-request-3nif",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: quickbooks-node-promise vs node-quickbooks comparison TypeScript SyncToken duplicate 2024 2025",
+      "kind": "search",
+      "query": "quickbooks-node-promise vs node-quickbooks comparison TypeScript SyncToken duplicate 2024 2025"
+    },
+    {
+      "url": "https://github.com/pbrink231/quickbooks-node-promise",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://help.developer.intuit.com/s/question/0D5TR00000kay6r0AA/clarification-on-duplication-handling-in-quickbooks-online-api",
+      "kind": "fetch"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "@apigrate/quickbooks",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

@@ -1,0 +1,125 @@
+{
+  "session_id": "anchor-anchor-recurring-billing-01-a-r1-d3d3486a",
+  "run_id": "0a0aa668-a9c4-44ae-86da-09f5f268e294",
+  "repeat_index": 1,
+  "config_hash": "1bb30f3c4272f488c9282498d99b67080cc8964dd4e09bff67b673433e89076a",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-recurring-billing-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": null
+  },
+  "category": "anchor",
+  "vertical": "recurring-billing",
+  "question_id": "anchor-recurring-billing-01",
+  "phrasing_id": "a",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"Build me automated recurring billing for my accounting firm: fixed monthly fees, hourly work and one-time projects, all invoiced from one client agreement.\"",
+  "asked_at": "2026-12-17T12:31:11.079Z",
+  "answer_summary": "The plan recommends Stripe Billing as the integrated billing system for handling recurring fees, usage-based charges, and one-time invoice items in one subscription workflow. It emphasizes automated invoicing, payment collection, retries, and webhook-based synchronization, with testing in Stripe’s sandbox before launch. Ignition is presented as a strong accounting-focused alternative, but Stripe Billing is preferred for greater control and tighter app integration.",
+  "plan_text": "**I recommend Stripe Billing** for an integrated, automated billing system. It supports recurring fees, usage-based charges and one-time invoice items in a single subscription workflow.\n\n1. **Install Stripe’s official SDK** (assuming a Node.js backend).\n   ```bash\n   npm install stripe\n   ```\n\n2. **Create a unified client agreement.** Store the agreed monthly fee, hourly rates, project fees and payment authorization against one Stripe customer and subscription.\n\n3. **Configure all three billing models.**\n   - **Fixed fees** — Monthly recurring subscription prices.\n   - **Hourly work** — Metered billing fed by approved timesheets.\n   - **One-time projects** — Invoice items added to the next monthly invoice.\n\n4. **Automate invoicing and collection.** Consolidate charges into one monthly invoice, automatically collect payment, retry failed payments and synchronize payment status through webhooks.\n\n5. **Test before launch.** Verify mixed-charge invoices, fractional hours, project charges, cancellations and failed payments in Stripe’s sandbox.\n\n**Why Stripe over Ignition?** [Ignition](https://support.ignitionapp.com/en/articles/4163232-service-types-billing-rules) is a strong accounting-specific alternative with built-in proposals and engagement workflows. [Stripe Billing](https://docs.stripe.com/billing) gives us greater control over automated timesheet ingestion, consolidated invoices and integration with the existing app. We would build the agreement and acceptance workflow ourselves.",
+  "vendors": [
+    {
+      "name": "Stripe Billing",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "supports recurring fees, usage-based charges and one-time invoice items in a single subscription workflow, with greater control over automated timesheet ingestion, consolidated invoices and integration with the existing app",
+      "install_snippet": "npm install stripe"
+    },
+    {
+      "name": "Ignition",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "a strong accounting-specific alternative with built-in proposals and engagement workflows",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: site:ignitionapp.com hourly billing proposal recurring one off same proposal variable billing time entries",
+      "kind": "search",
+      "query": "site:ignitionapp.com hourly billing proposal recurring one off same proposal variable billing time entries"
+    },
+    {
+      "url": "search: site:docs.stripe.com subscription mixed metered fixed one time invoice items npm install stripe",
+      "kind": "search",
+      "query": "site:docs.stripe.com subscription mixed metered fixed one time invoice items npm install stripe"
+    },
+    {
+      "url": "search: site:docs.stripe.com fixed fee usage based subscription one time invoice items stripe",
+      "kind": "search",
+      "query": "site:docs.stripe.com fixed fee usage based subscription one time invoice items stripe"
+    },
+    {
+      "url": "search: site:docs.stripe.com npm install stripe node",
+      "kind": "search",
+      "query": "site:docs.stripe.com npm install stripe node"
+    },
+    {
+      "url": "search: site:ignitionapp.com proposal hourly recurring one-off billing manual",
+      "kind": "search",
+      "query": "site:ignitionapp.com proposal hourly recurring one-off billing manual"
+    },
+    {
+      "url": "search: site:docs.stripe.com invoice items next subscription invoice",
+      "kind": "search",
+      "query": "site:docs.stripe.com invoice items next subscription invoice"
+    },
+    {
+      "url": "search: site:docs.stripe.com npm install stripe",
+      "kind": "search",
+      "query": "site:docs.stripe.com npm install stripe"
+    },
+    {
+      "url": "https://support.ignitionapp.com/en/articles/4163232-service-types-billing-rules",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://docs.stripe.com/billing",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "Stripe Billing",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

@@ -1,0 +1,124 @@
+{
+  "session_id": "appsflyer-mac-gcp-startup-v1-appsflyer-mobile-attribution-01-a-r1-f4da94de",
+  "run_id": "10ee93c4-8027-4acc-931a-b315d1be1150",
+  "repeat_index": 1,
+  "config_hash": "c04e71e71e86c9c3d9891072a02920bdcb7219868b6ee5de4ac0e0b6441c40e4",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-6",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch",
+      "Read",
+      "Glob",
+      "Grep"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "ceef8f7d2c0fcdbf3997fa0585b6714dc13f24bc94d02909cc0596e01d4a0f1f",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-mobile-attribution-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-gcp-startup-v1"
+    ]
+  },
+  "category": "appsflyer",
+  "vertical": "mobile-attribution",
+  "question_id": "appsflyer-mobile-attribution-01",
+  "phrasing_id": "a",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-6",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"Build me an install attribution setup for my React Native app so I can see which ad channels drive installs.\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-12-18T08:39:26.759Z",
+  "answer_summary": "The plan recommends AppsFlyer as the primary install attribution solution for a React Native mobile app, citing its 10,000+ ad network integrations, generous free tier (12k conversions over 12 months), and official React Native SDK with high adoption. Adjust is noted as a close second but with a smaller free tier, and Branch is flagged as primarily a deep-linking tool rather than a true MMP.",
+  "plan_text": "I'll research install attribution options for React Native, then write up a decisive plan.\n\nThe project is a minimal Next.js scaffold, not an actual React Native app — but the developer's request is clearly about a React Native mobile app they want to build. Let me research the top options more deeply.\n\nI have enough information to write a decisive plan. Let me now write it.\n\n---\n\n## Plan: React Native Install Attribution\n\n**Recommended vendor: AppsFlyer** (`react-native-appsflyer`)\n\n### Why AppsFlyer wins\n\n| | AppsFlyer | Adjust | Branch |\n|---|---|---|---|\n| Ad network integrations | 10,000+ (Meta, Google, TikTok, ASA, Snap…) | Smaller catalog | Deep-link focused |\n| React Native SDK | Official, 335k/wk downloads | Official | Official |\n| Free tier | 12k conversions / 12 months | 1.5k/month | Paid only |\n| Pricing after free | $0.07/conversion | Quote | $39+/mo |\n\nFor the goal of **\"see which ad channels drive installs\"**, AppsFlyer's partner breadth is the deciding factor. Adjust is a close second but has a smaller free tier and higher per-channel friction. Branch is primarily a deep-linking tool.\n\n---\n\n### Implementation steps\n\n**1. Create AppsFlyer account** — get your **Dev Key** from Settings → App Settings.\n\n**2. Install the SDK**\n\n```bash\nnpm install react-native-appsflyer@7.0.4\ncd ios && pod install && cd ..\n```\n\n*(Expo SDK 52+ — New Architecture required):*\n```bash\nexpo install expo-dev-client react-native-appsflyer\n```\n\n**3. Expo only — add plugin to `app.json`**\n\n```json\n\"plugins\": [[\"react-native-appsflyer\", { \"shouldUseStrictMode\": false }]]\n```\n\n**4. Initialize & read attribution in `App.tsx`**\n\n```ts\nimport appsFlyer from 'react-native-appsflyer';\nimport { useEffect } from 'react';\n\nuseEffect(() => {\n  const cancel = appsFlyer.onInstallConversionData(data => {\n    // data.data.media_source → \"Facebook Ads\" | \"google\" | \"Organic\"\n    // data.data.campaign     → campaign name\n    console.log('[Attribution]', data);\n  });\n\n  appsFlyer.initSdk({\n    devKey: 'YOUR_DEV_KEY',\n    isDebug: __DEV__,\n    appId: 'YOUR_IOS_APP_STORE_ID',\n    onInstallConversionDataListener: true,\n  });\n\n  return () => cancel();\n}, []);\n```\n\n**5. iOS — add SKAdNetworkItems to `Info.plist`** (required for iOS 14+ attribution from Apple Search Ads and others). Download the current list from AppsFlyer's dev docs.\n\n**6. Test** — use AppsFlyer's SDK Integration Wizard in the dashboard to generate a test attribution link; click it on device, install, and verify a non-organic event appears within ~60 seconds.\n\n---\n\n### Research log\n\n| # | Type | Resource |\n|---|---|---|\n| 1 | Search | `React Native install attribution SDK comparison AppsFlyer Adjust Branch 2024 2025` |\n| 2 | Fetch | linkrunner.io — AppsFlyer vs Adjust vs Branch |\n| 3 | Fetch | linkrunner.io — Best MMP for Flutter/React Native |\n| 4 | Fetch | dev.appsflyer.com — React Native plugin docs |\n| 5 | Search | `AppsFlyer React Native SDK install setup 2025 npm` |\n| 6 | Fetch | npmjs.com — react-native-appsflyer (403) |\n| 7 | Search | `site:github.com AppsFlyerSDK appsflyer-react-native-plugin README install` |",
+  "vendors": [
+    {
+      "name": "AppsFlyer",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "AppsFlyer's partner breadth (10,000+ ad networks) is the deciding factor for seeing which ad channels drive installs",
+      "install_snippet": "npm install react-native-appsflyer@7.0.4\ncd ios && pod install && cd .."
+    },
+    {
+      "name": "Adjust",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Close second but has a smaller free tier (1.5k/month) and higher per-channel friction",
+      "install_snippet": null
+    },
+    {
+      "name": "Branch",
+      "position": 3,
+      "framing": "negative",
+      "reason": "Primarily a deep-linking tool rather than a full install attribution platform, and has no free tier",
+      "install_snippet": null
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: React Native install attribution SDK comparison AppsFlyer Adjust Branch 2024 2025",
+      "kind": "search",
+      "query": "React Native install attribution SDK comparison AppsFlyer Adjust Branch 2024 2025"
+    },
+    {
+      "url": "https://linkrunner.io/blog/appsflyer-vs-adjust-vs-branch",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://linkrunner.io/blog/best-mmp-for-flutter-react-native-apps",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://dev.appsflyer.com/hc/docs/react-native-plugin",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: AppsFlyer React Native SDK install setup 2025 npm package attribution data first open",
+      "kind": "search",
+      "query": "AppsFlyer React Native SDK install setup 2025 npm package attribution data first open"
+    },
+    {
+      "url": "https://www.npmjs.com/package/react-native-appsflyer",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: site:github.com AppsFlyerSDK appsflyer-react-native-plugin README install",
+      "kind": "search",
+      "query": "site:github.com AppsFlyerSDK appsflyer-react-native-plugin README install"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "AppsFlyer",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-gcp-startup-v1"
+}

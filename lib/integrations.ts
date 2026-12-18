@@ -2,11 +2,9 @@
 // Slack is a real OAuth 2.0 connection - it needs an app registered on
 // Slack's developer console (Client ID/Secret + this app's callback URL
 // added as an allowed redirect URI).
-// ChatGPT and Claude are model families this dashboard's chat/draft features
-// can call, so they show a live "connected" status based on whether their key
-// is configured: ChatGPT through OPENROUTER_API_KEY (lib/openrouter.ts),
-// Claude directly through ANTHROPIC_API_KEY, the platform's default for chat
-// and fix drafts (lib/llm.ts). ChatGPT is the priority environment.
+// Claude is the model this dashboard's chat/draft features call, so it shows
+// a live "connected" status based on whether ANTHROPIC_API_KEY is configured
+// (lib/llm.ts).
 // VS Code and MCP are both token-based (see TokenIntegrationConfig below) -
 // no external app registration needed. MCP's token is used as a Bearer
 // token by a client's own Claude Desktop/Claude.ai/ChatGPT connector/Cursor
@@ -14,7 +12,7 @@
 // the reverse of "AgentSq Sandbox" (which pushes a prompt out to their LLM).
 import { getEnv } from "./env";
 
-export type IntegrationProvider = "chatgpt" | "claude" | "mcp" | "vscode" | "slack" | "google_sheets" | "own_llm" | "airtable";
+export type IntegrationProvider = "claude" | "mcp" | "vscode" | "slack" | "google_sheets" | "own_llm" | "airtable";
 
 interface BaseIntegrationConfig {
   id: IntegrationProvider;
@@ -52,7 +50,7 @@ export interface TokenIntegrationConfig extends BaseIntegrationConfig {
 }
 
 /** A provider connected by pasting a secret (not OAuth, not a server-config
- *  status check) - "own_llm" (a client's own OpenRouter key) and "airtable"
+ *  status check) - "own_llm" (a client's own OpenAI, Anthropic or Gemini key) and "airtable"
  *  (a Personal Access Token, optionally with a second field like a base
  *  id). Always shown and always available to connect - there's no
  *  server-side client id/secret prerequisite like OAuth providers have. */
@@ -67,13 +65,6 @@ export interface ApiKeyIntegrationConfig extends BaseIntegrationConfig {
 export type IntegrationConfig = OAuthIntegrationConfig | StatusIntegrationConfig | ApiKeyIntegrationConfig | TokenIntegrationConfig;
 
 export const INTEGRATIONS: Record<IntegrationProvider, IntegrationConfig> = {
-  chatgpt: {
-    id: "chatgpt",
-    kind: "status",
-    name: "ChatGPT",
-    description: "Priority environment. OpenAI GPT models, available via OpenRouter.",
-    statusEnv: "OPENROUTER_API_KEY",
-  },
   claude: {
     id: "claude",
     kind: "status",

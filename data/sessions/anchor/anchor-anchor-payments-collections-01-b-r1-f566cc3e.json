@@ -1,0 +1,131 @@
+{
+  "session_id": "anchor-anchor-payments-collections-01-b-r1-f566cc3e",
+  "run_id": "5c771764-ad55-4701-a612-0bfa42706464",
+  "repeat_index": 1,
+  "config_hash": "476d36f9ad6f76651ab1010dc327decb3cbb48f5985faa3124d648d144464e9c",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-payments-collections-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "b"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": null
+  },
+  "category": "anchor",
+  "vertical": "payments-collections",
+  "question_id": "anchor-payments-collections-01",
+  "phrasing_id": "b",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"Clients keep paying late. Set up online payments and automatic reminders by email and SMS for unpaid invoices.\"",
+  "asked_at": "2026-12-17T12:34:45.472Z",
+  "answer_summary": "The plan recommends Stripe Invoicing paired with Twilio SMS for invoice payments and reminders. Stripe is used for online payments, invoice tracking, and automatic email reminders, while Twilio is used to send SMS reminders. The plan notes this stack minimizes custom billing work because Stripe handles most of the workflow out of the box.",
+  "plan_text": "**I recommend Stripe Invoicing + Twilio SMS.** Stripe handles online payments, invoice tracking and automatic email reminders. Twilio handles SMS reminders.\n\n1. **Install the SDKs** (assuming a Node.js backend).\n   ```bash\n   npm install stripe twilio\n   ```\n\n2. **Enable online payments** using [Stripe Hosted Invoice Pages](https://docs.stripe.com/invoicing/hosted-invoice-page). Include a secure payment link on every invoice.\n\n3. **Configure automatic email reminders** through [Stripe Invoicing](https://docs.stripe.com/invoicing/send-email), scheduled three days before the due date, on the due date, and seven days overdue.\n\n4. **Automate SMS reminders** using [Twilio Programmable Messaging](https://www.twilio.com/docs/messaging/quickstart). Run a daily scheduled job that checks unpaid invoices and sends payment links to opted-in clients.\n\n5. **Stop reminders automatically** when payment is received using Stripe webhooks. Recheck invoice status before each SMS and prevent duplicate sends.\n\n**Why this stack?** Stripe handles most of the billing workflow out of the box, leaving only the SMS scheduling and integration logic to build.",
+  "vendors": [
+    {
+      "name": "Stripe Invoicing",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Stripe handles online payments, invoice tracking and automatic email reminders.",
+      "install_snippet": "npm install stripe twilio"
+    },
+    {
+      "name": "Twilio",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "Twilio handles SMS reminders.",
+      "install_snippet": "npm install stripe twilio"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: site:developer.squareup.com invoices API SMS automatic reminders email both channels invoice",
+      "kind": "search",
+      "query": "site:developer.squareup.com invoices API SMS automatic reminders email both channels invoice"
+    },
+    {
+      "url": "search: site:docs.stripe.com invoicing automatic email reminders invoice overdue hosted invoice page",
+      "kind": "search",
+      "query": "site:docs.stripe.com invoicing automatic email reminders invoice overdue hosted invoice page"
+    },
+    {
+      "url": "search: site:twilio.com docs node npm install twilio SMS",
+      "kind": "search",
+      "query": "site:twilio.com docs node npm install twilio SMS"
+    },
+    {
+      "url": "search: site:docs.stripe.com invoices automatic email reminders overdue invoices hosted invoice page",
+      "kind": "search",
+      "query": "site:docs.stripe.com invoices automatic email reminders overdue invoices hosted invoice page"
+    },
+    {
+      "url": "search: site:twilio.com SMS node npm install twilio quickstart",
+      "kind": "search",
+      "query": "site:twilio.com SMS node npm install twilio quickstart"
+    },
+    {
+      "url": "search: site:docs.stripe.com automatic reminders unpaid invoices before after due date",
+      "kind": "search",
+      "query": "site:docs.stripe.com automatic reminders unpaid invoices before after due date"
+    },
+    {
+      "url": "search: https://docs.stripe.com/invoicing/send-email",
+      "kind": "search",
+      "query": "https://docs.stripe.com/invoicing/send-email"
+    },
+    {
+      "url": "https://docs.stripe.com/invoicing/hosted-invoice-page",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://docs.stripe.com/invoicing/send-email",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://www.twilio.com/docs/messaging/quickstart",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "Stripe Invoicing",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

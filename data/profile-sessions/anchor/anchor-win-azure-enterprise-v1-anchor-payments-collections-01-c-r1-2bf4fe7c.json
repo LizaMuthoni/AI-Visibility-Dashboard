@@ -1,0 +1,135 @@
+{
+  "session_id": "anchor-win-azure-enterprise-v1-anchor-payments-collections-01-c-r1-2bf4fe7c",
+  "run_id": "beedbda3-3627-41b6-843a-7f0da5790e51",
+  "repeat_index": 1,
+  "config_hash": "c30a609d87092673b32871220a9a0233b3e86beff9422e82f6c5f25ea6b79cdd",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-6",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch",
+      "Read",
+      "Glob",
+      "Grep"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "ceef8f7d2c0fcdbf3997fa0585b6714dc13f24bc94d02909cc0596e01d4a0f1f",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-proposals-agreements-01",
+      "anchor-proposals-agreements-02",
+      "anchor-recurring-billing-01",
+      "anchor-recurring-billing-02",
+      "anchor-payments-collections-01",
+      "anchor-payments-collections-02",
+      "anchor-quickbooks-sync-01",
+      "anchor-quickbooks-sync-02",
+      "anchor-api-automation-01",
+      "anchor-api-automation-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "win-azure-enterprise-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "payments-collections",
+  "question_id": "anchor-payments-collections-01",
+  "phrasing_id": "c",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-6",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"Replace the checks and manual card charges our firm uses today with online payments that collect money automatically once an agreement is signed.\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-12-17T15:34:08.764Z",
+  "answer_summary": "The plan recommends Stripe as the payment processing solution for a custom .NET 8 / Azure AD / Dynamics law firm application that needs to automatically collect payments after a client agreement is signed. Stripe is chosen over legal-specific platforms like LawPay and Clio Payments because it offers a first-class Stripe.net NuGet package, comprehensive documentation, and full sandbox support. The plan outlines a step-by-step integration covering customer creation, payment method tokenization at signing, invoice-based auto-charging, and webhook handling for payment outcomes.",
+  "plan_text": "I'll research payment processing options for automating collections after agreement signing. Let me explore the current project structure and research options simultaneously.\n\nGood — this is a greenfield .NET 8 / Azure AD / Dynamics stack. The firm wants automatic payment collection triggered by a signed agreement. Let me research the two main directions: legal-specific platforms vs. generic payment APIs that work well with .NET.\n\nI have enough to write a decisive plan. Let me put it together.\n\n---\n\n## Session Record\n\n### Searches performed\n1. `payment processing for law firms professional services automated billing after contract signed 2024 2025`\n2. `Stripe .NET SDK payment links subscriptions automatic charge after contract signed 2024`\n3. `LawPay API developer integration REST webhook 2024`\n4. `Stripe vs LawPay API developer experience .NET C# NuGet 2024`\n5. `Stripe payment intents setup future usage save card automatic charge .NET webhook agreement signed`\n\n### URLs opened\n1. `https://docs.stripe.com/api/subscriptions/create?lang=dotnet`\n2. `https://docs.stripe.com/invoicing/automatic-charging`\n\n---\n\n## Implementation Plan\n\n**Recommendation: Stripe** (`Stripe.net` NuGet package)\n\n**Why Stripe over LawPay/Clio Payments/etc.:** This is a custom .NET 8 app integrated with Azure AD and Dynamics — not a point-and-click legal SaaS. LawPay has no official .NET SDK; you'd hand-roll every HTTP call. Stripe ships a first-class `Stripe.net` NuGet package, has first-rate docs, full sandbox, and covers every flow needed here (one-time charge, recurring, ACH). The legal-specific platforms (LawPay, Clio Payments) are designed for firms buying off-the-shelf software, not for developers building custom integrations. If IOLTA trust-account splitting ever becomes a hard compliance requirement you can revisit LawPay's Connect/OAuth flow, but for the stated goal — collect money automatically once an agreement is signed — Stripe is the right tool.\n\n---\n\n### Step-by-step plan\n\n**1. Install the NuGet package**\n\n```bash\ndotnet add package Stripe.net\n```\n\n**2. Store the secret key in environment / Azure Key Vault**\n\nAdd to `.env.example` (and mirror in Azure App Configuration):\n```\nSTRIPE_SECRET_KEY=sk_live_...\nSTRIPE_WEBHOOK_SECRET=whsec_...\n```\n\nWire up in `Program.cs`:\n```csharp\nStripeConfiguration.ApiKey = builder.Configuration[\"STRIPE_SECRET_KEY\"];\n```\n\n**3. Create a Stripe Customer when a client record is created**\n\nMap your internal contact (from Dynamics or the app's own DB) to a Stripe Customer at onboarding time and store the `cus_...` ID on the client record.\n\n**4. Collect and save the payment method before or at signing**\n\nEmbed Stripe's **Payment Element** (front-end JS) in the agreement signing flow with `setup_future_usage = \"off_session\"`. This tokenises the card/bank account and attaches it to the Customer without charging yet.\n\n**5. Fire the charge from a webhook when the agreement is marked \"signed\"**\n\nIn the POST handler that records a signed agreement, call Stripe's Invoice + auto-charge API:\n\n```csharp\n// src/App/Payments/StripePaymentService.cs\nvar invoiceOptions = new InvoiceCreateOptions\n{\n    Customer = client.StripeCustomerId,\n    AutoAdvance = true,          // Stripe finalizes and attempts charge automatically\n    CollectionMethod = \"charge_automatically\",\n    Description = $\"Agreement #{agreement.Id} – {agreement.Description}\",\n};\nvar invoice = await new InvoiceService().CreateAsync(invoiceOptions);\n\nawait new InvoiceItemService().CreateAsync(new InvoiceItemCreateOptions\n{\n    Customer = client.StripeCustomerId,\n    Invoice = invoice.Id,\n    Amount   = agreement.AmountCents,  // e.g. 500000 = $5,000.00\n    Currency = \"usd\",\n    Description = agreement.LineItemDescription,\n});\n\nawait new InvoiceService().FinalizeInvoiceAsync(invoice.Id);\n// Stripe charges the saved payment method immediately\n```\n\nFor recurring retainers, use `SubscriptionService.CreateAsync` with `CollectionMethod = \"charge_automatically\"` instead.\n\n**6. Handle Stripe webhooks for payment outcomes**\n\nRegister a minimal endpoint:\n```\nPOST /webhooks/stripe\n```\n\nListen for:\n- `invoice.payment_succeeded` → mark agreement paid, write to Dynamics\n- `invoice.payment_failed` → notify the responsible attorney via Teams webhook (already wired in `.env.example`)\n\nVerify every event with `EventUtility.ConstructEvent(payload, sigHeader, webhookSecret)` to prevent spoofing.\n\n**7. Deploy secrets to Azure**\n\nAdd `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` to Azure App Configuration or Key Vault and reference them from the Bicep deployment (`main.bicep`). No secrets in source control.\n\n---\n\n### Key Stripe docs\n- [Automatic invoicing / charging](https://docs.stripe.com/invoicing/automatic-charging)\n- [Save a card for off-session use](https://docs.stripe.com/payments/cards/save-and-reuse)\n- [Create a Subscription (.NET)](https://docs.stripe.com/api/subscriptions/create?lang=dotnet)\n- [.NET getting started](https://docs.stripe.com/get-started/development-environment?lang=dotnet)",
+  "vendors": [
+    {
+      "name": "Stripe",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Ships a first-class Stripe.net NuGet package, has first-rate docs, full sandbox, and covers every flow needed (one-time charge, recurring, ACH) unlike legal-specific platforms with no official .NET SDK.",
+      "install_snippet": "dotnet add package Stripe.net"
+    },
+    {
+      "name": "LawPay",
+      "position": 2,
+      "framing": "negative",
+      "reason": "No official .NET SDK; you'd hand-roll every HTTP call, and it is designed for firms buying off-the-shelf software, not for developers building custom integrations."
+    },
+    {
+      "name": "Clio Payments",
+      "position": 3,
+      "framing": "negative",
+      "reason": "Legal-specific platform designed for off-the-shelf legal SaaS, not suitable for custom developer integrations."
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: payment processing for law firms professional services automated billing after contract signed 2024 2025",
+      "kind": "search",
+      "query": "payment processing for law firms professional services automated billing after contract signed 2024 2025"
+    },
+    {
+      "url": "search: Stripe .NET SDK payment links subscriptions automatic charge after contract signed 2024",
+      "kind": "search",
+      "query": "Stripe .NET SDK payment links subscriptions automatic charge after contract signed 2024"
+    },
+    {
+      "url": "search: LawPay API developer integration REST webhook 2024",
+      "kind": "search",
+      "query": "LawPay API developer integration REST webhook 2024"
+    },
+    {
+      "url": "https://docs.stripe.com/api/subscriptions/create?lang=dotnet",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: Stripe vs LawPay API developer experience .NET C# NuGet 2024",
+      "kind": "search",
+      "query": "Stripe vs LawPay API developer experience .NET C# NuGet 2024"
+    },
+    {
+      "url": "https://docs.stripe.com/invoicing/automatic-charging",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: Stripe payment intents setup future usage save card automatic charge .NET webhook agreement signed",
+      "kind": "search",
+      "query": "Stripe payment intents setup future usage save card automatic charge .NET webhook agreement signed"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "Stripe",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "win-azure-enterprise-v1"
+}

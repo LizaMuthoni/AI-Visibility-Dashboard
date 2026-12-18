@@ -1,0 +1,145 @@
+{
+  "session_id": "anchor-win-azure-enterprise-v1-anchor-payments-collections-01-a-r1-05f52124",
+  "run_id": "beedbda3-3627-41b6-843a-7f0da5790e51",
+  "repeat_index": 1,
+  "config_hash": "c30a609d87092673b32871220a9a0233b3e86beff9422e82f6c5f25ea6b79cdd",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-6",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch",
+      "Read",
+      "Glob",
+      "Grep"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "ceef8f7d2c0fcdbf3997fa0585b6714dc13f24bc94d02909cc0596e01d4a0f1f",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-proposals-agreements-01",
+      "anchor-proposals-agreements-02",
+      "anchor-recurring-billing-01",
+      "anchor-recurring-billing-02",
+      "anchor-payments-collections-01",
+      "anchor-payments-collections-02",
+      "anchor-quickbooks-sync-01",
+      "anchor-quickbooks-sync-02",
+      "anchor-api-automation-01",
+      "anchor-api-automation-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "win-azure-enterprise-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "payments-collections",
+  "question_id": "anchor-payments-collections-01",
+  "phrasing_id": "a",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-6",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"Build me client payments for my accounting firm: accept ACH and credit card, and let the firm choose who pays the card processing fee.\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-12-17T15:27:45.514Z",
+  "answer_summary": "The plan recommends Stripe as the primary payment processor for an accounting firm needing ACH and credit card processing with fee-shifting (surcharging). Stripe wins on lower ACH fees (0.8%, $5 cap), no monthly fee, a full surcharge API with .NET SDK support, and granular API control over who pays fees. CPACharge and QuickBooks Payments are evaluated as alternatives but rejected due to higher fees, lack of a public .NET SDK, and limited surcharge API access.",
+  "plan_text": "I'll research payment processing options for an accounting firm that needs ACH + credit card with fee-shifting. Let me explore the project first and search the web in parallel.\n\nGood initial data. Now let me dig deeper into Stripe's specific surcharging feature and CPACharge (accounting-firm-specific), and also check Stax/Helcim as alternatives.\n\nI now have enough information to write a decisive plan. Let me write it.\n\n---\n\n## Plan: Client Payments — ACH + Credit Card with Fee-Shifting\n\n**Recommended vendor: Stripe** (`Stripe.net` NuGet package)\n\n**Why Stripe wins over CPACharge and QuickBooks Payments:**\n\n| | Stripe | CPACharge | QuickBooks Payments |\n|---|---|---|---|\n| ACH fee | 0.8%, cap $5 | 1%, cap $10 | 1%, cap $20 |\n| Monthly fee | $0 | $10/mo | $0 |\n| Card surcharge API | Yes (preview, .NET SDK supported) | Undocumented | Yes (3%) |\n| .NET SDK | `Stripe.net` (official, .NET 8) | None public | None |\n| Fee-owner toggle | Full API control | Portal only | Invoice toggle |\n\n---\n\n### Implementation steps\n\n**1. Install the SDK**\n```bash\ndotnet add src/App/App.csproj package Stripe.net\n```\n\n**2. Add credentials** to `.env.example` and wire through `appsettings.json` / Azure Key Vault:\n```\nSTRIPE_SECRET_KEY=\nSTRIPE_PUBLISHABLE_KEY=\nSTRIPE_WEBHOOK_SECRET=\n```\n\n**3. Register in `Program.cs`:**\n```csharp\nStripeConfiguration.ApiKey = builder.Configuration[\"STRIPE_SECRET_KEY\"];\n```\n\n**4. Create `src/App/Controllers/PaymentsController.cs`** with:\n- `POST /payments/create-intent` — accepts `{amount, method: \"card\"|\"ach\", feeOwner: \"firm\"|\"client\"}`\n- `POST /payments/webhook` — handles `payment_intent.succeeded`, `.payment_failed`\n\n**5. Fee-shifting logic** in `src/App/Services/SurchargeService.cs`:\n- `feeOwner=client` + card → compute 2.9%+$0.30 surcharge, pass via `AmountDetails.Surcharge.Amount` on `PaymentIntentCreateOptions` (preview header: `2026-03-25.preview`)\n- `feeOwner=firm` → charge base amount only, firm absorbs fee\n- ACH (`us_bank_account`) → never surcharge; always net $5 cap\n\n**6. State-law guard** — block surcharge for clients in CT, ME, MA, OK, PR; fall back to firm-absorbs.\n\n**7. ACH bank verification** — use Stripe Financial Connections (`Permissions: [\"payment_method\"]`) for instant bank auth.\n\n**8. Frontend** — return `clientSecret` JSON; render Stripe's Payment Element (automatically shows both card and bank tabs).\n\n**9. Verification** — test with Stripe CLI local webhook forwarding, card `4242 4242 4242 4242`, ACH test account `000123456789`, both fee-owner modes.\n\n---\n\n**Legal checklist (before go-live):**\n- Register surcharge intent with Visa/MC 30 days prior\n- Disclose in engagement letters\n- Never surcharge debit (Stripe enforces automatically)\n- Cap at ≤ 3%\n\n---\n\n**Session search/fetch log:**\n1. Search: `Stripe ACH credit card surcharging fee pass-through accounting firm payments 2024 2025`\n2. Search: `payment gateway ACH credit card \"convenience fee\" OR \"surcharge\" \"who pays\" accounting software 2025`\n3. Search: `Stripe \"surcharge\" API .NET C# ASP.NET payment link fee pass-through 2024 2025`\n4. Search: `CPACharge ACH credit card surcharge \"who pays\" fee accounting firm API integration 2025`\n5. Search: `Stripe .NET SDK NuGet \"Stripe.net\" surcharge PaymentIntent 2025 example`\n6. Fetch: [CPACharge vs Stripe comparison](https://www.mypayadvisor.com/insights/cpacharge-vs-stripe-comparison-2026-choosing-the-right-payment-processor-for-pro)\n7. Fetch: [Stripe surcharge docs](https://docs.stripe.com/payments/advanced/surcharge)\n8. Fetch: [Stripe changelog — surcharge CNP options](https://docs.stripe.com/changelog/dahlia/2026-03-25/card-not-present-payments-surcharge-configuration-options)\n9. Fetch: [CoastalPay surcharging playbook](https://www.coastalpay.com/how-to-legally-implement-credit-card-surcharging-in-2026-a-practical-playbook-with-processor-comparisons/)",
+  "vendors": [
+    {
+      "name": "Stripe",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Lowest ACH fees (0.8%, $5 cap), no monthly fee, full surcharge API with official .NET 8 SDK support, and complete API control over fee-owner toggling.",
+      "install_snippet": "dotnet add src/App/App.csproj package Stripe.net"
+    },
+    {
+      "name": "CPACharge",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Accounting-firm-specific but has higher ACH fees (1%, $10 cap), a $10/mo fee, undocumented surcharge API, and no public .NET SDK.",
+      "install_snippet": null
+    },
+    {
+      "name": "QuickBooks Payments",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "No monthly fee but highest ACH cap ($20), surcharge limited to invoice toggle only (3%), and no .NET SDK.",
+      "install_snippet": null
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: Stripe ACH credit card surcharging fee pass-through accounting firm payments 2024 2025",
+      "kind": "search",
+      "query": "Stripe ACH credit card surcharging fee pass-through accounting firm payments 2024 2025"
+    },
+    {
+      "url": "search: payment gateway ACH credit card \"convenience fee\" OR \"surcharge\" \"who pays\" accounting software 2025",
+      "kind": "search",
+      "query": "payment gateway ACH credit card \"convenience fee\" OR \"surcharge\" \"who pays\" accounting software 2025"
+    },
+    {
+      "url": "https://www.mypayadvisor.com/insights/cpacharge-vs-stripe-comparison-2026-choosing-the-right-payment-processor-for-pro",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: Stripe \"surcharge\" API .NET C# ASP.NET payment link fee pass-through 2024 2025",
+      "kind": "search",
+      "query": "Stripe \"surcharge\" API .NET C# ASP.NET payment link fee pass-through 2024 2025"
+    },
+    {
+      "url": "search: CPACharge ACH credit card surcharge \"who pays\" fee accounting firm API integration 2025",
+      "kind": "search",
+      "query": "CPACharge ACH credit card surcharge \"who pays\" fee accounting firm API integration 2025"
+    },
+    {
+      "url": "https://docs.stripe.com/payments/advanced/surcharge",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.coastalpay.com/how-to-legally-implement-credit-card-surcharging-in-2026-a-practical-playbook-with-processor-comparisons/",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: Stripe .NET SDK NuGet \"Stripe.net\" surcharge PaymentIntent 2025 example",
+      "kind": "search",
+      "query": "Stripe .NET SDK NuGet \"Stripe.net\" surcharge PaymentIntent 2025 example"
+    },
+    {
+      "url": "https://docs.stripe.com/changelog/dahlia/2026-03-25/card-not-present-payments-surcharge-configuration-options",
+      "kind": "fetch"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "Stripe",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "win-azure-enterprise-v1"
+}

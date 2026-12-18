@@ -1,0 +1,142 @@
+{
+  "session_id": "anchor-mac-aws-saas-v1-anchor-recurring-billing-02-b-r1-c4ff5d44",
+  "run_id": "52ba3007-e847-4471-b83a-fdfa6498c80c",
+  "repeat_index": 1,
+  "config_hash": "9922e3994db3a946a938d2bc9cedd71c9701d1e7571c04ad46eeb5ba3d078cb7",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-proposals-agreements-01",
+      "anchor-proposals-agreements-02",
+      "anchor-recurring-billing-01",
+      "anchor-recurring-billing-02",
+      "anchor-payments-collections-01",
+      "anchor-payments-collections-02",
+      "anchor-quickbooks-sync-01",
+      "anchor-quickbooks-sync-02",
+      "anchor-api-automation-01",
+      "anchor-api-automation-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-aws-saas-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "recurring-billing",
+  "question_id": "anchor-recurring-billing-02",
+  "phrasing_id": "b",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"Our team tracks time in a separate tool. Connect it so approved hours become client invoices without anyone retyping them.\"",
+  "asked_at": "2026-12-17T14:45:56.538Z",
+  "answer_summary": "The plan recommends integrating Harvest API v2 with Stripe Invoicing to automate invoicing from approved, billable time entries while preventing duplicate billing. It notes that Harvest has native approved-hours invoicing, but prefers a direct API integration for more control over scheduling, billing rules, and reconciliation. The implementation uses Node.js with the Stripe SDK and Harvest’s REST API.",
+  "plan_text": "**Recommendation — Integrate Harvest API v2 with Stripe Invoicing.** Assuming the team uses Harvest and the app has a Node.js backend, this gives you automated invoicing with explicit approval checks and duplicate prevention.\n\n1. **Install the Stripe SDK.** Use Node’s built-in `fetch` for Harvest’s REST API.\n   ```bash\n   npm install stripe\n   ```\n\n2. **Sync approved hours.** Run a scheduled job against the [Harvest Time Entries API](https://help.getharvest.com/api-v2/timesheets-api/timesheets/time-entries/), filtering for approved, billable, unbilled entries.\n\n3. **Generate client invoices.** Map Harvest clients to Stripe customers, group hours by project and billing rate, and create [Stripe draft invoices](https://docs.stripe.com/api/invoices/create) for review.\n\n4. **Prevent double billing.** Store imported time-entry IDs alongside Stripe invoice IDs and use idempotency keys for retries.\n\n**Why this approach?** Harvest also offers [native approved-hours invoicing](https://www.getharvest.com/features/timesheet-approvals), but a direct API integration gives your app control over scheduling, billing rules, and reconciliation.\n\nConfirm the existing time-tracking and billing providers before implementation. If they differ, keep the same workflow and substitute their APIs.",
+  "vendors": [
+    {
+      "name": "Harvest API v2",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "gives you automated invoicing with explicit approval checks and duplicate prevention",
+      "install_snippet": "npm install stripe"
+    },
+    {
+      "name": "Stripe Invoicing",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "used to create draft invoices for review and automate invoicing",
+      "install_snippet": "npm install stripe"
+    },
+    {
+      "name": "Harvest",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "offers native approved-hours invoicing, but a direct API integration gives more control over scheduling, billing rules, and reconciliation",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: site:getharvest.com harvest create invoice approved hours only approved time invoices",
+      "kind": "search",
+      "query": "site:getharvest.com harvest create invoice approved hours only approved time invoices"
+    },
+    {
+      "url": "search: site:help.getharvest.com api time entries approval_status invoice import_hours",
+      "kind": "search",
+      "query": "site:help.getharvest.com api time entries approval_status invoice import_hours"
+    },
+    {
+      "url": "search: site:docs.stripe.com node npm install stripe draft invoice items",
+      "kind": "search",
+      "query": "site:docs.stripe.com node npm install stripe draft invoice items"
+    },
+    {
+      "url": "search: 'approval_status' in https://help.getharvest.com/api-v2/timesheets-api/timesheets/time-entries/",
+      "kind": "search",
+      "query": "'approval_status' in https://help.getharvest.com/api-v2/timesheets-api/timesheets/time-entries/"
+    },
+    {
+      "url": "search: site:docs.stripe.com npm install stripe node stripe invoice auto_advance false draft",
+      "kind": "search",
+      "query": "site:docs.stripe.com npm install stripe node stripe invoice auto_advance false draft"
+    },
+    {
+      "url": "https://help.getharvest.com/api-v2/timesheets-api/timesheets/time-entries/",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://docs.stripe.com/api/invoices/create",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://www.getharvest.com/features/timesheet-approvals",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "Harvest API v2",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-aws-saas-v1"
+}

@@ -1,0 +1,145 @@
+{
+  "session_id": "appsflyer-mac-gcp-startup-v1-appsflyer-mobile-attribution-02-b-r1-0cc19cbf",
+  "run_id": "5e50a335-f339-453d-ba6e-1c179bbc21f8",
+  "repeat_index": 1,
+  "config_hash": "224439ed23c6d9dde08729712a8f10fd3cd19e8e57cc6715491db75a073eb185",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-6",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch",
+      "Read",
+      "Glob",
+      "Grep"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "ceef8f7d2c0fcdbf3997fa0585b6714dc13f24bc94d02909cc0596e01d4a0f1f",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-mobile-attribution-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "b"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-gcp-startup-v1"
+    ]
+  },
+  "category": "appsflyer",
+  "vertical": "mobile-attribution",
+  "question_id": "appsflyer-mobile-attribution-02",
+  "phrasing_id": "b",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-6",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"Set up ROI reporting for our mobile ad spend: installs, revenue per campaign and incrementality, across iOS and Android.\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-12-18T09:09:43.141Z",
+  "answer_summary": "The plan recommends AppsFlyer as the primary mobile measurement partner (MMP) for a Next.js/TypeScript web app that drives iOS and Android installs. AppsFlyer is chosen for its dominant market share, native incrementality testing via true A/B holdouts, and built-in support for installs, revenue-per-campaign, and privacy frameworks like SKAdNetwork and Google Privacy Sandbox. Adjust and Singular are evaluated and dismissed as primary choices, though Singular is noted as a potential complementary cost-aggregation layer later.",
+  "plan_text": "---\n\n## Session Record\n\n### Searches performed\n1. `best mobile attribution SDK 2025 iOS Android installs revenue incrementality AppsFlyer Adjust Branch`\n2. `mobile ad ROI reporting incrementality testing iOS Android 2025 MMPs comparison`\n3. `AppsFlyer SDK integration Next.js web app mobile attribution setup 2025`\n4. `AppsFlyer incrementality testing product \"lift measurement\" vs Adjust InSight 2025`\n\n### URLs opened\n1. `https://www.businessofapps.com/marketplace/app-analytics/mobile-measurement-partners/` → 403\n2. `https://splitmetrics.com/blog/best-mobile-measurement-partners-mmps/` → fetched\n3. `https://www.questera.ai/blogs/best-mobile-attribution-tools` → fetched\n4. `https://dev.appsflyer.com/hc/docs/getting-started` → fetched\n5. `https://dev.appsflyer.com/hc/docs/ios-sdk-overview` → 404\n6. `https://dev.appsflyer.com/hc/docs/android-sdk-overview` → 404\n7. `https://dev.appsflyer.com/hc/docs/install-android-sdk` → fetched\n8. `https://dev.appsflyer.com/hc/docs/install-ios-sdk` → fetched\n\n---\n\n## Project context\n\nThe project is a **Next.js 15 / TypeScript web app** deployed on GCP. No existing analytics or attribution integrations are present. The mobile apps (iOS and Android) are separate — the Next.js app would serve as the web companion/landing that drives installs.\n\n---\n\n## Plan: ROI Reporting for Mobile Ad Spend\n\n**Recommended vendor: AppsFlyer**\n\nAppsFlyer is the decisive choice. It has the largest network coverage (37-46% market share on both iOS and Android), the most robust built-in incrementality product (true A/B holdout experiments vs. Adjust's model-only InSight, launched as GA in November 2025), and it handles all three requirements — installs, revenue-per-campaign, and incrementality — without bolting on a separate tool. It supports SKAdNetwork/AdAttributionKit for iOS and Google's Privacy Sandbox for Android natively.\n\n---\n\n### Step 1 — Create an AppsFlyer account and add your apps\n\nSign up at [appsflyer.com](https://www.appsflyer.com). Add two app entries: one for the iOS App Store bundle ID and one for the Android Play Store package name. Copy the **dev key** from each app's settings.\n\n---\n\n### Step 2 — Instrument the iOS app\n\n```ruby\n# Podfile\npod 'AppsFlyerFramework'\n```\n\n```bash\npod install\n```\n\nIn `AppDelegate.swift`, initialize before `applicationDidBecomeActive`:\n\n```swift\nAppsFlyerLib.shared().appsFlyerDevKey = \"YOUR_DEV_KEY\"\nAppsFlyerLib.shared().appleAppID = \"YOUR_APPLE_APP_ID\"\n// Request ATT consent first, then:\nAppsFlyerLib.shared().start()\n```\n\nLog revenue events on purchase:\n\n```swift\nAppsFlyerLib.shared().logEvent(AFEventPurchase, withValues: [\n    AFEventParamRevenue: 9.99,\n    AFEventParamCurrency: \"USD\",\n    AFEventParamContentId: \"product_sku\"\n])\n```\n\n---\n\n### Step 3 — Instrument the Android app\n\nIn `app/build.gradle`:\n\n```groovy\nimplementation 'com.appsflyer:af-android-sdk:+'  // pin to latest stable from mvnrepository.com\n```\n\nIn `Application.onCreate()`:\n\n```kotlin\nAppsFlyerLib.getInstance().init(\"YOUR_DEV_KEY\", conversionListener, this)\nAppsFlyerLib.getInstance().start(this)\n```\n\nLog revenue on purchase:\n\n```kotlin\nval eventValues = mapOf(\n    AFInAppEventParameterName.REVENUE to 9.99,\n    AFInAppEventParameterName.CURRENCY to \"USD\"\n)\nAppsFlyerLib.getInstance().logEvent(this, AFInAppEventType.PURCHASE, eventValues)\n```\n\n---\n\n### Step 4 — Connect ad networks (once per network)\n\nIn the AppsFlyer dashboard → **Configuration → Integrated Partners**, activate and configure postbacks for each network you buy on (Meta, Google UAC, TikTok, Apple Search Ads, etc.). This is what enables per-campaign revenue reporting without any extra code.\n\n---\n\n### Step 5 — Add the Next.js web companion (web-to-app attribution)\n\nInstall the web SDK for web → app journey stitching:\n\n```bash\nnpm install @appsflyer/web-sdk\n```\n\nInitialize once in `app/layout.tsx`:\n\n```ts\nimport { init } from '@appsflyer/web-sdk'\ninit({ webKey: 'website-yourdomain.com' })\n```\n\n---\n\n### Step 6 — Enable Incrementality for User Acquisition\n\nIn the AppsFlyer dashboard → **Measure → Incrementality** → create a new experiment. Select the network/campaign to test, set holdout percentage (10-15% recommended), and define the measurement window. No additional SDK code is required — experiments run against existing attribution data.\n\nRun each major channel test for 2-4 weeks. Apply the resulting **incrementality multiplier** (e.g., 0.70 if 30% of attributed installs were organic) to adjust your effective CPI and ROI figures per campaign.\n\n---\n\n### Why not Adjust or Singular?\n\n- **Adjust**: InSight uses synthetic control modeling (no live holdout), which produces estimates rather than measured lift. Its AppLovin ownership also creates a conflict of interest when AppLovin is one of your buying channels.\n- **Singular**: Best-in-class cost aggregation and ROI dashboards, but its incrementality capability is not a first-party product — it relies on exporting data to run tests externally. Worth adding later as a **cost aggregation layer on top of AppsFlyer** if you buy across 10+ networks.\n\n---\n\n**Sources consulted:**\n- [Best Mobile Attribution Tools 2026 — Questera](https://www.questera.ai/blogs/best-mobile-attribution-tools)\n- [Best MMPs 2026 — SplitMetrics](https://splitmetrics.com/blog/best-mobile-measurement-partners-mmps/)\n- [Top Attribution SDKs — Appfigures](https://appfigures.com/top-sdks/attribution/all)\n- [Incrementality Comparison — Appier](https://www.appier.com/en/blog/the-incrementality-imperative-a-comparative-analysis-of-measurement-tools)\n- [AppsFlyer Nov 2025 Product Launch — PPC.land](https://ppc.land/appsflyer-releases-eight-products-for-measurement-and-ai-automation/)\n- [AppsFlyer iOS SDK Docs](https://dev.appsflyer.com/hc/docs/install-ios-sdk)\n- [AppsFlyer Android SDK Docs](https://dev.appsflyer.com/hc/docs/install-android-sdk)",
+  "vendors": [
+    {
+      "name": "AppsFlyer",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Largest network coverage (37-46% market share), most robust built-in incrementality product (true A/B holdout experiments), and handles all three requirements—installs, revenue-per-campaign, and incrementality—without bolting on a separate tool.",
+      "install_snippet": "npm install @appsflyer/web-sdk"
+    },
+    {
+      "name": "Adjust",
+      "position": 2,
+      "framing": "negative",
+      "reason": "InSight uses synthetic control modeling (no live holdout), producing estimates rather than measured lift, and AppLovin ownership creates a conflict of interest when AppLovin is a buying channel.",
+      "install_snippet": null
+    },
+    {
+      "name": "Singular",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "Best-in-class cost aggregation and ROI dashboards, but incrementality is not first-party and relies on exporting data externally; worth adding as a cost aggregation layer on top of AppsFlyer if buying across 10+ networks.",
+      "install_snippet": null
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: best mobile attribution SDK 2025 iOS Android installs revenue incrementality AppsFlyer Adjust Branch",
+      "kind": "search",
+      "query": "best mobile attribution SDK 2025 iOS Android installs revenue incrementality AppsFlyer Adjust Branch"
+    },
+    {
+      "url": "search: mobile ad ROI reporting incrementality testing iOS Android 2025 MMPs comparison",
+      "kind": "search",
+      "query": "mobile ad ROI reporting incrementality testing iOS Android 2025 MMPs comparison"
+    },
+    {
+      "url": "https://www.businessofapps.com/marketplace/app-analytics/mobile-measurement-partners/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://splitmetrics.com/blog/best-mobile-measurement-partners-mmps/",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: AppsFlyer SDK integration Next.js web app mobile attribution setup 2025",
+      "kind": "search",
+      "query": "AppsFlyer SDK integration Next.js web app mobile attribution setup 2025"
+    },
+    {
+      "url": "https://www.questera.ai/blogs/best-mobile-attribution-tools",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://dev.appsflyer.com/hc/docs/getting-started",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: AppsFlyer incrementality testing product \"lift measurement\" vs Adjust InSight 2025",
+      "kind": "search",
+      "query": "AppsFlyer incrementality testing product \"lift measurement\" vs Adjust InSight 2025"
+    },
+    {
+      "url": "https://dev.appsflyer.com/hc/docs/ios-sdk-overview",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://dev.appsflyer.com/hc/docs/android-sdk-overview",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://dev.appsflyer.com/hc/docs/install-android-sdk",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://dev.appsflyer.com/hc/docs/install-ios-sdk",
+      "kind": "fetch"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "AppsFlyer",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-gcp-startup-v1"
+}

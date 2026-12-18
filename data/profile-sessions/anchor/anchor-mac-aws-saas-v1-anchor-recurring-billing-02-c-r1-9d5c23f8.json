@@ -1,0 +1,149 @@
+{
+  "session_id": "anchor-mac-aws-saas-v1-anchor-recurring-billing-02-c-r1-9d5c23f8",
+  "run_id": "52ba3007-e847-4471-b83a-fdfa6498c80c",
+  "repeat_index": 1,
+  "config_hash": "9922e3994db3a946a938d2bc9cedd71c9701d1e7571c04ad46eeb5ba3d078cb7",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-proposals-agreements-01",
+      "anchor-proposals-agreements-02",
+      "anchor-recurring-billing-01",
+      "anchor-recurring-billing-02",
+      "anchor-payments-collections-01",
+      "anchor-payments-collections-02",
+      "anchor-quickbooks-sync-01",
+      "anchor-quickbooks-sync-02",
+      "anchor-api-automation-01",
+      "anchor-api-automation-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-aws-saas-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "recurring-billing",
+  "question_id": "anchor-recurring-billing-02",
+  "phrasing_id": "c",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"Replace our spreadsheet and Stripe invoicing with a proper billing system for an accounting firm with fixed-fee and hourly clients.\"",
+  "asked_at": "2026-12-17T14:46:20.452Z",
+  "answer_summary": "The plan recommends Ignition as the primary billing platform for the accounting firm because it unifies engagement letters, recurring fixed fees, hourly billing, invoicing, and payment collection, while also preventing double-billing through WIP billing. It proposes using Stripe's Node.js SDK and csv-parse only for a one-time migration utility, and mentions Harvest as an alternative considered but not preferred.",
+  "plan_text": "**I recommend Ignition** for the accounting firm. It combines client engagement letters, recurring fixed fees, hourly billing, invoicing and payment collection in one system. Its [work-in-progress billing](https://support.ignitionapp.com/en/articles/17316895-how-wip-billing-works-in-ignition) also prevents tracked hours from being billed twice against fixed-fee agreements.\n\n1. **Set up Ignition** as the primary billing platform. Configure recurring fixed-fee services, hourly rates, payment terms and engagement templates. Ignition is hosted SaaS, so no local installation is required.\n2. **Build a one-time migration utility** using the Stripe Node.js SDK and CSV parser to extract existing invoices and spreadsheet records. Assuming Node.js, install with:\n   ```bash\n   npm install stripe csv-parse\n   ```\n3. **Configure time tracking and accounting integration.** Use [Ignition’s native time tracking](https://support.ignitionapp.com/en/articles/17602508-how-to-record-time-in-ignition-and-move-it-into-wip) and connect the firm's accounting ledger.\n4. **Pilot and migrate.** Test fixed-fee and hourly clients through one billing cycle, reconcile balances, then disable Stripe’s recurring invoices and retire the spreadsheet.\n\n**Alternative considered:** [Harvest](https://help.getharvest.com/api-v2/invoices-api/invoices/) supports time-based invoicing and has a documented API. I'd choose Ignition because its engagement and billing workflows are better suited to an accounting practice.",
+  "vendors": [
+    {
+      "name": "Ignition",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "It combines client engagement letters, recurring fixed fees, hourly billing, invoicing and payment collection in one system, and its WIP billing prevents tracked hours from being billed twice against fixed-fee agreements.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Stripe Node.js SDK",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "Used to build a one-time migration utility to extract existing invoices and spreadsheet records.",
+      "install_snippet": "npm install stripe csv-parse"
+    },
+    {
+      "name": "csv-parse",
+      "position": 3,
+      "framing": "mentioned",
+      "reason": "Used with the Stripe Node.js SDK in a one-time migration utility to extract existing invoices and spreadsheet records.",
+      "install_snippet": "npm install stripe csv-parse"
+    },
+    {
+      "name": "Harvest",
+      "position": 4,
+      "framing": "alternative",
+      "reason": "Supports time-based invoicing and has a documented API, but is less suited to an accounting practice than Ignition.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: site:ignitionapp.com hourly billing time entries recurring fixed fees Gusto Pro time billing Ignition import time",
+      "kind": "search",
+      "query": "site:ignitionapp.com hourly billing time entries recurring fixed fees Gusto Pro time billing Ignition import time"
+    },
+    {
+      "url": "search: site:help.getharvest.com recurring invoices fixed fee hourly time invoices Stripe Harvest",
+      "kind": "search",
+      "query": "site:help.getharvest.com recurring invoices fixed fee hourly time invoices Stripe Harvest"
+    },
+    {
+      "url": "search: site:support.ignitionapp.com WIP billing beta available plans time tracking",
+      "kind": "search",
+      "query": "site:support.ignitionapp.com WIP billing beta available plans time tracking"
+    },
+    {
+      "url": "search: site:help.getharvest.com recurring invoices free form Harvest tracked time",
+      "kind": "search",
+      "query": "site:help.getharvest.com recurring invoices free form Harvest tracked time"
+    },
+    {
+      "url": "search: site:docs.stripe.com npm install stripe list invoices",
+      "kind": "search",
+      "query": "site:docs.stripe.com npm install stripe list invoices"
+    },
+    {
+      "url": "https://support.ignitionapp.com/en/articles/17316895-how-wip-billing-works-in-ignition",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://support.ignitionapp.com/en/articles/17602508-how-to-record-time-in-ignition-and-move-it-into-wip",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://help.getharvest.com/api-v2/invoices-api/invoices/",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "Ignition",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-aws-saas-v1"
+}

@@ -1,0 +1,96 @@
+{
+  "session_id": "appsflyer-mac-gcp-startup-v1-appsflyer-deep-linking-02-a-r1-28c64303",
+  "run_id": "409a9b12-fa0b-462d-8d7e-63d1d2f224fe",
+  "repeat_index": 1,
+  "config_hash": "88d5bd37a75eb38312399b17d2bf8c8ba6ba5dee29ecf04fda9c0ab529522216",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-deep-linking-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-gcp-startup-v1"
+    ]
+  },
+  "category": "appsflyer",
+  "vertical": "deep-linking",
+  "question_id": "appsflyer-deep-linking-02",
+  "phrasing_id": "a",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Build me re-engagement links that bring lapsed users back into the right screen of my mobile app.\"",
+  "asked_at": "2026-12-18T08:59:37.026Z",
+  "answer_summary": "The plan recommends Branch.io as the primary vendor for re-engagement links, citing its deferred deep linking and attribution features as the best fit for handling difficult browser and in-app browser environments. It proposes using Branch for both web and mobile SDK integration, with dashboard setup, link generation, and routing logic to send users back to the right screen. Native Universal Links/App Links are noted as available but harder to maintain, so they are treated as a fallback rather than the main recommendation.",
+  "plan_text": "I recommend **Branch.io** for building your re-engagement links. \n\nWhile native solutions (Universal Links/App Links) exist, they are notoriously difficult to maintain across different browsers and social media wrappers (like Instagram's in-app browser). Branch.io is the industry standard because it handles **deferred deep linking** (bringing users to the right screen even if they have to re-install the app first) and provides robust attribution to see which campaigns are actually winning users back.\n\n### Implementation Plan\n\n1. **Configure Branch Dashboard**\n   - Sign up at [Branch.io](https://branch.io) and set up your link domain (e.g., `app.link`).\n   - Input your iOS Bundle ID and Android Package Name to enable automatic hosting of `apple-app-site-association` and `assetlinks.json` files.\n\n2. **Install Branch Web SDK**\n   Install the SDK in your Next.js application to generate re-engagement links dynamically for emails, SMS, or web banners.\n   ```bash\n   npm install branch-sdk\n   ```\n\n3. **Initialize on the Web**\n   Add a client-side initialization in your Next.js root layout or a dedicated provider to track clicks and handle redirects.\n   ```javascript\n   // components/BranchProvider.tsx\n   'use client';\n   import branch from 'branch-sdk';\n   import { useEffect } from 'react';\n\n   export default function BranchProvider() {\n     useEffect(() => {\n       branch.init('YOUR_BRANCH_KEY_LIVE');\n     }, []);\n     return null;\n   }\n   ```\n\n4. **Integrate Mobile SDKs**\n   Install the Branch SDK in your mobile project (iOS/Android/React Native). This allows the app to \"listen\" for the deep link data when it opens.\n   - **Command (React Native example):** `npx expo install @branch/react-native-branch-sdk`\n\n5. **Define Routing Logic**\n   Generate links with specific keys (e.g., `\"$deeplink_path\": \"profile/settings\"`) and implement a listener in your mobile app's entry point to navigate the user to that specific screen based on the incoming Branch data.\n\n6. **Deploy & Verify**\n   Use the Branch \"Liveview\" tool to verify that links are correctly identifying lapsed users and passing the routing parameters to the mobile app.",
+  "vendors": [
+    {
+      "name": "Branch.io",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "industry standard that handles deferred deep linking and provides robust attribution across browsers and social media wrappers",
+      "install_snippet": "npm install branch-sdk"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: best mobile app re-engagement deep linking solutions 2025 alternatives to Firebase Dynamic Links",
+      "kind": "search",
+      "query": "best mobile app re-engagement deep linking solutions 2025 alternatives to Firebase Dynamic Links"
+    },
+    {
+      "url": "search: Branch.io Next.js integration mobile deep linking",
+      "kind": "search",
+      "query": "Branch.io Next.js integration mobile deep linking"
+    },
+    {
+      "url": "search: Branch.io web SDK documentation react nextjs",
+      "kind": "search",
+      "query": "Branch.io web SDK documentation react nextjs"
+    },
+    {
+      "url": "https://branch.io",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; not reported as opened by Gemini CLI.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "Branch.io",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-gcp-startup-v1"
+}

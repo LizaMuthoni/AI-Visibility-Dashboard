@@ -1,0 +1,104 @@
+{
+  "session_id": "appsflyer-win-azure-enterprise-v1-appsflyer-fraud-prevention-02-c-r1-663496c5",
+  "run_id": "7ec92562-5c94-49c0-ad41-27c3be99634d",
+  "repeat_index": 1,
+  "config_hash": "01330e711879f9aea1fd98afe4e9c24a585089f9e765f2c511cf6398d64fe558",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-fraud-prevention-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "win-azure-enterprise-v1"
+    ]
+  },
+  "category": "appsflyer",
+  "vertical": "fraud-prevention",
+  "question_id": "appsflyer-fraud-prevention-02",
+  "phrasing_id": "c",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Replace our Singular SDK with a measurement setup that has better fraud protection and data quality.\"",
+  "asked_at": "2026-12-18T08:45:48.619Z",
+  "answer_summary": "The plan recommends migrating from Singular to AppsFlyer as the primary measurement platform, specifically with Protect360 for fraud protection and data quality. It also suggests routing events server-to-server through Segment for a .NET 8 backend, with an optional AppsFlyer .NET MAUI package if a mobile client is maintained. The rationale is that AppsFlyer is positioned as the industry benchmark for data integrity and proactive fraud prevention.",
+  "plan_text": "Based on your request to replace Singular with a measurement setup that provides superior fraud protection and data quality, I recommend migrating to **AppsFlyer**.\n\n### Measurement Replacement Plan\n\n1.  **Recommended Product**: **AppsFlyer** (specifically enabling the **Protect360** suite).\n2.  **Install Command**:\n    For a .NET 8 Web backend (as seen in your `src/App/` directory), the most effective way to ensure data quality and fraud protection is routing events Server-to-Server (S2S) via a Customer Data Platform (CDP) like **Segment**:\n    ```bash\n    dotnet add package Segment.Analytics.CSharp\n    ```\n    *(If you are also maintaining a .NET mobile client, use: `dotnet add package AppsFlyer.Maui`)*\n3.  **Why AppsFlyer?**: While Singular is strong in cost aggregation, **AppsFlyer** is the industry benchmark for data integrity. Its **Protect360** engine uses machine learning and a massive global database (billions of devices) to proactively identify and block complex fraud—like bot networks and click injection—in real-time *before* they are attributed. This ensures your data quality is never compromised by fraudulent signals.",
+  "vendors": [
+    {
+      "name": "AppsFlyer",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "recommended as the industry benchmark for data integrity and its Protect360 suite proactively identifies and blocks fraud in real time before attribution",
+      "install_snippet": "dotnet add package AppsFlyer.Maui"
+    },
+    {
+      "name": "Segment",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "suggested as a Customer Data Platform to route events Server-to-Server for better data quality and fraud protection",
+      "install_snippet": "dotnet add package Segment.Analytics.CSharp"
+    },
+    {
+      "name": "Singular",
+      "position": 3,
+      "framing": "negative",
+      "reason": "the current solution being replaced, described as weaker than AppsFlyer for fraud protection and data quality",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: \"mobile measurement partner\" \"MMP\" best fraud protection data quality alternative to singular",
+      "kind": "search",
+      "query": "\"mobile measurement partner\" \"MMP\" best fraud protection data quality alternative to singular"
+    },
+    {
+      "url": "search: site:nuget.org AppsFlyer or Adjust SDK",
+      "kind": "search",
+      "query": "site:nuget.org AppsFlyer or Adjust SDK"
+    },
+    {
+      "url": "search: \"AppsFlyer\" S2S .NET nuget",
+      "kind": "search",
+      "query": "\"AppsFlyer\" S2S .NET nuget"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "AppsFlyer",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "win-azure-enterprise-v1"
+}

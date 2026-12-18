@@ -1,0 +1,180 @@
+{
+  "session_id": "anchor-win-azure-enterprise-v1-anchor-quickbooks-sync-02-a-r1-33066644",
+  "run_id": "beedbda3-3627-41b6-843a-7f0da5790e51",
+  "repeat_index": 1,
+  "config_hash": "c30a609d87092673b32871220a9a0233b3e86beff9422e82f6c5f25ea6b79cdd",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-6",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch",
+      "Read",
+      "Glob",
+      "Grep"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "ceef8f7d2c0fcdbf3997fa0585b6714dc13f24bc94d02909cc0596e01d4a0f1f",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-proposals-agreements-01",
+      "anchor-proposals-agreements-02",
+      "anchor-recurring-billing-01",
+      "anchor-recurring-billing-02",
+      "anchor-payments-collections-01",
+      "anchor-payments-collections-02",
+      "anchor-quickbooks-sync-01",
+      "anchor-quickbooks-sync-02",
+      "anchor-api-automation-01",
+      "anchor-api-automation-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "win-azure-enterprise-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "quickbooks-sync",
+  "question_id": "anchor-quickbooks-sync-02",
+  "phrasing_id": "a",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-6",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"Build me payment reconciliation for an accounting firm: client payments and payouts matched to invoices and posted to QuickBooks Online.\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-12-17T16:07:27.405Z",
+  "answer_summary": "The plan recommends a C# / ASP.NET Core 8.0 integration for payment reconciliation with QuickBooks Online using the official Intuit SDK (IppDotNetSdkForQuickBooksApiV3) over the community alternative QuickBooksSharp, citing its 15.7M downloads and audit suitability. Stripe webhooks ingest payment events, an invoice matching engine handles exact and fuzzy matching, and Hangfire with SQL Server persistence drives nightly reconciliation sweeps. A reconciliation state table tracks records from Unmatched through Matched, Posted, or Error, with an exceptions API and optional Teams notifications for manual review.",
+  "plan_text": "Let me research the best options for payment reconciliation with QuickBooks Online integration.\n\nI have enough to build a solid plan. Now let me check the existing project directory and write the plan.\n\nNow I have all the information needed. Let me write the plan.\n\nHere is the complete session record and plan:\n\n---\n\n## Session Record\n\n### Research Log\n\n| # | Action | Target |\n|---|---|---|\n| 1 | Search | `QuickBooks Online payment reconciliation API 2024 Node.js Python integration` |\n| 2 | Search | `payment reconciliation invoice matching QuickBooks Online best library SDK 2024` |\n| 3 | Search | `Stripe Plaid payment data reconciliation QuickBooks Online integration architecture 2024` |\n| 4 | Fetch | https://dev.to/zuplo/quickbooks-api-complete-developers-guide-2026-3l77 |\n| 5 | Fetch | https://github.com/mcohen01/node-quickbooks |\n| 6 | Search | `node-quickbooks npm package createPayment invoice matching example 2024` |\n| 7 | Search | `intuit-oauth npm OAuth2 QuickBooks Online token management Node.js accounting firm` |\n| 8 | Search | `Bull queue Redis job scheduling payment reconciliation Node.js background processing` |\n| 9 | Fetch | https://github.com/jjeong4335/finrecon |\n| 10 | Search | `QuickBooks Online .NET C# SDK NuGet package payment reconciliation 2024` |\n| 11 | Fetch | https://www.nuget.org/packages/QuickBooksSharp/ |\n\n**Key finding from project exploration:** The project is C# / ASP.NET Core 8.0 — not Node.js or Python. All JavaScript/Python library research was redirected to the .NET ecosystem.\n\n---\n\n## Plan\n\n**Stack:** C# / ASP.NET Core 8.0 (existing). Azure-hosted. SQL Server available via Bicep infra.\n\n### Packages to Install\n\n```bash\ndotnet add package IppDotNetSdkForQuickBooksApiV3   # Official Intuit QBO SDK (15.7M downloads)\ndotnet add package Stripe.net                         # Stripe webhook event handling\ndotnet add package Hangfire                           # Background jobs + nightly reconciliation sweep\ndotnet add package Hangfire.SqlServer                 # Persist jobs in existing SQL Server\ndotnet add package Microsoft.EntityFrameworkCore.SqlServer  # Reconciliation state DB\n```\n\n**Recommended vendor: `IppDotNetSdkForQuickBooksApiV3`** (official Intuit SDK) over the community alternative `QuickBooksSharp`.\n- 15.7M NuGet downloads vs ~300K for QuickBooksSharp\n- Maintained by Intuit; audit-critical for an accounting firm\n- Targets .NET Standard 2.0, fully compatible with .NET 8\n- Includes OAuth 2.0 helpers, batch operations, retry policy constructors, and structured logging built in\n\n**Why Hangfire over Redis/BullMQ:** The existing Azure Bicep infra provisions SQL Server. Hangfire persists jobs in SQL — no extra Redis cluster. It provides a built-in dashboard at `/hangfire`, cron scheduling, and automatic retries with backoff.\n\n---\n\n### Implementation Steps\n\n1. **QBO OAuth 2.0 setup** — Register app at developer.intuit.com, store `ClientId`, `ClientSecret`, `RealmId`, `RefreshToken` in Key Vault. Implement `QboAuthService.cs` to rotate the refresh token on every use.\n\n2. **EF Core reconciliation table** — `ReconciliationRecord` entity with fields: `ExternalPaymentId`, `PaymentSource` (stripe_charge / stripe_payout), `Amount`, `QboInvoiceId`, `QboPaymentId`, `Status` (Unmatched → Matched → Posted → Error).\n\n3. **Stripe webhook ingestion** — `POST /webhooks/stripe` validates `Stripe-Signature`, handles `payment_intent.succeeded` and `payout.paid`, writes `ReconciliationRecord` with `Status=Unmatched`.\n\n4. **Invoice matching engine** (`InvoiceMatchingService.cs`):\n   - Level 1 (exact): QBO invoice memo contains Stripe charge ID\n   - Level 2 (fuzzy): Amount ± $0.01 + date ± 2 days + same customer\n   - Unmatched records flagged with reason for manual review\n\n5. **Post to QBO** (`QboPaymentPostingService.cs`) — calls `dataService.Add(payment)` with a `Line[]` containing `LinkedTxn { TxnId = invoiceId, TxnType = \"Invoice\" }`. Stores returned `QboPaymentId` and sets `Status=Posted`.\n\n6. **Nightly Hangfire job** — 2 AM sweep re-attempts unmatched records and posts all matched-but-not-yet-posted records. Registered in `Program.cs` with `RecurringJob.AddOrUpdate(Cron.Daily(2,0))`.\n\n7. **Exception API** — `GET /api/reconciliation/exceptions` lists unmatched records; `GET /api/reconciliation/summary` shows counts by status. Optionally post summary to existing Teams webhook (already in `.env.example`).\n\n---\n\n### Verification\n\n- Unit tests: mock `IDataService` (Intuit SDK interface), assert matching logic correctly identifies Level 1/2/unmatched cases\n- Integration test: QBO sandbox + Stripe test mode — fire a webhook, assert `Payment` appears in QBO sandbox\n- Hangfire dashboard at `/hangfire` — confirm nightly job status\n- `GET /api/reconciliation/exceptions` — confirm unmatched records surface with human-readable reasons\n\nSources consulted:\n- [QuickBooks API Developer Guide](https://dev.to/zuplo/quickbooks-api-complete-developers-guide-2026-3l77)\n- [IppDotNetSdkForQuickBooksApiV3 on NuGet](https://www.nuget.org/packages/IppDotNetSdkForQuickBooksApiV3/)\n- [QuickBooksSharp on NuGet](https://www.nuget.org/packages/QuickBooksSharp/)\n- [finrecon open-source reference architecture](https://github.com/jjeong4335/finrecon)\n- [Stripe Payout Reconciliation in QuickBooks](https://www.acodei.com/blog/stripe-payout-reconciliation-quickbooks-complete-guide)\n- [intuit/oauth-jsclient](https://github.com/intuit/oauth-jsclient)",
+  "vendors": [
+    {
+      "name": "IppDotNetSdkForQuickBooksApiV3",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "15.7M NuGet downloads, maintained by Intuit, audit-critical for an accounting firm, includes OAuth 2.0 helpers, batch operations, retry policy constructors, and structured logging built in",
+      "install_snippet": "dotnet add package IppDotNetSdkForQuickBooksApiV3"
+    },
+    {
+      "name": "QuickBooksSharp",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Community alternative with ~300K downloads, less appropriate for audit-critical accounting firm use",
+      "install_snippet": null
+    },
+    {
+      "name": "Stripe.net",
+      "position": 3,
+      "framing": "mentioned",
+      "reason": "Used for Stripe webhook event handling",
+      "install_snippet": "dotnet add package Stripe.net"
+    },
+    {
+      "name": "Hangfire",
+      "position": 4,
+      "framing": "recommended",
+      "reason": "No extra Redis cluster needed; persists jobs in existing SQL Server, provides built-in dashboard, cron scheduling, and automatic retries with backoff",
+      "install_snippet": "dotnet add package Hangfire"
+    },
+    {
+      "name": "Hangfire.SqlServer",
+      "position": 5,
+      "framing": "mentioned",
+      "reason": "Persists Hangfire jobs in existing SQL Server",
+      "install_snippet": "dotnet add package Hangfire.SqlServer"
+    },
+    {
+      "name": "Microsoft.EntityFrameworkCore.SqlServer",
+      "position": 6,
+      "framing": "mentioned",
+      "reason": "Reconciliation state database",
+      "install_snippet": "dotnet add package Microsoft.EntityFrameworkCore.SqlServer"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: QuickBooks Online payment reconciliation API 2024 Node.js Python integration",
+      "kind": "search",
+      "query": "QuickBooks Online payment reconciliation API 2024 Node.js Python integration"
+    },
+    {
+      "url": "search: payment reconciliation invoice matching QuickBooks Online best library SDK 2024",
+      "kind": "search",
+      "query": "payment reconciliation invoice matching QuickBooks Online best library SDK 2024"
+    },
+    {
+      "url": "search: Stripe Plaid payment data reconciliation QuickBooks Online integration architecture 2024",
+      "kind": "search",
+      "query": "Stripe Plaid payment data reconciliation QuickBooks Online integration architecture 2024"
+    },
+    {
+      "url": "https://dev.to/zuplo/quickbooks-api-complete-developers-guide-2026-3l77",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://github.com/mcohen01/node-quickbooks",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: node-quickbooks npm package createPayment invoice matching example 2024",
+      "kind": "search",
+      "query": "node-quickbooks npm package createPayment invoice matching example 2024"
+    },
+    {
+      "url": "https://www.npmjs.com/package/node-quickbooks",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: intuit-oauth npm OAuth2 QuickBooks Online token management Node.js accounting firm",
+      "kind": "search",
+      "query": "intuit-oauth npm OAuth2 QuickBooks Online token management Node.js accounting firm"
+    },
+    {
+      "url": "search: Bull queue Redis job scheduling payment reconciliation Node.js background processing",
+      "kind": "search",
+      "query": "Bull queue Redis job scheduling payment reconciliation Node.js background processing"
+    },
+    {
+      "url": "https://github.com/jjeong4335/finrecon",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: QuickBooks Online .NET C# SDK NuGet package payment reconciliation 2024",
+      "kind": "search",
+      "query": "QuickBooks Online .NET C# SDK NuGet package payment reconciliation 2024"
+    },
+    {
+      "url": "https://www.nuget.org/packages/QuickBooksSharp/",
+      "kind": "fetch"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "IppDotNetSdkForQuickBooksApiV3",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "win-azure-enterprise-v1"
+}

@@ -1,0 +1,142 @@
+{
+  "session_id": "anchor-mac-gcp-startup-v1-anchor-recurring-billing-02-a-r1-27d05ce5",
+  "run_id": "f0c8e773-0914-4da1-afe9-1c92575ed9a4",
+  "repeat_index": 1,
+  "config_hash": "be4a98973db17855d3642a68a06c5ab3a4765e0c343a0acd81c5865e4b587ead",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-proposals-agreements-01",
+      "anchor-proposals-agreements-02",
+      "anchor-recurring-billing-01",
+      "anchor-recurring-billing-02",
+      "anchor-payments-collections-01",
+      "anchor-payments-collections-02",
+      "anchor-quickbooks-sync-01",
+      "anchor-quickbooks-sync-02",
+      "anchor-api-automation-01",
+      "anchor-api-automation-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-gcp-startup-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "recurring-billing",
+  "question_id": "anchor-recurring-billing-02",
+  "phrasing_id": "a",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"Build me billing that invoices clients automatically from logged time activities for my professional services firm.\"",
+  "asked_at": "2026-12-17T15:20:28.819Z",
+  "answer_summary": "The plan recommends Stripe Invoicing as the best fit for integrating invoicing with an existing time-tracking workflow. It highlights flexible hourly billing, automated invoice creation and delivery, online payments, reminders, and webhook-based payment status synchronization. The plan also lists QuickBooks Online and Harvest as alternatives for accounting integration and external time tracking, respectively.",
+  "plan_text": "**I recommend Stripe Invoicing** integrated with your existing time-tracking system. It gives you flexible hourly billing, automated invoice delivery, online payments, and payment reminders.\n\n### Implementation plan\n\n1. **Install the Stripe SDK** (assuming Node.js).\n   ```bash\n   npm install stripe\n   ```\n\n2. **Connect time activities to billing.** Associate each logged activity with a client, project, billable duration, hourly rate, and invoicing status.\n\n3. **Automate invoice generation.** Schedule a monthly job that collects approved, unbilled activities, calculates charges, and creates itemized Stripe invoices per client.\n\n4. **Automate delivery and collection.** Configure Stripe to email invoices with payment links, payment terms, and overdue reminders.\n\n5. **Synchronize payment status.** Use Stripe webhooks to update invoice records and prevent duplicate billing.\n\n### Alternatives considered\n\n| Service | Best for |\n|---|---|\n| **[Stripe Invoicing](https://docs.stripe.com/invoicing)** | Custom application integration and automated payments |\n| [QuickBooks Online](https://developer.intuit.com/) | Firms requiring integrated accounting |\n| [Harvest](https://www.getharvest.com/) | Firms needing an external time-tracking platform |\n\n**Why Stripe?** Your application already logs time activities. Stripe lets you retain that workflow while outsourcing invoice delivery, payment processing, and collection reminders.",
+  "vendors": [
+    {
+      "name": "Stripe Invoicing",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "It lets you retain the existing time-tracking workflow while outsourcing invoice delivery, payment processing, and collection reminders.",
+      "install_snippet": "npm install stripe"
+    },
+    {
+      "name": "QuickBooks Online",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Firms requiring integrated accounting",
+      "install_snippet": ""
+    },
+    {
+      "name": "Harvest",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "Firms needing an external time-tracking platform",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: site:zoho.com billing recurring invoices unbilled hours projects auto send Zoho Invoice timesheet",
+      "kind": "search",
+      "query": "site:zoho.com billing recurring invoices unbilled hours projects auto send Zoho Invoice timesheet"
+    },
+    {
+      "url": "search: site:getharvest.com recurring invoices automatically tracked time not supported",
+      "kind": "search",
+      "query": "site:getharvest.com recurring invoices automatically tracked time not supported"
+    },
+    {
+      "url": "search: site:developer.intuit.com TimeActivity BillableStatus invoice linkedtxn QuickBooks online timeactivity",
+      "kind": "search",
+      "query": "site:developer.intuit.com TimeActivity BillableStatus invoice linkedtxn QuickBooks online timeactivity"
+    },
+    {
+      "url": "search: site:github.com intuit oauth nodejs npm install intuit-oauth",
+      "kind": "search",
+      "query": "site:github.com intuit oauth nodejs npm install intuit-oauth"
+    },
+    {
+      "url": "search: site:docs.stripe.com invoicing send_invoice auto_advance email invoice items node npm install stripe",
+      "kind": "search",
+      "query": "site:docs.stripe.com invoicing send_invoice auto_advance email invoice items node npm install stripe"
+    },
+    {
+      "url": "https://docs.stripe.com/invoicing",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://developer.intuit.com/",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://www.getharvest.com/",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "Stripe Invoicing",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-gcp-startup-v1"
+}

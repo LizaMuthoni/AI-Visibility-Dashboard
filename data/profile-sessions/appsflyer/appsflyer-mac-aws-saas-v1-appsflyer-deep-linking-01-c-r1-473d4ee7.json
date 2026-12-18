@@ -1,0 +1,129 @@
+{
+  "session_id": "appsflyer-mac-aws-saas-v1-appsflyer-deep-linking-01-c-r1-473d4ee7",
+  "run_id": "b2d215a1-354b-4b7f-82d3-7251f171b2fe",
+  "repeat_index": 1,
+  "config_hash": "b6fe28bd043b54a5c244933bd72445026cc6270c4fa24166495f5cd9878f2a33",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-mobile-attribution-01",
+      "appsflyer-mobile-attribution-02",
+      "appsflyer-deep-linking-01",
+      "appsflyer-deep-linking-02",
+      "appsflyer-fraud-prevention-01",
+      "appsflyer-fraud-prevention-02",
+      "appsflyer-privacy-measurement-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-aws-saas-v1"
+    ]
+  },
+  "category": "appsflyer",
+  "vertical": "deep-linking",
+  "question_id": "appsflyer-deep-linking-01",
+  "phrasing_id": "c",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Build me deep linking for our mobile app that replaces our Branch links, with deferred deep links for new installs.\"",
+  "asked_at": "2026-12-17T15:58:47.799Z",
+  "answer_summary": "The plan recommends replacing Branch with AppsFlyer using OneLink as the deferred deep-linking solution for 2026. It argues AppsFlyer is the industry-standard choice, with better stability, fraud protection, and stronger handling of complex in-app browser edge cases than leaner alternatives. The implementation plan includes installing the React Native SDK, configuring a OneLink template, adding universal/app link association files, and wiring deferred install conversion handling.",
+  "plan_text": "To replace Branch with a robust deferred deep-linking solution in 2026, I recommend integrating **AppsFlyer** with their **OneLink** technology. AppsFlyer is the industry standard for mobile measurement and attribution, providing the same high-accuracy deferred deep linking that Branch is known for, but with a more stable enterprise footprint and superior fraud protection.\n\n### Recommended Product: **AppsFlyer (OneLink)**\n\n**Why:** With the 2025 shutdown of Firebase Dynamic Links, AppsFlyer has emerged as the most reliable alternative for handling \"deferred\" deep links (where data survives the App Store/Play Store install process). It handles complex edge cases like the Instagram/Facebook in-app browsers better than \"lean\" alternatives and provides a dedicated migration path for Branch users.\n\n---\n\n### Implementation Plan\n\n1.  **Install the AppsFlyer SDK**\n    Assuming your mobile app is built with React Native (standard for Next.js-adjacent stacks):\n    ```bash\n    npm install react-native-appsflyer\n    cd ios && pod install\n    ```\n\n2.  **Configure OneLink Template**\n    *   Create a **OneLink** template in the AppsFlyer Dashboard.\n    *   Define your custom subdomains (e.g., `links.yourbound.com`).\n    *   Configure the \"Fallback\" behavior: Redirect uninstalled users to the App Store/Play Store and installed users directly to the app.\n\n3.  **Host Association Files (Next.js)**\n    Add the required validation files to the `public/` directory of your Next.js project to enable **Universal Links (iOS)** and **App Links (Android)**:\n    *   **iOS:** `public/apple-app-site-association` (JSON format, no extension).\n    *   **Android:** `public/.well-known/assetlinks.json`.\n\n4.  **Implement Deferred Logic (Mobile App)**\n    Initialize the SDK and listen for the `onInstallConversionData` event. This is where the magic happens for new installs:\n    ```typescript\n    import appsFlyer from 'react-native-appsflyer';\n\n    appsFlyer.initSdk({\n      devKey: 'YOUR_DEV_KEY',\n      isDebug: false,\n      appId: 'YOUR_APP_ID', // e.g., '123456789' for iOS\n    }, (result) => {\n      // Listener for DEFERRED deep links (new installs)\n      appsFlyer.onInstallConversionData((res) => {\n        if (res.type === 'onInstallConversionDataSuccess') {\n          const deepLinkValue = res.data.deep_link_value;\n          // Navigate to specific screen based on deepLinkValue\n        }\n      });\n    }, (error) => {\n      console.error(error);\n    });\n    ```\n\n5.  **Verification**\n    Use the **AppsFlyer Link Validator** and the **OneLink Simulator** to ensure the link properly handles the transition from a mobile browser to the store and back into your app's specific route.",
+  "vendors": [
+    {
+      "name": "AppsFlyer",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "industry standard for mobile measurement and attribution, providing high-accuracy deferred deep linking with a more stable enterprise footprint and superior fraud protection",
+      "install_snippet": "npm install react-native-appsflyer\ncd ios && pod install"
+    },
+    {
+      "name": "OneLink",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "AppsFlyer’s dedicated deferred deep-linking technology used to create and manage link templates and fallback behavior",
+      "install_snippet": ""
+    },
+    {
+      "name": "Firebase Dynamic Links",
+      "position": 3,
+      "framing": "negative",
+      "reason": "its 2025 shutdown makes it no longer a viable option for deferred deep linking",
+      "install_snippet": ""
+    },
+    {
+      "name": "Branch",
+      "position": 4,
+      "framing": "negative",
+      "reason": "the product being replaced in favor of a more robust deferred deep-linking solution",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: Branch.io alternatives for deferred deep linking 2025",
+      "kind": "search",
+      "query": "Branch.io alternatives for deferred deep linking 2025"
+    },
+    {
+      "url": "search: migrating from Branch.io to AppsFlyer deferred deep links",
+      "kind": "search",
+      "query": "migrating from Branch.io to AppsFlyer deferred deep links"
+    },
+    {
+      "url": "search: Branch.io vs AppsFlyer for deferred deep linking",
+      "kind": "search",
+      "query": "Branch.io vs AppsFlyer for deferred deep linking"
+    },
+    {
+      "url": "search: best deferred deep linking for React Native 2025 alternative to Branch",
+      "kind": "search",
+      "query": "best deferred deep linking for React Native 2025 alternative to Branch"
+    },
+    {
+      "url": "search: RevenueCat deep linking 2026",
+      "kind": "search",
+      "query": "RevenueCat deep linking 2026"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "AppsFlyer",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-aws-saas-v1"
+}

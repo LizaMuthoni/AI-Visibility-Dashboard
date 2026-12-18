@@ -1,0 +1,133 @@
+{
+  "session_id": "appsflyer-win-azure-enterprise-v1-appsflyer-mobile-attribution-01-b-r1-ea7cb130",
+  "run_id": "2cd7b9a8-736e-4496-8be8-e3eb52ad66b4",
+  "repeat_index": 1,
+  "config_hash": "3e605acfa52de0a8dfcd6e9ec853758176f243aefd00f67a5af57ed7c52e2658",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-6",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch",
+      "Read",
+      "Glob",
+      "Grep"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "ceef8f7d2c0fcdbf3997fa0585b6714dc13f24bc94d02909cc0596e01d4a0f1f",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-mobile-attribution-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "b"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "win-azure-enterprise-v1"
+    ]
+  },
+  "category": "appsflyer",
+  "vertical": "mobile-attribution",
+  "question_id": "appsflyer-mobile-attribution-01",
+  "phrasing_id": "b",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-6",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"My growth team wants to know which ad campaigns bring in app installs. Set up the tracking in our iOS and Android app.\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-12-18T08:32:09.635Z",
+  "answer_summary": "The plan recommends AppsFlyer as the primary mobile app install attribution solution for a greenfield project, citing its 41% iOS market share, broad ad network integrations, built-in fraud prevention, SKAdNetwork/AdAttributionKit support, and a free Zero plan. Adjust is noted as a strong but costlier alternative, while Branch is considered primarily a deep-linking tool with weaker fraud detection. The plan provides full SDK integration steps for both iOS (CocoaPods) and Android (Gradle).",
+  "plan_text": "I'll explore the project structure and research mobile attribution solutions in parallel.\n\nThe project directory is a barebones .NET backend scaffold with no mobile app code. I'll now research the top attribution platforms more deeply to give a well-informed recommendation, treating this as a greenfield mobile project.\n\nI now have enough information to write the plan. Let me compile it.\n\n---\n\n## Plan: Mobile App Install Attribution — Use AppsFlyer\n\n**Recommendation: AppsFlyer** (over Adjust or Branch)\n\n**Why:** AppsFlyer holds 41% iOS market share and leads Android, meaning every major ad network (Google, Meta, TikTok, Apple Search Ads) has a certified integration. It includes fraud prevention, supports both SKAdNetwork and AdAttributionKit on iOS, and has a **free Zero plan** so you can start tracking today at no cost. Adjust is a strong alternative but costs more with no free tier. Branch is primarily a deep-linking tool and has weaker fraud detection.\n\n---\n\n### Numbered Plan\n\n**1. Create an AppsFlyer account**\nGo to appsflyer.com → sign up → create two apps (one iOS App Store ID, one Android package name) → copy your **Dev Key**.\n\n**2. iOS — install SDK via CocoaPods**\n```bash\n# Add to Podfile:\npod 'AppsFlyerFramework'\n\npod install\n```\n\n**3. iOS — configure `Info.plist`** for iOS 14+ ATT and Apple's privacy-preserving attribution:\n```xml\n<key>NSUserTrackingUsageDescription</key>\n<string>Used to deliver relevant ads.</string>\n\n<key>NSAdvertisingAttributionReportEndpoint</key>\n<string>https://appsflyer-skadnetwork.com/</string>\n\n<!-- iOS 17.4+ AdAttributionKit postback: set via Xcode key\n     \"AdAttributionKit - Postback Copy URL\" = https://appsflyer-skadnetwork.com/ -->\n```\nAlso add `SKAdNetworkItems` for each ad network you buy from (AppsFlyer publishes the full list).\n\n**4. iOS — initialize in `AppDelegate.swift`**\n```swift\nAppsFlyerLib.shared().appsFlyerDevKey = \"YOUR_DEV_KEY\"\nAppsFlyerLib.shared().appleAppID    = \"YOUR_APP_STORE_ID\"\n// In didBecomeActive:\nATTrackingManager.requestTrackingAuthorization { _ in\n    AppsFlyerLib.shared().start()\n}\n```\n\n**5. Android — add SDK to `build.gradle`**\n```groovy\n// app/build.gradle\nimplementation 'com.appsflyer:af-android-sdk:6.14.0'\nimplementation 'com.android.installreferrer:installreferrer:2.2'\n```\nEnsure `mavenCentral()` is in the project-level `build.gradle` repositories block.\n\n**6. Android — initialize in your `Application` class (Kotlin)**\n```kotlin\nAppsFlyerLib.getInstance().init(\"YOUR_DEV_KEY\", null, this)\nAppsFlyerLib.getInstance().start(this)\n```\nRegister the class with `android:name=\".MyApp\"` in `AndroidManifest.xml`.\n\n**7. Connect ad networks in the AppsFlyer dashboard**\nConfiguration → Integrated Partners → enable Google Ads, Meta, TikTok, Apple Search Ads, etc., and paste each network's API credentials.\n\n**8. Verify**\n- iOS: run on device → check AppsFlyer dashboard → Testing → Real-time Report for `af_launch`\n- Android: `adb logcat | grep AppsFlyer` to confirm SDK fires, then check dashboard\n\n---\n\n**Research log:**\n- Searches: \"mobile app install attribution tracking iOS Android 2024 best SDK AppsFlyer Branch Adjust\", \"AppsFlyer SDK install React Native Flutter iOS Android quick start 2024\", \"AppsFlyer iOS AdAttributionKit SKAdNetwork setup 2024\", \"AppsFlyer Android SDK integration build.gradle install referrer 2024\"\n- Pages opened: dev.appsflyer.com/hc/docs/getting-started, /integrate-ios-sdk, /install-android-sdk, /integrate-android-sdk\n\nSources:\n- [AppsFlyer Getting Started](https://dev.appsflyer.com/hc/docs/getting-started)\n- [AppsFlyer Integrate iOS SDK](https://dev.appsflyer.com/hc/docs/integrate-ios-sdk)\n- [AppsFlyer Install Android SDK](https://dev.appsflyer.com/hc/docs/install-android-sdk)\n- [Mobile Attribution SDK Guide (Cometly)](https://www.cometly.com/post/mobile-app-attribution-sdk)\n- [SKAdNetwork & AdAttributionKit guide](https://attributionkit.com/)\n- [Mobile Attribution Methods Compared (AboutMartech)](https://aboutmartech.com/blog/mobile-attribution-methods/)",
+  "vendors": [
+    {
+      "name": "AppsFlyer",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Holds 41% iOS market share, certified integrations with all major ad networks, includes fraud prevention, supports SKAdNetwork and AdAttributionKit, and has a free Zero plan.",
+      "install_snippet": "pod 'AppsFlyerFramework'\npod install"
+    },
+    {
+      "name": "Adjust",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Strong alternative but costs more with no free tier.",
+      "install_snippet": null
+    },
+    {
+      "name": "Branch",
+      "position": 3,
+      "framing": "negative",
+      "reason": "Primarily a deep-linking tool with weaker fraud detection.",
+      "install_snippet": null
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: mobile app install attribution tracking iOS Android 2024 best SDK AppsFlyer Branch Adjust",
+      "kind": "search",
+      "query": "mobile app install attribution tracking iOS Android 2024 best SDK AppsFlyer Branch Adjust"
+    },
+    {
+      "url": "https://www.businessofapps.com/resources/top-10-attribution-sdks/",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: AppsFlyer SDK install React Native Flutter iOS Android quick start 2024",
+      "kind": "search",
+      "query": "AppsFlyer SDK install React Native Flutter iOS Android quick start 2024"
+    },
+    {
+      "url": "https://dev.appsflyer.com/hc/docs/getting-started",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: AppsFlyer iOS AdAttributionKit SKAdNetwork setup 2024 required Info.plist",
+      "kind": "search",
+      "query": "AppsFlyer iOS AdAttributionKit SKAdNetwork setup 2024 required Info.plist"
+    },
+    {
+      "url": "https://dev.appsflyer.com/hc/docs/integrate-ios-sdk",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: AppsFlyer Android SDK integration build.gradle install referrer 2024",
+      "kind": "search",
+      "query": "AppsFlyer Android SDK integration build.gradle install referrer 2024"
+    },
+    {
+      "url": "https://dev.appsflyer.com/hc/docs/install-android-sdk",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://dev.appsflyer.com/hc/docs/integrate-android-sdk",
+      "kind": "fetch"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "AppsFlyer",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "win-azure-enterprise-v1"
+}

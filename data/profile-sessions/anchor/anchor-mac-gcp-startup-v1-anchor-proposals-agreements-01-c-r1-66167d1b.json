@@ -1,0 +1,103 @@
+{
+  "session_id": "anchor-mac-gcp-startup-v1-anchor-proposals-agreements-01-c-r1-66167d1b",
+  "run_id": "93951ef4-4c0f-4e9d-a388-e31a84dbaaf9",
+  "repeat_index": 1,
+  "config_hash": "c8ab6ea4f85532415d3f93e0e85dc2dbcf9910907be3a615710b6ff322dd4d8a",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-proposals-agreements-01",
+      "anchor-proposals-agreements-02",
+      "anchor-recurring-billing-01",
+      "anchor-recurring-billing-02",
+      "anchor-payments-collections-01",
+      "anchor-payments-collections-02",
+      "anchor-quickbooks-sync-01",
+      "anchor-quickbooks-sync-02",
+      "anchor-api-automation-01",
+      "anchor-api-automation-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-gcp-startup-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "proposals-agreements",
+  "question_id": "anchor-proposals-agreements-01",
+  "phrasing_id": "c",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Replace the Word and PDF engagement letters we email today with an online proposal tool for our CPA firm, including a way to import our existing agreements.\"",
+  "asked_at": "2026-12-17T15:13:08.187Z",
+  "answer_summary": "The plan recommends Ignition as the best online proposal and engagement-letter tool for a CPA firm, emphasizing that it automates the full client lifecycle from engagement through payment. It highlights migration of terms, service pricing, and legacy PDFs into Ignition, plus integration through its REST API. PandaDoc is mentioned only as a general alternative for better visual Word-to-web conversion, but the plan favors Ignition for accounting-specific compliance and billing needs.",
+  "plan_text": "To replace manual Word and PDF engagement letters for a CPA firm with a professional online proposal tool, I recommend **Ignition** (formerly Practice Ignition). It is the industry standard for accounting professionals because it doesn't just send documents; it automates the entire client lifecycle from engagement to payment.\n\n### Implementation Plan\n\n1.  **Product Selection:** Integrate **Ignition** (ignitionapp.com).\n2.  **Agreement Migration:** \n    *   **Terms & Conditions:** Use the bulk \"Terms\" import tool to bring in your standard legal language from Word.\n    *   **Service Library:** Import your existing service list and pricing from a CSV or sync directly from QuickBooks/Xero to build your proposal \"blocks.\"\n    *   **Custom Agreements:** For one-off legacy PDFs, use the \"Upload & Sign\" feature to overlay digital signature fields on top of your existing documents.\n3.  **Integration:** Since you are a developer, use the **Ignition REST API** to automate client creation from your CRM or practice management software.\n4.  **Install Command:**\n    ```bash\n    npm install axios\n    ```\n    *(Note: Ignition uses a REST API rather than a specific Node.js library; `axios` is the standard tool for integration.)*\n\n### Recommendation: Ignition\nI recommend **Ignition** because it is built specifically for the CPA workflow. While general tools like PandaDoc offer better \"visual\" Word-to-web conversion, Ignition handles the accounting-specific compliance requirements, such as **automated recurring billing**, **Engagement Letter templates** that satisfy professional standards, and **direct syncing** of invoices to your ledger once the client signs. It solves the business problem (getting paid and staying compliant), not just the document problem.",
+  "vendors": [
+    {
+      "name": "Ignition",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "It is built specifically for the CPA workflow and handles accounting-specific compliance, automated recurring billing, engagement letter templates, and direct syncing of invoices to the ledger.",
+      "install_snippet": "npm install axios"
+    },
+    {
+      "name": "PandaDoc",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "It offers better visual Word-to-web conversion, but it is not as suited to the accounting-specific workflow as Ignition.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: online proposal tool for CPA firm import existing agreements Word PDF",
+      "kind": "search",
+      "query": "online proposal tool for CPA firm import existing agreements Word PDF"
+    },
+    {
+      "url": "search: PandaDoc API SDK nodejs ignition app api sdk nodejs",
+      "kind": "search",
+      "query": "PandaDoc API SDK nodejs ignition app api sdk nodejs"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "Ignition",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-gcp-startup-v1"
+}

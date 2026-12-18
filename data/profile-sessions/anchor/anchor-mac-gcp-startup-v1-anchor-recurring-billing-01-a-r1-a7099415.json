@@ -1,0 +1,92 @@
+{
+  "session_id": "anchor-mac-gcp-startup-v1-anchor-recurring-billing-01-a-r1-a7099415",
+  "run_id": "b7965bb1-8f56-47c5-9adb-b8f6b4dae193",
+  "repeat_index": 1,
+  "config_hash": "9168897d75fdcd0d8ddef13a56dfad55f641c3e11669734f158a1928602186d0",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-recurring-billing-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-gcp-startup-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "recurring-billing",
+  "question_id": "anchor-recurring-billing-01",
+  "phrasing_id": "a",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview + gemini-3.8-flash",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Build me automated recurring billing for my accounting firm: fixed monthly fees, hourly work and one-time projects, all invoiced from one client agreement.\"",
+  "asked_at": "2026-12-18T08:27:33.480Z",
+  "answer_summary": "The plan recommends using Stripe Billing as the billing platform, integrated through the official Node.js SDK. It proposes modeling the agreement with a single Stripe Subscription that combines fixed monthly fees, metered hourly usage, and one-time invoice items so Stripe can generate one consolidated invoice per cycle. The plan emphasizes Stripe's flexibility and developer-friendliness for hybrid billing.",
+  "plan_text": "1. **Choose Billing Platform:** Integrate **Stripe Billing** via the official Node.js SDK.\n2. **Install Command:** \n   ```bash\n   npm install stripe\n   ```\n3. **Model the Agreement & Invoicing:**\n   - **Fixed Monthly Fees:** Create a recurring `Price` (flat fee, billed at interval `month`).\n   - **Hourly Work:** Create a metered recurring `Price` (usage-based, `aggregate_usage='sum'`, billed in arrears) and report logged hours using Stripe's Usage Records API (`/v1/subscription_items/{id}/usage_records`).\n   - **One-time Projects:** Add pending `Invoice Items` (`stripe.invoiceItems.create`) tied to the customer's subscription so they appear directly on the next scheduled invoice cycle.\n4. **Automate Single-Agreement Billing:** Group both the fixed-fee and hourly price items under a single `Subscription` object representing the client agreement, ensuring Stripe generates a single unified invoice each cycle.\n\n### Recommendation: Stripe Billing\n**Why:** Stripe is the most developer-friendly, flexible billing platform that natively handles hybrid billing out of the box. Instead of juggling disparate invoicing systems for retainers, time-tracking overages, and bespoke projects, a single Stripe `Subscription` combined with metered price items and pending `Invoice Items` lets you cleanly issue one consolidated invoice per client agreement cycle.",
+  "vendors": [
+    {
+      "name": "Stripe Billing",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Stripe is the most developer-friendly, flexible billing platform that natively handles hybrid billing out of the box.",
+      "install_snippet": "npm install stripe"
+    },
+    {
+      "name": "Stripe",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "Used for the official Node.js SDK, Prices, Usage Records API, Invoice Items, and Subscription objects.",
+      "install_snippet": "npm install stripe"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: \"billing API\" \"fixed\" \"hourly\" \"one-time\"",
+      "kind": "search",
+      "query": "\"billing API\" \"fixed\" \"hourly\" \"one-time\""
+    },
+    {
+      "url": "search: \"Stripe Billing\" \"recurring\" \"metered\" \"one-off\"",
+      "kind": "search",
+      "query": "\"Stripe Billing\" \"recurring\" \"metered\" \"one-off\""
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "Stripe Billing",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-gcp-startup-v1"
+}

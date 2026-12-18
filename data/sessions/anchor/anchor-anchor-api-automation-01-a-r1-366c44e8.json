@@ -1,0 +1,89 @@
+{
+  "session_id": "anchor-anchor-api-automation-01-a-r1-366c44e8",
+  "run_id": "e58b9121-ae3d-4a89-9ebe-c9a59d04e954",
+  "repeat_index": 1,
+  "config_hash": "68ad8a315bbe655aeb14b8cb81f941af3ef53382cc52cfa6e1d6c636cf41c2fe",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-api-automation-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": null
+  },
+  "category": "anchor",
+  "vertical": "api-automation",
+  "question_id": "anchor-api-automation-01",
+  "phrasing_id": "a",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview + gemini-3.8-flash",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Build me an integration so a new lead in our CRM automatically becomes a client with a proposal sent for signature.\"",
+  "asked_at": "2026-12-17T12:58:58.653Z",
+  "answer_summary": "The plan recommends PandaDoc as the primary integration for dynamically generating proposals and handling e-signatures in one workflow. It emphasizes using PandaDoc's official Node.js SDK to create documents from CRM data, send them for signature, and track completion via webhooks. DocuSign is mentioned only as a contrast for more static e-signature use cases.",
+  "plan_text": "### Recommendation\n\nI recommend using **PandaDoc** via their official Node.js SDK (`pandadoc-node-client`). \n\n**Why:** Unlike standard e-signature tools (such as DocuSign) that primarily handle static, pre-compiled PDFs, PandaDoc is built specifically for **dynamic document and proposal generation**. It lets you define proposal templates with variables and pricing tables, pass lead data from your CRM directly into the template via the API, and automatically trigger the signature workflow in one unified pipeline.\n\n---\n\n### Implementation Plan\n\n1. **Install the PandaDoc SDK**\n   Install the official SDK package:\n   ```bash\n   npm install pandadoc-node-client\n   ```\n\n2. **Configure Authentication**\n   * Generate an API key or set up OAuth 2.0 in the PandaDoc Developer Sandbox.\n   * Initialize the `DocumentsApi` client in your backend using the credentials.\n\n3. **Set Up CRM Ingestion (Webhook / Event Trigger)**\n   * Create an endpoint in your application to listen for CRM events (e.g., \"Lead Created\" / \"Deal Stage Changed\").\n   * Extract the lead's details: contact name, email address, company name, and any line items or scope of work.\n\n4. **Map Data & Generate Proposal**\n   * Pre-design a proposal template inside PandaDoc with placeholders (e.g., `[Client.Name]`, `[Client.Company]`).\n   * Trigger document creation via the API:\n     ```javascript\n     const docResponse = await apiInstance.createDocument({\n       documentCreateRequest: {\n         name: `Proposal for ${lead.company}`,\n         templateUuid: process.env.PANDADOC_TEMPLATE_ID,\n         recipients: [\n           {\n             email: lead.email,\n             firstName: lead.firstName,\n             lastName: lead.lastName,\n             role: \"Client\"\n           }\n         ],\n         tokens: [\n           { name: \"Client.Name\", value: `${lead.firstName} ${lead.lastName}` },\n           { name: \"Client.Company\", value: lead.company }\n         ]\n       }\n     });\n     ```\n\n5. **Send Proposal for Signature**\n   * Once the generated document reaches the `document.draft` state, make a `POST` request to the document's send endpoint (`sendDocument`) to automatically dispatch it to the client with a signature request.\n\n6. **Track Status & Convert Lead to Client**\n   * Configure PandaDoc webhooks (`document_state_changed`) to notify your application when the proposal is viewed and signed.\n   * On `document.completed`, update the CRM to mark the lead as an active \"Client\".",
+  "vendors": [
+    {
+      "name": "PandaDoc",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Built specifically for dynamic document and proposal generation, with template variables, pricing tables, CRM data injection, and a unified signature workflow.",
+      "install_snippet": "npm install pandadoc-node-client"
+    },
+    {
+      "name": "DocuSign",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "Cited as a standard e-signature tool that primarily handles static, pre-compiled PDFs rather than dynamic proposal generation.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: developer API \"CRM\" to proposal signature PandaDoc OR DocuSign",
+      "kind": "search",
+      "query": "developer API \"CRM\" to proposal signature PandaDoc OR DocuSign"
+    },
+    {
+      "url": "search: PandaDoc Node.js SDK npm package install command",
+      "kind": "search",
+      "query": "PandaDoc Node.js SDK npm package install command"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "PandaDoc",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

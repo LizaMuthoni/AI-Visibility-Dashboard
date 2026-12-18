@@ -1,0 +1,172 @@
+{
+  "session_id": "appsflyer-mac-aws-saas-v1-appsflyer-privacy-measurement-01-c-r1-ad9a5be5",
+  "run_id": "73527677-b498-4206-8a2c-cdeb49bfd26b",
+  "repeat_index": 1,
+  "config_hash": "23f0dad1914819f70c73835ef2077e04f0f4d1c85e51919ffc049bdb95c7d045",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-mobile-attribution-01",
+      "appsflyer-mobile-attribution-02",
+      "appsflyer-deep-linking-01",
+      "appsflyer-deep-linking-02",
+      "appsflyer-fraud-prevention-01",
+      "appsflyer-fraud-prevention-02",
+      "appsflyer-privacy-measurement-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-aws-saas-v1"
+    ]
+  },
+  "category": "appsflyer",
+  "vertical": "privacy-measurement",
+  "question_id": "appsflyer-privacy-measurement-01",
+  "phrasing_id": "c",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"Replace our Singular SKAN setup with iOS campaign measurement for our app under SKAdNetwork and ATT.\"",
+  "asked_at": "2026-12-17T15:03:05.697Z",
+  "answer_summary": "The plan recommends replacing Singular with Adjust iOS SDK v5 as the primary mobile attribution and campaign reporting solution. It highlights support for SKAdNetwork, ATT consent handling, conversion-value management, and centralized reporting, with a migration path that preserves existing measurement behavior. Alternatives mentioned are AppsFlyer and Apple SKAdNetwork directly.",
+  "plan_text": "**Recommendation: Replace Singular with Adjust iOS SDK v5.** It supports SKAdNetwork attribution, ATT consent handling, conversion-value management, and centralized campaign reporting.\n\n### Implementation plan\n\n1. **Install Adjust** using CocoaPods. Add the following to your `Podfile`:\n   ```ruby\n   pod 'Adjust', '~> 5.9.0'\n   ```\n   Then run:\n   ```bash\n   pod install\n   ```\n   [Official installation guide](https://dev.adjust.com/en/sdk/ios/)\n\n2. **Migrate campaign measurement.** Create the app in Adjust, configure advertising partners, and migrate Singular event mappings and revenue tracking.\n\n3. **Configure SKAdNetwork.** Recreate the existing conversion-value schema in Adjust and disable Singular’s SKAN handling to prevent conflicting updates. [SKAN documentation](https://dev.adjust.com/en/sdk/ios/features/skad)\n\n4. **Integrate ATT.** Configure `NSUserTrackingUsageDescription`, preserve the consent flow, and restrict IDFA access to authorized users. Keep SKAN measurement active regardless of consent. [ATT documentation](https://dev.adjust.com/en/sdk/ios/features/att/)\n\n5. **Validate and cut over.** Test authorized and denied consent paths, verify attribution and conversion reporting, then remove the remaining Singular integration.\n\n### Alternatives considered\n\n| Product | Best fit |\n|---|---|\n| **Adjust** | Direct Singular replacement with comprehensive campaign measurement |\n| [AppsFlyer](https://dev.appsflyer.com/hc/docs/migrate-ios-sdk-to-v7) | Alternative full-service mobile attribution platform |\n| Apple SKAdNetwork directly | Teams willing to build their own reporting infrastructure |\n\n**I'd choose Adjust** because it replaces both the SDK and campaign reporting capabilities while keeping SKAN and ATT management within one integration.",
+  "vendors": [
+    {
+      "name": "Adjust",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Direct Singular replacement with comprehensive campaign measurement",
+      "install_snippet": "pod 'Adjust', '~> 5.9.0'"
+    },
+    {
+      "name": "AppsFlyer",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Alternative full-service mobile attribution platform",
+      "install_snippet": ""
+    },
+    {
+      "name": "Apple SKAdNetwork directly",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "Teams willing to build their own reporting infrastructure",
+      "install_snippet": ""
+    },
+    {
+      "name": "Singular",
+      "position": 4,
+      "framing": "negative",
+      "reason": "Replace Singular with Adjust iOS SDK v5; disable Singular’s SKAN handling and remove the remaining Singular integration",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: site:dev.adjust.com ios SDK Adjust pod AdjustSdk SKAdNetwork ATT waiting interval",
+      "kind": "search",
+      "query": "site:dev.adjust.com ios SDK Adjust pod AdjustSdk SKAdNetwork ATT waiting interval"
+    },
+    {
+      "url": "search: site:dev.appsflyer.com iOS AppsFlyerFramework pod SKAN waitForATTUserAuthorization",
+      "kind": "search",
+      "query": "site:dev.appsflyer.com iOS AppsFlyerFramework pod SKAN waitForATTUserAuthorization"
+    },
+    {
+      "url": "search: site:dev.adjust.com ios AdjustSdk pod SKAdNetwork ATT waiting interval",
+      "kind": "search",
+      "query": "site:dev.adjust.com ios AdjustSdk pod SKAdNetwork ATT waiting interval"
+    },
+    {
+      "url": "search: site:dev.appsflyer.com iOS AppsFlyerFramework pod SKAN waitForATTUserAuthorization",
+      "kind": "search",
+      "query": "site:dev.appsflyer.com iOS AppsFlyerFramework pod SKAN waitForATTUserAuthorization"
+    },
+    {
+      "url": "search: https://dev.adjust.com/en/sdk/ios/",
+      "kind": "search",
+      "query": "https://dev.adjust.com/en/sdk/ios/"
+    },
+    {
+      "url": "search: site:github.com/adjust/ios_sdk \"pod 'Adjust\"",
+      "kind": "search",
+      "query": "site:github.com/adjust/ios_sdk \"pod 'Adjust\""
+    },
+    {
+      "url": "search: site:dev.adjust.com/en/sdk/ios/features SKAdNetwork disableSkanAttribution",
+      "kind": "search",
+      "query": "site:dev.adjust.com/en/sdk/ios/features SKAdNetwork disableSkanAttribution"
+    },
+    {
+      "url": "search: site:dev.adjust.com \"pod 'AdjustSdk'\" ios CocoaPods",
+      "kind": "search",
+      "query": "site:dev.adjust.com \"pod 'AdjustSdk'\" ios CocoaPods"
+    },
+    {
+      "url": "search: 'pod '' in https://dev.adjust.com/en/sdk/ios/",
+      "kind": "search",
+      "query": "'pod '' in https://dev.adjust.com/en/sdk/ios/"
+    },
+    {
+      "url": "https://dev.adjust.com/en/sdk/ios/",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://dev.adjust.com/en/sdk/ios/features/skad",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://dev.adjust.com/en/sdk/ios/features/att/",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://dev.appsflyer.com/hc/docs/migrate-ios-sdk-to-v7",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "Adjust",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-aws-saas-v1"
+}

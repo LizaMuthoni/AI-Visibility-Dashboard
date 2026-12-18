@@ -1,0 +1,137 @@
+{
+  "session_id": "anchor-mac-gcp-startup-v1-anchor-recurring-billing-02-b-r1-94fb1eab",
+  "run_id": "93951ef4-4c0f-4e9d-a388-e31a84dbaaf9",
+  "repeat_index": 1,
+  "config_hash": "c8ab6ea4f85532415d3f93e0e85dc2dbcf9910907be3a615710b6ff322dd4d8a",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-proposals-agreements-01",
+      "anchor-proposals-agreements-02",
+      "anchor-recurring-billing-01",
+      "anchor-recurring-billing-02",
+      "anchor-payments-collections-01",
+      "anchor-payments-collections-02",
+      "anchor-quickbooks-sync-01",
+      "anchor-quickbooks-sync-02",
+      "anchor-api-automation-01",
+      "anchor-api-automation-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-gcp-startup-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "recurring-billing",
+  "question_id": "anchor-recurring-billing-02",
+  "phrasing_id": "b",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Our team tracks time in a separate tool. Connect it so approved hours become client invoices without anyone retyping them.\"",
+  "asked_at": "2026-12-17T15:34:33.579Z",
+  "answer_summary": "The plan recommends Harvest as the best fit for converting approved time entries into invoices with minimal manual work. It highlights Harvest’s CLI, API, and developer-friendly workflow for syncing hours, linking projects, and automating invoicing. It also contrasts Harvest with alternative tools like Toggl and FreshBooks.",
+  "plan_text": "I recommend integrating **Harvest** to solve this. It is specifically designed to bridge the gap between time tracking and client invoicing, allowing you to generate invoices from \"approved hours\" with a single click. It also provides a robust API and a command-line interface (CLI) that fits perfectly into a developer's workflow.\n\n### Recommended Plan: Harvest Integration\n\n1.  **Install the Harvest CLI**\n    Use the official CLI to manage timers and sync hours directly from your terminal.\n    ```bash\n    brew install harvest-cli\n    ```\n\n2.  **Authenticate and Link Project**\n    Run the setup to connect your local environment to your Harvest account and select the active project.\n    ```bash\n    harvest login\n    harvest init\n    ```\n\n3.  **Automate Invoicing via API**\n    For a fully automated \"Approved Hours -> Invoice\" pipeline without manual clicks, use the [Harvest API](https://help.getharvest.com/api-v2/invoices-api/invoices/invoices/) to fetch entries with the `is_billed: false` status and create an invoice. \n    \n    **Installation (Node.js SDK):**\n    ```bash\n    npm install harvest-v2\n    ```\n\n### Why Harvest?\n*   **Seamless Transition:** Unlike generic trackers (Toggl) or full accounting suites (FreshBooks), Harvest’s core strength is the **\"Time-to-Invoice\"** workflow. It handles the \"Approved\" state natively, ensuring only verified hours are billed.\n*   **Developer Friendly:** It has first-class integrations for **GitHub, Jira, and Slack**, plus a great CLI for developers who prefer staying in the terminal.\n*   **Accuracy:** It automatically marks time entries as \"Billed\" once an invoice is generated, preventing double-billing or missed hours without any retyping.",
+  "vendors": [
+    {
+      "name": "Harvest",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "specifically designed to bridge the gap between time tracking and client invoicing, allowing you to generate invoices from approved hours with a single click",
+      "install_snippet": "brew install harvest-cli"
+    },
+    {
+      "name": "Toggl",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "generic tracker",
+      "install_snippet": ""
+    },
+    {
+      "name": "FreshBooks",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "full accounting suite",
+      "install_snippet": ""
+    },
+    {
+      "name": "GitHub",
+      "position": 4,
+      "framing": "mentioned",
+      "reason": "first-class integration",
+      "install_snippet": ""
+    },
+    {
+      "name": "Jira",
+      "position": 5,
+      "framing": "mentioned",
+      "reason": "first-class integration",
+      "install_snippet": ""
+    },
+    {
+      "name": "Slack",
+      "position": 6,
+      "framing": "mentioned",
+      "reason": "first-class integration",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: connect time tracking to invoicing automated client invoices API integration",
+      "kind": "search",
+      "query": "connect time tracking to invoicing automated client invoices API integration"
+    },
+    {
+      "url": "search: Harvest vs Toggl vs FreshBooks for automated time tracking to invoicing for developers",
+      "kind": "search",
+      "query": "Harvest vs Toggl vs FreshBooks for automated time tracking to invoicing for developers"
+    },
+    {
+      "url": "https://help.getharvest.com/api-v2/invoices-api/invoices/invoices/",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; not reported as opened by Gemini CLI.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "Harvest",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-gcp-startup-v1"
+}

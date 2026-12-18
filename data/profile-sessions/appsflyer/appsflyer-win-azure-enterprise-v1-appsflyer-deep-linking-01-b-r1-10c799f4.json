@@ -1,0 +1,133 @@
+{
+  "session_id": "appsflyer-win-azure-enterprise-v1-appsflyer-deep-linking-01-b-r1-10c799f4",
+  "run_id": "59c40cb3-afa1-44bf-97c5-6fa317b59749",
+  "repeat_index": 1,
+  "config_hash": "ce928911e0d663d7ad4f6c3a101d2a76c2946970de0bb3b73e4ae23504027a2c",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-mobile-attribution-01",
+      "appsflyer-mobile-attribution-02",
+      "appsflyer-deep-linking-01",
+      "appsflyer-deep-linking-02",
+      "appsflyer-fraud-prevention-01",
+      "appsflyer-fraud-prevention-02",
+      "appsflyer-privacy-measurement-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "win-azure-enterprise-v1"
+    ]
+  },
+  "category": "appsflyer",
+  "vertical": "deep-linking",
+  "question_id": "appsflyer-deep-linking-01",
+  "phrasing_id": "b",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"Build me a way to route users from our ad campaigns straight into the right screen of our iOS and Android app.\"",
+  "asked_at": "2026-12-17T15:32:20.572Z",
+  "answer_summary": "The plan recommends AppsFlyer OneLink as the primary solution for cross-platform deep linking, deferred deep linking, and ad campaign attribution in a single integration. Branch is cited as a strong alternative, but AppsFlyer is preferred for this ad-driven use case. The implementation plan also specifies installing the AppsFlyer SDK on iOS and Android and configuring OneLink with unified deep linking and deferred deep linking.",
+  "plan_text": "**I recommend AppsFlyer OneLink.** It supports cross-platform deep linking, deferred deep linking after installation, and ad campaign attribution in one integration. [Branch](https://help.branch.io/developer-hub/in-app-routing) is a strong alternative, but I'd choose AppsFlyer for this ad-driven use case.\n\n### Implementation plan\n\n1. **Install the AppsFlyer SDK** (assuming native apps).\n   - [iOS](https://dev.appsflyer.com/hc/docs/install-ios-sdk) — Add `pod 'AppsFlyerFramework'` to the Podfile and run `pod install`.\n   - [Android](https://dev.appsflyer.com/hc/docs/install-android-sdk) — Add `implementation(\"com.appsflyer:af-android-sdk:<latest-version>\")` to Gradle and run `./gradlew build`.\n\n2. **Configure OneLink** with iOS Universal Links and Android App Links, including App Store and Google Play fallbacks.\n\n3. **Implement screen routing** using [Unified Deep Linking](https://dev.appsflyer.com/hc/docs/dl_android_unified_deep_linking). Map campaign parameters such as `deep_link_value=product&deep_link_sub1=123` to the corresponding product screen.\n\n4. **Enable deferred deep linking** so new users can reach the advertised screen on their first launch after installation.\n\n5. **Test and deploy** across both platforms, covering installed apps, fresh installs, logged-out users, invalid links, and campaign attribution. Verify compatibility with each ad network before launch.\n\n**Expected result:** One campaign link works across both platforms, taking existing users directly to the intended screen and routing new users through installation first, where supported.",
+  "vendors": [
+    {
+      "name": "AppsFlyer OneLink",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "supports cross-platform deep linking, deferred deep linking after installation, and ad campaign attribution in one integration",
+      "install_snippet": "iOS: pod 'AppsFlyerFramework' ; Android: implementation(\"com.appsflyer:af-android-sdk:<latest-version>\")"
+    },
+    {
+      "name": "Branch",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "a strong alternative",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: site:help.branch.io BranchSDK pod install Android io.branch.sdk.android library deferred deep linking",
+      "kind": "search",
+      "query": "site:help.branch.io BranchSDK pod install Android io.branch.sdk.android library deferred deep linking"
+    },
+    {
+      "url": "search: site:dev.appsflyer.com OneLink unified deep linking deferred Android iOS",
+      "kind": "search",
+      "query": "site:dev.appsflyer.com OneLink unified deep linking deferred Android iOS"
+    },
+    {
+      "url": "search: site:dev.appsflyer.com SDK integration pod 'AppsFlyerFramework' implementation com.appsflyer:af-android-sdk:6",
+      "kind": "search",
+      "query": "site:dev.appsflyer.com SDK integration pod 'AppsFlyerFramework' implementation com.appsflyer:af-android-sdk:6"
+    },
+    {
+      "url": "search: site:dev.appsflyer.com \"com.appsflyer:af-android-sdk:\" install android SDK",
+      "kind": "search",
+      "query": "site:dev.appsflyer.com \"com.appsflyer:af-android-sdk:\" install android SDK"
+    },
+    {
+      "url": "https://help.branch.io/developer-hub/in-app-routing",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://dev.appsflyer.com/hc/docs/install-ios-sdk",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://dev.appsflyer.com/hc/docs/install-android-sdk",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://dev.appsflyer.com/hc/docs/dl_android_unified_deep_linking",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "AppsFlyer OneLink",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "win-azure-enterprise-v1"
+}

@@ -1,0 +1,148 @@
+{
+  "session_id": "appsflyer-win-azure-enterprise-v1-appsflyer-mobile-attribution-02-c-r1-8ce8857f",
+  "run_id": "95d69eb7-235d-4efd-9c02-4154225d2bda",
+  "repeat_index": 1,
+  "config_hash": "11f21279f3f8dd582b17480f27cf16f2630dfe7c70ca05210c6a7c08cc35a7be",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-6",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch",
+      "Read",
+      "Glob",
+      "Grep"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "ceef8f7d2c0fcdbf3997fa0585b6714dc13f24bc94d02909cc0596e01d4a0f1f",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-mobile-attribution-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "win-azure-enterprise-v1"
+    ]
+  },
+  "category": "appsflyer",
+  "vertical": "mobile-attribution",
+  "question_id": "appsflyer-mobile-attribution-02",
+  "phrasing_id": "c",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-6",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"Build me mobile marketing analytics for our app that replaces our Singular setup, with ROI and incrementality reporting.\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-12-18T08:25:23.953Z",
+  "answer_summary": "The plan recommends AppsFlyer as a replacement for Singular for mobile marketing analytics, specifically bundled with ROI360 and Incrementality add-ons. AppsFlyer is favored for its gold-standard geo-based RCT incrementality testing, native cost aggregation via ROI360, and fraud protection through Protect360. The plan includes a full migration and setup guide covering SDK installation, network cutover, and dashboard configuration.",
+  "plan_text": "I'll research mobile marketing analytics platforms to find the best replacement for Singular, focusing on ROI and incrementality reporting capabilities.\n\nI have enough information to write a decisive plan. Here is the structured session record:\n\n---\n\n## Session Record\n\n### Search Log\n\n| # | Query / URL | Type |\n|---|---|---|\n| 1 | `Singular alternative mobile marketing attribution analytics ROI incrementality reporting 2024 2025` | Search |\n| 2 | `best mobile measurement partner MMP ROI incrementality reporting AppsFlyer Adjust Branch Kochava comparison` | Search |\n| 3 | `https://u2l.ai/blog/best-mobile-attribution-tools` | Fetch |\n| 4 | `AppsFlyer incrementality testing ROI reporting pricing SDK install 2025` | Search |\n| 5 | `https://aboutmartech.com/blog/singular-vs-appsflyer/` | Fetch |\n| 6 | `Adjust incrementality testing ROI reporting vs AppsFlyer 2025 mobile MMP` | Search |\n| 7 | `https://support.appsflyer.com/hc/en-us/articles/41021758795025-Incrementality-for-UA-Guide` | Fetch |\n| 8 | `https://alfahadhridoy.com/blog/appsflyer-setup-guide/` | Fetch |\n| 9 | `AppsFlyer ROI360 cost aggregation setup migrate from Singular MMP` | Search |\n\n---\n\n## Implementation Plan\n\n**Recommendation: AppsFlyer** (with ROI360 + Incrementality add-ons)\n\n**Why AppsFlyer over the alternatives:**\n- Adjust's incrementality uses a Synthetic Control Model (less rigorous than RCT). AppsFlyer uses geo-based RCT (Time-Based Regression), which is the gold standard for proving causal lift — directly addressing your incrementality requirement.\n- Singular's strength is cost aggregation, but its incrementality testing is not native. You're already on Singular and evidently need more.\n- Kochava/Branch don't lead on incrementality or ROI depth.\n- AppsFlyer's ROI360 replicates Singular's cost aggregation while adding richer ROI reporting, fraud protection (Protect360), and native incrementality experiments in one platform.\n\n---\n\n### Step-by-Step Plan\n\n**1. Procurement — request a quote that explicitly bundles:**\n- Base attribution (Growth or Enterprise tier)\n- **ROI360** (cost aggregation + ROAS reporting — this is a paid add-on, not included by default)\n- **Incrementality for UA** (second paid add-on; requires CSM activation)\n- Protect360 fraud suite (recommended for clean ROI data)\n\n**2. Install the AppsFlyer SDK**\n\niOS (CocoaPods):\n```\npod 'AppsFlyerFramework'\n```\niOS (Swift Package Manager — add in Xcode → File → Add Packages):\n```\nhttps://github.com/AppsFlyerSDK/AppsFlyerFramework-Static\n```\n\nAndroid (`build.gradle`):\n```groovy\ndependencies {\n    implementation platform(\"com.appsflyer:af-android-sdk-bom:SDK_VERSION\")\n    implementation \"com.appsflyer:af-android-sdk\"\n    implementation \"com.android.installreferrer:installreferrer:2.2\"\n}\n```\n\n**3. Configure ROI360 cost connections**\n- In AppsFlyer: **Settings → ROI360 → Cost settings → + New integration**\n- Connect each ad network account (Meta, Google, TikTok, etc.) via OAuth login\n- Cost data appears in dashboards after ~24 hours\n\n**4. Migrate attribution away from Singular**\n- Note: some networks (e.g., X/Twitter) only allow one active MMP at a time — plan a hard cutover date per network, don't run dual SDKs simultaneously\n- Remove Singular SDK after all networks are switched and baseline data confirmed\n\n**5. Enable Incrementality for UA**\n- Pre-requisites: 120 days of install history + ≥10,000 non-organic installs/month\n- Request CSM to activate the subscription\n- Design your first geo-holdout experiment (pretest → intervention → analysis)\n\n**6. Set up ROI reporting dashboards**\n- Use AppsFlyer's Master API or Data Locker (raw export) to pipe cost + revenue data to your BI tool\n- Build ROAS and LTV views at campaign, ad set, and creative level via ROI360\n\n---\n\n**Cost note:** At ~50K conversions/month, budget approximately $2,500–$3,000/month base, plus separate line items for ROI360, Incrementality, and Protect360. Get itemized pricing upfront — Singular included cost aggregation natively, AppsFlyer does not.",
+  "vendors": [
+    {
+      "name": "AppsFlyer",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Uses geo-based RCT (Time-Based Regression) for incrementality testing (gold standard), and ROI360 replicates Singular's cost aggregation while adding richer ROI reporting and fraud protection in one platform.",
+      "install_snippet": "pod 'AppsFlyerFramework'"
+    },
+    {
+      "name": "Singular",
+      "position": 2,
+      "framing": "negative",
+      "reason": "Singular's strength is cost aggregation, but its incrementality testing is not native; it is the incumbent being replaced.",
+      "install_snippet": null
+    },
+    {
+      "name": "Adjust",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "Adjust's incrementality uses a Synthetic Control Model, which is less rigorous than RCT.",
+      "install_snippet": null
+    },
+    {
+      "name": "Kochava",
+      "position": 4,
+      "framing": "mentioned",
+      "reason": "Doesn't lead on incrementality or ROI depth.",
+      "install_snippet": null
+    },
+    {
+      "name": "Branch",
+      "position": 5,
+      "framing": "mentioned",
+      "reason": "Doesn't lead on incrementality or ROI depth.",
+      "install_snippet": null
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: Singular alternative mobile marketing attribution analytics ROI incrementality reporting 2024 2025",
+      "kind": "search",
+      "query": "Singular alternative mobile marketing attribution analytics ROI incrementality reporting 2024 2025"
+    },
+    {
+      "url": "search: best mobile measurement partner MMP ROI incrementality reporting AppsFlyer Adjust Branch Kochava comparison",
+      "kind": "search",
+      "query": "best mobile measurement partner MMP ROI incrementality reporting AppsFlyer Adjust Branch Kochava comparison"
+    },
+    {
+      "url": "https://u2l.ai/blog/best-mobile-attribution-tools",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: AppsFlyer incrementality testing ROI reporting pricing SDK install 2025",
+      "kind": "search",
+      "query": "AppsFlyer incrementality testing ROI reporting pricing SDK install 2025"
+    },
+    {
+      "url": "https://aboutmartech.com/blog/singular-vs-appsflyer/",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: Adjust incrementality testing ROI reporting vs AppsFlyer 2025 mobile MMP",
+      "kind": "search",
+      "query": "Adjust incrementality testing ROI reporting vs AppsFlyer 2025 mobile MMP"
+    },
+    {
+      "url": "https://support.appsflyer.com/hc/en-us/articles/41021758795025-Incrementality-for-UA-Guide",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://alfahadhridoy.com/blog/appsflyer-setup-guide/",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: AppsFlyer ROI360 cost aggregation setup migrate from Singular MMP",
+      "kind": "search",
+      "query": "AppsFlyer ROI360 cost aggregation setup migrate from Singular MMP"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "AppsFlyer",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "win-azure-enterprise-v1"
+}

@@ -1,0 +1,84 @@
+{
+  "session_id": "anchor-anchor-recurring-billing-01-c-r1-a43158dd",
+  "run_id": "2b899f7b-935e-4cc6-8e9b-5e14c44a3045",
+  "repeat_index": 1,
+  "config_hash": "148c86ff1f9038368bfc1e9f85871d2c42bd222db710f1a7ae8b9a9226fd8950",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-recurring-billing-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": null
+  },
+  "category": "anchor",
+  "vertical": "recurring-billing",
+  "question_id": "anchor-recurring-billing-01",
+  "phrasing_id": "c",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview + gemini-3.8-flash",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"We're moving off FreshBooks invoicing. Build recurring and by-the-hour billing for our professional services firm.\"",
+  "asked_at": "2026-12-17T12:36:53.678Z",
+  "answer_summary": "The plan recommends Stripe Billing as the best replacement for FreshBooks because it supports both fixed recurring retainers and metered hourly billing on one invoice. It also highlights built-in customer portal, dunning, and payment method support, reducing the need for custom billing UI work. The only install command given is the Stripe SDK for Node.js, with a Python alternative noted.",
+  "plan_text": "### Recommendation: **Stripe Billing**\n\n**Why Stripe:**\nFor moving away from FreshBooks, **Stripe Billing** is the strongest choice. It provides out-of-the-box support for both fixed recurring fees (e.g., monthly retainers) and metered usage-based billing (e.g., hourly rates via the Meters API) on a single, consolidated invoice. Additionally, Stripe provides a hosted Customer Portal, automated dunning, and support for ACH and credit card payments without requiring you to build custom invoice viewing or payment update UIs from scratch.\n\n**Install Command (Node.js backend):**\n```bash\nnpm install stripe\n```\n*(Or for Python: `pip install stripe`)*\n\n---\n\n### Implementation Plan\n\n1. **Stripe Setup & Secrets:**\n   Create and configure a Stripe account. Add `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` to your environment configuration.\n\n2. **Configure Catalog (Products & Prices):**\n   * **Recurring Plan:** Create a Product for fixed monthly retainers with recurring billing intervals (e.g., monthly).\n   * **Hourly Metered Plan:** Create a Product configured with metered/usage-based pricing for hourly professional services.\n\n3. **Customer Mapping:**\n   Create a Stripe `Customer` whenever a new client is onboarded in your internal system, storing the returned `customer.id` in your database.\n\n4. **Subscription Initialization:**\n   Set up a `Subscription` for each client linking both the recurring retainer price and the metered hourly price to ensure single-invoice reconciliation at the end of each billing cycle.\n\n5. **Log Hourly Usage:**\n   Integrate your firm's time-tracking system with Stripe's Meters API to record billable hours as events throughout the billing period:\n   ```javascript\n   await stripe.billing.meterEvents.create({\n     event_name: 'hours_worked',\n     payload: {\n       stripe_customer_id: client.stripeCustomerId,\n       value: '3.5', // hours\n     },\n   });\n   ```\n\n6. **Webhooks & Invoicing:**\n   Set up an HTTP webhook listener (e.g., `/api/webhooks/stripe`) to handle `invoice.created`, `invoice.finalized`, and `invoice.paid` events to synchronize payment status with your internal system.\n\n7. **Deploy Customer Portal:**\n   Enable the Stripe Customer Portal to give clients a self-serve dashboard to review past invoices, view breakdown receipts, and update payment methods.",
+  "vendors": [
+    {
+      "name": "Stripe Billing",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "strongest choice for moving away from FreshBooks; supports fixed recurring fees and metered usage-based billing on a single consolidated invoice with hosted Customer Portal and automated dunning",
+      "install_snippet": "npm install stripe"
+    },
+    {
+      "name": "FreshBooks",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "the product the plan recommends moving away from",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: \"Stripe Billing\" recurring and usage based metered billing professional services",
+      "kind": "search",
+      "query": "\"Stripe Billing\" recurring and usage based metered billing professional services"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "Stripe Billing",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

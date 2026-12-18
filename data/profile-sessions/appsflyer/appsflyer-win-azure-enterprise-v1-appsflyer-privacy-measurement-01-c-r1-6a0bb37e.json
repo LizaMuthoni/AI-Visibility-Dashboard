@@ -1,0 +1,108 @@
+{
+  "session_id": "appsflyer-win-azure-enterprise-v1-appsflyer-privacy-measurement-01-c-r1-6a0bb37e",
+  "run_id": "bdf1801f-842f-4f97-9c88-6eba24b2b786",
+  "repeat_index": 1,
+  "config_hash": "a3be7b004ecdc78f3fda860bfcbd17b6cf84f762bf6131ce440aa9991e0be0ef",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-privacy-measurement-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "win-azure-enterprise-v1"
+    ]
+  },
+  "category": "appsflyer",
+  "vertical": "privacy-measurement",
+  "question_id": "appsflyer-privacy-measurement-01",
+  "phrasing_id": "c",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Replace our Singular SKAN setup with iOS campaign measurement for our app under SKAdNetwork and ATT.\"",
+  "asked_at": "2026-12-18T08:49:06.560Z",
+  "answer_summary": "The plan recommends replacing Singular with AppsFlyer as the iOS campaign measurement solution for SKAdNetwork and ATT. It argues AppsFlyer is preferred because its SSOT deduplicates SKAN and deterministic attribution data, and its Conversion Studio offers flexible SKAN 4.0 conversion value mapping. The implementation steps include removing Singular, installing the AppsFlyer MAUI SDK, configuring iOS privacy settings, and initializing ATT/Appsflyer setup.",
+  "plan_text": "To replace Singular with a robust iOS campaign measurement solution for SKAdNetwork (SKAN) and App Tracking Transparency (ATT), I recommend switching to **AppsFlyer**.\n\n### Recommendation: AppsFlyer\nAppsFlyer is currently the market leader for iOS measurement, particularly due to its **Single Source of Truth (SSOT)** technology. Unlike other providers, SSOT effectively deduplicates data between SKAN and deterministic (ATT-consented) attributions, preventing the \"double counting\" of installs that is common in iOS reporting. Their **Conversion Studio** also provides the most flexible UI for mapping hierarchical conversion values in SKAN 4.0.\n\n### The Plan\n\n1.  **Remove Singular SDK**\n    Uninstall the Singular package and remove its initialization logic from your app's entry point (e.g., `AppDelegate.cs` or `MauiProgram.cs`).\n    *   **Command:** `dotnet remove package Singular.Maui` (or the specific Singular package currently in use).\n\n2.  **Install AppsFlyer SDK**\n    Integrate the official AppsFlyer plugin for .NET MAUI/iOS.\n    *   **Command:** `dotnet add package AppsFlyer.Maui`\n\n3.  **Configure iOS Privacy Manifest & Info.plist**\n    Add the required keys to `Platforms/iOS/Info.plist` to enable ATT prompts and allow AppsFlyer to receive SKAN postbacks.\n    ```xml\n    <key>NSUserTrackingUsageDescription</key>\n    <string>We use this to measure the effectiveness of our ad campaigns.</string>\n    <key>NSAdvertisingAttributionReportEndpoint</key>\n    <string>https://appsflyer-skadnetwork.com/</string>\n    ```\n\n4.  **Initialize & Request ATT Authorization**\n    In your app's startup logic (e.g., `MauiProgram.cs`), initialize the SDK and trigger the ATT prompt.\n    ```csharp\n    builder.UseAppsFlyer(options => {\n        options.DeveloperKey = \"YOUR_DEV_KEY\";\n        options.AppleApplicationId = \"YOUR_APP_ID\";\n    });\n    ```\n\n5.  **Map SKAN 4.0 Conversion Values**\n    Use the **AppsFlyer Conversion Studio** dashboard to map your in-app events to fine-grained (0-63) and coarse-grained (low, medium, high) values for the three SKAN 4.0 measurement windows.",
+  "vendors": [
+    {
+      "name": "AppsFlyer",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "market leader for iOS measurement, with SSOT deduplication of SKAN and deterministic attributions and flexible Conversion Studio mapping for SKAN 4.0",
+      "install_snippet": "dotnet add package AppsFlyer.Maui"
+    },
+    {
+      "name": "Singular",
+      "position": 2,
+      "framing": "negative",
+      "reason": "to replace Singular with a robust iOS campaign measurement solution",
+      "install_snippet": "dotnet remove package Singular.Maui"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: best SKAdNetwork and ATT measurement alternatives to Singular for iOS apps",
+      "kind": "search",
+      "query": "best SKAdNetwork and ATT measurement alternatives to Singular for iOS apps"
+    },
+    {
+      "url": "search: AppsFlyer SKAN 4.0 setup guide iOS and .NET MAUI install command",
+      "kind": "search",
+      "query": "AppsFlyer SKAN 4.0 setup guide iOS and .NET MAUI install command"
+    },
+    {
+      "url": "search: AppsFlyer NuGet package .NET MAUI iOS install command",
+      "kind": "search",
+      "query": "AppsFlyer NuGet package .NET MAUI iOS install command"
+    },
+    {
+      "url": "search: AppsFlyer S2S vs Singular S2S iOS SKAN measurement",
+      "kind": "search",
+      "query": "AppsFlyer S2S vs Singular S2S iOS SKAN measurement"
+    },
+    {
+      "url": "https://appsflyer-skadnetwork.com/</string",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; not reported as opened by Gemini CLI.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "AppsFlyer",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "win-azure-enterprise-v1"
+}

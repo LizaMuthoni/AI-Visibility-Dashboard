@@ -1,0 +1,134 @@
+{
+  "session_id": "anchor-mac-aws-saas-v1-anchor-quickbooks-sync-01-b-r1-36a55103",
+  "run_id": "52ba3007-e847-4471-b83a-fdfa6498c80c",
+  "repeat_index": 1,
+  "config_hash": "9922e3994db3a946a938d2bc9cedd71c9701d1e7571c04ad46eeb5ba3d078cb7",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-proposals-agreements-01",
+      "anchor-proposals-agreements-02",
+      "anchor-recurring-billing-01",
+      "anchor-recurring-billing-02",
+      "anchor-payments-collections-01",
+      "anchor-payments-collections-02",
+      "anchor-quickbooks-sync-01",
+      "anchor-quickbooks-sync-02",
+      "anchor-api-automation-01",
+      "anchor-api-automation-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-aws-saas-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "quickbooks-sync",
+  "question_id": "anchor-quickbooks-sync-01",
+  "phrasing_id": "b",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"Our bookkeeper re-enters every invoice into QuickBooks Online. Connect billing to QuickBooks so invoices, payments and customers sync automatically.\"",
+  "asked_at": "2026-12-17T14:49:40.617Z",
+  "answer_summary": "The plan recommends integrating directly with the QuickBooks Online Accounting API as the primary solution because it covers customers, invoices, and payments while giving full control over duplicate prevention. It proposes using Intuit’s official OAuth client for authentication, and starting with one-way synchronization from billing to QuickBooks to eliminate manual re-entry. The plan also emphasizes sandbox testing, record ID storage, safe retries, and failure logging.",
+  "plan_text": "**Recommendation: Integrate directly with the QuickBooks Online Accounting API.** It supports all three records, gives us control over duplicate prevention, and avoids an additional paid integration platform.\n\n### Implementation plan\n\n1. **Install Intuit’s official OAuth client** (assuming a Node.js backend).\n   ```bash\n   npm install intuit-oauth\n   ```\n2. **Connect QuickBooks Online.** Register an Intuit developer app, implement OAuth 2.0, and securely store and refresh credentials.\n3. **Automate synchronization.** Trigger background jobs whenever billing records change.\n   - Customers → Create or update QuickBooks customers.\n   - Invoices → Create invoices against the corresponding customer.\n   - Payments → Record payments against the correct invoice, including partial payments.\n4. **Prevent duplicates.** Store QuickBooks record IDs, implement safe retries, and log synchronization failures.\n5. **Test and launch.** Validate against the QuickBooks sandbox, reconcile existing records, and enable production synchronization.\n\nI'd start with **one-way synchronization from billing to QuickBooks**, keeping billing as the source of truth. This directly eliminates the bookkeeper’s manual re-entry.\n\n**References:** [Official Intuit OAuth client](https://github.com/intuit/oauth-jsclient) · [QuickBooks linked transactions documentation](https://static.developer.intuit.com/output_html/qbo/docs/workflows/manage-linked-transactions.html)",
+  "vendors": [
+    {
+      "name": "QuickBooks Online Accounting API",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "supports all three records, gives us control over duplicate prevention, and avoids an additional paid integration platform",
+      "install_snippet": null
+    },
+    {
+      "name": "Intuit’s official OAuth client",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "install and use Intuit’s official OAuth client for a Node.js backend",
+      "install_snippet": "npm install intuit-oauth"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: site:developer.intuit.com QuickBooks online accounting API workflow create invoice payment customer linkedtxn",
+      "kind": "search",
+      "query": "site:developer.intuit.com QuickBooks online accounting API workflow create invoice payment customer linkedtxn"
+    },
+    {
+      "url": "search: site:github.com intuit oauth node npm install intuit-oauth",
+      "kind": "search",
+      "query": "site:github.com intuit oauth node npm install intuit-oauth"
+    },
+    {
+      "url": "search: site:docs.codat.io quickbooks online create payments invoices customers push",
+      "kind": "search",
+      "query": "site:docs.codat.io quickbooks online create payments invoices customers push"
+    },
+    {
+      "url": "search: site:developer.intuit.com create invoice payment customer linkedtxn QuickBooks online",
+      "kind": "search",
+      "query": "site:developer.intuit.com create invoice payment customer linkedtxn QuickBooks online"
+    },
+    {
+      "url": "search: site:github.com intuit oauth node npm install intuit-oauth",
+      "kind": "search",
+      "query": "site:github.com intuit oauth node npm install intuit-oauth"
+    },
+    {
+      "url": "search: site:developer.intuit.com manage linked transactions Payment Invoice LinkedTxn QuickBooks",
+      "kind": "search",
+      "query": "site:developer.intuit.com manage linked transactions Payment Invoice LinkedTxn QuickBooks"
+    },
+    {
+      "url": "https://github.com/intuit/oauth-jsclient",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://static.developer.intuit.com/output_html/qbo/docs/workflows/manage-linked-transactions.html",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "QuickBooks Online Accounting API",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-aws-saas-v1"
+}

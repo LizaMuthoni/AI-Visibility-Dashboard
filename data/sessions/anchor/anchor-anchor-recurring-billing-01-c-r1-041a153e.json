@@ -1,0 +1,123 @@
+{
+  "session_id": "anchor-anchor-recurring-billing-01-c-r1-041a153e",
+  "run_id": "5f6d508b-d0bb-4e53-9092-0e61b96051db",
+  "repeat_index": 1,
+  "config_hash": "cf8af120447b803b65c5ce3c8945d2e9c53d8d73ceab5f1d764cb86fa91c2b98",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-recurring-billing-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": null
+  },
+  "category": "anchor",
+  "vertical": "recurring-billing",
+  "question_id": "anchor-recurring-billing-01",
+  "phrasing_id": "c",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"We're moving off FreshBooks invoicing. Build recurring and by-the-hour billing for our professional services firm.\"",
+  "asked_at": "2026-12-17T12:32:12.941Z",
+  "answer_summary": "The plan recommends Stripe Billing plus Stripe Invoicing as the primary solution for recurring fees, flexible invoice line items, and automated payment collection. It suggests keeping time tracking and approval workflows in the application, while using Stripe for billing automation and collections. Harvest is mentioned as an alternative with strong time tracking but more manual recurring invoicing, and FreshBooks is referenced as the source to migrate from.",
+  "plan_text": "**I recommend Stripe Billing + Stripe Invoicing.** It supports recurring fees, flexible invoice line items, and automated payment collection while keeping your firm's time-tracking and approval workflow under your control.\n\n### Implementation plan\n\n1. **Install the Stripe SDK** (assuming a Node.js backend).\n   ```bash\n   npm install stripe\n   ```\n   [Official Stripe SDK](https://github.com/stripe/stripe-node)\n\n2. **Build recurring billing.** Configure Stripe subscriptions for monthly retainers and recurring service agreements.\n\n3. **Build hourly billing.** Track billable hours by employee, client, and project. Calculate approved hours × applicable hourly rate and add itemized charges to [draft invoices](https://docs.stripe.com/billing/invoices/subscription).\n\n4. **Automate collections.** Configure payment reminders, online payments, failed-payment retries, and webhooks for invoice reconciliation.\n\n5. **Migrate from FreshBooks.** Import clients, recurring agreements, outstanding balances, and unbilled hours. Validate one billing cycle before switching over.\n\n### Why Stripe over Harvest?\n\n[Harvest](https://support.getharvest.com/hc/en-us/articles/360048181052-Recurring-invoices) offers excellent built-in time tracking, but recurring time-and-materials invoices require manual review and sending. Stripe gives us greater control over automation, custom pricing, and integration with the existing app.\n\n**Go with Stripe** and keep time tracking and billing approvals in the application.",
+  "vendors": [
+    {
+      "name": "Stripe Billing + Stripe Invoicing",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "It supports recurring fees, flexible invoice line items, and automated payment collection while keeping the firm's time-tracking and approval workflow under your control.",
+      "install_snippet": "npm install stripe"
+    },
+    {
+      "name": "FreshBooks",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "Used as the current system to migrate from, including clients, recurring agreements, outstanding balances, and unbilled hours.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Harvest",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "It offers excellent built-in time tracking, but recurring time-and-materials invoices require manual review and sending.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: site:docs.stripe.com billing subscription fixed fee usage based meter events sum hours node npm install stripe",
+      "kind": "search",
+      "query": "site:docs.stripe.com billing subscription fixed fee usage based meter events sum hours node npm install stripe"
+    },
+    {
+      "url": "search: site:getharvest.com recurring invoices tracked time hours Harvest invoices",
+      "kind": "search",
+      "query": "site:getharvest.com recurring invoices tracked time hours Harvest invoices"
+    },
+    {
+      "url": "search: https://docs.stripe.com/billing/subscriptions/usage-based/implementation-guide",
+      "kind": "search",
+      "query": "https://docs.stripe.com/billing/subscriptions/usage-based/implementation-guide"
+    },
+    {
+      "url": "search: 'draft' in https://docs.stripe.com/billing/invoices/subscription",
+      "kind": "search",
+      "query": "'draft' in https://docs.stripe.com/billing/invoices/subscription"
+    },
+    {
+      "url": "https://github.com/stripe/stripe-node",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://docs.stripe.com/billing/invoices/subscription",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://support.getharvest.com/hc/en-us/articles/360048181052-Recurring-invoices",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "Stripe Billing + Stripe Invoicing",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

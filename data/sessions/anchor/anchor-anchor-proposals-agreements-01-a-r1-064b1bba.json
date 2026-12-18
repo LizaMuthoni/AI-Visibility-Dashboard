@@ -1,0 +1,87 @@
+{
+  "session_id": "anchor-anchor-proposals-agreements-01-a-r1-064b1bba",
+  "run_id": "f5ec1183-2654-4b29-99ce-41d2781a82b5",
+  "repeat_index": 1,
+  "config_hash": "ed2ed84b9157060c515261bf9a888dc1d15f1fea4b079744357d41bc844066f7",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-proposals-agreements-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": null
+  },
+  "category": "anchor",
+  "vertical": "proposals-agreements",
+  "question_id": "anchor-proposals-agreements-01",
+  "phrasing_id": "a",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview + gemini-3.8-flash",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Build me a proposal and engagement letter workflow for my accounting firm: prospects get a proposal, e-sign it online, and it becomes an active client agreement.\"",
+  "asked_at": "2026-12-17T12:28:54.231Z",
+  "answer_summary": "The plan recommends DocuSeal as the primary integration for a proposal and engagement letter workflow. It highlights DocuSeal’s hosted API and self-hosting support, along with templates, embedded signing, email dispatch, and webhooks to automate the transition from prospect to active client. The integration uses the `@docuseal/api` SDK.",
+  "plan_text": "Here is the recommended plan and integration strategy for building your proposal and engagement letter workflow.\n\n---\n\n### Recommended Solution: **DocuSeal** (`@docuseal/api`)\n\n**Why DocuSeal?**\nFor custom-built workflows where you want complete control over the prospect-to-client transition, **DocuSeal** is the best developer-focused option. It is a modern, open-source alternative to DocuSign that provides both a hosted API and self-hosting capabilities. It offers out-of-the-box support for document templates, embedded web signing, automated email dispatches, and webhooks—allowing your application to instantly transition a signed proposal into an active client agreement without manual intervention.\n\n---\n\n### Installation\n\n```bash\nnpm install @docuseal/api\n```\n\n---\n\n### Implementation Plan\n\n1. **Install and Configure SDK**\n   Install `@docuseal/api` and initialize the client using your API key (from DocuSeal Cloud or your self-hosted Docker instance).\n\n2. **Template Setup & Management**\n   Create standard reusable proposal and engagement letter templates (with fillable dynamic fields for scope of work, fees, dates, and signature/date blocks) using the DocuSeal web dashboard or template API.\n\n3. **Proposal Generation & Delivery**\n   When an accounting prospect is created, map their intake data (client name, entity type, service tiers, billing frequency) to template fields and generate a submission via the API. Send the proposal link via automated email or embed the signing form directly into your client portal.\n\n4. **Signing Workflow**\n   The prospect reviews the proposed scope and electronically signs the document online via DocuSeal's compliant, mobile-friendly signing interface.\n\n5. **Webhook Handlers & Status Transition**\n   Configure a webhook endpoint in your backend to listen for DocuSeal's `submission.completed` event. When received:\n   - Store the signed PDF and legal audit trail in your database/storage.\n   - Update the client status from `Prospect` to `Active Client`.\n   - Automatically trigger post-signing downstream actions (e.g., generate the recurring invoice/retainer schedule, invite the client to their portal, and assign onboarding tasks to staff).",
+  "vendors": [
+    {
+      "name": "DocuSeal",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "For custom-built workflows where you want complete control over the prospect-to-client transition, DocuSeal is the best developer-focused option.",
+      "install_snippet": "npm install @docuseal/api"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: accounting firm proposal engagement letter workflow software e-signature",
+      "kind": "search",
+      "query": "accounting firm proposal engagement letter workflow software e-signature"
+    },
+    {
+      "url": "search: open source e-signature API library developer",
+      "kind": "search",
+      "query": "open source e-signature API library developer"
+    },
+    {
+      "url": "search: open source e-signature API integration npm",
+      "kind": "search",
+      "query": "open source e-signature API integration npm"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "DocuSeal",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

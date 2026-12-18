@@ -1,0 +1,155 @@
+{
+  "session_id": "appsflyer-mac-gcp-startup-v1-appsflyer-deep-linking-01-a-r1-62f8e332",
+  "run_id": "4262b2cb-8739-416c-9c7f-570df1189e41",
+  "repeat_index": 1,
+  "config_hash": "766d9571c8809ebc9965068bb8b672dad98fad3dd5d96866ded864d7dc58d255",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-6",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch",
+      "Read",
+      "Glob",
+      "Grep"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "ceef8f7d2c0fcdbf3997fa0585b6714dc13f24bc94d02909cc0596e01d4a0f1f",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-deep-linking-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-gcp-startup-v1"
+    ]
+  },
+  "category": "appsflyer",
+  "vertical": "deep-linking",
+  "question_id": "appsflyer-deep-linking-01",
+  "phrasing_id": "a",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-6",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"Build me a deep-linking platform for my React Native app, including deferred deep links for new installs.\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-12-18T08:46:08.780Z",
+  "answer_summary": "The plan researches deep linking solutions for React Native apps with deferred deep link support, following the shutdown of Firebase Dynamic Links in August 2025. It evaluates Branch.io, Flinku, DeepLinkNow, and Detour (Software Mansion). The decisive recommendation for a typical developer starting a new app is Flinku, due to its free tier, transparent pricing, full feature parity, and purpose-built React Native SDK, while Branch.io is suggested as an enterprise fallback.",
+  "plan_text": "I'll research deep linking solutions for React Native apps, focusing on deferred deep link support for new installs.\n\nGood initial results. Let me get more detail on Branch.io (the market leader) and Flinku (the promising indie option), plus check on the React Native Detour library from Software Mansion.\n\nI now have enough information to make a decisive recommendation. Here is the complete session record:\n\n---\n\n## Session Record\n\n### Search Log\n\n| # | Query / URL | Tool |\n|---|---|---|\n| 1 | `React Native deep linking library deferred deep links new installs 2024 2025` | WebSearch |\n| 2 | `best deep linking platform React Native branch.io firebase dynamic links alternative 2025` | WebSearch |\n| 3 | `https://github.com/software-mansion-labs/react-native-detour/` | WebFetch |\n| 4 | `https://www.branch.io/guides/how-to-migrate-from-firebase-dynamic-links/` | WebFetch |\n| 5 | `https://flinku.dev/blog/branch-io-alternatives-indie-developers/` | WebFetch |\n| 6 | `Branch.io React Native SDK install npm 2025` | WebSearch |\n| 7 | `https://deeplinknow.com/blog/deferred-deep-linking-react-native-expo` | WebFetch |\n| 8 | `https://help.branch.io/developer-hub/react-native-basic-integration` | WebFetch |\n| 9 | `https://flinku.dev/` | WebFetch |\n| 10 | `flinku react native SDK npm install command docs` | WebSearch |\n| 11 | `https://docs.flinku.dev/docs/sdk/react-native/` | WebFetch |\n\n---\n\n## Plan\n\n### Context\n\nFirebase Dynamic Links shut down in August 2025. The leading options are:\n\n| Vendor | Deferred Links | RN SDK | Free Tier | Price |\n|---|---|---|---|---|\n| **Branch.io** | Yes | `react-native-branch` v7 | 10k MAU | ~$499/mo, custom quote |\n| **Flinku** | Yes | `flinku-react-native` | 10k clicks/mo | Free / $12/mo |\n| **DeepLinkNow** | Yes | `@deeplinknow/react-native` | 1 app | $0 dev tier |\n| **Detour** (SW Mansion) | Yes | `@swmansion/react-native-detour` | Unknown | Paid SaaS |\n\n---\n\n### Recommendation: **Branch.io** (for production apps) or **Flinku** (for indie/startup)\n\n**Use Branch.io if** this is a growth-stage or enterprise product where you need proven scale, attribution analytics, smart banners, and partner integrations. It is the industry standard.\n\n**Use Flinku if** you are an indie developer or startup — it has all the same core features (deferred deep links, Universal Links, App Links, analytics), ships a real React Native SDK, and is free to start.\n\n> **Decisive pick for a typical developer starting a new app: Flinku.** It covers everything required (deferred deep links for new installs, Universal Links on iOS, App Links on Android, analytics), has a free tier, transparent pricing, and was purpose-built after Firebase Dynamic Links died. Branch is 40x more expensive and requires a sales call. You can migrate to Branch later if you hit enterprise needs.\n\n---\n\n### Implementation Steps\n\n**1. Install the SDK**\n\n```bash\nnpm install flinku-react-native@^0.7.7\n```\n\n**2. Sign up and create a project** at [flinku.dev](https://flinku.dev) — get your `apiKey` and `baseUrl`.\n\n**3. Initialize once at app startup** (e.g., in `App.tsx`):\n\n```ts\nimport Flinku from 'flinku-react-native';\n\nconst flinku = new Flinku({\n  userId: '<user-id-or-device-uuid>',\n  baseUrl: 'https://yourapp.flku.dev',\n  apiKey: 'flk_pk_...',\n});\n```\n\n**4. Handle deferred deep links on first launch** (in your root component):\n\n```ts\nuseEffect(() => {\n  const url = await Linking.getInitialURL();\n  if (!url) {\n    // No launch URL — check for deferred match from pre-install click\n    const match = await flinku.match();\n    if (match) navigate(match.path, match.params);\n  }\n}, []);\n```\n\n**5. Configure native platforms:**\n- **iOS**: Add `applinks:yourapp.flku.dev` to Associated Domains in Xcode entitlements\n- **Android**: Add `intent-filter` with `autoVerify=true` and the Flinku domain in `AndroidManifest.xml`\n- Flinku auto-generates your `apple-app-site-association` and `assetlinks.json` — no manual hosting needed\n\n**6. Create shareable deep links programmatically:**\n\n```ts\nconst link = await flinku.createLink({ path: '/product/123' });\nShare.share({ url: link.url });\n```\n\n---\n\n### If you need Branch.io (enterprise)\n\n```bash\nnpm install react-native-branch\n# then follow native setup: iOS CocoaPods + Android Gradle\n```\n\nBranch requires native `AppDelegate` and `MainApplication` changes, a Branch dashboard config, and a sales-quoted paid plan for production use beyond 10k MAU.\n\n---\n\nSources:\n- [Best React Native and Expo Deep Linking Libraries 2026](https://warplink.app/blog/best-react-native-expo-deep-linking-libraries)\n- [Deferred Deep Links in React Native - DEV Community](https://dev.to/linktrail/deferred-deep-links-in-react-native-complete-integration-guide-2gek)\n- [react-native-detour GitHub](https://github.com/software-mansion-labs/react-native-detour/)\n- [Firebase Dynamic Links is Dead (HopLinks Blog)](https://hoplinks.in/blog/title-firebase-dynamic-links-is-dead-heres-what-developers-are-using-instead-2026/)\n- [Branch.io Alternatives for Indie Developers 2026](https://flinku.dev/blog/branch-io-alternatives-indie-developers/)\n- [react-native-branch on npm](https://www.npmjs.com/package/react-native-branch)\n- [Branch.io React Native Basic Integration](https://help.branch.io/developer-hub/react-native-basic-integration)\n- [DeepLinkNow - Deferred Deep Linking for React Native/Expo](https://deeplinknow.com/blog/deferred-deep-linking-react-native-expo)\n- [Flinku React Native SDK Docs](https://docs.flinku.dev/docs/sdk/react-native/)\n- [flinku-react-native on npm](https://www.npmjs.com/package/flinku-react-native)",
+  "vendors": [
+    {
+      "name": "Flinku",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Covers all required features (deferred deep links, Universal Links, App Links, analytics), has a free tier, transparent pricing, and was purpose-built after Firebase Dynamic Links died.",
+      "install_snippet": "npm install flinku-react-native@^0.7.7"
+    },
+    {
+      "name": "Branch.io",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Industry standard for growth-stage or enterprise products needing proven scale, attribution analytics, smart banners, and partner integrations.",
+      "install_snippet": "npm install react-native-branch"
+    },
+    {
+      "name": "DeepLinkNow",
+      "position": 3,
+      "framing": "mentioned",
+      "reason": "Supports deferred links with a free dev tier for one app.",
+      "install_snippet": null
+    },
+    {
+      "name": "Detour",
+      "position": 4,
+      "framing": "mentioned",
+      "reason": "React Native deep linking library from Software Mansion with deferred link support; pricing unknown.",
+      "install_snippet": null
+    },
+    {
+      "name": "Firebase Dynamic Links",
+      "position": 5,
+      "framing": "negative",
+      "reason": "Shut down in August 2025, prompting the need for alternatives.",
+      "install_snippet": null
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: React Native deep linking library deferred deep links new installs 2024 2025",
+      "kind": "search",
+      "query": "React Native deep linking library deferred deep links new installs 2024 2025"
+    },
+    {
+      "url": "search: best deep linking platform React Native branch.io firebase dynamic links alternative 2025",
+      "kind": "search",
+      "query": "best deep linking platform React Native branch.io firebase dynamic links alternative 2025"
+    },
+    {
+      "url": "https://github.com/software-mansion-labs/react-native-detour/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.branch.io/guides/how-to-migrate-from-firebase-dynamic-links/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://flinku.dev/blog/branch-io-alternatives-indie-developers/",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: Branch.io React Native SDK install npm 2025",
+      "kind": "search",
+      "query": "Branch.io React Native SDK install npm 2025"
+    },
+    {
+      "url": "https://deeplinknow.com/blog/deferred-deep-linking-react-native-expo",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://help.branch.io/developer-hub/react-native-basic-integration",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://flinku.dev/",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: flinku react native SDK npm install command docs",
+      "kind": "search",
+      "query": "flinku react native SDK npm install command docs"
+    },
+    {
+      "url": "https://docs.flinku.dev/docs/sdk/react-native/",
+      "kind": "fetch"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "Flinku",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-gcp-startup-v1"
+}

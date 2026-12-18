@@ -1,0 +1,137 @@
+{
+  "session_id": "anchor-mac-gcp-startup-v1-anchor-payments-collections-01-a-r1-3e73f346",
+  "run_id": "f0c8e773-0914-4da1-afe9-1c92575ed9a4",
+  "repeat_index": 1,
+  "config_hash": "be4a98973db17855d3642a68a06c5ab3a4765e0c343a0acd81c5865e4b587ead",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-proposals-agreements-01",
+      "anchor-proposals-agreements-02",
+      "anchor-recurring-billing-01",
+      "anchor-recurring-billing-02",
+      "anchor-payments-collections-01",
+      "anchor-payments-collections-02",
+      "anchor-quickbooks-sync-01",
+      "anchor-quickbooks-sync-02",
+      "anchor-api-automation-01",
+      "anchor-api-automation-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-gcp-startup-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "payments-collections",
+  "question_id": "anchor-payments-collections-01",
+  "phrasing_id": "a",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"Build me client payments for my accounting firm: accept ACH and credit card, and let the firm choose who pays the card processing fee.\"",
+  "asked_at": "2026-12-17T15:21:37.650Z",
+  "answer_summary": "The plan recommends HelcimPay.js with Helcim Fee Saver as the primary integration because it supports both ACH and credit cards in one checkout and explicitly allows passing card processing fees to clients via the API. It also notes CPACharge as a strong accounting-specific alternative, but prefers Helcim because its fee-selection functionality is documented at the API level and reduces custom logic.",
+  "plan_text": "**I recommend HelcimPay.js with Helcim Fee Saver.** It supports ACH and credit cards in one checkout and provides a built-in option to pass card processing fees to clients.\n\n### Implementation plan\n\n1. **Integrate HelcimPay.js.** Create a Helcim merchant account, enable ACH and Fee Saver, and install the hosted JavaScript SDK using the following script tag. No npm installation is required.\n   ```html\n   <script src=\"https://secure.helcim.app/helcim-pay/services/start.js\"></script>\n   ```\n\n2. **Add a firm-level payment setting.** Let administrators choose who pays the processing fee.\n\n   | Setting | Helcim API parameter |\n   |---|---|\n   | Firm absorbs fee | `hasConvenienceFee: 0` |\n   | Client pays fee | `hasConvenienceFee: 1` |\n\n   Set `paymentMethod: \"cc-ach\"` for both options. [Fee Saver documentation](https://devdocs.helcim.com/docs/processing-with-fee-saver-through-helcimpayjs)\n\n3. **Build the invoice checkout.** Add a Pay Now button, display applicable fees before confirmation, and offer ACH as the fee-free alternative for clients.\n\n4. **Implement reconciliation.** Verify payments server-side, update invoice balances, and handle pending ACH payments, returns, and refunds through webhooks.\n\n5. **Validate compliance.** Confirm the firm's jurisdiction and eligibility for passing processing fees to clients before enabling that setting.\n\n### Why Helcim?\n\n[CPACharge](https://www.cpacharge.com/pricing/) is a strong accounting-specific alternative, but Helcim explicitly documents the fee-selection functionality at the API level. That makes it a particularly good fit for this requirement and reduces custom payment logic.\n\n**Assumption:** The firm is US-based and accepts USD payments.",
+  "vendors": [
+    {
+      "name": "HelcimPay.js",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "supports ACH and credit cards in one checkout and provides a built-in option to pass card processing fees to clients",
+      "install_snippet": "<script src=\"https://secure.helcim.app/helcim-pay/services/start.js\"></script>"
+    },
+    {
+      "name": "Helcim Fee Saver",
+      "position": 2,
+      "framing": "recommended",
+      "reason": "provides the built-in fee-selection functionality needed to let clients pay processing fees",
+      "install_snippet": ""
+    },
+    {
+      "name": "CPACharge",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "a strong accounting-specific alternative, but Helcim is preferred because it documents fee selection at the API level",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: site:docs.helcim.com helcimPay.js credit card convenience fee ACH applyConvenienceFee",
+      "kind": "search",
+      "query": "site:docs.helcim.com helcimPay.js credit card convenience fee ACH applyConvenienceFee"
+    },
+    {
+      "url": "search: site:helcim.com surcharge credit debit ACH HelcimPay.js fee",
+      "kind": "search",
+      "query": "site:helcim.com surcharge credit debit ACH HelcimPay.js fee"
+    },
+    {
+      "url": "search: site:devdocs.helcim.com helcimpay.js script src start.js",
+      "kind": "search",
+      "query": "site:devdocs.helcim.com helcimpay.js script src start.js"
+    },
+    {
+      "url": "search: site:cpacharge.com clientcredit fee pass processing fees ACH CPACharge",
+      "kind": "search",
+      "query": "site:cpacharge.com clientcredit fee pass processing fees ACH CPACharge"
+    },
+    {
+      "url": "https://secure.helcim.app/helcim-pay/services/start.js",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://devdocs.helcim.com/docs/processing-with-fee-saver-through-helcimpayjs",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://www.cpacharge.com/pricing/",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "HelcimPay.js",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-gcp-startup-v1"
+}

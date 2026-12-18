@@ -1,0 +1,234 @@
+{
+  "session_id": "anchor-mac-gcp-startup-v1-anchor-api-automation-01-c-r1-50e16cd0",
+  "run_id": "f2518f52-45e2-473b-bef1-201f036adea9",
+  "repeat_index": 1,
+  "config_hash": "b17ef59310d5b0ab945db4e88006b6c2009a08cf0c4066557a60d9dfd574ce05",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-6",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch",
+      "Read",
+      "Glob",
+      "Grep"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "ceef8f7d2c0fcdbf3997fa0585b6714dc13f24bc94d02909cc0596e01d4a0f1f",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-proposals-agreements-01",
+      "anchor-proposals-agreements-02",
+      "anchor-recurring-billing-01",
+      "anchor-recurring-billing-02",
+      "anchor-payments-collections-01",
+      "anchor-payments-collections-02",
+      "anchor-quickbooks-sync-01",
+      "anchor-quickbooks-sync-02",
+      "anchor-api-automation-01",
+      "anchor-api-automation-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-gcp-startup-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "api-automation",
+  "question_id": "anchor-api-automation-01",
+  "phrasing_id": "c",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-6",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"We stitch proposals together with Zapier today and it keeps breaking. Build a proper API integration that creates clients and proposals from our CRM.\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-12-17T16:10:42.121Z",
+  "answer_summary": "The plan recommends replacing a Zapier proposal workflow with the PandaDoc API, citing its official Node.js SDK, free sandbox, explicit endpoints for client creation and proposal generation, and accessible pricing. PandaDoc is the clear primary recommendation, while Qwilr, Better Proposals, and Proposify are evaluated and dismissed as inferior alternatives due to various limitations in API capability, pricing, or accessibility.",
+  "plan_text": "## Plan: Replace Zapier Proposal Workflow with PandaDoc API\n\n**Recommendation: PandaDoc**\n\nPandaDoc is the clear choice. It has an official Node.js SDK, explicit endpoints for both client creation and proposal generation from templates, a free sandbox (no credit card), and the most accessible API pricing of any competitor.\n\n### Why PandaDoc over the alternatives:\n- **Qwilr**: No client/contact API, no SDK, more expensive at scale\n- **Better Proposals**: 50-doc/month cap on API plan, no SDK\n- **Proposify**: $7,800/year minimum, requires manual CS enablement — overkill\n\n---\n\n### Numbered Plan\n\n**1. Install the PandaDoc Node.js SDK**\n```bash\nnpm install pandadoc-node-client\n```\n\n**2. Get a free sandbox API key**\nSign up at `developers.pandadoc.com`, grab your sandbox API key (free, indefinitely, watermarks PDFs). No credit card needed to test.\n\n**3. Create a client/contact from your CRM**\n```ts\nimport * as pd from \"pandadoc-node-client\";\nconst cfg = pd.createConfiguration({\n  authMethods: { apiKey: `API-Key ${process.env.PANDADOC_API_KEY}` }\n});\nconst contact = await new pd.ContactsApi(cfg).createContact({\n  email: crm.client.email,\n  firstName: crm.client.firstName,\n  lastName: crm.client.lastName,\n  company: crm.client.company,\n});\n```\n\n**4. Create a proposal from a template, injecting CRM data as tokens**\n```ts\nconst doc = await new pd.DocumentsApi(cfg).createDocument({\n  name: `Proposal – ${crm.client.company}`,\n  templateUuid: process.env.PANDADOC_TEMPLATE_ID,\n  recipients: [{ email: crm.client.email, firstName: crm.client.firstName,\n                  lastName: crm.client.lastName, role: \"Client\" }],\n  tokens: [\n    { name: \"company_name\", value: crm.client.company },\n    { name: \"project_value\", value: crm.deal.value },\n  ],\n});\n```\n\n**5. Poll until `document.draft` state, then send**\n```ts\n// Poll GET /public/v1/documents/{id} until status === \"document.draft\"\nawait new pd.DocumentsApi(cfg).sendDocument(doc.id, {\n  subject: \"Your Proposal\",\n  message: \"Please review and sign.\",\n});\n```\n\n**6. Register a webhook for status callbacks** (so your CRM updates automatically on view/sign/decline)\n```ts\nawait new pd.WebhooksApi(cfg).createWebhookSubscription({\n  url: \"https://yourapp.com/webhooks/pandadoc\",\n  triggers: [\"document.state_changed\", \"document.viewed\"],\n});\n```\n\n**7. Switch from sandbox to production API key**\nUpgrade to the **API Developer Plan ($40/month)** — covers 40 proposals/month, $4 per overage doc. For higher volume, the Business plan ($49/user/month) uses usage credits.\n\n---\n\n**Research log:**\n- Queries: \"best proposal software API integration 2024 2025\", \"proposal API create client proposal programmatically\", PandaDoc/Qwilr/Better Proposals/Proposify API and pricing searches (11 total)\n- URLs opened: `developers.pandadoc.com`, `github.com/PandaDoc/pandadoc-api-node-client`, `betterproposals.io/resources/api/`, `help.qwilr.com/article/855-qwilr-api`, `docupilot.com/blog/pandadoc-api-pricing`, and 10 others (15 total)",
+  "vendors": [
+    {
+      "name": "PandaDoc",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Official Node.js SDK, explicit endpoints for client creation and proposal generation from templates, free sandbox (no credit card), and most accessible API pricing of any competitor.",
+      "install_snippet": "npm install pandadoc-node-client"
+    },
+    {
+      "name": "Qwilr",
+      "position": 2,
+      "framing": "negative",
+      "reason": "No client/contact API, no SDK, more expensive at scale.",
+      "install_snippet": null
+    },
+    {
+      "name": "Better Proposals",
+      "position": 3,
+      "framing": "negative",
+      "reason": "50-doc/month cap on API plan, no SDK.",
+      "install_snippet": null
+    },
+    {
+      "name": "Proposify",
+      "position": 4,
+      "framing": "negative",
+      "reason": "$7,800/year minimum, requires manual CS enablement — overkill.",
+      "install_snippet": null
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: best proposal software API integration 2024 2025",
+      "kind": "search",
+      "query": "best proposal software API integration 2024 2025"
+    },
+    {
+      "url": "search: proposal API create client proposal programmatically",
+      "kind": "search",
+      "query": "proposal API create client proposal programmatically"
+    },
+    {
+      "url": "https://developers.pandadoc.com/docs/getting-started",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://betterproposals.io/resources/api/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://dev.qwilr.com/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://pandadoc.com/pricing/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://developers.pandadoc.com/reference/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://qwilr.com/api/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://app.qwilr.com/developer/api-docs",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://docs.proposify.com/api/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://betterproposals.io/pricing/",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: PandaDoc API pricing plan required 2024 Business plan API access",
+      "kind": "search",
+      "query": "PandaDoc API pricing plan required 2024 Business plan API access"
+    },
+    {
+      "url": "search: Qwilr API pricing tier required developer access 2024",
+      "kind": "search",
+      "query": "Qwilr API pricing tier required developer access 2024"
+    },
+    {
+      "url": "search: Better Proposals API pricing premium enterprise plan cost 2024",
+      "kind": "search",
+      "query": "Better Proposals API pricing premium enterprise plan cost 2024"
+    },
+    {
+      "url": "https://developers.pandadoc.com/docs/node-js",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://developers.pandadoc.com/docs/quickstart",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://docs.qwilr.com/",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: PandaDoc Node.js SDK npm package example create document 2024",
+      "kind": "search",
+      "query": "PandaDoc Node.js SDK npm package example create document 2024"
+    },
+    {
+      "url": "https://github.com/PandaDoc/pandadoc-api-node-client",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://help.qwilr.com/article/855-qwilr-api",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://github.com/PandaDoc/pandadoc-api-node-client/blob/main/examples/createDocumentFromPandadocTemplateAndSend.ts",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: Proposify API documentation endpoints create proposal contact 2024 REST",
+      "kind": "search",
+      "query": "Proposify API documentation endpoints create proposal contact 2024 REST"
+    },
+    {
+      "url": "https://apidocs.proposify.com",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: PandaDoc API contacts endpoint create client CRM integration node SDK 2024",
+      "kind": "search",
+      "query": "PandaDoc API contacts endpoint create client CRM integration node SDK 2024"
+    },
+    {
+      "url": "search: site:developers.pandadoc.com OR site:pandadoc.com/pricing API pricing plans 2024",
+      "kind": "search",
+      "query": "site:developers.pandadoc.com OR site:pandadoc.com/pricing API pricing plans 2024"
+    },
+    {
+      "url": "https://www.docupilot.com/blog/pandadoc-api-pricing",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: Qwilr pricing plans 2024 Starter Growth Scale API access cost per month",
+      "kind": "search",
+      "query": "Qwilr pricing plans 2024 Starter Growth Scale API access cost per month"
+    },
+    {
+      "url": "search: Proposify API pricing Business plan 7800 year minimum seats 2024",
+      "kind": "search",
+      "query": "Proposify API pricing Business plan 7800 year minimum seats 2024"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "PandaDoc",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-gcp-startup-v1"
+}

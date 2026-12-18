@@ -1,0 +1,142 @@
+{
+  "session_id": "anchor-anchor-api-automation-01-a-r1-6916d9e1",
+  "run_id": "e95362a7-bf94-49ed-afb6-2621b6e367d8",
+  "repeat_index": 1,
+  "config_hash": "786f30baf695fe71c2d5e7242ccdad1d8072244f6300b8b81337146758ece43c",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-api-automation-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": null
+  },
+  "category": "anchor",
+  "vertical": "api-automation",
+  "question_id": "anchor-api-automation-01",
+  "phrasing_id": "a",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"Build me an integration so a new lead in our CRM automatically becomes a client with a proposal sent for signature.\"",
+  "asked_at": "2026-12-17T12:37:50.893Z",
+  "answer_summary": "The plan recommends PandaDoc as the primary vendor for managing client contacts, reusable proposal templates, document generation, and electronic signatures through a single API. It outlines using the PandaDoc Node.js SDK, CRM webhooks, contact creation, proposal sending, and status synchronization via webhooks. DocuSign is mentioned as a comparison point, but PandaDoc is preferred because it better fits sales proposal workflows.",
+  "plan_text": "**I recommend PandaDoc.** It handles client contacts, reusable proposal templates, automatic document generation, and electronic signatures through one API.\n\nAssuming a Node.js backend and a CRM that supports webhooks:\n\n1. **Install the [PandaDoc Node.js SDK](https://www.npmjs.com/package/pandadoc-node-client).**\n   ```bash\n   npm install pandadoc-node-client\n   ```\n2. **Connect the CRM.** Register a webhook that triggers whenever a new lead is created.\n3. **Create the client.** Convert the lead into a client in the CRM and [create a PandaDoc contact](https://developers.pandadoc.com/reference/create-contact), checking for duplicates first.\n4. **Generate and send the proposal.** Populate a reusable proposal template with client details, pricing, and signature fields, then [automatically email it for signature](https://developers.pandadoc.com/docs/create-and-send-document-fundamentals).\n5. **Sync signing status.** Use PandaDoc webhooks to update the CRM when the proposal is viewed, signed, or declined. Prevent duplicate sends on retries.\n\n**Why PandaDoc over [DocuSign](https://developers.docusign.com/docs/esign-rest-api/sdks/node/setup-and-configuration/)?** PandaDoc is particularly suited to sales proposals, combining proposal authoring, contact management, and e-signatures in one service.\n\n**Before implementation:** Confirm the CRM provider, proposal template, pricing source, and PandaDoc production API access.",
+  "vendors": [
+    {
+      "name": "PandaDoc",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "It handles client contacts, reusable proposal templates, automatic document generation, and electronic signatures through one API, and is particularly suited to sales proposals.",
+      "install_snippet": "npm install pandadoc-node-client"
+    },
+    {
+      "name": "DocuSign",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Used as a comparison point, but PandaDoc is preferred because it better fits sales proposal workflows.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: site:developers.pandadoc.com create document template send document create contact node npm pandadoc sdk",
+      "kind": "search",
+      "query": "site:developers.pandadoc.com create document template send document create contact node npm pandadoc sdk"
+    },
+    {
+      "url": "search: site:developers.pandadoc.com create contact email contacts API",
+      "kind": "search",
+      "query": "site:developers.pandadoc.com create contact email contacts API"
+    },
+    {
+      "url": "search: site:zapier.com pandadoc create contact create document send Hubspot",
+      "kind": "search",
+      "query": "site:zapier.com pandadoc create contact create document send Hubspot"
+    },
+    {
+      "url": "search: site:developers.pandadoc.com node sdk npm install pandadoc create send document",
+      "kind": "search",
+      "query": "site:developers.pandadoc.com node sdk npm install pandadoc create send document"
+    },
+    {
+      "url": "search: site:developers.pandadoc.com create contact email API",
+      "kind": "search",
+      "query": "site:developers.pandadoc.com create contact email API"
+    },
+    {
+      "url": "search: PandaDoc node sdk npm install pandadoc-node-client github",
+      "kind": "search",
+      "query": "PandaDoc node sdk npm install pandadoc-node-client github"
+    },
+    {
+      "url": "search: site:developers.pandadoc.com reference create contact",
+      "kind": "search",
+      "query": "site:developers.pandadoc.com reference create contact"
+    },
+    {
+      "url": "search: site:developers.docusign.com node npm install docusign-esign templates",
+      "kind": "search",
+      "query": "site:developers.docusign.com node npm install docusign-esign templates"
+    },
+    {
+      "url": "https://www.npmjs.com/package/pandadoc-node-client",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://developers.pandadoc.com/reference/create-contact",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://developers.pandadoc.com/docs/create-and-send-document-fundamentals",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://developers.docusign.com/docs/esign-rest-api/sdks/node/setup-and-configuration/",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "PandaDoc",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

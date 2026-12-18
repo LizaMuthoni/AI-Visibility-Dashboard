@@ -8,22 +8,6 @@ on:
         required: true
         type: string
         default: 'cloudinary'
-      runner:
-        description: 'Which agent(s) to run'
-        required: true
-        type: choice
-        options:
-          - all
-          - deepseek-v4-flash
-          - gpt-5.4-nano
-          - gpt-5.4-mini
-          - gpt-5.6-luna
-          - sonar
-          - gpt-5.6-terra
-          - claude-haiku-4.5
-          - grok-4.3
-          - claude-agent-sdk
-        default: 'all'
       questions:
         description: 'Specific questions to run (comma-separated, or empty for all)'
         required: false
@@ -72,7 +56,6 @@ jobs:
         run: npm run db:init
 
       - name: Run Claude Agent SDK
-        if: ${{ github.event.inputs.runner == 'claude-agent-sdk' }}
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           CATEGORY: ${{ github.event.inputs.category }}
@@ -85,29 +68,6 @@ jobs:
           if [[ -n "$TASK_SET" ]]; then ARGS+=(--task-set "$TASK_SET"); fi
           if [[ -n "$CONTROL_SET" ]]; then ARGS+=(--control-set "$CONTROL_SET"); fi
           npx tsx runner/run.ts "${ARGS[@]}"
-
-      - name: Run OpenRouter agent(s)
-        if: ${{ github.event.inputs.runner != 'claude-agent-sdk' }}
-        env:
-          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
-          CATEGORY: ${{ github.event.inputs.category }}
-          REPEATS: ${{ github.event.inputs.repeats || '1' }}
-          TASK_SET: ${{ github.event.inputs.task_set }}
-          CONTROL_SET: ${{ github.event.inputs.control_set }}
-        run: |
-          if [ "${{ github.event.inputs.runner }}" = "all" ]; then
-            AGENTS="deepseek-v4-flash gpt-5.4-nano gpt-5.4-mini gpt-5.6-luna sonar gpt-5.6-terra claude-haiku-4.5 grok-4.3"
-          else
-            AGENTS="${{ github.event.inputs.runner }}"
-          fi
-          for agent in $AGENTS; do
-            echo "=== agent: $agent ==="
-            ARGS=(--category "$CATEGORY" --agent "$agent" --repeats "$REPEATS" --phrasings "${{ github.event.inputs.phrasings }}" --concurrency 4)
-            if [[ -n "${{ github.event.inputs.questions }}" ]]; then ARGS+=(--questions "${{ github.event.inputs.questions }}"); fi
-            if [[ -n "$TASK_SET" ]]; then ARGS+=(--task-set "$TASK_SET"); fi
-            if [[ -n "$CONTROL_SET" ]]; then ARGS+=(--control-set "$CONTROL_SET"); fi
-            npx tsx runner/run-openai.ts "${ARGS[@]}" || echo "agent $agent failed, continuing"
-          done
 
       - name: Ingest sessions
         run: npm run ingest -- --category "${{ github.event.inputs.category }}"

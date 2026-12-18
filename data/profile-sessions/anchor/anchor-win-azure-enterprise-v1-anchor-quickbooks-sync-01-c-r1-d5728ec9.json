@@ -1,0 +1,92 @@
+{
+  "session_id": "anchor-win-azure-enterprise-v1-anchor-quickbooks-sync-01-c-r1-d5728ec9",
+  "run_id": "4cd43536-9a2c-4d7a-a5c2-78f6dd457501",
+  "repeat_index": 1,
+  "config_hash": "f746623ef3588a22cb5967ca273bcb26f7f5f35c30dfc0742647bf98f9cb602f",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-quickbooks-sync-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "win-azure-enterprise-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "quickbooks-sync",
+  "question_id": "anchor-quickbooks-sync-01",
+  "phrasing_id": "c",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview + gemini-3.8-flash",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Our current QuickBooks sync breaks and creates duplicates. Replace it with one that keeps customers, invoices and payments in step.\"",
+  "asked_at": "2026-12-18T08:18:29.106Z",
+  "answer_summary": "The plan recommends replacing the current QuickBooks integration with the official Intuit .NET SDK stack to address duplicate syncs and update conflicts. It emphasizes native idempotency via Request-Id support, optimistic locking through SyncToken, and first-party typed coverage for core QuickBooks Online entities. The installation includes both the main SDK and the OAuth2 helper package.",
+  "plan_text": "### Recommended Solution: **Intuit Official .NET SDK (`IppDotNetSdkForQuickBooksApiV3`)**\n\nI recommend replacing the current implementation with the official **Intuit QuickBooks .NET SDK** (`IppDotNetSdkForQuickBooksApiV3`) combined with **`Intuit.Ipp.OAuth2DotNetSDK`**.\n\n**Why:**\n* **Native Idempotency Support:** The primary root cause of QuickBooks duplicate entries during sync retries/timeouts is the lack of idempotency keys. The official SDK directly supports passing a unique `Request-Id` (GUID) on `Add` operations, causing QuickBooks to safely return the existing record instead of creating a duplicate if a retry occurs.\n* **Optimistic Locking (`SyncToken`):** It enforces the `SyncToken` pattern for updates, preventing concurrent modifications and mid-air collisions.\n* **First-Party Support:** Full, typed coverage of QuickBooks Online v3 entities (`Customer`, `Invoice`, `Payment`) maintained by Intuit.\n\n---\n\n### Installation Command\n\nRun the following in the project root:\n\n```bash\ndotnet add src/App/App.csproj package IppDotNetSdkForQuickBooksApiV3\ndotnet add src/App/App.csproj package Intuit.Ipp.OAuth2DotNetSDK\n```\n\n---\n\n### Implementation Plan\n\n1. **Install SDK Packages**\n   * Add `IppDotNetSdkForQuickBooksApiV3` and `Intuit.Ipp.OAuth2DotNetSDK` to `src/App/App.csproj`.\n\n2. **Configure OAuth 2.0 & Token Lifecycle**\n   * Configure `OAuth2Client` to manage tokens and automatically refresh expired access tokens before sync runs.\n\n3. **Establish a Persistent ID & Sync Token Mapping Table**\n   * Maintain a local mapping table storing `(EntityType, LocalId, QuickBooksId, SyncToken, LastSyncedAt)` to serve as the single source of truth for previously synced entities.\n\n4. **Implement Pre-Sync Deduplication Lookups**\n   * **Customers:** Before creating, verify against the local mapping table or query QuickBooks by unique `DisplayName`.\n   * **Invoices:** Pre-check mapping or query by unique `DocNumber` (enable \"Custom transaction numbers\" in QuickBooks settings).\n   * **Payments:** Query by `PaymentRefNum` and check linked invoices to prevent duplicate payment allocations.\n\n5. **Enforce Idempotent Creation & Safe Updates**\n   * Append a unique `Request-Id` (e.g., deterministic GUID based on your internal record ID) to all creation API calls to protect against network timeouts and retry duplication.\n   * Attach the latest `SyncToken` on all update requests to ensure customers, invoices, and payments stay strictly in step without overwriting changes.",
+  "vendors": [
+    {
+      "name": "Intuit QuickBooks .NET SDK (`IppDotNetSdkForQuickBooksApiV3`)",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Native idempotency support with Request-Id, SyncToken-based optimistic locking, and first-party typed coverage of QuickBooks Online v3 entities.",
+      "install_snippet": "dotnet add src/App/App.csproj package IppDotNetSdkForQuickBooksApiV3"
+    },
+    {
+      "name": "Intuit.Ipp.OAuth2DotNetSDK",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "Used alongside the main SDK to configure OAuth 2.0 and manage token refresh for sync runs.",
+      "install_snippet": "dotnet add src/App/App.csproj package Intuit.Ipp.OAuth2DotNetSDK"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: .NET C# QuickBooks API sync library customers invoices payments prevent duplicates",
+      "kind": "search",
+      "query": ".NET C# QuickBooks API sync library customers invoices payments prevent duplicates"
+    },
+    {
+      "url": "search: IppDotNetSdkForQuickBooksApiV3 nuget package",
+      "kind": "search",
+      "query": "IppDotNetSdkForQuickBooksApiV3 nuget package"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "Intuit QuickBooks .NET SDK (`IppDotNetSdkForQuickBooksApiV3`)",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "win-azure-enterprise-v1"
+}

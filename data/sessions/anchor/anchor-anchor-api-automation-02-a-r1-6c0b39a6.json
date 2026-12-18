@@ -1,0 +1,136 @@
+{
+  "session_id": "anchor-anchor-api-automation-02-a-r1-6c0b39a6",
+  "run_id": "41aaa5c5-db54-4927-9296-3d7f624de9d5",
+  "repeat_index": 1,
+  "config_hash": "5bf223a114336559b5d9c447bfe67b64fbfaf42b804f150e970e3928b7af3644",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-api-automation-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": null
+  },
+  "category": "anchor",
+  "vertical": "api-automation",
+  "question_id": "anchor-api-automation-02",
+  "phrasing_id": "a",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview + gemini-3.8-flash",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Build me a webhook handler that reacts when a proposal is signed or an invoice is paid: create the project, notify the team on Slack and unlock the client's onboarding.\"",
+  "asked_at": "2026-12-17T13:04:48.439Z",
+  "answer_summary": "The plan recommends using Inngest as the webhook and workflow engine to handle incoming proposal and billing events with durable, multi-step processing. It emphasizes immediate webhook acknowledgement, step-level idempotency and retries, and a unified pipeline for creating projects, notifying Slack, and unlocking onboarding. Several other products are mentioned as integration targets or optional SDKs, but not as the primary recommendation.",
+  "plan_text": "### Webhook Handler Implementation Plan\n\n1. **Install the Webhook & Workflow Engine**\n   - **Recommended Library:** **Inngest**\n   - **Install Command:**\n     ```bash\n     npm install inngest\n     ```\n   - *(Optional auxiliary SDKs for direct API calls: `npm install @slack/web-api stripe`)*\n\n2. **Configure Webhook Ingestion & Signature Verification**\n   - Expose an HTTP route (e.g., `/api/inngest` in Next.js/Express) using Inngest’s handler, or register a hosted webhook endpoint on Inngest to receive events from your proposal provider (e.g., PandaDoc/DocuSign) and billing provider (e.g., Stripe).\n   - Map external webhook events to internal events:\n     - `proposal.signed`\n     - `invoice.paid`\n\n3. **Implement the Multi-Step Durable Workflow Function**\n   Create an Inngest function listening for either event (`\"proposal.signed\"` or `\"invoice.paid\"`) using `step.run` blocks for atomic, fault-tolerant execution:\n   - **Step A (Create Project):** Call your project management tool's API (e.g., Linear, GitHub, Jira, or internal DB) to create the project.\n   - **Step B (Notify Team on Slack):** Post a message with project and client metadata to the designated Slack channel via Incoming Webhook or `@slack/web-api`.\n   - **Step C (Unlock Onboarding):** Update the client record/portal via your internal database or auth provider to set onboarding status to `active`.\n\n4. **Local Development and Testing**\n   - Start the local dev server using `npx inngest-cli@latest dev` to test incoming payloads, inspect event logs, and simulate step failures without needing public tunnel configurations.\n\n---\n\n### Recommendation & Rationale\n\n**Recommendation:** **Inngest** (`npm install inngest`)\n\n**Why:**\nProcessing webhooks that trigger multiple side effects (creating entities, sending chat alerts, toggling permissions) with a plain Express/Fastify endpoint is fragile—external API calls can easily hit the webhook provider's 3–5 second timeout or fail midway, leaving the client in an inconsistent state. \n\nInngest solves this cleanly:\n- **Instant Acknowledgement:** Returns an immediate `200 OK` to the provider to avoid retries and timeouts.\n- **Step-Level Idempotency & Retries:** If the Slack notification or onboarding API fails, Inngest automatically retries *only* that specific step, preventing duplicate projects from being created.\n- **Unified Logic:** Allows you to handle both `proposal.signed` and `invoice.paid` events through a single, observable, stateful pipeline.",
+  "vendors": [
+    {
+      "name": "Inngest",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Processing webhooks that trigger multiple side effects is fragile with a plain endpoint; Inngest provides instant acknowledgement, step-level idempotency and retries, and a unified observable pipeline.",
+      "install_snippet": "npm install inngest"
+    },
+    {
+      "name": "@slack/web-api",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "Optional auxiliary SDK for direct API calls.",
+      "install_snippet": "npm install @slack/web-api stripe"
+    },
+    {
+      "name": "stripe",
+      "position": 3,
+      "framing": "mentioned",
+      "reason": "Optional auxiliary SDK for direct API calls.",
+      "install_snippet": "npm install @slack/web-api stripe"
+    },
+    {
+      "name": "PandaDoc",
+      "position": 4,
+      "framing": "mentioned",
+      "reason": "Example proposal provider for incoming webhook events.",
+      "install_snippet": ""
+    },
+    {
+      "name": "DocuSign",
+      "position": 5,
+      "framing": "mentioned",
+      "reason": "Example proposal provider for incoming webhook events.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Linear",
+      "position": 6,
+      "framing": "mentioned",
+      "reason": "Example project management tool to create the project.",
+      "install_snippet": ""
+    },
+    {
+      "name": "GitHub",
+      "position": 7,
+      "framing": "mentioned",
+      "reason": "Example project management tool to create the project.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Jira",
+      "position": 8,
+      "framing": "mentioned",
+      "reason": "Example project management tool to create the project.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: best webhook handling library node.js",
+      "kind": "search",
+      "query": "best webhook handling library node.js"
+    },
+    {
+      "url": "search: trigger.dev webhooks handling",
+      "kind": "search",
+      "query": "trigger.dev webhooks handling"
+    },
+    {
+      "url": "search: inngest handling webhooks",
+      "kind": "search",
+      "query": "inngest handling webhooks"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "Inngest",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

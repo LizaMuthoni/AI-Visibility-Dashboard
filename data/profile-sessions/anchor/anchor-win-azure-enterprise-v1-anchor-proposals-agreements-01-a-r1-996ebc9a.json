@@ -1,0 +1,127 @@
+{
+  "session_id": "anchor-win-azure-enterprise-v1-anchor-proposals-agreements-01-a-r1-996ebc9a",
+  "run_id": "c4c1fda5-2b75-4330-a5d8-41f837476112",
+  "repeat_index": 1,
+  "config_hash": "6b52b3cff7166b32a1e0caaacd7f044d961d576fe97c17278c8f7de57816947e",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-proposals-agreements-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "win-azure-enterprise-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "proposals-agreements",
+  "question_id": "anchor-proposals-agreements-01",
+  "phrasing_id": "a",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Build me a proposal and engagement letter workflow for my accounting firm: prospects get a proposal, e-sign it online, and it becomes an active client agreement.\"",
+  "asked_at": "2026-12-18T07:58:43.166Z",
+  "answer_summary": "The plan recommends Ignition as the primary integration for a professional accounting firm workflow because it manages the full proposal-to-paid lifecycle, including compliant engagement letters, e-signatures, billing, and accounting sync. It also suggests using RestSharp in a .NET application to communicate with the Ignition API and handle webhooks. DocuSign and PandaDoc are mentioned only as generic alternatives for signatures, while Xero and QuickBooks are part of the accounting sync path.",
+  "plan_text": "For a professional accounting firm workflow, I recommend integrating **Ignition** (formerly Practice Ignition). While generic tools like DocuSign or PandaDoc handle signatures, Ignition is built specifically for accountants to manage the \"Proposal-to-Paid\" lifecycle, including legally compliant engagement letters and automated billing.\n\n### **Recommended Tool: Ignition**\n**Why:** It is the industry standard that \"closes the loop.\" It doesn't just collect a signature; it natively syncs with accounting software (Xero/QuickBooks) to create the client, set up recurring invoices, and collect payment methods automatically upon signature.\n\n**Library to Install:**\nTo integrate with the Ignition API (GraphQL/REST) and handle webhooks in your .NET application, use **RestSharp** for robust API communication.\n\n```bash\ndotnet add package RestSharp\n```\n\n---\n\n### **Implementation Plan**\n\n1.  **Template Configuration**: \n    Set up your \"Service Library\" and \"Engagement Letter\" templates in the Ignition web dashboard. This ensures every proposal automatically includes the correct legal terms and pricing for your firm.\n2.  **API Integration**: \n    Implement a service in `Program.cs` that uses **RestSharp** to call the Ignition `proposals` endpoint. This allows you to programmatically trigger a proposal when a prospect fills out a lead form on your site.\n3.  **Online E-Signature**: \n    Prospects receive a branded web link where they can review the scope, select options (if enabled), and e-sign. Ignition handles the secure signing and audit trail.\n4.  **Automated Onboarding**: \n    Configure the **Ignition-to-Accounting** sync (Xero or QuickBooks). Once the proposal is signed, the \"Active Client Agreement\" is triggered:\n    *   The prospect is converted to a \"Client\" in your accounting system.\n    *   Recurring invoices are automatically scheduled.\n    *   Payment authorization (Direct Debit/Credit Card) is captured.\n5.  **Webhook Fulfillment**: \n    Register a webhook in Ignition to point to your C# app. On the `proposal.accepted` event, your app can automatically trigger downstream tasks like creating a client folder in SharePoint or a \"Tax Return\" job in your practice management tool.",
+  "vendors": [
+    {
+      "name": "Ignition",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Built specifically for accountants to manage the proposal-to-paid lifecycle with legally compliant engagement letters, automated billing, and native accounting sync.",
+      "install_snippet": null
+    },
+    {
+      "name": "RestSharp",
+      "position": 2,
+      "framing": "recommended",
+      "reason": "Suggested library to integrate with the Ignition API and handle webhooks in the .NET application.",
+      "install_snippet": "dotnet add package RestSharp"
+    },
+    {
+      "name": "DocuSign",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "Generic signature tool mentioned as an alternative that handles signatures but not the accounting-specific workflow.",
+      "install_snippet": null
+    },
+    {
+      "name": "PandaDoc",
+      "position": 4,
+      "framing": "alternative",
+      "reason": "Generic signature tool mentioned as an alternative that handles signatures but not the accounting-specific workflow.",
+      "install_snippet": null
+    },
+    {
+      "name": "Xero",
+      "position": 5,
+      "framing": "mentioned",
+      "reason": "Referenced as an accounting system that Ignition can sync with to create clients and schedule invoices.",
+      "install_snippet": null
+    },
+    {
+      "name": "QuickBooks",
+      "position": 6,
+      "framing": "mentioned",
+      "reason": "Referenced as an accounting system that Ignition can sync with to create clients and schedule invoices.",
+      "install_snippet": null
+    },
+    {
+      "name": "SharePoint",
+      "position": 7,
+      "framing": "mentioned",
+      "reason": "Mentioned as a downstream system where the webhook could trigger creation of a client folder.",
+      "install_snippet": null
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: proposal and engagement letter workflow for accounting firm API integration C#",
+      "kind": "search",
+      "query": "proposal and engagement letter workflow for accounting firm API integration C#"
+    },
+    {
+      "url": "search: Ignition vs PandaDoc vs DocuSign for accounting firm proposal workflow API",
+      "kind": "search",
+      "query": "Ignition vs PandaDoc vs DocuSign for accounting firm proposal workflow API"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "Ignition",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "win-azure-enterprise-v1"
+}

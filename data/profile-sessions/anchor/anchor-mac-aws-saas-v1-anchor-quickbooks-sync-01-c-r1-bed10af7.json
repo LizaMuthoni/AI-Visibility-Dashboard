@@ -1,0 +1,106 @@
+{
+  "session_id": "anchor-mac-aws-saas-v1-anchor-quickbooks-sync-01-c-r1-bed10af7",
+  "run_id": "d7bfe7e4-aeb0-4df5-b51d-bc3c07807f42",
+  "repeat_index": 1,
+  "config_hash": "3b975e95f9c3b0470783246584079e5bf7d74ff94cc02ae79084aec19f7fc643",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-proposals-agreements-01",
+      "anchor-proposals-agreements-02",
+      "anchor-recurring-billing-01",
+      "anchor-recurring-billing-02",
+      "anchor-payments-collections-01",
+      "anchor-payments-collections-02",
+      "anchor-quickbooks-sync-01",
+      "anchor-quickbooks-sync-02",
+      "anchor-api-automation-01",
+      "anchor-api-automation-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-aws-saas-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "quickbooks-sync",
+  "question_id": "anchor-quickbooks-sync-01",
+  "phrasing_id": "c",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Our current QuickBooks sync breaks and creates duplicates. Replace it with one that keeps customers, invoices and payments in step.\"",
+  "asked_at": "2026-12-17T15:17:55.736Z",
+  "answer_summary": "The plan recommends switching the QuickBooks Online integration to Nango to address flaky OAuth, rate limits, retries, and duplicate records. Nango is proposed as a managed sync infrastructure layer that handles incremental syncing, checkpoints, webhooks/CDC, and idempotent writes. The only product named is Nango, with the Node SDK used for installation.",
+  "plan_text": "To resolve the reliability and duplication issues in your QuickBooks Online integration, I recommend transitioning to **Nango**.\n\nUnlike standard SDKs, Nango provides managed **Sync Infrastructure**. It handles the most common points of failure in QuickBooks integrations—OAuth token rotation, rate limiting, and retries—while providing a structured framework for incremental synchronization that prevents duplicates.\n\n### Recommended Product\n**Nango** (`@nangohq/node`)\n*   **Why:** It offloads the \"breaking\" parts of the Intuit API (flaky OAuth and 429 errors) and provides a managed sync engine. You write the mapping logic in TypeScript, and Nango handles the state (checkpoints), ensuring you only process new or updated data without creating duplicates.\n\n---\n\n### Implementation Plan\n\n1.  **Install the Nango SDK**\n    Add the Nango client to your Next.js project to handle authentication and communication with the sync engine.\n    ```bash\n    npm install @nangohq/node\n    ```\n\n2.  **Configure QuickBooks Integration**\n    Enable the QuickBooks integration in the Nango dashboard. This replaces your custom OAuth flow and automatically handles the sensitive 60-minute token refresh cycle and refresh-token rotation that often \"breaks\" manual integrations.\n\n3.  **Define Managed Syncs**\n    Implement Nango \"Syncs\" for `Customer`, `Invoice`, and `Payment`. Use Nango's `checkpoint` feature to perform incremental syncs (e.g., `WHERE MetaData.LastUpdatedTime > :last_sync_time`). This ensures you aren't re-processing old records and creating duplicates.\n\n4.  **Implement Idempotency with Proxy**\n    For outgoing data (creating Invoices/Payments), use the Nango Proxy to pass a `requestid` header. QuickBooks uses this ID to ensure that if a network error occurs and you retry the request, a duplicate record is not created.\n\n5.  **Enable Webhooks & CDC**\n    Configure Nango to listen to QuickBooks Webhooks or use the Change Data Capture (CDC) API. This keeps your local database \"in step\" with QuickBooks in near real-time without expensive full-table scans.\n\n6.  **Verify with Reconciliation**\n    Map your internal database IDs to QuickBooks `ExternalId` fields. Use Nango's `listRecords` to periodically verify that the record counts and balances match between your app and the ledger.",
+  "vendors": [
+    {
+      "name": "Nango",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "It offloads the breaking parts of the Intuit API (flaky OAuth and 429 errors) and provides a managed sync engine with checkpoints to prevent duplicates.",
+      "install_snippet": "npm install @nangohq/node"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: best quickbooks online integration library or api for next.js robust sync deduplication customers invoices payments",
+      "kind": "search",
+      "query": "best quickbooks online integration library or api for next.js robust sync deduplication customers invoices payments"
+    },
+    {
+      "url": "search: Nango vs Codat vs Apideck vs Merge.dev for QuickBooks Online sync Next.js deduplication",
+      "kind": "search",
+      "query": "Nango vs Codat vs Apideck vs Merge.dev for QuickBooks Online sync Next.js deduplication"
+    },
+    {
+      "url": "search: Codat Sync for Sales QuickBooks Online features deduplication customers invoices payments",
+      "kind": "search",
+      "query": "Codat Sync for Sales QuickBooks Online features deduplication customers invoices payments"
+    },
+    {
+      "url": "search: Nango QuickBooks sync deduplication best practices",
+      "kind": "search",
+      "query": "Nango QuickBooks sync deduplication best practices"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "Nango",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-aws-saas-v1"
+}

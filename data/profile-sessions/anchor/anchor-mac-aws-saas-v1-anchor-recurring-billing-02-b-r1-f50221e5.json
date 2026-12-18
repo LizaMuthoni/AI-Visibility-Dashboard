@@ -1,0 +1,110 @@
+{
+  "session_id": "anchor-mac-aws-saas-v1-anchor-recurring-billing-02-b-r1-f50221e5",
+  "run_id": "d7bfe7e4-aeb0-4df5-b51d-bc3c07807f42",
+  "repeat_index": 1,
+  "config_hash": "3b975e95f9c3b0470783246584079e5bf7d74ff94cc02ae79084aec19f7fc643",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-proposals-agreements-01",
+      "anchor-proposals-agreements-02",
+      "anchor-recurring-billing-01",
+      "anchor-recurring-billing-02",
+      "anchor-payments-collections-01",
+      "anchor-payments-collections-02",
+      "anchor-quickbooks-sync-01",
+      "anchor-quickbooks-sync-02",
+      "anchor-api-automation-01",
+      "anchor-api-automation-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-aws-saas-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "recurring-billing",
+  "question_id": "anchor-recurring-billing-02",
+  "phrasing_id": "b",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview + gemini-3.8-flash",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Our team tracks time in a separate tool. Connect it so approved hours become client invoices without anyone retyping them.\"",
+  "asked_at": "2026-12-17T15:00:37.410Z",
+  "answer_summary": "The plan recommends using Stripe Billing, integrated through the official Stripe Node.js SDK, to automate invoice creation, tax calculation, delivery, and payment collection from approved time-tracking data. It suggests pulling billable hours from an existing time-tracking API such as Toggl or Harvest, then using Stripe APIs to create draft invoices, add line items, and finalize/send invoices automatically. The key benefit is replacing manual PDF invoicing and email handling with Stripe’s built-in billing workflow and secure payment links.",
+  "plan_text": "1. **Fetch Time Data:** Connect to your team's existing time-tracking API (e.g., Toggl, Harvest) to pull approved, unbilled hours mapped to specific client IDs.\n2. **Install Invoicing Library:** Install the official Stripe Node.js SDK to handle automated invoice creation, tax calculation, and payment processing:\n   ```bash\n   npm install stripe\n   ```\n3. **Map Data & Automate Drafts:** Create a server-side Next.js route or background job that aggregates the billable hours, calculates line items, and creates draft invoices using Stripe's API:\n   - `stripe.invoices.create({ customer: customerId, auto_advance: true })`\n   - `stripe.invoiceItems.create({ customer: customerId, amount: calculatedAmount, description: 'Approved Hours' })`\n4. **Finalize and Send:** Automate invoice finalization to leverage Stripe’s built-in delivery service to email the invoice directly to the client with a secure payment link, removing any manual data entry.\n\n---\n\n### **Recommendation**\nI recommend using **Stripe Billing** (via the `stripe` npm package).\n\n**Why:** Rather than generating static PDF files and manually managing email delivery, Stripe provides a developer-friendly Node.js SDK that automates the entire invoice lifecycle. It creates professional, interactive invoices that calculate taxes, send automated payment reminders, and allow clients to pay directly via credit card or ACH, eliminating manual intervention completely.",
+  "vendors": [
+    {
+      "name": "Stripe Billing",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Stripe provides a developer-friendly Node.js SDK that automates the entire invoice lifecycle, including taxes, reminders, and direct payment.",
+      "install_snippet": "npm install stripe"
+    },
+    {
+      "name": "Toggl",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "existing time-tracking API to pull approved, unbilled hours mapped to specific client IDs",
+      "install_snippet": ""
+    },
+    {
+      "name": "Harvest",
+      "position": 3,
+      "framing": "mentioned",
+      "reason": "existing time-tracking API to pull approved, unbilled hours mapped to specific client IDs",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: best time tracking tools that integrate with invoicing automatically",
+      "kind": "search",
+      "query": "best time tracking tools that integrate with invoicing automatically"
+    },
+    {
+      "url": "search: node API to generate client invoices from time tracking",
+      "kind": "search",
+      "query": "node API to generate client invoices from time tracking"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "Stripe Billing",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-aws-saas-v1"
+}

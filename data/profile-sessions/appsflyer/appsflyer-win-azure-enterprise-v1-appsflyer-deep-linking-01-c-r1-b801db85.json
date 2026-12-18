@@ -1,0 +1,93 @@
+{
+  "session_id": "appsflyer-win-azure-enterprise-v1-appsflyer-deep-linking-01-c-r1-b801db85",
+  "run_id": "c818c792-ac82-4554-9959-3d6b52e8ae17",
+  "repeat_index": 1,
+  "config_hash": "f709623011125ba913c796f34fce104b945543e0ff25ae1baf8cf4ff06b4b326",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-deep-linking-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "win-azure-enterprise-v1"
+    ]
+  },
+  "category": "appsflyer",
+  "vertical": "deep-linking",
+  "question_id": "appsflyer-deep-linking-01",
+  "phrasing_id": "c",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview + gemini-3.8-flash",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Build me deep linking for our mobile app that replaces our Branch links, with deferred deep links for new installs.\"",
+  "asked_at": "2026-12-18T08:39:11.922Z",
+  "answer_summary": "The plan recommends AppsFlyer OneLink as the best enterprise-grade replacement for Firebase Dynamic Links, especially for reliable deferred deep linking at scale and cross-platform attribution handling. It outlines setting up a OneLink template, installing the AppsFlyer SDK, and using install-time callbacks to route users based on deferred link payloads. The plan also includes testing the full install-and-open flow end to end.",
+  "plan_text": "### Recommendation: AppsFlyer (OneLink)\n\n**Why:**\nWith Firebase Dynamic Links shutting down, the only enterprise-grade alternative that matches Branch’s deferred deep linking reliability at scale is **AppsFlyer** via its **OneLink** technology. It provides full coverage for deferred routing, handles edge-case attribution across iOS and Android (including post-ATT and Privacy Manifest nuances), and has deep native/cross-platform SDK support.\n\n---\n\n### Implementation Plan\n\n1. **Dashboard & OneLink Setup**\n   * Create an [AppsFlyer](https://www.appsflyer.com/) account and register the iOS App ID and Android Package Name.\n   * Configure a **OneLink template** with fallback behavior pointing to the App Store and Google Play Store, enabling deferred deep link routing.\n\n2. **Install the SDK**\n   * For the mobile app project (C# / .NET), install the AppsFlyer SDK:\n     ```bash\n     dotnet add package AppsFlyerSDK\n     ```\n\n3. **Initialize the SDK & Handle Deferred Routing**\n   * Initialize the SDK at startup (e.g., inside `Program.cs` or the platform-specific lifecycle hooks).\n   * Implement the `OnAppOpenAttribution` and `OnConversionDataSuccess` callbacks to read the payload of the deferred link on the first launch after a new install.\n\n4. **Navigate Based on Link Payload**\n   * Parse deep link parameters (e.g., `deep_link_value`, referral tokens, product IDs) passed to the callback and navigate the user to the target screen.\n\n5. **Test the Deferred Deep Link Flow**\n   * Generate a test OneLink with a custom parameter payload.\n   * On a test device or simulator with the app uninstalled, open the link, follow the redirect, install a development build, and verify that the app consumes the initial conversion data upon first launch.",
+  "vendors": [
+    {
+      "name": "AppsFlyer (OneLink)",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "the only enterprise-grade alternative that matches Branch’s deferred deep linking reliability at scale",
+      "install_snippet": "dotnet add package AppsFlyerSDK"
+    },
+    {
+      "name": "AppsFlyer",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "Create an AppsFlyer account and register the iOS App ID and Android Package Name.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: deep linking alternative to Branch deferred deep links mobile app",
+      "kind": "search",
+      "query": "deep linking alternative to Branch deferred deep links mobile app"
+    },
+    {
+      "url": "https://www.appsflyer.com/",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; not reported as opened by Gemini CLI.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "AppsFlyer (OneLink)",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "win-azure-enterprise-v1"
+}

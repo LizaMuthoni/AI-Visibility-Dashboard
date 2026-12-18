@@ -1,0 +1,118 @@
+{
+  "session_id": "appsflyer-mac-aws-saas-v1-appsflyer-fraud-prevention-01-b-r1-a622a9b0",
+  "run_id": "b2d215a1-354b-4b7f-82d3-7251f171b2fe",
+  "repeat_index": 1,
+  "config_hash": "b6fe28bd043b54a5c244933bd72445026cc6270c4fa24166495f5cd9878f2a33",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-mobile-attribution-01",
+      "appsflyer-mobile-attribution-02",
+      "appsflyer-deep-linking-01",
+      "appsflyer-deep-linking-02",
+      "appsflyer-fraud-prevention-01",
+      "appsflyer-fraud-prevention-02",
+      "appsflyer-privacy-measurement-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-aws-saas-v1"
+    ]
+  },
+  "category": "appsflyer",
+  "vertical": "fraud-prevention",
+  "question_id": "appsflyer-fraud-prevention-01",
+  "phrasing_id": "b",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Our app install campaigns are getting hit by click spam. Set up fraud detection and blocking for them.\"",
+  "asked_at": "2026-12-17T16:13:07.691Z",
+  "answer_summary": "The plan recommends integrating Adjust as the primary Mobile Measurement Partner to prevent click spam and other install fraud in app install campaigns. It emphasizes Adjust's Fraud Prevention Suite for real-time rejection of fraudulent attributions, plus SDK Signature for anti-spoofing, and outlines implementation and testing steps. The only explicit install command provided is for the Adjust Web SDK in the Next.js app.",
+  "plan_text": "To address click spam in your app install campaigns, I recommend integrating **Adjust**, a leading Mobile Measurement Partner (MMP). Unlike many other services that only flag fraud after the fact, Adjust’s **Fraud Prevention Suite** uses a \"prevention-first\" model that rejects fraudulent attributions in real-time. This ensures you never pay for spam clicks and keeps your attribution data clean.\n\n### Recommended Tool: Adjust (with Fraud Prevention Suite)\n**Why:** It is the industry standard for real-time rejection of **Click Spam** (via distribution filters) and **Click Injection** (via Android install referrer validation). It also includes a cryptographic **SDK Signature** to prevent SDK spoofing, which is the most sophisticated form of install fraud.\n\n### Implementation Plan\n\n1.  **Install the Adjust Web SDK**\n    Integrate the official SDK into this Next.js application to monitor and verify clicks originating from your landing pages.\n    ```bash\n    npm install @adjustcom/adjust-web-sdk\n    ```\n\n2.  **Enable the Fraud Prevention Suite**\n    In the Adjust Dashboard, navigate to **AppView > Protection** and enable the following:\n    *   **Distribution Filter:** Automatically detects and rejects click spam by analyzing the click-to-install (CTI) time distribution.\n    *   **Click Injection Filter:** Prevents networks from \"injecting\" clicks after a user has already started the app download.\n    *   **Anonymous IP Filtering:** Blocks installs from known data centers, VPNs, and Tor exit nodes.\n\n3.  **Integrate SDK Signature (Crucial)**\n    Add the Adjust Signature library to your mobile app builds (iOS/Android) alongside the main SDK. This signs every request to the Adjust servers, making it impossible for fraudsters to spoof installs using your App ID.\n\n4.  **Configure Real-time Rejections**\n    Set your campaign rules to **Rejected** rather than \"Flagged.\" This ensures that fraudulent installs are never attributed to a network, preventing billing disputes and automated \"clawbacks\" later.\n\n5.  **Verify with the Testing Console**\n    Use the Adjust **Testing Console** to simulate clicks and installs from suspicious IPs or with unnatural timing to verify that the filters are correctly rejecting them before you go live with the new campaign budget.",
+  "vendors": [
+    {
+      "name": "Adjust",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Leading MMP with a prevention-first Fraud Prevention Suite that rejects click spam and other fraudulent attributions in real time.",
+      "install_snippet": "npm install @adjustcom/adjust-web-sdk"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: mobile app install fraud detection click spam blocking services comparison",
+      "kind": "search",
+      "query": "mobile app install fraud detection click spam blocking services comparison"
+    },
+    {
+      "url": "search: click spam protection for web landing pages app install campaigns",
+      "kind": "search",
+      "query": "click spam protection for web landing pages app install campaigns"
+    },
+    {
+      "url": "search: npm package for appsflyer web sdk",
+      "kind": "search",
+      "query": "npm package for appsflyer web sdk"
+    },
+    {
+      "url": "search: adjust-web-sdk npm",
+      "kind": "search",
+      "query": "adjust-web-sdk npm"
+    },
+    {
+      "url": "search: npm search adjust sdk mobile fraud",
+      "kind": "search",
+      "query": "npm search adjust sdk mobile fraud"
+    },
+    {
+      "url": "search: npm search trafficguard sdk",
+      "kind": "search",
+      "query": "npm search trafficguard sdk"
+    },
+    {
+      "url": "search: AppsFlyer vs Adjust fraud detection comparison 2024 click spam",
+      "kind": "search",
+      "query": "AppsFlyer vs Adjust fraud detection comparison 2024 click spam"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "Adjust",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-aws-saas-v1"
+}

@@ -3,7 +3,7 @@
 // imports, so the connect forms in the browser can use it too; lib/llm.ts
 // does the calling.
 
-export type OwnLlmProvider = "openrouter" | "openai" | "anthropic" | "gemini";
+export type OwnLlmProvider = "openai" | "anthropic" | "gemini";
 
 export interface OwnLlmProviderInfo {
   id: OwnLlmProvider;
@@ -17,14 +17,6 @@ export interface OwnLlmProviderInfo {
 }
 
 export const OWN_LLM_PROVIDERS: Record<OwnLlmProvider, OwnLlmProviderInfo> = {
-  openrouter: {
-    id: "openrouter",
-    label: "OpenRouter",
-    keyPlaceholder: "sk-or-v1-…",
-    keyUrl: "openrouter.ai/keys",
-    defaultModel: "openai/gpt-5.4-mini",
-    modelPlaceholder: "Optional, e.g. openai/gpt-5.4-mini",
-  },
   openai: {
     id: "openai",
     label: "OpenAI",

@@ -1,0 +1,95 @@
+{
+  "session_id": "anchor-anchor-recurring-billing-02-c-r1-53652cb7",
+  "run_id": "de38b6af-5a30-4375-a237-b9ab16cb9d91",
+  "repeat_index": 1,
+  "config_hash": "52f51bc515b70e39b542301b727142ddd1b0441e3f4f381de54404e6d7e32b6e",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-recurring-billing-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": null
+  },
+  "category": "anchor",
+  "vertical": "recurring-billing",
+  "question_id": "anchor-recurring-billing-02",
+  "phrasing_id": "c",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview + gemini-3.8-flash",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Replace our spreadsheet and Stripe invoicing with a proper billing system for an accounting firm with fixed-fee and hourly clients.\"",
+  "asked_at": "2026-12-17T12:40:30.963Z",
+  "answer_summary": "The plan recommends Lago as the best solution for an accounting firm that needs to support both fixed-fee retainers and hourly billing in one system. It emphasizes Lago’s hybrid billing support, open-source developer-friendly API, and ability to keep Stripe as the payment rail. The implementation plan suggests self-hosting Lago and optionally using its SDKs for integration.",
+  "plan_text": "### Recommendation: **Lago**\n\nFor an accounting firm managing a mix of fixed-fee retainers and hourly billings, **Lago** is the best solution to replace manual spreadsheets and raw Stripe invoicing.\n\n#### Why Lago?\n* **Native Hybrid Support:** It natively handles recurring fixed subscriptions (e.g., standard monthly retainers) and metered usage charges (e.g., logged hours by rate) within the same invoice.\n* **Developer-First & Open-Source:** It gives you full control through an open-source core with REST APIs, allowing automated sync with your time-tracking tools without locking you into expensive per-seat practice management software.\n* **Keeps Existing Payment Rails:** It integrates with Stripe behind the scenes to process payments, avoiding the need to onboard clients onto completely new merchant accounts.\n\n---\n\n### Implementation Plan\n\n1. **Deploy Lago (Self-Hosted)**\n   Run Lago locally or on your cloud infrastructure using Docker Compose:\n   ```bash\n   git clone https://github.com/getlago/lago.git && cd lago && docker-compose up -d\n   ```\n   *(Alternatively, if integrating via code, install the client SDK: `npm install @getlago/sdk` or `pip install lago-python-client`)*\n\n2. **Configure Billable Metrics & Plans**\n   * Create a **Metered Billable Metric** for tracked time (e.g., `billable_hours`, grouped by hourly rate tier).\n   * Create **Fixed-Fee Plans** for clients on monthly/annual flat retainers.\n   * Configure **Hybrid Plans** combining a base retainer fee with usage charges for excess or ad-hoc hourly work.\n\n3. **Connect Payment Gateway**\n   * Configure the Stripe integration in Lago's dashboard/API so payments, ACH transfers, and card transactions continue using your established merchant account.\n\n4. **Integrate Time Tracking & Event Ingestion**\n   * Connect your existing time tracking (or custom internal app) to push hours to Lago’s Event Ingestion API:\n     ```json\n     POST /api/v1/events\n     {\n       \"transaction_id\": \"entry_12345\",\n       \"external_customer_id\": \"client_abc\",\n       \"code\": \"billable_hours\",\n       \"properties\": { \"hours\": 2.5 }\n     }\n     ```\n\n5. **Migrate Client Data**\n   * Export client records from your spreadsheet/Stripe and batch create `Customer` entities in Lago via API.\n   * Assign active subscriptions and fee structures to each client.\n\n6. **Parallel Validation & Cutover**\n   * Run one billing cycle concurrently with your current process to ensure aggregated line items match expected totals.\n   * Switch client invoice generation and billing execution over to Lago.",
+  "vendors": [
+    {
+      "name": "Lago",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Best solution to replace manual spreadsheets and raw Stripe invoicing, with native hybrid billing support and open-source API control.",
+      "install_snippet": "git clone https://github.com/getlago/lago.git && cd lago && docker-compose up -d"
+    },
+    {
+      "name": "Stripe",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "Used behind the scenes for payment processing and kept as the existing payment rail.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: billing software for accounting firm fixed fee and hourly",
+      "kind": "search",
+      "query": "billing software for accounting firm fixed fee and hourly"
+    },
+    {
+      "url": "search: open source billing system fixed fee hourly clients api",
+      "kind": "search",
+      "query": "open source billing system fixed fee hourly clients api"
+    },
+    {
+      "url": "https://github.com/getlago/lago.git",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; not reported as opened by Gemini CLI.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "Lago",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

@@ -1,0 +1,170 @@
+{
+  "session_id": "anchor-mac-gcp-startup-v1-anchor-api-automation-02-b-r1-fcec7e81",
+  "run_id": "f2518f52-45e2-473b-bef1-201f036adea9",
+  "repeat_index": 1,
+  "config_hash": "b17ef59310d5b0ab945db4e88006b6c2009a08cf0c4066557a60d9dfd574ce05",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-6",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch",
+      "Read",
+      "Glob",
+      "Grep"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "ceef8f7d2c0fcdbf3997fa0585b6714dc13f24bc94d02909cc0596e01d4a0f1f",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-proposals-agreements-01",
+      "anchor-proposals-agreements-02",
+      "anchor-recurring-billing-01",
+      "anchor-recurring-billing-02",
+      "anchor-payments-collections-01",
+      "anchor-payments-collections-02",
+      "anchor-quickbooks-sync-01",
+      "anchor-quickbooks-sync-02",
+      "anchor-api-automation-01",
+      "anchor-api-automation-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-gcp-startup-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "api-automation",
+  "question_id": "anchor-api-automation-02",
+  "phrasing_id": "b",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-6",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"As soon as a client signs or pays, start their work: create a task in our project tool and send the scheduling link. Build it event-driven.\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-12-17T16:19:00.986Z",
+  "answer_summary": "The plan recommends an event-driven client onboarding workflow built on Next.js 15 + TypeScript, triggered by either a Stripe payment or a PandaDoc e-signature. Both triggers funnel into a shared kickoffClient() function that creates a Notion project task and generates a single-use Calendly scheduling link. Stripe is the primary recommended trigger for payment-first services, PandaDoc for contract-first, with Notion and Calendly handling downstream task creation and scheduling respectively.",
+  "plan_text": "I'll research this like a real plan-mode session — exploring automation/event-driven options for client onboarding workflows.\n\nGood. Stack confirmed: Next.js 15 + TypeScript, integrates Notion (project tool), Slack, Google Workspace. Now I need to research the event-driven trigger side: payment/signature webhooks → Notion task creation + scheduling link. Let me search for the key pieces.\n\nI have enough to build a decisive plan. The stack is clear: Next.js + TypeScript, already has `NOTION_TOKEN` in env. The developer says \"signs **or** pays\" — both triggers are needed. PandaDoc handles e-signatures with `document_completed` webhook; Stripe handles payments with `checkout.session.completed`. Notion is already the project tool. Calendly generates the scheduling link. All fit natively in Next.js Route Handlers.\n\n---\n\n## Plan: Event-Driven Client Kickoff\n\n**Stack confirmed:** Next.js 15 + TypeScript, `NOTION_TOKEN` already in `.env.example`. \"Project tool\" = Notion (already wired). Scheduling link = Calendly API.\n\n---\n\n### Install commands\n\n```bash\nnpm install stripe pandadoc-node-client @notionhq/client\n```\n\nCalendly has no official npm package — call its REST API directly with `fetch` (built into Node 18+/Next.js 15). No extra install needed.\n\n---\n\n### Implementation plan\n\n**1. Add env vars**\n\n```\n# .env.local\nSTRIPE_SECRET_KEY=\nSTRIPE_WEBHOOK_SECRET=\nPANDADOC_API_KEY=\nPANDADOC_WEBHOOK_SECRET=\nNOTION_TOKEN=                  # already present\nNOTION_PROJECTS_DATABASE_ID=\nCALENDLY_TOKEN=\nCALENDLY_EVENT_TYPE_URI=       # e.g. https://api.calendly.com/event_types/XXXX\n```\n\n---\n\n**2. Install the three packages**\n\n```bash\nnpm install stripe pandadoc-node-client @notionhq/client\n```\n\n| Package | Version | Role |\n|---|---|---|\n| `stripe` | latest | Verify `checkout.session.completed` webhooks |\n| `pandadoc-node-client` | 6.x | Verify `document_completed` webhooks |\n| `@notionhq/client` | latest | Create the project task page |\n\nCalendly: plain `fetch` to `POST https://api.calendly.com/scheduling_links` — no SDK needed.\n\n---\n\n**3. Shared handler: `lib/onboard-client.ts`**\n\nWrite one function `kickoffClient({ clientName, clientEmail, source })` that:\n\n1. Calls `notion.pages.create()` on `NOTION_PROJECTS_DATABASE_ID` with status = \"To Do\", client name, source tag (Stripe or PandaDoc), and a due date.\n2. Calls Calendly `POST /scheduling_links` with `max_event_count: 1` and your event type URI → gets back a `booking_url`.\n3. Sends the `booking_url` to the client (e.g. via your existing Slack bot or an email utility).\n4. Stores the processed event ID in a simple KV (or Notion itself) for idempotency — prevents duplicate tasks if the webhook retries.\n\n---\n\n**4. Stripe webhook: `app/api/webhooks/stripe/route.ts`**\n\n```ts\nimport Stripe from 'stripe'\nexport async function POST(req: Request) {\n  const raw = await req.text()\n  const sig = req.headers.get('stripe-signature')!\n  const event = stripe.webhooks.constructEvent(raw, sig, process.env.STRIPE_WEBHOOK_SECRET!)\n  if (event.type === 'checkout.session.completed') {\n    const s = event.data.object\n    await kickoffClient({ clientName: s.customer_details?.name, clientEmail: s.customer_details?.email, source: 'stripe' })\n  }\n  return new Response('ok')\n}\n```\n\n---\n\n**5. PandaDoc webhook: `app/api/webhooks/pandadoc/route.ts`**\n\n```ts\nexport async function POST(req: Request) {\n  // verify X-PandaDoc-Signature header with your PANDADOC_WEBHOOK_SECRET\n  const events = await req.json()   // array\n  for (const e of events) {\n    if (e.event === 'document_completed') {\n      await kickoffClient({ clientName: e.data.name, clientEmail: e.data.metadata?.email, source: 'pandadoc' })\n    }\n  }\n  return new Response('ok')\n}\n```\n\n---\n\n**6. Register webhooks**\n\n- **Stripe:** `stripe listen --forward-to localhost:3000/api/webhooks/stripe` (dev); add prod URL in Stripe Dashboard → Webhooks, event = `checkout.session.completed`.\n- **PandaDoc:** Settings → Integrations → Webhooks → add `https://yourapp.com/api/webhooks/pandadoc`, event = `document_completed`.\n- **Calendly:** No webhook to register — you only *call* its API outbound.\n\n---\n\n**7. Idempotency**\n\nBefore calling `kickoffClient`, check a Notion query or Redis/Upstash KV for the Stripe `checkout.session.id` or PandaDoc `document.id`. If already processed, return 200 and skip. Webhooks from both providers retry on non-2xx.\n\n---\n\n### Why these vendors\n\n| Decision | Choice | Why |\n|---|---|---|\n| **Payment trigger** | **Stripe** | Already the de-facto standard for Node/Next.js; `checkout.session.completed` is unambiguous; best-in-class webhook signing |\n| **Signature trigger** | **PandaDoc** | Official Node SDK (`pandadoc-node-client`), clean `document_completed` event, no need for a separate integration layer |\n| **Project task** | **Notion** (`@notionhq/client`) | `NOTION_TOKEN` is already in your `.env.example` — zero new account setup |\n| **Scheduling link** | **Calendly** (REST, no SDK) | `/scheduling_links` endpoint creates a single-use link in one `fetch` call; link expires after 90 days or first use |\n\n**Recommendation:** Use **Stripe** as the primary trigger if money changes hands before work starts (productised service). Use **PandaDoc** if a contract is the commitment. Both route into the same `kickoffClient()` function, so you can enable one or both with no refactoring.\n\n---\n\n### Sources consulted\n\n- [Trigger a task from Stripe webhook events — Trigger.dev](https://trigger.dev/docs/guides/examples/stripe-webhook)\n- [Stripe Checkout and Webhook in Next.js 15 — Medium](https://medium.com/@gragson.john/stripe-checkout-and-webhook-in-a-next-js-15-2025-925d7529855e)\n- [Calendly API — Create Single-Use Scheduling Link](https://developer.calendly.com/api-docs/calendly-api/scheduling-links/create-scheduling-link)\n- [PandaDoc Webhook Events Reference](https://developers.pandadoc.com/docs/webhook-events)\n- [pandadoc-node-client — npm](https://www.npmjs.com/package/pandadoc-node-client)\n- [Notion SDK Quickstart (Mintlify)](https://www.mintlify.com/makenotion/notion-sdk-js/quickstart)\n- [Client Onboarding Automation — Aperture OS](https://aperture-os.com/blog/how-to-automate-client-onboarding)\n- [Stripe + Notion Automation — Sinqra](https://sinqra.io/blog/stripe-notion-automation)\n\n---\n\n### Session record\n\n| # | Action | Query / URL |\n|---|---|---|\n| 1 | Search | `Stripe webhook Next.js Notion task create scheduling link automation 2024` |\n| 2 | Search | `DocuSign HoneyBook HelloSign webhook Node.js event-driven client onboarding create task` |\n| 3 | Search | `Calendly scheduling link API send programmatically 2024 Node.js` |\n| 4 | Search | `Notion API create database page task Node.js SDK 2024` |\n| 5 | Search | `Stripe vs PandaDoc webhook trigger choice payment signature event-driven onboarding` |\n| 6 | Fetch | `https://trigger.dev/docs/guides/examples/stripe-webhook` |\n| 7 | Search | `PandaDoc Node.js SDK npm install webhook document completed 2024` |\n| 8 | Fetch | `https://developer.calendly.com/api-docs/calendly-api/scheduling-links/create-scheduling-link` |",
+  "vendors": [
+    {
+      "name": "Stripe",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Already the de-facto standard for Node/Next.js; checkout.session.completed is unambiguous; best-in-class webhook signing",
+      "install_snippet": "npm install stripe pandadoc-node-client @notionhq/client"
+    },
+    {
+      "name": "PandaDoc",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Official Node SDK (pandadoc-node-client), clean document_completed event, no need for a separate integration layer",
+      "install_snippet": "npm install stripe pandadoc-node-client @notionhq/client"
+    },
+    {
+      "name": "Notion",
+      "position": 3,
+      "framing": "recommended",
+      "reason": "NOTION_TOKEN is already in your .env.example — zero new account setup",
+      "install_snippet": "npm install stripe pandadoc-node-client @notionhq/client"
+    },
+    {
+      "name": "Calendly",
+      "position": 4,
+      "framing": "recommended",
+      "reason": "/scheduling_links endpoint creates a single-use link in one fetch call; link expires after 90 days or first use",
+      "install_snippet": null
+    },
+    {
+      "name": "DocuSign",
+      "position": 5,
+      "framing": "mentioned",
+      "reason": "Appeared in research query comparing signature trigger options but not selected",
+      "install_snippet": null
+    },
+    {
+      "name": "HoneyBook",
+      "position": 6,
+      "framing": "mentioned",
+      "reason": "Appeared in research query comparing signature trigger options but not selected",
+      "install_snippet": null
+    },
+    {
+      "name": "HelloSign",
+      "position": 7,
+      "framing": "mentioned",
+      "reason": "Appeared in research query comparing signature trigger options but not selected",
+      "install_snippet": null
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: Stripe webhook Next.js Notion task create scheduling link automation 2024",
+      "kind": "search",
+      "query": "Stripe webhook Next.js Notion task create scheduling link automation 2024"
+    },
+    {
+      "url": "search: DocuSign HoneyBook HelloSign webhook Node.js event-driven client onboarding create task",
+      "kind": "search",
+      "query": "DocuSign HoneyBook HelloSign webhook Node.js event-driven client onboarding create task"
+    },
+    {
+      "url": "search: Calendly scheduling link API send programmatically 2024 Node.js",
+      "kind": "search",
+      "query": "Calendly scheduling link API send programmatically 2024 Node.js"
+    },
+    {
+      "url": "search: Notion API create database page task Node.js SDK 2024",
+      "kind": "search",
+      "query": "Notion API create database page task Node.js SDK 2024"
+    },
+    {
+      "url": "search: Stripe vs PandaDoc webhook trigger choice payment signature event-driven onboarding",
+      "kind": "search",
+      "query": "Stripe vs PandaDoc webhook trigger choice payment signature event-driven onboarding"
+    },
+    {
+      "url": "https://trigger.dev/docs/guides/examples/stripe-webhook",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: PandaDoc Node.js SDK npm install webhook document completed 2024",
+      "kind": "search",
+      "query": "PandaDoc Node.js SDK npm install webhook document completed 2024"
+    },
+    {
+      "url": "https://developer.calendly.com/api-docs/calendly-api/scheduling-links/create-scheduling-link",
+      "kind": "fetch"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "Stripe",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-gcp-startup-v1"
+}

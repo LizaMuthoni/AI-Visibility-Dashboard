@@ -1,0 +1,93 @@
+{
+  "session_id": "appsflyer-mac-aws-saas-v1-appsflyer-deep-linking-02-c-r1-9def2f87",
+  "run_id": "b2d215a1-354b-4b7f-82d3-7251f171b2fe",
+  "repeat_index": 1,
+  "config_hash": "b6fe28bd043b54a5c244933bd72445026cc6270c4fa24166495f5cd9878f2a33",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-mobile-attribution-01",
+      "appsflyer-mobile-attribution-02",
+      "appsflyer-deep-linking-01",
+      "appsflyer-deep-linking-02",
+      "appsflyer-fraud-prevention-01",
+      "appsflyer-fraud-prevention-02",
+      "appsflyer-privacy-measurement-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-aws-saas-v1"
+    ]
+  },
+  "category": "appsflyer",
+  "vertical": "deep-linking",
+  "question_id": "appsflyer-deep-linking-02",
+  "phrasing_id": "c",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Build app re-engagement flows for our mobile app that replace the ones we have on Branch.\"",
+  "asked_at": "2026-12-17T16:07:14.623Z",
+  "answer_summary": "The plan recommends replacing Branch with AppsFlyer for app re-engagement flows across a Next.js web frontend and mobile apps. It says AppsFlyer’s OneLink is the closest functional replacement for Branch Links, and Smart Banners can replace Branch Journeys on the web. The plan also includes a Next.js install command for the AppsFlyer web SDK.",
+  "plan_text": "To replace Branch for app re-engagement flows in your Next.js and mobile ecosystem, I recommend **AppsFlyer**. \n\nAppsFlyer is the industry-leading Mobile Measurement Partner (MMP) and the most direct functional replacement for Branch. Its **OneLink** technology provides exact feature parity with Branch Links, handling the 6,000+ edge cases (like opening apps from within the Instagram or TikTok browsers) that cause re-engagement churn. For your Next.js web frontend, AppsFlyer offers \"Smart Banners,\" which are a drop-in replacement for Branch \"Journeys.\"\n\n### Recommended Product\n**AppsFlyer** (specifically the OneLink and Smart Banners features).\n\n### Installation Command\nFor your Next.js project to handle web-to-app re-engagement:\n```bash\nnpm install appsflyer-web-sdk\n```\n\n---\n\n### Implementation Plan\n\n1. **SDK Integration**: Install the `appsflyer-web-sdk` in your Next.js app to replace the Branch web SDK. This will handle click tracking and attribution for users coming from your mobile website.\n2. **Configure OneLink**: Set up a **OneLink template** in the AppsFlyer dashboard. This replaces your Branch Link settings, allowing you to define a single URL that handles iOS Universal Links, Android App Links, and deferred deep linking (for users who may have uninstalled the app).\n3. **Deploy Smart Banners**: Replace Branch **Journeys** with AppsFlyer **Smart Banners**. You can use the AppsFlyer dashboard to design banners that appear on your mobile site, driving users back into specific in-app pages via your new OneLinks.\n4. **Map Re-engagement Events**: Update your re-engagement logic to use the `onInstallConversionData` (for deferred links) or `onAppOpenAttribution` (for direct links) listeners in your mobile app (iOS/Android) to ensure users land on the correct deep-linked content.\n5. **Set Re-attribution Windows**: Configure \"Re-engagement\" settings in the AppsFlyer dashboard to define how long a user is considered \"re-engaged\" after clicking a link, ensuring your ROI data is accurate.",
+  "vendors": [
+    {
+      "name": "AppsFlyer",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Industry-leading MMP and the most direct functional replacement for Branch, with OneLink for link parity and Smart Banners for web re-engagement.",
+      "install_snippet": "npm install appsflyer-web-sdk"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: Branch.io alternatives for mobile app deep linking and re-engagement 2025",
+      "kind": "search",
+      "query": "Branch.io alternatives for mobile app deep linking and re-engagement 2025"
+    },
+    {
+      "url": "search: AppsFlyer vs Branch for re-engagement flows 2025",
+      "kind": "search",
+      "query": "AppsFlyer vs Branch for re-engagement flows 2025"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "AppsFlyer",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-aws-saas-v1"
+}

@@ -1,0 +1,121 @@
+{
+  "session_id": "appsflyer-win-azure-enterprise-v1-appsflyer-mobile-attribution-01-a-r1-f6d8f2cb",
+  "run_id": "a174716f-5fd3-4998-94a5-209c3775bbc5",
+  "repeat_index": 1,
+  "config_hash": "48952792137cc1a6d4be2adfb94fbb8cbdfaa45f00e585537d0ca19a884dfc04",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-6",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch",
+      "Read",
+      "Glob",
+      "Grep"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "ceef8f7d2c0fcdbf3997fa0585b6714dc13f24bc94d02909cc0596e01d4a0f1f",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-mobile-attribution-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "win-azure-enterprise-v1"
+    ]
+  },
+  "category": "appsflyer",
+  "vertical": "mobile-attribution",
+  "question_id": "appsflyer-mobile-attribution-01",
+  "phrasing_id": "a",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-6",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"Build me an install attribution setup for my React Native app so I can see which ad channels drive installs.\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-12-18T08:16:31.636Z",
+  "answer_summary": "The plan recommends AppsFlyer as the primary install attribution SDK for React Native, citing its broad ad network coverage (10,000+ partners), generous free tier (12,000 conversions/year), high npm adoption, and built-in deep linking via OneLink. It provides a step-by-step integration guide including SDK installation, iOS ATT permission setup, SDK initialization, and conversion data listening.",
+  "plan_text": "I'll research install attribution options for React Native, then write a plan.\n\nThe project directory is a .NET app, but the developer's request is about a React Native app — this is a plan-mode question about what to build/install. Let me research the top options more deeply before writing the plan.\n\nI have enough information to write a decisive plan. Let me write it now.\n\n---\n\n## Install Attribution Plan for React Native\n\n**Recommendation: AppsFlyer** (`react-native-appsflyer`)\n\nAfter researching the three main MMPs (AppsFlyer, Adjust, Branch), AppsFlyer wins for this use case because:\n- **10,000+ ad network partners** — covers Meta, Google, TikTok, Apple Search Ads, etc. with zero manual postback setup\n- **12,000 free attributed conversions** in year one (Adjust's free tier is only 1,500/month)\n- **Most downloaded** React Native attribution SDK (~203k weekly npm downloads)\n- **OneLink** handles deep linking so you won't need a second SDK like Branch\n\n---\n\n### Numbered Plan\n\n**1. Create AppsFlyer account & register your iOS + Android apps**\nGet your Dev Key and Apple App Store ID from the dashboard.\n\n**2. Install the SDK**\n```bash\nnpm install react-native-appsflyer --save\n```\n_(Use `@6` if your RN version is < 0.76)_\n\n**3. iOS: install pods + add ATT permission string**\n```bash\ncd ios && pod install && cd ..\n```\nAdd `NSUserTrackingUsageDescription` to `ios/<App>/Info.plist`.\n\n**4. Install ATT permission helper (iOS only)**\n```bash\nnpm install @sparkfabrik/react-native-idfa-aaid --save && cd ios && pod install && cd ..\n```\n\n**5. Initialize SDK in `App.tsx`**\nRequest ATT first, then:\n```typescript\nimport appsFlyer from 'react-native-appsflyer';\nimport { Platform } from 'react-native';\n\nappsFlyer.initSdk({\n  devKey: 'YOUR_DEV_KEY',\n  appId: Platform.OS === 'ios' ? 'idYOUR_APP_STORE_ID' : undefined,\n  onInstallConversionDataListener: true,\n  timeToWaitForATTUserAuthorization: 10,\n  isDebug: __DEV__,\n});\n```\n\n**6. Add conversion data listener** (this is where you read which channel drove the install)\n```typescript\nappsFlyer.onInstallConversionData((data) => {\n  const { media_source, campaign, adset } = data.data;\n  // \"facebook_ads\", \"googleadwords_int\", \"Apple Search Ads\", \"organic\", etc.\n  console.log(`Install from: ${media_source} / ${campaign}`);\n  // Forward to your backend/analytics store\n});\n```\n\n**7. Connect ad networks in the AppsFlyer dashboard**\nConfiguration → Integrated Partners → enable Meta Ads, Google Ads, TikTok, Apple Search Ads, etc. and paste each platform's credentials. AppsFlyer handles the postbacks automatically.\n\n**8. Verify**\nRun with `isDebug: true`, use the AppsFlyer SDK Integration Tester app to send a test install, confirm it appears in the dashboard within ~1 minute.\n\n---\n\n**Research log:**\n- Searched: `best mobile install attribution SDK React Native 2025`, `AppsFlyer RN SDK install setup 2025 npm`, `Adjust RN SDK setup attribution 2025`, `AppsFlyer vs Adjust pricing free tier 2025`\n- Opened: `dev.appsflyer.com/hc/docs/rn_installation`, `dev.appsflyer.com/hc/docs/react-native-plugin`",
+  "vendors": [
+    {
+      "name": "AppsFlyer",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "10,000+ ad network partners, 12,000 free attributed conversions in year one, most downloaded React Native attribution SDK, and OneLink handles deep linking",
+      "install_snippet": "npm install react-native-appsflyer --save"
+    },
+    {
+      "name": "Adjust",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Free tier is only 1,500/month compared to AppsFlyer's more generous offering",
+      "install_snippet": null
+    },
+    {
+      "name": "Branch",
+      "position": 3,
+      "framing": "mentioned",
+      "reason": "Would require a second SDK for deep linking, which AppsFlyer's OneLink replaces",
+      "install_snippet": null
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: best mobile install attribution SDK React Native 2025 AppsFlyer Adjust Branch",
+      "kind": "search",
+      "query": "best mobile install attribution SDK React Native 2025 AppsFlyer Adjust Branch"
+    },
+    {
+      "url": "search: AppsFlyer React Native SDK install setup 2025 npm",
+      "kind": "search",
+      "query": "AppsFlyer React Native SDK install setup 2025 npm"
+    },
+    {
+      "url": "search: Adjust React Native SDK setup attribution 2025",
+      "kind": "search",
+      "query": "Adjust React Native SDK setup attribution 2025"
+    },
+    {
+      "url": "https://dev.appsflyer.com/hc/docs/rn_installation",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: AppsFlyer vs Adjust pricing free tier installs per month 2025",
+      "kind": "search",
+      "query": "AppsFlyer vs Adjust pricing free tier installs per month 2025"
+    },
+    {
+      "url": "https://dev.appsflyer.com/hc/docs/react-native-plugin",
+      "kind": "fetch"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "AppsFlyer",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "win-azure-enterprise-v1"
+}

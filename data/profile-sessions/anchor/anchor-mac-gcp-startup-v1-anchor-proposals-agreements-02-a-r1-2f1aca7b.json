@@ -1,0 +1,139 @@
+{
+  "session_id": "anchor-mac-gcp-startup-v1-anchor-proposals-agreements-02-a-r1-2f1aca7b",
+  "run_id": "93951ef4-4c0f-4e9d-a388-e31a84dbaaf9",
+  "repeat_index": 1,
+  "config_hash": "c8ab6ea4f85532415d3f93e0e85dc2dbcf9910907be3a615710b6ff322dd4d8a",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-proposals-agreements-01",
+      "anchor-proposals-agreements-02",
+      "anchor-recurring-billing-01",
+      "anchor-recurring-billing-02",
+      "anchor-payments-collections-01",
+      "anchor-payments-collections-02",
+      "anchor-quickbooks-sync-01",
+      "anchor-quickbooks-sync-02",
+      "anchor-api-automation-01",
+      "anchor-api-automation-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-gcp-startup-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "proposals-agreements",
+  "question_id": "anchor-proposals-agreements-02",
+  "phrasing_id": "a",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Build me client agreements for my accounting firm that can be amended when scope or pricing changes, and that track which version each client signed.\"",
+  "asked_at": "2026-12-17T15:14:15.592Z",
+  "answer_summary": "The plan recommends integrating Common Paper via its REST API for an accounting firm because it supports contract-standard workflows, template version pinning, and first-class amendments. It also notes that the integration can be done with a standard HTTP client since there is no standalone SDK. The only install command given is for axios, which is used to call the Common Paper API.",
+  "plan_text": "For your accounting firm, I recommend integrating **Common Paper** using their REST API. \n\nCommon Paper is uniquely suited for professional services because it is built on a \"Contract Standard\" model rather than just being a generic e-signature tool. It natively handles template versioning and provides the legal language needed for amendments.\n\n### **Why Common Paper?**\n1.  **Native Version Pinning:** Every agreement is \"pinned\" to a specific version of your template (e.g., *Standard Engagement v2.1*). Even if you update the template for new clients, your signed records remain locked to the specific version the client agreed to.\n2.  **First-Class Amendments:** It includes a dedicated \"Contract Amendment\" agreement type. When pricing or scope changes, you can programmatically link a signed amendment to the original agreement.\n3.  **Legal Standards:** They provide open-source, industry-standard legal templates (CSA, NDA, etc.) which adds professional credibility to your firm.\n4.  **Developer Friendly:** They provide a clean REST API and a Model Context Protocol (MCP) server for AI-driven automation.\n\n### **Implementation Plan**\n\n1.  **Install the API Client**  \n    Since there is no official standalone SDK, use a standard HTTP client to interact with the Common Paper REST API.\n    ```bash\n    npm install axios\n    ```\n\n2.  **Create your Standard Templates**  \n    In the Common Paper dashboard, create your \"Engagement Letter\" template. Define **Variable Fields** for \"Monthly Fee,\" \"Hourly Rate,\" and \"Scope of Services.\"\n\n3.  **Send for Signature**  \n    Use the `POST /v1/agreements` endpoint to generate and send an agreement. Pass the current `template_version_id` to ensure tracking.\n    ```javascript\n    // Example: Sending an agreement with specific pricing\n    const response = await axios.post('https://api.commonpaper.com/v1/agreements', {\n      template_id: 'eng_123',\n      recipients: [{ email: 'client@example.com', role: 'Signer' }],\n      fields: { pricing: '$500/mo', scope: 'Tax Preparation' }\n    }, { headers: { Authorization: `Bearer ${API_KEY}` } });\n    ```\n\n4.  **Track Signed Versions**  \n    Query the `/v1/agreements` endpoint to see which clients have signed which versions. The API returns the specific `version_number` and `template_id` for every record.\n\n5.  **Execute Amendments**  \n    When a client’s scope changes, use the **Contract Amendment** template. Link it to the original agreement's ID using `metadata` to maintain a single source of truth for that client's legal history.",
+  "vendors": [
+    {
+      "name": "Common Paper",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "uniquely suited for professional services because it is built on a Contract Standard model, natively handles template versioning, and provides dedicated amendment support",
+      "install_snippet": "npm install axios"
+    },
+    {
+      "name": "axios",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "used as the standard HTTP client to interact with the Common Paper REST API since there is no official standalone SDK",
+      "install_snippet": "npm install axios"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: developer friendly contract management API versioning amendments accounting firm",
+      "kind": "search",
+      "query": "developer friendly contract management API versioning amendments accounting firm"
+    },
+    {
+      "url": "search: best API for contract management with version tracking and amendments",
+      "kind": "search",
+      "query": "best API for contract management with version tracking and amendments"
+    },
+    {
+      "url": "search: Docuseal template versioning API amendment",
+      "kind": "search",
+      "query": "Docuseal template versioning API amendment"
+    },
+    {
+      "url": "search: PandaDoc API versioning amendments client agreements",
+      "kind": "search",
+      "query": "PandaDoc API versioning amendments client agreements"
+    },
+    {
+      "url": "search: Common Paper API versioning amendments client agreements",
+      "kind": "search",
+      "query": "Common Paper API versioning amendments client agreements"
+    },
+    {
+      "url": "search: Common Paper Node.js SDK npm",
+      "kind": "search",
+      "query": "Common Paper Node.js SDK npm"
+    },
+    {
+      "url": "search: DocuSeal Node.js SDK npm package",
+      "kind": "search",
+      "query": "DocuSeal Node.js SDK npm package"
+    },
+    {
+      "url": "search: npm search @commonpaper/sdk",
+      "kind": "search",
+      "query": "npm search @commonpaper/sdk"
+    },
+    {
+      "url": "https://api.commonpaper.com/v1/agreements",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; not reported as opened by Gemini CLI.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "Common Paper",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-gcp-startup-v1"
+}

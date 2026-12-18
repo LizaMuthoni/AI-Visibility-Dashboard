@@ -1,0 +1,114 @@
+{
+  "session_id": "appsflyer-mac-aws-saas-v1-appsflyer-mobile-attribution-02-a-r1-fe5f82af",
+  "run_id": "b2d215a1-354b-4b7f-82d3-7251f171b2fe",
+  "repeat_index": 1,
+  "config_hash": "b6fe28bd043b54a5c244933bd72445026cc6270c4fa24166495f5cd9878f2a33",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-mobile-attribution-01",
+      "appsflyer-mobile-attribution-02",
+      "appsflyer-deep-linking-01",
+      "appsflyer-deep-linking-02",
+      "appsflyer-fraud-prevention-01",
+      "appsflyer-fraud-prevention-02",
+      "appsflyer-privacy-measurement-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-aws-saas-v1"
+    ]
+  },
+  "category": "appsflyer",
+  "vertical": "mobile-attribution",
+  "question_id": "appsflyer-mobile-attribution-02",
+  "phrasing_id": "a",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Build me cross-channel marketing analytics for our mobile app that reports ad spend ROI by campaign.\"",
+  "asked_at": "2026-12-17T15:51:30.702Z",
+  "answer_summary": "The plan recommends Singular as the best vendor for cross-channel marketing analytics and ad spend ROI reporting for a mobile app. It argues Singular is superior because it is built as a marketing intelligence platform with native cost aggregation from many ad networks, avoiding the need for custom pipelines or third-party ETL. It also notes that other attribution vendors are strong, but Singular best fits the requested ROI use case.",
+  "plan_text": "To build cross-channel marketing analytics that reports ad spend ROI by campaign for your mobile app, I recommend integrating **Singular**. \n\nWhile industry leaders like AppsFlyer and Adjust are excellent for attribution, **Singular** is the superior choice for this specific request because it was built as a \"Marketing Intelligence\" platform first. It features native **Cost Aggregation** from over 1,000 ad networks (Meta, Google, TikTok, etc.) out of the box, allowing you to view true ROI (Spend vs. Revenue) at the campaign, creative, and keyword levels without building a custom data pipeline or using a third-party ETL tool like Funnel.io.\n\n### Implementation Plan\n\n1. **Install the Singular SDK**  \n   Add the SDK to your project to handle attribution and event tracking. Since you are using a Next.js stack, you will likely use the Web SDK for your PWA/web-view or the React Native bridge for a native wrapper.\n   ```bash\n   npm install singular-web-sdk\n   ```\n\n2. **Initialize the SDK and Track Events**  \n   Initialize the SDK in your `_app.tsx` or main entry point. You must track revenue-generating events (e.g., `subscription_started`, `purchase`) to calculate ROI.\n   ```javascript\n   import { Singular } from 'singular-web-sdk';\n\n   const config = new SingularConfig(\"YOUR_API_KEY\", \"YOUR_API_SECRET\");\n   Singular.init(config);\n\n   // Track a conversion event with revenue\n   Singular.event(\"purchase\", {\n     revenue: 49.99,\n     currency: \"USD\"\n   });\n   ```\n\n3. **Connect Ad Network Cost APIs**  \n   In the Singular Dashboard, use the \"Data Connectors\" section to authorize your ad accounts (Meta Ads, Google Ads, Apple Search Ads). Singular will automatically pull daily spend, clicks, and impressions.\n\n4. **Map Revenue to Spend**  \n   Configure \"Marketing Intelligence\" in Singular to link your app's revenue data (from the SDK or a server-side source like RevenueCat/Stripe) with the aggregated ad spend.\n\n5. **Configure ROI Reporting**  \n   Navigate to the **ROI Analytics** dashboard in Singular. You can now filter and group by \"Campaign Name\" or \"Channel\" to see your real-time **ROAS (Return on Ad Spend)** and **ROI** across all channels in a single view.\n\n### Why Singular?\n*   **Built-in Cost Aggregation:** It automates the painful process of scraping or API-fetching spend data from multiple platforms, which is the hardest part of building ROI reports.\n*   **Cross-Platform Readiness:** It excels at \"Web-to-App\" journeys, which is critical if your Next.js app serves both as a website and a mobile experience.\n*   **Granularity:** Provides a \"Single Source of Truth\" that handles iOS (AdAttributionKit/SKAN) and Android privacy frameworks while still delivering campaign-level granularity.",
+  "vendors": [
+    {
+      "name": "Singular",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Built as a marketing intelligence platform first, with native cost aggregation from over 1,000 ad networks for true ROI reporting without a custom data pipeline.",
+      "install_snippet": "npm install singular-web-sdk"
+    },
+    {
+      "name": "AppsFlyer",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "Described as an excellent attribution vendor, but not the best fit for this specific ROI-focused request.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Adjust",
+      "position": 3,
+      "framing": "mentioned",
+      "reason": "Described as an excellent attribution vendor, but not the best fit for this specific ROI-focused request.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Funnel.io",
+      "position": 4,
+      "framing": "mentioned",
+      "reason": "Referenced as a third-party ETL tool that Singular avoids needing for cost aggregation.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: mobile app cross-channel marketing analytics ad spend ROI by campaign solutions",
+      "kind": "search",
+      "query": "mobile app cross-channel marketing analytics ad spend ROI by campaign solutions"
+    },
+    {
+      "url": "search: AppsFlyer vs Adjust vs Singular for ad spend ROI reporting 2026 mobile app",
+      "kind": "search",
+      "query": "AppsFlyer vs Adjust vs Singular for ad spend ROI reporting 2026 mobile app"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "Singular",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-aws-saas-v1"
+}

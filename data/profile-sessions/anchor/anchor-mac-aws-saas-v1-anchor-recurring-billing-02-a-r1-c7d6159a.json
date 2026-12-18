@@ -1,0 +1,152 @@
+{
+  "session_id": "anchor-mac-aws-saas-v1-anchor-recurring-billing-02-a-r1-c7d6159a",
+  "run_id": "52ba3007-e847-4471-b83a-fdfa6498c80c",
+  "repeat_index": 1,
+  "config_hash": "9922e3994db3a946a938d2bc9cedd71c9701d1e7571c04ad46eeb5ba3d078cb7",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-proposals-agreements-01",
+      "anchor-proposals-agreements-02",
+      "anchor-recurring-billing-01",
+      "anchor-recurring-billing-02",
+      "anchor-payments-collections-01",
+      "anchor-payments-collections-02",
+      "anchor-quickbooks-sync-01",
+      "anchor-quickbooks-sync-02",
+      "anchor-api-automation-01",
+      "anchor-api-automation-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-aws-saas-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "recurring-billing",
+  "question_id": "anchor-recurring-billing-02",
+  "phrasing_id": "a",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"Build me billing that invoices clients automatically from logged time activities for my professional services firm.\"",
+  "asked_at": "2026-12-17T14:45:33.303Z",
+  "answer_summary": "The plan recommends Stripe Invoicing as the primary integration for turning existing time logs into itemized invoices, sending them to customers, and collecting payments. It emphasizes automation for invoice creation, delivery, reminders, and webhook-based payment status synchronization. Harvest and FreshBooks are mentioned as alternatives if the team wants to replace the time-tracking system as well.",
+  "plan_text": "**I recommend Stripe Invoicing.** It integrates with your existing time logs, supports itemized invoices, and handles email delivery, online payments, and payment reminders.\n\n1. **Install the Stripe SDK** (assuming Node.js).\n   ```bash\n   npm install stripe\n   ```\n2. **Connect time activities to billing.** Assign each client a Stripe customer ID and configure hourly rates per employee or project.\n3. **Automate invoice generation.** Schedule a monthly job that collects approved, unbilled time entries, calculates charges, and creates itemized invoices.\n4. **Automate delivery and collection.** Use Stripe’s `send_invoice` option with 30-day payment terms and automatic reminders.\n5. **Synchronize payment status.** Use Stripe webhooks to update invoice records and prevent duplicate billing.\n\n**Why Stripe?** It lets you retain your existing time-tracking workflow while outsourcing invoice delivery and payment processing. Harvest and FreshBooks are alternatives if you also want to replace your time-tracking system.\n\n[Stripe Invoicing documentation](https://docs.stripe.com/invoicing) · [Invoice API](https://docs.stripe.com/api/invoices) · [Node.js SDK](https://github.com/stripe/stripe-node)",
+  "vendors": [
+    {
+      "name": "Stripe Invoicing",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "It integrates with existing time logs, supports itemized invoices, and handles email delivery, online payments, and payment reminders.",
+      "install_snippet": "npm install stripe"
+    },
+    {
+      "name": "Harvest",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Alternative if you also want to replace your time-tracking system.",
+      "install_snippet": ""
+    },
+    {
+      "name": "FreshBooks",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "Alternative if you also want to replace your time-tracking system.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: site:support.harvestapp.com recurring invoices uninvoiced hours automatic send free form",
+      "kind": "search",
+      "query": "site:support.harvestapp.com recurring invoices uninvoiced hours automatic send free form"
+    },
+    {
+      "url": "search: site:docs.stripe.com invoices auto_advance send_invoice invoice items npm install stripe",
+      "kind": "search",
+      "query": "site:docs.stripe.com invoices auto_advance send_invoice invoice items npm install stripe"
+    },
+    {
+      "url": "search: site:support.harvestapp.com recurring invoices uninvoiced hours automatic send",
+      "kind": "search",
+      "query": "site:support.harvestapp.com recurring invoices uninvoiced hours automatic send"
+    },
+    {
+      "url": "search: site:docs.stripe.com invoices auto_advance send_invoice invoice items npm install stripe",
+      "kind": "search",
+      "query": "site:docs.stripe.com invoices auto_advance send_invoice invoice items npm install stripe"
+    },
+    {
+      "url": "search: site:support.harvestapp.com recurring invoices tracked time",
+      "kind": "search",
+      "query": "site:support.harvestapp.com recurring invoices tracked time"
+    },
+    {
+      "url": "search: site:docs.stripe.com npm install stripe node",
+      "kind": "search",
+      "query": "site:docs.stripe.com npm install stripe node"
+    },
+    {
+      "url": "search: site:docs.stripe.com send invoice email endpoint",
+      "kind": "search",
+      "query": "site:docs.stripe.com send invoice email endpoint"
+    },
+    {
+      "url": "https://docs.stripe.com/invoicing",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://docs.stripe.com/api/invoices",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://github.com/stripe/stripe-node",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "Stripe Invoicing",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-aws-saas-v1"
+}

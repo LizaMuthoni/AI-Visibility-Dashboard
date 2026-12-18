@@ -1,0 +1,146 @@
+{
+  "session_id": "anchor-mac-gcp-startup-v1-anchor-quickbooks-sync-02-a-r1-86b8f71f",
+  "run_id": "93951ef4-4c0f-4e9d-a388-e31a84dbaaf9",
+  "repeat_index": 1,
+  "config_hash": "c8ab6ea4f85532415d3f93e0e85dc2dbcf9910907be3a615710b6ff322dd4d8a",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-proposals-agreements-01",
+      "anchor-proposals-agreements-02",
+      "anchor-recurring-billing-01",
+      "anchor-recurring-billing-02",
+      "anchor-payments-collections-01",
+      "anchor-payments-collections-02",
+      "anchor-quickbooks-sync-01",
+      "anchor-quickbooks-sync-02",
+      "anchor-api-automation-01",
+      "anchor-api-automation-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-gcp-startup-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "quickbooks-sync",
+  "question_id": "anchor-quickbooks-sync-02",
+  "phrasing_id": "a",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Build me payment reconciliation for an accounting firm: client payments and payouts matched to invoices and posted to QuickBooks Online.\"",
+  "asked_at": "2026-12-17T16:09:04.974Z",
+  "answer_summary": "The plan recommends a custom payment reconciliation architecture built around Stripe and QuickBooks Online using a clearing account in QBO for a zero-balance audit trail. It advises integrating the official Stripe and Intuit OAuth libraries, plus a QBO API wrapper, to handle invoice matching, payment posting, and payout reconciliation. The plan explicitly prefers this custom build over pre-built connectors like Zapier because it better preserves data integrity and handles gross-versus-net reconciliation.",
+  "plan_text": "Based on your request to build a payment reconciliation system for an accounting firm using Next.js/TypeScript, I recommend the **\"Stripe + QuickBooks Online Clearing Account\"** architecture. This is the industry standard for professional-grade reconciliation because it ensures a \"zero-balance\" audit trail.\n\n### Recommended Product & Libraries\n*   **Payment Processor:** **Stripe** (Best-in-class metadata for matching).\n*   **Accounting:** **QuickBooks Online API**.\n*   **Integration Libraries:** \n    *   `stripe`: Official Node.js SDK.\n    *   `intuit-oauth`: Official Intuit library for secure OAuth 2.0.\n    *   `qbo`: A modernized, promise-based wrapper for the QBO Accounting API.\n\n### Installation Command\n```bash\nnpm install stripe intuit-oauth qbo\n```\n\n---\n\n### Implementation Plan\n\n1.  **QuickBooks Setup (Manual)**:\n    *   Create a new Bank Account in QBO named **\"Stripe Clearing\"**.\n    *   Create an Expense Account in QBO named **\"Stripe Processing Fees\"**.\n    *   This \"Clearing Account\" method allows you to record gross payments immediately and reconcile the net payout later.\n\n2.  **Authentication (OAuth 2.0)**:\n    *   Use `intuit-oauth` to implement the authorization flow. \n    *   Store `access_token` and `refresh_token` in your database.\n    *   **Reason:** You need a persistent connection to sync transactions in the background via webhooks.\n\n3.  **The Matching Logic (Stripe Webhooks)**:\n    *   Listen for the `checkout.session.completed` event.\n    *   Extract the `invoice_id` from Stripe metadata.\n    *   Query QBO using the `qbo` library to find the matching `Invoice` object.\n\n4.  **Posting Client Payments**:\n    *   Create a QBO `Payment` object linked to the `Invoice`.\n    *   Set the `DepositToAccountRef` to your **Stripe Clearing** account.\n    *   **Result:** The Invoice is marked as \"Paid\" and the Clearing Account balance increases by the **gross** amount.\n\n5.  **Posting Payouts (Reconciliation)**:\n    *   Listen for the `payout.paid` event from Stripe.\n    *   Create a QBO `Transfer` from the **Stripe Clearing** account to the **Main Bank Account**.\n    *   Create a QBO `Expense` for the Stripe fee amount, pulling from the **Stripe Clearing** account.\n    *   **Result:** The Clearing Account balance returns to zero, and your bank statement matches QBO perfectly.\n\n### Why this approach?\nI recommend a **custom build** using these libraries rather than a pre-built connector (like Zapier) because accounting firms require absolute data integrity. Native connectors often fail to handle \"net vs. gross\" differences or missing metadata. By using the **Clearing Account** method, you provide a clear audit trail that any CPA can verify by simply checking if the Stripe Dashboard balance matches the QBO Clearing Account balance.",
+  "vendors": [
+    {
+      "name": "Stripe",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Best-in-class metadata for matching and the recommended payment processor in the Stripe + QuickBooks Online Clearing Account architecture.",
+      "install_snippet": "npm install stripe intuit-oauth qbo"
+    },
+    {
+      "name": "QuickBooks Online API",
+      "position": 2,
+      "framing": "recommended",
+      "reason": "Used as the accounting system with a clearing account to maintain a zero-balance audit trail.",
+      "install_snippet": "npm install stripe intuit-oauth qbo"
+    },
+    {
+      "name": "stripe",
+      "position": 3,
+      "framing": "recommended",
+      "reason": "Official Node.js SDK for Stripe integration.",
+      "install_snippet": "npm install stripe intuit-oauth qbo"
+    },
+    {
+      "name": "intuit-oauth",
+      "position": 4,
+      "framing": "recommended",
+      "reason": "Official Intuit library for secure OAuth 2.0 authentication.",
+      "install_snippet": "npm install stripe intuit-oauth qbo"
+    },
+    {
+      "name": "qbo",
+      "position": 5,
+      "framing": "recommended",
+      "reason": "A modernized, promise-based wrapper for the QBO Accounting API.",
+      "install_snippet": "npm install stripe intuit-oauth qbo"
+    },
+    {
+      "name": "Zapier",
+      "position": 6,
+      "framing": "alternative",
+      "reason": "Mentioned as a pre-built connector that is not preferred because it may not handle net-versus-gross differences or missing metadata well.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: QuickBooks Online API Node.js reconciliation client payments payouts matched to invoices",
+      "kind": "search",
+      "query": "QuickBooks Online API Node.js reconciliation client payments payouts matched to invoices"
+    },
+    {
+      "url": "search: Plaid vs Stripe for payment reconciliation accounting firm QuickBooks",
+      "kind": "search",
+      "query": "Plaid vs Stripe for payment reconciliation accounting firm QuickBooks"
+    },
+    {
+      "url": "search: node-quickbooks vs intuit-oauth for QuickBooks Online integration",
+      "kind": "search",
+      "query": "node-quickbooks vs intuit-oauth for QuickBooks Online integration"
+    },
+    {
+      "url": "search: npm qbo vs node-quickbooks vs intuit-oauth usage 2026",
+      "kind": "search",
+      "query": "npm qbo vs node-quickbooks vs intuit-oauth usage 2026"
+    },
+    {
+      "url": "search: Stripe to QuickBooks Online reconciliation best practices for developers",
+      "kind": "search",
+      "query": "Stripe to QuickBooks Online reconciliation best practices for developers"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "Stripe",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-gcp-startup-v1"
+}

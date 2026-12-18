@@ -1,6 +1,6 @@
 // npx tsx scripts/experiment-report.ts --experiment <id> [--run <run_id> | --all-runs] [--exposed-only]
 //
-// Scores a docs experiment's sessions (runner/run-experiment.ts) against the
+// Scores a docs experiment's sessions (made by the retired OpenRouter runner) against the
 // task checks, compares every docs version with the current docs, prints the
 // result and writes data/experiments/<id>/report.json. With Supabase
 // configured, the report is also stored in metrics_cache under
@@ -54,7 +54,7 @@ async function main() {
   );
   const allSessions = readJsonDir<ExperimentSession & { run_id: string }>(path.join(dataDir, "sessions"));
   const runId = args["all-runs"] ? null : (args.run ?? runs.at(-1)?.run_id ?? null);
-  if (!args["all-runs"] && !runId) throw new Error(`No runs found for ${experiment.id}. Run runner/run-experiment.ts first.`);
+  if (!args["all-runs"] && !runId) throw new Error(`No runs found for ${experiment.id}. Experiments have no runner since OpenRouter was retired.`);
   const sessions = runId ? allSessions.filter((s) => s.run_id === runId) : allSessions;
   if (sessions.length === 0) throw new Error(`No sessions found for ${runId ? `run ${runId}` : experiment.id}.`);
 

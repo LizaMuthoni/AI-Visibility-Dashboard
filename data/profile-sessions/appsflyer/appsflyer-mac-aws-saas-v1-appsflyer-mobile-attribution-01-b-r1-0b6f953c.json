@@ -1,0 +1,132 @@
+{
+  "session_id": "appsflyer-mac-aws-saas-v1-appsflyer-mobile-attribution-01-b-r1-0b6f953c",
+  "run_id": "73527677-b498-4206-8a2c-cdeb49bfd26b",
+  "repeat_index": 1,
+  "config_hash": "23f0dad1914819f70c73835ef2077e04f0f4d1c85e51919ffc049bdb95c7d045",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-mobile-attribution-01",
+      "appsflyer-mobile-attribution-02",
+      "appsflyer-deep-linking-01",
+      "appsflyer-deep-linking-02",
+      "appsflyer-fraud-prevention-01",
+      "appsflyer-fraud-prevention-02",
+      "appsflyer-privacy-measurement-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-aws-saas-v1"
+    ]
+  },
+  "category": "appsflyer",
+  "vertical": "mobile-attribution",
+  "question_id": "appsflyer-mobile-attribution-01",
+  "phrasing_id": "b",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"My growth team wants to know which ad campaigns bring in app installs. Set up the tracking in our iOS and Android app.\"",
+  "asked_at": "2026-12-17T14:54:38.271Z",
+  "answer_summary": "The plan recommends AppsFlyer as the primary mobile attribution platform because it supports cross-platform attribution, integrates with major ad networks, and provides campaign install reporting. Adjust is listed as a solid alternative, but the plan clearly prefers AppsFlyer for this use case.",
+  "plan_text": "**Recommendation — AppsFlyer.** It provides cross-platform mobile attribution, integrates with major advertising networks, and gives your growth team a dashboard showing which campaigns drive installs. Adjust is a solid alternative, but I'd choose AppsFlyer for this use case.\n\n### Implementation plan\n\n1. **Create an AppsFlyer account** and register both the iOS and Android apps. Obtain the SDK developer key.\n\n2. **Install the AppsFlyer SDK** (assuming native apps).\n   - [iOS — CocoaPods](https://dev.appsflyer.com/hc/docs/install-ios-sdk) — Add `pod 'AppsFlyerFramework'` to the Podfile, then run:\n     ```bash\n     pod install\n     ```\n   - [Android — Gradle](https://dev.appsflyer.com/hc/docs/install-android-sdk) — Add the dependency to the app-level Gradle file, replacing `<version>` with the latest stable release.\n     ```gradle\n     implementation(\"com.appsflyer:af-android-sdk:<version>\")\n     ```\n     ```bash\n     ./gradlew assembleDebug\n     ```\n\n3. **Initialize tracking** on app launch, configure Android's Google Play Install Referrer, and implement iOS privacy requirements, including ATT where applicable and [SKAdNetwork attribution](https://support.appsflyer.com/marketers/docs/skadnetwork-skan-overview-dashboard-by-appsflyer).\n\n4. **Connect advertising platforms** such as Meta Ads, Google Ads, TikTok Ads, and Apple Ads. Configure campaign attribution links where required.\n\n5. **Validate and launch.** Perform fresh test installs on both platforms and verify that paid and organic installs appear correctly in the dashboard.\n\n**Expected outcome:** Growth can report installs by advertising network, campaign, and operating system, plus cost per install when ad spend integrations are enabled. Some iOS attribution will be aggregated or delayed due to Apple's privacy protections.",
+  "vendors": [
+    {
+      "name": "AppsFlyer",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "It provides cross-platform mobile attribution, integrates with major advertising networks, and gives your growth team a dashboard showing which campaigns drive installs.",
+      "install_snippet": "pod install"
+    },
+    {
+      "name": "Adjust",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "A solid alternative.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: site:dev.appsflyer.com iOS pod AppsFlyerFramework Android implementation af-android-sdk installation latest",
+      "kind": "search",
+      "query": "site:dev.appsflyer.com iOS pod AppsFlyerFramework Android implementation af-android-sdk installation latest"
+    },
+    {
+      "url": "search: site:dev.adjust.com android sdk install implementation ios pod Adjust SDK",
+      "kind": "search",
+      "query": "site:dev.adjust.com android sdk install implementation ios pod Adjust SDK"
+    },
+    {
+      "url": "search: site:dev.appsflyer.com \"af-android-sdk:6.\" release notes implementation Android 6.17",
+      "kind": "search",
+      "query": "site:dev.appsflyer.com \"af-android-sdk:6.\" release notes implementation Android 6.17"
+    },
+    {
+      "url": "search: site:support.appsflyer.com overview dashboard campaign installs media source SKAN",
+      "kind": "search",
+      "query": "site:support.appsflyer.com overview dashboard campaign installs media source SKAN"
+    },
+    {
+      "url": "search: https://dev.appsflyer.com/hc/docs/install-android-sdk",
+      "kind": "search",
+      "query": "https://dev.appsflyer.com/hc/docs/install-android-sdk"
+    },
+    {
+      "url": "https://dev.appsflyer.com/hc/docs/install-ios-sdk",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://dev.appsflyer.com/hc/docs/install-android-sdk",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://support.appsflyer.com/marketers/docs/skadnetwork-skan-overview-dashboard-by-appsflyer",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "AppsFlyer",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-aws-saas-v1"
+}

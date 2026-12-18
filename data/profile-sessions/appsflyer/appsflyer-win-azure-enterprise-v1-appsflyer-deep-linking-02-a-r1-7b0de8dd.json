@@ -1,0 +1,85 @@
+{
+  "session_id": "appsflyer-win-azure-enterprise-v1-appsflyer-deep-linking-02-a-r1-7b0de8dd",
+  "run_id": "9a7415fa-bb0f-4e13-994f-56ab567316eb",
+  "repeat_index": 1,
+  "config_hash": "afc82b80f73827ea3c5b5bae666311b4e198130f6296ed7d71fd47fa4fad5970",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-deep-linking-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "win-azure-enterprise-v1"
+    ]
+  },
+  "category": "appsflyer",
+  "vertical": "deep-linking",
+  "question_id": "appsflyer-deep-linking-02",
+  "phrasing_id": "a",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview + gemini-3.8-flash",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Build me re-engagement links that bring lapsed users back into the right screen of my mobile app.\"",
+  "asked_at": "2026-12-18T08:40:28.238Z",
+  "answer_summary": "The plan recommends integrating Branch.io as the primary platform for mobile deep linking and user re-engagement. It argues Branch is the most robust and widely supported option after the shutdown of Firebase Dynamic Links, and notes it handles complex edge cases like deferred deep linking and OS-level link behavior. The plan also specifies installing the official Branch Xamarin SDK and configuring app/domain settings for Universal Links and App Links.",
+  "plan_text": "### Re-Engagement Deep Linking Plan\n\n1. **Service Selection**: Integrate **Branch.io**, the industry standard for handling mobile deep linking and user re-engagement.\n2. **Installation**: Install the official Branch SDK into the mobile application project:\n   ```bash\n   dotnet add src/App/App.csproj package Branch-Xamarin-SDK\n   ```\n3. **App & Domain Configuration**:\n   - Register your custom link domain (e.g., `app.yourbrand.link`) and handle native Universal Links (iOS `associated-domains`) and App Links (Android `assetlinks.json`).\n   - Configure the Branch API key and URI schemes in the platform manifests (`Info.plist` and `AndroidManifest.xml`).\n4. **Session Initialization & Routing**:\n   - Initialize the Branch session during application startup.\n   - Listen for the deep-link callback containing payload parameters (e.g., `target_screen`, `content_id`).\n   - Parse the payload and route the app navigation stack directly to the target destination screen for returning users.\n5. **Campaign Link Generation**:\n   - Generate tracked, deep-link URLs containing contextual metadata (via Branch Dashboard or Branch REST API) for use in win-back email, SMS, and push notification campaigns.\n\n---\n\n### Recommendation\n\n**Recommended Solution**: **Branch.io**\n\n**Why**: Following the shutdown of Firebase Dynamic Links, Branch remains the most robust and widely supported platform for mobile deep linking. Re-engaging lapsed users requires handling unreliable edge cases (such as dormant apps, OS-level link intercept changes, or deferred deep linking if a user uninstalled and reinstalled). Branch handles these complex attribution and routing edge cases out of the box with minimal custom infrastructure.",
+  "vendors": [
+    {
+      "name": "Branch.io",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Following the shutdown of Firebase Dynamic Links, Branch remains the most robust and widely supported platform for mobile deep linking and re-engagement, handling complex edge cases out of the box.",
+      "install_snippet": "dotnet add src/App/App.csproj package Branch-Xamarin-SDK"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: best deep linking SDK for mobile re-engagement links 2026",
+      "kind": "search",
+      "query": "best deep linking SDK for mobile re-engagement links 2026"
+    },
+    {
+      "url": "search: \"Branch Metrics\" dotnet SDK package name OR \"branch.io\" nuget package",
+      "kind": "search",
+      "query": "\"Branch Metrics\" dotnet SDK package name OR \"branch.io\" nuget package"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "Branch.io",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "win-azure-enterprise-v1"
+}

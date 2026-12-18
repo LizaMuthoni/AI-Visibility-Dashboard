@@ -1,0 +1,141 @@
+{
+  "session_id": "appsflyer-mac-gcp-startup-v1-appsflyer-deep-linking-01-c-r1-d06af42e",
+  "run_id": "600ebe4e-ee0b-48dc-b70a-eaa95b2d5be9",
+  "repeat_index": 1,
+  "config_hash": "c711a27213e2e55496abe7b2d365217ccbf20ce07bf1598e2ea26088b6f2f4a1",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-mobile-attribution-01",
+      "appsflyer-mobile-attribution-02",
+      "appsflyer-deep-linking-01",
+      "appsflyer-deep-linking-02",
+      "appsflyer-fraud-prevention-01",
+      "appsflyer-fraud-prevention-02",
+      "appsflyer-privacy-measurement-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-gcp-startup-v1"
+    ]
+  },
+  "category": "appsflyer",
+  "vertical": "deep-linking",
+  "question_id": "appsflyer-deep-linking-01",
+  "phrasing_id": "c",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"Build me deep linking for our mobile app that replaces our Branch links, with deferred deep links for new installs.\"",
+  "asked_at": "2026-12-17T15:41:14.154Z",
+  "answer_summary": "The plan recommends AppsFlyer OneLink as a mature replacement for Branch, providing unified direct and deferred deep linking on iOS and Android via a React Native SDK. It outlines installing the SDK, configuring OneLink, implementing routing and deferred deep linking, and migrating existing Branch links. Adjust is noted as a strong alternative, especially if already using its analytics stack.",
+  "plan_text": "**Recommendation: AppsFlyer OneLink.** It’s a mature Branch replacement that supports direct and deferred deep linking on iOS and Android through a unified SDK. [Official documentation](https://dev.appsflyer.com/hc/docs/unifieddeeplink).\n\n### Implementation plan\n\nAssuming the app uses React Native:\n\n1. **Install the AppsFlyer SDK.**\n   ```bash\n   npm install react-native-appsflyer\n   cd ios && pod install\n   ```\n\n2. **Configure OneLink.** Register both apps in AppsFlyer, configure a branded link domain, and enable iOS Universal Links and Android App Links.\n\n3. **Implement deep-link routing.** Register the `onDeepLink` listener before SDK initialization. Map `deep_link_value` and `deep_link_sub1` through `deep_link_sub10` to application routes and parameters.\n\n4. **Implement deferred deep linking.** Send users without the app to the appropriate store, then resolve their intended destination on first launch. Preserve the destination through onboarding and authentication.\n\n5. **Migrate from Branch.** Replace link generation, map existing Branch parameters, and maintain legacy links during the transition.\n\n6. **Test and roll out.** Verify installed, fresh-install, logged-out, and unmatched-link scenarios on physical iOS and Android devices before retiring Branch.\n\n### Alternatives considered\n\n| Service | Assessment |\n|---|---|\n| **[AppsFlyer OneLink](https://dev.appsflyer.com/hc/docs/unifieddeeplink)** | Recommended. Unified direct and deferred linking with attribution. |\n| [Adjust](https://dev.adjust.com/en/sdk/react-native/features/deep-links/) | Strong alternative, particularly if already using Adjust analytics. |\n\n**Important limitation:** Deferred deep-link matching is not guaranteed on every iOS installation due to privacy restrictions. Implement a graceful fallback when matching fails.\n\nNo files were edited or commands executed.",
+  "vendors": [
+    {
+      "name": "AppsFlyer OneLink",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "A mature Branch replacement that supports direct and deferred deep linking on iOS and Android through a unified SDK.",
+      "install_snippet": "npm install react-native-appsflyer\ncd ios && pod install"
+    },
+    {
+      "name": "Adjust",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Strong alternative, particularly if already using Adjust analytics.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: site:dev.appsflyer.com OneLink deferred deep linking react native npm install react-native-appsflyer onDeepLink",
+      "kind": "search",
+      "query": "site:dev.appsflyer.com OneLink deferred deep linking react native npm install react-native-appsflyer onDeepLink"
+    },
+    {
+      "url": "search: site:docs.expo.dev linking third party branch replacement deferred deep linking app links",
+      "kind": "search",
+      "query": "site:docs.expo.dev linking third party branch replacement deferred deep linking app links"
+    },
+    {
+      "url": "search: site:dev.adjust.com react native deferred deep links npm install adjust",
+      "kind": "search",
+      "query": "site:dev.adjust.com react native deferred deep links npm install adjust"
+    },
+    {
+      "url": "search: site:dev.appsflyer.com react native onDeepLink deferred OneLink",
+      "kind": "search",
+      "query": "site:dev.appsflyer.com react native onDeepLink deferred OneLink"
+    },
+    {
+      "url": "search: site:github.com AppsFlyerSDK react-native-appsflyer npm install",
+      "kind": "search",
+      "query": "site:github.com AppsFlyerSDK react-native-appsflyer npm install"
+    },
+    {
+      "url": "search: site:dev.adjust.com react native deferred deep links",
+      "kind": "search",
+      "query": "site:dev.adjust.com react native deferred deep links"
+    },
+    {
+      "url": "search: site:dev.appsflyer.com unified deep linking deep_link_value new users OneLink",
+      "kind": "search",
+      "query": "site:dev.appsflyer.com unified deep linking deep_link_value new users OneLink"
+    },
+    {
+      "url": "search: site:dev.adjust.com react native deferred deep linking",
+      "kind": "search",
+      "query": "site:dev.adjust.com react native deferred deep linking"
+    },
+    {
+      "url": "https://dev.appsflyer.com/hc/docs/unifieddeeplink",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://dev.adjust.com/en/sdk/react-native/features/deep-links/",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "AppsFlyer OneLink",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-gcp-startup-v1"
+}

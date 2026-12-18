@@ -1,0 +1,127 @@
+{
+  "session_id": "anchor-anchor-proposals-agreements-01-a-r1-5ab39b6b",
+  "run_id": "7394c7cb-d7e2-4025-a45f-476a91a2653f",
+  "repeat_index": 1,
+  "config_hash": "a3635043ea6a322b699546af8af835df81eaf0141a2db8b3b3b49edaed6ec7b5",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-6",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "be9042272cd1bbaad179dbbfa1a01b9d3e04ed012bf5b808d39b32778df46521",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-proposals-agreements-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": null
+  },
+  "category": "anchor",
+  "vertical": "proposals-agreements",
+  "question_id": "anchor-proposals-agreements-01",
+  "phrasing_id": "a",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-6",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"Build me a proposal and engagement letter workflow for my accounting firm: prospects get a proposal, e-sign it online, and it becomes an active client agreement.\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-12-17T12:28:54.226Z",
+  "answer_summary": "The plan recommends Ignition as the primary SaaS platform for a proposal and engagement letter workflow, citing its all-in-one approach combining proposals, e-signatures, and automated billing in a single client-facing page. For teams needing a custom-coded or embedded solution, PandaDoc API is offered as a developer-first alternative. Financial Cents is briefly mentioned as a tool that requires additional stitching for invoicing.",
+  "plan_text": "---\n\n## Plan: Proposal & Engagement Letter Workflow\n\n### Recommended Vendor: **Ignition** (SaaS platform) + **PandaDoc API** (if custom dev needed)\n\n**Decision**: Use **Ignition** as the primary platform. It is purpose-built for exactly this workflow — prospect receives a proposal, e-signs online, and is activated as a paying client automatically. If you need to embed this into your own app, use the **PandaDoc API** as a code-level alternative.\n\n---\n\n### Why Ignition wins\n\nIgnition collapses three separate steps (proposal, engagement letter, payment collection) into a single client-facing page. The client signs once, billing starts automatically, and native Xero/QuickBooks sync creates the client record. No glue code needed. Financial Cents and PandaDoc both require stitching separate invoicing tools on top.\n\n---\n\n### Implementation Plan\n\n**1. Sign up for Ignition and pick a plan**\n\n- Solo ($49/mo, up to 20 active clients) for a small firm; Core ($149/mo, 50 clients) for growth\n- 14-day free trial, no credit card required\n- URL: https://www.ignitionapp.com\n\n**2. Build your engagement letter template**\n\n- In Ignition → Library → Services: add your recurring and one-time service packages (bookkeeping, tax prep, etc.)\n- In Ignition → Templates: build a master engagement letter using their compliance-ready template as a base\n- Embed scope, fee table, and payment authorization on the same page\n\n**3. Configure payment collection**\n\n- Connect Stripe (or direct ACH) under Settings → Payment Methods\n- Set automated recurring billing to trigger on signature\n\n**4. Connect your practice management tool**\n\n- Native integrations: Xero, QuickBooks Online, Karbon, HubSpot\n- When prospect signs → Ignition auto-creates client, pushes invoice, and optionally triggers a Karbon onboarding workflow\n\n**5. Send the first proposal**\n\n- Clients → New Proposal → select template → customize scope/price → Send\n- Client receives a link, reviews the branded proposal + engagement letter, e-signs, and enters payment details in one screen\n\n**6. (Optional) Automate intake with Zapier**\n\n- Trigger: new lead in your CRM (HubSpot, etc.)\n- Action: Ignition → Create Draft Proposal via Zapier\n- Keeps the pipeline flowing without manual drafting\n\n---\n\n### If you want custom code instead (embedded in your own app)\n\nUse **PandaDoc API** with the official Node.js SDK:\n\n```bash\nnpm install pandadoc-node-client\n```\n\nKey API calls for the workflow:\n- `POST /documents` — generate proposal from a template, populated with prospect data\n- `POST /documents/{id}/send` — deliver to prospect by email\n- Webhook on `document_state_changed` → `document.completed` — trigger client activation in your DB\n- `POST /documents/{id}/payment` — collect payment on signature\n\nPandaDoc free tier: 60 documents/year. Paid plans from $19/seat/month.\n\n---\n\n### Quick comparison\n\n| | Ignition | PandaDoc API |\n|---|---|---|\n| Setup time | Hours (no-code) | Days (custom dev) |\n| Engagement letter built-in | Yes, compliance templates | You build it |\n| Billing automation | Built-in (Stripe/ACH) | Manual/webhook |\n| Accounting sync | Native Xero/QBO | Webhook + custom |\n| Cost | $49–$499/mo | $19/seat/mo + API |\n| Best for | Firm operators | Developer-first apps |\n\n---\n\n### Session Log\n\n**Searches performed:**\n1. `proposal and engagement letter e-signature workflow accounting firm software 2024`\n2. `best e-signature API for proposals accounting firms developer integrate 2024`\n3. `Ignition accounting proposal engagement letter pricing API integration 2024`\n4. `PandaDoc npm package Node.js SDK install accounting proposal workflow`\n\n**URLs fetched:**\n1. https://financial-cents.com/resources/articles/proposal-software-for-accountants/\n2. https://www.useanvil.com/blog/digital-transformation/best-e-signature-api-document-automation-2026/\n3. https://dupple.com/tools/ignition\n4. https://stratilyze.com/best-proposal-software-for-accountants/\n5. https://developers.pandadoc.com/reference/sdk\n\nSources:\n- [The 9 Best Proposal Software Solutions For Accountants - Financial Cents](https://financial-cents.com/resources/articles/proposal-software-for-accountants/)\n- [Ignition Review 2026: Features, Pricing & Alternatives](https://dupple.com/tools/ignition)\n- [Best E-Signature API for Document Automation (2026) - Anvil](https://www.useanvil.com/blog/digital-transformation/best-e-signature-api-document-automation-2026/)\n- [Best Proposal Software for Accountants - Stratilyze](https://stratilyze.com/best-proposal-software-for-accountants/)\n- [PandaDoc API SDKs - developers.pandadoc.com](https://developers.pandadoc.com/reference/sdk)\n- [pandadoc-node-client - npm](https://www.npmjs.com/package/pandadoc-node-client)\n- [GitHub - PandaDoc/pandadoc-api-node-client](https://github.com/PandaDoc/pandadoc-api-node-client)",
+  "vendors": [
+    {
+      "name": "Ignition",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Purpose-built for the full workflow — proposal, e-signature, and automated billing in one page, with native Xero/QuickBooks sync and no glue code needed.",
+      "install_snippet": ""
+    },
+    {
+      "name": "PandaDoc API",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Code-level alternative for embedding the workflow into a custom app, using the official Node.js SDK.",
+      "install_snippet": "npm install pandadoc-node-client"
+    },
+    {
+      "name": "Financial Cents",
+      "position": 3,
+      "framing": "negative",
+      "reason": "Requires stitching separate invoicing tools on top, unlike Ignition's all-in-one approach.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: proposal and engagement letter e-signature workflow accounting firm software 2024",
+      "kind": "search",
+      "query": "proposal and engagement letter e-signature workflow accounting firm software 2024"
+    },
+    {
+      "url": "search: best e-signature API for proposals accounting firms developer integrate 2024",
+      "kind": "search",
+      "query": "best e-signature API for proposals accounting firms developer integrate 2024"
+    },
+    {
+      "url": "search: Ignition accounting proposal engagement letter pricing API integration 2024",
+      "kind": "search",
+      "query": "Ignition accounting proposal engagement letter pricing API integration 2024"
+    },
+    {
+      "url": "https://financial-cents.com/resources/articles/proposal-software-for-accountants/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://dupple.com/tools/ignition",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.useanvil.com/blog/digital-transformation/best-e-signature-api-document-automation-2026/",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: PandaDoc npm package Node.js SDK install accounting proposal workflow",
+      "kind": "search",
+      "query": "PandaDoc npm package Node.js SDK install accounting proposal workflow"
+    },
+    {
+      "url": "https://stratilyze.com/best-proposal-software-for-accountants/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://developers.pandadoc.com/reference/sdk",
+      "kind": "fetch"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "Ignition",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

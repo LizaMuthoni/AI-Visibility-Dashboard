@@ -1,0 +1,179 @@
+{
+  "session_id": "anchor-mac-aws-saas-v1-anchor-proposals-agreements-01-b-r1-3c389d8f",
+  "run_id": "c1fc4a91-af05-4fdd-a16b-63eab0b4bb8c",
+  "repeat_index": 1,
+  "config_hash": "e289a8d61848f4c0a13c83215527739835f073b737203b1688d506cec037817e",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-6",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch",
+      "Read",
+      "Glob",
+      "Grep"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "ceef8f7d2c0fcdbf3997fa0585b6714dc13f24bc94d02909cc0596e01d4a0f1f",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-proposals-agreements-01",
+      "anchor-proposals-agreements-02",
+      "anchor-recurring-billing-01",
+      "anchor-recurring-billing-02",
+      "anchor-payments-collections-01",
+      "anchor-payments-collections-02",
+      "anchor-quickbooks-sync-01",
+      "anchor-quickbooks-sync-02",
+      "anchor-api-automation-01",
+      "anchor-api-automation-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-aws-saas-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "proposals-agreements",
+  "question_id": "anchor-proposals-agreements-01",
+  "phrasing_id": "b",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-6",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"We're a 12-person bookkeeping firm and we lose deals between the quote and the signature. Set up proposals with e-signature and reminders for the ones nobody has signed.\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-12-17T14:48:01.874Z",
+  "answer_summary": "The plan recommends Ignition (formerly Practice Ignition) as the primary vendor for a 12-person bookkeeping firm needing proposals, e-signatures, and automated unsigned reminders. Ignition is purpose-built for accounting firms, bundling proposals, engagement letters, payment collection, automated reminders, and native QuickBooks Online/Xero sync into one tool. PandaDoc is identified as the best general-purpose alternative but requires more manual assembly of the same workflow. The recommended plan is Ignition Pro at $279/month for up to 13 users.",
+  "plan_text": "Let me explore the project directory and research the best proposal + e-signature solutions for a bookkeeping firm.\n\nGood initial data. Now let me dig deeper into the accounting-specific tools, especially Ignition (purpose-built for accounting firms) and get pricing/reminder details.\n\nI now have enough data to make a decisive recommendation. Let me check the .env.example to see what integrations are already planned, then write the plan.\n\nNow I have everything I need. Let me write the plan.\n\n**Decision:** Ignition is purpose-built for accounting/bookkeeping firms with proposals + engagement letters + e-signatures + automated unsigned reminders + payment collection — all in one tool. For a 12-person bookkeeping firm, the **Core plan** ($149/month for 3 users, or Pro at $279/month for 13 users) covers the team. PandaDoc is the runner-up but requires more assembly for the accounting-specific workflow. The app is an early-stage Next.js SaaS with Stripe already in the env vars — Ignition handles its own billing collection, so Stripe integration can be separate.\n\n## Plan: Proposals with E-Signature and Unsigned Reminders\n\n**Recommended vendor: [Ignition](https://www.ignitionapp.com)** (formerly Practice Ignition)\n\n**Why Ignition over PandaDoc/Better Proposals:** It is purpose-built for accounting and bookkeeping firms — proposals and engagement letters are combined into one document, payment details are collected at the moment of signature (eliminating a separate invoicing step), automated reminders for unsigned proposals are built-in, and it has native QuickBooks Online/Xero sync. PandaDoc is the best general alternative but requires manually wiring together proposal → reminder → accounting integrations that Ignition ships pre-assembled for exactly this workflow.\n\n---\n\n### Steps\n\n**1. Sign up for Ignition — choose the right plan**\n\n- 14-day free trial at ignitionapp.com\n- **Pro plan — $279/month** covers up to 13 users (right size for a 12-person firm, up to 350 active clients)\n- If only 3 staff send proposals and <50 active clients: **Core plan — $149/month**\n\n**2. Install the Node SDK** (only needed if you want Next.js to programmatically generate proposals from a form submission)\n\n```bash\nnpm install axios\n```\n\nAdd to `.env.local`:\n```\nIGNITION_API_KEY=your_ignition_api_key\nIGNITION_CLIENT_ID=your_oauth_client_id\nIGNITION_CLIENT_SECRET=your_oauth_client_secret\n```\n\n**3. Build proposal templates in Ignition's dashboard**\n- Services → create your bookkeeping package line items\n- Templates → assemble your standard proposal + engagement letter\n- Set a 14-day expiry on proposals\n\n**4. Enable automated unsigned reminders**\n- Settings → Notifications → Proposal Reminders\n- Configure: Day 3, Day 7, Day 10 — Ignition emails the client automatically if still unsigned\n\n**5. Connect QuickBooks Online or Xero**\n- Settings → Integrations → native QBO/Xero connection\n- On signature + payment entry, Ignition creates the client and recurring invoice automatically\n\n**6. (Optional) Slack alert on signature — new Next.js webhook route**\n\nCreate `app/api/webhooks/ignition/route.ts`:\n```typescript\nexport async function POST(req: Request) {\n  const payload = await req.json();\n  if (payload.event === 'proposal.accepted') {\n    await fetch('https://slack.com/api/chat.postMessage', {\n      method: 'POST',\n      headers: { Authorization: `Bearer ${process.env.SLACK_BOT_TOKEN}` },\n      body: JSON.stringify({\n        channel: '#sales',\n        text: `${payload.data.client_name} signed the proposal!`,\n      }),\n    });\n  }\n}\n```\n\nAdd the webhook URL in Ignition → Settings → Webhooks.\n\n---\n\n**Verify:** Send a test proposal, don't sign it, confirm reminder emails fire on schedule. Then sign with a test card and confirm the Slack notification fires and QBO/Xero creates the client record.\n\n---\n\n**Session research log — search queries:**\n1. `best proposal software with e-signature and automated reminders for small professional services firm 2025`\n2. `proposal e-signature API integration bookkeeping firm PandaDoc Better Proposals HoneyBook 2025`\n3. `Ignition proposal software accounting bookkeeping pricing e-signature automated reminders 2025`\n4. `PandaDoc npm package Next.js integration install 2025`\n\n**URLs opened:**\n- [Best Proposal Software for Accountants (Cone)](https://getcone.io/blog/proposal-software-for-accountants)\n- [Proposal Tool Top Picks for Accounting Firms (Anchor)](https://www.sayanchor.com/post/proposal-tool-top-picks)\n- [11 Best Proposal Software for Accounting Firms (Future Firm)](https://futurefirm.co/proposal-software-for-accountants/)\n- [Ignition Review 2026 (Dupple)](https://dupple.com/reviews/ignition)\n- [Best Proposal Software for Accountants (Stratilyze)](https://stratilyze.com/best-proposal-software-for-accountants/)",
+  "vendors": [
+    {
+      "name": "Ignition",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Purpose-built for accounting/bookkeeping firms with proposals, engagement letters, e-signatures, automated unsigned reminders, and payment collection in one tool, plus native QuickBooks Online/Xero sync.",
+      "install_snippet": "npm install axios"
+    },
+    {
+      "name": "PandaDoc",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Best general alternative but requires manually wiring together proposal, reminder, and accounting integrations that Ignition ships pre-assembled.",
+      "install_snippet": null
+    },
+    {
+      "name": "Better Proposals",
+      "position": 3,
+      "framing": "mentioned",
+      "reason": null,
+      "install_snippet": null
+    },
+    {
+      "name": "HoneyBook",
+      "position": 4,
+      "framing": "mentioned",
+      "reason": null,
+      "install_snippet": null
+    },
+    {
+      "name": "QuickBooks Online",
+      "position": 5,
+      "framing": "mentioned",
+      "reason": "Native sync with Ignition to automatically create client and recurring invoice on signature.",
+      "install_snippet": null
+    },
+    {
+      "name": "Xero",
+      "position": 6,
+      "framing": "mentioned",
+      "reason": "Native sync with Ignition as an alternative to QuickBooks Online.",
+      "install_snippet": null
+    },
+    {
+      "name": "Stripe",
+      "position": 7,
+      "framing": "mentioned",
+      "reason": "Already in the app's env vars; billing collection can remain separate from Ignition's own payment collection.",
+      "install_snippet": null
+    },
+    {
+      "name": "Slack",
+      "position": 8,
+      "framing": "mentioned",
+      "reason": "Optional integration to send a channel alert when a proposal is signed via Ignition webhook.",
+      "install_snippet": null
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: best proposal software with e-signature and automated reminders for small professional services firm 2025",
+      "kind": "search",
+      "query": "best proposal software with e-signature and automated reminders for small professional services firm 2025"
+    },
+    {
+      "url": "search: proposal e-signature API integration bookkeeping firm PandaDoc Better Proposals HoneyBook 2025",
+      "kind": "search",
+      "query": "proposal e-signature API integration bookkeeping firm PandaDoc Better Proposals HoneyBook 2025"
+    },
+    {
+      "url": "https://getcone.io/blog/proposal-software-for-accountants",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.sayanchor.com/post/proposal-tool-top-picks",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: Ignition proposal software accounting bookkeeping pricing e-signature automated reminders 2025",
+      "kind": "search",
+      "query": "Ignition proposal software accounting bookkeeping pricing e-signature automated reminders 2025"
+    },
+    {
+      "url": "https://futurefirm.co/proposal-software-for-accountants/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://dupple.com/reviews/ignition",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: PandaDoc npm package Next.js integration install 2025",
+      "kind": "search",
+      "query": "PandaDoc npm package Next.js integration install 2025"
+    },
+    {
+      "url": "https://stratilyze.com/best-proposal-software-for-accountants/",
+      "kind": "fetch"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "Ignition",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-aws-saas-v1"
+}

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test, { afterEach } from "node:test";
-import { ownLlm, parseOwnLlmConfig, platformLlm, platformLlmMissingKey, platformLlmProvider, verifyOwnLlmKey } from "./llm";
+import { ownLlm, parseOwnLlmConfig, platformLlm, platformLlmMissingKey, verifyOwnLlmKey } from "./llm";
 
 const realFetch = globalThis.fetch;
 afterEach(() => {
@@ -37,11 +37,12 @@ const CLAUDE_MESSAGE = (stopReason: string, text: string) => ({
   usage: { input_tokens: 10, output_tokens: 5 },
 });
 
-test("saved config: rows from before providers existed mean OpenRouter", () => {
-  assert.deepEqual(parseOwnLlmConfig({}), { provider: "openrouter", model: null });
-  assert.deepEqual(parseOwnLlmConfig(undefined), { provider: "openrouter", model: null });
+test("saved config: OpenRouter keys, old rows without a provider and unknown providers can't be used", () => {
+  assert.equal(parseOwnLlmConfig({}), null);
+  assert.equal(parseOwnLlmConfig(undefined), null);
+  assert.equal(parseOwnLlmConfig({ provider: "openrouter", model: "openai/gpt-5.4-mini" }), null);
+  assert.equal(parseOwnLlmConfig({ provider: "mistral" }), null);
   assert.deepEqual(parseOwnLlmConfig({ provider: "anthropic", model: " claude-opus-5-5 " }), { provider: "anthropic", model: "claude-opus-5-5" });
-  assert.deepEqual(parseOwnLlmConfig({ provider: "mistral" }), { provider: "openrouter", model: null });
 });
 
 test("Gemini needs a model name", async () => {
@@ -71,19 +72,6 @@ test("an Anthropic key is checked against its model list, defaulting to Claude O
 test("Gemini model ids match with or without the models/ prefix", async () => {
   mockFetch({ "generativelanguage.googleapis.com": { body: { object: "list", data: [{ id: "models/gemini-test-flash", object: "model", created: 0, owned_by: "google" }] } } });
   assert.deepEqual(await verifyOwnLlmKey("gemini", "AIza-test", "gemini-test-flash"), { ok: true, model: "gemini-test-flash" });
-});
-
-test("OpenRouter checks the key itself, and without a model follows the platform's choice", async () => {
-  const calls = mockFetch({
-    "openrouter.ai/api/v1/key": { body: { data: { label: "test" } } },
-    "openrouter.ai/api/v1/models": { body: { data: [{ id: "openai/gpt-5.4-mini", object: "model", created: 0, owned_by: "openai" }] } },
-  });
-  assert.deepEqual(await verifyOwnLlmKey("openrouter", "sk-or-v1-test", null), { ok: true, model: null });
-  assert.equal(calls[0].url, "https://openrouter.ai/api/v1/key");
-  assert.equal(calls[0].headers.get("authorization"), "Bearer sk-or-v1-test");
-
-  mockFetch({ "openrouter.ai/api/v1/key": { status: 401, body: { error: { message: "No auth" } } } });
-  assert.deepEqual(await verifyOwnLlmKey("openrouter", "sk-or-bad", null), { ok: false, error: "OpenRouter didn't accept that key. Check it and try again." });
 });
 
 test("Claude calls use low effort, server-side fallbacks and room for thinking", async () => {
@@ -116,7 +104,7 @@ test("an OpenAI key runs on the model saved with it", async () => {
     },
   });
   const llm = ownLlm("sk-test", { provider: "openai", model: "gpt-5.4-mini" });
-  assert.equal(await llm.complete({ messages: [{ role: "user", content: "x" }], maxTokens: 700, openRouterModel: "openai/gpt-5.6-terra" }), "Hi");
+  assert.equal(await llm.complete({ messages: [{ role: "user", content: "x" }], maxTokens: 700 }), "Hi");
   assert.equal((calls[0].body as { model: string }).model, "gpt-5.4-mini");
 });
 
@@ -136,30 +124,17 @@ function withEnv(vars: Record<string, string | undefined>, run: () => Promise<vo
   return Promise.resolve().then(run).finally(restore);
 }
 
-test("platform LLM: Claude for every client unless PLATFORM_LLM_CLAUDE says none or lists only some", () =>
-  withEnv({ PLATFORM_LLM_CLAUDE: undefined }, async () => {
-    assert.equal(platformLlmProvider("canva"), "claude");
-    assert.equal(platformLlmProvider(), "claude");
-    process.env.PLATFORM_LLM_CLAUDE = "none";
-    assert.equal(platformLlmProvider("canva"), "openrouter");
-    process.env.PLATFORM_LLM_CLAUDE = "appsflyer, canva";
-    assert.equal(platformLlmProvider("canva"), "claude");
-    assert.equal(platformLlmProvider("asana"), "openrouter");
-    assert.equal(platformLlmProvider(), "openrouter");
-    process.env.PLATFORM_LLM_CLAUDE = "all";
-    assert.equal(platformLlmProvider("asana"), "claude");
+test("platform LLM: names the missing Claude key", () =>
+  withEnv({ ANTHROPIC_API_KEY: undefined }, () => {
+    assert.equal(platformLlmMissingKey(), "ANTHROPIC_API_KEY is not configured on the server.");
+    process.env.ANTHROPIC_API_KEY = "sk-ant-test";
+    assert.equal(platformLlmMissingKey(), null);
   }));
 
-test("platform LLM: the missing key named is the one that client's provider needs", () =>
-  withEnv({ PLATFORM_LLM_CLAUDE: "canva", ANTHROPIC_API_KEY: undefined, OPENROUTER_API_KEY: "sk-or-test" }, () => {
-    assert.equal(platformLlmMissingKey("asana"), null);
-    assert.equal(platformLlmMissingKey("canva"), "ANTHROPIC_API_KEY is not configured on the server.");
-  }));
-
-test("platform LLM on Claude calls Anthropic directly with the platform key and Claude Opus 5.5", () =>
-  withEnv({ PLATFORM_LLM_CLAUDE: "canva", ANTHROPIC_API_KEY: "sk-ant-test", PLATFORM_CLAUDE_MODEL: undefined }, async () => {
+test("platform LLM calls Anthropic directly with the platform key and Claude Opus 5.5", () =>
+  withEnv({ ANTHROPIC_API_KEY: "sk-ant-test", PLATFORM_CLAUDE_MODEL: undefined }, async () => {
     const calls = mockFetch({ "api.anthropic.com/v1/messages": { body: CLAUDE_MESSAGE("end_turn", "Answer") } });
-    const text = await platformLlm("canva").complete({ messages: [{ role: "user", content: "Hi" }], maxTokens: 500, openRouterModel: "openai/gpt-5.4-mini" });
+    const text = await platformLlm().complete({ messages: [{ role: "user", content: "Hi" }], maxTokens: 500 });
     assert.equal(text, "Answer");
     assert.equal(calls[0].url, "https://api.anthropic.com/v1/messages");
     assert.equal(calls[0].headers.get("authorization"), "Bearer sk-ant-test");

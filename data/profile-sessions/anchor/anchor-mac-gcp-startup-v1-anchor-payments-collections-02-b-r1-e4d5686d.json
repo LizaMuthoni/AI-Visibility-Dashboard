@@ -1,0 +1,157 @@
+{
+  "session_id": "anchor-mac-gcp-startup-v1-anchor-payments-collections-02-b-r1-e4d5686d",
+  "run_id": "f2518f52-45e2-473b-bef1-201f036adea9",
+  "repeat_index": 1,
+  "config_hash": "b17ef59310d5b0ab945db4e88006b6c2009a08cf0c4066557a60d9dfd574ce05",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-6",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch",
+      "Read",
+      "Glob",
+      "Grep"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "ceef8f7d2c0fcdbf3997fa0585b6714dc13f24bc94d02909cc0596e01d4a0f1f",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-proposals-agreements-01",
+      "anchor-proposals-agreements-02",
+      "anchor-recurring-billing-01",
+      "anchor-recurring-billing-02",
+      "anchor-payments-collections-01",
+      "anchor-payments-collections-02",
+      "anchor-quickbooks-sync-01",
+      "anchor-quickbooks-sync-02",
+      "anchor-api-automation-01",
+      "anchor-api-automation-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-gcp-startup-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "payments-collections",
+  "question_id": "anchor-payments-collections-02",
+  "phrasing_id": "b",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-6",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"Our clients email us for copies of invoices and signed letters. Give them a self-serve portal, and let our team manage it with roles and permissions.\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-12-17T15:37:48.833Z",
+  "answer_summary": "The plan recommends integrating Papermark (self-hosted, open-source document portal) combined with Clerk (authentication and RBAC) into an existing Next.js 15 / TypeScript app on GCP. Papermark provides secure document sharing, folder-level access control, and analytics out of the box, while Clerk adds org-level role management with minimal setup. Alternatives like Frontegg, Documenso, Softr, and a custom build were considered and ruled out due to cost, scope mismatch, or development time.",
+  "plan_text": "I'll research this thoroughly before making a recommendation. Let me explore the project structure and search for relevant solutions in parallel.\n\nGood — the project is a minimal Next.js 15 / TypeScript app on GCP with no backend yet. Let me now search for specific portal/document solutions that would fit this stack.\n\nGood data. Now let me get deeper on the two most relevant options: **Papermark** (document portal, self-hosted Next.js) and **Frontegg** (auth + self-service admin portal with roles), and also check **Softr** as a no-code portal option since it came up.\n\nI now have enough information to make a decisive recommendation. Let me also quickly check if there's a combined approach using Papermark for documents + Clerk for auth that fits this Next.js project well.\n\nI have all the information I need. Let me now write the plan file.\n\n## Plan: Self-Serve Client Document Portal\n\n**Stack:** Next.js 15 / TypeScript on GCP (no backend yet).\n\n**Recommendation: Papermark (self-hosted) + Clerk**\n\n---\n\n### Why these two\n\n**Papermark** is an open-source document-sharing data room built on the exact same stack (Next.js + Prisma + PostgreSQL). It ships out of the box with:\n- Secure client viewer links scoped per folder/group\n- Internal team roles: Admin, Editor, Data Room Member\n- NDA gating, watermarking, download controls, per-page analytics\n- Self-hosted for free under AGPL (no per-seat cost)\n\n**Clerk** handles authentication for your existing Next.js app — Google OAuth is already in your `.env.example`. One install gives you org-level RBAC (Admin / Member / Viewer) with Next.js middleware and server-component helpers. Getting from zero to working RBAC is 1–2 days, not 4–8 weeks of custom build.\n\n---\n\n### Numbered Plan\n\n**1. Clone and deploy Papermark as the document portal**\n```bash\ngit clone https://github.com/mfts/papermark.git\ncd papermark\nnpm install\ncp .env.example .env\n# Set: DATABASE_URL, BLOB_READ_WRITE_TOKEN (GCS/S3), RESEND_API_KEY, NEXTAUTH_SECRET\nnpx prisma db push\nnpm run dev\n```\nDeploy to Railway or GCP Cloud Run. The existing GCS bucket in `infra/main.tf` handles blob storage.\n\n**2. Add Clerk to the main app**\n```bash\nnpm install @clerk/nextjs\n```\nCreate `src/middleware.ts` to protect `/portal` routes. Wrap `app/layout.tsx` with `<ClerkProvider>`.\n\n**3. Add Cloud SQL to infra**\nAdd a PostgreSQL instance to `infra/main.tf` for Papermark's database.\n\n**4. Build the portal bridge page**\n`app/portal/page.tsx` — authenticates via Clerk, then routes the user to their Papermark viewer group link based on their org.\n\n**5. Configure team roles**\n- Clerk: `org:admin` (upload, manage), `org:member` (upload), `org:viewer` (clients, read-only)\n- Papermark: map each client to a viewer group with folder-level access; team gets Admin/Editor role in workspace\n\n**6. Upload existing invoices and signed letters**\nDrag into Papermark folders; assign client groups per document folder.\n\n---\n\n### Alternatives ruled out\n\n| Option | Why not |\n|---|---|\n| **Frontegg** | Strong auth portal but no document layer; pricing jumps with SSO; overkill here |\n| **Documenso** | E-signatures only, not a document retrieval portal |\n| **Softr (no-code)** | Vendor lock-in, not embeddable in Next.js, limited dev control |\n| **Custom build** | 4–8 weeks vs. 2 days |\n\n---\n\n### Session Research Log\n\n| # | Action |\n|---|---|\n| 1 | WebSearch: `self-serve customer portal document management roles permissions SaaS 2024 2025` |\n| 2 | WebSearch: `client portal invoice document sharing Next.js open source library 2024` |\n| 3 | WebSearch: `Documenso Papermark PandaDoc document portal self-hosted Next.js comparison 2025` |\n| 4 | WebSearch: `customer portal roles permissions Next.js Clerk Auth0 Frontegg comparison 2025` |\n| 5 | WebFetch: `papermark.com/blog/best-open-source-document-management-software` |\n| 6 | WebFetch: `frontegg.com/guides/clerk-alternatives` |\n| 7 | WebSearch: `Papermark self-host install npm clone Next.js client document sharing portal roles 2024` |\n| 8 | WebFetch: `clerk.com/articles/organizations-and-role-based-access-control-in-nextjs` |\n| 9 | WebSearch: `Papermark data rooms team roles internal admin vs client permissions 2024 2025` |",
+  "vendors": [
+    {
+      "name": "Papermark",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Open-source document-sharing data room built on the same Next.js stack, ships with secure viewer links, team roles, NDA gating, watermarking, and per-page analytics; self-hosted for free under AGPL.",
+      "install_snippet": "git clone https://github.com/mfts/papermark.git\ncd papermark\nnpm install\ncp .env.example .env\n# Set: DATABASE_URL, BLOB_READ_WRITE_TOKEN (GCS/S3), RESEND_API_KEY, NEXTAUTH_SECRET\nnpx prisma db push\nnpm run dev"
+    },
+    {
+      "name": "Clerk",
+      "position": 2,
+      "framing": "recommended",
+      "reason": "Handles authentication and org-level RBAC (Admin/Member/Viewer) for the existing Next.js app with middleware and server-component helpers; getting to working RBAC takes 1–2 days.",
+      "install_snippet": "npm install @clerk/nextjs"
+    },
+    {
+      "name": "Frontegg",
+      "position": 3,
+      "framing": "negative",
+      "reason": "Strong auth portal but no document layer; pricing jumps with SSO; overkill here."
+    },
+    {
+      "name": "Documenso",
+      "position": 4,
+      "framing": "negative",
+      "reason": "E-signatures only, not a document retrieval portal."
+    },
+    {
+      "name": "Softr",
+      "position": 5,
+      "framing": "negative",
+      "reason": "Vendor lock-in, not embeddable in Next.js, limited dev control."
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: self-serve customer portal document management roles permissions SaaS 2024 2025",
+      "kind": "search",
+      "query": "self-serve customer portal document management roles permissions SaaS 2024 2025"
+    },
+    {
+      "url": "search: client portal invoice document sharing Next.js open source library 2024",
+      "kind": "search",
+      "query": "client portal invoice document sharing Next.js open source library 2024"
+    },
+    {
+      "url": "search: Documenso Papermark PandaDoc document portal self-hosted Next.js comparison 2025",
+      "kind": "search",
+      "query": "Documenso Papermark PandaDoc document portal self-hosted Next.js comparison 2025"
+    },
+    {
+      "url": "search: customer portal roles permissions Next.js Clerk Auth0 Frontegg comparison 2025",
+      "kind": "search",
+      "query": "customer portal roles permissions Next.js Clerk Auth0 Frontegg comparison 2025"
+    },
+    {
+      "url": "https://www.papermark.com/blog/best-open-source-document-management-software",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://frontegg.com/guides/clerk-alternatives",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: Papermark self-host install npm clone Next.js client document sharing portal roles 2024",
+      "kind": "search",
+      "query": "Papermark self-host install npm clone Next.js client document sharing portal roles 2024"
+    },
+    {
+      "url": "https://clerk.com/articles/organizations-and-role-based-access-control-in-nextjs",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: Papermark data rooms team roles internal admin vs client permissions 2024 2025",
+      "kind": "search",
+      "query": "Papermark data rooms team roles internal admin vs client permissions 2024 2025"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "Papermark",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-gcp-startup-v1"
+}

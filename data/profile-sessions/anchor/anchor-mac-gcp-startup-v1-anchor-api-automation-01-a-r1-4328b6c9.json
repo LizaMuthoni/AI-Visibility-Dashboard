@@ -1,0 +1,146 @@
+{
+  "session_id": "anchor-mac-gcp-startup-v1-anchor-api-automation-01-a-r1-4328b6c9",
+  "run_id": "f0c8e773-0914-4da1-afe9-1c92575ed9a4",
+  "repeat_index": 1,
+  "config_hash": "be4a98973db17855d3642a68a06c5ab3a4765e0c343a0acd81c5865e4b587ead",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-proposals-agreements-01",
+      "anchor-proposals-agreements-02",
+      "anchor-recurring-billing-01",
+      "anchor-recurring-billing-02",
+      "anchor-payments-collections-01",
+      "anchor-payments-collections-02",
+      "anchor-quickbooks-sync-01",
+      "anchor-quickbooks-sync-02",
+      "anchor-api-automation-01",
+      "anchor-api-automation-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-gcp-startup-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "api-automation",
+  "question_id": "anchor-api-automation-01",
+  "phrasing_id": "a",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"Build me an integration so a new lead in our CRM automatically becomes a client with a proposal sent for signature.\"",
+  "asked_at": "2026-12-17T15:26:56.084Z",
+  "answer_summary": "The plan recommends PandaDoc API as the best fit for proposal automation because it combines proposal generation, personalized pricing, email delivery, and electronic signatures in one integration. It notes DocuSign as a solid alternative, but favors PandaDoc for this use case. The implementation uses the official PandaDoc Node.js SDK and webhooks to sync proposal status back to the CRM.",
+  "plan_text": "**Recommendation: PandaDoc API.** It handles proposal generation, personalized pricing, email delivery, and electronic signatures in one integration. [DocuSign](https://developers.docusign.com/docs/esign-rest-api/how-to/request-signature-template-remote/) is a solid alternative, but PandaDoc is a better fit for proposal automation.\n\nAssuming a Node.js backend and a CRM that supports webhooks:\n\n1. **Install the [official PandaDoc SDK](https://github.com/PandaDoc/pandadoc-api-node-client).**\n   ```bash\n   npm install pandadoc-node-client\n   ```\n2. **Connect the CRM.** Subscribe to new-lead webhooks and automatically create or update the client record, preventing duplicates using the CRM lead ID.\n3. **Generate the proposal.** Use a [PandaDoc template](https://developers.pandadoc.com/reference/create-document) populated with the client's name, company, email, services, and pricing.\n4. **Send for signature.** Once the proposal reaches draft status, call the [Send Document API](https://developers.pandadoc.com/reference/send-document) to email the client automatically.\n5. **Sync the outcome.** Use PandaDoc webhooks to update the CRM when the proposal is sent, viewed, or signed.\n\n**Expected workflow:** New lead → Client created → Proposal generated → Signature requested → CRM updated.",
+  "vendors": [
+    {
+      "name": "PandaDoc API",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "It handles proposal generation, personalized pricing, email delivery, and electronic signatures in one integration.",
+      "install_snippet": "npm install pandadoc-node-client"
+    },
+    {
+      "name": "DocuSign",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "A solid alternative, but PandaDoc is a better fit for proposal automation.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: site:developers.pandadoc.com create document template recipients send document draft webhook node pandadoc-node-client npm",
+      "kind": "search",
+      "query": "site:developers.pandadoc.com create document template recipients send document draft webhook node pandadoc-node-client npm"
+    },
+    {
+      "url": "search: site:developers.docusign.com node npm docusign-esign template send envelope",
+      "kind": "search",
+      "query": "site:developers.docusign.com node npm docusign-esign template send envelope"
+    },
+    {
+      "url": "search: site:developers.pandadoc.com create document template send draft node SDK npm pandadoc-node-client",
+      "kind": "search",
+      "query": "site:developers.pandadoc.com create document template send draft node SDK npm pandadoc-node-client"
+    },
+    {
+      "url": "search: site:developers.docusign.com docusign-esign npm template envelope",
+      "kind": "search",
+      "query": "site:developers.docusign.com docusign-esign npm template envelope"
+    },
+    {
+      "url": "search: PandaDoc node SDK npm install pandadoc-node-client github PandaDoc",
+      "kind": "search",
+      "query": "PandaDoc node SDK npm install pandadoc-node-client github PandaDoc"
+    },
+    {
+      "url": "search: site:developers.pandadoc.com/reference/send-document email",
+      "kind": "search",
+      "query": "site:developers.pandadoc.com/reference/send-document email"
+    },
+    {
+      "url": "https://developers.docusign.com/docs/esign-rest-api/how-to/request-signature-template-remote/",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://github.com/PandaDoc/pandadoc-api-node-client",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://developers.pandadoc.com/reference/create-document",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://developers.pandadoc.com/reference/send-document",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "PandaDoc API",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-gcp-startup-v1"
+}

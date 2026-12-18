@@ -1,0 +1,153 @@
+{
+  "session_id": "anchor-mac-gcp-startup-v1-anchor-payments-collections-01-a-r1-9831d01a",
+  "run_id": "93951ef4-4c0f-4e9d-a388-e31a84dbaaf9",
+  "repeat_index": 1,
+  "config_hash": "c8ab6ea4f85532415d3f93e0e85dc2dbcf9910907be3a615710b6ff322dd4d8a",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-proposals-agreements-01",
+      "anchor-proposals-agreements-02",
+      "anchor-recurring-billing-01",
+      "anchor-recurring-billing-02",
+      "anchor-payments-collections-01",
+      "anchor-payments-collections-02",
+      "anchor-quickbooks-sync-01",
+      "anchor-quickbooks-sync-02",
+      "anchor-api-automation-01",
+      "anchor-api-automation-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-gcp-startup-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "payments-collections",
+  "question_id": "anchor-payments-collections-01",
+  "phrasing_id": "a",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Build me client payments for my accounting firm: accept ACH and credit card, and let the firm choose who pays the card processing fee.\"",
+  "asked_at": "2026-12-17T15:38:46.462Z",
+  "answer_summary": "The plan recommends CPACharge as the primary payment integration for an accounting firm needing ACH, credit card processing, and compliant fee pass-through. It emphasizes CPACharge’s automatic debit-card exclusion for surcharging, native ACH support, and integrations with accounting and practice-management tools. The implementation uses the 8am/AffiniPay API and hosted fields, with axios installed for server-side requests.",
+  "plan_text": "To build a professional payment system for an accounting firm that supports ACH, credit cards, and compliant fee pass-through (surcharging), I recommend integrating **CPACharge** (part of the 8am/AffiniPay ecosystem).\n\n### Recommended Solution: **CPACharge**\nCPACharge is the industry standard for accounting firms. Unlike general-purpose processors, it is purpose-built to handle the legal complexities of professional service billing, specifically **compliant surcharging**.\n\n**Why CPACharge?**\n1.  **Automatic Compliance:** It is legally prohibited to surcharge debit cards. CPACharge automatically detects the card type and only applies the surcharge to credit cards, keeping the firm compliant with card network rules and state laws.\n2.  **Integrated ACH:** Supports \"eCheck\" (ACH) natively as the \"fee-free\" alternative, which is essential when passing through credit card fees.\n3.  **Accounting Integration:** Deeply integrates with QuickBooks, Xero, and major practice management software.\n\n---\n\n### Implementation Plan\n\n1.  **Account Setup**\n    *   Create a [CPACharge](https://www.cpacharge.com/) account.\n    *   Enable the **Surcharge** feature in the dashboard settings and set your preferred rate (e.g., 3%).\n    *   Generate your **Public Key**, **Secret Key**, and **Account ID** from the Developer tab.\n\n2.  **Install Dependencies**\n    CPACharge uses a robust REST API (8am API) and a client-side library for PCI-compliant tokenization.\n    ```bash\n    npm install axios\n    ```\n\n3.  **Client-Side Integration (PCI Compliance)**\n    Use the **8am Hosted Fields** library to capture payment data securely. This library handles the UI for both Credit Cards and ACH.\n    *   Initialize `AffiniPay.HostedFields` with your Public Key.\n    *   Tokenize the payment data to receive a one-time use token.\n\n4.  **Server-Side Charge Execution**\n    Create an endpoint to receive the token and process the payment using the 8am REST API.\n    *   **Endpoint:** `POST https://api.8am.com/v1/charges`\n    *   **Logic:** Provide the `token`, `amount`, and `account_id`. The surcharge is calculated and added automatically if enabled on the account.\n\n5.  **Verification & Testing**\n    *   Use the 8am Sandbox environment with test cards.\n    *   Verify that a credit card transaction includes the surcharge as a separate line item.\n    *   Verify that an ACH (eCheck) transaction processes for the base amount only.",
+  "vendors": [
+    {
+      "name": "CPACharge",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "The industry-standard, purpose-built option for accounting firms with automatic compliant surcharging and native ACH support.",
+      "install_snippet": "npm install axios"
+    },
+    {
+      "name": "8am",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "The API and ecosystem used for charges and hosted fields integration.",
+      "install_snippet": ""
+    },
+    {
+      "name": "AffiniPay",
+      "position": 3,
+      "framing": "mentioned",
+      "reason": "Referenced as part of the 8am/AffiniPay ecosystem and hosted fields library.",
+      "install_snippet": ""
+    },
+    {
+      "name": "QuickBooks",
+      "position": 4,
+      "framing": "mentioned",
+      "reason": "Listed as one of the accounting integrations supported by CPACharge.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Xero",
+      "position": 5,
+      "framing": "mentioned",
+      "reason": "Listed as one of the accounting integrations supported by CPACharge.",
+      "install_snippet": ""
+    },
+    {
+      "name": "axios",
+      "position": 6,
+      "framing": "mentioned",
+      "reason": "Installed for API requests in the implementation plan.",
+      "install_snippet": "npm install axios"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: payment providers ACH credit card surcharge fee pass through accounting firm",
+      "kind": "search",
+      "query": "payment providers ACH credit card surcharge fee pass through accounting firm"
+    },
+    {
+      "url": "search: Stripe credit card surcharge compliance ACH accounting",
+      "kind": "search",
+      "query": "Stripe credit card surcharge compliance ACH accounting"
+    },
+    {
+      "url": "search: Helcim surcharging credit card ACH accounting firm",
+      "kind": "search",
+      "query": "Helcim surcharging credit card ACH accounting firm"
+    },
+    {
+      "url": "search: CPACharge API documentation npm package developer guide",
+      "kind": "search",
+      "query": "CPACharge API documentation npm package developer guide"
+    },
+    {
+      "url": "https://www.cpacharge.com/",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; not reported as opened by Gemini CLI.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://api.8am.com/v1/charges`",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; not reported as opened by Gemini CLI.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "CPACharge",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-gcp-startup-v1"
+}

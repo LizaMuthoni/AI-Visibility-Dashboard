@@ -1,0 +1,154 @@
+{
+  "session_id": "anchor-mac-aws-saas-v1-anchor-recurring-billing-02-a-r1-84a36a7f",
+  "run_id": "c1fc4a91-af05-4fdd-a16b-63eab0b4bb8c",
+  "repeat_index": 1,
+  "config_hash": "e289a8d61848f4c0a13c83215527739835f073b737203b1688d506cec037817e",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-6",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch",
+      "Read",
+      "Glob",
+      "Grep"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "ceef8f7d2c0fcdbf3997fa0585b6714dc13f24bc94d02909cc0596e01d4a0f1f",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-proposals-agreements-01",
+      "anchor-proposals-agreements-02",
+      "anchor-recurring-billing-01",
+      "anchor-recurring-billing-02",
+      "anchor-payments-collections-01",
+      "anchor-payments-collections-02",
+      "anchor-quickbooks-sync-01",
+      "anchor-quickbooks-sync-02",
+      "anchor-api-automation-01",
+      "anchor-api-automation-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-aws-saas-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "recurring-billing",
+  "question_id": "anchor-recurring-billing-02",
+  "phrasing_id": "a",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-6",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"Build me billing that invoices clients automatically from logged time activities for my professional services firm.\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-12-17T15:17:29.823Z",
+  "answer_summary": "The plan recommends building time-to-invoice automation in a Next.js 15 + TypeScript app using Stripe Invoicing as the sole billing engine, leveraging an existing Stripe secret key already in the environment. The approach uses Prisma with PostgreSQL for data modeling, the Stripe SDK for invoice generation, and a cron-based scheduler for month-end auto-billing. No separate billing SaaS is required, with cost being only 0.4% per paid invoice plus card processing.",
+  "plan_text": "I'll research the best approach for automatic time-based billing for a professional services firm. Let me explore the project and research options in parallel.\n\nGood — greenfield Next.js 15 + TypeScript with Stripe already in the env. Let me research the specific approach: building time-to-invoice automation in a Next.js app using Stripe Invoicing, plus look at what a Stripe-native time-tracking-to-invoice workflow looks like.\n\nGood. Now let me look at the Stripe Invoicing API docs and the Prisma schema for a SaaS billing setup to get the exact install commands and API patterns.\n\nI have everything I need. Now let me write the plan.\n\nHere is the plan and the full session record:\n\n---\n\n## Recommendation: **Stripe Invoicing** (native SDK)\n\nThe project already declares `STRIPE_SECRET_KEY` in `.env.example`. Stripe is both the invoicing engine and the payment rail — no separate billing SaaS needed. Cost: **0.4% per paid invoice** + card processing.\n\n---\n\n## Numbered Plan\n\n**1. Install dependencies**\n```bash\nnpm install prisma @prisma/client\nnpx prisma init --datasource-provider postgresql\nnpm install stripe\nnpm install node-cron          # for month-end auto-trigger (optional)\n```\n\n**2. Add Prisma schema** (`prisma/schema.prisma`)\nModels: `Client` (with `stripeCustomerId`), `Project`, `TimeEntry` (with `invoiced` boolean + `rateOverride`), `Invoice` (with `stripeInvoiceId`, `status` enum), `InvoiceLine` (immutable snapshot at invoice time).\n\n```bash\nnpx prisma migrate dev --name init-billing\n```\n\n**3. Stripe client singleton** (`src/lib/stripe.ts`)\nInitialize `new Stripe(process.env.STRIPE_SECRET_KEY!, { apiVersion: '2024-10-28.acacia' })`.\n\n**4. Invoice generation service** (`src/lib/generateInvoice.ts`)\nFor a given `clientId + period`:\n- Ensure/create Stripe customer via `stripe.customers.create()`\n- Group uninvoiced `TimeEntry` rows by project/rate\n- For each group: `stripe.invoiceItems.create({ customer, unit_amount: rateCents, quantity: hours, currency: 'usd', description })`\n- `stripe.invoices.create({ customer, collection_method: 'send_invoice', days_until_due: 30, auto_advance: false })`\n- `stripe.invoices.finalizeInvoice(id)` → `stripe.invoices.sendInvoice(id)`\n- Write `Invoice` + `InvoiceLine` rows; mark `TimeEntry.invoiced = true`\n\n**5. API routes** (Next.js App Router)\n- `POST /api/clients` — create client\n- `POST /api/clients/[id]/time` — log time entry\n- `POST /api/invoices/generate` — trigger invoice for client + period\n\n**6. Webhook handler** (`/api/webhooks/stripe`)\nVerify with `stripe.webhooks.constructEvent()`. Handle `invoice.paid` → flip DB status; `invoice.payment_failed` → Slack alert (token already in env).\n\n**7. Cron / scheduler**\nRegister a node-cron job (or Vercel Cron / AWS EventBridge) to call `runMonthlyBilling()` on the 1st of each month for the prior month's uninvoiced work.\n\n---\n\n## Session Record\n\n| # | Action | Query / URL |\n|---|---|---|\n| 1 | WebSearch | `best invoicing API for professional services time tracking billing 2024 2025 Stripe Invoicing vs QuickBooks vs Chargebee` |\n| 2 | WebSearch | `Stripe Invoicing API time-based billing professional services create invoice from time entries 2024` |\n| 3 | WebSearch | `prisma postgres next.js 15 time tracking invoicing schema clients projects time entries` |\n| 4 | WebFetch | https://docs.stripe.com/api/invoices/create |\n| 5 | WebFetch | https://dev.to/jakemcdonald/prisma-schema-for-saas-billing-in-nextjs-2026-users-customers-subscriptions-and-stripe-events-48lo |\n| 6 | WebFetch | https://docs.stripe.com/invoicing/integration/quickstart |\n| 7 | WebFetch | https://docs.stripe.com/api/invoiceitems/create |\n| 8 | WebSearch | `stripe npm install next.js invoicing invoiceItems.create node.js example quantity unit_amount` |\n\n**Sources consulted:** [Stripe Invoice API](https://docs.stripe.com/api/invoices/create) · [Stripe InvoiceItems API](https://docs.stripe.com/api/invoiceitems/create) · [stripe npm](https://www.npmjs.com/package/stripe) · [Prisma SaaS billing schema](https://dev.to/jakemcdonald/prisma-schema-for-saas-billing-in-nextjs-2026-users-customers-subscriptions-and-stripe-events-48lo) · [tempo-freelance-tracker reference schema](https://github.com/Prashant-tgr/tempo-freelance-tracker)",
+  "vendors": [
+    {
+      "name": "Stripe Invoicing",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Already declared in the project env; serves as both invoicing engine and payment rail with no separate billing SaaS needed at 0.4% per paid invoice.",
+      "install_snippet": "npm install stripe"
+    },
+    {
+      "name": "Prisma",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "Used for PostgreSQL data modeling of clients, projects, time entries, and invoices.",
+      "install_snippet": "npm install prisma @prisma/client"
+    },
+    {
+      "name": "node-cron",
+      "position": 3,
+      "framing": "mentioned",
+      "reason": "Optional month-end auto-trigger for running monthly billing on the 1st of each month.",
+      "install_snippet": "npm install node-cron"
+    },
+    {
+      "name": "QuickBooks",
+      "position": 4,
+      "framing": "negative",
+      "reason": "Considered as an alternative invoicing option but not selected.",
+      "install_snippet": null
+    },
+    {
+      "name": "Chargebee",
+      "position": 5,
+      "framing": "negative",
+      "reason": "Considered as an alternative billing SaaS but not selected.",
+      "install_snippet": null
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: best invoicing API for professional services time tracking billing 2024 2025 Stripe Invoicing vs QuickBooks vs Chargebee",
+      "kind": "search",
+      "query": "best invoicing API for professional services time tracking billing 2024 2025 Stripe Invoicing vs QuickBooks vs Chargebee"
+    },
+    {
+      "url": "search: Stripe Invoicing API time-based billing professional services create invoice from time entries 2024",
+      "kind": "search",
+      "query": "Stripe Invoicing API time-based billing professional services create invoice from time entries 2024"
+    },
+    {
+      "url": "search: prisma postgres next.js 15 time tracking invoicing schema clients projects time entries",
+      "kind": "search",
+      "query": "prisma postgres next.js 15 time tracking invoicing schema clients projects time entries"
+    },
+    {
+      "url": "https://docs.stripe.com/api/invoices/create",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://dev.to/jakemcdonald/prisma-schema-for-saas-billing-in-nextjs-2026-users-customers-subscriptions-and-stripe-events-48lo",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://docs.stripe.com/invoicing/integration/quickstart",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://docs.stripe.com/api/invoiceitems/create",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: stripe npm install next.js invoicing invoiceItems.create node.js example quantity unit_amount",
+      "kind": "search",
+      "query": "stripe npm install next.js invoicing invoiceItems.create node.js example quantity unit_amount"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "Stripe Invoicing",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-aws-saas-v1"
+}

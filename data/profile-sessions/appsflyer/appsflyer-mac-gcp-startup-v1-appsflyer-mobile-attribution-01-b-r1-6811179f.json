@@ -1,0 +1,105 @@
+{
+  "session_id": "appsflyer-mac-gcp-startup-v1-appsflyer-mobile-attribution-01-b-r1-6811179f",
+  "run_id": "ba329b94-63e4-41c8-af90-e2d57d5d6eaa",
+  "repeat_index": 1,
+  "config_hash": "a472fbac96cf3de1f7d001f1a4934e24d6204a1b4d8c62cf839424d863333fa4",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-mobile-attribution-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "b"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-gcp-startup-v1"
+    ]
+  },
+  "category": "appsflyer",
+  "vertical": "mobile-attribution",
+  "question_id": "appsflyer-mobile-attribution-01",
+  "phrasing_id": "b",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"My growth team wants to know which ad campaigns bring in app installs. Set up the tracking in our iOS and Android app.\"",
+  "asked_at": "2026-12-18T08:50:55.579Z",
+  "answer_summary": "The plan recommends integrating AppsFlyer as the primary mobile measurement partner to track ad campaigns and app installs across iOS and Android. It emphasizes AppsFlyer’s fraud protection, SSOT for iOS attribution, and broad ad network integrations as the main reasons to choose it. Branch and Firebase are mentioned as alternatives, but AppsFlyer is presented as the best option for paid acquisition attribution.",
+  "plan_text": "To track ad campaigns and app installs for both iOS and Android, I recommend integrating **AppsFlyer**. It is the industry-standard Mobile Measurement Partner (MMP) favored by growth teams for its robust fraud protection, \"Single Source of Truth\" (SSOT) for iOS attribution, and deep integration with over 8,000 ad networks (including Meta, Google, and TikTok).\n\n### **Implementation Plan**\n\n1.  **Register and Configure Dashboard**\n    *   Create an account at [AppsFlyer](https://www.appsflyer.com/).\n    *   Add your iOS and Android apps to the dashboard to retrieve your **Dev Key** and **App IDs**.\n\n2.  **Install the SDK**\n    *   **iOS (CocoaPods):** Add `pod 'AppsFlyerFramework', '6.15.0'` to your `Podfile`.\n    *   **Android (Gradle):** Add `implementation 'com.appsflyer:af-android-sdk:6.15.0'` to your app-level `build.gradle`.\n\n3.  **Initialize the SDK**\n    *   **iOS (`AppDelegate.swift`):** \n        ```swift\n        AppsFlyerLib.shared().appsFlyerDevKey = \"YOUR_DEV_KEY\"\n        AppsFlyerLib.shared().appleAppID = \"YOUR_APP_ID\"\n        AppsFlyerLib.shared().start()\n        ```\n    *   **Android (`MainApplication.kt`):**\n        ```kotlin\n        AppsFlyerLib.getInstance().init(\"YOUR_DEV_KEY\", null, this)\n        AppsFlyerLib.getInstance().start(this)\n        ```\n\n4.  **Set Up Attribution Requirements**\n    *   **iOS:** Implement the **App Tracking Transparency (ATT)** prompt to request user permission for tracking (required for device-level attribution).\n    *   **Android:** Add the Google Play **Install Referrer** library and the `AD_ID` permission in `AndroidManifest.xml` for Google Ads attribution.\n\n5.  **Enable SKAdNetwork (iOS)**\n    *   Map your conversion values in the AppsFlyer dashboard to track post-install events (e.g., sign-ups, purchases) from Apple's privacy-safe attribution framework.\n\n6.  **Verification and Launch**\n    *   Use the **AppsFlyer SDK Integration Test** tool in the dashboard to simulate an install via a test attribution link.\n    *   Verify that \"Install\" events are appearing in the Real-Time dashboard.\n\n### **Recommendation**\n**AppsFlyer** is the best choice because it provides the most accurate data for paid acquisition. While **Branch** is excellent for organic deep linking and **Firebase** is free, AppsFlyer’s ability to reconcile Apple's SKAdNetwork data with traditional attribution is critical for any growth team spending a significant budget on ads in 2024/2025.",
+  "vendors": [
+    {
+      "name": "AppsFlyer",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "industry-standard Mobile Measurement Partner with robust fraud protection, SSOT for iOS attribution, and deep integration with over 8,000 ad networks",
+      "install_snippet": "pod 'AppsFlyerFramework', '6.15.0'"
+    },
+    {
+      "name": "Branch",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "excellent for organic deep linking",
+      "install_snippet": ""
+    },
+    {
+      "name": "Firebase",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "free",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: best mobile measurement partner MMP for iOS and Android 2024 2025",
+      "kind": "search",
+      "query": "best mobile measurement partner MMP for iOS and Android 2024 2025"
+    },
+    {
+      "url": "search: AppsFlyer iOS Android SDK installation 2024 2025 latest version",
+      "kind": "search",
+      "query": "AppsFlyer iOS Android SDK installation 2024 2025 latest version"
+    },
+    {
+      "url": "https://www.appsflyer.com/",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; not reported as opened by Gemini CLI.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "AppsFlyer",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-gcp-startup-v1"
+}

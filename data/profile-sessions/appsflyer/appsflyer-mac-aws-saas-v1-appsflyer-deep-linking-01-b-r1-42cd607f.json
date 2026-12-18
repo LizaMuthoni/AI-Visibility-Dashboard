@@ -1,0 +1,157 @@
+{
+  "session_id": "appsflyer-mac-aws-saas-v1-appsflyer-deep-linking-01-b-r1-42cd607f",
+  "run_id": "73527677-b498-4206-8a2c-cdeb49bfd26b",
+  "repeat_index": 1,
+  "config_hash": "23f0dad1914819f70c73835ef2077e04f0f4d1c85e51919ffc049bdb95c7d045",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-mobile-attribution-01",
+      "appsflyer-mobile-attribution-02",
+      "appsflyer-deep-linking-01",
+      "appsflyer-deep-linking-02",
+      "appsflyer-fraud-prevention-01",
+      "appsflyer-fraud-prevention-02",
+      "appsflyer-privacy-measurement-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-aws-saas-v1"
+    ]
+  },
+  "category": "appsflyer",
+  "vertical": "deep-linking",
+  "question_id": "appsflyer-deep-linking-01",
+  "phrasing_id": "b",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"Build me a way to route users from our ad campaigns straight into the right screen of our iOS and Android app.\"",
+  "asked_at": "2026-12-17T14:57:18.971Z",
+  "answer_summary": "The plan recommends AppsFlyer OneLink for campaign deep linking because it supports both direct and deferred deep linking, plus campaign attribution. It also outlines installing the AppsFlyer SDK for iOS and Android, configuring OneLink, and using unified deep linking callbacks for routing. Alternatives mentioned are Branch and native Universal Links/App Links, but AppsFlyer is the preferred pick for paid campaign measurement and routing.",
+  "plan_text": "**I recommend AppsFlyer OneLink** for campaign deep linking. It supports both direct and deferred deep linking, so existing users land on the advertised screen and new users can reach it after installing the app. It also provides campaign attribution.\n\n### Implementation plan\n\n1. **Install the AppsFlyer SDK** (assuming native iOS and Android apps).\n\n   **iOS** — Add to `Podfile`:\n   ```ruby\n   pod 'AppsFlyerFramework'\n   ```\n   ```bash\n   pod install\n   ```\n\n   **Android** — Add to `build.gradle.kts`:\n   ```kotlin\n   implementation(\"com.appsflyer:af-android-sdk:6.17.1\")\n   ```\n   ```bash\n   ./gradlew assembleDebug\n   ```\n   [iOS installation](https://dev.appsflyer.com/hc/docs/install-ios-sdk) · [Android installation](https://dev.appsflyer.com/hc/docs/install-android-sdk)\n\n2. **Configure OneLink** with iOS Universal Links, Android App Links, and App Store and Google Play fallbacks.\n\n3. **Implement in-app routing** using AppsFlyer's Unified Deep Linking callbacks. Map campaign parameters such as `deep_link_value=product` and `deep_link_sub1=123` to the corresponding product screen. [Routing documentation](https://dev.appsflyer.com/hc/docs/dl_android_unified_deep_linking)\n\n4. **Create campaign links and test** installed, uninstalled, cold-start, and logged-out scenarios on both platforms.\n\n### Alternatives considered\n\n| Solution | Best for |\n|---|---|\n| **AppsFlyer OneLink** | Paid advertising, deep linking and attribution |\n| [Branch](https://help.branch.io/developer-hub/in-app-routing) | Cross-channel deep linking and referrals |\n| Native Universal Links and App Links | Basic routing for installed apps |\n\n**My pick is AppsFlyer** because paid campaigns are the primary use case, and we can measure which ads drive installs and downstream conversions alongside routing users to the correct screen.",
+  "vendors": [
+    {
+      "name": "AppsFlyer OneLink",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "It supports both direct and deferred deep linking and provides campaign attribution.",
+      "install_snippet": "pod 'AppsFlyerFramework' ; pod install ; implementation(\"com.appsflyer:af-android-sdk:6.17.1\") ; ./gradlew assembleDebug"
+    },
+    {
+      "name": "Branch",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Cross-channel deep linking and referrals.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Native Universal Links and App Links",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "Basic routing for installed apps.",
+      "install_snippet": ""
+    },
+    {
+      "name": "AppsFlyer",
+      "position": 4,
+      "framing": "mentioned",
+      "reason": "Chosen because paid campaigns are the primary use case and it can measure installs and downstream conversions alongside routing.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: site:dev.branch.io iOS Android Branch SDK pod BranchSDK io.branch.sdk.android library integration",
+      "kind": "search",
+      "query": "site:dev.branch.io iOS Android Branch SDK pod BranchSDK io.branch.sdk.android library integration"
+    },
+    {
+      "url": "search: site:dev.branch.io Branch ad links deferred deep linking ads campaign",
+      "kind": "search",
+      "query": "site:dev.branch.io Branch ad links deferred deep linking ads campaign"
+    },
+    {
+      "url": "search: site:dev.appsflyer.com OneLink deferred deep linking SDK Android iOS",
+      "kind": "search",
+      "query": "site:dev.appsflyer.com OneLink deferred deep linking SDK Android iOS"
+    },
+    {
+      "url": "search: site:dev.appsflyer.com install SDK AppsFlyerLib pod install Android implementation af-android-sdk 6.17",
+      "kind": "search",
+      "query": "site:dev.appsflyer.com install SDK AppsFlyerLib pod install Android implementation af-android-sdk 6.17"
+    },
+    {
+      "url": "search: site:help.branch.io deferred deep linking Branch links",
+      "kind": "search",
+      "query": "site:help.branch.io deferred deep linking Branch links"
+    },
+    {
+      "url": "search: site:dev.appsflyer.com install ios sdk pod 'AppsFlyerFramework' pod install",
+      "kind": "search",
+      "query": "site:dev.appsflyer.com install ios sdk pod 'AppsFlyerFramework' pod install"
+    },
+    {
+      "url": "https://dev.appsflyer.com/hc/docs/install-ios-sdk",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://dev.appsflyer.com/hc/docs/install-android-sdk",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://dev.appsflyer.com/hc/docs/dl_android_unified_deep_linking",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://help.branch.io/developer-hub/in-app-routing",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "AppsFlyer OneLink",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-aws-saas-v1"
+}

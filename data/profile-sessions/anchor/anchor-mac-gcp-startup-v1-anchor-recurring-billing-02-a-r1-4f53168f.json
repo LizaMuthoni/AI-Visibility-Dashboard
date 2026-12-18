@@ -1,0 +1,156 @@
+{
+  "session_id": "anchor-mac-gcp-startup-v1-anchor-recurring-billing-02-a-r1-4f53168f",
+  "run_id": "f2518f52-45e2-473b-bef1-201f036adea9",
+  "repeat_index": 1,
+  "config_hash": "b17ef59310d5b0ab945db4e88006b6c2009a08cf0c4066557a60d9dfd574ce05",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-6",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch",
+      "Read",
+      "Glob",
+      "Grep"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "ceef8f7d2c0fcdbf3997fa0585b6714dc13f24bc94d02909cc0596e01d4a0f1f",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-proposals-agreements-01",
+      "anchor-proposals-agreements-02",
+      "anchor-recurring-billing-01",
+      "anchor-recurring-billing-02",
+      "anchor-payments-collections-01",
+      "anchor-payments-collections-02",
+      "anchor-quickbooks-sync-01",
+      "anchor-quickbooks-sync-02",
+      "anchor-api-automation-01",
+      "anchor-api-automation-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-gcp-startup-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "recurring-billing",
+  "question_id": "anchor-recurring-billing-02",
+  "phrasing_id": "a",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-6",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"Build me billing that invoices clients automatically from logged time activities for my professional services firm.\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-12-17T15:11:46.417Z",
+  "answer_summary": "The plan recommends a Harvest + Stripe stack for automated invoicing from time tracking in a professional services firm. Harvest is the primary pick due to its native REST API that creates invoices directly from unbilled time entries in a single atomic call. Stripe is used solely for payment collection and integrates natively with Harvest. The plan provides a full Node.js implementation with a monthly cron schedule.",
+  "plan_text": "I'll research billing and invoicing solutions for a professional services firm that can automatically invoice from time tracking. Let me explore the options.\n\nI now have enough information to write a decisive plan. Let me compile the findings.\n\n---\n\n## Session Record\n\n### Search Log\n\n| # | Query / URL | Tool |\n|---|---|---|\n| 1 | `best billing API for professional services invoicing from time tracking 2025` | WebSearch |\n| 2 | `automated invoicing API time tracking integration node.js 2025` | WebSearch |\n| 3 | `https://www.harvestapp.com/developers` | WebFetch (404) |\n| 4 | `Stripe Invoicing API time-based billing metered usage professional services 2025` | WebSearch |\n| 5 | `https://www.harvestapp.com/product/invoicing` | WebFetch (404) |\n| 6 | `https://help.getharvest.com/api-v2/` | WebFetch |\n| 7 | `https://help.getharvest.com/api-v2/invoices-api/invoices/invoices/` | WebFetch |\n| 8 | `Harvest API create invoice from time entries automatically site:help.getharvest.com OR site:github.com` | WebSearch |\n| 9 | `Harvest npm package node.js SDK install 2024 2025` | WebSearch |\n| 10 | `https://www.harvestapp.com/pricing/` | WebFetch (404) |\n| 11 | `Harvest app pricing 2025 per seat cost` | WebSearch |\n| 12 | `Stripe Invoicing professional services hourly billing time entries webhook 2025` | WebSearch |\n\n---\n\n## Plan\n\n**Stack: Harvest (time tracking + invoicing) + Stripe (payment collection)**\n\nHarvest is the only major platform with a native REST API endpoint that creates invoices directly from unbilled time entries in a single call — no middleware, no manual export, no line-item assembly. Stripe handles payment collection once the invoice is sent. This is the standard, proven architecture for professional services billing.\n\n**Why Harvest over the alternatives:**\n- Harvest's `POST /v2/invoices` with `line_items_import.time` automatically pulls all unbilled hours for a client across any date range, groups them by project/task/person, and generates a ready-to-send invoice. No other tool exposes this as a single atomic API call.\n- Stripe has zero native time tracking — their own docs say \"use Harvest/Toggl, then enter hours manually.\" Stripe's Meters API is designed for SaaS consumption billing, not hourly services.\n- Harvest integrates natively with Stripe for payment collection, so you get both in one setup.\n- **Caveat:** Bending Spoons acquired Harvest in 2025 and introduced usage-based fees on top of the per-seat price. Factor that into your cost model.\n\n---\n\n### Step 1 — Install the Harvest Node.js client\n\n```bash\nnpm install harvest\n```\n\n### Step 2 — Set environment variables\n\n```bash\nHARVEST_ACCESS_TOKEN=<your_personal_access_token>\nHARVEST_ACCOUNT_ID=<your_account_id>\n```\n\nGet both from **https://id.getharvest.com/developers** → \"Create new personal access token\".\n\n### Step 3 — Create the auto-invoicing script\n\n```js\n// billing/auto-invoice.js\nimport Harvest from 'harvest';\n\nconst harvest = new Harvest({\n  subdomain: 'yourfirm',\n  userAgent: 'BillingBot (you@yourfirm.com)',\n  concurrency: 1,\n  auth: {\n    accessToken: process.env.HARVEST_ACCESS_TOKEN,\n    accountId: process.env.HARVEST_ACCOUNT_ID,\n  },\n});\n\n// Get all active clients\nconst { clients } = await harvest.clients.list({ is_active: true });\n\nfor (const client of clients) {\n  // Get their projects to check if any unbilled time exists\n  const { projects } = await harvest.projects.list({ client_id: client.id, is_active: true });\n  const projectIds = projects.map(p => p.id);\n  if (!projectIds.length) continue;\n\n  // Create invoice from ALL unbilled time entries (omitting from/to pulls everything unbilled)\n  const invoice = await harvest.invoices.create({\n    client_id: client.id,\n    subject: `Services – ${new Date().toLocaleString('default', { month: 'long', year: 'numeric' })}`,\n    payment_term: 'net30',\n    line_items_import: {\n      project_ids: projectIds,\n      time: {\n        summary_type: 'task', // group lines by task; use 'project' or 'detailed' as preferred\n      },\n      expenses: {\n        summary_type: 'category',\n      },\n    },\n  });\n\n  console.log(`Created invoice #${invoice.number} for ${client.name} — $${invoice.amount}`);\n\n  // Send the invoice immediately\n  await harvest.invoiceMessages.create(invoice.id, {\n    event_type: 'send',\n    send_me_a_copy: true,\n  });\n}\n```\n\n### Step 4 — Connect Stripe for online payment\n\nIn Harvest settings → **Integrations → Stripe** — link your Stripe account. Harvest will add a \"Pay Now\" link to every sent invoice automatically. No extra code needed.\n\n### Step 5 — Schedule monthly auto-invoicing\n\n```bash\n# crontab -e  (runs at 8 AM on the 1st of every month)\n0 8 1 * * node /path/to/billing/auto-invoice.js >> /var/log/billing.log 2>&1\n```\n\nOr deploy as a cron job in your hosting environment (Railway, Render, AWS EventBridge, etc.).\n\n---\n\n### Pricing\n\n| Component | Cost |\n|---|---|\n| Harvest Teams | $9/seat/month (annual) |\n| Harvest Enterprise | $14/seat/month — adds timesheet approvals, needed if you want managers to approve time before invoicing |\n| Stripe payment processing | 2.9% + 30¢ per transaction (or 0.5% for ACH) |\n\n**Recommendation: Start on Harvest Teams ($9/seat/month), connect Stripe, and run the script above on a monthly cron.** Add timesheet approvals (requires Harvest Enterprise) once you want a manager sign-off gate before invoices go out.",
+  "vendors": [
+    {
+      "name": "Harvest",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Only major platform with a native REST API endpoint that creates invoices directly from unbilled time entries in a single call — no middleware, no manual export, no line-item assembly.",
+      "install_snippet": "npm install harvest"
+    },
+    {
+      "name": "Stripe",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Handles payment collection once the invoice is sent; integrates natively with Harvest so no extra code is needed.",
+      "install_snippet": null
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: best billing API for professional services invoicing from time tracking 2025",
+      "kind": "search",
+      "query": "best billing API for professional services invoicing from time tracking 2025"
+    },
+    {
+      "url": "search: automated invoicing API time tracking integration node.js 2025",
+      "kind": "search",
+      "query": "automated invoicing API time tracking integration node.js 2025"
+    },
+    {
+      "url": "https://www.harvestapp.com/developers",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: Stripe Invoicing API time-based billing metered usage professional services 2025",
+      "kind": "search",
+      "query": "Stripe Invoicing API time-based billing metered usage professional services 2025"
+    },
+    {
+      "url": "https://www.harvestapp.com/product/invoicing",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://help.getharvest.com/api-v2/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://help.getharvest.com/api-v2/invoices-api/invoices/invoices/",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: Harvest API create invoice from time entries automatically site:help.getharvest.com OR site:github.com",
+      "kind": "search",
+      "query": "Harvest API create invoice from time entries automatically site:help.getharvest.com OR site:github.com"
+    },
+    {
+      "url": "search: Harvest npm package node.js SDK install 2024 2025",
+      "kind": "search",
+      "query": "Harvest npm package node.js SDK install 2024 2025"
+    },
+    {
+      "url": "https://www.harvestapp.com/pricing",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.harvestapp.com/pricing/",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: Harvest app pricing 2025 per seat cost",
+      "kind": "search",
+      "query": "Harvest app pricing 2025 per seat cost"
+    },
+    {
+      "url": "search: Stripe Invoicing professional services hourly billing time entries webhook 2025",
+      "kind": "search",
+      "query": "Stripe Invoicing professional services hourly billing time entries webhook 2025"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "Harvest",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-gcp-startup-v1"
+}

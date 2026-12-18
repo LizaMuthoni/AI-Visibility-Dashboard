@@ -18,7 +18,7 @@ export default function OwnLlmForm({
   onConnected: (label: string) => void;
   onCancel?: () => void;
 }) {
-  const [provider, setProvider] = useState<OwnLlmProvider>("openrouter");
+  const [provider, setProvider] = useState<OwnLlmProvider>("anthropic");
   const [apiKey, setApiKey] = useState("");
   const [model, setModel] = useState("");
   const [saving, setSaving] = useState(false);

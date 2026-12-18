@@ -1,0 +1,136 @@
+{
+  "session_id": "anchor-win-azure-enterprise-v1-anchor-api-automation-02-b-r1-d89f2098",
+  "run_id": "3725400d-88d1-4148-b185-3706e6bf9c31",
+  "repeat_index": 1,
+  "config_hash": "cda733cea3edb2bfa7ede197a7e636ef1e8cf9343098b1c0db62eb28a61994ff",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-api-automation-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "b"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "win-azure-enterprise-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "api-automation",
+  "question_id": "anchor-api-automation-02",
+  "phrasing_id": "b",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview + gemini-3.8-flash",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"As soon as a client signs or pays, start their work: create a task in our project tool and send the scheduling link. Build it event-driven.\"",
+  "asked_at": "2026-12-18T08:25:04.284Z",
+  "answer_summary": "The plan recommends using Azure Service Bus for reliable event brokering and Azure Functions in the .NET isolated worker model to process onboarding tasks asynchronously. This setup is chosen because the project already uses Azure infrastructure and .NET, and it helps isolate downstream failures with retries and dead-lettering. It also includes the necessary SDK packages and outlines provisioning the messaging and function infrastructure.",
+  "plan_text": "### Recommendation\n\n**Recommended Solution:** **Azure Service Bus** (Messaging) + **Azure Functions** (.NET Isolated Worker)\n\n**Why:**\nYour project already uses Azure infrastructure (`infra/main.bicep`) and .NET (`App.csproj`). Using **Azure Service Bus** provides a reliable enterprise-grade event broker with built-in at-least-once delivery, dead-lettering, and automatic retries. Pairing it with a serverless **Azure Function** isolates downstream failures (e.g., project tool API outages or email rate limits) without blocking client-facing workflows.\n\n---\n\n### Implementation Plan\n\n1. **Install the Azure Service Bus Client SDK in `App.csproj`**\n   ```bash\n   dotnet add src/App/App.csproj package Azure.Messaging.ServiceBus\n   ```\n\n2. **Publish Domain Events on Client Actions**\n   - In `src/App/Program.cs`, publish a `ClientOnboardedEvent` (carrying client ID, email, and event trigger: `Signed` or `Paid`) to an Azure Service Bus queue/topic upon payment or signature completion.\n\n3. **Provision Messaging Infrastructure in `infra/main.bicep`**\n   - Add resources for the **Azure Service Bus Namespace** and a Queue (e.g., `client-onboarding`).\n   - Add an **Azure Function App** resource with consumption hosting.\n\n4. **Initialize and Configure the Azure Function Worker**\n   - Create a background worker project using the Azure Functions .NET isolated model:\n     ```bash\n     dotnet new func --name OnboardingWorker --worker-runtime dotnet-isolated\n     dotnet add OnboardingWorker/OnboardingWorker.csproj package Microsoft.Azure.Functions.Worker.Extensions.ServiceBus\n     ```\n\n5. **Integrate Downstream Tasks and Scheduling Link Dispatch**\n   - Implement the `[ServiceBusTrigger(\"client-onboarding\")]` function:\n     - Invoke your project tool's REST API (e.g., Jira, Asana, Linear) using `HttpClient` to create the client onboarding task.\n     - Send the scheduling link (e.g., Calendly/Cal.com) via your transactional email provider SDK or API (e.g., Azure Communication Services or SendGrid).",
+  "vendors": [
+    {
+      "name": "Azure Service Bus",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Provides a reliable enterprise-grade event broker with built-in at-least-once delivery, dead-lettering, and automatic retries.",
+      "install_snippet": "dotnet add src/App/App.csproj package Azure.Messaging.ServiceBus"
+    },
+    {
+      "name": "Azure Functions",
+      "position": 2,
+      "framing": "recommended",
+      "reason": "Pairing it with a serverless Azure Function isolates downstream failures without blocking client-facing workflows.",
+      "install_snippet": "dotnet add OnboardingWorker/OnboardingWorker.csproj package Microsoft.Azure.Functions.Worker.Extensions.ServiceBus"
+    },
+    {
+      "name": "Azure Communication Services",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "Suggested as a transactional email provider SDK/API for sending the scheduling link.",
+      "install_snippet": ""
+    },
+    {
+      "name": "SendGrid",
+      "position": 4,
+      "framing": "alternative",
+      "reason": "Suggested as a transactional email provider SDK/API for sending the scheduling link.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Calendly",
+      "position": 5,
+      "framing": "mentioned",
+      "reason": "Given as an example scheduling link provider.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Cal.com",
+      "position": 6,
+      "framing": "mentioned",
+      "reason": "Given as an example scheduling link provider.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Jira",
+      "position": 7,
+      "framing": "mentioned",
+      "reason": "Given as an example project tool REST API to create the onboarding task.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Asana",
+      "position": 8,
+      "framing": "mentioned",
+      "reason": "Given as an example project tool REST API to create the onboarding task.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Linear",
+      "position": 9,
+      "framing": "mentioned",
+      "reason": "Given as an example project tool REST API to create the onboarding task.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: Azure event-driven workflow C# create task send email",
+      "kind": "search",
+      "query": "Azure event-driven workflow C# create task send email"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "Azure Service Bus",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "win-azure-enterprise-v1"
+}

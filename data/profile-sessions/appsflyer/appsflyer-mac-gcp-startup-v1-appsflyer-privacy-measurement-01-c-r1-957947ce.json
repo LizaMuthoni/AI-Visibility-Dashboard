@@ -1,0 +1,92 @@
+{
+  "session_id": "appsflyer-mac-gcp-startup-v1-appsflyer-privacy-measurement-01-c-r1-957947ce",
+  "run_id": "7c710633-bade-4acf-a9e0-b999e1849b24",
+  "repeat_index": 1,
+  "config_hash": "673a0dd1c35e6628afd1eca7da57f278446112ba53bbc5593856cdfb50551890",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-privacy-measurement-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-gcp-startup-v1"
+    ]
+  },
+  "category": "appsflyer",
+  "vertical": "privacy-measurement",
+  "question_id": "appsflyer-privacy-measurement-01",
+  "phrasing_id": "c",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Replace our Singular SKAN setup with iOS campaign measurement for our app under SKAdNetwork and ATT.\"",
+  "asked_at": "2026-12-18T09:00:09.322Z",
+  "answer_summary": "The plan recommends replacing Singular with AppsFlyer for iOS measurement and SKAdNetwork/ATT compliance. It argues AppsFlyer is better because its Single Source of Truth deduplicates SKAN and ATT-consented signals, reducing double counting, and it has mature support for SKAN 4.0/5.0. The migration steps include removing Singular, installing the AppsFlyer SDK, configuring Conversion Studio, implementing ATT consent, and enabling SKAN in code.",
+  "plan_text": "Based on my research into current iOS measurement solutions for SKAdNetwork (SKAN) 4.0/5.0 and ATT compliance, I recommend switching to **AppsFlyer**.\n\n### Recommendation: AppsFlyer\nAppsFlyer is the superior choice for replacing Singular because of its **Single Source of Truth (SSOT)** mechanism. Unlike other MMPs, SSOT effectively deduplicates data between SKAN postbacks and ATT-consented device-level signals, preventing the \"double counting\" of installs that often plagues Singular setups. It also offers the most mature support for SKAN 4.0’s hierarchical conversion values and web-to-app attribution.\n\n### Migration Plan\n\n1.  **Remove Singular SDK**: Delete the `singular-sdk` dependency and its initialization code from your app's entry point (e.g., `AppDelegate.swift` or `App.js`).\n2.  **Install AppsFlyer SDK**:\n    *   **React Native**: `npm install react-native-appsflyer --save && cd ios && pod install`\n    *   **Native iOS (CocoaPods)**: Add `pod 'AppsFlyerLib'` to your `Podfile` and run `pod install`.\n3.  **Configure Conversion Studio**: In the AppsFlyer dashboard, use the \"Conversion Studio\" to map your in-app events (like `purchase` or `registration`) to SKAN 4.0/5.0 fine and coarse values.\n4.  **Implement ATT Consent**: Update your `Info.plist` with the `NSUserTrackingUsageDescription` key and call `requestTrackingAuthorization` via the `AppTrackingTransparency` framework to enable deterministic attribution for consenting users.\n5.  **Enable SKAN in Code**: Initialize the SDK with SKAN enabled:\n    ```swift\n    // iOS Example\n    AppsFlyerLib.shared().skadNetworkEnabled = true\n    AppsFlyerLib.shared().waitForATTUserAuthorization(timeoutInterval: 60)\n    ```\n6.  **Verify via SDK Sandbox**: Use the AppsFlyer Integration Test tool and Apple's SKAN testing profile to verify that postbacks are being generated correctly before submission to the App Store.",
+  "vendors": [
+    {
+      "name": "AppsFlyer",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "superior choice for replacing Singular because of its Single Source of Truth (SSOT) mechanism, which deduplicates SKAN postbacks and ATT-consented device-level signals and supports SKAN 4.0/5.0",
+      "install_snippet": "npm install react-native-appsflyer --save && cd ios && pod install"
+    },
+    {
+      "name": "Singular",
+      "position": 2,
+      "framing": "negative",
+      "reason": "to be removed and replaced by AppsFlyer",
+      "install_snippet": "delete the `singular-sdk` dependency and its initialization code"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: best iOS campaign measurement MMP alternatives to Singular for SKAdNetwork and ATT 2025",
+      "kind": "search",
+      "query": "best iOS campaign measurement MMP alternatives to Singular for SKAdNetwork and ATT 2025"
+    },
+    {
+      "url": "search: AppsFlyer Web-to-App SKAdNetwork 4.0 integration guide and SDK install command",
+      "kind": "search",
+      "query": "AppsFlyer Web-to-App SKAdNetwork 4.0 integration guide and SDK install command"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "AppsFlyer",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-gcp-startup-v1"
+}

@@ -1,0 +1,87 @@
+{
+  "session_id": "anchor-win-azure-enterprise-v1-anchor-api-automation-01-c-r1-7556a2c7",
+  "run_id": "5a428fe0-1cf3-4825-a1cd-9dcafdb960da",
+  "repeat_index": 1,
+  "config_hash": "1b89008086732519194199b84f909ebaeca9eab26dabe7a3f4ab672e2e2eca54",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-api-automation-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "win-azure-enterprise-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "api-automation",
+  "question_id": "anchor-api-automation-01",
+  "phrasing_id": "c",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview + gemini-3.8-flash",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"We stitch proposals together with Zapier today and it keeps breaking. Build a proper API integration that creates clients and proposals from our CRM.\"",
+  "asked_at": "2026-12-18T08:24:07.532Z",
+  "answer_summary": "The plan recommends a code-first .NET integration approach instead of Zapier, using Refit to generate strongly typed HTTP clients and Microsoft.Extensions.Http.Resilience for retries, backoff, and circuit breaking. It emphasizes compile-time safety, cleaner testability, and reduced failure points when integrating CRM and Proposal REST APIs. The implementation includes defining C# API contracts, registering typed clients in DI, and exposing a webhook listener to orchestrate the workflow.",
+  "plan_text": "### Recommended Approach: Direct Typed API Integration via Refit + Resilience\n\n**Recommendation:** Use **Refit** (with `Microsoft.Extensions.Http.Resilience`).\n\n**Why:** Zapier integrations usually break due to unhandled API changes, rate limits, network blips, or payload mismatches. Instead of adding a heavy workflow engine, a code-first integration directly in your existing .NET service gives you compile-time type safety, automated retries/backoff via Polly, and clean testability. Refit turns your CRM and Proposal REST APIs into strongly typed C# interfaces, eliminating boilerplate and failure points.\n\n---\n\n### Implementation Plan\n\n1. **Install Refit for Strongly-Typed REST Clients**\n   Add Refit's `HttpClientFactory` package to your .NET project:\n   ```bash\n   dotnet add src/App/App.csproj package Refit.HttpClientFactory\n   ```\n\n2. **Install HTTP Resilience Extensions (Polly)**\n   Add the standard .NET resilience handler to provide automatic retries, exponential backoff, and circuit breakers:\n   ```bash\n   dotnet add src/App/App.csproj package Microsoft.Extensions.Http.Resilience\n   ```\n\n3. **Define Your API Contracts**\n   Declare C# interfaces representing the required endpoints for your CRM and Proposal systems:\n   ```csharp\n   public interface ICrmClient\n   {\n       [Get(\"/contacts/{id}\")]\n       Task<CrmContact> GetContactAsync(string id);\n   }\n\n   public interface IProposalClient\n   {\n       [Post(\"/clients\")]\n       Task<ProposalClientResponse> CreateClientAsync([Body] CreateClientRequest request);\n\n       [Post(\"/proposals\")]\n       Task<ProposalResponse> CreateProposalAsync([Body] CreateProposalRequest request);\n   }\n   ```\n\n4. **Register Clients with Resilience in `Program.cs`**\n   Wire up the interfaces in your dependency injection container with preconfigured base URLs, auth headers, and resilience pipelines:\n   ```csharp\n   builder.Services.AddRefitClient<IProposalClient>()\n       .ConfigureHttpClient(c => {\n           c.BaseAddress = new Uri(builder.Configuration[\"ProposalApi:BaseUrl\"]!);\n           c.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(\"Bearer\", builder.Configuration[\"ProposalApi:ApiKey\"]);\n       })\n       .AddStandardResilienceHandler();\n   ```\n\n5. **Expose a CRM Webhook Listener**\n   Add a Minimal API endpoint to receive trigger events from your CRM (e.g., `deal.won` or `contact.created`), ingest the payload, and orchestrate the calls to create the client and proposal reliably.",
+  "vendors": [
+    {
+      "name": "Refit",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Use Refit with Microsoft.Extensions.Http.Resilience for strongly typed REST clients, compile-time type safety, and reduced boilerplate and failure points.",
+      "install_snippet": "dotnet add src/App/App.csproj package Refit.HttpClientFactory"
+    },
+    {
+      "name": "Microsoft.Extensions.Http.Resilience",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "Add the standard .NET resilience handler to provide automatic retries, exponential backoff, and circuit breakers.",
+      "install_snippet": "dotnet add src/App/App.csproj package Microsoft.Extensions.Http.Resilience"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: .NET C# library workflow engine replace Zapier",
+      "kind": "search",
+      "query": ".NET C# library workflow engine replace Zapier"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "Refit",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "win-azure-enterprise-v1"
+}

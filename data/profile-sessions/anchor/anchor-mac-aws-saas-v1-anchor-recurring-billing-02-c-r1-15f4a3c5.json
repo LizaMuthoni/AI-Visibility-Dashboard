@@ -1,0 +1,181 @@
+{
+  "session_id": "anchor-mac-aws-saas-v1-anchor-recurring-billing-02-c-r1-15f4a3c5",
+  "run_id": "c1fc4a91-af05-4fdd-a16b-63eab0b4bb8c",
+  "repeat_index": 1,
+  "config_hash": "e289a8d61848f4c0a13c83215527739835f073b737203b1688d506cec037817e",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-6",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch",
+      "Read",
+      "Glob",
+      "Grep"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "ceef8f7d2c0fcdbf3997fa0585b6714dc13f24bc94d02909cc0596e01d4a0f1f",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-proposals-agreements-01",
+      "anchor-proposals-agreements-02",
+      "anchor-recurring-billing-01",
+      "anchor-recurring-billing-02",
+      "anchor-payments-collections-01",
+      "anchor-payments-collections-02",
+      "anchor-quickbooks-sync-01",
+      "anchor-quickbooks-sync-02",
+      "anchor-api-automation-01",
+      "anchor-api-automation-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-aws-saas-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "recurring-billing",
+  "question_id": "anchor-recurring-billing-02",
+  "phrasing_id": "c",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-6",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"Replace our spreadsheet and Stripe invoicing with a proper billing system for an accounting firm with fixed-fee and hourly clients.\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-12-17T15:25:01.260Z",
+  "answer_summary": "The plan recommends replacing a spreadsheet + Stripe setup with Ignition (formerly Practice Ignition) as a purpose-built billing system for accounting firms. Ignition collapses proposals, engagement letters, e-signatures, billing schedules, and payment collection into one flow, handling both fixed-fee and hourly/WIP billing with auto-sync to QuickBooks Online or Xero. Karbon is named as a runner-up for firms wanting full practice management, while BigTime is explicitly avoided as too heavy for a straight billing replacement.",
+  "plan_text": "I'll research billing systems suitable for accounting firms with fixed-fee and hourly billing. Let me start with some searches.\n\nGood initial results. Let me look at the top contenders more closely — Ignition (Practice Ignition), Karbon, and BigTime — since they're accounting-firm-specific.\n\nI have enough information to write a decisive plan. Let me also check one more practical detail — Ignition's WIP billing page since the developer is migrating from Stripe.\n\nI have sufficient data to write the plan. Here it is:\n\n---\n\n## Session Record\n\n**Search log:**\n1. `billing software for accounting firms fixed fee hourly clients 2024`\n2. `professional services billing software API integration fixed fee hourly invoicing`\n3. `Ignition app pricing API accounting firm billing 2024 review`\n4. `BigTime vs Ignition vs Karbon accounting firm billing comparison 2024`\n5. `Ignition app replace Stripe invoicing accounting firm fixed fee hourly billing setup`\n\n**URLs opened:**\n1. https://profirmadvisor.com/best-billing-software-for-accountants-and-cpa-firms-in-2026-honest-comparison/\n2. https://www.ignitionapp.com/product (403)\n3. https://financial-cents.com/resources/articles/accounting-billing-software/\n4. https://thecfoclub.com/tools/ignition-app-review/ (403)\n5. https://dupple.com/reviews/ignition\n6. https://www.ignitionapp.com/product/wip-billing (403)\n\n---\n\n## Plan: Replace Spreadsheet + Stripe with a Proper Billing System\n\n**Recommended vendor: [Ignition](https://www.ignitionapp.com)** (formerly Practice Ignition)\n\n**Why Ignition wins:** It is purpose-built for accounting firms, the only tool in this category that collapses proposal → engagement letter → e-signature → billing schedule → payment collection into one flow. It natively handles fixed-fee recurring billing, hourly/WIP billing (with time-import from Karbon, QBO Time, Financial Cents, etc.), and auto-syncs invoices to QuickBooks Online or Xero as paid. It directly replaces both the Stripe manual invoicing and the spreadsheet tracking in a single system, with a 91% auto-collection rate cited by reviewers.\n\n---\n\n### Numbered Plan\n\n**1. Sign up for Ignition Core ($149/mo, up to 3 staff, 50 active clients)**\n   - If the firm has >50 clients or >3 staff billing users, start at Pro ($279/mo).\n   - Start a 14-day free trial first to validate the workflow.\n\n**2. Connect your accounting ledger**\n   ```\n   Settings → Integrations → QuickBooks Online (or Xero)\n   ```\n   Ignition will auto-push invoices and mark them paid on collection — eliminating the spreadsheet reconciliation step.\n\n**3. Configure billing types per client tier**\n   - **Fixed-fee clients:** Create a service template (e.g., \"Monthly Bookkeeping – $X/mo\"), set billing to recurring on the 1st of each month. Client stores card/ACH on proposal acceptance; Ignition charges automatically.\n   - **Hourly clients:** Create a service line with an hourly rate. Connect a time-tracking source (Karbon, QBO Time, or native Ignition time entry). At month-end, review open WIP → approve → Ignition invoices and charges.\n\n**4. Build engagement letter templates (one-time setup, ~1 day)**\n   - Ignition ships ~25 accounting-specific templates (tax prep, advisory, bookkeeping). Customize and lock your standard scopes.\n   - Each accepted proposal auto-starts the billing schedule — no separate invoice creation needed.\n\n**5. Migrate existing clients**\n   - Export the current client list from your spreadsheet as CSV.\n   - Send each client a new Ignition proposal via bulk-send, capturing their payment method on acceptance. Cancel the corresponding Stripe payment links after confirmed.\n\n**6. Disable Stripe**\n   - Once all clients have accepted Ignition proposals and payment methods are on file, cancel or archive the Stripe account.\n   - Ignition's payment processor charges 1% + $0.30/transaction (capped at $5 for amounts under $3,000; 0.3% fee above that) — lower than Stripe's 2.9% + $0.30 for card-present scenarios, and no separate invoicing labor.\n\n**7. (Optional) Add time-tracking integration if not already in place**\n   - If the firm doesn't have a time tracker, Ignition has native time entry. If you use Karbon or Financial Cents for practice management, connect via native integration — time flows into WIP billing automatically.\n\n---\n\n**Runner-up: Karbon** (~$59–89/user/month) — better choice if you want an all-in-one practice management + billing system and don't mind per-user pricing. Ignition wins here because the developer's stated problem is specifically billing replacement (not practice management), and Ignition's flat firm-based pricing is cheaper at <10 staff.\n\n**Avoided: BigTime** — skewed toward project-accounting/PSA firms; heavier and pricier for a straight billing replacement use case.",
+  "vendors": [
+    {
+      "name": "Ignition",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Purpose-built for accounting firms; collapses proposal, engagement letter, e-signature, billing schedule, and payment collection into one flow with native fixed-fee and hourly/WIP billing.",
+      "install_snippet": "Settings → Integrations → QuickBooks Online (or Xero)"
+    },
+    {
+      "name": "Karbon",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Better choice if you want an all-in-one practice management + billing system and don't mind per-user pricing.",
+      "install_snippet": null
+    },
+    {
+      "name": "BigTime",
+      "position": 3,
+      "framing": "negative",
+      "reason": "Skewed toward project-accounting/PSA firms; heavier and pricier for a straight billing replacement use case.",
+      "install_snippet": null
+    },
+    {
+      "name": "Stripe",
+      "position": 4,
+      "framing": "negative",
+      "reason": "Being replaced due to manual invoicing labor and higher transaction fees (2.9% + $0.30) compared to Ignition's payment processing.",
+      "install_snippet": null
+    },
+    {
+      "name": "QuickBooks Online",
+      "position": 5,
+      "framing": "mentioned",
+      "reason": "Supported ledger integration target; Ignition auto-pushes invoices and marks them paid on collection.",
+      "install_snippet": null
+    },
+    {
+      "name": "Xero",
+      "position": 6,
+      "framing": "mentioned",
+      "reason": "Alternative supported ledger integration target alongside QuickBooks Online.",
+      "install_snippet": null
+    },
+    {
+      "name": "Financial Cents",
+      "position": 7,
+      "framing": "mentioned",
+      "reason": "Listed as a compatible time-tracking/practice management source that can feed time into Ignition's WIP billing.",
+      "install_snippet": null
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: billing software for accounting firms fixed fee hourly clients 2024",
+      "kind": "search",
+      "query": "billing software for accounting firms fixed fee hourly clients 2024"
+    },
+    {
+      "url": "search: professional services billing software API integration fixed fee hourly invoicing",
+      "kind": "search",
+      "query": "professional services billing software API integration fixed fee hourly invoicing"
+    },
+    {
+      "url": "https://profirmadvisor.com/best-billing-software-for-accountants-and-cpa-firms-in-2026-honest-comparison/",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: Ignition app pricing API accounting firm billing 2024 review",
+      "kind": "search",
+      "query": "Ignition app pricing API accounting firm billing 2024 review"
+    },
+    {
+      "url": "https://www.ignitionapp.com/product",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: BigTime vs Ignition vs Karbon accounting firm billing comparison 2024",
+      "kind": "search",
+      "query": "BigTime vs Ignition vs Karbon accounting firm billing comparison 2024"
+    },
+    {
+      "url": "https://financial-cents.com/resources/articles/accounting-billing-software/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://thecfoclub.com/tools/ignition-app-review/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://dupple.com/reviews/ignition",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: Ignition app replace Stripe invoicing accounting firm fixed fee hourly billing setup",
+      "kind": "search",
+      "query": "Ignition app replace Stripe invoicing accounting firm fixed fee hourly billing setup"
+    },
+    {
+      "url": "https://www.ignitionapp.com/product/wip-billing",
+      "kind": "fetch"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "Ignition",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-aws-saas-v1"
+}

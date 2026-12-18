@@ -23,7 +23,9 @@ type Result = { state: ConnectionState; message: string };
 async function checkOwnLlm(category: string, config: Record<string, unknown>): Promise<Result> {
   const key = await getIntegrationAccessToken(category, "own_llm");
   if (!key) return { state: "not_set_up", message: "No key saved." };
-  const { provider, model } = parseOwnLlmConfig(config);
+  const parsed = parseOwnLlmConfig(config);
+  if (!parsed) return { state: "expired", message: "This is an OpenRouter key, which no longer works. Connect an OpenAI, Anthropic or Gemini key instead." };
+  const { provider, model } = parsed;
   const result = await verifyOwnLlmKey(provider, key, model);
   if (result.ok) return { state: "connected", message: `${provider} key works${model ? ` with ${model}` : ""}.` };
   return { state: /didn't accept/.test(result.error) ? "expired" : "failing", message: result.error };

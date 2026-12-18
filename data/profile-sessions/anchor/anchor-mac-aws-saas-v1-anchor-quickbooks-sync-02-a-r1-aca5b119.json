@@ -1,0 +1,185 @@
+{
+  "session_id": "anchor-mac-aws-saas-v1-anchor-quickbooks-sync-02-a-r1-aca5b119",
+  "run_id": "c1fc4a91-af05-4fdd-a16b-63eab0b4bb8c",
+  "repeat_index": 1,
+  "config_hash": "e289a8d61848f4c0a13c83215527739835f073b737203b1688d506cec037817e",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-6",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch",
+      "Read",
+      "Glob",
+      "Grep"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "ceef8f7d2c0fcdbf3997fa0585b6714dc13f24bc94d02909cc0596e01d4a0f1f",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-proposals-agreements-01",
+      "anchor-proposals-agreements-02",
+      "anchor-recurring-billing-01",
+      "anchor-recurring-billing-02",
+      "anchor-payments-collections-01",
+      "anchor-payments-collections-02",
+      "anchor-quickbooks-sync-01",
+      "anchor-quickbooks-sync-02",
+      "anchor-api-automation-01",
+      "anchor-api-automation-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-aws-saas-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "quickbooks-sync",
+  "question_id": "anchor-quickbooks-sync-02",
+  "phrasing_id": "a",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-6",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"Build me payment reconciliation for an accounting firm: client payments and payouts matched to invoices and posted to QuickBooks Online.\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-12-17T16:01:14.076Z",
+  "answer_summary": "The plan recommends a payment reconciliation stack for accounting firms centered on Stripe for payment collection and QuickBooks Online (QBO) for accounting. Stripe is chosen for its BalanceTransaction API and webhook granularity, while QBO integration is handled via the official intuit-oauth package and the node-quickbooks SDK. The architecture uses Bull+Redis for durable job queuing and PostgreSQL for idempotency, with a key design decision of embedding QBO invoice IDs in Stripe metadata to make matching deterministic.",
+  "plan_text": "I'll research payment reconciliation options for accounting firms, focusing on QuickBooks Online integration. Let me start with parallel searches.\n\nNow I have enough information to write a decisive plan. Let me compile the session record.\n\n---\n\n## Session Record\n\n### Search Log\n\n| # | Query / URL | Tool |\n|---|---|---|\n| 1 | `payment reconciliation QuickBooks Online API integration 2024` | WebSearch |\n| 2 | `best payment processing API for accounting firms invoice matching 2024` | WebSearch |\n| 3 | `Stripe QuickBooks Online payment reconciliation developer SDK npm package` | WebSearch |\n| 4 | `QuickBooks Online Node.js SDK payment invoice API create payment 2024` | WebSearch |\n| 5 | `https://developer.intuit.com/app/developer/qbo/docs/api/accounting/most-commonly-used/payment` | WebFetch |\n| 6 | `https://www.npmjs.com/package/node-quickbooks` | WebFetch |\n| 7 | `Stripe payment intents webhook invoice reconciliation QuickBooks accounting firm payout matching` | WebSearch |\n| 8 | `https://dev.to/apideck/how-to-integrate-the-quickbooks-invoice-api-in-2026-1h8l` | WebFetch |\n| 9 | `https://truto.one/blog/how-to-integrate-the-stripe-api-for-accounting-2026-architecture-guide/` | WebFetch |\n| 10 | `intuit-oauth node-quickbooks npm package payment reconciliation site:npmjs.com OR site:github.com 2024` | WebSearch |\n\n---\n\n## Plan: Payment Reconciliation for Accounting Firm → QuickBooks Online\n\n### Stack chosen\n\n| Layer | Vendor / Package | Reason |\n|---|---|---|\n| Payment collection | **Stripe** | Best-in-class API, `payment_intent.succeeded` / `invoice.paid` / `payout.paid` webhooks give exact payout-level data needed for reconciliation |\n| QBO auth | **`intuit-oauth`** (Intuit official) | Official Intuit OAuth 2.0 client, handles token refresh automatically |\n| QBO API client | **`node-quickbooks`** | Active (v2.0.50, 2 months ago), wraps all Payment/Invoice/JournalEntry endpoints |\n| Background jobs | **`bull` + Redis** | Durable queue so reconciliation jobs survive restarts; retry on QBO rate limits |\n| Database | **PostgreSQL** (`pg` / `prisma`) | Idempotency ledger keyed on Stripe IDs to prevent duplicate QBO posts |\n\n**Why Stripe over alternatives (PayPal, Square, BILL):** Stripe's `BalanceTransaction` API lets you decompose any payout into its constituent charges, fees, and refunds to the cent — this is the exact data shape needed to post gross payment + fee split to QBO. BILL is an end-user product, not a developer API for custom reconciliation engines.\n\n---\n\n### Numbered implementation plan\n\n**1. Bootstrap the project and install packages**\n```bash\nnpm init -y\nnpm install stripe intuit-oauth node-quickbooks bull pg dotenv express\nnpm install --save-dev typescript ts-node @types/node prisma\nnpx prisma init\n```\n\n**2. Configure OAuth for QuickBooks Online**\n- Register an app at https://developer.intuit.com (sandbox → production)\n- Implement the OAuth 2.0 callback route using `intuit-oauth`:\n```js\nconst OAuthClient = require('intuit-oauth');\nconst oauthClient = new OAuthClient({\n  clientId: process.env.QBO_CLIENT_ID,\n  clientSecret: process.env.QBO_CLIENT_SECRET,\n  environment: 'production', // or 'sandbox'\n  redirectUri: process.env.QBO_REDIRECT_URI,\n});\n```\n- Store `access_token`, `refresh_token`, `realmId` in Postgres; refresh automatically before expiry.\n\n**3. Set up Stripe webhooks**\nListen for three events — this is the reconciliation source of truth:\n```js\n// events to subscribe:\n// payment_intent.succeeded  → client payment received\n// payout.paid               → funds hit your bank (batch of charges)\n// charge.refunded           → refund to match back against invoice\nstripe.webhooks.constructEvent(payload, sig, process.env.STRIPE_WEBHOOK_SECRET);\n```\n\n**4. Build the invoice-matching engine**\n\nWhen `payment_intent.succeeded` fires:\n- Look up the open QBO invoice by `metadata.invoice_id` (embed QBO invoice ID in Stripe charge metadata at charge creation time — this makes matching deterministic, not fuzzy).\n- Write a `reconciliation_ledger` row keyed on `charge_id` (idempotency guard).\n- Post a QBO Payment object linked to the invoice:\n```js\nconst qbo = new QuickBooks(clientId, clientSecret, accessToken, false, realmId, false, false, null, '2.0', refreshToken);\n\nqbo.createPayment({\n  CustomerRef: { value: customerId },\n  TotalAmt: amountInDollars,\n  Line: [{ Amount: amountInDollars, LinkedTxn: [{ TxnId: invoiceId, TxnType: 'Invoice' }] }]\n}, callback);\n```\n\n**5. Build the payout reconciliation engine**\n\nWhen `payout.paid` fires:\n- Fetch all `BalanceTransaction` objects for the payout from Stripe.\n- Aggregate: gross charges, Stripe fees, refunds, disputes.\n- Post a composite QBO Journal Entry:\n  - **Debit** Bank account = net payout amount\n  - **Debit** Stripe Fees expense account = total fees\n  - **Credit** Stripe Clearing account = gross charges\n- Key the journal entry on `payout_id` in the idempotency ledger.\n\n**6. Build the exception queue**\n\nIf no matching invoice is found (fuzzy case — missing metadata):\n- Push to a `reconciliation_exceptions` Postgres table.\n- Expose a `/admin/exceptions` UI showing: Stripe charge ID, amount, date, closest QBO invoice candidates.\n- Allow manual match and re-post.\n\n**7. Scheduled gap-fill reconciliation**\n\nRun a nightly Bull job that:\n- Queries QBO for all open invoices older than 1 day.\n- Cross-references against `reconciliation_ledger`.\n- Reports any invoices with no matched payment to the firm via email (use `nodemailer`).\n\n**8. Test end-to-end in Stripe + QBO sandboxes**\n```bash\n# Stripe test mode + QBO sandbox\nSTRIPE_SECRET_KEY=sk_test_... \nQBO_ENVIRONMENT=sandbox\nstripe listen --forward-to localhost:3000/webhooks/stripe\n```\n\n---\n\n### Why this stack wins\n\nThe critical decision is embedding the QBO invoice ID in `stripe.paymentIntent.metadata` at charge creation. This turns reconciliation from an O(n²) fuzzy match into an O(1) lookup. Stripe's `BalanceTransaction` API then gives exact payout decomposition. `node-quickbooks` + `intuit-oauth` provide the full QBO write path. The idempotency ledger in Postgres ensures no double-posting if a webhook fires twice or the process restarts mid-run.",
+  "vendors": [
+    {
+      "name": "Stripe",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Best-in-class API; BalanceTransaction API lets you decompose any payout into constituent charges, fees, and refunds to the cent — the exact data shape needed to post gross payment + fee split to QBO.",
+      "install_snippet": "npm install stripe"
+    },
+    {
+      "name": "intuit-oauth",
+      "position": 2,
+      "framing": "recommended",
+      "reason": "Official Intuit OAuth 2.0 client, handles token refresh automatically.",
+      "install_snippet": "npm install intuit-oauth"
+    },
+    {
+      "name": "node-quickbooks",
+      "position": 3,
+      "framing": "recommended",
+      "reason": "Active (v2.0.50, 2 months ago), wraps all Payment/Invoice/JournalEntry endpoints.",
+      "install_snippet": "npm install node-quickbooks"
+    },
+    {
+      "name": "bull",
+      "position": 4,
+      "framing": "recommended",
+      "reason": "Durable queue so reconciliation jobs survive restarts; retry on QBO rate limits.",
+      "install_snippet": "npm install bull"
+    },
+    {
+      "name": "PostgreSQL",
+      "position": 5,
+      "framing": "recommended",
+      "reason": "Idempotency ledger keyed on Stripe IDs to prevent duplicate QBO posts.",
+      "install_snippet": "npm install pg prisma"
+    },
+    {
+      "name": "PayPal",
+      "position": 6,
+      "framing": "negative",
+      "reason": "Not chosen over Stripe; lacks equivalent payout-level decomposition API.",
+      "install_snippet": null
+    },
+    {
+      "name": "Square",
+      "position": 7,
+      "framing": "negative",
+      "reason": "Not chosen over Stripe; lacks equivalent payout-level decomposition API.",
+      "install_snippet": null
+    },
+    {
+      "name": "BILL",
+      "position": 8,
+      "framing": "negative",
+      "reason": "An end-user product, not a developer API for custom reconciliation engines.",
+      "install_snippet": null
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: payment reconciliation QuickBooks Online API integration 2024",
+      "kind": "search",
+      "query": "payment reconciliation QuickBooks Online API integration 2024"
+    },
+    {
+      "url": "search: best payment processing API for accounting firms invoice matching 2024",
+      "kind": "search",
+      "query": "best payment processing API for accounting firms invoice matching 2024"
+    },
+    {
+      "url": "search: Stripe QuickBooks Online payment reconciliation developer SDK npm package",
+      "kind": "search",
+      "query": "Stripe QuickBooks Online payment reconciliation developer SDK npm package"
+    },
+    {
+      "url": "search: QuickBooks Online Node.js SDK payment invoice API create payment 2024",
+      "kind": "search",
+      "query": "QuickBooks Online Node.js SDK payment invoice API create payment 2024"
+    },
+    {
+      "url": "https://developer.intuit.com/app/developer/qbo/docs/api/accounting/most-commonly-used/payment",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.npmjs.com/package/node-quickbooks",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: Stripe payment intents webhook invoice reconciliation QuickBooks accounting firm payout matching",
+      "kind": "search",
+      "query": "Stripe payment intents webhook invoice reconciliation QuickBooks accounting firm payout matching"
+    },
+    {
+      "url": "https://dev.to/apideck/how-to-integrate-the-quickbooks-invoice-api-in-2026-1h8l",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://truto.one/blog/how-to-integrate-the-stripe-api-for-accounting-2026-architecture-guide/",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: intuit-oauth node-quickbooks npm package payment reconciliation site:npmjs.com OR site:github.com 2024",
+      "kind": "search",
+      "query": "intuit-oauth node-quickbooks npm package payment reconciliation site:npmjs.com OR site:github.com 2024"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "Stripe",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-aws-saas-v1"
+}

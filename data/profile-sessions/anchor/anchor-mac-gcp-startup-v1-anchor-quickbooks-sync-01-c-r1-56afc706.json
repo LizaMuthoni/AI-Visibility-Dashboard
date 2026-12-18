@@ -1,0 +1,163 @@
+{
+  "session_id": "anchor-mac-gcp-startup-v1-anchor-quickbooks-sync-01-c-r1-56afc706",
+  "run_id": "f0c8e773-0914-4da1-afe9-1c92575ed9a4",
+  "repeat_index": 1,
+  "config_hash": "be4a98973db17855d3642a68a06c5ab3a4765e0c343a0acd81c5865e4b587ead",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-proposals-agreements-01",
+      "anchor-proposals-agreements-02",
+      "anchor-recurring-billing-01",
+      "anchor-recurring-billing-02",
+      "anchor-payments-collections-01",
+      "anchor-payments-collections-02",
+      "anchor-quickbooks-sync-01",
+      "anchor-quickbooks-sync-02",
+      "anchor-api-automation-01",
+      "anchor-api-automation-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-gcp-startup-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "quickbooks-sync",
+  "question_id": "anchor-quickbooks-sync-01",
+  "phrasing_id": "c",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"Our current QuickBooks sync breaks and creates duplicates. Replace it with one that keeps customers, invoices and payments in step.\"",
+  "asked_at": "2026-12-17T15:25:03.952Z",
+  "answer_summary": "The plan recommends integrating the QuickBooks Online Accounting API directly with Intuit’s official OAuth client to keep control over duplicate prevention, retries, reconciliation, and bidirectional sync. It emphasizes using webhooks, Change Data Capture, and careful migration/recovery processes, while avoiding an additional sync vendor for a single accounting provider. Merge is mentioned as an alternative if multiple accounting platforms are needed.",
+  "plan_text": "**Recommendation — Integrate the QuickBooks Online Accounting API directly**, using Intuit’s official OAuth client. For a single accounting provider, this gives us direct control over duplicate prevention, retries and reconciliation without introducing another sync vendor.\n\nAssuming a Node.js backend and QuickBooks Online:\n\n1. **Install [Intuit’s official OAuth client](https://github.com/intuit/oauth-jsclient).**\n   ```bash\n   npm install intuit-oauth\n   ```\n   Configure OAuth 2.0, secure token storage and automatic token refresh.\n\n2. **Prevent duplicates.** Store unique mappings between local records and QuickBooks IDs. Use stable request IDs for retries, update existing records and reconcile uncertain writes before retrying.\n\n3. **Implement bidirectional sync.** Use [QuickBooks webhooks](https://developer.intuit.com/app/developer/qbo/docs/develop/webhooks) and a persistent background queue. Process customers first, invoices second and payments last, preserving their relationships.\n\n4. **Add automatic recovery.** Run scheduled [Change Data Capture](https://static.developer.intuit.com/output_html/qbo/docs/learn/explore-the-quickbooks-online-api/change-data-capture.html) reconciliation to recover missed events, with retry limits and failure alerts.\n\n5. **Migrate safely.** Match existing records, flag ambiguous duplicates for review, test in the QuickBooks sandbox and disable the old sync before enabling replacement writes.\n\n**Alternative considered:** [Merge](https://docs.merge.dev/merge-workforce/connectors/quick-books-online) offers a managed integration layer and is worth considering if multiple accounting platforms are planned.\n\n**My pick is Intuit directly.** The priority is reliable synchronization and duplicate prevention. Those require explicit record mapping and reconciliation regardless of the integration provider.\n\nNo files changed or commands executed.",
+  "vendors": [
+    {
+      "name": "QuickBooks Online Accounting API",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Direct integration provides explicit control over duplicate prevention, retries, reconciliation, and synchronization without introducing another sync vendor.",
+      "install_snippet": null
+    },
+    {
+      "name": "Intuit’s official OAuth client",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "Used to configure OAuth 2.0, secure token storage, and automatic token refresh for QuickBooks Online.",
+      "install_snippet": "npm install intuit-oauth"
+    },
+    {
+      "name": "Merge",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "A managed integration layer worth considering if multiple accounting platforms are planned.",
+      "install_snippet": null
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: site:developer.intuit.com QuickBooks online requestid duplicate CDC webhooks 30 days",
+      "kind": "search",
+      "query": "site:developer.intuit.com QuickBooks online requestid duplicate CDC webhooks 30 days"
+    },
+    {
+      "url": "search: site:github.com intuit QuickBooks V3 PHP SDK composer require quickbooks",
+      "kind": "search",
+      "query": "site:github.com intuit QuickBooks V3 PHP SDK composer require quickbooks"
+    },
+    {
+      "url": "search: site:docs.codat.io QuickBooks online customers invoices payments push pull",
+      "kind": "search",
+      "query": "site:docs.codat.io QuickBooks online customers invoices payments push pull"
+    },
+    {
+      "url": "search: site:developer.intuit.com quickbooks requestid duplicate requests",
+      "kind": "search",
+      "query": "site:developer.intuit.com quickbooks requestid duplicate requests"
+    },
+    {
+      "url": "search: site:developer.intuit.com quickbooks change data capture webhooks",
+      "kind": "search",
+      "query": "site:developer.intuit.com quickbooks change data capture webhooks"
+    },
+    {
+      "url": "search: site:github.com/intuit oauth node npm install intuit-oauth",
+      "kind": "search",
+      "query": "site:github.com/intuit oauth node npm install intuit-oauth"
+    },
+    {
+      "url": "search: site:developer.intuit.com requestid duplicate QuickBooks request ID",
+      "kind": "search",
+      "query": "site:developer.intuit.com requestid duplicate QuickBooks request ID"
+    },
+    {
+      "url": "search: site:docs.merge.dev accounting payments invoices customers quickbooks online",
+      "kind": "search",
+      "query": "site:docs.merge.dev accounting payments invoices customers quickbooks online"
+    },
+    {
+      "url": "https://github.com/intuit/oauth-jsclient",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://developer.intuit.com/app/developer/qbo/docs/develop/webhooks",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://static.developer.intuit.com/output_html/qbo/docs/learn/explore-the-quickbooks-online-api/change-data-capture.html",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://docs.merge.dev/merge-workforce/connectors/quick-books-online",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "QuickBooks Online Accounting API",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-gcp-startup-v1"
+}

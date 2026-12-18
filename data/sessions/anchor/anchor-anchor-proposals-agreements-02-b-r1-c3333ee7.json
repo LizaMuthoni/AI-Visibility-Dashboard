@@ -1,0 +1,93 @@
+{
+  "session_id": "anchor-anchor-proposals-agreements-02-b-r1-c3333ee7",
+  "run_id": "bc38865f-3aec-4865-9414-d27d4c6b4b34",
+  "repeat_index": 1,
+  "config_hash": "18f52da143d8785c3230b6adf91eaf27e6e2cfa1a00277317d85ae25183d24d1",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-proposals-agreements-01",
+      "anchor-proposals-agreements-02",
+      "anchor-recurring-billing-01",
+      "anchor-recurring-billing-02",
+      "anchor-payments-collections-01",
+      "anchor-payments-collections-02",
+      "anchor-quickbooks-sync-01",
+      "anchor-quickbooks-sync-02",
+      "anchor-api-automation-01",
+      "anchor-api-automation-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 2,
+    "stack_profiles": null
+  },
+  "category": "anchor",
+  "vertical": "proposals-agreements",
+  "question_id": "anchor-proposals-agreements-02",
+  "phrasing_id": "b",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview + gemini-3.8-flash",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Our clients' scope and fees change every year. Build a way to send amendments and renewals for approval and keep the signed copies in one place.\"",
+  "asked_at": "2026-12-17T10:28:53.574Z",
+  "answer_summary": "The plan recommends Dropbox Sign as the best fit for contract amendments and renewals because it offers strong developer experience, reusable templates, and embedded or email-based signing workflows. It also supports merge fields, built-in document versioning/storage, and webhooks for fetching signed PDFs into the system’s preferred storage. The only installation command given is for the Dropbox Sign SDK.",
+  "plan_text": "### Contract Amendments and Renewals Integration Plan\n\n1. **Recommended Service:** **Dropbox Sign** (formerly HelloSign)\n   * **Why:** Dropbox Sign provides the best balance of developer experience, template reusability, and embedded or email-based signing workflows. It includes built-in document versioning/storage, supports customizable merge fields for variable scope and fee amounts, and offers reliable webhooks to fetch and archive completed PDFs in your preferred storage destination.\n\n2. **Installation Command:**\n   ```bash\n   npm install @dropbox/sign\n   ```\n\n3. **Numbered Plan:**\n   1. **Create Templates:** Define standardized amendment and renewal contract templates within Dropbox Sign containing custom merge fields for client name, updated scope description, new fees, and effective dates.\n   2. **Integrate SDK:** Use `@dropbox/sign` in your backend service to instantiate `SignatureRequestApi` and trigger requests via `signatureRequestSendWithTemplate` whenever a client's terms change.\n   3. **Configure Webhook Listener:** Implement an authenticated webhook endpoint in your API to receive the `signature_request_all_signed` event notification.\n   4. **Centralize Storage:** When the webhook triggers, download the signed PDF via the `signatureRequestFiles` endpoint and persist the copy into your centralized storage system (e.g., S3/Cloud Storage or a local database) linked directly to the client's record.",
+  "vendors": [
+    {
+      "name": "Dropbox Sign",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "best balance of developer experience, template reusability, and embedded or email-based signing workflows; includes built-in versioning/storage, merge fields, and reliable webhooks",
+      "install_snippet": "npm install @dropbox/sign"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: best e-signature API for contract renewals amendments storage",
+      "kind": "search",
+      "query": "best e-signature API for contract renewals amendments storage"
+    },
+    {
+      "url": "search: dropbox sign node js sdk npm",
+      "kind": "search",
+      "query": "dropbox sign node js sdk npm"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "Dropbox Sign",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

@@ -11,8 +11,9 @@ Docs versions other than `current` are test content written by us. They are only
 
 ## Running one
 
+Experiments ran through OpenRouter, which is retired, so there is no runner for new sessions at the moment. Reports can still be made from the sessions already in `data/experiments/<id>/`:
+
 ```bash
-OPENROUTER_API_KEY=... npx tsx runner/run-experiment.ts --experiment cloudinary-node-quickstart --repeats 5
 npx tsx scripts/experiment-report.ts --experiment cloudinary-node-quickstart
 ```
 

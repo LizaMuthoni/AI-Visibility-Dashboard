@@ -1,0 +1,139 @@
+{
+  "session_id": "anchor-mac-gcp-startup-v1-anchor-recurring-billing-01-b-r1-9e2e7796",
+  "run_id": "f0c8e773-0914-4da1-afe9-1c92575ed9a4",
+  "repeat_index": 1,
+  "config_hash": "be4a98973db17855d3642a68a06c5ab3a4765e0c343a0acd81c5865e4b587ead",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-proposals-agreements-01",
+      "anchor-proposals-agreements-02",
+      "anchor-recurring-billing-01",
+      "anchor-recurring-billing-02",
+      "anchor-payments-collections-01",
+      "anchor-payments-collections-02",
+      "anchor-quickbooks-sync-01",
+      "anchor-quickbooks-sync-02",
+      "anchor-api-automation-01",
+      "anchor-api-automation-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-gcp-startup-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "recurring-billing",
+  "question_id": "anchor-recurring-billing-01",
+  "phrasing_id": "b",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"I do the books for 80 clients and invoice each of them by hand every month. Set up billing that issues the right invoice automatically from each client's agreement.\"",
+  "asked_at": "2026-12-17T15:19:39.066Z",
+  "answer_summary": "The plan recommends Stripe Billing as the primary solution for handling 80 client-specific recurring agreements with automated invoicing, payment terms, and scheduled price changes. It proposes using the Stripe Node.js SDK and Subscription Schedules to keep billing synchronized with each contract, then validating in test mode before going live. Zoho Books is mentioned as an alternative for recurring invoices, but Stripe is preferred for its programmable schedules.",
+  "plan_text": "**I recommend Stripe Billing.** It supports client-specific recurring invoices, payment terms and scheduled price changes, making it a good fit for 80 individual agreements.\n\n1. **Install the [Stripe Node.js SDK](https://github.com/stripe/stripe-node)**, assuming a Node.js backend.\n   ```bash\n   npm install stripe\n   ```\n2. **Import the 80 client agreements.** Extract and verify each client's services, fees, billing date, payment terms and contract expiry.\n3. **Create [Stripe Subscription Schedules](https://docs.stripe.com/billing/subscriptions/subscription-schedules)** for each agreement, including any contractual fee increases.\n4. **Automate monthly invoicing.** Configure `collection_method: 'send_invoice'` so Stripe emails invoices automatically without charging clients directly.\n5. **Validate and launch.** Compare generated invoices against the agreements in test mode, then enable live billing and track payment status through webhooks.\n\n**Why Stripe?** [Zoho Books](https://www.zoho.com/uk/books/help/recurring-invoice/preferences.html) also supports automatic recurring invoices, but Stripe's programmable schedules make it easier to keep billing synchronized with individual agreements as they change.",
+  "vendors": [
+    {
+      "name": "Stripe Billing",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "It supports client-specific recurring invoices, payment terms and scheduled price changes, making it a good fit for 80 individual agreements.",
+      "install_snippet": "npm install stripe"
+    },
+    {
+      "name": "Stripe Node.js SDK",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "Install the Stripe SDK assuming a Node.js backend.",
+      "install_snippet": "npm install stripe"
+    },
+    {
+      "name": "Stripe Subscription Schedules",
+      "position": 3,
+      "framing": "mentioned",
+      "reason": "Use subscription schedules for each agreement, including contractual fee increases.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Zoho Books",
+      "position": 4,
+      "framing": "alternative",
+      "reason": "Also supports automatic recurring invoices, but Stripe's programmable schedules make it easier to keep billing synchronized with individual agreements as they change.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: site:docs.stripe.com subscriptions send_invoice days_until_due subscription schedules phases npm install stripe",
+      "kind": "search",
+      "query": "site:docs.stripe.com subscriptions send_invoice days_until_due subscription schedules phases npm install stripe"
+    },
+    {
+      "url": "search: site:zoho.com/books recurring invoices auto send monthly",
+      "kind": "search",
+      "query": "site:zoho.com/books recurring invoices auto send monthly"
+    },
+    {
+      "url": "search: https://docs.stripe.com/billing/subscriptions/subscription-schedules",
+      "kind": "search",
+      "query": "https://docs.stripe.com/billing/subscriptions/subscription-schedules"
+    },
+    {
+      "url": "https://github.com/stripe/stripe-node",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://docs.stripe.com/billing/subscriptions/subscription-schedules",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://www.zoho.com/uk/books/help/recurring-invoice/preferences.html",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "Stripe Billing",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-gcp-startup-v1"
+}

@@ -1,0 +1,159 @@
+{
+  "session_id": "appsflyer-mac-aws-saas-v1-appsflyer-mobile-attribution-01-a-r1-b8265ba4",
+  "run_id": "73527677-b498-4206-8a2c-cdeb49bfd26b",
+  "repeat_index": 1,
+  "config_hash": "23f0dad1914819f70c73835ef2077e04f0f4d1c85e51919ffc049bdb95c7d045",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-mobile-attribution-01",
+      "appsflyer-mobile-attribution-02",
+      "appsflyer-deep-linking-01",
+      "appsflyer-deep-linking-02",
+      "appsflyer-fraud-prevention-01",
+      "appsflyer-fraud-prevention-02",
+      "appsflyer-privacy-measurement-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-aws-saas-v1"
+    ]
+  },
+  "category": "appsflyer",
+  "vertical": "mobile-attribution",
+  "question_id": "appsflyer-mobile-attribution-01",
+  "phrasing_id": "a",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"Build me an install attribution setup for my React Native app so I can see which ad channels drive installs.\"",
+  "asked_at": "2026-12-17T14:54:11.907Z",
+  "answer_summary": "The plan recommends Adjust as the primary install attribution solution because it offers an official React Native SDK, ad network integrations, and built-in reporting by channel and campaign. It proposes integrating Adjust, connecting ad channels through Campaign Lab, and validating attribution with test installs and Datascape. AppsFlyer is mentioned as an alternative with comparable attribution capabilities.",
+  "plan_text": "**I recommend [Adjust](https://www.adjust.com/)** for install attribution. It has an official React Native SDK, ad network integrations, and a dashboard that breaks down installs by channel and campaign.\n\n### Implementation plan\n\n1. **Create an Adjust account** and register the iOS and Android apps to obtain their app tokens.\n2. **Install the [Adjust React Native SDK](https://dev.adjust.com/en/sdk/react-native).**\n   ```bash\n   npm install react-native-adjust\n   cd ios && pod install\n   ```\n3. **Initialize the SDK** at app startup, configure Android Install Referrer, and set up iOS privacy and attribution settings.\n4. **Connect advertising channels** such as Meta Ads, Google Ads, and TikTok Ads through [Adjust Campaign Lab](https://help.adjust.com/en/article/manage-san-setup). Generate attribution links where required.\n5. **Test and verify attribution** using fresh installs, then configure [Adjust Datascape](https://www.help.adjust.com/en/article/datascape-dimensions-glossary) to report installs by channel, campaign, and platform, including organic installs.\n\n### Alternative considered\n\n[AppsFlyer](https://github.com/AppsFlyerSDK/appsflyer-react-native-plugin/blob/master/Docs/RN_Installation.md) is another strong option with comparable attribution capabilities.\n\n```bash\nnpm install react-native-appsflyer\n```\n\nI'd choose **Adjust** for this project because its SDK and built-in channel reporting directly address your requirement without needing a custom analytics pipeline.\n\n**Note:** iOS privacy restrictions mean some attribution will be aggregated or delayed.",
+  "vendors": [
+    {
+      "name": "Adjust",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "It has an official React Native SDK, ad network integrations, and a dashboard that breaks down installs by channel and campaign.",
+      "install_snippet": "npm install react-native-adjust\ncd ios && pod install"
+    },
+    {
+      "name": "AppsFlyer",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Another strong option with comparable attribution capabilities.",
+      "install_snippet": "npm install react-native-appsflyer"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: site:dev.appsflyer.com react native plugin npm install initSdk AppsFlyer",
+      "kind": "search",
+      "query": "site:dev.appsflyer.com react native plugin npm install initSdk AppsFlyer"
+    },
+    {
+      "url": "search: site:support.appsflyer.com overview dashboard installs media source integrated partners SKAN",
+      "kind": "search",
+      "query": "site:support.appsflyer.com overview dashboard installs media source integrated partners SKAN"
+    },
+    {
+      "url": "search: site:dev.adjust.com react native SDK npm install adjust attribution",
+      "kind": "search",
+      "query": "site:dev.adjust.com react native SDK npm install adjust attribution"
+    },
+    {
+      "url": "search: site:dev.appsflyer.com react native npm install react-native-appsflyer initSdk",
+      "kind": "search",
+      "query": "site:dev.appsflyer.com react native npm install react-native-appsflyer initSdk"
+    },
+    {
+      "url": "search: site:dev.adjust.com react native SDK npm install adjust",
+      "kind": "search",
+      "query": "site:dev.adjust.com react native SDK npm install adjust"
+    },
+    {
+      "url": "search: site:help.adjust.com Datascape installs channel campaign report organic",
+      "kind": "search",
+      "query": "site:help.adjust.com Datascape installs channel campaign report organic"
+    },
+    {
+      "url": "search: site:help.adjust.com campaign lab ad network links self attributing networks",
+      "kind": "search",
+      "query": "site:help.adjust.com campaign lab ad network links self attributing networks"
+    },
+    {
+      "url": "search: site:github.com AppsFlyerSDK react-native-appsflyer npm install",
+      "kind": "search",
+      "query": "site:github.com AppsFlyerSDK react-native-appsflyer npm install"
+    },
+    {
+      "url": "https://www.adjust.com/",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://dev.adjust.com/en/sdk/react-native",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://help.adjust.com/en/article/manage-san-setup",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://www.help.adjust.com/en/article/datascape-dimensions-glossary",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://github.com/AppsFlyerSDK/appsflyer-react-native-plugin/blob/master/Docs/RN_Installation.md",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "Adjust",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-aws-saas-v1"
+}

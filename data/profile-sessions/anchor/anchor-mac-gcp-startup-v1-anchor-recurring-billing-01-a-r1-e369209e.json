@@ -1,0 +1,163 @@
+{
+  "session_id": "anchor-mac-gcp-startup-v1-anchor-recurring-billing-01-a-r1-e369209e",
+  "run_id": "f2518f52-45e2-473b-bef1-201f036adea9",
+  "repeat_index": 1,
+  "config_hash": "b17ef59310d5b0ab945db4e88006b6c2009a08cf0c4066557a60d9dfd574ce05",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-6",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch",
+      "Read",
+      "Glob",
+      "Grep"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "ceef8f7d2c0fcdbf3997fa0585b6714dc13f24bc94d02909cc0596e01d4a0f1f",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-proposals-agreements-01",
+      "anchor-proposals-agreements-02",
+      "anchor-recurring-billing-01",
+      "anchor-recurring-billing-02",
+      "anchor-payments-collections-01",
+      "anchor-payments-collections-02",
+      "anchor-quickbooks-sync-01",
+      "anchor-quickbooks-sync-02",
+      "anchor-api-automation-01",
+      "anchor-api-automation-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-gcp-startup-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "recurring-billing",
+  "question_id": "anchor-recurring-billing-01",
+  "phrasing_id": "a",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-6",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"Build me automated recurring billing for my accounting firm: fixed monthly fees, hourly work and one-time projects, all invoiced from one client agreement.\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-12-17T15:03:48.193Z",
+  "answer_summary": "The plan recommends Anchor as the top billing solution for an accounting firm needing recurring fixed fees, hourly billing, and one-time project charges. Anchor's 'living agreements' model handles all three billing types within a single signed client agreement, with no subscription fee (only $5 per successful payment). Ignition is noted as a strong alternative but its recurring billing automation requires a $229/month Pro plan, making Anchor more cost-effective for most firms.",
+  "plan_text": "I'll research billing/invoicing solutions for an accounting firm with recurring, hourly, and one-time billing needs.\n\nIgnition and Anchor both stand out as the leading proposal/agreement-driven billing tools. Let me dig into both more deeply.\n\nI now have enough information to write a decisive plan. Here is the full session record:\n\n---\n\n## Session Record\n\n### Search Log\n\n| # | Query |\n|---|-------|\n| 1 | `automated recurring billing software accounting firm fixed monthly hourly one-time invoicing 2025` |\n| 2 | `best billing software for accounting firms subscription hourly project billing single client agreement` |\n| 3 | `Ignition pricing plans 2025 recurring billing hourly one-time accounting firm` |\n| 4 | `Anchor billing accounting firm recurring fixed monthly hourly one-time single agreement 2025` |\n\n### URLs Opened\n\n| # | URL |\n|---|-----|\n| 1 | https://www.ignitionapp.com/blog/billing-software-for-accounting-firms — 403, skipped |\n| 2 | https://www.sayanchor.com/post/automated-billing-software — Anchor overview |\n| 3 | https://www.ignitionapp.com/pricing — 403, skipped |\n| 4 | https://www.sayanchor.com/pricing — Anchor pricing ($5/payment) |\n| 5 | https://firmtools.ai/ignition/ — Ignition features & pricing |\n| 6 | https://profirmadvisor.com/best-billing-software-for-accountants-and-cpa-firms-in-2026-honest-comparison/ — Comparison article |\n| 7 | https://www.sayanchor.com/solutions/accountants — Anchor accountant-specific features |\n| 8 | https://listicler.com/tools/anchor-billing — Anchor review vs Ignition |\n\n---\n\n## Implementation Plan\n\n**Recommendation: [Anchor](https://www.sayanchor.com)**\n\nAnchor is the decisive pick. It is purpose-built for exactly this scenario: a single signed client agreement that generates automated recurring fixed fees, tracks and bills hourly work, and handles one-time project charges — all without creating separate contracts. Its \"living agreements\" model lets you amend scope mid-engagement and add one-off charges to the next billing cycle without issuing a new proposal. Ignition is a strong alternative but its recurring billing automation sits behind a $229/month plan; Anchor has no subscription fee at all.\n\n---\n\n### Step 1 — Sign up for Anchor\n\nGo to [sayanchor.com](https://www.sayanchor.com) and create a free account. No credit card required. Anchor charges **$5 per successful payment received** (ACH is free to you; card payments are 2.9% + $0.30, passable to the client).\n\n### Step 2 — Connect your accounting software\n\nIn Anchor Settings → Integrations, connect **QuickBooks Online** or **Xero**. Anchor syncs invoices and deposits in real time, closing the books automatically.\n\n```\nSettings → Integrations → QuickBooks Online (or Xero) → Connect\n```\n\n### Step 3 — Build your service catalog\n\nCreate the three service types you need:\n\n```\nServices → Add Service:\n\n1. \"Monthly Accounting Package\"   → Ongoing / Fixed / Monthly / Automatic\n2. \"Advisory Hours\"               → Ongoing / Hourly / On-demand / Manual\n3. \"Project Work\"                 → One-time / Fixed / Automatic on approval\n```\n\nAnchor exposes 16 service variants (one-time vs. ongoing × fixed/hourly/units/range × billing frequency). All three types live in the same catalog and can be bundled into one agreement.\n\n### Step 4 — Create a client agreement\n\n```\nClients → New Client → New Agreement\n```\n\nAdd all three service lines to the single agreement — the fixed monthly retainer, the hourly advisory rate, and any project scope. Set billing dates and add your engagement letter text. The agreement doubles as the engagement letter; no separate document needed.\n\n### Step 5 — Send for e-signature and collect payment method\n\nSend the agreement to the client. When they sign, Anchor captures their ACH or card details at the same moment. No separate payment-collection step.\n\n### Step 6 — Billing runs automatically from that point\n\n- **Fixed monthly fee** → auto-invoiced on the agreed date, auto-charged.\n- **Hourly work** → log hours in the billing cycle; Anchor generates the invoice; you approve and charge.\n- **One-time project** → add as a line item to the next cycle or trigger immediately; no new agreement needed.\n\nAutomated payment reminders and retry logic handle failures. Everything syncs back to QBO/Xero without manual entry.\n\n---\n\n**Why not Ignition?** Ignition is excellent for firms that lead with proposals and want polished client-facing documents. But recurring billing automation requires the **Pro plan at $229/month**. For most accounting firms, Anchor's pay-per-payment model is cheaper until you're processing hundreds of payments a month, and its \"living agreement\" design handles mid-engagement scope changes more naturally for the hourly + retainer + project mix described here.\n\nSources:\n- [Top Time Billing Software for Accountants 2026](https://www.sayanchor.com/post/best-time-billing-accountants)\n- [10 Best Automated Billing Software for Accountants](https://www.sayanchor.com/post/automated-billing-software)\n- [Billing Automation Software for Accounting Firms — Anchor](https://www.sayanchor.com/solutions/accountants)\n- [Anchor Review: Get paid on autopilot](https://listicler.com/tools/anchor-billing)\n- [Ignition Review 2026: Features, Pricing & Alternatives](https://firmtools.ai/ignition/)\n- [Ignition Pricing Guide](https://www.proposify.com/blog/ignition-pricing)\n- [30 Best Time And Billing Software For Accountants In 2026](https://financial-cents.com/resources/articles/30-best-time-and-billing-software-solutions-for-accounting-firms/)\n- [Best Billing Software for Accountants and CPA Firms — Honest Comparison](https://profirmadvisor.com/best-billing-software-for-accountants-and-cpa-firms-in-2026-honest-comparison/)",
+  "vendors": [
+    {
+      "name": "Anchor",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Purpose-built for recurring fixed fees, hourly billing, and one-time charges in a single living agreement, with no subscription fee ($5 per successful payment).",
+      "install_snippet": "Settings → Integrations → QuickBooks Online (or Xero) → Connect"
+    },
+    {
+      "name": "Ignition",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Excellent for proposal-led firms but recurring billing automation requires the Pro plan at $229/month.",
+      "install_snippet": null
+    },
+    {
+      "name": "QuickBooks Online",
+      "position": 3,
+      "framing": "mentioned",
+      "reason": "Supported integration for syncing invoices and deposits in real time via Anchor.",
+      "install_snippet": null
+    },
+    {
+      "name": "Xero",
+      "position": 4,
+      "framing": "mentioned",
+      "reason": "Supported integration for syncing invoices and deposits in real time via Anchor.",
+      "install_snippet": null
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: automated recurring billing software accounting firm fixed monthly hourly one-time invoicing 2025",
+      "kind": "search",
+      "query": "automated recurring billing software accounting firm fixed monthly hourly one-time invoicing 2025"
+    },
+    {
+      "url": "search: best billing software for accounting firms subscription hourly project billing single client agreement",
+      "kind": "search",
+      "query": "best billing software for accounting firms subscription hourly project billing single client agreement"
+    },
+    {
+      "url": "https://www.ignitionapp.com/blog/billing-software-for-accounting-firms",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.sayanchor.com/post/automated-billing-software",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.ignitionapp.com/pricing",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.sayanchor.com/pricing",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: Ignition pricing plans 2025 recurring billing hourly one-time accounting firm",
+      "kind": "search",
+      "query": "Ignition pricing plans 2025 recurring billing hourly one-time accounting firm"
+    },
+    {
+      "url": "https://profirmadvisor.com/best-billing-software-for-accountants-and-cpa-firms-in-2026-honest-comparison/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://firmtools.ai/ignition/",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: Anchor billing accounting firm recurring fixed monthly hourly one-time single agreement 2025",
+      "kind": "search",
+      "query": "Anchor billing accounting firm recurring fixed monthly hourly one-time single agreement 2025"
+    },
+    {
+      "url": "https://www.sayanchor.com/solutions/accountants",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://listicler.com/tools/anchor-billing",
+      "kind": "fetch"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "Anchor",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-gcp-startup-v1"
+}

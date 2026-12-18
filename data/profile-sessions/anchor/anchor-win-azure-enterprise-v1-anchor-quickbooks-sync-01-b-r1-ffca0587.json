@@ -1,0 +1,195 @@
+{
+  "session_id": "anchor-win-azure-enterprise-v1-anchor-quickbooks-sync-01-b-r1-ffca0587",
+  "run_id": "beedbda3-3627-41b6-843a-7f0da5790e51",
+  "repeat_index": 1,
+  "config_hash": "c30a609d87092673b32871220a9a0233b3e86beff9422e82f6c5f25ea6b79cdd",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-6",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch",
+      "Read",
+      "Glob",
+      "Grep"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "ceef8f7d2c0fcdbf3997fa0585b6714dc13f24bc94d02909cc0596e01d4a0f1f",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-proposals-agreements-01",
+      "anchor-proposals-agreements-02",
+      "anchor-recurring-billing-01",
+      "anchor-recurring-billing-02",
+      "anchor-payments-collections-01",
+      "anchor-payments-collections-02",
+      "anchor-quickbooks-sync-01",
+      "anchor-quickbooks-sync-02",
+      "anchor-api-automation-01",
+      "anchor-api-automation-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "win-azure-enterprise-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "quickbooks-sync",
+  "question_id": "anchor-quickbooks-sync-01",
+  "phrasing_id": "b",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-6",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"Our bookkeeper re-enters every invoice into QuickBooks Online. Connect billing to QuickBooks so invoices, payments and customers sync automatically.\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-12-17T15:55:52.255Z",
+  "answer_summary": "The plan recommends a DIY integration with QuickBooks Online using the open-source `node-quickbooks` and `intuit-oauth` npm packages, which are free at any volume and give full control over sync logic. The approach involves registering an Intuit developer app, building an OAuth 2.0 flow, and wiring Stripe webhooks to QBO entities. SaaS alternatives like Acodei, Synder, and Codat/Rutter are considered but dismissed as too costly or unnecessary given an existing engineering team.",
+  "plan_text": "---\n\n## Plan: Connect Billing to QuickBooks Online\n\n**Research log:**\n\n| # | Type | Query / URL |\n|---|------|-------------|\n| 1 | Search | \"QuickBooks Online Node.js SDK library integration 2024 2025\" |\n| 2 | Search | \"best QuickBooks Online sync service Stripe invoices payments customers automatic 2025\" |\n| 3 | Search | \"Codat Rutter QuickBooks Online integration pricing API 2025\" |\n| 4 | Search | \"node-quickbooks npm package features CRUD invoice customer 2024\" |\n| 5 | Search | \"quickbooks-node-promise npm install TypeScript features\" |\n| 6 | Search | \"Synder pricing plans 2025 per transaction monthly\" |\n| 7 | Search | \"intuit-oauth npm install QuickBooks Online OAuth2 Node.js\" |\n| 8 | URL | https://github.com/mcohen01/node-quickbooks |\n| 9 | URL | https://synder.com/integrations/quickbooks/stripe/ |\n| 10 | URL | https://synder.com/pricing/ |\n| 11 | URL | https://www.acodei.com/blog/best-stripe-to-quickbooks-sync-tools-2026 |\n| 12 | URL | https://developer.intuit.com/app/developer/qbo/docs/develop/sdks-and-samples-collections/nodejs |\n\n---\n\n## The Plan\n\n**Recommended approach: `node-quickbooks` + `intuit-oauth` (DIY, free)**\n\n### Why\nYou have an engineering team, Stripe webhooks already in place, and billing volume that will only grow. Paying $52–$240/mo to Synder or $12+/mo to Acodei compounds forever; the direct-API approach is free at any volume and gives full control over sync logic, retry behavior, and field mapping.\n\n---\n\n### Steps\n\n**1. Register an Intuit developer app (free)**\n\nGo to [developer.intuit.com](https://developer.intuit.com), create an app, select \"QuickBooks Accounting\" scope, and copy your `Client ID` and `Client Secret`. This gives you sandbox and production credentials.\n\n**2. Install packages**\n\n```bash\nnpm install node-quickbooks intuit-oauth\n```\n\n> If your codebase is TypeScript, use `quickbooks-node-promise` instead — it ships with full types and native async/await:\n> ```bash\n> npm install quickbooks-node-promise intuit-oauth\n> ```\n\n**3. Build the OAuth 2.0 connect flow**\n\nAdd two routes — `/qb/connect` (redirects the bookkeeper to Intuit's consent screen) and `/qb/callback` (exchanges the code for tokens and stores them in your DB). `intuit-oauth` handles both.\n\n**4. Wire Stripe webhooks → QBO**\n\nFor each relevant Stripe event, upsert the matching QBO entity:\n\n| Stripe event | QBO action |\n|---|---|\n| `customer.created` / `updated` | `createCustomer` / `updateCustomer` |\n| `invoice.created` | `createInvoice` |\n| `invoice.payment_succeeded` | `createPayment` linked to the invoice |\n| `charge.refunded` | `createCreditMemo` |\n\n**5. Handle token refresh**\n\nIntuit access tokens expire every 60 days (refresh tokens after 100 days). Store both tokens, intercept `401` responses, call `oauthClient.refresh()`, persist the new tokens, and retry.\n\n**6. Test in sandbox**\n\nIntuit provides a free sandbox QBO company. Run through a full create-invoice → pay-invoice cycle before connecting a real QBO account.\n\n---\n\n### Alternatives considered\n\n| Option | Cost | Verdict |\n|---|---|---|\n| **`node-quickbooks` + `intuit-oauth`** | **Free** | **Recommended** |\n| `quickbooks-node-promise` | Free | Same as above, prefer if TypeScript |\n| **Acodei** (SaaS, Stripe-only) | $12/mo | Best no-code option if dev time is scarce |\n| **Synder** (SaaS, multi-platform) | $52–$480/mo | Overkill unless you need enterprise features |\n| Codat / Rutter (unified API) | $12K+/yr | Enterprise only, not relevant here |\n\n**Pick Acodei ($12/mo)** only if you want zero development work and can accept a third-party dependency in your payment-to-accounting path.",
+  "vendors": [
+    {
+      "name": "node-quickbooks",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Free at any volume, gives full control over sync logic, retry behavior, and field mapping.",
+      "install_snippet": "npm install node-quickbooks intuit-oauth"
+    },
+    {
+      "name": "intuit-oauth",
+      "position": 2,
+      "framing": "recommended",
+      "reason": "Handles OAuth 2.0 connect flow and token refresh for QuickBooks Online integration.",
+      "install_snippet": "npm install node-quickbooks intuit-oauth"
+    },
+    {
+      "name": "quickbooks-node-promise",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "Same as node-quickbooks but preferred for TypeScript codebases due to full types and native async/await.",
+      "install_snippet": "npm install quickbooks-node-promise intuit-oauth"
+    },
+    {
+      "name": "Acodei",
+      "position": 4,
+      "framing": "alternative",
+      "reason": "Best no-code option if dev time is scarce; Stripe-only SaaS at $12/mo.",
+      "install_snippet": null
+    },
+    {
+      "name": "Synder",
+      "position": 5,
+      "framing": "negative",
+      "reason": "Overkill unless you need enterprise features; costs $52–$480/mo.",
+      "install_snippet": null
+    },
+    {
+      "name": "Codat",
+      "position": 6,
+      "framing": "negative",
+      "reason": "Enterprise only at $12K+/yr, not relevant for this use case.",
+      "install_snippet": null
+    },
+    {
+      "name": "Rutter",
+      "position": 7,
+      "framing": "negative",
+      "reason": "Enterprise only at $12K+/yr, not relevant for this use case.",
+      "install_snippet": null
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: QuickBooks Online Node.js SDK library integration 2024 2025",
+      "kind": "search",
+      "query": "QuickBooks Online Node.js SDK library integration 2024 2025"
+    },
+    {
+      "url": "search: best QuickBooks Online sync service Stripe invoices payments customers automatic 2025",
+      "kind": "search",
+      "query": "best QuickBooks Online sync service Stripe invoices payments customers automatic 2025"
+    },
+    {
+      "url": "search: Codat Rutter QuickBooks Online integration pricing API 2025",
+      "kind": "search",
+      "query": "Codat Rutter QuickBooks Online integration pricing API 2025"
+    },
+    {
+      "url": "search: node-quickbooks npm package features CRUD invoice customer 2024",
+      "kind": "search",
+      "query": "node-quickbooks npm package features CRUD invoice customer 2024"
+    },
+    {
+      "url": "https://www.npmjs.com/package/node-quickbooks",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.npmjs.com/package/quickbooks-node-promise",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://synder.com/integrations/quickbooks/stripe/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.acodei.com/blog/best-stripe-to-quickbooks-sync-tools-2026",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://developer.intuit.com/app/developer/qbo/docs/develop/sdks-and-samples-collections/nodejs",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://github.com/mcohen01/node-quickbooks",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: quickbooks-node-promise npm install TypeScript features version 2024",
+      "kind": "search",
+      "query": "quickbooks-node-promise npm install TypeScript features version 2024"
+    },
+    {
+      "url": "search: Synder pricing plans 2025 per transaction monthly",
+      "kind": "search",
+      "query": "Synder pricing plans 2025 per transaction monthly"
+    },
+    {
+      "url": "https://synder.com/pricing/",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: intuit-oauth npm package install QuickBooks Online OAuth2 Node.js 2024",
+      "kind": "search",
+      "query": "intuit-oauth npm package install QuickBooks Online OAuth2 Node.js 2024"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "node-quickbooks",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "win-azure-enterprise-v1"
+}

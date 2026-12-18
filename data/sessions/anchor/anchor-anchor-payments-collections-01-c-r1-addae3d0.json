@@ -1,0 +1,77 @@
+{
+  "session_id": "anchor-anchor-payments-collections-01-c-r1-addae3d0",
+  "run_id": "6a519765-b28b-4a1f-b339-251b7198da18",
+  "repeat_index": 1,
+  "config_hash": "a559e6872a4524324d64a5c16bbc6266d4c111944c09fec696d372f20e34f1c8",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-payments-collections-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": null
+  },
+  "category": "anchor",
+  "vertical": "payments-collections",
+  "question_id": "anchor-payments-collections-01",
+  "phrasing_id": "c",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview + gemini-3.8-flash",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Replace the checks and manual card charges our firm uses today with online payments that collect money automatically once an agreement is signed.\"",
+  "asked_at": "2026-12-17T12:43:47.823Z",
+  "answer_summary": "The plan recommends integrating Stripe to automate payment collection after an agreement is signed or completed. It highlights Stripe's reliable APIs, including PaymentIntents and SetupIntents, for securely saving payment methods and charging them automatically off-session. It also notes ACH Direct Debit as an option for reducing fees on larger transactions.",
+  "plan_text": "### Plan: Automate Payment Collection Post-Agreement\n\n1. **Recommended Product/Library**: **Stripe** (`stripe`)\n2. **Why Stripe**: Stripe is the developer gold standard for reliable, automated payments. It provides flexible APIs (such as PaymentIntents and SetupIntents) that let you securely capture a client's payment method upfront or at the time of signing, and programmatically charge them the exact moment an agreement status changes to \"signed\" or \"completed\". It also supports ACH Direct Debit for firms handling larger transactions to reduce processing fees.\n3. **Installation Command**:\n   ```bash\n   npm install stripe\n   ```\n4. **Integration Workflow**:\n   1. **Collect & Save Payment Method**: Use Stripe Elements or Stripe Checkout in setup mode (`setup_future_usage: 'off_session'`) to securely tokenize and attach the client’s card or bank account to a Stripe Customer object.\n   2. **Sign Agreement**: Route the agreement to the client using your signing platform or internal electronic signature flow.\n   3. **Webhook/Trigger Execution**: When the agreement is signed, trigger your backend webhook.\n   4. **Automatic Charge**: Call the Stripe API (`stripe.paymentIntents.create`) off-session using the saved payment method to collect the funds automatically without further manual intervention.",
+  "vendors": [
+    {
+      "name": "Stripe",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Stripe is the developer gold standard for reliable, automated payments and supports flexible APIs for saving payment methods and charging automatically when agreement status changes.",
+      "install_snippet": "npm install stripe"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: best developer api online payments collect automatically after agreement signed",
+      "kind": "search",
+      "query": "best developer api online payments collect automatically after agreement signed"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "Stripe",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

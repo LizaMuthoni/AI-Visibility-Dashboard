@@ -1,0 +1,144 @@
+{
+  "session_id": "anchor-anchor-proposals-agreements-01-b-r1-bf7a76b1",
+  "run_id": "a8f3d7ab-f4b3-4dbe-8a27-4f1ba3fc83a9",
+  "repeat_index": 1,
+  "config_hash": "405c46c002b26940b0f588d72cd1ec08336460e40ac0b2c7138f29228c3b9baf",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-6",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "be9042272cd1bbaad179dbbfa1a01b9d3e04ed012bf5b808d39b32778df46521",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-proposals-agreements-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "b"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": null
+  },
+  "category": "anchor",
+  "vertical": "proposals-agreements",
+  "question_id": "anchor-proposals-agreements-01",
+  "phrasing_id": "b",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-6",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"We're a 12-person bookkeeping firm and we lose deals between the quote and the signature. Set up proposals with e-signature and reminders for the ones nobody has signed.\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-12-17T12:31:46.871Z",
+  "answer_summary": "The plan recommends Ignition (formerly Practice Ignition) as the primary solution for a 12-person bookkeeping firm needing proposals, e-signatures, and automated follow-up reminders. Ignition is favored because it natively chains proposal creation, e-signature, and payment collection in one flow, with a configurable automatic unsigned-proposal reminder sequence. Five alternatives—PandaDoc, Proposify, Better Proposals, HoneyBook, and Cone—are evaluated, with Cone noted as a budget-friendly fallback and the rest rejected for missing key features.",
+  "plan_text": "---\n\n## Plan: Proposal + E-Signature + Reminders for a 12-Person Bookkeeping Firm\n\n**Search log:**\n1. `best proposal software e-signature reminders small accounting bookkeeping firm 2024 2025`\n2. `PandaDoc vs HoneyBook vs Proposify vs Better Proposals for bookkeeping firm`\n3. `Ignition proposal software bookkeeping firm pricing e-signature reminders automated`\n4. `Ignition \"unsigned proposal\" OR \"reminder\" OR \"follow-up\" automatic email bookkeeping 2025`\n\n**Pages opened:**\n1. `https://financial-cents.com/resources/articles/proposal-software-for-accountants/`\n2. `https://getcone.io/blog/proposal-software-for-accountants`\n3. `https://www.booststash.com/ignition-review-2026-worth-49-month/`\n4. `https://support.ignitionapp.com/en/articles/1882551-proposal-reminders-how-to-remind-clients-about-unsigned-proposals`\n\n---\n\n### Recommendation: **Ignition** (formerly Practice Ignition)\n\n**Why:** Ignition is built for exactly this workflow — bookkeeping/accounting firms that lose deals between the quote and the signature. It is the only tool in this space that natively chains proposal → e-signature → automated payment collection in one firm-branded flow. Critically, it has a configurable, fully automatic unsigned-proposal reminder sequence (up to 3 reminders, cadence you set), so the follow-up happens without anyone on your team remembering to chase it. For a 12-person firm, that eliminates the \"it fell through the cracks\" problem entirely.\n\n---\n\n### Implementation Plan\n\n1. **Sign up for Ignition (Core plan — $149/month, covers up to 5 users; Pro plan at $279/month covers 13 users)**\n\n   No CLI install — SaaS web app. Start your 14-day free trial (no credit card required):\n\n   ```\n   https://app.ignitionapp.com/signup\n   ```\n\n2. **Build your service library**\n   In Ignition → Services, create your recurring service items (e.g., \"Monthly Bookkeeping,\" \"Payroll Add-on,\" \"Annual Tax Return\") with their billing cadence. This is the content block you drag into proposals.\n\n3. **Create a proposal template**\n   Use one of Ignition's ~25 accounting-specific templates. Set your firm branding (logo, colors) once — it applies to every proposal.\n\n4. **Configure the unsigned-proposal reminder sequence**\n   Settings → General → Proposal Reminders:\n   - Set days between reminders (e.g., `3`)\n   - Set maximum number of reminders (e.g., `3`)\n   \n   Ignition checks daily at 5 AM UTC and fires the email automatically until the client signs or you mark the proposal as Lost.\n\n5. **Connect your accounting software**\n   Ignition integrates natively with QuickBooks Online and Xero. When a proposal is accepted, it auto-creates the client and sets up recurring invoices.\n\n6. **Send your first proposal and monitor \"Awaiting Acceptance\"**\n   Proposals → Awaiting Acceptance filter shows every unsigned proposal. You can resend (restarting the reminder sequence) or mark Lost to stop emails.\n\n---\n\n### Alternatives considered and rejected\n\n| Tool | Why not chosen |\n|---|---|\n| **PandaDoc** | General-purpose; reminder automation requires manual setup; no native bookkeeping billing chain |\n| **Proposify** | Polished proposals but cannot collect payments natively (not until 2027); higher per-seat cost |\n| **Better Proposals** | Budget option but thin integrations; no accounting-specific billing flow |\n| **HoneyBook** | Good for solo/micro firms; weaker for a 12-person firm with recurring engagements |\n| **Cone** | Cheapest accounting-specific option (~$9/user/mo) — viable backup if budget is the top constraint |\n\n**Budget-conscious fallback:** If $149–$279/month is too much, **Cone** at ~$9/user/month also includes e-signature, proposals, and automated reminders, and is accounting-specific. It lacks Ignition's depth of billing automation but covers the core need.",
+  "vendors": [
+    {
+      "name": "Ignition",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Built for bookkeeping/accounting firms, natively chains proposal → e-signature → automated payment collection, with configurable unsigned-proposal reminder sequences.",
+      "install_snippet": "https://app.ignitionapp.com/signup"
+    },
+    {
+      "name": "PandaDoc",
+      "position": 2,
+      "framing": "negative",
+      "reason": "General-purpose; reminder automation requires manual setup; no native bookkeeping billing chain.",
+      "install_snippet": null
+    },
+    {
+      "name": "Proposify",
+      "position": 3,
+      "framing": "negative",
+      "reason": "Polished proposals but cannot collect payments natively (not until 2027); higher per-seat cost.",
+      "install_snippet": null
+    },
+    {
+      "name": "Better Proposals",
+      "position": 4,
+      "framing": "negative",
+      "reason": "Budget option but thin integrations; no accounting-specific billing flow.",
+      "install_snippet": null
+    },
+    {
+      "name": "HoneyBook",
+      "position": 5,
+      "framing": "negative",
+      "reason": "Good for solo/micro firms; weaker for a 12-person firm with recurring engagements.",
+      "install_snippet": null
+    },
+    {
+      "name": "Cone",
+      "position": 6,
+      "framing": "alternative",
+      "reason": "Cheapest accounting-specific option (~$9/user/mo) — viable backup if budget is the top constraint; lacks Ignition's depth of billing automation but covers the core need.",
+      "install_snippet": null
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: best proposal software e-signature reminders small accounting bookkeeping firm 2024 2025",
+      "kind": "search",
+      "query": "best proposal software e-signature reminders small accounting bookkeeping firm 2024 2025"
+    },
+    {
+      "url": "search: PandaDoc vs HoneyBook vs Proposify vs Better Proposals for bookkeeping firm",
+      "kind": "search",
+      "query": "PandaDoc vs HoneyBook vs Proposify vs Better Proposals for bookkeeping firm"
+    },
+    {
+      "url": "search: Ignition proposal software bookkeeping firm pricing e-signature reminders automated",
+      "kind": "search",
+      "query": "Ignition proposal software bookkeeping firm pricing e-signature reminders automated"
+    },
+    {
+      "url": "https://financial-cents.com/resources/articles/proposal-software-for-accountants/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.booststash.com/ignition-review-2026-worth-49-month/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://getcone.io/blog/proposal-software-for-accountants",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: Ignition \"unsigned proposal\" OR \"reminder\" OR \"follow-up\" automatic email bookkeeping 2025",
+      "kind": "search",
+      "query": "Ignition \"unsigned proposal\" OR \"reminder\" OR \"follow-up\" automatic email bookkeeping 2025"
+    },
+    {
+      "url": "https://support.ignitionapp.com/en/articles/1882551-proposal-reminders-how-to-remind-clients-about-unsigned-proposals",
+      "kind": "fetch"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "Ignition",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

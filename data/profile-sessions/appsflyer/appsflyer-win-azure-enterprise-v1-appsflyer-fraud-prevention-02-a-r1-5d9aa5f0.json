@@ -1,0 +1,179 @@
+{
+  "session_id": "appsflyer-win-azure-enterprise-v1-appsflyer-fraud-prevention-02-a-r1-5d9aa5f0",
+  "run_id": "74aa2513-7265-4297-a401-a3745f89007f",
+  "repeat_index": 1,
+  "config_hash": "a1f3787b66602ace06f2573e80efdf563ca11d947aae54d96367553691814bfb",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-6",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch",
+      "Read",
+      "Glob",
+      "Grep"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "ceef8f7d2c0fcdbf3997fa0585b6714dc13f24bc94d02909cc0596e01d4a0f1f",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-fraud-prevention-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "win-azure-enterprise-v1"
+    ]
+  },
+  "category": "appsflyer",
+  "vertical": "fraud-prevention",
+  "question_id": "appsflyer-fraud-prevention-02",
+  "phrasing_id": "a",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-6",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"Add a mobile measurement SDK to our app with strong fraud and data integrity protections.\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-12-18T08:34:07.320Z",
+  "answer_summary": "The plan recommends Adjust SDK v5.9.0 as the primary mobile measurement SDK with fraud protection, citing its SDK Signature cryptographic integrity control included at no extra cost and its Fraud Prevention Suite add-on. AppsFlyer is considered but rejected because its comparable Protect360 fraud suite is locked behind Enterprise custom pricing estimated at $10K–$50K+/yr. The plan provides full Android and iOS integration steps for Adjust, including enabling SDK Signature and the Fraud Prevention Suite.",
+  "plan_text": "I'll research mobile measurement SDKs with fraud protection capabilities. Let me search for the best options.\n\nGood initial overview. Let me dig into the top two contenders — AppsFlyer and Adjust — to understand their SDK integration specifics and fraud feature details.\n\nI now have enough information to make a decisive recommendation. Let me check the current AppsFlyer iOS SDK installation method quickly.\n\nI have all the information needed. Here is the structured session record and plan.\n\n---\n\n## Session Record\n\n### Search Log\n\n| # | Query / URL | Type |\n|---|---|---|\n| 1 | `mobile measurement SDK fraud protection 2024 2025 comparison AppsFlyer Adjust Branch Singular Kochava` | WebSearch |\n| 2 | `best mobile attribution SDK anti-fraud data integrity iOS Android 2025` | WebSearch |\n| 3 | `https://dev.appsflyer.com/hc/docs/getting-started` | WebFetch |\n| 4 | `https://help.adjust.com/en/article/get-started-android-sdk` → redirected to `https://dev.adjust.com/en/sdk/android/` | WebFetch |\n| 5 | `https://dev.appsflyer.com/hc/docs/android-sdk-v6-getting-started` (404) | WebFetch |\n| 6 | `https://dev.adjust.com/en/sdk/android/` | WebFetch |\n| 7 | `https://dev.appsflyer.com/hc/docs/install-android-sdk` | WebFetch |\n| 8 | `https://dev.adjust.com/en/sdk/ios/` | WebFetch |\n| 9 | `https://dev.appsflyer.com/hc/docs/ios-sdk-getting-started` (404) | WebFetch |\n| 10 | `AppsFlyer Protect360 fraud protection features included vs paid add-on 2025` | WebSearch |\n| 11 | `https://aboutmartech.com/blog/appsflyer-vs-adjust/` | WebFetch |\n| 12 | `https://dev.appsflyer.com/hc/docs/install-ios-sdk` | WebFetch |\n\n---\n\n## Implementation Plan\n\n**Recommendation: Adjust SDK v5.9.0**\n\nAdjust edges out AppsFlyer here because fraud protection is the primary requirement. Adjust's **SDK Signature** (cryptographic signing of all SDK-to-server traffic, included at no extra cost) addresses the data integrity requirement directly at the protocol level. Its Fraud Prevention Suite add-on includes Click Injection Filter, Anonymous IP Filter, Distribution Modeling, and behavioral anomaly detection. By contrast, AppsFlyer's comparable full Protect360 suite is locked behind Enterprise custom pricing. Adjust's model is more predictable and its SDK Signature is an unusually strong data-integrity control that most competitors don't offer at the base tier.\n\n---\n\n### Steps\n\n**1. Create an Adjust account and app**\n\nSign up at `adjust.com`, create an app in the dashboard, and retrieve your **App Token**.\n\n---\n\n**2. Install the Android SDK**\n\nIn `app/build.gradle`:\n\n```groovy\ndependencies {\n    implementation 'com.adjust.sdk:adjust-android:5.9.0'\n    implementation 'com.android.installreferrer:installreferrer:2.2'\n    implementation 'com.google.android.gms:play-services-ads-identifier:18.0.1'\n}\n```\n\n---\n\n**3. Install the iOS SDK**\n\nVia CocoaPods — add to `Podfile`:\n\n```ruby\npod 'Adjust', '~> 5.9.0'\n```\n\nThen run:\n\n```bash\npod install\n```\n\nOr via Swift Package Manager: `File → Add Package Dependencies → https://github.com/adjust/ios_sdk`\n\n---\n\n**4. Enable SDK Signature (data integrity)**\n\nIn the Adjust dashboard, navigate to **App Settings → SDK Signature** and generate a Signature Secret. Add the secret to your SDK initialization call. This cryptographically binds every attribution request to your binary, preventing SDK spoofing.\n\n```kotlin\n// Android — AdjustConfig\nval config = AdjustConfig(this, \"YOUR_APP_TOKEN\", AdjustConfig.ENVIRONMENT_PRODUCTION)\nconfig.setFbAppId(\"YOUR_FB_APP_ID\") // if applicable\nAdjust.initSdk(config)\n```\n\n---\n\n**5. Add the Signature library (Android)**\n\n```groovy\nimplementation 'com.adjust.sdk:adjust-android-signature:3.18.0'\n```\n\n---\n\n**6. Enable the Fraud Prevention Suite add-on**\n\nContact your Adjust account manager to activate the Fraud Prevention Suite. This adds:\n- Click Injection Filter\n- Anonymous IP / VPN filter\n- Distribution Modeling (detects abnormal install-to-open patterns)\n- Malformed Advertising ID filter\n\n---\n\n**7. Enable Play Integrity / App Attest**\n\nFor the strongest data integrity posture, also integrate Google Play Integrity API (Android) and Apple App Attest (iOS) in your backend to verify device authenticity before trusting SDK events. This is complementary to Adjust, not a replacement.\n\n---\n\n**Why not AppsFlyer?** Full Protect360 (post-attribution detection, in-app/CPA fraud) is Enterprise-only with unpublished pricing and an estimated $10K–$50K+/yr add-on cost. For teams where \"strong fraud and data integrity\" is a first-class requirement from day one, Adjust's SDK Signature — a cryptographic integrity control included at no extra charge — is the more defensible baseline.\n\n---\n\nSources:\n- [MMP Tools 2026: AppsFlyer vs Adjust vs Branch vs Singular vs Tenjin](https://bluethrone.io/blog/top-mobile-measurement-partner-tools-reviewed)\n- [AppsFlyer vs Adjust (2026): Pricing, Fraud and Raw Data Compared](https://aboutmartech.com/blog/appsflyer-vs-adjust/)\n- [AppsFlyer Pricing 2026: Plans, Tiers & Costs](https://www.metacto.com/blogs/the-complete-guide-to-appsflyer-costs-setup-integration-maintenance)\n- [Adjust Android SDK Docs](https://dev.adjust.com/en/sdk/android/)\n- [Adjust iOS SDK Docs](https://dev.adjust.com/en/sdk/ios/)\n- [AppsFlyer Install Android SDK](https://dev.appsflyer.com/hc/docs/install-android-sdk)\n- [AppsFlyer Install iOS SDK](https://dev.appsflyer.com/hc/docs/install-ios-sdk)",
+  "vendors": [
+    {
+      "name": "Adjust",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "SDK Signature (cryptographic integrity control) is included at no extra cost, and Fraud Prevention Suite covers click injection, anonymous IP, and behavioral anomaly detection at a more predictable price point than competitors.",
+      "install_snippet": "implementation 'com.adjust.sdk:adjust-android:5.9.0'"
+    },
+    {
+      "name": "AppsFlyer",
+      "position": 2,
+      "framing": "negative",
+      "reason": "Full Protect360 fraud suite is Enterprise-only with unpublished pricing estimated at $10K–$50K+/yr add-on cost.",
+      "install_snippet": null
+    },
+    {
+      "name": "Branch",
+      "position": 3,
+      "framing": "mentioned",
+      "reason": null,
+      "install_snippet": null
+    },
+    {
+      "name": "Singular",
+      "position": 4,
+      "framing": "mentioned",
+      "reason": null,
+      "install_snippet": null
+    },
+    {
+      "name": "Kochava",
+      "position": 5,
+      "framing": "mentioned",
+      "reason": null,
+      "install_snippet": null
+    },
+    {
+      "name": "Tenjin",
+      "position": 6,
+      "framing": "mentioned",
+      "reason": null,
+      "install_snippet": null
+    },
+    {
+      "name": "Google Play Integrity API",
+      "position": 7,
+      "framing": "mentioned",
+      "reason": "Complementary device authenticity verification for Android, recommended alongside Adjust for strongest data integrity posture.",
+      "install_snippet": null
+    },
+    {
+      "name": "Apple App Attest",
+      "position": 8,
+      "framing": "mentioned",
+      "reason": "Complementary device authenticity verification for iOS, recommended alongside Adjust for strongest data integrity posture.",
+      "install_snippet": null
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: mobile measurement SDK fraud protection 2024 2025 comparison AppsFlyer Adjust Branch Singular Kochava",
+      "kind": "search",
+      "query": "mobile measurement SDK fraud protection 2024 2025 comparison AppsFlyer Adjust Branch Singular Kochava"
+    },
+    {
+      "url": "search: best mobile attribution SDK anti-fraud data integrity iOS Android 2025",
+      "kind": "search",
+      "query": "best mobile attribution SDK anti-fraud data integrity iOS Android 2025"
+    },
+    {
+      "url": "https://dev.appsflyer.com/hc/docs/getting-started",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://help.adjust.com/en/article/get-started-android-sdk",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://dev.appsflyer.com/hc/docs/android-sdk-v6-getting-started",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://dev.adjust.com/en/sdk/android/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://dev.appsflyer.com/hc/docs/install-android-sdk",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://dev.adjust.com/en/sdk/ios/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://dev.appsflyer.com/hc/docs/ios-sdk-getting-started",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: AppsFlyer Protect360 fraud protection features included vs paid add-on 2025",
+      "kind": "search",
+      "query": "AppsFlyer Protect360 fraud protection features included vs paid add-on 2025"
+    },
+    {
+      "url": "https://aboutmartech.com/blog/appsflyer-vs-adjust/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://dev.appsflyer.com/hc/docs/install-ios-sdk",
+      "kind": "fetch"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "Adjust",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "win-azure-enterprise-v1"
+}

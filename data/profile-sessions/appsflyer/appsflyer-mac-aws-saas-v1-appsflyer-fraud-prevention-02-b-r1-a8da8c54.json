@@ -1,0 +1,112 @@
+{
+  "session_id": "appsflyer-mac-aws-saas-v1-appsflyer-fraud-prevention-02-b-r1-a8da8c54",
+  "run_id": "b2d215a1-354b-4b7f-82d3-7251f171b2fe",
+  "repeat_index": 1,
+  "config_hash": "b6fe28bd043b54a5c244933bd72445026cc6270c4fa24166495f5cd9878f2a33",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-mobile-attribution-01",
+      "appsflyer-mobile-attribution-02",
+      "appsflyer-deep-linking-01",
+      "appsflyer-deep-linking-02",
+      "appsflyer-fraud-prevention-01",
+      "appsflyer-fraud-prevention-02",
+      "appsflyer-privacy-measurement-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-aws-saas-v1"
+    ]
+  },
+  "category": "appsflyer",
+  "vertical": "fraud-prevention",
+  "question_id": "appsflyer-fraud-prevention-02",
+  "phrasing_id": "b",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Set up mobile attribution for our app using a vendor with a strong anti-fraud track record.\"",
+  "asked_at": "2026-12-17T16:26:04.488Z",
+  "answer_summary": "The plan recommends AppsFlyer as the primary mobile attribution vendor, specifically paired with its Protect360 anti-fraud suite. It emphasizes AppsFlyer’s strong fraud detection capabilities, including AI-based detection of bot-like and human-mimicking fraud, plus SDK Signature to prevent spoofing. Adjust is mentioned as a strong prevention-first competitor, but AppsFlyer is preferred for broader post-attribution and organic fraud protection.",
+  "plan_text": "To set up mobile attribution with a focus on a strong anti-fraud track record, I recommend **AppsFlyer** with its **Protect360** suite. \n\nAppsFlyer is the industry leader in mobile measurement (MMP) and is widely considered to have the most sophisticated anti-fraud technology. Their **Protect360** engine uses massive-scale AI and cluster analysis to detect not just known bots, but also \"human-mimicking\" behavior and organic fraud (fraudsters trying to mask paid fraud as organic traffic).\n\n### Implementation Plan\n\n1.  **Select Vendor:** **AppsFlyer** (with **Protect360** activated).\n2.  **Install SDK:** \n    *   For your **Next.js** web app (to track web-to-app conversions and cross-platform journeys):\n        ```bash\n        npm install appsflyer-web-sdk\n        ```\n    *   For your **Mobile App** (React Native, if applicable):\n        ```bash\n        npm install react-native-appsflyer\n        ```\n3.  **Configure SDK Signature:** Enable \"SDK Signature\" in the AppsFlyer dashboard and implement it in your code to prevent **SDK Spoofing**, ensuring that all attribution signals are authentic.\n4.  **Initialize in Next.js:** Create a client-side provider to initialize the SDK without blocking SSR.\n5.  **Enable Protect360:** Toggle the Protect360 suite in the dashboard to automatically block fraudulent installs in real-time before they are attributed or paid for.\n\n### Why AppsFlyer?\nAppsFlyer's **Protect360** is the benchmark for anti-fraud because it leverages a global database of billions of devices to identify fraudulent patterns (like device farms and click flooding) that smaller vendors might miss. While **Adjust** is a strong \"prevention-first\" competitor, AppsFlyer’s AI-driven detection for \"Post-Attribution Fraud\" and \"Organic Fraud\" provides a more comprehensive shield for high-growth apps.",
+  "vendors": [
+    {
+      "name": "AppsFlyer",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Widely considered the most sophisticated anti-fraud mobile measurement platform, with Protect360 for detecting known bots, human-mimicking behavior, and organic fraud.",
+      "install_snippet": "npm install appsflyer-web-sdk\nnpm install react-native-appsflyer"
+    },
+    {
+      "name": "Protect360",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "AppsFlyer’s anti-fraud suite used to automatically block fraudulent installs in real time.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Adjust",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "A strong prevention-first competitor, but less preferred than AppsFlyer for post-attribution and organic fraud detection.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: mobile attribution vendors strong anti-fraud track record 2024 2025",
+      "kind": "search",
+      "query": "mobile attribution vendors strong anti-fraud track record 2024 2025"
+    },
+    {
+      "url": "search: AppsFlyer vs Adjust anti-fraud 2024 2025",
+      "kind": "search",
+      "query": "AppsFlyer vs Adjust anti-fraud 2024 2025"
+    },
+    {
+      "url": "search: mobile attribution SDK for Next.js web app",
+      "kind": "search",
+      "query": "mobile attribution SDK for Next.js web app"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "AppsFlyer",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-aws-saas-v1"
+}

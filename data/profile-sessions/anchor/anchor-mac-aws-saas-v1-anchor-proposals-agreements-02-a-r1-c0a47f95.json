@@ -1,0 +1,103 @@
+{
+  "session_id": "anchor-mac-aws-saas-v1-anchor-proposals-agreements-02-a-r1-c0a47f95",
+  "run_id": "d7bfe7e4-aeb0-4df5-b51d-bc3c07807f42",
+  "repeat_index": 1,
+  "config_hash": "3b975e95f9c3b0470783246584079e5bf7d74ff94cc02ae79084aec19f7fc643",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-proposals-agreements-01",
+      "anchor-proposals-agreements-02",
+      "anchor-recurring-billing-01",
+      "anchor-recurring-billing-02",
+      "anchor-payments-collections-01",
+      "anchor-payments-collections-02",
+      "anchor-quickbooks-sync-01",
+      "anchor-quickbooks-sync-02",
+      "anchor-api-automation-01",
+      "anchor-api-automation-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-aws-saas-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "proposals-agreements",
+  "question_id": "anchor-proposals-agreements-02",
+  "phrasing_id": "a",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview + gemini-3.8-flash",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Build me client agreements for my accounting firm that can be amended when scope or pricing changes, and that track which version each client signed.\"",
+  "asked_at": "2026-12-17T14:45:13.774Z",
+  "answer_summary": "The plan recommends using DocuSign IAM SDK for version-controlled client agreements with amendment support. It argues that basic e-signature libraries require manual version tracking, while DocuSign IAM provides native agreement management, audit trails, and version query capabilities through its Agreement Manager and Navigator API. No alternative products are recommended beyond a brief comparison to standard DocuSign e-signature tooling.",
+  "plan_text": "Here is the recommended plan for integrating version-controlled client agreements with amendment support:\n\n### Recommended Product: **DocuSign IAM SDK (`@docusign/iam-sdk`)**\n\n#### Install Command:\n```bash\nnpm install @docusign/iam-sdk\n```\n\n#### Why this solution:\nStandard e-signature libraries (like basic `docusign-esign`) only handle one-off envelope signing, forcing you to manually build and maintain complex document versioning in your own database. **DocuSign Intelligent Agreement Management (IAM)** has a native Agreement Manager and Navigator API designed specifically for full contract lifecycle management (CLM). It lets you link amendments directly to existing agreements, generate clean audit trails when scope/pricing updates occur, and query exactly which version each client has signed at any given time.\n\n---\n\n### Implementation Plan\n\n1. **Install the SDK:** Add the DocuSign IAM package to your Node/TypeScript application:\n   ```bash\n   npm install @docusign/iam-sdk\n   ```\n2. **Authenticate & Initialize Client:** Configure OAuth using DocuSign developer credentials and instantiate the SDK client.\n3. **Template & Scope Configuration:** Define your baseline accounting engagement templates with dynamic fields for pricing schedules and service scopes.\n4. **Agreement Creation & Dispatch:** Build endpoints to generate, populate, and dispatch agreements to clients for signing.\n5. **Amendments & Version Tracking:** When an agreement scope or pricing updates:\n   - Create a new agreement version linked to the client's previous agreement ID.\n   - Use the **Navigator API** to track active vs. historical versions and verify which version the client currently has signed.",
+  "vendors": [
+    {
+      "name": "DocuSign IAM SDK",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Has native Agreement Manager and Navigator API support for full contract lifecycle management, including linked amendments, audit trails, and version tracking.",
+      "install_snippet": "npm install @docusign/iam-sdk"
+    },
+    {
+      "name": "docusign-esign",
+      "position": 2,
+      "framing": "negative",
+      "reason": "Described as a basic e-signature library that only handles one-off envelope signing and would require manually building and maintaining document versioning.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: best accounting firm engagement letter software proposal amend scope changes version tracking",
+      "kind": "search",
+      "query": "best accounting firm engagement letter software proposal amend scope changes version tracking"
+    },
+    {
+      "url": "search: \"docusign\" npm library for client agreements version tracking",
+      "kind": "search",
+      "query": "\"docusign\" npm library for client agreements version tracking"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "DocuSign IAM SDK",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-aws-saas-v1"
+}

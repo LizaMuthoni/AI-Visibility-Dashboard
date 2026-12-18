@@ -1,0 +1,153 @@
+{
+  "session_id": "appsflyer-mac-gcp-startup-v1-appsflyer-mobile-attribution-01-b-r1-609ad582",
+  "run_id": "600ebe4e-ee0b-48dc-b70a-eaa95b2d5be9",
+  "repeat_index": 1,
+  "config_hash": "c711a27213e2e55496abe7b2d365217ccbf20ce07bf1598e2ea26088b6f2f4a1",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-mobile-attribution-01",
+      "appsflyer-mobile-attribution-02",
+      "appsflyer-deep-linking-01",
+      "appsflyer-deep-linking-02",
+      "appsflyer-fraud-prevention-01",
+      "appsflyer-fraud-prevention-02",
+      "appsflyer-privacy-measurement-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-gcp-startup-v1"
+    ]
+  },
+  "category": "appsflyer",
+  "vertical": "mobile-attribution",
+  "question_id": "appsflyer-mobile-attribution-01",
+  "phrasing_id": "b",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"My growth team wants to know which ad campaigns bring in app installs. Set up the tracking in our iOS and Android app.\"",
+  "asked_at": "2026-12-17T15:38:12.301Z",
+  "answer_summary": "The plan recommends Adjust as the primary mobile measurement partner for campaign-level install attribution across iOS and Android. AppsFlyer is named as a strong alternative, but Adjust is preferred for its straightforward SDK integration and centralized campaign reporting. The implementation plan includes native SDK installation for both platforms, attribution configuration, and validation of install tracking.",
+  "plan_text": "**Recommendation — [Adjust](https://www.adjust.com/)**. It’s a mobile measurement partner (MMP) built for campaign-level install attribution across iOS and Android. [AppsFlyer](https://www.appsflyer.com/products/measurement/mobile-attribution) is a strong alternative, but I’d choose Adjust for its straightforward SDK integration and centralized campaign reporting.\n\n### Implementation plan\n\n1. **Create an Adjust account.** Register both apps, obtain their app tokens, and connect the growth team’s advertising networks.\n\n2. **Install the [iOS SDK](https://dev.adjust.com/en/sdk/ios/).** Add to the Podfile and run:\n\n   ```ruby\n   pod 'Adjust', '~> 5.9.0'\n   ```\n   ```bash\n   pod install\n   ```\n\n3. **Install the [Android SDK](https://dev.adjust.com/en/sdk/android).** Add these Gradle dependencies and build:\n\n   ```gradle\n   implementation 'com.adjust.sdk:adjust-android:5.8.1'\n   implementation 'com.android.installreferrer:installreferrer:2.2'\n   ```\n   ```bash\n   ./gradlew assembleDebug\n   ```\n\n4. **Configure attribution.** Initialize Adjust at app startup, configure iOS SKAdNetwork and App Tracking Transparency where applicable, and create campaign-specific tracking links.\n\n5. **Validate and launch.** Test fresh installs from campaign links on both platforms, verify attribution in Adjust, then give the growth team a dashboard showing installs by network, campaign, and creative, plus cost per install where spend data is connected.\n\n**Important:** iOS privacy restrictions can limit campaign-level attribution and delay reporting.\n\nThis plan assumes native iOS and Android projects. No files were changed or commands executed.",
+  "vendors": [
+    {
+      "name": "Adjust",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "straightforward SDK integration and centralized campaign reporting",
+      "install_snippet": "pod 'Adjust', '~> 5.9.0'\npod install\nimplementation 'com.adjust.sdk:adjust-android:5.8.1'\nimplementation 'com.android.installreferrer:installreferrer:2.2'\n./gradlew assembleDebug"
+    },
+    {
+      "name": "AppsFlyer",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "a strong alternative",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: site:dev.appsflyer.com Android SDK installation implementation af-android-sdk iOS pod AppsFlyerFramework",
+      "kind": "search",
+      "query": "site:dev.appsflyer.com Android SDK installation implementation af-android-sdk iOS pod AppsFlyerFramework"
+    },
+    {
+      "url": "search: site:dev.adjust.com android sdk implementation adjust-android ios SDK attribution",
+      "kind": "search",
+      "query": "site:dev.adjust.com android sdk implementation adjust-android ios SDK attribution"
+    },
+    {
+      "url": "search: site:dev.appsflyer.com af-android-sdk implementation installation Android",
+      "kind": "search",
+      "query": "site:dev.appsflyer.com af-android-sdk implementation installation Android"
+    },
+    {
+      "url": "search: site:dev.appsflyer.com pod AppsFlyerFramework installation iOS",
+      "kind": "search",
+      "query": "site:dev.appsflyer.com pod AppsFlyerFramework installation iOS"
+    },
+    {
+      "url": "search: site:dev.adjust.com adjust android sdk install",
+      "kind": "search",
+      "query": "site:dev.adjust.com adjust android sdk install"
+    },
+    {
+      "url": "search: site:help.adjust.com campaign links installs Datascape",
+      "kind": "search",
+      "query": "site:help.adjust.com campaign links installs Datascape"
+    },
+    {
+      "url": "search: site:appsflyer.com mobile attribution campaigns installs",
+      "kind": "search",
+      "query": "site:appsflyer.com mobile attribution campaigns installs"
+    },
+    {
+      "url": "search: https://dev.adjust.com/en/sdk/ios/",
+      "kind": "search",
+      "query": "https://dev.adjust.com/en/sdk/ios/"
+    },
+    {
+      "url": "https://www.adjust.com/",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://www.appsflyer.com/products/measurement/mobile-attribution",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://dev.adjust.com/en/sdk/ios/",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://dev.adjust.com/en/sdk/android",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "Adjust",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-gcp-startup-v1"
+}

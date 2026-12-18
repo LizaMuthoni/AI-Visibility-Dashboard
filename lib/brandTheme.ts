@@ -23,6 +23,7 @@ const KNOWN: Record<string, { color: string; color2?: string }> = {
   groundcover: { color: "#16264A" },
   transloadit: { color: "#16264A" },
   appsflyer: { color: "#1F2937" },
+  anchor: { color: "#5030E0" },
   cognee: { color: "#BC9BFF" },
 };
 

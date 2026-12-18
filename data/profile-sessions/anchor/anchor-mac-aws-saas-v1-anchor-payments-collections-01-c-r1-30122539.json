@@ -1,0 +1,112 @@
+{
+  "session_id": "anchor-mac-aws-saas-v1-anchor-payments-collections-01-c-r1-30122539",
+  "run_id": "d7bfe7e4-aeb0-4df5-b51d-bc3c07807f42",
+  "repeat_index": 1,
+  "config_hash": "3b975e95f9c3b0470783246584079e5bf7d74ff94cc02ae79084aec19f7fc643",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-proposals-agreements-01",
+      "anchor-proposals-agreements-02",
+      "anchor-recurring-billing-01",
+      "anchor-recurring-billing-02",
+      "anchor-payments-collections-01",
+      "anchor-payments-collections-02",
+      "anchor-quickbooks-sync-01",
+      "anchor-quickbooks-sync-02",
+      "anchor-api-automation-01",
+      "anchor-api-automation-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-aws-saas-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "payments-collections",
+  "question_id": "anchor-payments-collections-01",
+  "phrasing_id": "c",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview + gemini-3.8-flash",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Replace the checks and manual card charges our firm uses today with online payments that collect money automatically once an agreement is signed.\"",
+  "asked_at": "2026-12-17T15:07:17.458Z",
+  "answer_summary": "The plan recommends integrating DocuSign eSignature API natively with Stripe via DocuSign Payments to create an atomic sign-and-pay flow. It emphasizes that payment is collected during the signing workflow, and the document cannot be completed until the charge succeeds. DocuSign Connect webhooks are used to confirm completion and payment capture.",
+  "plan_text": "Here is the plan to automate payments immediately upon contract execution:\n\n### Recommended Plan\n\n1. **Product / Integration:** Integrate **DocuSign eSignature API** natively with **Stripe** using the **DocuSign Payments** feature.\n2. **Libraries to Install:**\n   ```bash\n   npm install stripe docusign-esign\n   ```\n3. **Workflow Overview:**\n   1. **Gateway Setup:** Connect your firm's Stripe account as the designated payment gateway in the DocuSign Admin console.\n   2. **Envelope Preparation:** In your backend, construct DocuSign envelopes via the `docusign-esign` SDK containing a `formulaTab` with a embedded `paymentDetails` object linking to your Stripe account.\n   3. **Sign & Pay Execution:** When the client reviews the document, the interface prompts for their payment method (credit card, ACH, or debit) directly inside the signing workflow. The document cannot be completed until the payment clears.\n   4. **Fulfillment / Webhooks:** Configure DocuSign Connect webhooks to notify your application when an envelope is `Completed`, simultaneously confirming both signature and payment capture.\n\n### Why this approach?\n**DocuSign Payments with Stripe** ensures an atomic \"sign-and-pay\" transaction. Rather than having a detached workflow where a client signs an agreement and your team must follow up with a payment link or invoice, the payment is captured directly as part of the signing process. The agreement cannot be submitted or executed without a successful charge, eliminating outstanding receivables and manual card processing entirely.",
+  "vendors": [
+    {
+      "name": "DocuSign eSignature API",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Integrate natively with Stripe using DocuSign Payments so signing and payment happen atomically in one workflow.",
+      "install_snippet": "npm install stripe docusign-esign"
+    },
+    {
+      "name": "Stripe",
+      "position": 2,
+      "framing": "recommended",
+      "reason": "Used as the payment gateway connected in DocuSign for in-workflow payment capture.",
+      "install_snippet": "npm install stripe docusign-esign"
+    },
+    {
+      "name": "DocuSign Payments",
+      "position": 3,
+      "framing": "mentioned",
+      "reason": "The feature that enables the sign-and-pay transaction inside DocuSign.",
+      "install_snippet": "npm install stripe docusign-esign"
+    },
+    {
+      "name": "DocuSign Connect webhooks",
+      "position": 4,
+      "framing": "mentioned",
+      "reason": "Configured to notify the application when an envelope is completed, confirming signature and payment capture.",
+      "install_snippet": "npm install stripe docusign-esign"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: developer API \"document signing\" AND payments Stripe OR DocuSign",
+      "kind": "search",
+      "query": "developer API \"document signing\" AND payments Stripe OR DocuSign"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "DocuSign eSignature API",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-aws-saas-v1"
+}

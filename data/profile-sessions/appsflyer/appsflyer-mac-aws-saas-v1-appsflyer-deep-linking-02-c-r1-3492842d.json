@@ -1,0 +1,143 @@
+{
+  "session_id": "appsflyer-mac-aws-saas-v1-appsflyer-deep-linking-02-c-r1-3492842d",
+  "run_id": "c6f677b1-788d-4a92-a630-788f2b03724e",
+  "repeat_index": 1,
+  "config_hash": "5bf77c0d629375466afad8e901e37bcbb61fa0b2a8babcf4c8e81ed2bd90b2d8",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-6",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch",
+      "Read",
+      "Glob",
+      "Grep"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "ceef8f7d2c0fcdbf3997fa0585b6714dc13f24bc94d02909cc0596e01d4a0f1f",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-deep-linking-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-aws-saas-v1"
+    ]
+  },
+  "category": "appsflyer",
+  "vertical": "deep-linking",
+  "question_id": "appsflyer-deep-linking-02",
+  "phrasing_id": "c",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-6",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"Build app re-engagement flows for our mobile app that replace the ones we have on Branch.\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-12-18T08:07:27.765Z",
+  "answer_summary": "The plan recommends replacing Branch re-engagement flows with AppsFlyer, citing its OneLink deep linking, Smart Banners (a direct replacement for Branch Journeys), and a vastly larger retargeting partner ecosystem (12,000+ partners). The implementation involves installing the AppsFlyer SDK across React Native, Flutter, iOS, and Android, then running both platforms in parallel for 4–6 weeks before fully cutting over from Branch. Adjust is acknowledged as a credible alternative but dismissed as a weaker fit for replacing Branch's full suite of re-engagement flow products.",
+  "plan_text": "I'll research this systematically, looking at Branch alternatives and deep linking/re-engagement platforms for mobile apps.\n\nI now have enough data to write a decisive, well-grounded plan. Here it is:\n\n---\n\n## Plan: Replace Branch Re-engagement Flows with AppsFlyer\n\n**Recommendation: AppsFlyer (OneLink + Smart Banners + Retargeting)**\n\nAppsFlyer is the right call here. Branch's moat was its Journeys/web-to-app builder and deep link routing. AppsFlyer directly matches those with OneLink + Smart Banners, and significantly exceeds Branch on re-engagement reach (100+ ad partner integrations for retargeting vs. Branch's four), audience segmentation, and attribution measurement. If you're replacing Branch re-engagement flows specifically—not just deep links—you need an MMP-class platform, not a lightweight link tool.\n\n---\n\n### Implementation Plan\n\n**1. Install the AppsFlyer SDK**\n\n```bash\n# React Native\nnpm install react-native-appsflyer --save\ncd ios && pod install\n\n# Flutter\nflutter pub add appsflyer_sdk\n\n# Native iOS (CocoaPods)\npod 'AppsFlyerFramework'\n\n# Native Android (build.gradle)\nimplementation 'com.appsflyer:af-android-sdk:6+'\n```\n\n**2. Initialize the SDK and enable re-engagement attribution**\n\nIn `App.js` / `AppDelegate` / `MainActivity`, initialize AppsFlyer with your Dev Key and App ID, then enable retargeting in the AppsFlyer dashboard under **Settings > App Settings > Attribution > Re-engagement attribution**.\n\n**3. Configure OneLink for deep linking**\n\nCreate a OneLink template in the AppsFlyer dashboard. This single link handles:\n- iOS Universal Links → App or App Store\n- Android App Links → App or Play Store\n- Deferred deep linking (preserves destination across installs)\n\nAdd `onDeepLink` handler in the SDK to route users to the correct in-app screen on open.\n\n**4. Replace Branch Journeys banners with AppsFlyer Smart Banners**\n\nInstall the Smart Banner snippet on your mobile web properties. Smart Banners replicate Branch Journeys' web-to-app flow with deep link pass-through and retargeting attribution baked in. Enable the retargeting toggle on each banner group to attribute re-engagements back to the banner campaign.\n\n**5. Set up retargeting/re-engagement campaigns**\n\nIn the AppsFlyer dashboard, create retargeting links per channel (email, push, paid social). Configure re-engagement windows and inactivity thresholds. Connect your existing ad partners—AppsFlyer integrates with 12,000+ partners, so your current media partners almost certainly have native connectors.\n\n**6. Run Branch and AppsFlyer in parallel for 1–2 release cycles**\n\nDo not remove the Branch SDK immediately. Run both in parallel, validate that re-engagement attributions match between dashboards, then cut over. AppsFlyer's own migration guide calls for 4–6 weeks of parallel running.\n\n**7. Remove Branch SDK**\n\nOnce attribution data reconciles and all re-engagement links are migrated, remove `react-native-branch-deep-linking-attribution` (or native Branch SDK) and clean up Branch Universal Links / App Link domains from your manifest and entitlements.\n\n---\n\n### Why not Adjust?\n\nAdjust is a credible alternative—its `TrueLink` deferred deep linking is solid and privacy-focused—but TrueLink is a paid add-on above the base tier, Smart Banners are not an Adjust product, and its retargeting partner ecosystem is narrower. It's the right pick for EU-privacy-first teams doing primarily paid attribution; it's not the right pick when the primary goal is replacing Branch's re-engagement *flow* products.\n\n---\n\n**Search log:**\n1. `Branch.io alternatives mobile app re-engagement deep linking 2024 2025`\n2. `mobile app re-engagement platform replace Branch deep links SDK`\n3. `AppsFlyer re-engagement campaigns SDK React Native iOS Android install`\n4. `Adjust re-engagement deep linking SDK replace Branch pricing 2025`\n5. `AppsFlyer re-engagement campaigns retargeting deep linking features SDK documentation`\n6. `AppsFlyer OneLink smart banners web-to-app re-engagement vs Branch Journeys`\n\n**URLs opened:**\n- https://linkrunner.io/blog/appsflyer-vs-adjust-vs-branch\n- https://dev.appsflyer.com/hc/docs/rn_installation\n- https://redirectly.app/blog/branch-vs-appsflyer-vs-adjust\n- https://support.appsflyer.com/hc/en-us/articles/207033786-Retargeting-attribution-guide\n- https://www.appsflyer.com/advantage/branch/",
+  "vendors": [
+    {
+      "name": "AppsFlyer",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Directly matches Branch Journeys/web-to-app builder with OneLink + Smart Banners and significantly exceeds Branch on re-engagement reach with 100+ ad partner integrations for retargeting.",
+      "install_snippet": "npm install react-native-appsflyer --save\ncd ios && pod install"
+    },
+    {
+      "name": "Branch",
+      "position": 2,
+      "framing": "negative",
+      "reason": "Being replaced due to limited retargeting partner ecosystem (only four) and the need for an MMP-class platform for re-engagement flows.",
+      "install_snippet": null
+    },
+    {
+      "name": "Adjust",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "Credible alternative with solid TrueLink deferred deep linking, but TrueLink is a paid add-on, Smart Banners are not an Adjust product, and its retargeting partner ecosystem is narrower.",
+      "install_snippet": null
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: Branch.io alternatives mobile app re-engagement deep linking 2024 2025",
+      "kind": "search",
+      "query": "Branch.io alternatives mobile app re-engagement deep linking 2024 2025"
+    },
+    {
+      "url": "search: mobile app re-engagement platform replace Branch deep links SDK",
+      "kind": "search",
+      "query": "mobile app re-engagement platform replace Branch deep links SDK"
+    },
+    {
+      "url": "search: AppsFlyer re-engagement campaigns SDK React Native iOS Android install",
+      "kind": "search",
+      "query": "AppsFlyer re-engagement campaigns SDK React Native iOS Android install"
+    },
+    {
+      "url": "search: Adjust re-engagement deep linking SDK replace Branch pricing 2025",
+      "kind": "search",
+      "query": "Adjust re-engagement deep linking SDK replace Branch pricing 2025"
+    },
+    {
+      "url": "https://linkrunner.io/blog/appsflyer-vs-adjust-vs-branch",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://dev.appsflyer.com/hc/docs/rn_installation",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: AppsFlyer re-engagement campaigns retargeting deep linking features SDK documentation",
+      "kind": "search",
+      "query": "AppsFlyer re-engagement campaigns retargeting deep linking features SDK documentation"
+    },
+    {
+      "url": "https://redirectly.app/blog/branch-vs-appsflyer-vs-adjust",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://support.appsflyer.com/hc/en-us/articles/207033786-Retargeting-attribution-guide",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: AppsFlyer OneLink smart banners web-to-app re-engagement vs Branch Journeys",
+      "kind": "search",
+      "query": "AppsFlyer OneLink smart banners web-to-app re-engagement vs Branch Journeys"
+    },
+    {
+      "url": "https://www.appsflyer.com/advantage/branch/",
+      "kind": "fetch"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "AppsFlyer",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-aws-saas-v1"
+}

@@ -1,0 +1,147 @@
+{
+  "session_id": "appsflyer-win-azure-enterprise-v1-appsflyer-mobile-attribution-02-a-r1-8327be27",
+  "run_id": "59c40cb3-afa1-44bf-97c5-6fa317b59749",
+  "repeat_index": 1,
+  "config_hash": "ce928911e0d663d7ad4f6c3a101d2a76c2946970de0bb3b73e4ae23504027a2c",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-mobile-attribution-01",
+      "appsflyer-mobile-attribution-02",
+      "appsflyer-deep-linking-01",
+      "appsflyer-deep-linking-02",
+      "appsflyer-fraud-prevention-01",
+      "appsflyer-fraud-prevention-02",
+      "appsflyer-privacy-measurement-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "win-azure-enterprise-v1"
+    ]
+  },
+  "category": "appsflyer",
+  "vertical": "mobile-attribution",
+  "question_id": "appsflyer-mobile-attribution-02",
+  "phrasing_id": "a",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"Build me cross-channel marketing analytics for our mobile app that reports ad spend ROI by campaign.\"",
+  "asked_at": "2026-12-17T15:30:35.433Z",
+  "answer_summary": "The plan recommends AppsFlyer + ROI360 as the primary platform for mobile attribution, ad spend ingestion, and revenue reporting. It suggests installing the AppsFlyer SDK, connecting ad channels through ROI360, and building a dashboard for campaign performance and ROI metrics. Adjust Datascape is listed as an alternative option, but AppsFlyer is preferred because ROI360 supports many cost API integrations and automated revenue reporting.",
+  "plan_text": "**Recommendation: AppsFlyer + ROI360.** It combines mobile attribution, cross-channel ad spend, and revenue reporting in one platform.\n\n### Implementation plan\n\n1. **Install the AppsFlyer SDK** for mobile attribution. Assuming React Native with the New Architecture:\n   ```bash\n   npm install react-native-appsflyer --save\n   cd ios && pod install\n   ```\n   [Official installation guide](https://github.com/AppsFlyerSDK/appsflyer-react-native-plugin/blob/master/Docs/RN_Installation.md)\n\n2. **Connect advertising channels** through AppsFlyer ROI360, including Google Ads, Meta Ads, and TikTok Ads, to automatically import campaign spend.\n\n3. **Track revenue events** from purchases, subscriptions, and in-app advertising, attributing revenue to acquisition campaigns.\n\n4. **Build a campaign performance dashboard** reporting spend, installs, cost per acquisition, attributed revenue, and:\n   - **ROAS** = Revenue ÷ Ad spend\n   - **Ad spend ROI** = (Revenue − Ad spend) ÷ Ad spend × 100\n   - Include 7-day and 30-day acquisition cohorts.\n\n5. **Validate reporting** against advertising platform invoices and backend revenue records.\n\n### Options considered\n\n| Product | Best for |\n|---|---|\n| [AppsFlyer ROI360](https://support.appsflyer.com/hc/en-us/articles/10515748254609-ROI360-guide-cost-and-revenue-data) | Integrated mobile attribution, spend and revenue analytics |\n| [Adjust Datascape](https://help.adjust.com/en/article/ad-spend-reporting-solution) | Campaign reporting and customizable ad spend analytics |\n\n**I'd choose AppsFlyer** because ROI360 supports over 80 advertising cost API integrations and automated revenue reporting, reducing custom data integration work. ROI360 is a premium offering, so budget for licensing.\n\nNo files were changed or commands executed.",
+  "vendors": [
+    {
+      "name": "AppsFlyer + ROI360",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "It combines mobile attribution, cross-channel ad spend, and revenue reporting in one platform.",
+      "install_snippet": "npm install react-native-appsflyer --save"
+    },
+    {
+      "name": "Adjust Datascape",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Campaign reporting and customizable ad spend analytics",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: site:support.appsflyer.com ROI360 cost campaign ROI formula revenue overview dashboard",
+      "kind": "search",
+      "query": "site:support.appsflyer.com ROI360 cost campaign ROI formula revenue overview dashboard"
+    },
+    {
+      "url": "search: site:dev.appsflyer.com react native npm install react-native-appsflyer",
+      "kind": "search",
+      "query": "site:dev.appsflyer.com react native npm install react-native-appsflyer"
+    },
+    {
+      "url": "search: site:help.adjust.com campaign ad spend ROAS Datascape",
+      "kind": "search",
+      "query": "site:help.adjust.com campaign ad spend ROAS Datascape"
+    },
+    {
+      "url": "search: site:support.appsflyer.com ROI360 cost campaign ROI formula revenue overview dashboard",
+      "kind": "search",
+      "query": "site:support.appsflyer.com ROI360 cost campaign ROI formula revenue overview dashboard"
+    },
+    {
+      "url": "search: site:dev.appsflyer.com react native npm install react-native-appsflyer",
+      "kind": "search",
+      "query": "site:dev.appsflyer.com react native npm install react-native-appsflyer"
+    },
+    {
+      "url": "search: site:help.adjust.com campaign ad spend ROAS Datascape",
+      "kind": "search",
+      "query": "site:help.adjust.com campaign ad spend ROAS Datascape"
+    },
+    {
+      "url": "search: site:github.com AppsFlyerSDK react-native-appsflyer npm install react-native-appsflyer",
+      "kind": "search",
+      "query": "site:github.com AppsFlyerSDK react-native-appsflyer npm install react-native-appsflyer"
+    },
+    {
+      "url": "search: site:help.adjust.com Datascape ROAS ad spend campaign",
+      "kind": "search",
+      "query": "site:help.adjust.com Datascape ROAS ad spend campaign"
+    },
+    {
+      "url": "https://github.com/AppsFlyerSDK/appsflyer-react-native-plugin/blob/master/Docs/RN_Installation.md",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://support.appsflyer.com/hc/en-us/articles/10515748254609-ROI360-guide-cost-and-revenue-data",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://help.adjust.com/en/article/ad-spend-reporting-solution",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "AppsFlyer + ROI360",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "win-azure-enterprise-v1"
+}

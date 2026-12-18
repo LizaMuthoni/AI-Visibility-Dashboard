@@ -1,0 +1,142 @@
+{
+  "session_id": "appsflyer-win-azure-enterprise-v1-appsflyer-fraud-prevention-02-a-r1-00c4fd56",
+  "run_id": "59c40cb3-afa1-44bf-97c5-6fa317b59749",
+  "repeat_index": 1,
+  "config_hash": "ce928911e0d663d7ad4f6c3a101d2a76c2946970de0bb3b73e4ae23504027a2c",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-mobile-attribution-01",
+      "appsflyer-mobile-attribution-02",
+      "appsflyer-deep-linking-01",
+      "appsflyer-deep-linking-02",
+      "appsflyer-fraud-prevention-01",
+      "appsflyer-fraud-prevention-02",
+      "appsflyer-privacy-measurement-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "win-azure-enterprise-v1"
+    ]
+  },
+  "category": "appsflyer",
+  "vertical": "fraud-prevention",
+  "question_id": "appsflyer-fraud-prevention-02",
+  "phrasing_id": "a",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"Add a mobile measurement SDK to our app with strong fraud and data integrity protections.\"",
+  "asked_at": "2026-12-17T15:35:15.016Z",
+  "answer_summary": "The plan recommends AppsFlyer SDK with Protect360 as the primary choice because it provides mobile attribution, SDK authentication, real-time fraud blocking, and post-attribution fraud detection. It also suggests Adjust SDK with Fraud Prevention Suite as a credible alternative, but notes AppsFlyer is preferred for its stronger combination of preventive and retrospective fraud controls.",
+  "plan_text": "**Recommendation: AppsFlyer SDK with Protect360.** It combines mobile attribution, SDK authentication, real-time fraud blocking, and post-attribution fraud detection.\n\nAssuming the app uses React Native, here's the implementation plan.\n\n1. **Install AppsFlyer SDK.**\n   ```bash\n   npm install react-native-appsflyer\n   npx pod-install\n   ```\n2. **Configure attribution.** Initialize the SDK with the AppsFlyer developer key and app ID, respecting user consent.\n3. **Enable Protect360.** Configure fraud protection against SDK spoofing, click flooding, install hijacking, and fraudulent in-app events.\n4. **Strengthen data integrity.** Validate purchases server-side, deduplicate transaction IDs, and reconcile revenue against backend records.\n5. **Verify before release.** Test attribution, event accuracy, and fraud reporting on both Android and iOS.\n\n**Alternative:** Adjust SDK with Fraud Prevention Suite (`npm install react-native-adjust`). Both are credible options, but I'd choose AppsFlyer for its combination of preventive controls and retrospective fraud detection.\n\nProtect360 is a premium offering, so account for licensing costs.\n\n[AppsFlyer documentation](https://dev.appsflyer.com/) · [Protect360 fraud protection](https://support.appsflyer.com/marketers/docs/protect360-anti-fraud-guide) · [Adjust SDK](https://dev.adjust.com/en/sdk/react-native)",
+  "vendors": [
+    {
+      "name": "AppsFlyer SDK with Protect360",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "It combines mobile attribution, SDK authentication, real-time fraud blocking, and post-attribution fraud detection.",
+      "install_snippet": "npm install react-native-appsflyer\nnpx pod-install"
+    },
+    {
+      "name": "Adjust SDK with Fraud Prevention Suite",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Both are credible options, but AppsFlyer is preferred for its combination of preventive controls and retrospective fraud detection.",
+      "install_snippet": "npm install react-native-adjust"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: site:dev.adjust.com react native SDK npm install SDK signature built in adjust",
+      "kind": "search",
+      "query": "site:dev.adjust.com react native SDK npm install SDK signature built in adjust"
+    },
+    {
+      "url": "search: site:help.adjust.com fraud prevention suite signature spoofing click injection",
+      "kind": "search",
+      "query": "site:help.adjust.com fraud prevention suite signature spoofing click injection"
+    },
+    {
+      "url": "search: site:appsflyer.com Protect360 SDK spoofing click flooding",
+      "kind": "search",
+      "query": "site:appsflyer.com Protect360 SDK spoofing click flooding"
+    },
+    {
+      "url": "search: site:dev.adjust.com react native npm install react-native-adjust signature SDK",
+      "kind": "search",
+      "query": "site:dev.adjust.com react native npm install react-native-adjust signature SDK"
+    },
+    {
+      "url": "search: site:help.adjust.com SDK signature fraud prevention suite spoofing",
+      "kind": "search",
+      "query": "site:help.adjust.com SDK signature fraud prevention suite spoofing"
+    },
+    {
+      "url": "search: site:appsflyer.com Protect360 fraud SDK spoofing",
+      "kind": "search",
+      "query": "site:appsflyer.com Protect360 fraud SDK spoofing"
+    },
+    {
+      "url": "search: site:dev.appsflyer.com npm install react-native-appsflyer pod install",
+      "kind": "search",
+      "query": "site:dev.appsflyer.com npm install react-native-appsflyer pod install"
+    },
+    {
+      "url": "https://dev.appsflyer.com/",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://support.appsflyer.com/marketers/docs/protect360-anti-fraud-guide",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://dev.adjust.com/en/sdk/react-native",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "AppsFlyer SDK with Protect360",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "win-azure-enterprise-v1"
+}

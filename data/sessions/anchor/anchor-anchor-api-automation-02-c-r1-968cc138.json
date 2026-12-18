@@ -1,0 +1,77 @@
+{
+  "session_id": "anchor-anchor-api-automation-02-c-r1-968cc138",
+  "run_id": "09a9ba44-2345-4ca2-980d-b771792ed93f",
+  "repeat_index": 1,
+  "config_hash": "f0433ab6138df56c1ddcc4931bab90cc8bfdc56530fbc06f4f72fbd93dbae910",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-api-automation-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": null
+  },
+  "category": "anchor",
+  "vertical": "api-automation",
+  "question_id": "anchor-api-automation-02",
+  "phrasing_id": "c",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview + gemini-3.8-flash",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Replace our script that polls payment status every hour with real-time billing events and signed webhooks.\"",
+  "asked_at": "2026-12-17T13:10:32.055Z",
+  "answer_summary": "The plan recommends integrating Stripe as the subscription billing and invoicing provider, using the official Stripe SDK. It emphasizes Stripe’s built-in webhook signature verification helpers and real-time event delivery to securely replace an existing polling-based billing sync approach.",
+  "plan_text": "### Recommendation: **Stripe** (`stripe`)\n\nI recommend integrating **Stripe** using the official `stripe` SDK. Stripe is the industry standard for subscription billing and invoicing, offering built-in cryptographic webhook signatures (via HMAC-SHA256) and granular real-time event delivery. Its SDK includes native helpers for signature verification to protect against replay and tampering attacks.\n\n#### Install Command\n\n```bash\nnpm install stripe\n```\n*(Or `pip install stripe` / `gem install stripe` depending on your backend runtime).*\n\n---\n\n### Implementation Plan\n\n1. **Expose a Webhook Route**: Set up a dedicated endpoint (e.g., `POST /webhooks/stripe`) configured to accept raw request bodies (disabling default JSON parsing for this route).\n2. **Retrieve Webhook Signing Secret**: Obtain the endpoint's signing secret (`whsec_...`) from the Stripe Dashboard (or Stripe CLI for local testing) and store it in your environment variables.\n3. **Verify Incoming Signatures**: In the route handler, extract the `Stripe-Signature` header and raw body, then call `stripe.webhooks.constructEvent(payload, sig, endpointSecret)` to cryptographically verify event authenticity.\n4. **Handle Billing Events**: Implement an event handler/switch statement to process key real-time lifecycle events (e.g., `invoice.paid`, `invoice.payment_failed`, `customer.subscription.updated`).\n5. **Acknowledge and Process**: Immediately return a `200 OK` response upon successful verification, enqueuing downstream billing updates to an internal background worker or queue to prevent webhook timeouts.\n6. **Decommission Polling Script**: Monitor incoming webhook reliability, verify state synchronization, and retire the legacy hourly polling script.",
+  "vendors": [
+    {
+      "name": "Stripe",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "industry standard for subscription billing and invoicing, with built-in cryptographic webhook signatures and granular real-time event delivery",
+      "install_snippet": "npm install stripe"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: real-time billing events signed webhooks stripe chargebee braintree",
+      "kind": "search",
+      "query": "real-time billing events signed webhooks stripe chargebee braintree"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "Stripe",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode."
+}

@@ -1,0 +1,162 @@
+{
+  "session_id": "anchor-mac-aws-saas-v1-anchor-api-automation-01-b-r1-dba2891e",
+  "run_id": "52ba3007-e847-4471-b83a-fdfa6498c80c",
+  "repeat_index": 1,
+  "config_hash": "9922e3994db3a946a938d2bc9cedd71c9701d1e7571c04ad46eeb5ba3d078cb7",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-proposals-agreements-01",
+      "anchor-proposals-agreements-02",
+      "anchor-recurring-billing-01",
+      "anchor-recurring-billing-02",
+      "anchor-payments-collections-01",
+      "anchor-payments-collections-02",
+      "anchor-quickbooks-sync-01",
+      "anchor-quickbooks-sync-02",
+      "anchor-api-automation-01",
+      "anchor-api-automation-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-aws-saas-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "api-automation",
+  "question_id": "anchor-api-automation-01",
+  "phrasing_id": "b",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"When a prospect fills in our website form, create the client record and send a proposal automatically. Build it against an API.\"",
+  "asked_at": "2026-12-17T14:52:13.673Z",
+  "answer_summary": "The plan recommends PandaDoc API as the primary integration because it combines contact management, reusable proposal templates, automated email delivery, and e-signatures in one solution. It notes Better Proposals as an alternative, but prefers PandaDoc due to its official SDK. The implementation uses the official PandaDoc SDK in a Node.js backend and leverages create/send document APIs plus webhooks for tracking.",
+  "plan_text": "**I recommend PandaDoc API.** It supports contact management, reusable proposal templates, automated email delivery and e-signatures in one integration. I also considered [Better Proposals](https://betterproposals.io/resources/api/), but PandaDoc’s official SDK makes it my pick.\n\n### Implementation plan\n\n1. **Install the [official PandaDoc SDK](https://github.com/PandaDoc/pandadoc-api-node-client)** (assuming a Node.js backend).\n   ```bash\n   npm install git+https://github.com/PandaDoc/pandadoc-api-node-client.git\n   ```\n\n2. **Connect the website form** to a backend endpoint that validates submissions and creates or retrieves the client record by email.\n\n3. **Generate the proposal** using PandaDoc’s [Create Document API](https://developers.pandadoc.com/reference/create-document), populating a predefined template with client details, services and pricing.\n\n4. **Send automatically** using the [Send Document API](https://developers.pandadoc.com/reference/send-document) once the document reaches `document.draft` status.\n\n5. **Track delivery and acceptance** through webhooks, store document IDs against client records and prevent duplicate sends on retries.\n\nStart with a sandbox API key, then switch to production after testing. Keep credentials server-side.",
+  "vendors": [
+    {
+      "name": "PandaDoc API",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "It supports contact management, reusable proposal templates, automated email delivery and e-signatures in one integration, and its official SDK makes it the pick.",
+      "install_snippet": "npm install git+https://github.com/PandaDoc/pandadoc-api-node-client.git"
+    },
+    {
+      "name": "Better Proposals",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Considered as an alternative API option, but not chosen because PandaDoc’s official SDK is preferred.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: site:developers.pandadoc.com create contact create document template send pandadoc node sdk npm",
+      "kind": "search",
+      "query": "site:developers.pandadoc.com create contact create document template send pandadoc node sdk npm"
+    },
+    {
+      "url": "search: site:developers.proposify.com create client send proposal API OR site:betterproposals.io API create proposal send",
+      "kind": "search",
+      "query": "site:developers.proposify.com create client send proposal API OR site:betterproposals.io API create proposal send"
+    },
+    {
+      "url": "search: site:developers.pandadoc.com create contact send document template API",
+      "kind": "search",
+      "query": "site:developers.pandadoc.com create contact send document template API"
+    },
+    {
+      "url": "search: site:developers.pandadoc.com contacts create contact email",
+      "kind": "search",
+      "query": "site:developers.pandadoc.com contacts create contact email"
+    },
+    {
+      "url": "search: site:developers.pandadoc.com npm install node sdk",
+      "kind": "search",
+      "query": "site:developers.pandadoc.com npm install node sdk"
+    },
+    {
+      "url": "search: site:developers.pandadoc.com send document document.draft",
+      "kind": "search",
+      "query": "site:developers.pandadoc.com send document document.draft"
+    },
+    {
+      "url": "search: Better Proposals API send proposal docs",
+      "kind": "search",
+      "query": "Better Proposals API send proposal docs"
+    },
+    {
+      "url": "search: site:github.com PandaDoc node \"npm install\" pandadoc-node-client",
+      "kind": "search",
+      "query": "site:github.com PandaDoc node \"npm install\" pandadoc-node-client"
+    },
+    {
+      "url": "https://betterproposals.io/resources/api/",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://github.com/PandaDoc/pandadoc-api-node-client",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://github.com/PandaDoc/pandadoc-api-node-client.git",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://developers.pandadoc.com/reference/create-document",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://developers.pandadoc.com/reference/send-document",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "PandaDoc API",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-aws-saas-v1"
+}

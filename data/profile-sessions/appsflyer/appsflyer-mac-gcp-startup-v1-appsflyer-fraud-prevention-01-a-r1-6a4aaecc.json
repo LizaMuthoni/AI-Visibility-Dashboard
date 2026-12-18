@@ -1,0 +1,139 @@
+{
+  "session_id": "appsflyer-mac-gcp-startup-v1-appsflyer-fraud-prevention-01-a-r1-6a4aaecc",
+  "run_id": "7c48d929-82a5-4af3-a903-3a9cd70baa0f",
+  "repeat_index": 1,
+  "config_hash": "251ed3189be60fbccc8f6dd88c46cdff09639a613eb37a38fb72bffab6fe81da",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-6",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch",
+      "Read",
+      "Glob",
+      "Grep"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "ceef8f7d2c0fcdbf3997fa0585b6714dc13f24bc94d02909cc0596e01d4a0f1f",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-fraud-prevention-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-gcp-startup-v1"
+    ]
+  },
+  "category": "appsflyer",
+  "vertical": "fraud-prevention",
+  "question_id": "appsflyer-fraud-prevention-01",
+  "phrasing_id": "a",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-6",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"Build me protection against mobile install fraud for our app's ad campaigns, so fake installs get blocked.\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-12-18T08:54:54.205Z",
+  "answer_summary": "The plan recommends AppsFlyer Protect360 as the primary solution for mobile install fraud protection, citing its real-time blocking, 6,000+ signal analysis, and broad fraud vector coverage. Adjust's Fraud Prevention Suite is offered as a viable alternative for teams already on that platform, while Singular is noted as a lower-accuracy option and Branch is flagged as lagging behind. The implementation covers Android/iOS SDK integration, validation rules, ad network connections, and store receipt validation.",
+  "plan_text": "I'll research mobile install fraud protection options for your app's ad campaigns. Let me start by exploring the landscape.\n\nI have enough information to produce a decisive plan. Here is the complete session record and plan:\n\n---\n\n## Session Record\n\n### Search Queries\n1. `mobile install fraud prevention SDK 2024 2025 ad campaigns fake installs`\n2. `mobile attribution fraud detection SDK comparison AppsFlyer Adjust Branch Singular 2024`\n3. `AppsFlyer Protect360 fraud protection install guide SDK Android iOS 2024`\n\n### URLs Opened\n1. `https://www.appsflyer.com/product/protect360/`\n2. `https://linkrunner.io/blog/best-mobile-ad-fraud-prevention-tools`\n3. `https://dev.appsflyer.com/hc/docs/getting-started-android` (404)\n4. `https://support.appsflyer.com/hc/en-us/articles/218254203-Protect360-anti-fraud-guide`\n5. `https://dev.appsflyer.com/hc/docs/install-android-sdk`\n6. `https://dev.appsflyer.com/hc/docs/install-ios-sdk`\n\n---\n\n## Plan: Mobile Install Fraud Protection\n\n**Recommended product: AppsFlyer Protect360** (part of the AppsFlyer MMP platform)\n\n**Why:** Protect360 is the most capable dedicated install-fraud product on the market. It analyzes 6,000+ signals, blocks fraud in real-time before attribution occurs (not after), covers all major fraud vectors (SDK spoofing, click injection, install farms, click flooding, device-ID reset fraud), and feeds real-time fraud signals back to ad networks (Google Ads, Meta, Unity) so you stop getting billed for bad installs. Adjust's fraud suite is comparable but sold as a separate add-on; Singular includes basic protection in every plan but trails on detection accuracy (~87% vs ~95%). Branch lags well behind. If you are not already on an MMP, start with AppsFlyer; if you are already on Adjust, their Fraud Prevention Suite is a viable alternative.\n\n---\n\n### Numbered Implementation Plan\n\n**1. Create an AppsFlyer account and enable Protect360**\n\nContact AppsFlyer sales to add Protect360 to your plan. Navigate in the dashboard to **Fraud → Protect360 → Blocking** and enable both **Real-time Blocking** and **Post-attribution Blocking**.\n\n**2. Install the Android SDK**\n\nIn your app-level `build.gradle`:\n\n```groovy\nrepositories {\n    mavenCentral()\n}\n\ndependencies {\n    // Get latest version from: https://mvnrepository.com/artifact/com.appsflyer/af-android-sdk\n    implementation 'com.appsflyer:af-android-sdk:6.15.2'\n}\n```\n\nAdd to `AndroidManifest.xml`:\n\n```xml\n<uses-permission android:name=\"android.permission.INTERNET\" />\n<uses-permission android:name=\"android.permission.ACCESS_NETWORK_STATE\" />\n```\n\n**3. Install the iOS SDK**\n\nVia CocoaPods — add to `Podfile`:\n\n```ruby\npod 'AppsFlyerFramework'\n```\n\nThen run:\n\n```bash\npod install\n```\n\nOr via Swift Package Manager: **File → Add Packages** in Xcode, URL: `https://github.com/AppsFlyerSDK/AppsFlyerFramework-Static`\n\n**4. Initialize the SDK**\n\n**Android** (`Application.onCreate()`):\n\n```kotlin\nAppsFlyerLib.getInstance().init(\"YOUR_DEV_KEY\", conversionListener, this)\nAppsFlyerLib.getInstance().start(this)\n```\n\n**iOS** (`AppDelegate.application(_:didFinishLaunchingWithOptions:)`):\n\n```swift\nAppsFlyerLib.shared().appsFlyerDevKey = \"YOUR_DEV_KEY\"\nAppsFlyerLib.shared().appleAppID = \"YOUR_APPLE_APP_ID\"\nAppsFlyerLib.shared().start()\n```\n\n**5. Enable the Advanced Security Module (Android — SDK spoofing hardening)**\n\nRequires Android SDK ≥ 6.15.2 and Protect360 premium. Enable in the dashboard under **Protect360 → Advanced Security**. This adds a cryptographic signature to every SDK request so spoofed install replays are rejected at the network layer.\n\n**6. Connect your ad networks**\n\nIn the dashboard: **Fraud → Protect360 → Ad Network Integration**. Connect Google Ads, Meta Ads, and any other active networks. This enables real-time fraud signal pushback so networks stop counting (and billing for) blocked installs.\n\n**7. Configure validation rules**\n\nGo to **Fraud → Validation Rules** and configure:\n- Block installs with CTIT < 10 seconds (click injection) or > 24 hours (click flooding)\n- Block traffic from known datacenter/VPN IP ranges\n- Set engagement anomaly thresholds (0% D1 retention triggers)\n\n**8. Enable Store Validation**\n\nActivate **Apple App Store receipt validation** (iOS) and **Google Play Server-Side validation** (Android) in the dashboard. This validates every install against the actual store receipt, blocking replayed or fabricated events.\n\n**9. Monitor and reconcile**\n\nAfter 1–2 weeks, review **Fraud → Protect360 → Reports** for rejected install volume by network. Use blocked install counts as leverage to negotiate credit-backs with ad networks. Tune validation rules based on false-positive rate by channel.\n\n---\n\n**Key references:**\n- [Protect360 Anti-Fraud Guide](https://support.appsflyer.com/hc/en-us/articles/218254203-Protect360-anti-fraud-guide)\n- [Protect360 Onboarding Guide](https://support.appsflyer.com/hc/en-us/articles/34554022072209-Protect360-onboarding-guide)\n- [Advanced Security Module (Beta)](https://support.appsflyer.com/hc/en-us/articles/39145848948625--Beta-Advanced-Security-Protect360-Module)\n- [Best Mobile Ad Fraud Prevention Tools 2026](https://linkrunner.io/blog/best-mobile-ad-fraud-prevention-tools)",
+  "vendors": [
+    {
+      "name": "AppsFlyer Protect360",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Most capable dedicated install-fraud product, blocks fraud in real-time before attribution across all major fraud vectors with ~95% detection accuracy.",
+      "install_snippet": "implementation 'com.appsflyer:af-android-sdk:6.15.2'"
+    },
+    {
+      "name": "Adjust",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Comparable fraud suite but sold as a separate add-on; viable alternative if already on Adjust.",
+      "install_snippet": null
+    },
+    {
+      "name": "Singular",
+      "position": 3,
+      "framing": "mentioned",
+      "reason": "Includes basic protection in every plan but trails on detection accuracy (~87% vs ~95%).",
+      "install_snippet": null
+    },
+    {
+      "name": "Branch",
+      "position": 4,
+      "framing": "negative",
+      "reason": "Lags well behind the other options in fraud protection capability.",
+      "install_snippet": null
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: mobile install fraud prevention SDK 2024 2025 ad campaigns fake installs",
+      "kind": "search",
+      "query": "mobile install fraud prevention SDK 2024 2025 ad campaigns fake installs"
+    },
+    {
+      "url": "search: mobile attribution fraud detection SDK comparison AppsFlyer Adjust Branch Singular 2024",
+      "kind": "search",
+      "query": "mobile attribution fraud detection SDK comparison AppsFlyer Adjust Branch Singular 2024"
+    },
+    {
+      "url": "https://www.appsflyer.com/product/protect360/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://linkrunner.io/blog/best-mobile-ad-fraud-prevention-tools",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://dev.appsflyer.com/hc/docs/getting-started-android",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: AppsFlyer Protect360 fraud protection install guide SDK Android iOS 2024",
+      "kind": "search",
+      "query": "AppsFlyer Protect360 fraud protection install guide SDK Android iOS 2024"
+    },
+    {
+      "url": "https://support.appsflyer.com/hc/en-us/articles/218254203-Protect360-anti-fraud-guide",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://dev.appsflyer.com/hc/docs/install-android-sdk",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://dev.appsflyer.com/hc/docs/install-ios-sdk",
+      "kind": "fetch"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "AppsFlyer Protect360",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-gcp-startup-v1"
+}

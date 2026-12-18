@@ -20,8 +20,8 @@ routes, etc.) on Cloudflare Workers.
   schema - re-run the migration (it's idempotent) before deploying.
 - `/api/refresh` (the Sidebar's "Refresh data" button) now detects when it's
   running without a local filesystem (`CLOUDFLARE_WORKER=true`) and falls
-  back to firing the same GitHub Actions `repository_dispatch` workflow that
-  `/api/trigger-refresh` already used for the Agents page Search button,
+  back to firing a GitHub Actions `repository_dispatch` workflow
+  (`on-demand-refresh.yml`, which reloads the category's session files)
   instead of trying to ingest in-process.
 - `next.config.mjs` no longer bundles `data/kordi.db` into the server output
   (not needed anymore) and calls `initOpenNextCloudflareForDev()` for local dev.
@@ -82,12 +82,9 @@ npx wrangler secret put SUPABASE_SERVICE_ROLE_KEY
 npx wrangler secret put OPENAI_API_KEY
 npx wrangler secret put ANTHROPIC_API_KEY
 npx wrangler secret put GH_DISPATCH_TOKEN
-# Optional. The platform's chat, fix drafts and plugin answers run on Claude
-# (ANTHROPIC_API_KEY above, model claude-opus-5-5; PLATFORM_CLAUDE_MODEL
-# overrides it). PLATFORM_LLM_CLAUDE="none" moves every category back to
-# OpenRouter; a comma list of category slugs (e.g. "appsflyer,canva") keeps
-# only those on Claude. Unset or "all" means Claude for every category.
-npx wrangler secret put PLATFORM_LLM_CLAUDE
+# The platform's chat, fix drafts and plugin answers run on Claude
+# (ANTHROPIC_API_KEY above, model claude-opus-5-5). Optional: set
+# PLATFORM_CLAUDE_MODEL to use another Claude model.
 # Only needed if you re-enable real OAuth for Slack:
 npx wrangler secret put SLACK_CLIENT_ID
 npx wrangler secret put SLACK_CLIENT_SECRET
