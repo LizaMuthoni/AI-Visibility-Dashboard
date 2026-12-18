@@ -1,0 +1,103 @@
+{
+  "session_id": "anchor-mac-aws-saas-v1-anchor-api-automation-01-b-r1-078a9919",
+  "run_id": "d7bfe7e4-aeb0-4df5-b51d-bc3c07807f42",
+  "repeat_index": 1,
+  "config_hash": "3b975e95f9c3b0470783246584079e5bf7d74ff94cc02ae79084aec19f7fc643",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-proposals-agreements-01",
+      "anchor-proposals-agreements-02",
+      "anchor-recurring-billing-01",
+      "anchor-recurring-billing-02",
+      "anchor-payments-collections-01",
+      "anchor-payments-collections-02",
+      "anchor-quickbooks-sync-01",
+      "anchor-quickbooks-sync-02",
+      "anchor-api-automation-01",
+      "anchor-api-automation-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-aws-saas-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "api-automation",
+  "question_id": "anchor-api-automation-01",
+  "phrasing_id": "b",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"When a prospect fills in our website form, create the client record and send a proposal automatically. Build it against an API.\"",
+  "asked_at": "2026-12-17T15:32:19.679Z",
+  "answer_summary": "The plan recommends integrating HubSpot as the CRM and PandaDoc for proposal automation. It emphasizes that this stack is a common, developer-friendly sales automation choice with strong Node.js SDKs and APIs. HubSpot handles contact/deal creation and stage updates, while PandaDoc generates and sends proposals from templates and can webhook back status changes.",
+  "plan_text": "I recommend integrating **HubSpot** for CRM and **PandaDoc** for proposal automation. This combination is the industry standard for developer-friendly sales automation, offering robust Node.js SDKs and deep API documentation.\n\n### Implementation Plan\n\n1.  **Install SDKs**  \n    Install the official clients for both services to handle authentication and API requests.\n    ```bash\n    npm install @hubspot/api-client pandadoc-node-client\n    ```\n\n2.  **Capture Form Data & Create CRM Record**  \n    Set up a backend endpoint (or serverless function) to receive the website form submission. Use the HubSpot API to create a **Contact** and an associated **Deal**.\n    *   **HubSpot API:** `crm.contacts.basicApi.create` and `crm.deals.basicApi.create`.\n\n3.  **Generate & Send Proposal**  \n    Trigger the PandaDoc **Document Generation API** using data from the form (name, company, services requested). You will create a document from a pre-defined PandaDoc template, mapping form fields to template variables.\n    *   **PandaDoc API:** `documentsApi.createDocument` (with `status: \"sent\"` to automate delivery).\n\n4.  **Sync Status (Optional but Recommended)**  \n    Configure a PandaDoc Webhook to notify your app when the proposal is viewed or signed, then use the HubSpot API to update the Deal stage automatically.\n\n### Why this stack?\n**HubSpot** provides a seamless \"Developer Portal\" and is the most common CRM for growth-stage companies. **PandaDoc** is specifically built for \"Document Automation,\" allowing you to programmatically inject pricing tables and personalized text into a proposal, which is significantly more complex to achieve with generic e-signature tools like DocuSign.",
+  "vendors": [
+    {
+      "name": "HubSpot",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "recommended for CRM; provides a seamless Developer Portal and is the most common CRM for growth-stage companies",
+      "install_snippet": "npm install @hubspot/api-client pandadoc-node-client"
+    },
+    {
+      "name": "PandaDoc",
+      "position": 2,
+      "framing": "recommended",
+      "reason": "recommended for proposal automation; built for Document Automation and supports programmatic proposal generation and sending",
+      "install_snippet": "npm install @hubspot/api-client pandadoc-node-client"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: best CRM and proposal API for automation prospect form to proposal",
+      "kind": "search",
+      "query": "best CRM and proposal API for automation prospect form to proposal"
+    },
+    {
+      "url": "search: HubSpot Node.js SDK and PandaDoc Node.js SDK install commands",
+      "kind": "search",
+      "query": "HubSpot Node.js SDK and PandaDoc Node.js SDK install commands"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "HubSpot",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-aws-saas-v1"
+}

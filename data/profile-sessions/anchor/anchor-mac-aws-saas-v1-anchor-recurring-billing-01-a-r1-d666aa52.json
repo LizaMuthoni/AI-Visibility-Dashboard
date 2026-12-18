@@ -1,0 +1,91 @@
+{
+  "session_id": "anchor-mac-aws-saas-v1-anchor-recurring-billing-01-a-r1-d666aa52",
+  "run_id": "d7bfe7e4-aeb0-4df5-b51d-bc3c07807f42",
+  "repeat_index": 1,
+  "config_hash": "3b975e95f9c3b0470783246584079e5bf7d74ff94cc02ae79084aec19f7fc643",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-proposals-agreements-01",
+      "anchor-proposals-agreements-02",
+      "anchor-recurring-billing-01",
+      "anchor-recurring-billing-02",
+      "anchor-payments-collections-01",
+      "anchor-payments-collections-02",
+      "anchor-quickbooks-sync-01",
+      "anchor-quickbooks-sync-02",
+      "anchor-api-automation-01",
+      "anchor-api-automation-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-aws-saas-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "recurring-billing",
+  "question_id": "anchor-recurring-billing-01",
+  "phrasing_id": "a",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview + gemini-3.8-flash",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Build me automated recurring billing for my accounting firm: fixed monthly fees, hourly work and one-time projects, all invoiced from one client agreement.\"",
+  "asked_at": "2026-12-17T14:52:01.791Z",
+  "answer_summary": "The plan recommends Stripe as the best billing platform for consolidating fixed monthly fees, hourly work, and one-time projects into a single unified monthly invoice. It proposes using Stripe Billing & Invoicing with subscriptions for retainers, metered billing for hourly usage, and invoice items for ad-hoc charges. The plan also includes integrating webhooks to keep invoice status synchronized with internal systems.",
+  "plan_text": "### Recommendation: **Stripe** (Stripe Billing & Invoicing)\n\n**Why:**\nStripe is the best choice because it natively supports aggregating disparate billing models onto a **single unified monthly invoice** under one customer/client agreement:\n- **Fixed Monthly Fees:** Handled cleanly as a recurring `Subscription` item with flat pricing.\n- **Hourly Work:** Handled via Stripe's **Metered Billing** (usage-based pricing) attached to that same subscription, where hours are reported as usage throughout the month and calculated automatically at the end of the billing cycle.\n- **One-Time Projects:** Handled via pending **`Invoice Items`**, which automatically roll into the customer's upcoming scheduled recurring invoice rather than triggering separate bills.\n\n---\n\n### Implementation Plan\n\n1. **Install the SDK**\n   Run the following command to install the official Stripe library:\n   ```bash\n   npm install stripe\n   ```\n\n2. **Initialize Stripe Client**\n   Configure the Stripe instance in your application using your secret API key from `.env`.\n\n3. **Map Client Agreements to Stripe Customers**\n   When an engagement/client agreement is signed, create a `Customer` object in Stripe (`stripe.customers.create`) to hold payment details and billing preferences.\n\n4. **Attach Fixed Monthly Retainers**\n   Create a `Subscription` (`stripe.subscriptions.create`) on the customer with a flat-rate `Price` object for their recurring fixed services.\n\n5. **Configure Hourly Work via Metered Billing**\n   Add a secondary, usage-based (metered) `Price` item to the same subscription (e.g., $150/hr). As your team logs billable hours, record them via `stripe.subscriptionItems.createUsageRecord`. Stripe will sum and bill these automatically when the monthly cycle closes.\n\n6. **Queue One-Time Projects onto the Recurring Invoice**\n   When one-off projects occur (e.g., ad-hoc advisory or tax prep), create a pending invoice item via `stripe.invoiceItems.create`. This ensures the one-time project is consolidated into the client's next single monthly invoice.\n\n7. **Handle Payment Webhooks**\n   Set up a webhook endpoint to listen for `invoice.paid`, `invoice.payment_failed`, and `invoice.finalized` events to sync invoice statuses back to your internal dashboard or general ledger.",
+  "vendors": [
+    {
+      "name": "Stripe",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "natively supports aggregating disparate billing models onto a single unified monthly invoice under one customer/client agreement",
+      "install_snippet": "npm install stripe"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: \"accounting firm\" billing API recurring hourly one-time projects",
+      "kind": "search",
+      "query": "\"accounting firm\" billing API recurring hourly one-time projects"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "Stripe",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-aws-saas-v1"
+}

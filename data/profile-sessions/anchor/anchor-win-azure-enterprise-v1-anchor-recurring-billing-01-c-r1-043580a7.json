@@ -1,0 +1,160 @@
+{
+  "session_id": "anchor-win-azure-enterprise-v1-anchor-recurring-billing-01-c-r1-043580a7",
+  "run_id": "8c0e5cce-bbfa-40de-aed5-9acc0c2aa6a9",
+  "repeat_index": 1,
+  "config_hash": "463ae53ea1d5e22fec273404f5247448dea0703cbaf6c16c1a876df821172e24",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-proposals-agreements-01",
+      "anchor-proposals-agreements-02",
+      "anchor-recurring-billing-01",
+      "anchor-recurring-billing-02",
+      "anchor-payments-collections-01",
+      "anchor-payments-collections-02",
+      "anchor-quickbooks-sync-01",
+      "anchor-quickbooks-sync-02",
+      "anchor-api-automation-01",
+      "anchor-api-automation-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "win-azure-enterprise-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "recurring-billing",
+  "question_id": "anchor-recurring-billing-01",
+  "phrasing_id": "c",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"We're moving off FreshBooks invoicing. Build recurring and by-the-hour billing for our professional services firm.\"",
+  "asked_at": "2026-12-17T15:06:56.583Z",
+  "answer_summary": "The plan recommends Harvest as the best FreshBooks replacement for a professional services firm because it combines time tracking, hourly billing, recurring invoicing, and online payments. It suggests integrating Harvest API v2 in a Node.js backend, using axios for HTTP requests, and building recurring billing, hourly billing, and payment migration workflows. Stripe Billing and Zoho Invoice are mentioned only as alternatives Harvest is preferred over, with the note that Harvest’s recurring hourly invoices are drafted for review.",
+  "plan_text": "**I recommend Harvest.** It’s a strong FreshBooks replacement for a professional services firm because it combines time tracking, hourly billing, recurring invoices, and online payments.\n\n1. **Integrate Harvest API v2.** Assuming a Node.js backend, install the HTTP client with `npm install axios` and connect to the [Harvest API](https://help.getharvest.com/api-v2/).\n2. **Build recurring billing.** Configure recurring invoice templates for monthly service fees and ongoing client contracts.\n3. **Build hourly billing.** Sync billable time entries, configure project and employee rates, and generate itemized invoices from uninvoiced hours.\n4. **Enable payments and migrate.** Connect Stripe, import FreshBooks clients and outstanding balances, and reconcile one billing cycle before switching over.\n\n**Why Harvest over Stripe Billing or Zoho Invoice?** Harvest’s native time tracking and project-based billing reduce the custom development required for a services firm.\n\nOne important limitation is that [Harvest’s recurring hourly invoices](https://support.getharvest.com/hc/en-us/articles/360048181052-Recurring-invoices) generate as drafts requiring review. Fixed recurring invoices can be sent automatically.",
+  "vendors": [
+    {
+      "name": "Harvest",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "A strong FreshBooks replacement because it combines time tracking, hourly billing, recurring invoices, and online payments.",
+      "install_snippet": "npm install axios"
+    },
+    {
+      "name": "Stripe Billing",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Mentioned as a less preferred option compared with Harvest.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Zoho Invoice",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "Mentioned as a less preferred option compared with Harvest.",
+      "install_snippet": ""
+    },
+    {
+      "name": "FreshBooks",
+      "position": 4,
+      "framing": "mentioned",
+      "reason": "Referenced as the product being replaced and as the source of clients and outstanding balances to migrate.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Stripe",
+      "position": 5,
+      "framing": "mentioned",
+      "reason": "Referenced for enabling payments during migration.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: site:docs.stripe.com billing usage based fixed fee overage meter events npm install stripe",
+      "kind": "search",
+      "query": "site:docs.stripe.com billing usage based fixed fee overage meter events npm install stripe"
+    },
+    {
+      "url": "search: site:getharvest.com recurring invoices tracked time recurring free form Harvest help",
+      "kind": "search",
+      "query": "site:getharvest.com recurring invoices tracked time recurring free form Harvest help"
+    },
+    {
+      "url": "search: site:docs.stripe.com fixed fee overage usage billing meter npm install stripe",
+      "kind": "search",
+      "query": "site:docs.stripe.com fixed fee overage usage billing meter npm install stripe"
+    },
+    {
+      "url": "search: site:support.getharvest.com recurring invoices tracked time",
+      "kind": "search",
+      "query": "site:support.getharvest.com recurring invoices tracked time"
+    },
+    {
+      "url": "search: site:docs.stripe.com billing fixed fee and overage meter",
+      "kind": "search",
+      "query": "site:docs.stripe.com billing fixed fee and overage meter"
+    },
+    {
+      "url": "search: site:github.com axios npm install axios",
+      "kind": "search",
+      "query": "site:github.com axios npm install axios"
+    },
+    {
+      "url": "search: site:docs.stripe.com usage based billing meter events",
+      "kind": "search",
+      "query": "site:docs.stripe.com usage based billing meter events"
+    },
+    {
+      "url": "https://help.getharvest.com/api-v2/",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://support.getharvest.com/hc/en-us/articles/360048181052-Recurring-invoices",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "Harvest",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "win-azure-enterprise-v1"
+}

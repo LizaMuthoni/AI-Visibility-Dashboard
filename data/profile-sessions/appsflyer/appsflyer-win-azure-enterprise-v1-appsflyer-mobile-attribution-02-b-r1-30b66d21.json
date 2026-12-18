@@ -1,0 +1,80 @@
+{
+  "session_id": "appsflyer-win-azure-enterprise-v1-appsflyer-mobile-attribution-02-b-r1-30b66d21",
+  "run_id": "97c9c588-d586-4b07-a9a0-5629e9560329",
+  "repeat_index": 1,
+  "config_hash": "1a21e798adfd6660543cd208bd59be3ce8a4a2f9ac2584e82e68d82d1d2011a9",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-mobile-attribution-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "b"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "win-azure-enterprise-v1"
+    ]
+  },
+  "category": "appsflyer",
+  "vertical": "mobile-attribution",
+  "question_id": "appsflyer-mobile-attribution-02",
+  "phrasing_id": "b",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview + gemini-3.8-flash",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Set up ROI reporting for our mobile ad spend: installs, revenue per campaign and incrementality, across iOS and Android.\"",
+  "asked_at": "2026-12-18T08:37:29.841Z",
+  "answer_summary": "The plan recommends AppsFlyer as the Mobile Measurement Partner to track installs, compute true ROI, reconcile privacy-era attribution, and measure incrementality across iOS and Android. It highlights AppsFlyer’s built-in incrementality testing, SSOT reporting, and ad network integrations as the core reasons for choosing it. The plan also outlines SDK installation and event instrumentation steps for multiple mobile stacks.",
+  "plan_text": "### Recommended Solution: **AppsFlyer**\n\n**Why AppsFlyer:**\nTo calculate true ROI, track installs, and measure incrementality across both iOS and Android, a certified **Mobile Measurement Partner (MMP)** is mandatory. **AppsFlyer** is the top recommendation because:\n- **Dedicated Incrementality Product:** It provides a built-in split-testing dashboard to run test/control groups and accurately isolate your marketing lift from organic conversions.\n- **Single Source of Truth (SSOT):** Reconciles deduplicated conversion metrics across Apple's privacy-focused framework (SKAdNetwork / AdAttributionKit) and traditional attribution.\n- **Cost Aggregation & ROI Reporting:** Integrates with 1,000+ ad networks (Meta, Google, TikTok, Apple Search Ads) to pull spend directly and calculate ROAS alongside in-app revenue.\n\n---\n\n### Implementation Plan\n\n1. **Install the Mobile SDK**  \n   Depending on your mobile client stack, add the AppsFlyer SDK:\n   - **React Native:**\n     ```bash\n     npm install react-native-appsflyer\n     ```\n   - **Native iOS (CocoaPods):**\n     Add to `Podfile`:\n     ```ruby\n     pod 'AppsFlyerFramework'\n     ```\n     Run:\n     ```bash\n     pod install\n     ```\n   - **Native Android (Gradle):**\n     Add to `app/build.gradle`:\n     ```groovy\n     implementation 'com.appsflyer:af-android-sdk:6.14.0'\n     ```\n   - **.NET MAUI / Xamarin:**\n     ```bash\n     dotnet add package AppsFlyerXamarinBinding.Android\n     dotnet add package AppsFlyerXamarinBinding.iOS\n     ```\n\n2. **Initialize SDK & Attribution Tracking**\n   - Configure the SDK initialization with your `afDevKey` and `appId` during the mobile app startup (e.g., in `AppDelegate` for iOS and `MainApplication` for Android).\n   - Enable deep linking and Apple's ATT (App Tracking Transparency) prompt handling.\n\n3. **Instrument Revenue & In-App Events**\n   - Log purchase events (`AFInAppEvents.PURCHASE`) on both platforms with currency, price, and order ID to track revenue per campaign.\n   - *(Optional Backend Integration)*: If this `.NET` web service handles receipts and payment validation, configure AppsFlyer's **Server-to-Server (S2S) Events API** from the backend to send verified revenue directly.\n\n4. **Connect Ad Networks in the Dashboard**\n   - Link ad accounts (Meta Ads, Google Ads, TikTok, Apple Search Ads) inside the AppsFlyer dashboard to ingest ad spend automatically for ROI/ROAS calculation.\n\n5. **Configure Incrementality Testing**\n   - Turn on the **AppsFlyer Incrementality** feature in your dashboard.\n   - Configure a baseline control group (audience holdouts) for your primary acquisition campaigns to measure incremental lift and true ROI.",
+  "vendors": [
+    {
+      "name": "AppsFlyer",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Top recommendation because it provides a dedicated incrementality product, a single source of truth across SKAdNetwork/AdAttributionKit and traditional attribution, and cost aggregation/ROI reporting via 1,000+ ad network integrations.",
+      "install_snippet": "npm install react-native-appsflyer"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: mobile ad attribution platform \"incrementality\" ROI installs revenue iOS Android SDK",
+      "kind": "search",
+      "query": "mobile ad attribution platform \"incrementality\" ROI installs revenue iOS Android SDK"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "AppsFlyer",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "win-azure-enterprise-v1"
+}

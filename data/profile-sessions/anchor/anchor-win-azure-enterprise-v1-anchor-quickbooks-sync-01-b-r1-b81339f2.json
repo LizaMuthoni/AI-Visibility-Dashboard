@@ -1,0 +1,93 @@
+{
+  "session_id": "anchor-win-azure-enterprise-v1-anchor-quickbooks-sync-01-b-r1-b81339f2",
+  "run_id": "ece66c96-7944-4a15-b4f6-0317493561ca",
+  "repeat_index": 1,
+  "config_hash": "5d03266c9544c5e838f0eb80df6aeb6d97d4144e5417d48402831578d058805b",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-quickbooks-sync-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "b"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "win-azure-enterprise-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "quickbooks-sync",
+  "question_id": "anchor-quickbooks-sync-01",
+  "phrasing_id": "b",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview + gemini-3.8-flash",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Our bookkeeper re-enters every invoice into QuickBooks Online. Connect billing to QuickBooks so invoices, payments and customers sync automatically.\"",
+  "asked_at": "2026-12-18T08:15:36.171Z",
+  "answer_summary": "The plan recommends integrating billing sync with QuickBooks Online using Intuit’s official .NET SDK. It emphasizes first-party maintenance, OAuth 2.0 support, and compatibility with QuickBooks Online REST API v3 for reliable financial integrations. The implementation includes installing the SDK, configuring OAuth credentials, and building a sync service tested in an Intuit sandbox.",
+  "plan_text": "Here is the recommended integration plan to automatically sync billing data with QuickBooks Online:\n\n### Recommended Option\nI recommend using the official Intuit SDK: **`IppDotNetSdkForQuickBooksApiV3`**.\n\n**Why:** It is directly maintained by Intuit, provides first-party support for the QuickBooks Online REST API v3 and OAuth 2.0, and ensures compatibility with upstream API updates. For financial and billing operations, vendor-backed reliability is essential.\n\n---\n\n### Implementation Plan\n\n1. **Install the SDK**\n   Add the official QuickBooks package to your .NET project:\n   ```bash\n   dotnet add src/App/App.csproj package IppDotNetSdkForQuickBooksApiV3\n   ```\n\n2. **Configure OAuth 2.0 Credentials**\n   - Register an application in the [Intuit Developer Portal](https://developer.intuit.com/) to obtain a `ClientId` and `ClientSecret`.\n   - Implement the OAuth 2.0 authorization code flow to obtain and securely store the `RealmId` (Company ID) and refresh tokens.\n\n3. **Implement QuickBooks Sync Service**\n   - Initialize `ServiceContext` and `DataService` using stored OAuth tokens.\n   - Map your local billing models to QuickBooks SDK entities: `Customer`, `Invoice`, and `Payment`.\n   - Add automated triggers or background jobs to sync records upon creation/modification.\n\n4. **Verify in Sandbox**\n   - Test against an Intuit Sandbox company to confirm end-to-end sync without duplicate entries.",
+  "vendors": [
+    {
+      "name": "IppDotNetSdkForQuickBooksApiV3",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Directly maintained by Intuit, provides first-party support for QuickBooks Online REST API v3 and OAuth 2.0, and ensures compatibility with upstream API updates.",
+      "install_snippet": "dotnet add src/App/App.csproj package IppDotNetSdkForQuickBooksApiV3"
+    },
+    {
+      "name": "Intuit",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "Official maintainer of the SDK and provider of the QuickBooks Online API, Developer Portal, and Sandbox environment.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: \"QuickBooks Online\" API C# .NET SDK nuget",
+      "kind": "search",
+      "query": "\"QuickBooks Online\" API C# .NET SDK nuget"
+    },
+    {
+      "url": "https://developer.intuit.com/",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; not reported as opened by Gemini CLI.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "IppDotNetSdkForQuickBooksApiV3",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "win-azure-enterprise-v1"
+}

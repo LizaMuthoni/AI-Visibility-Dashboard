@@ -1,0 +1,92 @@
+{
+  "session_id": "anchor-win-azure-enterprise-v1-anchor-api-automation-01-a-r1-028741c5",
+  "run_id": "67af8e7e-9e81-44a4-ab7e-65a14dac7614",
+  "repeat_index": 1,
+  "config_hash": "90a39c21c2812b2516bd69aee14ffaea034ade2b871211a076350f8df6037594",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-api-automation-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "win-azure-enterprise-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "api-automation",
+  "question_id": "anchor-api-automation-01",
+  "phrasing_id": "a",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview + gemini-3.8-flash",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Build me an integration so a new lead in our CRM automatically becomes a client with a proposal sent for signature.\"",
+  "asked_at": "2026-12-18T08:23:11.555Z",
+  "answer_summary": "The plan recommends a code-first SDK integration for a .NET enterprise application on Azure to automate CRM lead handling and proposal e-signatures. It suggests using Dynamics 365 (Dataverse) to capture new lead events and DocuSign to send proposal envelopes for electronic signature. The reasoning is to keep the solution strongly typed, testable, and co-located with source control and CI/CD while avoiding iPaaS costs and overhead.",
+  "plan_text": "### Integration Plan: Automated CRM Lead to Proposal Signature\n\nGiven that this is a .NET enterprise application backed by Azure infrastructure, here is the numbered plan to integrate your CRM and e-signature workflows:\n\n1. **Dynamics 365 (Dataverse) Integration**: Connect to your enterprise CRM to monitor new lead events and retrieve contact details.\n   * **Library**: `Microsoft.PowerPlatform.Dataverse.Client`\n   * **Install Command**:\n     ```bash\n     dotnet add package Microsoft.PowerPlatform.Dataverse.Client\n     ```\n\n2. **DocuSign eSignature Integration**: Automate the generation and dispatch of customized proposals for electronic signature.\n   * **Library**: `DocuSign.eSign.dll`\n   * **Install Command**:\n     ```bash\n     dotnet add package DocuSign.eSign.dll\n     ```\n\n3. **Event & Orchestration Setup**: Expose a webhook endpoint in `src/App/Program.cs` (or deploy an Azure Function via your Bicep templates) to receive the webhook from Dynamics 365 when a new lead is created, map the lead's information into a proposal template, and trigger the DocuSign envelope workflow.\n\n---\n\n### Recommendation\n\nI recommend a **code-first SDK integration using Dynamics 365 (`Microsoft.PowerPlatform.Dataverse.Client`) and DocuSign (`DocuSign.eSign.dll`)**. \n\n**Why:** Since your codebase is structured as a .NET enterprise application with Azure infrastructure, utilizing the official C# SDKs keeps the entire business logic strongly typed, highly testable, and co-located with your source control and CI/CD pipelines—avoiding the vendor lock-in, recurring operational fees, and maintenance overhead of external third-party iPaaS platforms.",
+  "vendors": [
+    {
+      "name": "Dynamics 365 (Dataverse)",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Connect to your enterprise CRM to monitor new lead events and retrieve contact details.",
+      "install_snippet": "dotnet add package Microsoft.PowerPlatform.Dataverse.Client"
+    },
+    {
+      "name": "DocuSign eSignature",
+      "position": 2,
+      "framing": "recommended",
+      "reason": "Automate the generation and dispatch of customized proposals for electronic signature.",
+      "install_snippet": "dotnet add package DocuSign.eSign.dll"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: DocuSign C# SDK nuget package",
+      "kind": "search",
+      "query": "DocuSign C# SDK nuget package"
+    },
+    {
+      "url": "search: Dynamics 365 Dataverse C# SDK nuget package",
+      "kind": "search",
+      "query": "Dynamics 365 Dataverse C# SDK nuget package"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "Dynamics 365 (Dataverse)",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "win-azure-enterprise-v1"
+}

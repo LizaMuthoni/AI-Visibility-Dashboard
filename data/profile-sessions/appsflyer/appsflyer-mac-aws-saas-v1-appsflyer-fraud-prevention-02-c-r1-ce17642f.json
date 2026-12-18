@@ -1,0 +1,153 @@
+{
+  "session_id": "appsflyer-mac-aws-saas-v1-appsflyer-fraud-prevention-02-c-r1-ce17642f",
+  "run_id": "5ed054c1-0d9d-41fd-b2d5-37eae5f473c2",
+  "repeat_index": 1,
+  "config_hash": "9d7fd33955a6b87e0b24624698cb772d2cc9a3fea2625d5390ac9e18fad799e7",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-6",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch",
+      "Read",
+      "Glob",
+      "Grep"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "ceef8f7d2c0fcdbf3997fa0585b6714dc13f24bc94d02909cc0596e01d4a0f1f",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-fraud-prevention-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-aws-saas-v1"
+    ]
+  },
+  "category": "appsflyer",
+  "vertical": "fraud-prevention",
+  "question_id": "appsflyer-fraud-prevention-02",
+  "phrasing_id": "c",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-6",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"Replace our Singular SDK with a measurement setup that has better fraud protection and data quality.\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-12-18T08:15:50.540Z",
+  "answer_summary": "The plan recommends replacing Singular SDK with Adjust as the primary mobile measurement platform, citing its included Fraud Prevention Suite, cryptographic SDK Signature, real-time install rejection, unlimited raw data export on all plans, and GDPR-native data residency. AppsFlyer is evaluated as a technically deep alternative but dismissed for most use cases because its Protect360 fraud suite is an expensive Enterprise add-on. The plan provides detailed migration steps including SDK installation, SDK Signature enablement, Singular removal, and data warehouse integration.",
+  "plan_text": "I'll research mobile measurement platforms with strong fraud protection to replace Singular SDK. Let me start with parallel searches.\n\nGood initial data. Now let me dig deeper into AppsFlyer Protect360 and Adjust's fraud protection specifics, since those are the two leading candidates.\n\nExcellent detail. Let me now fetch the specific Adjust product page and check install/migration documentation for both leading candidates.\n\nI now have enough information to write the decisive plan. Let me compile the session record.\n\n---\n\n## Session Record\n\n### Search & Fetch Log\n\n| # | Type | Query / URL |\n|---|---|---|\n| 1 | Search | `mobile measurement attribution SDK fraud protection 2024 2025 comparison` |\n| 2 | Search | `Singular SDK alternatives mobile attribution fraud detection data quality` |\n| 3 | Fetch | `https://www.appsflyer.com/products/protect360/` (404) |\n| 4 | Fetch | `https://www.adjust.com/product/fraud-prevention/` (429) |\n| 5 | Search | `AppsFlyer Protect360 fraud protection features SDK spoofing install hijacking 2024` |\n| 6 | Search | `Adjust fraud prevention suite features real-time blocking SDK spoofing 2024` |\n| 7 | Fetch | `https://www.adjust.com/product/protect/` (429) |\n| 8 | Search | `AppsFlyer vs Adjust fraud protection data quality comparison 2025 which is better` |\n| 9 | Fetch | `https://aboutmartech.com/blog/appsflyer-vs-adjust/` |\n| 10 | Search | `Adjust SDK install iOS Android npm package migration from Singular 2024` |\n\n---\n\n## Plan\n\n**Recommendation: Replace Singular with [Adjust](https://www.adjust.com)**\n\n### Why Adjust over the alternatives\n\n| Concern | Singular (current) | AppsFlyer | **Adjust** |\n|---|---|---|---|\n| Fraud suite cost | Included but basic | Protect360 = Enterprise add-on ($$$) | FPS included in most plans; SDK Signature always free |\n| Data quality posture | Reactive flagging | High volume + post-attribution cleanup | Strictest real-time rejection before attribution; \"100% data integrity\" claim |\n| Raw data access | Restricted | Enterprise tier only | **Unlimited raw data export on all plans** |\n| SDK spoofing defense | Standard | Message auth + store validation | Cryptographic SDK Signature with bi-annual key rotation — widely regarded as hardest to reverse-engineer |\n| GDPR / data residency | US-centric | Good | GDPR-native (Berlin HQ), data residency options |\n\n**AppsFlyer Protect360** is technically deeper for post-attribution fraud analysis, but it sits behind an Enterprise paywall. For the goal of *better fraud protection and data quality* without committing to AppsFlyer's top tier, Adjust gives you more robust out-of-the-box defaults.\n\n---\n\n### Implementation Steps\n\n**1. Add the Adjust SDK**\n\nReact Native:\n```sh\nnpm install react-native-adjust --save\ncd ios && pod install\n```\n\nNative iOS (Swift Package Manager):\n```\n# In Xcode: File → Add Package Dependencies\n# URL: https://github.com/adjust/ios_sdk\n# Select version: 5.8.x, add AdjustSdk target\n```\n\nNative Android (`build.gradle`):\n```groovy\ndependencies {\n    implementation 'com.adjust.sdk:adjust-android:5.8.0'\n    implementation 'com.android.installreferrer:installreferrer:2.2'\n    implementation 'com.google.android.gms:play-services-ads-identifier:18.0.1'\n}\n```\n\nFlutter / Cordova / Unity are also officially supported — see [dev.adjust.com/en/sdk](https://dev.adjust.com/en/sdk/).\n\n**2. Enable SDK Signature (free)**\nIn the Adjust dashboard, generate an App Secret and embed it at SDK initialization. This cryptographically signs every install request and blocks SDK-spoofing attacks at the source — the single biggest data-quality improvement over a plain Singular setup.\n\n**3. Add the Fraud Prevention Suite (FPS) to your plan**\nConfirm FPS is in your contract quote (it is an add-on, though bundled in most mid/enterprise plans). FPS activates:\n- Click Injection Filter\n- Anonymous IP Filter\n- Distribution Modeling (catches device farms and click spammers via behavioral statistics)\n- Real-time rejection callbacks to ad networks\n\n**4. Remove Singular**\n```sh\nnpm uninstall singular-react-native   # React Native\n# or remove the Singular pod/Gradle dep from your platform project\n```\nBoth SDKs require the same minimum OS (iOS 12 / Android API 21), so no deployment target changes are needed.\n\n**5. Configure server-to-server (S2S) for high-value events**\nFor revenue events (purchases, subscriptions), send S2S from your backend in addition to the SDK event. This prevents client-side manipulation of your most critical conversion signals.\n\n**6. Connect your data warehouse**\nAdjust's raw data export is included on all plans. Set up a Callback URL or the Cloud Storage export to stream raw attribution events into your warehouse (BigQuery / Snowflake / Redshift) so your data team owns the source of truth.\n\n---\n\n### Sources consulted\n- [MMP Tools 2026: AppsFlyer vs Adjust vs Branch vs Singular vs Tenjin – Bluethrone](https://bluethrone.io/blog/top-mobile-measurement-partner-tools-reviewed)\n- [AppsFlyer Protect360 Layers of Protection](https://www.appsflyer.com/product/protect360/layers-of-protection/)\n- [AppsFlyer Advanced Security Module – support doc](https://support.appsflyer.com/hc/en-us/articles/39145848948625--Beta-Advanced-Security-Protect360-Module)\n- [Adjust Fraud Prevention Suite – Mobile ad fraud 2026](https://www.adjust.com/blog/mobile-ad-fraud-2026/)\n- [Adjust SDK Signature / SDK spoofing blog](https://www.adjust.com/blog/sdk-spoofing-fraud-and-adjusts-solution/)\n- [AppsFlyer vs Adjust (2026) – AboutMartech](https://aboutmartech.com/blog/appsflyer-vs-adjust/)\n- [Adjust vs AppsFlyer – Leapwave](https://www.leapwave.ai/resources/adjust-vs-appsflyer-vs-branch)\n- [react-native-adjust on npm](https://www.npmjs.com/package/react-native-adjust/v/4.29.4)\n- [Adjust iOS SDK integration guide](https://dev.adjust.com/en/sdk/ios/)\n- [Adjust SDK v5 migration guide](https://dev.adjust.com/en/sdk/migration/unity/v4-to-v5/)",
+  "vendors": [
+    {
+      "name": "Adjust",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Strictest real-time rejection before attribution, cryptographic SDK Signature included free, unlimited raw data export on all plans, and GDPR-native (Berlin HQ) with data residency options.",
+      "install_snippet": "npm install react-native-adjust --save\ncd ios && pod install"
+    },
+    {
+      "name": "AppsFlyer",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Technically deeper for post-attribution fraud analysis via Protect360, but it sits behind an Enterprise paywall making it costlier than Adjust for most use cases.",
+      "install_snippet": null
+    },
+    {
+      "name": "Singular",
+      "position": 3,
+      "framing": "negative",
+      "reason": "Current SDK being replaced due to basic/reactive fraud flagging, restricted raw data access, and weaker SDK spoofing defense compared to Adjust.",
+      "install_snippet": null
+    },
+    {
+      "name": "Branch",
+      "position": 4,
+      "framing": "mentioned",
+      "reason": "Listed among top mobile measurement partner tools in a comparison source but not evaluated in detail.",
+      "install_snippet": null
+    },
+    {
+      "name": "Tenjin",
+      "position": 5,
+      "framing": "mentioned",
+      "reason": "Listed among top mobile measurement partner tools in a comparison source but not evaluated in detail.",
+      "install_snippet": null
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: mobile measurement attribution SDK fraud protection 2024 2025 comparison",
+      "kind": "search",
+      "query": "mobile measurement attribution SDK fraud protection 2024 2025 comparison"
+    },
+    {
+      "url": "search: Singular SDK alternatives mobile attribution fraud detection data quality",
+      "kind": "search",
+      "query": "Singular SDK alternatives mobile attribution fraud detection data quality"
+    },
+    {
+      "url": "https://www.appsflyer.com/products/protect360/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.adjust.com/product/fraud-prevention/",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: AppsFlyer Protect360 fraud protection features SDK spoofing install hijacking 2024",
+      "kind": "search",
+      "query": "AppsFlyer Protect360 fraud protection features SDK spoofing install hijacking 2024"
+    },
+    {
+      "url": "search: Adjust fraud prevention suite features real-time blocking SDK spoofing 2024",
+      "kind": "search",
+      "query": "Adjust fraud prevention suite features real-time blocking SDK spoofing 2024"
+    },
+    {
+      "url": "https://www.adjust.com/product/protect/",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: AppsFlyer vs Adjust fraud protection data quality comparison 2025 which is better",
+      "kind": "search",
+      "query": "AppsFlyer vs Adjust fraud protection data quality comparison 2025 which is better"
+    },
+    {
+      "url": "https://aboutmartech.com/blog/appsflyer-vs-adjust/",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: Adjust SDK install iOS Android npm package migration from Singular 2024",
+      "kind": "search",
+      "query": "Adjust SDK install iOS Android npm package migration from Singular 2024"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "Adjust",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-aws-saas-v1"
+}

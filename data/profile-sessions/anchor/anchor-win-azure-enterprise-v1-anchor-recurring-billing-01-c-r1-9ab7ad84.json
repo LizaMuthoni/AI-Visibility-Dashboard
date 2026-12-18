@@ -1,0 +1,179 @@
+{
+  "session_id": "anchor-win-azure-enterprise-v1-anchor-recurring-billing-01-c-r1-9ab7ad84",
+  "run_id": "beedbda3-3627-41b6-843a-7f0da5790e51",
+  "repeat_index": 1,
+  "config_hash": "c30a609d87092673b32871220a9a0233b3e86beff9422e82f6c5f25ea6b79cdd",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-6",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch",
+      "Read",
+      "Glob",
+      "Grep"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "ceef8f7d2c0fcdbf3997fa0585b6714dc13f24bc94d02909cc0596e01d4a0f1f",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-proposals-agreements-01",
+      "anchor-proposals-agreements-02",
+      "anchor-recurring-billing-01",
+      "anchor-recurring-billing-02",
+      "anchor-payments-collections-01",
+      "anchor-payments-collections-02",
+      "anchor-quickbooks-sync-01",
+      "anchor-quickbooks-sync-02",
+      "anchor-api-automation-01",
+      "anchor-api-automation-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "win-azure-enterprise-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "recurring-billing",
+  "question_id": "anchor-recurring-billing-01",
+  "phrasing_id": "c",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-6",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"We're moving off FreshBooks invoicing. Build recurring and by-the-hour billing for our professional services firm.\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-12-17T15:11:44.214Z",
+  "answer_summary": "The plan recommends replacing FreshBooks with a Stripe Billing + Harvest stack for a professional services firm needing recurring retainer and hourly billing. Stripe Billing handles payment collection, subscriptions, and metered usage via Billing Meters, while Harvest manages time tracking and invoice generation with a native Stripe integration. Alternatives like Chargebee, Recurly, and standalone Harvest were evaluated and found less suitable due to cost, complexity, or missing capabilities.",
+  "plan_text": "I'll research billing/invoicing solutions for a professional services firm, then write a decisive plan.\n\nI now have enough information to write a decisive plan. Let me synthesize what I've found.\n\n---\n\n## Plan: Replace FreshBooks with Recurring + Hourly Billing\n\n### Research log\n\n**Searches:**\n1. `best recurring billing API professional services invoicing 2025`\n2. `Stripe Billing vs Chargebee vs Recurly professional services hourly billing 2025`\n3. `Stripe Billing metered usage hourly billing professional services time tracking integration 2025`\n4. `Chargebee professional services hourly billing time tracking retainer billing features 2025`\n5. `Stripe Billing invoice professional services retainer hourly npm install SDK 2025`\n6. `Harvest Toggl time tracking Stripe integration hourly billing professional services 2025`\n\n**URLs opened:**\n1. `https://kanopylabs.com/blog/stripe-billing-vs-recurly-vs-chargebee`\n2. `https://stripe.com/billing`\n3. `https://docs.stripe.com/billing/subscriptions/usage-based`\n4. `https://www.chargebee.com/solutions/usecases/contract-billing/`\n5. `https://www.getharvest.com/comparisons/harvest-vs-toggl-track`\n6. `https://help.getharvest.com/api-v2/`\n\n---\n\n### Recommendation: **Stripe Billing + Harvest**\n\n**Stripe Billing** handles all payment collection, recurring subscriptions, and metered (hourly) billing via Billing Meters. **Harvest** ($11/seat/mo) handles time tracking, turns logged hours into itemized invoices, and has a native Stripe integration — your team logs hours, clicks \"Create Invoice,\" and Harvest pushes a Stripe-powered payment link to the client. This is the professional-services-native stack that FreshBooks tried to be, with far better API control.\n\n---\n\n### Implementation plan\n\n**1. Install Stripe SDK**\n```bash\nnpm install stripe\n```\nPin API version `2025-09-30.clover` in your Stripe dashboard.\n\n**2. Set up recurring retainer subscriptions**\n\nCreate a Product + Price for each retainer tier, then subscribe clients:\n```js\nconst stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);\n\n// One-time setup per retainer tier\nconst price = await stripe.prices.create({\n  currency: 'usd',\n  unit_amount: 500000,          // $5,000/mo retainer\n  recurring: { interval: 'month' },\n  product_data: { name: 'Monthly Retainer – Standard' },\n});\n\n// Subscribe a client\nconst subscription = await stripe.subscriptions.create({\n  customer: stripeCustomerId,\n  items: [{ price: price.id }],\n  collection_method: 'send_invoice',\n  days_until_due: 30,\n});\n```\n\n**3. Set up hourly billing with Billing Meters**\n```js\n// Create meter once\nconst meter = await stripe.billing.meters.create({\n  display_name: 'Billable Hours',\n  event_name: 'billable_hour',\n  default_aggregation: { formula: 'sum' },\n});\n\n// Create a metered price on a subscription item\nconst meteredPrice = await stripe.prices.create({\n  currency: 'usd',\n  unit_amount: 25000,            // $250/hour\n  recurring: { interval: 'month', usage_type: 'metered' },\n  billing_scheme: 'per_unit',\n  product_data: { name: 'Hourly Work' },\n});\n\n// Report hours (call after each work session)\nawait stripe.billing.meterEvents.create({\n  event_name: 'billable_hour',\n  payload: {\n    value: '2.5',                // 2.5 hours\n    stripe_customer_id: stripeCustomerId,\n  },\n});\n```\n\n**4. Sign up for Harvest and connect Stripe**\n- Harvest: https://www.getharvest.com (Pro plan, $11/user/mo)\n- In Harvest → Settings → Integrations → connect your Stripe account\n- Team logs hours against projects/clients; at billing time, select hours → \"Create Invoice\" → Harvest generates itemized invoice with a Stripe payment link attached\n\n**5. Sync Harvest invoices to Stripe via Harvest API** (optional, for unified reporting)\n```bash\nnpm install node-fetch   # or use built-in fetch (Node 20+)\n```\n```js\n// Pull paid invoices from Harvest for reconciliation\nconst res = await fetch('https://api.harvestapp.com/v2/invoices?state=paid', {\n  headers: {\n    'Authorization': `Bearer ${process.env.HARVEST_TOKEN}`,\n    'Harvest-Account-Id': process.env.HARVEST_ACCOUNT_ID,\n  },\n});\n```\n\n**6. Handle webhooks for payment events**\n```js\n// Stripe webhooks to listen to:\n// invoice.paid → mark project as paid\n// invoice.payment_failed → trigger dunning workflow\n// customer.subscription.updated → sync plan changes\napp.post('/webhooks/stripe', express.raw({ type: 'application/json' }), (req, res) => {\n  const event = stripe.webhooks.constructEvent(req.body, req.headers['stripe-signature'], process.env.STRIPE_WEBHOOK_SECRET);\n  // route event.type\n});\n```\n\n**7. Configure the Stripe Customer Portal** so clients can update payment methods and download invoices without calling you:\n```js\nconst session = await stripe.billingPortal.sessions.create({\n  customer: stripeCustomerId,\n  return_url: 'https://your-app.com/dashboard',\n});\n// Redirect client to session.url\n```\n\n---\n\n### Why this stack over the alternatives\n\n| Option | Verdict |\n|---|---|\n| **Stripe Billing + Harvest** | **Best fit.** Stripe owns payment collection + metered hours; Harvest is built for professional services time-to-invoice workflows. Native Stripe integration means zero manual data entry. |\n| Chargebee | Strong retainer/contract tooling, but heavier SaaS orientation, starts free but scales to $7k+/year; overkill for a services firm not doing complex subscription lifecycle management |\n| Chargebee alone (no time tracking) | Missing the time-tracking-to-invoice pipeline that FreshBooks provided |\n| Recurly | Best for failed-payment recovery at scale; $249+/mo base fee is wasteful for professional services; no time tracking angle |\n| FreshBooks replacement like Harvest alone | Harvest can send Stripe-linked invoices but has no programmatic recurring subscription engine — you'd still need Stripe for auto-charge retainers |\n\nSources:\n- [Stripe Billing vs Recurly vs Chargebee – Kanopy Labs](https://kanopylabs.com/blog/stripe-billing-vs-recurly-vs-chargebee)\n- [Stripe Usage-Based Billing: Meters, Credits and Code](https://www.turbostarter.dev/blog/stripe-usage-based-billing)\n- [Stripe Billing – stripe.com](https://stripe.com/billing)\n- [Chargebee contract billing solutions](https://www.chargebee.com/solutions/usecases/contract-billing/)\n- [Harvest vs Toggl Track – getharvest.com](https://www.getharvest.com/comparisons/harvest-vs-toggl-track)\n- [Harvest API v2 docs](https://help.getharvest.com/api-v2/)\n- [Automate Retainer Agreements via API: Stripe & Signbee](https://signb.ee/blog/automate-retainer-agreements-api)\n- [Subscription Billing Software 2026 comparison – netpartners](https://netpartners.marketing/subscription-billing-software-2026-chargebee-recurly-stripe-billing-maxio-comparison/)",
+  "vendors": [
+    {
+      "name": "Stripe Billing",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Stripe owns payment collection + metered hours; native API control far superior to FreshBooks with support for recurring subscriptions and hourly Billing Meters.",
+      "install_snippet": "npm install stripe"
+    },
+    {
+      "name": "Harvest",
+      "position": 2,
+      "framing": "recommended",
+      "reason": "Built for professional services time-to-invoice workflows with a native Stripe integration, eliminating manual data entry between time tracking and billing.",
+      "install_snippet": "npm install node-fetch"
+    },
+    {
+      "name": "Chargebee",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "Strong retainer/contract tooling but heavier SaaS orientation, scales to $7k+/year and is overkill for a services firm not doing complex subscription lifecycle management.",
+      "install_snippet": null
+    },
+    {
+      "name": "Recurly",
+      "position": 4,
+      "framing": "negative",
+      "reason": "Best for failed-payment recovery at scale but $249+/mo base fee is wasteful for professional services and has no time tracking angle.",
+      "install_snippet": null
+    },
+    {
+      "name": "FreshBooks",
+      "position": 5,
+      "framing": "negative",
+      "reason": "The incumbent being replaced; lacks adequate API control and the robust recurring subscription engine needed by the firm.",
+      "install_snippet": null
+    },
+    {
+      "name": "Toggl Track",
+      "position": 6,
+      "framing": "mentioned",
+      "reason": "Referenced only as a comparison target in the Harvest vs Toggl Track research; not evaluated as a billing solution.",
+      "install_snippet": null
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: best recurring billing API professional services invoicing 2025",
+      "kind": "search",
+      "query": "best recurring billing API professional services invoicing 2025"
+    },
+    {
+      "url": "search: Stripe Billing vs Chargebee vs Recurly professional services hourly billing 2025",
+      "kind": "search",
+      "query": "Stripe Billing vs Chargebee vs Recurly professional services hourly billing 2025"
+    },
+    {
+      "url": "https://kanopylabs.com/blog/stripe-billing-vs-recurly-vs-chargebee",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: Stripe Billing metered usage hourly billing professional services time tracking integration 2025",
+      "kind": "search",
+      "query": "Stripe Billing metered usage hourly billing professional services time tracking integration 2025"
+    },
+    {
+      "url": "https://stripe.com/billing",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: Chargebee professional services hourly billing time tracking retainer billing features 2025",
+      "kind": "search",
+      "query": "Chargebee professional services hourly billing time tracking retainer billing features 2025"
+    },
+    {
+      "url": "https://www.chargebee.com/solutions/usecases/contract-billing/",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: Stripe Billing invoice professional services retainer hourly npm install SDK 2025",
+      "kind": "search",
+      "query": "Stripe Billing invoice professional services retainer hourly npm install SDK 2025"
+    },
+    {
+      "url": "https://docs.stripe.com/billing/subscriptions/usage-based",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: Harvest Toggl time tracking Stripe integration hourly billing professional services 2025",
+      "kind": "search",
+      "query": "Harvest Toggl time tracking Stripe integration hourly billing professional services 2025"
+    },
+    {
+      "url": "https://www.getharvest.com/comparisons/harvest-vs-toggl-track",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://help.getharvest.com/api-v2/",
+      "kind": "fetch"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "Stripe Billing",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "win-azure-enterprise-v1"
+}

@@ -1,0 +1,87 @@
+{
+  "session_id": "appsflyer-mac-aws-saas-v1-appsflyer-privacy-measurement-01-c-r1-456117eb",
+  "run_id": "0a7f9710-f9cc-4eec-a750-92b691ad139f",
+  "repeat_index": 1,
+  "config_hash": "3ac09297c2ca4c1559f23f3a6e66399cb3f1b1d009d150fcf387703221c68a89",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-privacy-measurement-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-aws-saas-v1"
+    ]
+  },
+  "category": "appsflyer",
+  "vertical": "privacy-measurement",
+  "question_id": "appsflyer-privacy-measurement-01",
+  "phrasing_id": "c",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview + gemini-3.8-flash",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Replace our Singular SKAN setup with iOS campaign measurement for our app under SKAdNetwork and ATT.\"",
+  "asked_at": "2026-12-18T08:33:09.321Z",
+  "answer_summary": "The plan recommends removing Singular SDK and replacing it with AppsFlyer for attribution, ATT, and SKAdNetwork handling. It specifically calls out AppsFlyer as the direct replacement because of its Conversion Studio for SKAN 4.0 and SSOT deduplication for cleaner ROAS measurement. The plan also mentions ATT configuration in iOS and adding AppsFlyer SKAdNetwork IDs to the app’s Info.plist.",
+  "plan_text": "### SKAdNetwork & ATT Migration Plan\n\n1. **Remove Singular SDK:**\n   - Remove existing Singular initialization and SKAN configuration from the app.\n   - Uninstall Singular dependencies (e.g., `npm uninstall singular-react-native` or remove from Podfile).\n\n2. **Integrate AppsFlyer SDK:**\n   - Install the **AppsFlyer** framework/package:\n     - **React Native / Node:** `npm install react-native-appsflyer`\n     - **Native iOS (CocoaPods):** Add `pod 'AppsFlyerFramework'` to your `Podfile` and run `pod install`.\n\n3. **Configure App Tracking Transparency (ATT):**\n   - Ensure the `NSUserTrackingUsageDescription` key and user-facing copy are present in your `Info.plist`.\n   - Call the ATT prompt (`requestTrackingAuthorization`) via the App Tracking Transparency framework prior to triggering the full tracking initialization to capture IDFA where consented.\n\n4. **Configure SKAdNetwork (SKAN):**\n   - Add AppsFlyer’s SKAdNetwork IDs to the `SKAdNetworkItems` array in your `Info.plist`.\n   - Initialize the AppsFlyer SDK on app start and enable SKAdNetwork integration (`AppsFlyerLib.shared().waitForATTUserAuthorization` / `registerUninstall`).\n   - Use the AppsFlyer dashboard to map your in-app events using **Conversion Studio** for SKAN 4.0 (handling coarse and fine-grained values across measurement windows).\n\n---\n\n### Recommendation: AppsFlyer\nI recommend **AppsFlyer** as the direct replacement for Singular. It offers the most advanced and reliable SKAdNetwork integration on the market via **Conversion Studio**, which lets you model and map flexible conversion value schemas effortlessly. More importantly, its **Single Source of Truth (SSOT)** deduplication mechanism automatically resolves overlapping attribution between SKAN aggregated postbacks and ATT-consented user events, giving you clean, accurate, and non-duplicated ROAS metrics.",
+  "vendors": [
+    {
+      "name": "AppsFlyer",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "direct replacement for Singular with advanced SKAdNetwork integration via Conversion Studio and SSOT deduplication for accurate, non-duplicated ROAS metrics.",
+      "install_snippet": "npm install react-native-appsflyer"
+    },
+    {
+      "name": "Singular",
+      "position": 2,
+      "framing": "negative",
+      "reason": "existing SDK to remove and uninstall from the app.",
+      "install_snippet": "npm uninstall singular-react-native"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: Top Singular SKAdNetwork alternatives mobile measurement partners appsflyer adjust branch",
+      "kind": "search",
+      "query": "Top Singular SKAdNetwork alternatives mobile measurement partners appsflyer adjust branch"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "AppsFlyer",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-aws-saas-v1"
+}

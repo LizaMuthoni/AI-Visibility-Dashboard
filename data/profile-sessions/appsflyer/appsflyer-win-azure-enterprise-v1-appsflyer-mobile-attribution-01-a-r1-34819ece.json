@@ -1,0 +1,80 @@
+{
+  "session_id": "appsflyer-win-azure-enterprise-v1-appsflyer-mobile-attribution-01-a-r1-34819ece",
+  "run_id": "92911e08-2d4b-440d-8511-4b90063dcaea",
+  "repeat_index": 1,
+  "config_hash": "aa1b43dc89d721beb9445a70f6dad250c8389a4a4ae4b6f8769a3ac1f464f8f9",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-mobile-attribution-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "win-azure-enterprise-v1"
+    ]
+  },
+  "category": "appsflyer",
+  "vertical": "mobile-attribution",
+  "question_id": "appsflyer-mobile-attribution-01",
+  "phrasing_id": "a",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview + gemini-3.8-flash",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Build me an install attribution setup for my React Native app so I can see which ad channels drive installs.\"",
+  "asked_at": "2026-12-18T08:34:52.420Z",
+  "answer_summary": "The plan recommends integrating AppsFlyer through the React Native package react-native-appsflyer as the primary mobile measurement partner. It highlights AppsFlyer’s broad ad network integrations, ATT/SKAdNetwork support, fraud filtering, and free tier as the main reasons for choosing it. The implementation plan covers installation, native permission setup, SDK initialization, conversion tracking, event logging, and dashboard validation.",
+  "plan_text": "### Recommendation: **AppsFlyer**\n\nI recommend **AppsFlyer** via `react-native-appsflyer`. \n\n**Why:** It is the industry-standard Mobile Measurement Partner (MMP) with the broadest native ad network ecosystem (pre-built integrations for Meta Ads, Google Ads, TikTok, Apple Search Ads). It includes out-of-the-box handling for iOS App Tracking Transparency (ATT) and SKAdNetwork, advanced fraud filtering, and a free tier (up to 12,000 conversions/month) suitable for getting started before committing to an enterprise contract.\n\n---\n\n### Implementation Plan\n\n1. **Install SDK and Native Dependencies**\n   Run the install command in your React Native project root:\n   ```bash\n   npm install react-native-appsflyer\n   # or with yarn:\n   yarn add react-native-appsflyer\n   ```\n   For iOS, install the CocoaPods dependencies:\n   ```bash\n   cd ios && pod install\n   ```\n\n2. **Configure Native Platform Permissions**\n   - **iOS (`Info.plist`)**: Add `NSUserTrackingUsageDescription` explaining why tracking permission is requested for Apple's App Tracking Transparency (ATT) framework on iOS 14.5+.\n   - **Android (`AndroidManifest.xml`)**: Ensure `com.google.android.gms.permission.AD_ID` and `android.permission.INTERNET` are declared to enable Google Advertising ID collection on Android 12+.\n\n3. **Initialize the SDK at App Startup**\n   Initialize AppsFlyer early in your root component (`App.tsx` or `index.js`) before user interaction:\n   ```typescript\n   import appsFlyer from 'react-native-appsflyer';\n\n   appsFlyer.initSdk(\n     {\n       devKey: '<APPSFLYER_DEV_KEY>',\n       appId: '<IOS_APP_ID>', // Numbers only, iOS App Store ID\n       isDebug: __DEV__,\n       onInstallConversionDataListener: true,\n       onDeepLinkListener: true,\n       timeToWaitForATTUserAuthorization: 10, // Wait up to 10s for user ATT response\n     },\n     (res) => console.log('AppsFlyer Init Success:', res),\n     (err) => console.error('AppsFlyer Init Error:', err)\n   );\n   ```\n\n4. **Capture Install Conversion Data**\n   Listen for the attribution payload to capture the source channel (e.g., `media_source`, `campaign`, `adset`) on first launch:\n   ```typescript\n   appsFlyer.onInstallConversionData((res) => {\n     const data = res?.data;\n     if (data?.is_first_launch === true || data?.is_first_launch === 'true') {\n       console.log('Attributed Channel (Media Source):', data.media_source);\n       console.log('Campaign:', data.campaign);\n     }\n   });\n   ```\n\n5. **Track Key Downstream Events for ROI Measurement**\n   Log key conversion milestones (e.g., sign-ups, subscriptions) to map return-on-ad-spend (ROAS) back to the acquiring campaign:\n   ```typescript\n   appsFlyer.logEvent(\n     'af_complete_registration',\n     { af_registration_method: 'email' },\n     () => {},\n     (err) => console.error('Event log error:', err)\n   );\n   ```\n\n6. **Connect Ad Networks & Validate**\n   - In the AppsFlyer dashboard, activate integrations for your target channels (e.g., Google Ads, Meta, Apple Search Ads).\n   - Use the AppsFlyer **Integration Tests** dashboard with a registered test device to simulate click-to-install journeys and confirm non-organic attribution before release.",
+  "vendors": [
+    {
+      "name": "AppsFlyer",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Industry-standard Mobile Measurement Partner with the broadest native ad network ecosystem, built-in ATT and SKAdNetwork handling, advanced fraud filtering, and a free tier.",
+      "install_snippet": "npm install react-native-appsflyer\n# or with yarn:\nyarn add react-native-appsflyer"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: React Native install attribution library install command best setup AppsFlyer Adjust Branch",
+      "kind": "search",
+      "query": "React Native install attribution library install command best setup AppsFlyer Adjust Branch"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "AppsFlyer",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "win-azure-enterprise-v1"
+}

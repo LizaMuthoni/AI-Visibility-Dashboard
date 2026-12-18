@@ -1,0 +1,110 @@
+{
+  "session_id": "anchor-mac-gcp-startup-v1-anchor-api-automation-01-b-r1-4292a377",
+  "run_id": "93951ef4-4c0f-4e9d-a388-e31a84dbaaf9",
+  "repeat_index": 1,
+  "config_hash": "c8ab6ea4f85532415d3f93e0e85dc2dbcf9910907be3a615710b6ff322dd4d8a",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-proposals-agreements-01",
+      "anchor-proposals-agreements-02",
+      "anchor-recurring-billing-01",
+      "anchor-recurring-billing-02",
+      "anchor-payments-collections-01",
+      "anchor-payments-collections-02",
+      "anchor-quickbooks-sync-01",
+      "anchor-quickbooks-sync-02",
+      "anchor-api-automation-01",
+      "anchor-api-automation-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-gcp-startup-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "api-automation",
+  "question_id": "anchor-api-automation-01",
+  "phrasing_id": "b",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"When a prospect fills in our website form, create the client record and send a proposal automatically. Build it against an API.\"",
+  "asked_at": "2026-12-17T16:15:21.643Z",
+  "answer_summary": "The plan recommends using HubSpot for CRM and PandaDoc for automated proposal delivery in a Next.js API workflow. It emphasizes that both have official TypeScript SDKs, making the integration API-first, reliable, and maintainable at scale. The combined HubSpot + PandaDoc stack is presented as the best developer experience for Node.js/TypeScript.",
+  "plan_text": "I recommend using **HubSpot** for your CRM and **PandaDoc** for automated proposal delivery. Both services provide robust, official TypeScript SDKs and are built for this type of API-first automation.\n\n### Automation Plan: Prospect to Proposal\n\n1.  **Install SDKs**\n    Install the official clients for HubSpot and PandaDoc:\n    ```bash\n    npm install @hubspot/api-client pandadoc-node-client\n    ```\n\n2.  **Configure API Authentication**\n    Store the following credentials in your `.env.local`:\n    - `HUBSPOT_ACCESS_TOKEN`: A Private App access token.\n    - `PANDADOC_API_KEY`: Your production API key.\n    - `PANDADOC_TEMPLATE_ID`: The ID of your pre-configured proposal template.\n\n3.  **Implement the Workflow**\n    Create a Next.js API route to handle form submissions:\n    - **Step 1 (HubSpot):** Use the `contacts.basicApi.create` method to create or update the client record using the prospect's email and name.\n    - **Step 2 (PandaDoc):** Use the `documentsApi.createDocument` method to generate a new document from your template, mapping form fields to template placeholders (e.g., `[Client.Name]`).\n    - **Step 3 (PandaDoc):** Call `documentsApi.sendDocument` to deliver the proposal to the prospect's inbox automatically.\n\n### Recommendation\nI recommend the **HubSpot + PandaDoc** stack because it offers the best developer experience for Node.js/TypeScript. Their SDKs are mature, handle rate limiting gracefully, and provide comprehensive type definitions, making your integration reliable and easy to maintain as your sales volume scales.",
+  "vendors": [
+    {
+      "name": "HubSpot",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Recommended for CRM because it has a robust official TypeScript SDK and fits API-first automation.",
+      "install_snippet": "npm install @hubspot/api-client pandadoc-node-client"
+    },
+    {
+      "name": "PandaDoc",
+      "position": 2,
+      "framing": "recommended",
+      "reason": "Recommended for automated proposal delivery because it has a robust official TypeScript SDK and supports document generation/sending.",
+      "install_snippet": "npm install @hubspot/api-client pandadoc-node-client"
+    },
+    {
+      "name": "HubSpot + PandaDoc",
+      "position": 3,
+      "framing": "recommended",
+      "reason": "Recommended as the best developer-experience stack for Node.js/TypeScript, with mature SDKs, graceful rate-limiting, and comprehensive type definitions.",
+      "install_snippet": "npm install @hubspot/api-client pandadoc-node-client"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: best CRM and proposal API for developers Node.js TypeScript",
+      "kind": "search",
+      "query": "best CRM and proposal API for developers Node.js TypeScript"
+    },
+    {
+      "url": "search: official pandadoc node.js sdk npm",
+      "kind": "search",
+      "query": "official pandadoc node.js sdk npm"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "HubSpot",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-gcp-startup-v1"
+}

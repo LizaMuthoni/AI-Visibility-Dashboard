@@ -1,0 +1,100 @@
+{
+  "session_id": "appsflyer-mac-aws-saas-v1-appsflyer-mobile-attribution-01-a-r1-3060051a",
+  "run_id": "b2d215a1-354b-4b7f-82d3-7251f171b2fe",
+  "repeat_index": 1,
+  "config_hash": "b6fe28bd043b54a5c244933bd72445026cc6270c4fa24166495f5cd9878f2a33",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-mobile-attribution-01",
+      "appsflyer-mobile-attribution-02",
+      "appsflyer-deep-linking-01",
+      "appsflyer-deep-linking-02",
+      "appsflyer-fraud-prevention-01",
+      "appsflyer-fraud-prevention-02",
+      "appsflyer-privacy-measurement-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-aws-saas-v1"
+    ]
+  },
+  "category": "appsflyer",
+  "vertical": "mobile-attribution",
+  "question_id": "appsflyer-mobile-attribution-01",
+  "phrasing_id": "a",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Build me an install attribution setup for my React Native app so I can see which ad channels drive installs.\"",
+  "asked_at": "2026-12-17T15:47:40.662Z",
+  "answer_summary": "The plan recommends integrating AppsFlyer as the primary mobile measurement partner for a React Native app to accurately attribute installs across major ad networks like Meta, Google Ads, and TikTok. It emphasizes AppsFlyer’s support for Apple AdAttributionKit/SKAN, Google Privacy Sandbox, fraud protection, React Native New Architecture, and Expo. As an alternative for budget-conscious startups focused more on deep linking and share links than paid ads, it suggests Branch.io.",
+  "plan_text": "To build a professional install attribution setup for a React Native app that tracks ad channels (Meta, Google Ads, TikTok, etc.) with high accuracy, I recommend integrating **AppsFlyer**. It is the industry-standard Mobile Measurement Partner (MMP) because it seamlessly handles the complexity of Apple's AdAttributionKit (formerly SKAN) and Google's Privacy Sandbox, ensuring you capture conversion data accurately across all major ad networks.\n\n### Recommended Tool: **AppsFlyer**\n**Why:** AppsFlyer is the market leader for attribution. It provides a single dashboard to reconcile data from multiple ad networks, has the most robust fraud protection (Protect360), and is fully compatible with the React Native New Architecture and Expo.\n\n---\n\n### Implementation Plan\n\n1. **Install the AppsFlyer SDK**\n   Add the library to your React Native project.\n   ```bash\n   npm install react-native-appsflyer\n   # Or if using Expo:\n   npx expo install react-native-appsflyer\n   ```\n\n2. **Configure Native Platforms**\n   *   **iOS:** Add your `AppsFlyerDevKey` and `AppID` to your `Info.plist`. Update `AppDelegate.mm` to initialize the SDK and handle deep linking (required for \"deferred\" attribution).\n   *   **Android:** Add the `INTERNET` and `ACCESS_NETWORK_STATE` permissions to `AndroidManifest.xml`. Ensure the Google Play Install Referrer API is included in your `build.gradle` (automatically handled by the SDK).\n\n3. **Initialize the SDK in React Native**\n   Call the initialization method in your `App.tsx` or entry point to start tracking as soon as the app launches.\n   ```typescript\n   import appsFlyer from 'react-native-appsflyer';\n\n   appsFlyer.initSdk(\n     {\n       devKey: 'YOUR_DEV_KEY',\n       isDebug: __DEV__,\n       appId: 'YOUR_APP_ID_IOS',\n       onInstallConversionDataListener: true, // Crucial for seeing which ad drove the install\n     },\n     (result) => console.log(result),\n     (error) => console.error(error)\n   );\n   ```\n\n4. **Connect Ad Channels in the Dashboard**\n   Log into the AppsFlyer dashboard and navigate to \"Integrated Partners.\" Search for and enable your active ad channels (e.g., Meta Ads, Google Ads, TikTok). This allows AppsFlyer to communicate with these networks to attribute specific installs to specific campaigns.\n\n5. **Track In-App Events (Optional but Recommended)**\n   To see which ad channels drive *valuable* users (not just installs), track key actions like \"Registration\" or \"Purchase.\"\n   ```typescript\n   appsFlyer.logEvent('af_complete_registration', { af_registration_method: 'email' });\n   ```\n\n6. **Verify with Integration Tests**\n   Use the AppsFlyer \"Integration Test\" tool in their dashboard. It allows you to simulate an ad click from a specific device and verify that the install is correctly attributed in real-time before you go live.\n\n---\n\n**Alternative:** If you are a startup with a limited budget and your primary growth driver is \"Share Links\" or influencers rather than paid ads, I recommend **Branch.io** (`npm install react-native-branch`). It is superior for deep linking and has a more generous free tier.",
+  "vendors": [
+    {
+      "name": "AppsFlyer",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "the market leader for attribution, with a single dashboard for multiple ad networks, robust fraud protection, and compatibility with React Native New Architecture and Expo",
+      "install_snippet": "npm install react-native-appsflyer\n# Or if using Expo:\nnpx expo install react-native-appsflyer"
+    },
+    {
+      "name": "Branch.io",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "superior for deep linking and has a more generous free tier for startups with limited budgets",
+      "install_snippet": "npm install react-native-branch"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: best React Native install attribution libraries 2026",
+      "kind": "search",
+      "query": "best React Native install attribution libraries 2026"
+    },
+    {
+      "url": "search: react-native-appsflyer vs react-native-branch vs adjust 2026 comparison",
+      "kind": "search",
+      "query": "react-native-appsflyer vs react-native-branch vs adjust 2026 comparison"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "AppsFlyer",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-aws-saas-v1"
+}

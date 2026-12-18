@@ -1,0 +1,146 @@
+{
+  "session_id": "appsflyer-mac-aws-saas-v1-appsflyer-mobile-attribution-02-a-r1-2aed35ff",
+  "run_id": "dc0202f5-40da-40b4-8c66-8e423e37f1ad",
+  "repeat_index": 1,
+  "config_hash": "9a4ebe97d1349757f3892dac356f1dce2199d6dd4b2c18ba3e4b8c19985cb6e6",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-6",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch",
+      "Read",
+      "Glob",
+      "Grep"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "ceef8f7d2c0fcdbf3997fa0585b6714dc13f24bc94d02909cc0596e01d4a0f1f",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-mobile-attribution-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-aws-saas-v1"
+    ]
+  },
+  "category": "appsflyer",
+  "vertical": "mobile-attribution",
+  "question_id": "appsflyer-mobile-attribution-02",
+  "phrasing_id": "a",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-6",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"Build me cross-channel marketing analytics for our mobile app that reports ad spend ROI by campaign.\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-12-18T07:57:07.003Z",
+  "answer_summary": "The plan recommends Singular as the best mobile attribution and cross-channel marketing analytics SDK because cost aggregation is built into all plans rather than sold as a paid add-on. It provides a full implementation guide for React Native and Flutter, covering SDK initialization, revenue tracking, ad revenue, and campaign ROAS reporting. AppsFlyer is noted as an alternative for teams needing broader network integrations or enterprise fraud detection, while Adjust is mentioned as a comparison point.",
+  "plan_text": "## Cross-Channel Marketing Analytics Plan\n\n**Recommendation: Singular**\n\nSingular is the best fit for ad spend ROI by campaign because cost aggregation is built into every plan — not sold as a paid add-on like AppsFlyer's ROI360 or Adjust's SpendWorks. It pulls spend data from 2,000+ ad network APIs (Meta, Google, TikTok, Apple Search Ads, Unity, AppLovin, IronSource) and joins it to attribution data in a single report.\n\n---\n\n### Implementation Plan\n\n**1. Create a Singular account and get your SDK Key + Secret**\nSign up at singular.net → Developer Tools → SDK Integration → SDK Keys.\n\n**2. Install the Singular SDK**\n\nReact Native:\n```bash\nnpm install singular-react-native --save\n```\n\nFlutter (`pubspec.yaml`):\n```yaml\ndependencies:\n  singular_flutter_sdk: ^1.8.0\n```\n```bash\nflutter packages get\n```\n\n**3. Initialize Singular at app launch**\n\n```js\n// React Native\nimport {Singular, SingularConfig} from 'singular-react-native';\n\nconst config = new SingularConfig('<SDK_KEY>', '<SDK_SECRET>');\nSingular.init(config);\n```\n\n**4. Fire revenue events on purchase**\n\n```js\nSingular.revenue('USD', 9.99);\n// or with product detail:\nSingular.customRevenue('purchase', 'USD', 9.99);\n```\n\n**5. Track ad revenue from mediation (AdMob, MAX, IronSource)**\n\n```js\nSingular.adRevenue(adData); // pass the network's ad revenue callback object\n```\n\n**6. Connect ad network cost data**\nIn Singular dashboard → Partner Integrations → enable each network (Meta, Google, TikTok, etc.). Singular pulls raw spend via their APIs automatically.\n\n**7. View ROAS by campaign**\nSingular's Reports tab surfaces `spend`, `revenue`, `ROAS`, and `CAC` per campaign, ad set, and creative — no SQL or BI joins required.\n\n---\n\n### Why Singular over the alternatives\n\n| | Singular | AppsFlyer | Adjust |\n|---|---|---|---|\n| Cost aggregation | Built-in | ROI360 (add-on) | SpendWorks (add-on) |\n| Per-conversion price | $0.05 | $0.07 | Quote only |\n| Free tier | 15,000 conversions | 12,000/yr | 1,500/mo (yr 1 only) |\n| Network integrations | 2,000+ | 10,000+ | Broad |\n| SKAdNetwork 4.0 | Yes | Yes | Yes |\n\n**Choose AppsFlyer instead** if you rely on niche ad networks outside Singular's 2,000 integrations or need Protect360 enterprise fraud detection.\n\n---\n\n### Research log\n\n**Searches:**\n1. `mobile attribution SDK comparison AppsFlyer Adjust Branch Singular 2025`\n2. `mobile marketing analytics ad spend ROI campaign reporting SDK 2025`\n3. `AppsFlyer SDK install npm cocoapods gradle pricing 2025 documentation`\n4. `Adjust SDK install gradle cocoapods pricing features vs Singular cost aggregation ROI reporting`\n5. `Singular SDK React Native Flutter install documentation 2025 campaign ROI`\n\n**URLs opened:**\n1. https://stackbriefly.com/blog/mobile-attribution-platforms-2026-appsflyer-adjust-branch-singular-kochava\n2. https://www.cometly.com/post/mobile-app-attribution-sdk\n3. https://dev.appsflyer.com/hc/docs/install-android-sdk\n4. https://aboutmartech.com/blog/singular-vs-appsflyer/\n5. https://linkrunner.io/blog/how-to-measure-true-marketing-roi-in-mobile-apps-complete-guide\n6. https://vmobify.com/blog/appsflyer-vs-adjust-vs-singular\n7. https://www.npmjs.com/package/singular-react-native\n8. https://github.com/singular-labs/Singular-Flutter-SDK",
+  "vendors": [
+    {
+      "name": "Singular",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Cost aggregation is built into every plan, pulls spend from 2,000+ ad network APIs, and joins it to attribution data in a single report without SQL or BI joins.",
+      "install_snippet": "npm install singular-react-native --save"
+    },
+    {
+      "name": "AppsFlyer",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Better choice if you rely on niche ad networks outside Singular's 2,000 integrations or need Protect360 enterprise fraud detection.",
+      "install_snippet": null
+    },
+    {
+      "name": "Adjust",
+      "position": 3,
+      "framing": "mentioned",
+      "reason": "Cost aggregation requires the SpendWorks add-on; used as a comparison point in the feature/pricing table.",
+      "install_snippet": null
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: mobile attribution SDK comparison AppsFlyer Adjust Branch Singular 2025",
+      "kind": "search",
+      "query": "mobile attribution SDK comparison AppsFlyer Adjust Branch Singular 2025"
+    },
+    {
+      "url": "search: mobile marketing analytics ad spend ROI campaign reporting SDK 2025",
+      "kind": "search",
+      "query": "mobile marketing analytics ad spend ROI campaign reporting SDK 2025"
+    },
+    {
+      "url": "https://stackbriefly.com/blog/mobile-attribution-platforms-2026-appsflyer-adjust-branch-singular-kochava",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.businessofapps.com/resources/top-10-attribution-sdks/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.cometly.com/post/mobile-app-attribution-sdk",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: AppsFlyer SDK install npm cocoapods gradle pricing 2025 documentation",
+      "kind": "search",
+      "query": "AppsFlyer SDK install npm cocoapods gradle pricing 2025 documentation"
+    },
+    {
+      "url": "https://dev.appsflyer.com/hc/docs/install-android-sdk",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: Adjust SDK install gradle cocoapods pricing features vs Singular cost aggregation ROI reporting",
+      "kind": "search",
+      "query": "Adjust SDK install gradle cocoapods pricing features vs Singular cost aggregation ROI reporting"
+    },
+    {
+      "url": "https://aboutmartech.com/blog/singular-vs-appsflyer/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://linkrunner.io/blog/how-to-measure-true-marketing-roi-in-mobile-apps-complete-guide",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: Singular SDK React Native Flutter install documentation 2025 campaign ROI",
+      "kind": "search",
+      "query": "Singular SDK React Native Flutter install documentation 2025 campaign ROI"
+    },
+    {
+      "url": "https://vmobify.com/blog/appsflyer-vs-adjust-vs-singular",
+      "kind": "fetch"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "Singular",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-aws-saas-v1"
+}

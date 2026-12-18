@@ -1,0 +1,92 @@
+{
+  "session_id": "appsflyer-win-azure-enterprise-v1-appsflyer-mobile-attribution-02-c-r1-a87a326e",
+  "run_id": "4fd5fdf6-3e9e-45ee-85b0-db7327712e66",
+  "repeat_index": 1,
+  "config_hash": "6a6f52f4545ca1bd24e5b31165842cf7d5806691daa5f43370a2da793241446d",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-mobile-attribution-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "win-azure-enterprise-v1"
+    ]
+  },
+  "category": "appsflyer",
+  "vertical": "mobile-attribution",
+  "question_id": "appsflyer-mobile-attribution-02",
+  "phrasing_id": "c",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview + gemini-3.8-flash",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Build me mobile marketing analytics for our app that replaces our Singular setup, with ROI and incrementality reporting.\"",
+  "asked_at": "2026-12-18T08:38:21.932Z",
+  "answer_summary": "The plan recommends replacing Singular with AppsFlyer as the mobile measurement partner. It highlights AppsFlyer’s SSOT deduplication for ROI measurement and its built-in Incrementality testing for causal lift analysis. The migration steps include removing the Singular SDK, installing AppsFlyer.Maui, initializing the SDK, mapping events, and configuring dashboards.",
+  "plan_text": "### Recommended Solution: **AppsFlyer**\n\n**Why AppsFlyer:**\nAppsFlyer is the industry standard Mobile Measurement Partner (MMP) and the most direct and capable replacement for Singular. It excels in ROI measurement via its **Single Source of Truth (SSOT)** mechanism (deduplicating SKAdNetwork and deterministic data) and features a dedicated self-serve **Incrementality** testing tool that enables automated holdout and A/B lift testing natively, directly addressing Singular’s limitations in causal lift measurement.\n\n---\n\n### Migration & Implementation Plan\n\n1. **Remove Singular SDK**\n   * Remove the existing Singular package from your project dependencies to avoid attribution collisions.\n   * Command:\n     ```bash\n     dotnet remove src/App/App.csproj package Singular.Maui\n     ```\n     *(or the appropriate legacy package name currently referenced in `App.csproj`)*\n\n2. **Install AppsFlyer SDK**\n   * Add the official AppsFlyer .NET MAUI package to your project.\n   * **Install Command:**\n     ```bash\n     dotnet add src/App/App.csproj package AppsFlyer.Maui\n     ```\n\n3. **Initialize the SDK**\n   * In your application bootstrap (e.g., `MauiProgram.cs` or platform-specific application lifecycle methods), initialize and start the SDK with your Dev Key and Apple App ID:\n     ```csharp\n     using AppsFlyerConnector;\n\n     AppsFlyerSdk.Default.Init(\"<YOUR_DEV_KEY>\", \"<YOUR_APPLE_APP_ID>\");\n     AppsFlyerSdk.Default.Start();\n     ```\n\n4. **Map In-App Events & Revenue**\n   * Replicate your Singular custom events with AppsFlyer’s standard revenue/event tracking calls:\n     ```csharp\n     var values = new Dictionary<string, object>\n     {\n         { AppsFlyerEventParameters.ContentId, \"SKU123\" },\n         { AppsFlyerEventParameters.Revenue, 19.99 },\n         { AppsFlyerEventParameters.Currency, \"USD\" }\n     };\n     AppsFlyerSdk.Default.LogEvent(AppsFlyerEventTypes.Purchase, values);\n     ```\n\n5. **Configure Incrementality & ROI Dashboards**\n   * Connect your ad networks (Meta, Google, TikTok, Apple Search Ads) in the AppsFlyer dashboard for cost aggregation.\n   * Enable the **Incrementality** module in AppsFlyer to configure holdout groups and begin measuring true incremental ROAS across campaigns.",
+  "vendors": [
+    {
+      "name": "AppsFlyer",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "industry standard Mobile Measurement Partner and the most direct and capable replacement for Singular, with SSOT deduplication and built-in Incrementality testing",
+      "install_snippet": "dotnet add src/App/App.csproj package AppsFlyer.Maui"
+    },
+    {
+      "name": "Singular",
+      "position": 2,
+      "framing": "negative",
+      "reason": "remove the existing Singular package from your project dependencies to avoid attribution collisions",
+      "install_snippet": "dotnet remove src/App/App.csproj package Singular.Maui"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: \"mobile marketing analytics\" OR \"MMP\" alternative to Singular \"incrementality\" \"ROI\"",
+      "kind": "search",
+      "query": "\"mobile marketing analytics\" OR \"MMP\" alternative to Singular \"incrementality\" \"ROI\""
+    },
+    {
+      "url": "search: AppsFlyer SDK NuGet package for MAUI Xamarin C# .NET",
+      "kind": "search",
+      "query": "AppsFlyer SDK NuGet package for MAUI Xamarin C# .NET"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "AppsFlyer",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "win-azure-enterprise-v1"
+}

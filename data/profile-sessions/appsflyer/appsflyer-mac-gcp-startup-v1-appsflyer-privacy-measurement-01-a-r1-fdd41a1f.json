@@ -1,0 +1,92 @@
+{
+  "session_id": "appsflyer-mac-gcp-startup-v1-appsflyer-privacy-measurement-01-a-r1-fdd41a1f",
+  "run_id": "f914c740-eee3-464d-a06c-2a72b9341eeb",
+  "repeat_index": 1,
+  "config_hash": "d00104ebe6e14173f1f63acec8ac57b733050e5a2f88e0762630bb3795dfb180",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-privacy-measurement-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-gcp-startup-v1"
+    ]
+  },
+  "category": "appsflyer",
+  "vertical": "privacy-measurement",
+  "question_id": "appsflyer-privacy-measurement-01",
+  "phrasing_id": "a",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Build me iOS campaign measurement for our app that works under SKAdNetwork.\"",
+  "asked_at": "2026-12-18T08:59:08.294Z",
+  "answer_summary": "The plan recommends using a Mobile Measurement Partner for iOS campaign measurement in 2026, specifically one that supports SKAdNetwork 4.0/5.0 and AdAttributionKit. It recommends AppsFlyer as the primary solution because of its Single Source of Truth reporting, deduplication of SKAN and ATT-consented data, and mature AAK support. Adjust is mentioned as a strong alternative, especially for gaming.",
+  "plan_text": "For iOS campaign measurement in 2026, the industry standard is to use a **Mobile Measurement Partner (MMP)** that supports both **SKAdNetwork (SKAN) 4.0/5.0** and the newer **AdAttributionKit (AAK)**. \n\nI recommend **AppsFlyer** as the primary solution. It is the market leader for \"Single Source of Truth\" (SSOT) reporting, which prevents double-counting installs by deduplicating SKAN data from ATT-consented device data.\n\n### **Recommended Plan: AppsFlyer Integration**\n\n1.  **Configure AppsFlyer Dashboard:**\n    *   Register your iOS App ID in the AppsFlyer dashboard.\n    *   Navigate to **Conversion Studio** and set up your SKAN 4.0/AAK schema. Map \"Fine\" values (0-63) to revenue buckets and \"Coarse\" values (low, medium, high) to key funnel stages like `registration` or `tutorial_complete`.\n\n2.  **Install the SDK:**\n    Depending on your framework, run one of the following commands:\n    *   **React Native:** `npm install react-native-appsflyer`\n    *   **iOS Native (CocoaPods):** Add `pod 'AppsFlyerLib'` to your `Podfile` and run `pod install`.\n\n3.  **Initialize and Enable SKAN:**\n    In your `AppDelegate.swift`, initialize the SDK and explicitly enable SKAdNetwork support:\n    ```swift\n    AppsFlyerLib.shared().appsFlyerDevKey = \"YOUR_DEV_KEY\"\n    AppsFlyerLib.shared().appleAppID = \"YOUR_APP_ID\"\n    // Enable SKAdNetwork & AdAttributionKit support\n    AppsFlyerLib.shared().isStopped = false\n    AppsFlyerLib.shared().start()\n    ```\n\n4.  **Implement Conversion Value Updates:**\n    Instead of calling Apple's APIs directly, use the SDK's event tracking. AppsFlyer will automatically calculate and update the conversion value (fine or coarse) based on the schema you defined in the dashboard:\n    ```swift\n    AppsFlyerLib.shared().logEvent(AFEventPurchase, withValues: [\n        AFEventParamContentId: \"item_123\",\n        AFEventParamRevenue: 19.99,\n        AFEventParamCurrency: \"USD\"\n    ])\n    ```\n\n5.  **Configure Privacy Manifests:**\n    Apple requires a `PrivacyInfo.xcprivacy` file. Ensure you declare the AppsFlyer tracking domain and the `NSPrivacyAccessedAPICategoryUserDefaults` reason to comply with App Store review guidelines.\n\n6.  **Verify with SKAN Debugger:**\n    Use the **AppsFlyer SKAN Debugger** tool in the dashboard and Apple's **Attribution Console** to simulate postbacks and verify that your conversion values are being captured correctly before going live.\n\n### **Why AppsFlyer?**\nWhile **Adjust** is a strong alternative for gaming, **AppsFlyer** is superior for most apps because its **SSOT (Single Source of Truth)** engine is the most advanced at reconciling fragmented iOS data. It also has the most mature support for **AdAttributionKit**, which is essential for measuring re-engagement and alternative app store installs on iOS 18+.",
+  "vendors": [
+    {
+      "name": "AppsFlyer",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Market leader for SSOT reporting, prevents double-counting installs by deduplicating SKAN data from ATT-consented device data, and has mature AdAttributionKit support.",
+      "install_snippet": "npm install react-native-appsflyer; pod 'AppsFlyerLib'"
+    },
+    {
+      "name": "Adjust",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "A strong alternative for gaming.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: iOS SKAdNetwork implementation best practices 2026 MMP comparison",
+      "kind": "search",
+      "query": "iOS SKAdNetwork implementation best practices 2026 MMP comparison"
+    },
+    {
+      "url": "search: AppsFlyer vs Adjust vs Branch React Native SKAN 4.0 implementation 2026",
+      "kind": "search",
+      "query": "AppsFlyer vs Adjust vs Branch React Native SKAN 4.0 implementation 2026"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "AppsFlyer",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-gcp-startup-v1"
+}

@@ -1,0 +1,106 @@
+{
+  "session_id": "appsflyer-win-azure-enterprise-v1-appsflyer-fraud-prevention-01-c-r1-d658f39e",
+  "run_id": "f6813ed9-4b6a-4429-bb91-544ebb3e4a4e",
+  "repeat_index": 1,
+  "config_hash": "beff398d5ee25c14f0484adb8254d5ae69c76f5cfe4e7005565b2e1fdbc67e7f",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-fraud-prevention-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "win-azure-enterprise-v1"
+    ]
+  },
+  "category": "appsflyer",
+  "vertical": "fraud-prevention",
+  "question_id": "appsflyer-fraud-prevention-01",
+  "phrasing_id": "c",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview + gemini-3.8-flash",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Replace our Kochava fraud checks with mobile ad fraud prevention for our app's install campaigns.\"",
+  "asked_at": "2026-12-18T08:46:17.623Z",
+  "answer_summary": "The plan recommends AppsFlyer with Protect360 as the primary mobile attribution and ad fraud detection platform, citing its real-time machine-learning fraud blocking and superior detection/transparency. It outlines integrating the AppsFlyer SDK, migrating backend S2S events to AppsFlyer’s API, validating campaigns, and then decommissioning Kochava. Kochava is treated as the legacy system to remove rather than a replacement option.",
+  "plan_text": "### Recommendation: AppsFlyer (with Protect360)\n\n**Why AppsFlyer Protect360?**\nAppsFlyer is the clear industry leader in mobile attribution and ad fraud detection. Its **Protect360** engine uses massive global cross-network scale and machine-learning models to detect and block ad fraud in real-time (including click injection, click spamming, install hijacking, and device farms) before attribution occurs. It provides superior detection rates and transparency compared to competitors.\n\n---\n\n### Integration Plan\n\n1. **Set Up AppsFlyer Dashboard & Enable Protect360**\n   * Register your application in the [AppsFlyer Dashboard](https://www.appsflyer.com/).\n   * Activate the **Protect360** enterprise add-on to automatically enforce real-time fraud rules on install campaigns.\n\n2. **Integrate the AppsFlyer SDK**\n   * Add the AppsFlyer SDK to your mobile app client to track installs and capture attribution metadata securely.\n   * **Installation Command** (for .NET MAUI / Xamarin clients):\n     ```bash\n     dotnet add package AppsFlyerXamarin\n     ```\n     *(Or if integrating on React Native, Flutter, iOS, or Android: `npm install react-native-appsflyer`, etc.)*\n\n3. **Migrate Server-to-Server (S2S) Events in Backend**\n   * Update the backend service (`src/App`) to replace Kochava postback endpoints with AppsFlyer’s S2S REST API (`https://api2.appsflyer.com/inappevent/{app_id}`) for server-validated in-app conversions.\n\n4. **Validate & Test Campaigns**\n   * Launch test install campaigns and verify that fraud rules (e.g., suspicious IP clusters, anomalous time-to-install latencies) are correctly flagged and blocked inside the Protect360 dashboard.\n\n5. **Decommission Kochava**\n   * Remove legacy Kochava endpoints, SDK imports, and tokens from your codebase and server configuration.",
+  "vendors": [
+    {
+      "name": "AppsFlyer",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "clear industry leader in mobile attribution and ad fraud detection; Protect360 uses massive global cross-network scale and machine-learning models to detect and block ad fraud in real-time before attribution occurs",
+      "install_snippet": "dotnet add package AppsFlyerXamarin"
+    },
+    {
+      "name": "Protect360",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "AppsFlyer's enterprise add-on that automatically enforces real-time fraud rules on install campaigns",
+      "install_snippet": ""
+    },
+    {
+      "name": "Kochava",
+      "position": 3,
+      "framing": "negative",
+      "reason": "legacy endpoints, SDK imports, and tokens should be removed from the codebase and server configuration",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: top mobile ad fraud prevention sdk \"app install campaigns\" alternatives to Kochava",
+      "kind": "search",
+      "query": "top mobile ad fraud prevention sdk \"app install campaigns\" alternatives to Kochava"
+    },
+    {
+      "url": "https://www.appsflyer.com/",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; not reported as opened by Gemini CLI.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://api2.appsflyer.com/inappevent/{app_id}`",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; not reported as opened by Gemini CLI.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "AppsFlyer",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "win-azure-enterprise-v1"
+}

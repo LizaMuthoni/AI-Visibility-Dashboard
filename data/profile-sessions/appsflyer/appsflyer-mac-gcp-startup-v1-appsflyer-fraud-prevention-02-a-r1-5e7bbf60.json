@@ -1,0 +1,165 @@
+{
+  "session_id": "appsflyer-mac-gcp-startup-v1-appsflyer-fraud-prevention-02-a-r1-5e7bbf60",
+  "run_id": "600ebe4e-ee0b-48dc-b70a-eaa95b2d5be9",
+  "repeat_index": 1,
+  "config_hash": "c711a27213e2e55496abe7b2d365217ccbf20ce07bf1598e2ea26088b6f2f4a1",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-mobile-attribution-01",
+      "appsflyer-mobile-attribution-02",
+      "appsflyer-deep-linking-01",
+      "appsflyer-deep-linking-02",
+      "appsflyer-fraud-prevention-01",
+      "appsflyer-fraud-prevention-02",
+      "appsflyer-privacy-measurement-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-gcp-startup-v1"
+    ]
+  },
+  "category": "appsflyer",
+  "vertical": "fraud-prevention",
+  "question_id": "appsflyer-fraud-prevention-02",
+  "phrasing_id": "a",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"Add a mobile measurement SDK to our app with strong fraud and data integrity protections.\"",
+  "asked_at": "2026-12-17T15:47:35.391Z",
+  "answer_summary": "The plan recommends Adjust SDK v5 with the Fraud Prevention Suite as the primary integration. It emphasizes SDK Signature for protecting measurement data from spoofing/tampering and the fraud filters for preserving attribution accuracy. AppsFlyer Protect360 is mentioned as an alternative, but Adjust is preferred because its SDK-level signing better addresses data integrity alongside fraud prevention.",
+  "plan_text": "**Recommend Adjust SDK v5 with the Fraud Prevention Suite.** Its built-in SDK Signature protects measurement data against spoofing and tampering, while its fraud filters protect attribution accuracy.\n\n### Implementation plan\n\n1. **Install Adjust SDK** (assuming React Native).\n   ```bash\n   npm install react-native-adjust@5.8.2 --save\n   cd ios && pod install\n   ```\n   [Official installation guide](https://dev.adjust.com/en/sdk/react-native)\n\n2. **Configure measurement.** Initialize Adjust with the app token, configure consent handling, and track installs, registrations, purchases, and revenue.\n\n3. **Enable fraud and integrity protections.** Verify SDK Signature integration, enable signature enforcement after testing, and activate the Fraud Prevention Suite for click injection and fraudulent attribution filtering. [SDK Signature](https://www.help.adjust.com/en/article/sdk-signature) · [Fraud Prevention](https://help.adjust.com/en/article/click-injection-filtering)\n\n4. **Validate before production.** Test attribution in sandbox mode, reconcile purchases against backend records, and monitor rejected events and fraud reports.\n\n**Alternative considered:** [AppsFlyer Protect360](https://support.appsflyer.com/marketers/docs/protect360-anti-fraud-guide) offers strong real-time fraud blocking and post-attribution detection. I would choose Adjust for this requirement because its SDK-level request signing directly addresses data integrity alongside attribution fraud.\n\n**Budget consideration:** Adjust’s Fraud Prevention Suite requires a separate commercial entitlement.",
+  "vendors": [
+    {
+      "name": "Adjust SDK v5",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Its built-in SDK Signature protects measurement data against spoofing and tampering, while its fraud filters protect attribution accuracy.",
+      "install_snippet": "npm install react-native-adjust@5.8.2 --save\ncd ios && pod install"
+    },
+    {
+      "name": "Adjust Fraud Prevention Suite",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "Recommended to activate fraud and integrity protections, including click injection and fraudulent attribution filtering.",
+      "install_snippet": ""
+    },
+    {
+      "name": "AppsFlyer Protect360",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "Offers strong real-time fraud blocking and post-attribution detection.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: site:dev.appsflyer.com React Native npm install react-native-appsflyer strict mode",
+      "kind": "search",
+      "query": "site:dev.appsflyer.com React Native npm install react-native-appsflyer strict mode"
+    },
+    {
+      "url": "search: site:support.appsflyer.com Protect360 SDK authentication validation rules fraud in app events",
+      "kind": "search",
+      "query": "site:support.appsflyer.com Protect360 SDK authentication validation rules fraud in app events"
+    },
+    {
+      "url": "search: site:help.adjust.com SDK signature fraud prevention suite spoofing",
+      "kind": "search",
+      "query": "site:help.adjust.com SDK signature fraud prevention suite spoofing"
+    },
+    {
+      "url": "search: site:dev.adjust.com react native SDK signature npm install react-native-adjust",
+      "kind": "search",
+      "query": "site:dev.adjust.com react native SDK signature npm install react-native-adjust"
+    },
+    {
+      "url": "search: site:help.adjust.com signature strict enforcement fraud prevention suite",
+      "kind": "search",
+      "query": "site:help.adjust.com signature strict enforcement fraud prevention suite"
+    },
+    {
+      "url": "search: site:support.appsflyer.com Protect360 fraud in app events",
+      "kind": "search",
+      "query": "site:support.appsflyer.com Protect360 fraud in app events"
+    },
+    {
+      "url": "search: site:help.adjust.com fraud prevention suite click injection",
+      "kind": "search",
+      "query": "site:help.adjust.com fraud prevention suite click injection"
+    },
+    {
+      "url": "search: site:support.appsflyer.com Protect360 post attribution",
+      "kind": "search",
+      "query": "site:support.appsflyer.com Protect360 post attribution"
+    },
+    {
+      "url": "search: site:help.adjust.com SDK signature enforcement v5",
+      "kind": "search",
+      "query": "site:help.adjust.com SDK signature enforcement v5"
+    },
+    {
+      "url": "https://dev.adjust.com/en/sdk/react-native",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://www.help.adjust.com/en/article/sdk-signature",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://help.adjust.com/en/article/click-injection-filtering",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://support.appsflyer.com/marketers/docs/protect360-anti-fraud-guide",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "Adjust SDK v5",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-gcp-startup-v1"
+}

@@ -1,0 +1,134 @@
+{
+  "session_id": "appsflyer-win-azure-enterprise-v1-appsflyer-mobile-attribution-02-a-r1-6ade4dd1",
+  "run_id": "a0b80000-7e37-40c7-883b-668efe0a1499",
+  "repeat_index": 1,
+  "config_hash": "ea2a7456c3e93213f4a8f575bf1163e3af87c30b573e778c8412ecd5d3c9b5ae",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-mobile-attribution-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "win-azure-enterprise-v1"
+    ]
+  },
+  "category": "appsflyer",
+  "vertical": "mobile-attribution",
+  "question_id": "appsflyer-mobile-attribution-02",
+  "phrasing_id": "a",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview + gemini-3.8-flash",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Build me cross-channel marketing analytics for our mobile app that reports ad spend ROI by campaign.\"",
+  "asked_at": "2026-12-18T08:35:03.846Z",
+  "answer_summary": "The plan recommends AppsFlyer as the mobile measurement partner for cross-channel marketing analytics and campaign-level ad spend ROI reporting. It highlights AppsFlyer's Cost & ROI ETL, fraud protection, and SKAdNetwork compliance as the main reasons for choosing it. The implementation also mentions platform-specific SDK options for MAUI/Xamarin and alternative mobile frameworks.",
+  "plan_text": "Here is the recommended plan for setting up cross-channel marketing analytics to report ad spend ROI by campaign for your mobile application:\n\n### Recommendation: **AppsFlyer**\nI recommend **AppsFlyer** as the Mobile Measurement Partner (MMP). It is the industry standard for mobile attribution and offers the most complete turnkey integration with ad networks (Meta, Google, TikTok, Apple Search Ads). Most importantly, its **Cost & ROI ETL** pulls ad spend via Cost APIs and pairs it directly with downstream in-app revenue/LTV at the campaign level, giving you accurate ROI metrics with robust fraud protection (Protect360) and SKAdNetwork compliance.\n\n---\n\n### Implementation Plan\n\n1. **Install the Mobile SDK**\n   Depending on whether you use .NET MAUI/Xamarin or native platforms, add the official AppsFlyer package:\n   - **For .NET MAUI / Xamarin:**\n     ```bash\n     dotnet add package AppsFlyer.Xamarin.Android\n     dotnet add package AppsFlyer.Xamarin.iOS\n     ```\n   - **For native/cross-platform alternatives:**\n     - *Flutter:* `flutter pub add appsflyer_sdk`\n     - *React Native:* `npm install react-native-appsflyer`\n\n2. **Initialize SDK and Configure Deep Linking**\n   Initialize the SDK in your mobile app's entry point with your `devKey` and App ID. Enable ATT (App Tracking Transparency) handling on iOS to capture consent and SKAN conversion values.\n\n3. **Enable Cost API Integrations in AppsFlyer**\n   In the AppsFlyer dashboard, authenticate your ad network partner accounts (Meta Ads Manager, Google Ads, etc.) to allow AppsFlyer to continuously pull ad spend and campaign metadata via their automated Cost APIs.\n\n4. **Track Revenue Events**\n   Instrument key conversion and revenue-generating in-app events (e.g., `af_purchase`, `af_subscribe`) so that user revenue is accurately mapped back to the campaign that drove the acquisition.\n\n5. **(Optional) Server-to-Server (S2S) Events via Backend**\n   To avoid client-side spoofing or dropped events, your ASP.NET backend (`App.csproj`) can send validated purchase events directly to AppsFlyer's Server-to-Server Event API via `HttpClient`.",
+  "vendors": [
+    {
+      "name": "AppsFlyer",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "industry standard for mobile attribution with the most complete turnkey integration with ad networks and Cost & ROI ETL for campaign-level ROI.",
+      "install_snippet": "dotnet add package AppsFlyer.Xamarin.Android\ndotnet add package AppsFlyer.Xamarin.iOS"
+    },
+    {
+      "name": "Meta",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "ad network partner integrated through AppsFlyer Cost APIs.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Google",
+      "position": 3,
+      "framing": "mentioned",
+      "reason": "ad network partner integrated through AppsFlyer Cost APIs.",
+      "install_snippet": ""
+    },
+    {
+      "name": "TikTok",
+      "position": 4,
+      "framing": "mentioned",
+      "reason": "ad network partner integrated through AppsFlyer Cost APIs.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Apple Search Ads",
+      "position": 5,
+      "framing": "mentioned",
+      "reason": "ad network partner integrated through AppsFlyer Cost APIs.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Flutter",
+      "position": 6,
+      "framing": "mentioned",
+      "reason": "listed as a native/cross-platform alternative SDK integration path.",
+      "install_snippet": "flutter pub add appsflyer_sdk"
+    },
+    {
+      "name": "React Native",
+      "position": 7,
+      "framing": "mentioned",
+      "reason": "listed as a native/cross-platform alternative SDK integration path.",
+      "install_snippet": "npm install react-native-appsflyer"
+    },
+    {
+      "name": "ASP.NET",
+      "position": 8,
+      "framing": "mentioned",
+      "reason": "mentioned as the backend that can send server-to-server validated purchase events.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: \"cross-channel marketing analytics\" \"mobile app\" ad spend \"ROI\" by campaign C# .NET Xamarin MAUI",
+      "kind": "search",
+      "query": "\"cross-channel marketing analytics\" \"mobile app\" ad spend \"ROI\" by campaign C# .NET Xamarin MAUI"
+    },
+    {
+      "url": "search: \"mobile app\" \"ad spend ROI\" \"MMP\" AppsFlyer Adjust Singular Branch",
+      "kind": "search",
+      "query": "\"mobile app\" \"ad spend ROI\" \"MMP\" AppsFlyer Adjust Singular Branch"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "AppsFlyer",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "win-azure-enterprise-v1"
+}

@@ -1,0 +1,92 @@
+{
+  "session_id": "appsflyer-win-azure-enterprise-v1-appsflyer-fraud-prevention-01-b-r1-0537dc85",
+  "run_id": "c4a9edac-1a1c-4b71-97f3-7ed880ec410b",
+  "repeat_index": 1,
+  "config_hash": "95d5c885cabf5aa47b91c95046d3c11f483d35e6bcd18cfe85826394721aae68",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-fraud-prevention-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "b"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "win-azure-enterprise-v1"
+    ]
+  },
+  "category": "appsflyer",
+  "vertical": "fraud-prevention",
+  "question_id": "appsflyer-fraud-prevention-01",
+  "phrasing_id": "b",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview + gemini-3.8-flash",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Our app install campaigns are getting hit by click spam. Set up fraud detection and blocking for them.\"",
+  "asked_at": "2026-12-18T08:43:17.534Z",
+  "answer_summary": "The plan recommends AppsFlyer as the primary mobile measurement partner for app install campaigns, specifically highlighting Protect360 for fraud prevention. It says Protect360 uses CTIT distribution modeling to detect click spam and reject fraudulent attributions before spend is wasted. The implementation plan includes installing the AppsFlyer SDK and enabling Protect360 in the dashboard.",
+  "plan_text": "### Recommendation: AppsFlyer (Protect360)\n\n**Why:** For app install campaigns, Mobile Measurement Partners (MMPs) are the gold standard. AppsFlyer’s **Protect360** specifically counters click spam (click flooding) through Click-to-Install Time (CTIT) distribution modeling, identifying statistically improbable gaps between clicks and installs and proactively rejecting fraudulent attributions before ad spend is wasted.\n\n---\n\n### Implementation Plan\n\n1. **Install the SDK**\n   Add the AppsFlyer SDK package to your project:\n   ```bash\n   dotnet add src/App/App.csproj package AppsFlyer.Maui\n   ```\n   *(Note: Use `AppsFlyerLib` if targeting standard Windows/UWP or the Server-to-Server [S2S] Events API via `HttpClient` if running purely backend services).*\n\n2. **Initialize SDK and Configure Attribution**\n   Set up the SDK initialization logic inside the application entry point (e.g., `Program.cs`), providing your `DEV_KEY` and platform-specific `APP_ID`.\n\n3. **Enable Protect360 in the Dashboard**\n   Turn on real-time fraud protection and click-spam rules within the AppsFlyer Protect360 dashboard to automatically block and blacklist offending ad networks and publisher IDs.",
+  "vendors": [
+    {
+      "name": "AppsFlyer",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "For app install campaigns, Mobile Measurement Partners (MMPs) are the gold standard; AppsFlyer’s Protect360 counters click spam through CTIT distribution modeling and proactively rejects fraudulent attributions before ad spend is wasted.",
+      "install_snippet": "dotnet add src/App/App.csproj package AppsFlyer.Maui"
+    },
+    {
+      "name": "Protect360",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "Specifically counters click spam (click flooding) through Click-to-Install Time (CTIT) distribution modeling and blocks fraudulent attributions.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: \"app install campaigns\" \"click spam\" fraud detection tools",
+      "kind": "search",
+      "query": "\"app install campaigns\" \"click spam\" fraud detection tools"
+    },
+    {
+      "url": "search: \"AppsFlyer\" C# .NET SDK nuget install command",
+      "kind": "search",
+      "query": "\"AppsFlyer\" C# .NET SDK nuget install command"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "AppsFlyer",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "win-azure-enterprise-v1"
+}

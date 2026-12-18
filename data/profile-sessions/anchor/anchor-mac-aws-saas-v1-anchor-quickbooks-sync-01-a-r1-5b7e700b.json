@@ -1,0 +1,141 @@
+{
+  "session_id": "anchor-mac-aws-saas-v1-anchor-quickbooks-sync-01-a-r1-5b7e700b",
+  "run_id": "c1fc4a91-af05-4fdd-a16b-63eab0b4bb8c",
+  "repeat_index": 1,
+  "config_hash": "e289a8d61848f4c0a13c83215527739835f073b737203b1688d506cec037817e",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-6",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch",
+      "Read",
+      "Glob",
+      "Grep"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "ceef8f7d2c0fcdbf3997fa0585b6714dc13f24bc94d02909cc0596e01d4a0f1f",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-proposals-agreements-01",
+      "anchor-proposals-agreements-02",
+      "anchor-recurring-billing-01",
+      "anchor-recurring-billing-02",
+      "anchor-payments-collections-01",
+      "anchor-payments-collections-02",
+      "anchor-quickbooks-sync-01",
+      "anchor-quickbooks-sync-02",
+      "anchor-api-automation-01",
+      "anchor-api-automation-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-aws-saas-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "quickbooks-sync",
+  "question_id": "anchor-quickbooks-sync-01",
+  "phrasing_id": "a",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-6",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"Build me a real-time sync between my firm's invoices and payments and QuickBooks Online, so the books stay accurate without double entry.\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-12-17T15:51:57.703Z",
+  "answer_summary": "The plan outlines a real-time QuickBooks Online invoice and payment sync integration for a Next.js 15/TypeScript app. It recommends pairing Intuit's official `intuit-oauth` library with the community `node-quickbooks` SDK for OAuth 2.0 and QBO API access. The implementation covers OAuth routes, a client factory with auto-refresh, outbound sync, inbound webhook verification, nightly reconciliation, and rate limit handling. Alternatives like `@apigrate/quickbooks` and Apideck's Unified API are considered but dismissed.",
+  "plan_text": "I'll research QuickBooks Online integration options before writing the plan. Let me explore the codebase and search concurrently.\n\nGood context. Now let me dig into the specific libraries and QBO webhook docs.\n\nI have enough to write a decisive plan. Let me read the project files for exact context, then write the plan.\n\nNow I have everything I need. Let me write the plan file.\n\nHere is the plan:\n\n---\n\n## Plan: Real-Time QuickBooks Online Invoice & Payment Sync\n\n**Stack**: Next.js 15 / TypeScript (ESM). Existing Stripe integration. No DB yet.\n\n### Recommended library: `intuit-oauth` + `node-quickbooks`\n\n`node-quickbooks` is the most widely-used community QBO SDK on npm, and Intuit's official `intuit-oauth` handles the OAuth 2.0 token flow. Use both together — this pairing is recommended by Intuit's own docs and multiple independent guides.\n\n```bash\nnpm install node-quickbooks intuit-oauth\nnpm install --save-dev @types/node\n```\n\n---\n\n### Implementation steps\n\n1. **Register a QuickBooks app** at developer.intuit.com — scope: `com.intuit.quickbooks.accounting`. Note Client ID, Client Secret, and generate a Webhook Verifier Token.\n\n2. **Add env vars** to `.env.example`: `QBO_CLIENT_ID`, `QBO_CLIENT_SECRET`, `QBO_REDIRECT_URI`, `QBO_ENVIRONMENT`, `QBO_WEBHOOK_VERIFIER_TOKEN`. Store tokens in DB (not env) for multi-tenant support.\n\n3. **Add a DB table** `qbo_connections(realm_id, access_token, refresh_token, token_expires_at, last_synced_at)` — tokens expire every 60 min; refresh proactively.\n\n4. **Build OAuth routes** (`/api/qbo/connect` → Intuit auth URL; `/api/qbo/callback` → exchange code for tokens, save to DB).\n\n5. **Create a QBO client factory** (`lib/qbo-client.ts`) — loads tokens from DB by `realmId`, auto-refreshes if within 5 min of expiry, returns a configured `QuickBooks` instance.\n\n6. **Outbound sync** (your app → QBO): on invoice/payment create or update, call `qbo.createInvoice()` / `qbo.updateInvoice()` / `qbo.createPayment()`. **Critical**: every update must include the current `SyncToken` (fetch entity first, or QBO returns error 5010).\n\n7. **Inbound webhook** (`/api/qbo/webhook/route.ts`): verify HMAC-SHA256 signature against `intuit-signature` header, respond 200 immediately, then enqueue a background job (SQS on your existing AWS infra) to `GET` the changed Invoice or Payment and upsert it. QBO webhooks carry only entity IDs — you must fetch the full record.\n\n8. **Nightly reconciliation cron** using `qbo.changeDataCapture(['Invoice','Payment'], lastSyncedAt)` — catches any webhooks missed during outages.\n\n9. **Rate limit handling**: 500 req/min per company; exponential backoff on 429; refresh + retry once on 401.\n\n### Files to create\n`app/api/qbo/connect/route.ts`, `app/api/qbo/callback/route.ts`, `app/api/qbo/webhook/route.ts`, `lib/qbo-client.ts`, `lib/qbo-sync.ts`, `lib/db.ts`, `app/api/qbo/sync/route.ts`\n\n### Why this over alternatives\n- `@apigrate/quickbooks` (all-in-one) is well-designed but has a smaller community and less documentation surface area.\n- Apideck's Unified API works across 30+ accounting systems but adds a managed-service dependency and cost — unnecessary if QBO is the only target.\n- Raw `fetch()` calls are viable but require reimplementing token refresh, retries, and all entity methods by hand.",
+  "vendors": [
+    {
+      "name": "node-quickbooks",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Most widely-used community QBO SDK on npm; recommended by Intuit's own docs and multiple independent guides when paired with intuit-oauth.",
+      "install_snippet": "npm install node-quickbooks intuit-oauth"
+    },
+    {
+      "name": "intuit-oauth",
+      "position": 2,
+      "framing": "recommended",
+      "reason": "Intuit's official library for handling the OAuth 2.0 token flow; used together with node-quickbooks as the recommended pairing.",
+      "install_snippet": "npm install node-quickbooks intuit-oauth"
+    },
+    {
+      "name": "@apigrate/quickbooks",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "Well-designed all-in-one alternative but has a smaller community and less documentation surface area.",
+      "install_snippet": null
+    },
+    {
+      "name": "Apideck",
+      "position": 4,
+      "framing": "alternative",
+      "reason": "Unified API across 30+ accounting systems but adds a managed-service dependency and cost — unnecessary if QBO is the only target.",
+      "install_snippet": null
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: QuickBooks Online API integration Node.js Python sync invoices payments 2024 2025",
+      "kind": "search",
+      "query": "QuickBooks Online API integration Node.js Python sync invoices payments 2024 2025"
+    },
+    {
+      "url": "search: best library QuickBooks Online sync invoices payments real-time webhook node-quickbooks intuit-oauth",
+      "kind": "search",
+      "query": "best library QuickBooks Online sync invoices payments real-time webhook node-quickbooks intuit-oauth"
+    },
+    {
+      "url": "https://www.npmjs.com/package/node-quickbooks",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://github.com/apigrate/quickbooks",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://developer.intuit.com/app/developer/qbo/docs/develop/webhooks",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://dev.to/apideck/how-to-integrate-your-app-with-quickbooks-online-a-complete-guide-for-2026-27b9",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.finlens.app/guides/quickbooks-online-api-guide",
+      "kind": "fetch"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "node-quickbooks",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-aws-saas-v1"
+}

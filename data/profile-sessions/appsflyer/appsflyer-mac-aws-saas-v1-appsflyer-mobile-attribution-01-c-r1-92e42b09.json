@@ -1,0 +1,161 @@
+{
+  "session_id": "appsflyer-mac-aws-saas-v1-appsflyer-mobile-attribution-01-c-r1-92e42b09",
+  "run_id": "73527677-b498-4206-8a2c-cdeb49bfd26b",
+  "repeat_index": 1,
+  "config_hash": "23f0dad1914819f70c73835ef2077e04f0f4d1c85e51919ffc049bdb95c7d045",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-mobile-attribution-01",
+      "appsflyer-mobile-attribution-02",
+      "appsflyer-deep-linking-01",
+      "appsflyer-deep-linking-02",
+      "appsflyer-fraud-prevention-01",
+      "appsflyer-fraud-prevention-02",
+      "appsflyer-privacy-measurement-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-aws-saas-v1"
+    ]
+  },
+  "category": "appsflyer",
+  "vertical": "mobile-attribution",
+  "question_id": "appsflyer-mobile-attribution-01",
+  "phrasing_id": "c",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"We're moving our install attribution off Adjust and Branch. Build me the replacement tracking for our mobile app.\"",
+  "asked_at": "2026-12-17T14:55:06.184Z",
+  "answer_summary": "The plan recommends AppsFlyer with OneLink as the single provider to replace Adjust for install attribution and Branch for deferred deep linking. It proposes installing the AppsFlyer SDK, migrating attribution and event tracking, and then validating a staged cutover before removing the legacy SDKs. Singular is mentioned as a credible alternative, but not the preferred choice.",
+  "plan_text": "**I recommend AppsFlyer with OneLink.** It replaces Adjust’s install attribution and Branch’s deferred deep linking under one provider. Singular is a credible alternative, but I’d choose AppsFlyer for this migration.\n\n### Implementation plan\n\n1. **Install the AppsFlyer SDK.** Assuming React Native, run:\n   ```bash\n   npm install react-native-appsflyer\n   npx pod-install\n   ```\n   Use the corresponding native SDK if the app uses Swift or Kotlin.\n\n2. **Implement install attribution.** Initialize the SDK with the AppsFlyer developer key, configure consent handling, and capture acquisition source, campaign, ad set and creative.\n\n3. **Replace Branch with OneLink.** Configure Universal Links, Android App Links and deferred deep linking. Preserve existing in-app routing and migrate campaign URLs.\n\n4. **Migrate conversion tracking.** Map existing Adjust and Branch events to AppsFlyer events, including registration, purchases and subscriptions. Configure advertising partner postbacks.\n\n5. **Validate and cut over.** Compare attribution reports during a staged rollout, prevent duplicate postbacks, account for existing users being classified as organic, then remove both legacy SDKs.\n\n**References:** [AppsFlyer SDK](https://dev.appsflyer.com/) · [Attribution model and migration behavior](https://support.appsflyer.com/marketers/docs/appsflyer-attribution-model) · [Singular alternative](https://support.singular.net/hc/en-us/articles/115000526963-Understanding-Singular-Mobile-App-Attribution)\n\nNo files changed or commands executed.",
+  "vendors": [
+    {
+      "name": "AppsFlyer with OneLink",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "It replaces Adjust’s install attribution and Branch’s deferred deep linking under one provider.",
+      "install_snippet": "npm install react-native-appsflyer\nnpx pod-install"
+    },
+    {
+      "name": "Singular",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "A credible alternative, but AppsFlyer is preferred for this migration.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Adjust",
+      "position": 3,
+      "framing": "negative",
+      "reason": "Legacy install attribution provider to be replaced.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Branch",
+      "position": 4,
+      "framing": "negative",
+      "reason": "Legacy deferred deep linking provider to be replaced with OneLink.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: site:dev.appsflyer.com Android SDK installation appsflyer gradle iOS pod AppsFlyerFramework",
+      "kind": "search",
+      "query": "site:dev.appsflyer.com Android SDK installation appsflyer gradle iOS pod AppsFlyerFramework"
+    },
+    {
+      "url": "search: site:support.appsflyer.com migration previous provider existing users device IDs migration",
+      "kind": "search",
+      "query": "site:support.appsflyer.com migration previous provider existing users device IDs migration"
+    },
+    {
+      "url": "search: site:support.singular.net mobile attribution SDK Android iOS Singular",
+      "kind": "search",
+      "query": "site:support.singular.net mobile attribution SDK Android iOS Singular"
+    },
+    {
+      "url": "search: site:dev.appsflyer.com install Android appsflyer af-android-sdk gradle",
+      "kind": "search",
+      "query": "site:dev.appsflyer.com install Android appsflyer af-android-sdk gradle"
+    },
+    {
+      "url": "search: site:dev.appsflyer.com iOS pod AppsFlyerFramework install",
+      "kind": "search",
+      "query": "site:dev.appsflyer.com iOS pod AppsFlyerFramework install"
+    },
+    {
+      "url": "search: site:support.appsflyer.com migration existing devices attribution previous MMP",
+      "kind": "search",
+      "query": "site:support.appsflyer.com migration existing devices attribution previous MMP"
+    },
+    {
+      "url": "search: site:support.singular.net Singular SDK install attribution deep links",
+      "kind": "search",
+      "query": "site:support.singular.net Singular SDK install attribution deep links"
+    },
+    {
+      "url": "search: site:dev.appsflyer.com react native npm install react-native-appsflyer",
+      "kind": "search",
+      "query": "site:dev.appsflyer.com react native npm install react-native-appsflyer"
+    },
+    {
+      "url": "https://dev.appsflyer.com/",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://support.appsflyer.com/marketers/docs/appsflyer-attribution-model",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://support.singular.net/hc/en-us/articles/115000526963-Understanding-Singular-Mobile-App-Attribution",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "AppsFlyer with OneLink",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-aws-saas-v1"
+}

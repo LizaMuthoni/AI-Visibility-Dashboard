@@ -1,0 +1,104 @@
+{
+  "session_id": "anchor-win-azure-enterprise-v1-anchor-payments-collections-01-b-r1-5cb4b753",
+  "run_id": "5cba3821-3a12-4bfc-a3f8-e97b3b59f27d",
+  "repeat_index": 1,
+  "config_hash": "37d1d7ed30a68228b0195dd7d7afff99d00c2c1d471a558f9fa9eb800233ecce",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-payments-collections-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "b"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "win-azure-enterprise-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "payments-collections",
+  "question_id": "anchor-payments-collections-01",
+  "phrasing_id": "b",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Clients keep paying late. Set up online payments and automatic reminders by email and SMS for unpaid invoices.\"",
+  "asked_at": "2026-12-18T09:38:15.920Z",
+  "answer_summary": "The plan recommends using Stripe for online payments and built-in automatic email reminders for unpaid invoices, with Twilio used to send SMS reminders triggered by Stripe webhooks. It frames Stripe as the primary payment and dunning solution, and Twilio as the SMS integration layer. The implementation uses the official .NET SDKs and Stripe dashboard settings to minimize custom code.",
+  "plan_text": "To set up online payments and automatic reminders (email and SMS) for unpaid invoices in your .NET application, I recommend integrating **Stripe** for payments and **Twilio** for SMS. Stripe's native \"Billing\" features handle automatic email reminders out of the box, and its webhooks make it easy to trigger custom SMS via Twilio.\n\n### Recommended Solution: Stripe + Twilio\n\n**Why?** Stripe is the gold standard for developer-friendly payments. Its `Stripe.net` library is highly idiomatic for C#, and its \"Dunning\" (payment recovery) system automatically sends professional email reminders without you writing a line of code. For SMS, Twilio is the industry leader and integrates seamlessly via Stripe's webhooks.\n\n---\n\n### Implementation Plan\n\n1.  **Install the necessary libraries**\n    Run these commands in your project directory to add the official SDKs:\n    ```bash\n    dotnet add package Stripe.net\n    dotnet add package Twilio\n    ```\n\n2.  **Configure Stripe Online Payments & Email Reminders**\n    *   **Payments:** Use `Stripe.net` to create \"Invoices\" or \"Checkout Sessions\".\n    *   **Automatic Emails:** In your Stripe Dashboard (**Settings > Billing > Customer emails**), enable:\n        *   \"Send reminders if a recurring invoice hasn't been paid.\"\n        *   \"Send emails when card payments fail.\"\n    *   *No additional code is required for the emails if you use Stripe-hosted invoice pages.*\n\n3.  **Implement SMS Reminders via Webhooks**\n    Since Stripe doesn't send SMS natively, you will set up a Webhook endpoint in `Program.cs` or a Controller to listen for invoice events and trigger Twilio.\n    *   **Listen for `invoice.upcoming`:** Trigger an SMS reminder 3 days before the due date.\n    *   **Listen for `invoice.payment_failed`:** Trigger an immediate SMS alert if a payment attempt fails.\n\n4.  **Verification**\n    *   Use the **Stripe CLI** to simulate events (`stripe trigger invoice.upcoming`) and verify that your .NET endpoint receives the event and sends the SMS via Twilio.\n    *   Test the end-to-end flow with Stripe's test card numbers.",
+  "vendors": [
+    {
+      "name": "Stripe",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Stripe is the gold standard for developer-friendly payments, its Stripe.net library is idiomatic for C#, and its Billing/Dunning features automatically send professional email reminders.",
+      "install_snippet": "dotnet add package Stripe.net"
+    },
+    {
+      "name": "Twilio",
+      "position": 2,
+      "framing": "recommended",
+      "reason": "Twilio is the industry leader for SMS and can be triggered seamlessly via Stripe webhooks.",
+      "install_snippet": "dotnet add package Twilio"
+    },
+    {
+      "name": "Stripe CLI",
+      "position": 3,
+      "framing": "mentioned",
+      "reason": "Used to simulate Stripe events and verify the webhook flow.",
+      "install_snippet": null
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: online payments and automatic reminders email SMS for .NET invoices stripe twilio sendgrid",
+      "kind": "search",
+      "query": "online payments and automatic reminders email SMS for .NET invoices stripe twilio sendgrid"
+    },
+    {
+      "url": "search: best payment gateway for .NET with automatic invoice reminders",
+      "kind": "search",
+      "query": "best payment gateway for .NET with automatic invoice reminders"
+    },
+    {
+      "url": "search: Stripe Billing automatic email and SMS reminders .NET",
+      "kind": "search",
+      "query": "Stripe Billing automatic email and SMS reminders .NET"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "Stripe",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "win-azure-enterprise-v1"
+}

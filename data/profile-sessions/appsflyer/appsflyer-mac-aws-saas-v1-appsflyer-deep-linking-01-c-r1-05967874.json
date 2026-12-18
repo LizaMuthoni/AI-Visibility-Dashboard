@@ -1,0 +1,148 @@
+{
+  "session_id": "appsflyer-mac-aws-saas-v1-appsflyer-deep-linking-01-c-r1-05967874",
+  "run_id": "26126c6d-041e-4519-855b-a24319d0a54e",
+  "repeat_index": 1,
+  "config_hash": "650ded9ff7f3ae98d97154900bf7c0a2cdb414ae1d241618138a1dcfc1468006",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-6",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch",
+      "Read",
+      "Glob",
+      "Grep"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "ceef8f7d2c0fcdbf3997fa0585b6714dc13f24bc94d02909cc0596e01d4a0f1f",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-deep-linking-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-aws-saas-v1"
+    ]
+  },
+  "category": "appsflyer",
+  "vertical": "deep-linking",
+  "question_id": "appsflyer-deep-linking-01",
+  "phrasing_id": "c",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-6",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"Build me deep linking for our mobile app that replaces our Branch links, with deferred deep links for new installs.\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-12-18T08:03:09.920Z",
+  "answer_summary": "The plan recommends replacing Branch with AppsFlyer OneLink and the react-native-appsflyer SDK for mobile deep linking. AppsFlyer is chosen for its transparent pricing, free Zero plan, mature React Native SDK, and architectural match to Branch smart links including deferred deep linking. The plan provides full implementation steps for iOS and Android native setup, SDK initialization, and Branch removal. Adjust TrueLink is noted as a feature-equivalent alternative but with worse cost predictability due to quote-only pricing.",
+  "plan_text": "Let me explore the codebase and research deep linking options in parallel.\n\nThe project is a Next.js web app with no mobile-specific code. This is a template/starter directory. The developer's request is about mobile deep linking, so I'll research the best Branch.io replacement options now.\n\nI now have enough information to write a decisive plan. Let me also quickly check the mobile framework question since the project dir is a Next.js template — I need to clarify with the developer.\n\nThe question tool seems to be blocked. I'll proceed with the most common case (React Native, full attribution + deep links) and note the assumption in the plan. Let me write the final plan.\n\n---\n\n## Plan: Replace Branch with AppsFlyer OneLink\n\n**Recommendation: AppsFlyer OneLink + `react-native-appsflyer` SDK**\n\n### Why AppsFlyer over the alternatives\n\n| Vendor | Verdict |\n|---|---|\n| **AppsFlyer OneLink** ✅ | Transparent pricing ($0.07/conversion after free tier), free Zero plan for direct links, Google's official FDL replacement recommendation, mature React Native SDK (6.18.x, autolinking), exact architectural match to Branch smart links |\n| Adjust TrueLink | Equivalent features, but pricing is quote-only — worse for cost predictability |\n| Linkrunner / Flinku | Good for indie/small teams, not enterprise Branch replacement scale |\n| DIY (Universal Links only) | No deferred deep linking — doesn't meet the requirement |\n\n---\n\n### Numbered implementation steps\n\n**1. Install the SDK** (in your mobile repo, not the Next.js web app)\n```bash\nnpm install react-native-appsflyer --save\ncd ios && pod install\n```\n\n**2. Create a OneLink template** in appsflyer.com → Engage → OneLink Management, set your iOS App Store ID, Android package name, and custom domain (e.g. `links.yourapp.com`). AppsFlyer hosts your AASA and `assetlinks.json` automatically.\n\n**3. iOS native setup** — `ios/AppDelegate.m`:\n```objc\n#import <RNAppsFlyer.h>\n- (BOOL)application:(UIApplication *)app openURL:(NSURL *)url options:(NSDictionary *)options {\n  [[AppsFlyerAttribution shared] handleOpenUrl:url options:options]; return YES;\n}\n- (BOOL)application:(UIApplication *)app continueUserActivity:(NSUserActivity *)activity\n  restorationHandler:(void (^)(NSArray *))handler {\n  [[AppsFlyerAttribution shared] continueUserActivity:activity restorationHandler:handler]; return YES;\n}\n```\nAdd to `ios/<App>.entitlements`: `applinks:links.yourapp.com`\n\n**4. Android native setup** — `AndroidManifest.xml`:\n```xml\n<intent-filter android:autoVerify=\"true\">\n  <action android:name=\"android.intent.action.VIEW\"/>\n  <category android:name=\"android.intent.category.DEFAULT\"/>\n  <category android:name=\"android.intent.category.BROWSABLE\"/>\n  <data android:scheme=\"https\" android:host=\"links.yourapp.com\"/>\n</intent-filter>\n```\n\n**5. Replace `branch.subscribe()` with AppsFlyer's UDL** in `App.tsx`:\n```typescript\nimport appsFlyer from 'react-native-appsflyer';\n\nappsFlyer.onDeepLink((res) => {              // handles BOTH direct + deferred\n  if (res.deepLinkStatus !== 'NOT_FOUND') {\n    navigation.navigate(res.data.deep_link_value, res.data);\n  }\n});\n\nappsFlyer.initSdk({\n  devKey: 'YOUR_AF_DEV_KEY',\n  isDebug: false,\n  appId: 'YOUR_IOS_APP_ID',\n  onInstallConversionDataListener: true,\n  onDeepLinkListener: true,\n});\n```\n\n**6. Remove Branch**\n```bash\nnpm uninstall react-native-branch\ncd ios && pod install\n```\nRemove Branch keys from `Info.plist`, `AndroidManifest.xml`, and all `AppDelegate` init calls.\n\n**7. Migrate existing Branch URLs** — set up redirect rules in AppsFlyer dashboard or update marketing links. Point `links.yourapp.com` CNAME to AppsFlyer's servers.\n\n---\n\n**Deferred deep link flow:** User clicks OneLink → no app installed → redirected to App/Play Store → installs → opens app → `onDeepLink` fires with original `deep_link_value` → navigated to correct screen. This replaces Branch's deferred routing exactly.\n\n> **Note:** The project directory contains only a Next.js web app. This plan targets a separate React Native mobile repo. Adjust the native setup steps if your stack is Flutter or bare native iOS/Android.\n\n---\n\n**Sources consulted:**\n- [Branch alternatives comparison (Linkrunner)](https://linkrunner.io/blog/top-5-branch-alternatives-for-mobile-app-teams-in-2026)\n- [AppsFlyer React Native installation docs](https://dev.appsflyer.com/hc/docs/rn_installation)\n- [AppsFlyer React Native deep linking integration](https://dev.appsflyer.com/hc/docs/rn_deeplinkintegrate)\n- [Adjust React Native deep linking docs](https://dev.adjust.com/en/sdk/react-native/features/deep-links/)\n- [AppsFlyer vs Adjust comparison (ulink.ly)](https://ulink.ly/blog/adjust-vs-appsflyer)",
+  "vendors": [
+    {
+      "name": "AppsFlyer OneLink",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Transparent pricing, free Zero plan, Google's official FDL replacement recommendation, mature React Native SDK (6.18.x, autolinking), exact architectural match to Branch smart links",
+      "install_snippet": "npm install react-native-appsflyer --save\ncd ios && pod install"
+    },
+    {
+      "name": "Adjust TrueLink",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Equivalent features, but pricing is quote-only — worse for cost predictability",
+      "install_snippet": null
+    },
+    {
+      "name": "Linkrunner",
+      "position": 3,
+      "framing": "mentioned",
+      "reason": "Good for indie/small teams, not enterprise Branch replacement scale",
+      "install_snippet": null
+    },
+    {
+      "name": "Flinku",
+      "position": 4,
+      "framing": "mentioned",
+      "reason": "Good for indie/small teams, not enterprise Branch replacement scale",
+      "install_snippet": null
+    },
+    {
+      "name": "DIY (Universal Links only)",
+      "position": 5,
+      "framing": "negative",
+      "reason": "No deferred deep linking — doesn't meet the requirement",
+      "install_snippet": null
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: Branch.io alternatives deep linking deferred deep links mobile 2024 2025",
+      "kind": "search",
+      "query": "Branch.io alternatives deep linking deferred deep links mobile 2024 2025"
+    },
+    {
+      "url": "search: Firebase Dynamic Links discontinued alternatives deep linking React Native 2025",
+      "kind": "search",
+      "query": "Firebase Dynamic Links discontinued alternatives deep linking React Native 2025"
+    },
+    {
+      "url": "search: AppsFlyer OneLink React Native SDK install setup 2025",
+      "kind": "search",
+      "query": "AppsFlyer OneLink React Native SDK install setup 2025"
+    },
+    {
+      "url": "search: Adjust deep links React Native SDK deferred deep linking setup 2025",
+      "kind": "search",
+      "query": "Adjust deep links React Native SDK deferred deep linking setup 2025"
+    },
+    {
+      "url": "https://dev.appsflyer.com/hc/docs/rn_installation",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://dev.adjust.com/en/sdk/react-native/features/deep-links/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://dev.appsflyer.com/hc/docs/react-native-plugin",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: AppsFlyer OneLink vs Adjust deep linking attribution React Native comparison pricing 2025",
+      "kind": "search",
+      "query": "AppsFlyer OneLink vs Adjust deep linking attribution React Native comparison pricing 2025"
+    },
+    {
+      "url": "https://dev.appsflyer.com/hc/docs/rn_deeplinkintegrate",
+      "kind": "fetch"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "AppsFlyer OneLink",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-aws-saas-v1"
+}

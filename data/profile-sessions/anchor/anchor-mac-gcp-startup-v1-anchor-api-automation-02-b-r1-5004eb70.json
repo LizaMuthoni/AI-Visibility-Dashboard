@@ -1,0 +1,117 @@
+{
+  "session_id": "anchor-mac-gcp-startup-v1-anchor-api-automation-02-b-r1-5004eb70",
+  "run_id": "93951ef4-4c0f-4e9d-a388-e31a84dbaaf9",
+  "repeat_index": 1,
+  "config_hash": "c8ab6ea4f85532415d3f93e0e85dc2dbcf9910907be3a615710b6ff322dd4d8a",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-proposals-agreements-01",
+      "anchor-proposals-agreements-02",
+      "anchor-recurring-billing-01",
+      "anchor-recurring-billing-02",
+      "anchor-payments-collections-01",
+      "anchor-payments-collections-02",
+      "anchor-quickbooks-sync-01",
+      "anchor-quickbooks-sync-02",
+      "anchor-api-automation-01",
+      "anchor-api-automation-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-gcp-startup-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "api-automation",
+  "question_id": "anchor-api-automation-02",
+  "phrasing_id": "b",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"As soon as a client signs or pays, start their work: create a task in our project tool and send the scheduling link. Build it event-driven.\"",
+  "asked_at": "2026-12-17T16:20:44.160Z",
+  "answer_summary": "The plan recommends Trigger.dev as the core orchestration engine for a durable, event-driven workflow with automatic retries and webhook management. It pairs Trigger.dev with Stripe, Asana, and Resend to handle payment events, project task creation, and automated email dispatch. The suggested install command includes all four packages.",
+  "plan_text": "The research is complete. I have recommended **Trigger.dev** as the core orchestration engine, combined with **Stripe**, **Asana**, and **Resend**. This stack provides a robust, event-driven workflow with built-in retries and webhook management.\n\n### Final Recommendation: Trigger.dev + Stripe + Asana\n\n**Why:** Trigger.dev offers **durable execution**. Unlike standard webhooks that fail silently on errors, Trigger.dev automatically retries failed steps (like Asana being down) and manages the entire event lifecycle without requiring you to set up complex GCP Pub/Sub or Cloud Scheduler architecture.\n\n### Install Command\n```bash\nnpm install @trigger.dev/sdk@latest stripe asana resend\n```\n\n### Implementation Plan\n1.  **Initialize Trigger.dev**: Integrate the SDK into your Next.js app to handle event routing.\n2.  **Define Webhook Listeners**: Create an endpoint to catch `checkout.session.completed` from Stripe or `envelope-completed` from DocuSign.\n3.  **Build the Workflow Task**: Create a durable task that triggers when the payment or signature event is verified.\n4.  **Create Project Task**: Use the `asana` SDK inside the task to auto-generate a client onboarding task in your project tool.\n5.  **Dispatch Scheduling Link**: Use `resend` to send an automated email with your Calendly/scheduling link to the client's email address.\n6.  **Test Locally**: Use `npx trigger.dev@latest dev` and the Stripe CLI to simulate the event-driven flow before deploying.",
+  "vendors": [
+    {
+      "name": "Trigger.dev",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "offers durable execution and automatically retries failed steps without requiring complex GCP Pub/Sub or Cloud Scheduler architecture",
+      "install_snippet": "npm install @trigger.dev/sdk@latest stripe asana resend"
+    },
+    {
+      "name": "Stripe",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "used to emit the checkout.session.completed event for the workflow",
+      "install_snippet": "npm install @trigger.dev/sdk@latest stripe asana resend"
+    },
+    {
+      "name": "Asana",
+      "position": 3,
+      "framing": "mentioned",
+      "reason": "used inside the task to auto-generate a client onboarding task",
+      "install_snippet": "npm install @trigger.dev/sdk@latest stripe asana resend"
+    },
+    {
+      "name": "Resend",
+      "position": 4,
+      "framing": "mentioned",
+      "reason": "used to send an automated email with the scheduling link to the client's email address",
+      "install_snippet": "npm install @trigger.dev/sdk@latest stripe asana resend"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: Next.js event-driven workflow automation library Stripe DocuSign Asana",
+      "kind": "search",
+      "query": "Next.js event-driven workflow automation library Stripe DocuSign Asana"
+    },
+    {
+      "url": "search: trigger.dev v3 next.js stripe asana integration example",
+      "kind": "search",
+      "query": "trigger.dev v3 next.js stripe asana integration example"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "Trigger.dev",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-gcp-startup-v1"
+}

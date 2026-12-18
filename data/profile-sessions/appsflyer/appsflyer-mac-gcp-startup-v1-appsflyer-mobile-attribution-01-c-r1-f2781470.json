@@ -1,0 +1,172 @@
+{
+  "session_id": "appsflyer-mac-gcp-startup-v1-appsflyer-mobile-attribution-01-c-r1-f2781470",
+  "run_id": "600ebe4e-ee0b-48dc-b70a-eaa95b2d5be9",
+  "repeat_index": 1,
+  "config_hash": "c711a27213e2e55496abe7b2d365217ccbf20ce07bf1598e2ea26088b6f2f4a1",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-mobile-attribution-01",
+      "appsflyer-mobile-attribution-02",
+      "appsflyer-deep-linking-01",
+      "appsflyer-deep-linking-02",
+      "appsflyer-fraud-prevention-01",
+      "appsflyer-fraud-prevention-02",
+      "appsflyer-privacy-measurement-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-gcp-startup-v1"
+    ]
+  },
+  "category": "appsflyer",
+  "vertical": "mobile-attribution",
+  "question_id": "appsflyer-mobile-attribution-01",
+  "phrasing_id": "c",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"We're moving our install attribution off Adjust and Branch. Build me the replacement tracking for our mobile app.\"",
+  "asked_at": "2026-12-17T15:38:42.722Z",
+  "answer_summary": "The plan recommends AppsFlyer with OneLink as the primary solution to replace Adjust’s install attribution and Branch’s deferred deep linking in one platform. It cites AppsFlyer’s documented migration process as the deciding factor and notes Singular as a credible alternative if advertising spend analytics is the main priority. The integration is described for React Native, including SDK installation, deep linking setup, and migration/validation steps.",
+  "plan_text": "**I recommend AppsFlyer with OneLink.** It replaces Adjust’s install attribution and Branch’s deferred deep linking in one platform. Singular is a credible alternative, but AppsFlyer’s documented migration process makes it my choice here.\n\nAssuming the app uses React Native:\n\n1. **Install the [AppsFlyer SDK](https://github.com/AppsFlyerSDK/appsflyer-react-native-plugin).**\n   ```bash\n   npm install react-native-appsflyer\n   cd ios && pod install\n   ```\n\n2. **Implement install attribution.** Initialize the SDK, capture campaign and media-source data, and configure iOS ATT, SKAdNetwork and Android Play Install Referrer support.\n\n3. **Replace Branch with [OneLink](https://dev.appsflyer.com/hc/docs/dl_work_flow).** Configure direct and deferred deep linking, preserve existing destination routes and migrate campaign URLs.\n\n4. **Migrate existing users and events.** Map registration, purchase and subscription events. Follow [AppsFlyer’s migration guide](https://support.appsflyer.com/marketers/docs/migration-to-appsflyer-from-other-vendors) to prevent double attribution.\n\n5. **Validate and cut over.** Test organic installs, paid installs, reinstalls and deferred links on both platforms. Reconcile attribution reports, switch advertising partner integrations and remove Adjust and Branch.\n\n**Alternative:** [Singular](https://support.singular.net/hc/en-us/articles/360038415852-React-Native-SDK-Basic-Integration) — `npm install singular-react-native`. Consider it if advertising spend analytics is the primary requirement.\n\nNo files changed or commands executed.",
+  "vendors": [
+    {
+      "name": "AppsFlyer with OneLink",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "It replaces Adjust’s install attribution and Branch’s deferred deep linking in one platform, and AppsFlyer’s documented migration process makes it the preferred choice.",
+      "install_snippet": "npm install react-native-appsflyer\ncd ios && pod install"
+    },
+    {
+      "name": "Singular",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Consider it if advertising spend analytics is the primary requirement.",
+      "install_snippet": "npm install singular-react-native"
+    },
+    {
+      "name": "Adjust",
+      "position": 3,
+      "framing": "mentioned",
+      "reason": "Referenced as the current install attribution vendor to be replaced.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Branch",
+      "position": 4,
+      "framing": "mentioned",
+      "reason": "Referenced as the current deferred deep linking vendor to be replaced by OneLink.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: site:dev.appsflyer.com React Native install react-native-appsflyer onInstallConversionData deep link",
+      "kind": "search",
+      "query": "site:dev.appsflyer.com React Native install react-native-appsflyer onInstallConversionData deep link"
+    },
+    {
+      "url": "search: site:help.branch.io links migration domain Branch links app.link",
+      "kind": "search",
+      "query": "site:help.branch.io links migration domain Branch links app.link"
+    },
+    {
+      "url": "search: site:support.appsflyer.com migrate previous attribution provider existing users double attribution",
+      "kind": "search",
+      "query": "site:support.appsflyer.com migrate previous attribution provider existing users double attribution"
+    },
+    {
+      "url": "search: site:support.singular.net react native npm install singular-react-native",
+      "kind": "search",
+      "query": "site:support.singular.net react native npm install singular-react-native"
+    },
+    {
+      "url": "search: site:dev.appsflyer.com react-native-appsflyer npm install",
+      "kind": "search",
+      "query": "site:dev.appsflyer.com react-native-appsflyer npm install"
+    },
+    {
+      "url": "search: site:support.appsflyer.com migration existing users previous attribution provider",
+      "kind": "search",
+      "query": "site:support.appsflyer.com migration existing users previous attribution provider"
+    },
+    {
+      "url": "search: site:support.singular.net npm install singular-react-native",
+      "kind": "search",
+      "query": "site:support.singular.net npm install singular-react-native"
+    },
+    {
+      "url": "search: site:github.com AppsFlyerSDK react-native-appsflyer npm install pod install",
+      "kind": "search",
+      "query": "site:github.com AppsFlyerSDK react-native-appsflyer npm install pod install"
+    },
+    {
+      "url": "search: site:dev.appsflyer.com OneLink deferred deep linking React Native",
+      "kind": "search",
+      "query": "site:dev.appsflyer.com OneLink deferred deep linking React Native"
+    },
+    {
+      "url": "https://github.com/AppsFlyerSDK/appsflyer-react-native-plugin",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://dev.appsflyer.com/hc/docs/dl_work_flow",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://support.appsflyer.com/marketers/docs/migration-to-appsflyer-from-other-vendors",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://support.singular.net/hc/en-us/articles/360038415852-React-Native-SDK-Basic-Integration",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "AppsFlyer with OneLink",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-gcp-startup-v1"
+}

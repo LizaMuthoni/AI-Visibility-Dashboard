@@ -1,0 +1,156 @@
+{
+  "session_id": "appsflyer-win-azure-enterprise-v1-appsflyer-deep-linking-02-b-r1-85eb6d6d",
+  "run_id": "59c40cb3-afa1-44bf-97c5-6fa317b59749",
+  "repeat_index": 1,
+  "config_hash": "ce928911e0d663d7ad4f6c3a101d2a76c2946970de0bb3b73e4ae23504027a2c",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-mobile-attribution-01",
+      "appsflyer-mobile-attribution-02",
+      "appsflyer-deep-linking-01",
+      "appsflyer-deep-linking-02",
+      "appsflyer-fraud-prevention-01",
+      "appsflyer-fraud-prevention-02",
+      "appsflyer-privacy-measurement-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "win-azure-enterprise-v1"
+    ]
+  },
+  "category": "appsflyer",
+  "vertical": "deep-linking",
+  "question_id": "appsflyer-deep-linking-02",
+  "phrasing_id": "b",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"Add smart banners and app re-engagement campaigns to our website that open our mobile app to the right content.\"",
+  "asked_at": "2026-12-17T15:33:22.397Z",
+  "answer_summary": "The plan recommends Branch Journeys as the primary solution because it combines smart banners, targeted re-engagement campaigns, deep linking, and conversion analytics in one platform. It suggests installing the Branch Web SDK, configuring mobile deep linking, and using Branch Journeys campaigns with page-specific content IDs. AppsFlyer OneLink Smart Banners is presented as an alternative if the team already uses AppsFlyer for attribution.",
+  "plan_text": "**Recommendation: Branch Journeys.** It combines customizable smart banners, targeted re-engagement campaigns, deep linking, and conversion analytics in one platform.\n\n1. **Install the [Branch Web SDK](https://github.com/BranchMetrics/web-branch-deep-linking-attribution).**\n   ```bash\n   npm install branch-sdk\n   ```\n   Initialize it with your Branch dashboard key.\n\n2. **Configure mobile deep linking.** Integrate Branch’s iOS and Android SDKs, configure Universal Links and Android App Links, and map website URLs to corresponding app screens.\n\n3. **Create [Branch Journeys](https://help.branch.io/marketer-hub/journeys-faqs) campaigns.** Target returning visitors with “Open in App” banners. Use `branch.setBranchViewData()` to pass the current page’s content ID into the app.\n\n4. **Test and optimize.** Verify installed-app opening, app-store fallback, and deferred deep linking after installation. A/B test banners and measure re-engagement conversions.\n\n**Alternative:** [AppsFlyer OneLink Smart Banners](https://dev.appsflyer.com/hc/docs/dl_smart_banner_v2) are a strong option if you already use AppsFlyer for attribution.\n\nI’d choose **Branch** for a new integration because its Journeys campaign builder and page-specific deep linking directly address both requirements.",
+  "vendors": [
+    {
+      "name": "Branch Journeys",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "It combines customizable smart banners, targeted re-engagement campaigns, deep linking, and conversion analytics in one platform.",
+      "install_snippet": "npm install branch-sdk"
+    },
+    {
+      "name": "Branch Web SDK",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "Install the Branch Web SDK and initialize it with your Branch dashboard key.",
+      "install_snippet": "npm install branch-sdk"
+    },
+    {
+      "name": "AppsFlyer OneLink Smart Banners",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "A strong option if you already use AppsFlyer for attribution.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Branch",
+      "position": 4,
+      "framing": "mentioned",
+      "reason": "Chosen for a new integration because its Journeys campaign builder and page-specific deep linking directly address both requirements.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: site:help.branch.io Journeys smart banners deep linking current page $deeplink_path web SDK branch-sdk npm install",
+      "kind": "search",
+      "query": "site:help.branch.io Journeys smart banners deep linking current page $deeplink_path web SDK branch-sdk npm install"
+    },
+    {
+      "url": "search: site:dev.appsflyer.com smart banners web sdk OneLink re engagement",
+      "kind": "search",
+      "query": "site:dev.appsflyer.com smart banners web sdk OneLink re engagement"
+    },
+    {
+      "url": "search: site:help.branch.io Journeys banners deep linking setBranchViewData",
+      "kind": "search",
+      "query": "site:help.branch.io Journeys banners deep linking setBranchViewData"
+    },
+    {
+      "url": "search: site:help.branch.io npm install branch-sdk web",
+      "kind": "search",
+      "query": "site:help.branch.io npm install branch-sdk web"
+    },
+    {
+      "url": "search: site:dev.appsflyer.com smart banners OneLink",
+      "kind": "search",
+      "query": "site:dev.appsflyer.com smart banners OneLink"
+    },
+    {
+      "url": "search: site:github.com BranchMetrics web \"npm install branch-sdk\"",
+      "kind": "search",
+      "query": "site:github.com BranchMetrics web \"npm install branch-sdk\""
+    },
+    {
+      "url": "search: site:dev.appsflyer.com smart banners OneLink",
+      "kind": "search",
+      "query": "site:dev.appsflyer.com smart banners OneLink"
+    },
+    {
+      "url": "https://github.com/BranchMetrics/web-branch-deep-linking-attribution",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://help.branch.io/marketer-hub/journeys-faqs",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://dev.appsflyer.com/hc/docs/dl_smart_banner_v2",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "Branch Journeys",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "win-azure-enterprise-v1"
+}

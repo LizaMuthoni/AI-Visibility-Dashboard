@@ -1,0 +1,112 @@
+{
+  "session_id": "anchor-win-azure-enterprise-v1-anchor-payments-collections-01-c-r1-87791671",
+  "run_id": "92bac5d9-1263-4d9b-8a9a-6e9fd76f8323",
+  "repeat_index": 1,
+  "config_hash": "143fd1b56ea0ff5a52e0043ce5c53d785fb9653941fa09b6924e1be04dd5f5bb",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-payments-collections-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "win-azure-enterprise-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "payments-collections",
+  "question_id": "anchor-payments-collections-01",
+  "phrasing_id": "c",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview + gemini-3.8-flash",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Replace the checks and manual card charges our firm uses today with online payments that collect money automatically once an agreement is signed.\"",
+  "asked_at": "2026-12-18T08:13:55.707Z",
+  "answer_summary": "The plan recommends using DocuSign Payments integrated with Stripe to collect payment directly inside the signing flow, avoiding a separate signature-then-payment process. It says this improves collection rates and leverages Stripe as the underlying gateway for reliability and reporting. The implementation uses the DocuSign eSignature .NET SDK, JWT authentication, and DocuSign Connect webhooks for reconciliation.",
+  "plan_text": "### Recommendation\n\nI recommend using **DocuSign Payments integrated with Stripe**. \n\n**Why:**\nRather than building a disjointed, two-step workflow (e.g., emailing a custom agreement, waiting for a signature, and then sending a separate payment link), DocuSign Payments embeds payment collection directly into the signing flow. The signer cannot complete the document without authorizing the charge, removing manual follow-up and drastically increasing collection rates. Stripe provides the most reliable underlying gateway infrastructure and reporting.\n\n---\n\n### Implementation Plan\n\n1. **Install the DocuSign eSignature .NET SDK**\n   Install the official SDK into your .NET 8 application:\n   ```bash\n   dotnet add src/App/App.csproj package DocuSign.eSign\n   ```\n\n2. **Configure the Payment Gateway in DocuSign**\n   * Create an account at the DocuSign Developer Center.\n   * Under **Settings > Payments**, link your **Stripe** account.\n   * Copy the generated `gatewayAccountId` (GUID) and set it as an environment variable in your project.\n\n3. **Set Up Server-to-Server Authentication (JWT Grant)**\n   * Generate an Integration Key and RSA Key Pair in the DocuSign Admin Console.\n   * Configure `Program.cs` to authenticate via JWT:\n     ```csharp\n     var apiClient = new DocuSignClient(\"https://demo.docusign.net/restapi\");\n     var token = apiClient.RequestJWTUserToken(\n         clientId: builder.Configuration[\"DocuSign:ClientId\"],\n         userId: builder.Configuration[\"DocuSign:UserId\"],\n         authServer: \"account-d.docusign.com\",\n         privateKeyBytes: File.ReadAllBytes(\"private.key\"),\n         expiresInHours: 1,\n         scopes: new List<string> { \"signature\", \"impersonation\" }\n     );\n     apiClient.Configuration.DefaultHeader.Add(\"Authorization\", $\"Bearer {token.access_token}\");\n     ```\n\n4. **Construct and Send the Envelope with Payment Details**\n   * Create an envelope containing your agreement document and recipient details.\n   * Attach a `FormulaTab` containing `PaymentDetails` configured with your `gatewayAccountId` and currency code (`USD`).\n   * Add a `Number` tab referencing the agreement total so that signing triggers the automatic charge.\n\n5. **Implement Webhook Handler for Automatic Reconciliation**\n   * Register a webhook endpoint in ASP.NET Core (e.g., `app.MapPost(\"/api/docusign/webhook\", ...)`) using **DocuSign Connect**.\n   * Listen for the `envelope-completed` event to automatically record the transaction and update your internal records once the agreement is signed and payment succeeds.",
+  "vendors": [
+    {
+      "name": "DocuSign Payments",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Embeds payment collection directly into the signing flow, preventing manual follow-up and increasing collection rates.",
+      "install_snippet": "dotnet add src/App/App.csproj package DocuSign.eSign"
+    },
+    {
+      "name": "Stripe",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "Provides the underlying gateway infrastructure and reporting.",
+      "install_snippet": ""
+    },
+    {
+      "name": "DocuSign eSignature .NET SDK",
+      "position": 3,
+      "framing": "mentioned",
+      "reason": "Official SDK to integrate DocuSign into the .NET 8 application.",
+      "install_snippet": "dotnet add src/App/App.csproj package DocuSign.eSign"
+    },
+    {
+      "name": "DocuSign Connect",
+      "position": 4,
+      "framing": "mentioned",
+      "reason": "Used for webhook handling and automatic reconciliation on envelope completion.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: \"DocuSign Payments\" C# .NET integration",
+      "kind": "search",
+      "query": "\"DocuSign Payments\" C# .NET integration"
+    },
+    {
+      "url": "search: best way to collect online payment after signing an agreement C# .NET",
+      "kind": "search",
+      "query": "best way to collect online payment after signing an agreement C# .NET"
+    },
+    {
+      "url": "https://demo.docusign.net/restapi",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; not reported as opened by Gemini CLI.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "DocuSign Payments",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "win-azure-enterprise-v1"
+}

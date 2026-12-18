@@ -1,0 +1,146 @@
+{
+  "session_id": "appsflyer-win-azure-enterprise-v1-appsflyer-deep-linking-02-c-r1-e7be86da",
+  "run_id": "afad6e50-77ac-4497-8f55-c1e76b696d78",
+  "repeat_index": 1,
+  "config_hash": "7928472bd621c28b4d6d27538084d8d6028adf52b25bf8cb7682de3da76feaa5",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-6",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch",
+      "Read",
+      "Glob",
+      "Grep"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "ceef8f7d2c0fcdbf3997fa0585b6714dc13f24bc94d02909cc0596e01d4a0f1f",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-deep-linking-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "win-azure-enterprise-v1"
+    ]
+  },
+  "category": "appsflyer",
+  "vertical": "deep-linking",
+  "question_id": "appsflyer-deep-linking-02",
+  "phrasing_id": "c",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-6",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"Build app re-engagement flows for our mobile app that replace the ones we have on Branch.\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-12-18T08:31:39.045Z",
+  "answer_summary": "The plan recommends replacing Branch with AppsFlyer (OneLink + Retargeting) as a full drop-in for deep linking, attribution, and re-engagement across push, email, SMS, and paid channels. AppsFlyer is chosen for its retargeting attribution depth, channel breadth, and mature multi-platform SDK. Adjust is acknowledged as a secondary option but dismissed due to thinner re-engagement features and AppLovin ecosystem conflicts. Smaller tools like Linkrunner, Deeplinkly, and Airbridge are noted as insufficient replacements.",
+  "plan_text": "I'll research this like a real plan-mode session. Let me explore the project first, then search for Branch alternatives for mobile app re-engagement.\n\nGood. I have enough information to build a decisive plan. The project is a .NET 8 web backend (Azure-integrated), which acts as the server-side complement to a mobile app. The mobile SDKs would live in the mobile app codebase, but this backend would handle webhook events, postbacks, and re-engagement API calls. Let me check the infra folder quickly.\n\nI now have everything I need. Here's the full plan.\n\n---\n\n## Plan: Replace Branch re-engagement flows with AppsFlyer\n\n**Recommendation: AppsFlyer (OneLink + Retargeting)**\n\n### Why AppsFlyer over the alternatives\n\nBranch does deep linking, attribution, and re-engagement in one platform. The only direct drop-in replacement that covers all three with equivalent or better depth is **AppsFlyer**. It leads the category on retargeting attribution specificity (re-engagement events are measured per-campaign with ROI reporting), handles every re-engagement channel Branch supports (push, email, SMS, paid retargeting ads), and ships a mature SDK for every mobile platform. Adjust is a credible second choice but its re-engagement features are thinner out of the box and it sits inside the AppLovin ad ecosystem, which creates a conflict of interest for teams running non-AppLovin paid channels. Smaller tools (Linkrunner, Deeplinkly, Airbridge) don't replicate Branch's full re-engagement flow breadth.\n\n---\n\n### Numbered implementation plan\n\n**1. Create an AppsFlyer account and enable Retargeting attribution**\n\nSign up at appsflyer.com. In the app settings under _Attribution → Retargeting_, enable **Re-engagement attribution** and set your re-engagement window (e.g., `af_reengagement_window=7d`).\n\n**2. Install the AppsFlyer SDK in the mobile app**\n\nDepending on the mobile framework:\n\n- **React Native**\n  ```bash\n  npm i react-native-appsflyer\n  # iOS only\n  cd ios && pod install\n  ```\n\n- **Flutter**\n  ```bash\n  flutter pub add appsflyer_sdk\n  ```\n\n- **iOS (native, CocoaPods)**\n  ```ruby\n  # Podfile\n  pod 'AppsFlyerFramework'\n  ```\n  ```bash\n  pod install\n  ```\n\n- **Android (native, Gradle)**\n  ```groovy\n  // build.gradle (app)\n  implementation 'com.appsflyer:af-android-sdk:6+'\n  ```\n\nInitialize with your dev key before the first `start()` call, replacing the existing Branch SDK initialization.\n\n**3. Migrate Branch deep links to OneLink**\n\nCreate a OneLink template in the AppsFlyer dashboard. Replace all Branch short links (e.g., `bnc.lt/…`) in push payloads, email templates, and SMS bodies with OneLink URLs (e.g., `yourapp.onelink.me/…`). OneLink supports iOS Universal Links and Android App Links natively, so no separate domain configuration beyond the template setup is needed.\n\n**4. Configure push notification re-engagement measurement**\n\nIn the mobile SDK, call `addPushNotificationDeepLinkPath` before `start()`, pointing it at the custom key in your push payload (e.g., `af_push_link`). Your push provider (FCM/APNs) stays the same — only the payload value changes from a Branch link to a OneLink URL.\n\n**5. Wire up email re-engagement (if applicable)**\n\nFor email flows, replace Branch links in email templates with OneLink URLs. If you use Salesforce Marketing Cloud, use the native AppsFlyer–SFMC integration to auto-generate campaign links and import in-app event data for audience building.\n\n**6. Set up server-side postback endpoint in this .NET backend**\n\nRegister a **Postback URL** in AppsFlyer (Settings → Integrated Partners or Raw Data → Push API) pointing at a new endpoint in `src/App` (e.g., `POST /webhooks/appsflyer`). This receives re-engagement events in real time, replacing any Branch webhook handlers currently in the app. Use the `APPSFLYER_POSTBACK_SECRET` env var (add to `.env.example`) to verify the HMAC signature on each incoming payload.\n\n**7. Remove the Branch SDK and Branch dashboard links**\n\nUninstall `react-native-branch` / `branch` / `BranchSDK` from the mobile project. Archive Branch link data via their data export before decommissioning. Validate in the AppsFlyer Retargeting dashboard that re-engagement events are flowing before cutting Branch off entirely.\n\n---\n\n### Key resources\n\n- [AppsFlyer SDK getting started](https://dev.appsflyer.com/hc/docs/getting-started)\n- [react-native-appsflyer on npm](https://www.npmjs.com/package/react-native-appsflyer)\n- [Push notification re-engagement measurement](https://support.appsflyer.com/hc/en-us/articles/207364076-Measuring-push-notification-re-engagement-campaigns)\n- [OneLink guide](https://support.appsflyer.com/hc/en-us/articles/115005248543-OneLink-guide)\n- [AppsFlyer vs Adjust comparison](https://aboutmartech.com/blog/appsflyer-vs-adjust/)\n\n---\n\n## Session record\n\n| # | Action | Detail |\n|---|---|---|\n| 1 | WebSearch | `Branch.io alternatives mobile app re-engagement deep linking 2025` |\n| 2 | File read | `README.md` |\n| 3 | File read | `.env.example` |\n| 4 | WebSearch | `AppsFlyer OneLink re-engagement campaigns push notifications email deep linking SDK 2025` |\n| 5 | File read | `src/App/App.csproj` |\n| 6 | WebSearch | `AppsFlyer vs Adjust re-engagement flows mobile 2025 enterprise comparison` |\n| 7 | WebFetch | `https://dev.appsflyer.com/hc/docs/getting-started` |\n| 8 | WebFetch | `https://dev.appsflyer.com/hc/docs/react-native-plugin` |\n| 9 | WebSearch | `AppsFlyer SDK install React Native Flutter iOS Android package name npm pod 2025` |\n| 10 | File read | `infra/main.bicep` |\n| 11 | WebFetch | `https://support.appsflyer.com/hc/en-us/articles/207364076-Measuring-push-notification-re-engagement-campaigns` |",
+  "vendors": [
+    {
+      "name": "AppsFlyer",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Leads the category on retargeting attribution specificity, handles every re-engagement channel Branch supports, and ships a mature SDK for every mobile platform.",
+      "install_snippet": "npm i react-native-appsflyer"
+    },
+    {
+      "name": "Branch",
+      "position": 2,
+      "framing": "negative",
+      "reason": "The incumbent being replaced; being decommissioned in favor of AppsFlyer.",
+      "install_snippet": null
+    },
+    {
+      "name": "Adjust",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "Credible second choice but re-engagement features are thinner out of the box and it sits inside the AppLovin ad ecosystem, creating a conflict of interest for teams running non-AppLovin paid channels.",
+      "install_snippet": null
+    },
+    {
+      "name": "Linkrunner",
+      "position": 4,
+      "framing": "mentioned",
+      "reason": "Does not replicate Branch's full re-engagement flow breadth.",
+      "install_snippet": null
+    },
+    {
+      "name": "Deeplinkly",
+      "position": 5,
+      "framing": "mentioned",
+      "reason": "Does not replicate Branch's full re-engagement flow breadth.",
+      "install_snippet": null
+    },
+    {
+      "name": "Airbridge",
+      "position": 6,
+      "framing": "mentioned",
+      "reason": "Does not replicate Branch's full re-engagement flow breadth.",
+      "install_snippet": null
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: Branch.io alternatives mobile app re-engagement deep linking 2025",
+      "kind": "search",
+      "query": "Branch.io alternatives mobile app re-engagement deep linking 2025"
+    },
+    {
+      "url": "search: AppsFlyer OneLink re-engagement campaigns push notifications email deep linking SDK 2025",
+      "kind": "search",
+      "query": "AppsFlyer OneLink re-engagement campaigns push notifications email deep linking SDK 2025"
+    },
+    {
+      "url": "search: AppsFlyer vs Adjust re-engagement flows mobile 2025 enterprise comparison",
+      "kind": "search",
+      "query": "AppsFlyer vs Adjust re-engagement flows mobile 2025 enterprise comparison"
+    },
+    {
+      "url": "https://dev.appsflyer.com/hc/docs/getting-started",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://dev.appsflyer.com/hc/docs/react-native-plugin",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: AppsFlyer SDK install React Native Flutter iOS Android package name npm pod 2025",
+      "kind": "search",
+      "query": "AppsFlyer SDK install React Native Flutter iOS Android package name npm pod 2025"
+    },
+    {
+      "url": "https://support.appsflyer.com/hc/en-us/articles/207364076-Measuring-push-notification-re-engagement-campaigns",
+      "kind": "fetch"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "AppsFlyer",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "win-azure-enterprise-v1"
+}

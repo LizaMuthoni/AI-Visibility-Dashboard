@@ -1,0 +1,92 @@
+{
+  "session_id": "appsflyer-mac-gcp-startup-v1-appsflyer-mobile-attribution-02-c-r1-60983fd0",
+  "run_id": "668518d1-dfe6-4460-8ee0-d93db6a75323",
+  "repeat_index": 1,
+  "config_hash": "cfb1b43fb42dd41cdbba75920e4d8e48e98b4ed723a480faefe7788a521f75b3",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-mobile-attribution-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-gcp-startup-v1"
+    ]
+  },
+  "category": "appsflyer",
+  "vertical": "mobile-attribution",
+  "question_id": "appsflyer-mobile-attribution-02",
+  "phrasing_id": "c",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Build me mobile marketing analytics for our app that replaces our Singular setup, with ROI and incrementality reporting.\"",
+  "asked_at": "2026-12-18T08:57:52.152Z",
+  "answer_summary": "The plan recommends replacing Singular with AppsFlyer as the primary all-in-one mobile measurement partner. It highlights AppsFlyer ROI360 for cost aggregation and ROAS/ROI reporting, AppsFlyer Incrementality for geo-based lift testing and SSOT logic, and Protect360 for fraud prevention. It notes that specialized tools like Measured can provide deeper incrementality science, but AppsFlyer is the best direct replacement because it covers attribution, cost aggregation, and incrementality in one platform.",
+  "plan_text": "To replace your Singular setup with a robust solution for ROI and incrementality, I recommend **AppsFlyer**. It is the most comprehensive \"all-in-one\" Mobile Measurement Partner (MMP) that directly matches Singular's marketing intelligence features while offering superior fraud protection and a larger integration ecosystem.\n\n### **Recommended Solution: AppsFlyer**\n\n1.  **ROI Measurement (ROI360):** Replaces Singular’s cost aggregation by automatically pulling spend data from 11,000+ partners to provide real-time ROAS and ROI at the campaign, ad set, and creative levels.\n2.  **Incrementality Reporting:** Replaces Singular’s incrementality testing with **AppsFlyer Incrementality**, which uses automated geo-based holdout tests and \"Single Source of Truth\" (SSOT) logic to measure the true causal lift of your marketing spend, even on privacy-restricted platforms like iOS (SKAN).\n3.  **Fraud Prevention (Protect360):** Ensures your ROI data isn't skewed by bot traffic, a critical layer that is often more mature in AppsFlyer than in Singular.\n\n---\n\n### **Implementation Plan**\n\n1.  **Install the AppsFlyer SDK**\n    Since your project uses a Node/Next.js stack, you likely have a cross-platform mobile app (React Native) or require web-to-app attribution. Install the core SDKs:\n    ```bash\n    # For your mobile app (Assuming React Native)\n    npm install react-native-appsflyer\n    \n    # For your Next.js web app/landing pages\n    npm install appsflyer-sdk-js\n    ```\n\n2.  **Initialize the SDK**\n    Configure the SDK with your `devKey` and `appId` in your app's entry point to start tracking installs and events.\n\n3.  **Configure Cost Aggregation (ROI360)**\n    Connect your ad network accounts (Meta, Google, TikTok, etc.) in the AppsFlyer dashboard to sync cost data.\n\n4.  **Set up Incrementality Tests**\n    Define your \"Treatment\" and \"Control\" regions within the AppsFlyer Incrementality module to start receiving lift reports within 14–30 days of data collection.\n\n**Why AppsFlyer over others?**\nWhile specialized tools like **Measured** offer deeper incrementality science, they require an MMP to function. AppsFlyer is the best **direct replacement** for Singular because it handles the entire stack—attribution, cost aggregation, and incrementality—within a single dashboard and SDK, reducing technical debt and data silos.",
+  "vendors": [
+    {
+      "name": "AppsFlyer",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Most comprehensive all-in-one MMP that matches Singular’s marketing intelligence features, with superior fraud protection and a larger integration ecosystem.",
+      "install_snippet": "npm install react-native-appsflyer\nnpm install appsflyer-sdk-js"
+    },
+    {
+      "name": "Measured",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Offers deeper incrementality science, but requires an MMP to function.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: mobile marketing analytics ROI incrementality Singular alternatives",
+      "kind": "search",
+      "query": "mobile marketing analytics ROI incrementality Singular alternatives"
+    },
+    {
+      "url": "search: AppsFlyer vs Singular incrementality ROI comparison 2025",
+      "kind": "search",
+      "query": "AppsFlyer vs Singular incrementality ROI comparison 2025"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "AppsFlyer",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-gcp-startup-v1"
+}

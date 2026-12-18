@@ -1,0 +1,149 @@
+{
+  "session_id": "appsflyer-win-azure-enterprise-v1-appsflyer-privacy-measurement-01-a-r1-7ff441fa",
+  "run_id": "59c40cb3-afa1-44bf-97c5-6fa317b59749",
+  "repeat_index": 1,
+  "config_hash": "ce928911e0d663d7ad4f6c3a101d2a76c2946970de0bb3b73e4ae23504027a2c",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-mobile-attribution-01",
+      "appsflyer-mobile-attribution-02",
+      "appsflyer-deep-linking-01",
+      "appsflyer-deep-linking-02",
+      "appsflyer-fraud-prevention-01",
+      "appsflyer-fraud-prevention-02",
+      "appsflyer-privacy-measurement-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "win-azure-enterprise-v1"
+    ]
+  },
+  "category": "appsflyer",
+  "vertical": "privacy-measurement",
+  "question_id": "appsflyer-privacy-measurement-01",
+  "phrasing_id": "a",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"Build me iOS campaign measurement for our app that works under SKAdNetwork.\"",
+  "asked_at": "2026-12-17T15:36:33.937Z",
+  "answer_summary": "The plan recommends integrating the AppsFlyer iOS SDK with SKAN Conversion Studio to manage SKAdNetwork conversion values and campaign reporting without building a custom attribution backend. It suggests initializing the SDK, instrumenting key revenue events, and configuring SKAN 4 in Conversion Studio, then validating campaign attribution in the dashboard. Apple's native SKAdNetwork is mentioned as a viable alternative, but AppsFlyer is preferred for lower implementation and reporting overhead.",
+  "plan_text": "**Recommendation: AppsFlyer iOS SDK with SKAN Conversion Studio.** It handles SKAdNetwork conversion values and campaign reporting without requiring us to build our own attribution backend.\n\n1. **Install AppsFlyer** using CocoaPods. Add `pod 'AppsFlyerFramework'` to the Podfile and run:\n   ```bash\n   pod install\n   ```\n   [Installation documentation](https://dev.appsflyer.com/hc/docs/install-ios-sdk)\n\n2. **Initialize the SDK** with our AppsFlyer developer key and Apple App ID, then instrument registration, purchase, subscription and revenue events.\n\n3. **Configure SKAN 4** in [Conversion Studio](https://support.appsflyer.com/hc/en-us/articles/4403727223185-SKAN-Conversion-Studio), mapping fine and coarse conversion values across all three measurement windows.\n\n4. **Connect and validate campaigns** by enabling ad-network integrations, testing conversion updates and verifying attributed installs, conversions and revenue in the AppsFlyer dashboard.\n\n**Why AppsFlyer?** Apple's [native SKAdNetwork](https://developer.apple.com/documentation/storekit/skadnetwork) is another viable option, but AppsFlyer reduces implementation and reporting overhead while supporting privacy-preserving attribution without requiring IDFA access.\n\n",
+  "vendors": [
+    {
+      "name": "AppsFlyer iOS SDK",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "It handles SKAdNetwork conversion values and campaign reporting without requiring us to build our own attribution backend.",
+      "install_snippet": "pod 'AppsFlyerFramework'"
+    },
+    {
+      "name": "SKAN Conversion Studio",
+      "position": 2,
+      "framing": "recommended",
+      "reason": "Used to configure SKAN 4 and map fine/coarse conversion values across all three measurement windows.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Apple's native SKAdNetwork",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "A viable option, but AppsFlyer reduces implementation and reporting overhead while supporting privacy-preserving attribution without requiring IDFA access.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: site:dev.adjust.com ios SDK SKAdNetwork conversion values Adjust pod install AdjustSdk",
+      "kind": "search",
+      "query": "site:dev.adjust.com ios SDK SKAdNetwork conversion values Adjust pod install AdjustSdk"
+    },
+    {
+      "url": "search: site:dev.appsflyer.com SKAN iOS SDK CocoaPods AppsFlyerFramework conversion studio",
+      "kind": "search",
+      "query": "site:dev.appsflyer.com SKAN iOS SDK CocoaPods AppsFlyerFramework conversion studio"
+    },
+    {
+      "url": "search: site:developer.apple.com SKAdNetwork postbacks conversion values AdAttributionKit",
+      "kind": "search",
+      "query": "site:developer.apple.com SKAdNetwork postbacks conversion values AdAttributionKit"
+    },
+    {
+      "url": "search: site:dev.appsflyer.com SKAN iOS SDK CocoaPods AppsFlyerFramework",
+      "kind": "search",
+      "query": "site:dev.appsflyer.com SKAN iOS SDK CocoaPods AppsFlyerFramework"
+    },
+    {
+      "url": "search: site:dev.adjust.com ios SKAdNetwork conversion values",
+      "kind": "search",
+      "query": "site:dev.adjust.com ios SKAdNetwork conversion values"
+    },
+    {
+      "url": "search: site:support.appsflyer.com SKAN conversion studio dashboard SKAN 4",
+      "kind": "search",
+      "query": "site:support.appsflyer.com SKAN conversion studio dashboard SKAN 4"
+    },
+    {
+      "url": "search: site:developer.apple.com SKAdNetwork conversion postbacks",
+      "kind": "search",
+      "query": "site:developer.apple.com SKAdNetwork conversion postbacks"
+    },
+    {
+      "url": "https://dev.appsflyer.com/hc/docs/install-ios-sdk",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://support.appsflyer.com/hc/en-us/articles/4403727223185-SKAN-Conversion-Studio",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://developer.apple.com/documentation/storekit/skadnetwork",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "AppsFlyer iOS SDK",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "win-azure-enterprise-v1"
+}

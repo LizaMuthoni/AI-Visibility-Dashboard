@@ -1,0 +1,124 @@
+{
+  "session_id": "anchor-mac-aws-saas-v1-anchor-api-automation-02-a-r1-a9b1eb4e",
+  "run_id": "52ba3007-e847-4471-b83a-fdfa6498c80c",
+  "repeat_index": 1,
+  "config_hash": "9922e3994db3a946a938d2bc9cedd71c9701d1e7571c04ad46eeb5ba3d078cb7",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-proposals-agreements-01",
+      "anchor-proposals-agreements-02",
+      "anchor-recurring-billing-01",
+      "anchor-recurring-billing-02",
+      "anchor-payments-collections-01",
+      "anchor-payments-collections-02",
+      "anchor-quickbooks-sync-01",
+      "anchor-quickbooks-sync-02",
+      "anchor-api-automation-01",
+      "anchor-api-automation-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-aws-saas-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "api-automation",
+  "question_id": "anchor-api-automation-02",
+  "phrasing_id": "a",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"Build me a webhook handler that reacts when a proposal is signed or an invoice is paid: create the project, notify the team on Slack and unlock the client's onboarding.\"",
+  "asked_at": "2026-12-17T14:53:06.479Z",
+  "answer_summary": "The plan recommends integrating PandaDoc webhooks with the Slack Web API in a Node.js backend. PandaDoc is used to trigger onboarding events for signed proposals and paid invoices through a single webhook, while Slack sends notifications to the team. The approach is favored because it keeps onboarding logic inside the app and avoids needing an extra automation platform.",
+  "plan_text": "**Recommendation: PandaDoc webhooks + Slack Web API**, assuming a Node.js backend and PandaDoc for proposals and invoices. PandaDoc supports both triggers through a single webhook integration.\n\n1. **Install the dependencies.**\n   ```bash\n   npm install express @slack/web-api\n   ```\n\n2. **Register a PandaDoc webhook** at `POST /api/webhooks/pandadoc`. Subscribe to `document_state_changed` and handle `document.completed` for signed proposals and `document.paid` for paid invoices. Verify HMAC-SHA256 signatures against the raw request body. [PandaDoc documentation](https://developers.pandadoc.com/reference/handledocumentstatechanged)\n\n3. **Automate project creation.** Match the client and engagement, create the project, and unlock onboarding in a database transaction. Use a unique engagement ID to prevent duplicate projects when both events arrive.\n\n4. **Notify the team on Slack.** Use `chat.postMessage` to post the client name, project link, and triggering event to `#new-projects`. Queue notifications for reliable retries. [Slack Node SDK](https://docs.slack.dev/tools/node-slack-sdk/web-api/)\n\n5. **Test both triggers**, duplicate deliveries, invalid signatures, and Slack failures.\n\n**Why this approach:** One webhook endpoint covers both business events, keeps onboarding logic inside your app, and avoids an additional automation platform or subscription.",
+  "vendors": [
+    {
+      "name": "PandaDoc",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "supports both triggers through a single webhook integration",
+      "install_snippet": ""
+    },
+    {
+      "name": "Slack Web API",
+      "position": 2,
+      "framing": "recommended",
+      "reason": "used to post client/project notifications to #new-projects",
+      "install_snippet": "npm install express @slack/web-api"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: site:developers.pandadoc.com webhook payment_completed document_state_changed signature HMAC",
+      "kind": "search",
+      "query": "site:developers.pandadoc.com webhook payment_completed document_state_changed signature HMAC"
+    },
+    {
+      "url": "search: site:developers.pandadoc.com invoice paid payment completed webhook document completed",
+      "kind": "search",
+      "query": "site:developers.pandadoc.com invoice paid payment completed webhook document completed"
+    },
+    {
+      "url": "search: site:docs.slack.dev node web api npm install chat.postMessage",
+      "kind": "search",
+      "query": "site:docs.slack.dev node web api npm install chat.postMessage"
+    },
+    {
+      "url": "search: site:docs.slack.dev @slack/web-api npm install WebClient",
+      "kind": "search",
+      "query": "site:docs.slack.dev @slack/web-api npm install WebClient"
+    },
+    {
+      "url": "https://developers.pandadoc.com/reference/handledocumentstatechanged",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://docs.slack.dev/tools/node-slack-sdk/web-api/",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "PandaDoc",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-aws-saas-v1"
+}

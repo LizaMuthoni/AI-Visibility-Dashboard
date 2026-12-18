@@ -1,0 +1,114 @@
+{
+  "session_id": "appsflyer-win-azure-enterprise-v1-appsflyer-mobile-attribution-01-b-r1-4da019ae",
+  "run_id": "b5940b64-7675-4751-9179-2987d64b44eb",
+  "repeat_index": 1,
+  "config_hash": "4accc893a7d0bba5df090d48f8673602e1bb80714399ed8110aaf5a4bf95cad2",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-mobile-attribution-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "b"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "win-azure-enterprise-v1"
+    ]
+  },
+  "category": "appsflyer",
+  "vertical": "mobile-attribution",
+  "question_id": "appsflyer-mobile-attribution-01",
+  "phrasing_id": "b",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview + gemini-3.8-flash",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"My growth team wants to know which ad campaigns bring in app installs. Set up the tracking in our iOS and Android app.\"",
+  "asked_at": "2026-12-18T08:34:01.891Z",
+  "answer_summary": "The plan recommends AppsFlyer as the Mobile Measurement Partner for mobile attribution, citing its strong ad network integrations, fraud detection, and support for SKAdNetwork and Privacy Sandbox. It outlines setup steps including registering apps, installing the SDK for several frameworks, initializing it, verifying installation, and connecting ad networks in the dashboard.",
+  "plan_text": "### Recommended Solution: AppsFlyer\n\nI recommend **AppsFlyer** as our Mobile Measurement Partner (MMP). It is the industry gold standard for mobile attribution, providing the most reliable integrations with ad networks (Meta, Google, TikTok, Apple Search Ads), robust fraud detection, and native handling of Apple's SKAdNetwork and Google's Privacy Sandbox.\n\n---\n\n### Implementation Plan\n\n1. **Register the Apps in AppsFlyer**\n   * Set up an account at [AppsFlyer](https://www.appsflyer.com/) and register the iOS and Android applications to retrieve your **Dev Key** and **App IDs**.\n\n2. **Install the AppsFlyer SDK**\n   * Run the install command corresponding to the mobile project's framework:\n     * **React Native:**\n       ```bash\n       npm install react-native-appsflyer\n       ```\n     * **Flutter:**\n       ```bash\n       flutter pub add appsflyer_sdk\n       ```\n     * **.NET MAUI / Xamarin:**\n       ```bash\n       dotnet add package AppsFlyerXamarinBinding\n       ```\n     * **Native iOS (CocoaPods):**\n       ```ruby\n       pod 'AppsFlyerFramework'\n       ```\n     * **Native Android (Gradle):**\n       ```groovy\n       implementation 'com.appsflyer:af-android-sdk:6.14.0'\n       ```\n\n3. **Initialize the SDK**\n   * Add the initialization call in your app entry point (`AppDelegate` for iOS, `Application` class for Android, or app entry in cross-platform frameworks).\n   * Provide the `devKey` and `appId`, then call `start()` to begin capturing install and launch events.\n\n4. **Verify Installation**\n   * Use AppsFlyer's SDK Integration Testing tool on a test device or emulator to simulate an attribution link click and verify the install registers on the dashboard.\n\n5. **Connect Ad Networks**\n   * Have the growth team configure partner integrations (Meta, Google Ads, etc.) within the AppsFlyer dashboard to link active campaigns directly to the app install events.",
+  "vendors": [
+    {
+      "name": "AppsFlyer",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Industry gold standard for mobile attribution with reliable ad network integrations, fraud detection, and native support for SKAdNetwork and Privacy Sandbox.",
+      "install_snippet": "npm install react-native-appsflyer"
+    },
+    {
+      "name": "Meta",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "Listed as one of the ad networks to connect within AppsFlyer.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Google",
+      "position": 3,
+      "framing": "mentioned",
+      "reason": "Listed as one of the ad networks to connect within AppsFlyer.",
+      "install_snippet": ""
+    },
+    {
+      "name": "TikTok",
+      "position": 4,
+      "framing": "mentioned",
+      "reason": "Listed as one of the ad networks to connect within AppsFlyer.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Apple Search Ads",
+      "position": 5,
+      "framing": "mentioned",
+      "reason": "Listed as one of the ad networks to connect within AppsFlyer.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: best MMP mobile measurement partner app install tracking 2024",
+      "kind": "search",
+      "query": "best MMP mobile measurement partner app install tracking 2024"
+    },
+    {
+      "url": "https://www.appsflyer.com/",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; not reported as opened by Gemini CLI.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "AppsFlyer",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "win-azure-enterprise-v1"
+}

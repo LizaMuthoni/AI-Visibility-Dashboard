@@ -1,0 +1,104 @@
+{
+  "session_id": "appsflyer-mac-aws-saas-v1-appsflyer-deep-linking-02-a-r1-45b757f0",
+  "run_id": "b2d215a1-354b-4b7f-82d3-7251f171b2fe",
+  "repeat_index": 1,
+  "config_hash": "b6fe28bd043b54a5c244933bd72445026cc6270c4fa24166495f5cd9878f2a33",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-mobile-attribution-01",
+      "appsflyer-mobile-attribution-02",
+      "appsflyer-deep-linking-01",
+      "appsflyer-deep-linking-02",
+      "appsflyer-fraud-prevention-01",
+      "appsflyer-fraud-prevention-02",
+      "appsflyer-privacy-measurement-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-aws-saas-v1"
+    ]
+  },
+  "category": "appsflyer",
+  "vertical": "deep-linking",
+  "question_id": "appsflyer-deep-linking-02",
+  "phrasing_id": "a",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Build me re-engagement links that bring lapsed users back into the right screen of my mobile app.\"",
+  "asked_at": "2026-12-17T16:03:18.465Z",
+  "answer_summary": "The plan recommends Branch.io as the primary solution for building re-engagement links, especially because it supports deferred deep linking and remains strong after Firebase Dynamic Links deprecation. It outlines using the Branch SDK, Branch REST API, and Branch Dashboard to generate links, handle incoming deep links, and track attribution/retention. No real alternative vendor is proposed, only the Branch implementation details and its hosted association-file support are mentioned.",
+  "plan_text": "I recommend **Branch.io** as the primary solution for building re-engagement links. \n\nWith the deprecation of Firebase Dynamic Links, **Branch** has become the industry gold standard for mobile deep linking. It is particularly effective for re-engagement because it supports **\"deferred deep linking\"**—meaning that even if a lapsed user has uninstalled your app, the link will take them to the App Store and *still* preserve their intended destination (the \"right screen\") after they reinstall and open the app.\n\n### Implementation Plan\n\n1.  **Install the Branch SDK**\n    Install the core library to your Next.js project to handle web-to-app conversions and link generation.\n    ```bash\n    npm install branch-sdk\n    ```\n\n2.  **Configure Mobile App Association**\n    In your Next.js `public/` directory, host the mandatory association files to enable Universal Links (iOS) and App Links (Android). Branch simplifies this by hosting them on their own domain, but you should also configure your custom domain in the Branch Dashboard.\n    *   `public/.well-known/apple-app-site-association`\n    *   `public/.well-known/assetlinks.json`\n\n3.  **Generate Re-engagement Links**\n    Create a utility in your Next.js app to programmatically generate links for your re-engagement campaigns (email, SMS, or push).\n    ```typescript\n    // Example using Branch REST API for server-side link generation\n    const generateDeepLink = async (screenPath: string) => {\n      const response = await fetch('https://api2.branch.io/v1/url', {\n        method: 'POST',\n        headers: { 'Content-Type': 'application/json' },\n        body: JSON.stringify({\n          branch_key: process.env.BRANCH_KEY_LIVE,\n          data: {\n            \"$deeplink_path\": screenPath, // e.g., \"settings/profile\"\n            \"$og_title\": \"Welcome Back!\",\n            \"campaign\": \"lapsed_user_reengagement\"\n          }\n        }),\n      });\n      return await response.json();\n    };\n    ```\n\n4.  **Handle Incoming Links in the Mobile App**\n    In your mobile codebase (React Native, Swift, or Kotlin), use the Branch SDK to listen for incoming deep links and navigate the user to the route specified in the `$deeplink_path` parameter.\n\n5.  **Analytics & Attribution**\n    Use the Branch Dashboard to track which re-engagement links are successfully bringing users back and which specific screens have the highest retention rates.",
+  "vendors": [
+    {
+      "name": "Branch.io",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Industry gold standard for mobile deep linking and supports deferred deep linking for re-engagement after app reinstall.",
+      "install_snippet": "npm install branch-sdk"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: best re-engagement deep linking service for mobile apps 2024 alternatives to firebase dynamic links",
+      "kind": "search",
+      "query": "best re-engagement deep linking service for mobile apps 2024 alternatives to firebase dynamic links"
+    },
+    {
+      "url": "search: Branch.io Node.js SDK for generating deep links in Next.js",
+      "kind": "search",
+      "query": "Branch.io Node.js SDK for generating deep links in Next.js"
+    },
+    {
+      "url": "search: Branch.io vs alternatives for deep linking and re-engagement 2024 for Next.js app",
+      "kind": "search",
+      "query": "Branch.io vs alternatives for deep linking and re-engagement 2024 for Next.js app"
+    },
+    {
+      "url": "https://api2.branch.io/v1/url",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; not reported as opened by Gemini CLI.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "Branch.io",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-aws-saas-v1"
+}

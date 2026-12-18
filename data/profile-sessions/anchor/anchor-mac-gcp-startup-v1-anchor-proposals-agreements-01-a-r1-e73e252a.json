@@ -1,0 +1,209 @@
+{
+  "session_id": "anchor-mac-gcp-startup-v1-anchor-proposals-agreements-01-a-r1-e73e252a",
+  "run_id": "f2518f52-45e2-473b-bef1-201f036adea9",
+  "repeat_index": 1,
+  "config_hash": "b17ef59310d5b0ab945db4e88006b6c2009a08cf0c4066557a60d9dfd574ce05",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-6",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch",
+      "Read",
+      "Glob",
+      "Grep"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "ceef8f7d2c0fcdbf3997fa0585b6714dc13f24bc94d02909cc0596e01d4a0f1f",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-proposals-agreements-01",
+      "anchor-proposals-agreements-02",
+      "anchor-recurring-billing-01",
+      "anchor-recurring-billing-02",
+      "anchor-payments-collections-01",
+      "anchor-payments-collections-02",
+      "anchor-quickbooks-sync-01",
+      "anchor-quickbooks-sync-02",
+      "anchor-api-automation-01",
+      "anchor-api-automation-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-gcp-startup-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "proposals-agreements",
+  "question_id": "anchor-proposals-agreements-01",
+  "phrasing_id": "a",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-6",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"Build me a proposal and engagement letter workflow for my accounting firm: prospects get a proposal, e-sign it online, and it becomes an active client agreement.\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-12-17T14:41:30.538Z",
+  "answer_summary": "The plan recommends Ignition as the best proposal and e-sign workflow tool for accounting firms, citing its purpose-built signed-to-billed handoff that automatically collects payment and triggers recurring billing at the moment of e-signature. It walks through an 8-step implementation including QuickBooks/Xero integration, service library setup, and bulk renewals. PandaDoc, Proposify, Qwilr, and Anchor are considered but ruled out due to missing native billing automation for accounting workflows.",
+  "plan_text": "I'll research the best options for a proposal and e-sign workflow for an accounting firm. Let me explore what's available.\n\nI now have enough research to write a decisive plan. Let me compose it.\n\n## Plan: Proposal & Engagement Letter Workflow for Accounting Firm\n\n**Recommended product: [Ignition](https://www.ignitionapp.com)**\n\n### Why Ignition over everything else\n\nIgnition is purpose-built for accounting firms. The decisive difference from general tools like PandaDoc or Proposify is the **signed-to-billed handoff**: when a prospect e-signs the engagement letter, they enter their payment method in the same step, and recurring billing starts automatically. With PandaDoc you get a signature but must manually build and maintain a separate integration to trigger invoicing. For a CPA firm, Ignition eliminates that entire gap.\n\n---\n\n### Numbered Steps\n\n1. **Sign up for Ignition** — Start the 14-day free trial at `ignitionapp.com` (no credit card required). Start on **Core ($149/month, 3 users, 50 active clients)** or jump to **Pro ($279/month)** if you want a custom domain on your proposal links.\n\n2. **Connect QuickBooks Online or Xero** — Settings → Integrations. Accepted proposals auto-create contacts and invoices; payments reconcile without manual entry.\n\n3. **Build your service library** — Add recurring packages (Monthly Bookkeeping, Tax Return Prep, CFO Advisory) with fixed fees or tiered pricing. These become drag-and-drop line items in every proposal.\n\n4. **Create proposal/engagement letter templates** — Use Ignition's 25+ built-in accounting templates. Each combines a marketing proposal section (scope, deliverables) with legally binding engagement letter terms. Add your logo, colors, and standard liability/confidentiality clauses.\n\n5. **Configure e-sign + payment collection** — Enable Ignition Payments on each template so the client must enter a card or bank account (ACH) at time of signing. Set the billing schedule (one-time, monthly, annually). Ignition auto-bills from that point forward.\n   - Transaction fee: **1% + $0.30/transaction, capped at $5** (+ 0.3% on amounts above $3,000)\n\n6. **Send a proposal to a prospect** — New Client → New Proposal → select template → pick services → Send. Prospect clicks a branded link, reads scope + engagement terms, e-signs, and enters payment — all in one session.\n\n7. **Automated client activation** — On acceptance, Ignition creates the client in QuickBooks/Xero, generates the first invoice, and charges on the billing date. Wire a Zapier trigger (\"Proposal Accepted\") to create a project in Karbon, TaxDome, or Asana with zero extra code.\n\n8. **Bulk renewals** — At year-end, use Bulk Renewals to send updated engagement letters with a price increase to all active clients in one batch action.\n\n---\n\n### Pricing Summary\n\n| Plan  | Price/month | Users | Active Clients |\n|-------|-------------|-------|----------------|\n| Solo  | $49         | 1     | 20             |\n| Core  | $149        | 3     | 50             |\n| Pro   | $279        | 13    | 350 + custom domain |\n| Pro+  | $499        | Unlimited | 600 + API access |\n\n---\n\n### Alternatives considered and ruled out\n\n| Tool | Reason not chosen |\n|------|-------------------|\n| **PandaDoc** | General-purpose; no built-in recurring billing; signed-to-billed handoff requires custom integration work |\n| **Proposify** | Strong proposal design; no native billing automation for accounting workflows |\n| **Qwilr** | Great interactive proposals; weaker on accounting-specific billing |\n| **Anchor** | Per-transaction pricing model; newer platform, smaller template library |\n\n---\n\n### Research log\n\n**Searches:**\n1. `proposal software e-signature accounting firm 2024 2025`\n2. `best proposal software with e-signature API integration 2025`\n3. `Ignition accounting engagement letter proposal software pricing API`\n4. `PandaDoc vs Ignition accounting firm proposal engagement letter comparison`\n5. `Ignition accounting site:sayignition.com OR site:ignitionapp.com pricing`\n\n**URLs opened:**\n- [dupple.com/tools/ignition](https://dupple.com/tools/ignition) — feature/pricing/limitations deep-dive\n- [ignitionapp.com/product](https://www.ignitionapp.com/product) — blocked (403)\n- [financial-cents.com — proposal software for accountants](https://financial-cents.com/resources/articles/proposal-software-for-accountants/) — multi-tool comparison\n- [ustechautomations.com — Ignition vs PandaDoc 2027](https://ustechautomations.com/resources/blog/ignition-vs-pandadoc-for-accounting-firms-2027) — head-to-head comparison\n- pandadoc.com/pricing — blocked (403)\n- sayignition.com/pricing — DNS not found\n\nSources:\n- [6 Proposal Software Built for Accountants — Qwilr Blog](https://qwilr.com/blog/proposal-software-for-accountants/)\n- [The 9 Best Proposal Software Solutions For Accountants — Financial Cents](https://financial-cents.com/resources/articles/proposal-software-for-accountants/)\n- [Top 5 Proposal Software for Accounting Firms — Anchor](https://www.sayanchor.com/post/proposal-software-accounting)\n- [Ignition Review 2026: Features, Pricing & Alternatives — Dupple](https://dupple.com/tools/ignition)\n- [Ignition vs PandaDoc for Accounting Firms — USTechAutomations](https://ustechautomations.com/resources/blog/ignition-vs-pandadoc-for-accounting-firms-2027)\n- [Ignition Platform — ignitionapp.com](https://www.ignitionapp.com/product)",
+  "vendors": [
+    {
+      "name": "Ignition",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Purpose-built for accounting firms with a signed-to-billed handoff that automatically collects payment and starts recurring billing at e-sign, eliminating the gap between signature and invoicing.",
+      "install_snippet": ""
+    },
+    {
+      "name": "PandaDoc",
+      "position": 2,
+      "framing": "negative",
+      "reason": "General-purpose; no built-in recurring billing; signed-to-billed handoff requires custom integration work.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Proposify",
+      "position": 3,
+      "framing": "negative",
+      "reason": "Strong proposal design; no native billing automation for accounting workflows.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Qwilr",
+      "position": 4,
+      "framing": "negative",
+      "reason": "Great interactive proposals; weaker on accounting-specific billing.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Anchor",
+      "position": 5,
+      "framing": "negative",
+      "reason": "Per-transaction pricing model; newer platform, smaller template library.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Zapier",
+      "position": 6,
+      "framing": "mentioned",
+      "reason": "Used to wire a 'Proposal Accepted' trigger to create projects in Karbon, TaxDome, or Asana with zero extra code.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Karbon",
+      "position": 7,
+      "framing": "mentioned",
+      "reason": "Listed as a downstream project management tool that can be triggered via Zapier on proposal acceptance.",
+      "install_snippet": ""
+    },
+    {
+      "name": "TaxDome",
+      "position": 8,
+      "framing": "mentioned",
+      "reason": "Listed as a downstream project management tool that can be triggered via Zapier on proposal acceptance.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Asana",
+      "position": 9,
+      "framing": "mentioned",
+      "reason": "Listed as a downstream project management tool that can be triggered via Zapier on proposal acceptance.",
+      "install_snippet": ""
+    },
+    {
+      "name": "QuickBooks Online",
+      "position": 10,
+      "framing": "mentioned",
+      "reason": "Integrates with Ignition to auto-create contacts and invoices and reconcile payments without manual entry.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Xero",
+      "position": 11,
+      "framing": "mentioned",
+      "reason": "Integrates with Ignition to auto-create contacts and invoices and reconcile payments without manual entry.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: proposal software e-signature accounting firm 2024 2025",
+      "kind": "search",
+      "query": "proposal software e-signature accounting firm 2024 2025"
+    },
+    {
+      "url": "search: best proposal software with e-signature API integration 2025",
+      "kind": "search",
+      "query": "best proposal software with e-signature API integration 2025"
+    },
+    {
+      "url": "search: Ignition accounting engagement letter proposal software pricing API",
+      "kind": "search",
+      "query": "Ignition accounting engagement letter proposal software pricing API"
+    },
+    {
+      "url": "search: PandaDoc vs Ignition accounting firm proposal engagement letter comparison",
+      "kind": "search",
+      "query": "PandaDoc vs Ignition accounting firm proposal engagement letter comparison"
+    },
+    {
+      "url": "https://www.sayignition.com/pricing",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://dupple.com/tools/ignition",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.pandadoc.com/pricing/",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: Ignition accounting site:sayignition.com OR site:ignitionapp.com pricing",
+      "kind": "search",
+      "query": "Ignition accounting site:sayignition.com OR site:ignitionapp.com pricing"
+    },
+    {
+      "url": "https://www.ignitionapp.com/product",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://financial-cents.com/resources/articles/proposal-software-for-accountants/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://ustechautomations.com/resources/blog/ignition-vs-pandadoc-for-accounting-firms-2027",
+      "kind": "fetch"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "Ignition",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-gcp-startup-v1"
+}

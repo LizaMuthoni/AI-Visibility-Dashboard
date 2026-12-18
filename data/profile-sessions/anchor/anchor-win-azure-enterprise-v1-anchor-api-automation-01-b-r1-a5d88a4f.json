@@ -1,0 +1,150 @@
+{
+  "session_id": "anchor-win-azure-enterprise-v1-anchor-api-automation-01-b-r1-a5d88a4f",
+  "run_id": "8c0e5cce-bbfa-40de-aed5-9acc0c2aa6a9",
+  "repeat_index": 1,
+  "config_hash": "463ae53ea1d5e22fec273404f5247448dea0703cbaf6c16c1a876df821172e24",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-proposals-agreements-01",
+      "anchor-proposals-agreements-02",
+      "anchor-recurring-billing-01",
+      "anchor-recurring-billing-02",
+      "anchor-payments-collections-01",
+      "anchor-payments-collections-02",
+      "anchor-quickbooks-sync-01",
+      "anchor-quickbooks-sync-02",
+      "anchor-api-automation-01",
+      "anchor-api-automation-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "win-azure-enterprise-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "api-automation",
+  "question_id": "anchor-api-automation-01",
+  "phrasing_id": "b",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"When a prospect fills in our website form, create the client record and send a proposal automatically. Build it against an API.\"",
+  "asked_at": "2026-12-17T15:14:26.670Z",
+  "answer_summary": "The plan recommends PandaDoc API as the single integration for client record creation, proposal generation, automated delivery, and electronic signatures. It suggests using the official PandaDoc Node.js SDK, wiring a form to a backend endpoint, then using PandaDoc APIs and webhooks to manage the full proposal lifecycle. The plan notes that PandaDoc avoids needing separate CRM, PDF generation, and email delivery integrations.",
+  "plan_text": "**I recommend PandaDoc API.** It handles client records, proposal generation, automated delivery and electronic signatures through a single integration.\n\n### Implementation plan\n\n1. **Install the official PandaDoc SDK** (assuming a Node.js backend).\n   ```bash\n   npm install pandadoc-node-client\n   ```\n   Store the API key in `PANDADOC_API_KEY`. [Official SDK](https://github.com/PandaDoc/pandadoc-api-node-client)\n\n2. **Connect the website form.** Create a backend endpoint that validates submissions and prevents duplicate processing.\n\n3. **Create the client record.** Use the [Contacts API](https://developers.pandadoc.com/reference/create-contact) to register the prospect's name, email and company.\n\n4. **Generate and send the proposal.** Populate a reusable proposal template with prospect details and predefined pricing. Automatically send it once the document reaches `document.draft`. [Document API](https://developers.pandadoc.com/docs/create-and-send-document-fundamentals)\n\n5. **Track the outcome.** Configure webhooks to update the application's records when proposals are viewed, signed or declined.\n\n**Why PandaDoc?** It covers the entire workflow without requiring separate CRM, PDF generation and email delivery integrations. Start with its API sandbox and confirm production API pricing before launch.",
+  "vendors": [
+    {
+      "name": "PandaDoc API",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "It handles client records, proposal generation, automated delivery and electronic signatures through a single integration.",
+      "install_snippet": "npm install pandadoc-node-client"
+    },
+    {
+      "name": "PandaDoc",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "The plan says it covers the entire workflow without requiring separate CRM, PDF generation and email delivery integrations.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: site:developers.pandadoc.com create contact create document template send document draft pandadoc",
+      "kind": "search",
+      "query": "site:developers.pandadoc.com create contact create document template send document draft pandadoc"
+    },
+    {
+      "url": "search: site:developers.pandadoc.com node npm install pandadoc sdk",
+      "kind": "search",
+      "query": "site:developers.pandadoc.com node npm install pandadoc sdk"
+    },
+    {
+      "url": "search: site:developers.pandadoc.com create contact send document template",
+      "kind": "search",
+      "query": "site:developers.pandadoc.com create contact send document template"
+    },
+    {
+      "url": "search: site:github.com pandadoc node sdk npm install pandadoc",
+      "kind": "search",
+      "query": "site:github.com pandadoc node sdk npm install pandadoc"
+    },
+    {
+      "url": "search: site:developers.proposify.com proposals send create client",
+      "kind": "search",
+      "query": "site:developers.proposify.com proposals send create client"
+    },
+    {
+      "url": "search: site:github.com/PandaDoc/pandadoc-api-node-client npm install",
+      "kind": "search",
+      "query": "site:github.com/PandaDoc/pandadoc-api-node-client npm install"
+    },
+    {
+      "url": "search: site:developers.pandadoc.com document.draft send template",
+      "kind": "search",
+      "query": "site:developers.pandadoc.com document.draft send template"
+    },
+    {
+      "url": "search: site:developers.pandadoc.com create contact",
+      "kind": "search",
+      "query": "site:developers.pandadoc.com create contact"
+    },
+    {
+      "url": "https://github.com/PandaDoc/pandadoc-api-node-client",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://developers.pandadoc.com/reference/create-contact",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://developers.pandadoc.com/docs/create-and-send-document-fundamentals",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "PandaDoc API",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "win-azure-enterprise-v1"
+}

@@ -1,0 +1,167 @@
+{
+  "session_id": "anchor-win-azure-enterprise-v1-anchor-api-automation-01-a-r1-078af647",
+  "run_id": "beedbda3-3627-41b6-843a-7f0da5790e51",
+  "repeat_index": 1,
+  "config_hash": "c30a609d87092673b32871220a9a0233b3e86beff9422e82f6c5f25ea6b79cdd",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-6",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch",
+      "Read",
+      "Glob",
+      "Grep"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "ceef8f7d2c0fcdbf3997fa0585b6714dc13f24bc94d02909cc0596e01d4a0f1f",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-proposals-agreements-01",
+      "anchor-proposals-agreements-02",
+      "anchor-recurring-billing-01",
+      "anchor-recurring-billing-02",
+      "anchor-payments-collections-01",
+      "anchor-payments-collections-02",
+      "anchor-quickbooks-sync-01",
+      "anchor-quickbooks-sync-02",
+      "anchor-api-automation-01",
+      "anchor-api-automation-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "win-azure-enterprise-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "api-automation",
+  "question_id": "anchor-api-automation-01",
+  "phrasing_id": "a",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-6",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"Build me an integration so a new lead in our CRM automatically becomes a client with a proposal sent for signature.\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-12-17T16:20:18.259Z",
+  "answer_summary": "The plan recommends integrating HubSpot CRM with PandaDoc to automate the flow from new lead to signed proposal. HubSpot handles lead/deal creation and workflow triggers, while PandaDoc provides both proposal building and e-signature in one product via a native, marketplace-vetted integration. The key design decision is to trigger proposal generation when a deal reaches a specific stage rather than on raw contact creation, with a custom webhook fallback for lower-tier HubSpot plans.",
+  "plan_text": "I'll research this integration request, exploring CRM options, e-signature solutions, and automation tools to build a solid plan.\n\nI have enough to build a decisive, accurate plan. Let me now synthesize everything into the structured output.\n\n---\n\n## Plan: CRM Lead → Client + Proposal for Signature\n\n### Research Log\n\n**Search queries:**\n1. `CRM to e-signature proposal automation integration 2024`\n2. `best proposal e-signature software API integration 2024`\n3. `PandaDoc API create document from template send for signature developer docs`\n4. `HubSpot CRM new lead webhook trigger automation workflow 2024`\n5. `PandaDoc HubSpot native integration setup 2024 leads contacts`\n6. `PandaDoc webhook event document completed signed callback URL`\n\n**URLs opened:**\n1. `https://developers.pandadoc.com/docs/create-send-document`\n2. `https://support.pandadoc.com/en/articles/9714877-hubspot-crm-new-experience`\n3. `https://pureproposals.com/pandadoc-hubspot-integration-guide/`\n\n---\n\n### Recommendation: **HubSpot CRM + PandaDoc**\n\n**Why this stack:** HubSpot has a native, marketplace-vetted PandaDoc integration maintained by PandaDoc itself — no middleware, no Zapier tax. PandaDoc combines proposal builder + e-signature in one product, so you don't need a separate DocuSign account. The API is clean (REST, two steps: create + send), webhooks fire on `document_state_changed`, and the two-way sync writes the signed status back to the HubSpot deal automatically.\n\n**Key design decision:** Trigger on a **deal reaching a stage** (e.g. \"Proposal Ready\"), not raw contact creation. A meaningful proposal requires deal-level data (price, scope, close date). The workflow is: new lead → auto-create deal via HubSpot → move deal to \"Proposal Ready\" → PandaDoc fires.\n\n---\n\n### Numbered Implementation Plan\n\n**1. Install & connect PandaDoc in HubSpot**\n\n```bash\n# No CLI install — done in-browser:\n# HubSpot App Marketplace → search \"PandaDoc\" → Install\n# Then: PandaDoc Settings → Integrations → HubSpot → Connect\n```\n\nRequires PandaDoc Business plan ($49/user/mo) and HubSpot Sales Hub Starter or above.\n\n**2. Build the proposal template in PandaDoc**\n\nIn PandaDoc, create a branded proposal template. Add HubSpot merge tokens:\n- `{{contact.firstname}}`, `{{contact.lastname}}`, `{{contact.email}}`\n- `{{deal.dealname}}`, `{{deal.amount}}`\n\nMap all variable fields so the document self-populates from CRM data.\n\n**3. Install PandaDoc npm SDK (for the custom trigger endpoint)**\n\n```bash\nnpm install pandadoc-node-client\n```\n\nOr for Python:\n\n```bash\npip install pandadoc-python-client\n```\n\n**4. Create the HubSpot workflow: Lead → Deal → Proposal**\n\nIn HubSpot: Automation → Workflows → Create workflow (Contact-based):\n\n- **Trigger:** Contact is created (or Lifecycle Stage = Lead)\n- **Action 1:** Create associated Deal (stage: \"New\")\n- **Action 2:** Set Deal Stage = \"Proposal Ready\" (or use a delay + condition)\n- **Action 3 (Deal workflow):** \"Create PandaDoc document from template\" — select your template from step 2\n\nThis requires **HubSpot Sales Hub Professional** for the PandaDoc workflow action. If on Starter, use the API route in step 5 instead.\n\n**5. (Starter-plan fallback) Custom webhook handler → PandaDoc API**\n\nIf HubSpot's native workflow action is unavailable, deploy a small webhook listener:\n\n```js\n// Node.js example (Express)\nconst PandaDoc = require('pandadoc-node-client');\n\napp.post('/hubspot/lead-created', async (req, res) => {\n  const { contact } = req.body;\n\n  const client = new PandaDoc.DocumentsApi();\n\n  // Step A: Create document from template\n  const doc = await client.createDocument({\n    name: `Proposal - ${contact.firstname} ${contact.lastname}`,\n    template_uuid: process.env.PANDADOC_TEMPLATE_ID,\n    recipients: [{\n      email: contact.email,\n      first_name: contact.firstname,\n      last_name: contact.lastname,\n      role: 'Client',\n    }],\n    tokens: [\n      { name: 'deal.amount', value: contact.deal_amount || 'TBD' },\n    ],\n  });\n\n  // Step B: Poll until draft (async op), then send\n  // Use PandaDoc webhook (document_state_changed → document.draft) or poll GET /documents/{id}\n  await waitForDraft(doc.id);     // helper: polls every 2s, max 30s\n  await client.sendDocument(doc.id, { message: 'Please review and sign your proposal.' });\n\n  res.sendStatus(200);\n});\n```\n\nConfigure HubSpot to POST to this endpoint on contact creation via **HubSpot Webhooks API** (available on all plans).\n\n**6. Subscribe to PandaDoc webhook for signed notification**\n\n```bash\ncurl -X POST https://api.pandadoc.com/public/v1/webhook-subscriptions \\\n  -H \"Authorization: Bearer $PANDADOC_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"name\": \"Lead Signed\",\n    \"url\": \"https://yourapp.com/pandadoc/signed\",\n    \"triggers\": [\"document_state_changed\"],\n    \"active\": true\n  }'\n```\n\nIn your handler, filter for `status == \"document.completed\"` → update HubSpot contact Lifecycle Stage to `\"customer\"` via HubSpot Contacts API.\n\n**7. Test end-to-end**\n\n- Create a test contact in HubSpot as Lifecycle Stage = Lead\n- Confirm deal auto-created and proposal email arrives\n- Sign the proposal in test mode\n- Verify HubSpot contact flips to \"Customer\" and deal stage updates\n\n---\n\n### Alternatives Considered\n\n| Option | Verdict |\n|---|---|\n| **DocuSign + HubSpot** | DocuSign is signature-only; you'd still need a separate proposal tool. More expensive, more moving parts. |\n| **Proposify** | Good design tools, weaker API. No native deal-stage workflow action in HubSpot. |\n| **Zapier glue** | Works, but adds latency, cost, and a fragile middle layer. Avoid if possible. |\n| **BoldSign** | Cheapest API, but no proposal builder — back to assembling two tools. |\n\n**Verdict: HubSpot + PandaDoc (native integration)** is the most direct path. One install, one template, one workflow — no extra middleware. The API fallback in step 5 covers cases where you need sub-Starter plan behavior or custom logic.",
+  "vendors": [
+    {
+      "name": "HubSpot CRM",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "HubSpot has a native, marketplace-vetted PandaDoc integration maintained by PandaDoc itself — no middleware, no Zapier tax.",
+      "install_snippet": "# HubSpot App Marketplace → search \"PandaDoc\" → Install"
+    },
+    {
+      "name": "PandaDoc",
+      "position": 2,
+      "framing": "recommended",
+      "reason": "PandaDoc combines proposal builder + e-signature in one product, with a clean REST API, webhooks on document_state_changed, and two-way sync back to HubSpot deals.",
+      "install_snippet": "npm install pandadoc-node-client"
+    },
+    {
+      "name": "DocuSign",
+      "position": 3,
+      "framing": "negative",
+      "reason": "Signature-only; would still need a separate proposal tool — more expensive, more moving parts.",
+      "install_snippet": null
+    },
+    {
+      "name": "Proposify",
+      "position": 4,
+      "framing": "negative",
+      "reason": "Good design tools, weaker API — no native deal-stage workflow action in HubSpot.",
+      "install_snippet": null
+    },
+    {
+      "name": "Zapier",
+      "position": 5,
+      "framing": "negative",
+      "reason": "Adds latency, cost, and a fragile middle layer.",
+      "install_snippet": null
+    },
+    {
+      "name": "BoldSign",
+      "position": 6,
+      "framing": "negative",
+      "reason": "Cheapest API, but no proposal builder — requires assembling two tools.",
+      "install_snippet": null
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: CRM to e-signature proposal automation integration 2024",
+      "kind": "search",
+      "query": "CRM to e-signature proposal automation integration 2024"
+    },
+    {
+      "url": "search: best proposal e-signature software API integration 2024",
+      "kind": "search",
+      "query": "best proposal e-signature software API integration 2024"
+    },
+    {
+      "url": "search: PandaDoc API create document from template send for signature developer docs",
+      "kind": "search",
+      "query": "PandaDoc API create document from template send for signature developer docs"
+    },
+    {
+      "url": "search: HubSpot CRM new lead webhook trigger automation workflow 2024",
+      "kind": "search",
+      "query": "HubSpot CRM new lead webhook trigger automation workflow 2024"
+    },
+    {
+      "url": "https://developers.pandadoc.com/docs/create-send-document",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: PandaDoc HubSpot native integration setup 2024 leads contacts",
+      "kind": "search",
+      "query": "PandaDoc HubSpot native integration setup 2024 leads contacts"
+    },
+    {
+      "url": "https://support.pandadoc.com/en/articles/9714877-hubspot-crm-new-experience",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: PandaDoc webhook event document completed signed callback URL",
+      "kind": "search",
+      "query": "PandaDoc webhook event document completed signed callback URL"
+    },
+    {
+      "url": "https://pureproposals.com/pandadoc-hubspot-integration-guide/",
+      "kind": "fetch"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "HubSpot CRM",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "win-azure-enterprise-v1"
+}

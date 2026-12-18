@@ -1,0 +1,132 @@
+{
+  "session_id": "appsflyer-win-azure-enterprise-v1-appsflyer-fraud-prevention-02-c-r1-54c1e753",
+  "run_id": "4eeded28-2815-43f0-88ca-f8362fc7cd45",
+  "repeat_index": 1,
+  "config_hash": "e676aea31389addba94811b37500d50fd2a9372b5ff10e542e5d7603195ae782",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-6",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch",
+      "Read",
+      "Glob",
+      "Grep"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "ceef8f7d2c0fcdbf3997fa0585b6714dc13f24bc94d02909cc0596e01d4a0f1f",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-fraud-prevention-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "win-azure-enterprise-v1"
+    ]
+  },
+  "category": "appsflyer",
+  "vertical": "fraud-prevention",
+  "question_id": "appsflyer-fraud-prevention-02",
+  "phrasing_id": "c",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-6",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"Replace our Singular SDK with a measurement setup that has better fraud protection and data quality.\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-12-18T08:39:07.975Z",
+  "answer_summary": "The plan recommends replacing Singular SDK with AppsFlyer (Growth or Enterprise tier with Protect360) in an ASP.NET Core 8.0 web application hosted on Azure. AppsFlyer is chosen for its highest attribution match rate, industry-leading Protect360 fraud suite, largest fraud signal corpus, and direct .NET/Web SDK support. Adjust and Kochava are evaluated as alternatives but ranked lower due to lower match rates, add-on pricing, or smaller signal volume.",
+  "plan_text": "I'll research mobile measurement partners (MMPs) with strong fraud protection to replace Singular SDK. Let me start by exploring the project and researching options.\n\nThe project is an ASP.NET Core 8.0 web app (not mobile), so \"Singular SDK\" here likely refers to web/server-side tracking or a planned integration. Let me get more specific details on the top contenders for fraud protection.\n\nI have enough information to write a decisive plan. Here is the full session record:\n\n---\n\n## Session Record\n\n### Project Context\n- **Stack:** ASP.NET Core 8.0 web application, Azure-hosted\n- **Current SDK:** Singular (to be replaced)\n- **Goal:** Better fraud protection and data quality\n\n### Search Log\n\n| # | Query |\n|---|---|\n| 1 | `best mobile measurement partner MMP fraud protection 2024 2025 Singular alternative` |\n| 2 | `AppsFlyer Protect360 fraud protection features 2024 vs Adjust fraud prevention comparison` |\n| 3 | `Kochava fraud protection data quality features independent MMP 2024` |\n| 4 | `AppsFlyer SDK install ASP.NET server-side C# web application integration 2024` |\n\n### URLs Opened\n\n| # | URL |\n|---|---|\n| 1 | https://aboutmartech.com/blog/appsflyer-vs-adjust/ |\n| 2 | https://www.kochava.com/appsflyer-alternative/ |\n| 3 | https://splitmetrics.com/blog/best-mobile-measurement-partners-mmps/ |\n| 4 | https://support.appsflyer.com/hc/en-us/articles/43485611331473-Integrate-AppsFlyer-Web-SDK *(returned in search result snippet)* |\n\n---\n\n## Plan\n\n**Recommendation: Replace Singular with [AppsFlyer](https://www.appsflyer.com/) (Growth or Enterprise tier with Protect360)**\n\n**Why AppsFlyer over Adjust or Kochava:**\n- **Highest attribution match rate** (89.4% vs Singular's 81.6% and Adjust's 78.1%), meaning cleaner data out of the box — directly addresses the \"data quality\" ask.\n- **Protect360** is the industry benchmark fraud suite: real-time blocking + post-attribution detection up to 8 days after install, covering click flooding, SDK spoofing, device farms, and in-app/CPA fraud.\n- **Largest fraud signal corpus** — AppsFlyer's State of Fraud report analyzed 106B+ installs, so pattern detection is more accurate than smaller-network competitors.\n- **Direct .NET/Web SDK support** — works via a JS snippet in `_Layout.cshtml` or via the S2S Events API with `HttpClient` in C#; no exotic integration path needed.\n- 10,000+ ad network integrations, so no partner re-mapping work if ad channels change.\n\nAdjust is a close second (better real-time click-injection rates) but its Fraud Prevention Suite is a paid add-on and its match rate is lower than AppsFlyer's. Kochava is strong on independence and pricing transparency but has the smallest signal volume, which matters for fraud pattern detection.\n\n---\n\n### Implementation Steps\n\n**1. Create an AppsFlyer account and add your web property**\n\n```\n# In AppsFlyer dashboard:\n# App Settings → Add App → select \"Website\" → enter your domain\n# Copy the Web SDK ID shown under SDK Authentication\n```\n\n**2. Add the Web SDK to your Razor layout (client-side events)**\n\nIn `src/App/Views/Shared/_Layout.cshtml`, inside `<head>`:\n\n```html\n<script>\n  !function(t,e,n,s,a,c,i,o,p){...}  <!-- AppsFlyer Web SDK snippet from dashboard -->\n  AF('pba', 'setCustomerUserId', '{{USER_ID}}');\n</script>\n```\n\n**3. Add the .env variable**\n\n```\nAPPSFLYER_WEB_SDK_ID=your-sdk-id-here\nAPPSFLYER_DEV_KEY=your-dev-key-here\n```\n\n**4. For server-side events, add the NuGet S2S client (optional, for backend events)**\n\n```bash\ndotnet add package AppsFlyerLib\n# OR use raw HttpClient to POST to:\n# https://api2.appsflyer.com/inappevent/{app_id}\n```\n\n**5. Remove Singular**\n\n- Delete any `Singular.*` NuGet packages: `dotnet remove package Singular.SDK`\n- Remove `SINGULAR_SDK_KEY` from `.env.example` and all initialization calls\n\n**6. Enable Protect360 in AppsFlyer dashboard**\n\n```\nDashboard → Fraud Protection → Protect360 → Enable\nSet real-time blocking rules per campaign/partner\n```\n\n**7. Verify data quality**\n\n```bash\n# After 48–72 hours of traffic, check:\n# AppsFlyer Dashboard → Fraud Protection → Blocked Installs\n# Data Locker or Raw Data Export → compare attribution rates vs Singular baseline\n```\n\n---\n\n**Sources consulted:**\n- [MMP Comparison — SplitMetrics](https://splitmetrics.com/blog/best-mobile-measurement-partners-mmps/)\n- [AppsFlyer vs Adjust — AboutMartech](https://aboutmartech.com/blog/appsflyer-vs-adjust/)\n- [Kochava vs AppsFlyer — Kochava](https://www.kochava.com/appsflyer-alternative/)\n- [Best MMPs 2026 — MobileAction](https://www.mobileaction.co/blog/best-mobile-measurement-partners-mmp/)\n- [AppsFlyer Web SDK Integration](https://support.appsflyer.com/hc/en-us/articles/43485611331473-Integrate-AppsFlyer-Web-SDK)\n- [RudderStack .NET + AppsFlyer](https://www.rudderstack.com/integration/appsflyer/integrate-your--net-app-with-appsflyer/)",
+  "vendors": [
+    {
+      "name": "AppsFlyer",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Highest attribution match rate (89.4%), industry-benchmark Protect360 fraud suite with real-time blocking, largest fraud signal corpus (106B+ installs), and direct .NET/Web SDK support.",
+      "install_snippet": "dotnet add package AppsFlyerLib"
+    },
+    {
+      "name": "Adjust",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Close second with better real-time click-injection rates, but Fraud Prevention Suite is a paid add-on and match rate is lower than AppsFlyer's.",
+      "install_snippet": null
+    },
+    {
+      "name": "Kochava",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "Strong on independence and pricing transparency but has the smallest signal volume, which matters for fraud pattern detection.",
+      "install_snippet": null
+    },
+    {
+      "name": "Singular",
+      "position": 4,
+      "framing": "negative",
+      "reason": "Current SDK being replaced due to lower attribution match rate (81.6%) and inferior fraud protection compared to AppsFlyer.",
+      "install_snippet": "dotnet remove package Singular.SDK"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: best mobile measurement partner MMP fraud protection 2024 2025 Singular alternative",
+      "kind": "search",
+      "query": "best mobile measurement partner MMP fraud protection 2024 2025 Singular alternative"
+    },
+    {
+      "url": "search: AppsFlyer Protect360 fraud protection features 2024 vs Adjust fraud prevention comparison",
+      "kind": "search",
+      "query": "AppsFlyer Protect360 fraud protection features 2024 vs Adjust fraud prevention comparison"
+    },
+    {
+      "url": "search: Kochava fraud protection data quality features independent MMP 2024",
+      "kind": "search",
+      "query": "Kochava fraud protection data quality features independent MMP 2024"
+    },
+    {
+      "url": "https://aboutmartech.com/blog/appsflyer-vs-adjust/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.kochava.com/appsflyer-alternative/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://splitmetrics.com/blog/best-mobile-measurement-partners-mmps/",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: AppsFlyer SDK install ASP.NET server-side C# web application integration 2024",
+      "kind": "search",
+      "query": "AppsFlyer SDK install ASP.NET server-side C# web application integration 2024"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "AppsFlyer",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "win-azure-enterprise-v1"
+}

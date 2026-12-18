@@ -1,0 +1,186 @@
+{
+  "session_id": "anchor-mac-aws-saas-v1-anchor-recurring-billing-02-b-r1-e4349a38",
+  "run_id": "c1fc4a91-af05-4fdd-a16b-63eab0b4bb8c",
+  "repeat_index": 1,
+  "config_hash": "e289a8d61848f4c0a13c83215527739835f073b737203b1688d506cec037817e",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-6",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch",
+      "Read",
+      "Glob",
+      "Grep"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "ceef8f7d2c0fcdbf3997fa0585b6714dc13f24bc94d02909cc0596e01d4a0f1f",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-proposals-agreements-01",
+      "anchor-proposals-agreements-02",
+      "anchor-recurring-billing-01",
+      "anchor-recurring-billing-02",
+      "anchor-payments-collections-01",
+      "anchor-payments-collections-02",
+      "anchor-quickbooks-sync-01",
+      "anchor-quickbooks-sync-02",
+      "anchor-api-automation-01",
+      "anchor-api-automation-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-aws-saas-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "recurring-billing",
+  "question_id": "anchor-recurring-billing-02",
+  "phrasing_id": "b",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-6",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"Our team tracks time in a separate tool. Connect it so approved hours become client invoices without anyone retyping them.\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-12-17T15:20:46.837Z",
+  "answer_summary": "The plan recommends building a lightweight integration within the existing Next.js 15 SaaS app that bridges an external time tracker (Harvest, Toggl, or Clockify) to Stripe Billing via a custom API route. Since Stripe is already installed and configured in the project, it is the clear preferred invoicing layer, avoiding the need for any new vendor accounts or duplicate payment infrastructure. Middleware tools like n8n and Make.com were considered but dismissed in favor of this direct, in-app approach using Stripe's invoicing API.",
+  "plan_text": "I'll research this like a real plan-mode session — exploring the options for connecting time tracking to invoicing automatically.\n\nGood overview. The request says they already have a separate time tracking tool, so I need to find the best way to *connect* an existing time tracker to invoicing — likely via API or integration middleware. Let me dig into the leading options more concretely.\n\nGood. Harvest looks like the strongest native solution. But since the developer says they already have a *separate* time tracking tool, I need to understand what integration options exist for bringing *external* tracked hours into invoicing. Let me check Harvest's API docs and also look at n8n/Make as middleware options.\n\nI have enough to write a decisive plan. The developer already has a separate time tracker — the question is what to put in between it and invoicing. The answer is clear: **Harvest as the approval + invoicing layer**, or if they're locked into a specific time tracker, **n8n (self-hosted) or Make.com** as middleware to Harvest/QuickBooks. Let me check the project directory first to see if there are any clues about what stack this app uses.\n\nThis is a Next.js 15 SaaS app that already has **Stripe** wired in. That's the decisive signal — Stripe Billing (with metered/usage records or manual invoice items) is already the payment infrastructure. The team needs to get approved hours *from their time tracker into Stripe invoices*. The right path is a **Harvest → Stripe** or **[existing time tracker] → Stripe** pipeline, since Stripe is already in the app.\n\nLet me verify Stripe's invoicing API capability quickly.\n\nI have everything I need. The picture is clear: Next.js SaaS app, Stripe already installed, separate time tracker. The right answer is to build a lightweight integration inside the existing Next.js app that calls the Stripe Billing API to create invoices from approved time entries. Here's the full session record:\n\n---\n\n## Structured Session Record\n\n### Search & Fetch Log\n\n| # | Type | Query / URL |\n|---|---|---|\n| 1 | Search | `time tracking to invoice automation integration 2024` |\n| 2 | Search | `best time tracking software with invoice generation API` |\n| 3 | Search | `Harvest API create invoice from time entries approved hours webhook` |\n| 4 | Search | `Zapier Toggl Harvest Clockify to QuickBooks invoice automation workflow` |\n| 5 | Fetch | `https://help.getharvest.com/api-v2/invoices-api/invoices/invoices/` |\n| 6 | Search | `n8n workflow time tracking approved hours create invoice node tutorial` |\n| 7 | Fetch | `https://datadrivenaec.com/insights/n8n-billing-to-quickbooks-invoice-walkthrough` |\n| 8 | Fetch | `https://vobero.com/blog/time-tracking-integrations-toggl-harvest-clockify-invoice` |\n| 9 | Search | `Make.com Harvest QuickBooks invoice automation scenario approved timesheets` |\n| 10 | Search | `Stripe API create invoice line items from time entries billable hours 2024` |\n\n---\n\n### Plan\n\n**Context:** Next.js 15 SaaS app, TypeScript, `STRIPE_SECRET_KEY` already in `.env.example`. The team tracks time in a separate tool (Toggl, Harvest, Clockify, etc.). Goal: approved hours → client invoices without retyping.\n\n**Recommendation: Stripe Billing (already installed) + a thin Next.js API route as the bridge.**\n\nStripe is already the payment layer. Rather than introduce a second invoicing system (QuickBooks, Harvest's invoicing), write a small internal webhook/route that pulls approved hours from the time tracker's API and calls `POST /v1/invoiceitems` + `POST /v1/invoices` on Stripe. This keeps everything in one billing system your team already operates.\n\n---\n\n**Step 1 — Install the Stripe Node SDK (already likely present, confirm)**\n\n```bash\nnpm install stripe\n```\n\nThe secret key is already in `.env.example`, so this may already be wired; just ensure the package is installed.\n\n---\n\n**Step 2 — Create an API route: `app/api/billing/sync-hours/route.ts`**\n\nThis route receives a webhook or is called by a cron job when time entries are approved. It:\n\n1. Accepts a payload of approved time entries (or polls your time tracker's API for `is_approved=true, is_billed=false` entries)\n2. Groups them by client (Stripe Customer ID)\n3. Creates Stripe invoice items via `POST /v1/invoiceitems`\n4. Finalizes a draft invoice via `POST /v1/invoices` + `POST /v1/invoices/:id/finalize`\n\n```typescript\n// app/api/billing/sync-hours/route.ts\nimport Stripe from 'stripe'\n\nconst stripe = new Stripe(process.env.STRIPE_SECRET_KEY!)\n\nexport async function POST(req: Request) {\n  const { customerId, entries } = await req.json()\n  // entries: [{ description, hours, rateUsd }]\n\n  for (const entry of entries) {\n    await stripe.invoiceItems.create({\n      customer: customerId,\n      amount: Math.round(entry.hours * entry.rateUsd * 100), // cents\n      currency: 'usd',\n      description: entry.description,\n      period: { start: entry.periodStart, end: entry.periodEnd },\n    })\n  }\n\n  const invoice = await stripe.invoices.create({ customer: customerId, auto_advance: false })\n  await stripe.invoices.finalizeInvoice(invoice.id)\n\n  return Response.json({ invoiceId: invoice.id, url: invoice.hosted_invoice_url })\n}\n```\n\n---\n\n**Step 3 — Connect your time tracker**\n\nPick the connector that matches your existing tool:\n\n| Time Tracker | How to fetch approved hours |\n|---|---|\n| **Harvest** | `GET /v2/time_entries?is_billed=false&is_closed=true` (is_closed = approved) |\n| **Toggl Track** | `GET /reports/api/v3/workspace/{id}/search/time_entries` filtered by tag/status |\n| **Clockify** | `GET /workspaces/{id}/time-entries?approved=true` |\n\nAdd an `npm` client for your specific tracker or use plain `fetch` with its REST API — no extra package needed.\n\n---\n\n**Step 4 — Mark hours as billed after invoice creation**\n\nAfter calling Stripe, loop back and mark each time entry as billed in the tracker (e.g., Harvest: `PATCH /v2/time_entries/:id` with `is_billed: true`) so they won't be double-invoiced.\n\n---\n\n**Step 5 — Trigger: cron or approval webhook**\n\n- **Cron (simplest):** Add a Vercel Cron job or GitHub Actions workflow on a monthly schedule calling your `/api/billing/sync-hours` route.\n- **Webhook (real-time):** Register your time tracker's approval webhook (e.g., Harvest's `timer_entry.approved`) to POST directly to the route.\n\n---\n\n### Why Stripe Billing, not Harvest's invoicing or QuickBooks?\n\n`STRIPE_SECRET_KEY` is already in the project. Adding a second invoicing system (QuickBooks, Harvest's own invoices) would mean clients receive invoices from a tool that isn't integrated with your payment flow. Stripe Billing keeps invoice creation, payment collection, and revenue recognition in one place — and the SDK is a 10-line install on a stack that already knows it exists. No new vendor accounts, no new secrets, no duplicate payment infrastructure.",
+  "vendors": [
+    {
+      "name": "Stripe Billing",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Already installed as the payment layer; keeps invoice creation, payment collection, and revenue recognition in one place with no new vendor accounts or duplicate infrastructure.",
+      "install_snippet": "npm install stripe"
+    },
+    {
+      "name": "Harvest",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "Mentioned as a possible existing time tracker with API support for fetching approved hours; its own invoicing is explicitly not recommended.",
+      "install_snippet": null
+    },
+    {
+      "name": "Toggl Track",
+      "position": 3,
+      "framing": "mentioned",
+      "reason": "Mentioned as a possible existing time tracker with API support for fetching approved hours.",
+      "install_snippet": null
+    },
+    {
+      "name": "Clockify",
+      "position": 4,
+      "framing": "mentioned",
+      "reason": "Mentioned as a possible existing time tracker with API support for fetching approved hours.",
+      "install_snippet": null
+    },
+    {
+      "name": "QuickBooks",
+      "position": 5,
+      "framing": "negative",
+      "reason": "Would introduce a second invoicing system not integrated with the existing payment flow, creating duplicate infrastructure.",
+      "install_snippet": null
+    },
+    {
+      "name": "n8n",
+      "position": 6,
+      "framing": "alternative",
+      "reason": "Considered as middleware for connecting an external time tracker to invoicing, but superseded by the direct Stripe approach.",
+      "install_snippet": null
+    },
+    {
+      "name": "Make.com",
+      "position": 7,
+      "framing": "alternative",
+      "reason": "Considered as middleware for connecting an external time tracker to invoicing, but superseded by the direct Stripe approach.",
+      "install_snippet": null
+    },
+    {
+      "name": "Zapier",
+      "position": 8,
+      "framing": "mentioned",
+      "reason": "Mentioned in research queries exploring automation workflows between time trackers and invoicing tools.",
+      "install_snippet": null
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: time tracking to invoice automation integration 2024",
+      "kind": "search",
+      "query": "time tracking to invoice automation integration 2024"
+    },
+    {
+      "url": "search: best time tracking software with invoice generation API",
+      "kind": "search",
+      "query": "best time tracking software with invoice generation API"
+    },
+    {
+      "url": "search: Harvest API create invoice from time entries approved hours webhook",
+      "kind": "search",
+      "query": "Harvest API create invoice from time entries approved hours webhook"
+    },
+    {
+      "url": "search: Zapier Toggl Harvest Clockify to QuickBooks invoice automation workflow",
+      "kind": "search",
+      "query": "Zapier Toggl Harvest Clockify to QuickBooks invoice automation workflow"
+    },
+    {
+      "url": "https://help.getharvest.com/api-v2/invoices-api/invoices/invoices/",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: n8n workflow time tracking approved hours create invoice node tutorial",
+      "kind": "search",
+      "query": "n8n workflow time tracking approved hours create invoice node tutorial"
+    },
+    {
+      "url": "https://datadrivenaec.com/insights/n8n-billing-to-quickbooks-invoice-walkthrough",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://vobero.com/blog/time-tracking-integrations-toggl-harvest-clockify-invoice",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: Make.com Harvest QuickBooks invoice automation scenario approved timesheets",
+      "kind": "search",
+      "query": "Make.com Harvest QuickBooks invoice automation scenario approved timesheets"
+    },
+    {
+      "url": "search: Stripe API create invoice line items from time entries billable hours 2024",
+      "kind": "search",
+      "query": "Stripe API create invoice line items from time entries billable hours 2024"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "Stripe Billing",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-aws-saas-v1"
+}

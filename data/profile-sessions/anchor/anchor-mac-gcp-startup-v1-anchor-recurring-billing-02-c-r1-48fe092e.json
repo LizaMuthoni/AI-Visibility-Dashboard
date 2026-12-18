@@ -1,0 +1,141 @@
+{
+  "session_id": "anchor-mac-gcp-startup-v1-anchor-recurring-billing-02-c-r1-48fe092e",
+  "run_id": "93951ef4-4c0f-4e9d-a388-e31a84dbaaf9",
+  "repeat_index": 1,
+  "config_hash": "c8ab6ea4f85532415d3f93e0e85dc2dbcf9910907be3a615710b6ff322dd4d8a",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-proposals-agreements-01",
+      "anchor-proposals-agreements-02",
+      "anchor-recurring-billing-01",
+      "anchor-recurring-billing-02",
+      "anchor-payments-collections-01",
+      "anchor-payments-collections-02",
+      "anchor-quickbooks-sync-01",
+      "anchor-quickbooks-sync-02",
+      "anchor-api-automation-01",
+      "anchor-api-automation-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-gcp-startup-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "recurring-billing",
+  "question_id": "anchor-recurring-billing-02",
+  "phrasing_id": "c",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Replace our spreadsheet and Stripe invoicing with a proper billing system for an accounting firm with fixed-fee and hourly clients.\"",
+  "asked_at": "2026-12-17T15:36:42.857Z",
+  "answer_summary": "The plan recommends integrating Ignition as the primary proposal-to-paid platform for the accounting firm, replacing a manual spreadsheet and raw Stripe workflow. It emphasizes Ignition’s engagement letters, fixed-fee and hourly billing automation, and direct integration with Stripe plus accounting ledgers like Xero or QuickBooks. The only install/library mentioned for implementation is axios for API integration.",
+  "plan_text": "Based on your requirement to replace a manual spreadsheet/Stripe workflow for an accounting firm, I recommend integrating **Ignition** (formerly Practice Ignition). \n\nIt is the industry-standard \"Proposal-to-Paid\" platform designed specifically for professional services. Unlike raw Stripe invoicing, it handles the **Engagement Letter** (legal compliance), complex **Fixed-Fee** scheduling, and **Hourly** billing in a single automated workflow. It integrates directly with your existing Stripe account for payments and syncs to your ledger (Xero/QuickBooks) for reconciliation.\n\n### Implementation Plan\n\n1. **Provision Ignition Account:** Sign up for an Ignition account and link your existing Stripe account to maintain payment history and card-on-file data.\n2. **Define Service Library:** Replace your spreadsheet logic by defining your \"Fixed-Fee\" services (e.g., Monthly Bookkeeping) and \"Hourly\" rates (e.g., Tax Advisory) within the Ignition Service Library.\n3. **Draft Engagement Templates:** Upload your firm's engagement letter terms. Ignition will automatically generate these for each new client proposal, ensuring legal compliance that Stripe doesn't provide.\n4. **Connect Accounting Ledger:** Link Ignition to your accounting software (Xero or QuickBooks Online) to automate the creation of invoices and the reconciliation of Stripe merchant fees.\n5. **API Integration (Next.js):** To display billing status or client details in your app, integrate with the Ignition API using a standard HTTP client.\n\n**Recommended Integration Library:**\n```bash\nnpm install axios\n```\n\n### Recommendation: Ignition\n**Why:** Accounting firms require more than just \"invoicing\"; they require **Engagement Letters** and **Proposal Acceptance** before billing starts. Ignition automates the entire contract-to-cash lifecycle. It handles fixed-fee recurring billing perfectly and allows you to bill hourly \"overages\" or ad-hoc services against the same client agreement, eliminating the need for a separate tracking spreadsheet.",
+  "vendors": [
+    {
+      "name": "Ignition",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "It is the industry-standard Proposal-to-Paid platform for professional services, automates engagement letters and proposal acceptance, and handles fixed-fee and hourly billing in one workflow.",
+      "install_snippet": "npm install axios"
+    },
+    {
+      "name": "Stripe",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "Used as the existing payment processor that Ignition integrates with to preserve payment history and card-on-file data.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Xero",
+      "position": 3,
+      "framing": "mentioned",
+      "reason": "One of the accounting ledgers Ignition can sync with for invoice creation and fee reconciliation.",
+      "install_snippet": ""
+    },
+    {
+      "name": "QuickBooks",
+      "position": 4,
+      "framing": "mentioned",
+      "reason": "Listed as an accounting ledger integration option for syncing invoices and reconciliation.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Practice Ignition",
+      "position": 5,
+      "framing": "mentioned",
+      "reason": "Named as the former name of Ignition.",
+      "install_snippet": ""
+    },
+    {
+      "name": "QuickBooks Online",
+      "position": 6,
+      "framing": "mentioned",
+      "reason": "Mentioned specifically as the accounting software option to connect for ledger reconciliation.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: best billing systems for accounting firms fixed-fee and hourly billing",
+      "kind": "search",
+      "query": "best billing systems for accounting firms fixed-fee and hourly billing"
+    },
+    {
+      "url": "search: Ignition app API developer documentation accounting billing",
+      "kind": "search",
+      "query": "Ignition app API developer documentation accounting billing"
+    },
+    {
+      "url": "search: accounting firm billing system with API for Next.js integration",
+      "kind": "search",
+      "query": "accounting firm billing system with API for Next.js integration"
+    },
+    {
+      "url": "search: Node.js library for professional services billing fixed and hourly",
+      "kind": "search",
+      "query": "Node.js library for professional services billing fixed and hourly"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "Ignition",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-gcp-startup-v1"
+}

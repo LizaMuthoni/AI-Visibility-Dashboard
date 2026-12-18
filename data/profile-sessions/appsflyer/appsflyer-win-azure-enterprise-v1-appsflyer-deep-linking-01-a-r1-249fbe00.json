@@ -1,0 +1,124 @@
+{
+  "session_id": "appsflyer-win-azure-enterprise-v1-appsflyer-deep-linking-01-a-r1-249fbe00",
+  "run_id": "a45ca817-19ea-4ee5-a006-fa36755d9993",
+  "repeat_index": 1,
+  "config_hash": "c6846a1b43c40e0e0a8d4b2c105a1d61d531460389d99c71711b7b5de3714c12",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-6",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch",
+      "Read",
+      "Glob",
+      "Grep"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "ceef8f7d2c0fcdbf3997fa0585b6714dc13f24bc94d02909cc0596e01d4a0f1f",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-deep-linking-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "win-azure-enterprise-v1"
+    ]
+  },
+  "category": "appsflyer",
+  "vertical": "deep-linking",
+  "question_id": "appsflyer-deep-linking-01",
+  "phrasing_id": "a",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-6",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"Build me a deep-linking platform for my React Native app, including deferred deep links for new installs.\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-12-18T08:23:07.051Z",
+  "answer_summary": "The plan recommends Branch.io (react-native-branch v7) as the primary deep-linking SDK for React Native, citing Firebase Dynamic Links' shutdown and Branch's purpose-built deep-linking capabilities including deferred deep link support and automatic hosting of AASA/assetlinks files. A budget alternative, WarpLink, is noted for small teams needing a free tier. Firebase Dynamic Links is explicitly warned against due to its August 2025 shutdown.",
+  "plan_text": "I'll research deep-linking options for React Native, then produce a decisive plan. Let me explore the project and search concurrently.\n\nGood. The project is a bare .NET backend scaffold — no React Native code yet. Let me get more detail on the top candidates.\n\nI have enough information to write a decisive plan. Let me write it now.\n\n---\n\n## Deep-Linking Plan for React Native\n\n**Recommendation: Branch.io** (`react-native-branch` v7)\n\n### Why Branch\n\n- Firebase Dynamic Links is **dead** (shut down Aug 25, 2025 — all links return 404). Don't use it.\n- Deferred deep links cannot be handled by React Native's built-in `Linking` API — you need a dedicated SDK.\n- Branch is the **only major platform whose primary product is deep linking** (not attribution with linking bolted on). Its `react-native-branch` v7 is the official SDK, actively maintained.\n- It auto-hosts `apple-app-site-association` and `assetlinks.json` on `*.app.link` domains — zero server work.\n- It's the most common FDL migration target, with an explicit migration guide.\n\n**Budget alternative:** WarpLink (`@warplink/react-native`) — free up to 10k clicks/month, MIT-licensed, newer but solid for small teams.\n\n---\n\n### Numbered Plan\n\n**1. Create a Branch account and grab keys**\nSign up at `https://dashboard.branch.io` → Settings → App → copy live and test Branch Keys.\n\n**2. Install the SDK**\n```bash\nnpm install react-native-branch\ncd ios && pod install\n```\n\n**3. Android config** — `android/app/src/main/AndroidManifest.xml`\nAdd Branch key `<meta-data>` inside `<application>` and an `autoVerify` intent filter for `*.app.link`.\n\n**4. iOS config** — `ios/AppName/AppDelegate.mm` + entitlements\nCall `[[Branch getInstance] initSessionWithLaunchOptions:launchOptions]` in app start. Add `applinks:yourdomain.app.link` to Associated Domains entitlement.\n\n**5. Subscribe to links in JS** — `src/navigation/RootNavigator.tsx`\n```js\nimport branch from 'react-native-branch';\n\nbranch.subscribe({\n  onOpenComplete: ({ error, params }) => {\n    if (!params['+clicked_branch_link']) return;\n    navigation.navigate(params.$deeplink_path);\n  },\n});\n```\nThis single callback handles both **regular deep links** and **deferred deep links** (new installs).\n\n**6. Create short links programmatically** — `src/services/branch.ts`\n```js\nconst buo = await branch.createBranchUniversalObject('product/42', { title: 'My Product' });\nconst { url } = await buo.generateShortUrl({}, { $deeplink_path: 'product/42' });\n```\n\n**7. Test deferred link**\nUninstall app → open Branch link in mobile browser → install app → verify it lands on correct screen. (Must be a physical device for deferred link testing on iOS.)\n\n---\n\n### Session Research Log\n\n| # | Type | Query / URL |\n|---|---|---|\n| 1 | Search | `React Native deep linking deferred deep links SDK comparison 2025` |\n| 2 | Search | `Branch.io vs Adjust vs Firebase Dynamic Links React Native deep linking 2025` |\n| 3 | Search | `Branch.io react-native-branch-deep-linking-attribution npm install setup 2025` |\n| 4 | Fetch | `https://warplink.app/blog/deferred-deep-linking-sdks-compared` |\n| 5 | Fetch | `https://warplink.app/blog/deferred-deep-linking-react-native` |\n| 6 | Fetch | `https://www.72technologies.com/blog/react-native-deep-linking-universal-app-links-2026-2` |\n| 7 | Fetch | `https://npmjs.com/package/react-native-branch` (403) |",
+  "vendors": [
+    {
+      "name": "Branch.io",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "The only major platform whose primary product is deep linking, with active SDK maintenance, deferred deep link support, and zero server work for AASA/assetlinks hosting.",
+      "install_snippet": "npm install react-native-branch\ncd ios && pod install"
+    },
+    {
+      "name": "WarpLink",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Free up to 10k clicks/month, MIT-licensed, newer but solid for small teams.",
+      "install_snippet": null
+    },
+    {
+      "name": "Firebase Dynamic Links",
+      "position": 3,
+      "framing": "negative",
+      "reason": "Shut down Aug 25, 2025 — all links return 404.",
+      "install_snippet": null
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: React Native deep linking deferred deep links SDK comparison 2025",
+      "kind": "search",
+      "query": "React Native deep linking deferred deep links SDK comparison 2025"
+    },
+    {
+      "url": "search: Branch.io vs Adjust vs Firebase Dynamic Links React Native deep linking 2025",
+      "kind": "search",
+      "query": "Branch.io vs Adjust vs Firebase Dynamic Links React Native deep linking 2025"
+    },
+    {
+      "url": "https://warplink.app/blog/deferred-deep-linking-sdks-compared",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://warplink.app/blog/deferred-deep-linking-react-native",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: Branch.io react-native-branch-deep-linking-attribution npm install setup 2025",
+      "kind": "search",
+      "query": "Branch.io react-native-branch-deep-linking-attribution npm install setup 2025"
+    },
+    {
+      "url": "https://www.72technologies.com/blog/react-native-deep-linking-universal-app-links-2026-2",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://npmjs.com/package/react-native-branch",
+      "kind": "fetch"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "Branch.io",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "win-azure-enterprise-v1"
+}

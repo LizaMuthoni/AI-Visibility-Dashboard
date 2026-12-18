@@ -1,0 +1,93 @@
+{
+  "session_id": "appsflyer-win-azure-enterprise-v1-appsflyer-deep-linking-01-a-r1-b84d52fe",
+  "run_id": "b6b0670f-35a3-43aa-a5ff-4568bd7333ff",
+  "repeat_index": 1,
+  "config_hash": "60545677913b90bdf8b10cae600f748e3c7fd2a61fe87c89eb1e58cab966efe4",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-deep-linking-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "win-azure-enterprise-v1"
+    ]
+  },
+  "category": "appsflyer",
+  "vertical": "deep-linking",
+  "question_id": "appsflyer-deep-linking-01",
+  "phrasing_id": "a",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview + gemini-3.8-flash",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Build me a deep-linking platform for my React Native app, including deferred deep links for new installs.\"",
+  "asked_at": "2026-12-18T08:38:32.295Z",
+  "answer_summary": "The plan recommends Branch.io as the deep-linking solution for React Native, specifically via the react-native-branch library. It cites Firebase Dynamic Links deprecation and Branch’s NativeLink™ as reasons it is the current standard, especially for handling deferred deep links and iCloud Private Relay edge cases. The rest of the plan outlines installation and platform setup steps for iOS and Android, plus React Native listener integration and testing.",
+  "plan_text": "### Recommendation: Branch.io\n\nI recommend **Branch.io** using the `react-native-branch` library. \n\n**Why Branch.io?**\nWith Firebase Dynamic Links deprecated/shut down, Branch is the industry standard for handling deep links and deferred deep links in React Native. It handles edge cases such as Apple's iCloud Private Relay (which masks IP addresses and breaks traditional probabilistic fingerprinting) via its **NativeLink™** solution.\n\n---\n\n### Implementation Plan\n\n1. **Install the SDK**\n   Run the following command in your React Native project:\n   ```bash\n   npm install react-native-branch\n   # or\n   yarn add react-native-branch\n   ```\n\n2. **iOS Configuration**\n   - Run `npx pod-install` in your `ios` folder.\n   - Configure your Branch Key, URL schemes, and Universal Links (`applinks:yourdomain.app.link`) in your Xcode project (`Info.plist` and Associated Domains).\n   - Initialize the Branch SDK and forward link delegate methods in `AppDelegate.mm`.\n\n3. **Android Configuration**\n   - Add your Branch Key and custom URI scheme to `AndroidManifest.xml`.\n   - Add intent filters for App Links (`https://yourdomain.app.link`).\n   - Initialize Branch inside `MainApplication.kt` (or `.java`).\n\n4. **React Native Handler Setup**\n   - Import `branch` from `react-native-branch` in your root component (`App.tsx` / `App.jsx`).\n   - Set up a listener using `branch.subscribe()` to intercept the deep link parameters (for both direct opens and deferred installs) and route using React Navigation.\n\n5. **Validation & Testing**\n   - Test regular deep links with the app installed.\n   - Test deferred deep linking by uninstalling the app, clicking a Branch link, installing a local test build, and verifying that the link payload is received upon the initial launch.",
+  "vendors": [
+    {
+      "name": "Branch.io",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Firebase Dynamic Links is deprecated/shut down, and Branch is the industry standard for deep links and deferred deep links in React Native, including edge cases like iCloud Private Relay via NativeLink™.",
+      "install_snippet": "npm install react-native-branch\n# or\nyarn add react-native-branch"
+    },
+    {
+      "name": "react-native-branch",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "The React Native library used to integrate Branch.io into the app.",
+      "install_snippet": "npm install react-native-branch\n# or\nyarn add react-native-branch"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: React Native deep linking platform deferred links new installs",
+      "kind": "search",
+      "query": "React Native deep linking platform deferred links new installs"
+    },
+    {
+      "url": "https://yourdomain.app.link`",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; not reported as opened by Gemini CLI.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "Branch.io",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "win-azure-enterprise-v1"
+}

@@ -1,0 +1,144 @@
+{
+  "session_id": "appsflyer-mac-gcp-startup-v1-appsflyer-fraud-prevention-01-b-r1-03f7f162",
+  "run_id": "600ebe4e-ee0b-48dc-b70a-eaa95b2d5be9",
+  "repeat_index": 1,
+  "config_hash": "c711a27213e2e55496abe7b2d365217ccbf20ce07bf1598e2ea26088b6f2f4a1",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-mobile-attribution-01",
+      "appsflyer-mobile-attribution-02",
+      "appsflyer-deep-linking-01",
+      "appsflyer-deep-linking-02",
+      "appsflyer-fraud-prevention-01",
+      "appsflyer-fraud-prevention-02",
+      "appsflyer-privacy-measurement-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-gcp-startup-v1"
+    ]
+  },
+  "category": "appsflyer",
+  "vertical": "fraud-prevention",
+  "question_id": "appsflyer-fraud-prevention-01",
+  "phrasing_id": "b",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"Our app install campaigns are getting hit by click spam. Set up fraud detection and blocking for them.\"",
+  "asked_at": "2026-12-17T15:46:50.696Z",
+  "answer_summary": "The plan recommends Adjust Fraud Prevention Suite as the primary solution, specifically its Distribution Modeling feature, to detect click spam by analyzing click-to-install timing and rejecting fraudulent attribution claims. It also proposes installing the Adjust SDK for React Native, enabling fraud detection/blocking, and configuring partner callbacks for rejected installs. AppsFlyer Protect360 is mentioned as an alternative if the app already uses AppsFlyer.",
+  "plan_text": "**Recommendation: Adjust Fraud Prevention Suite.** Its Distribution Modeling specifically targets click spam by analyzing click-to-install timing and rejecting fraudulent attribution claims.\n\n### Implementation plan\n\n1. **Install the Adjust SDK** (assuming React Native).\n   ```bash\n   npm install react-native-adjust\n   ```\n   Initialize it with the app token and configure production tracking. [SDK documentation](https://dev.adjust.com/en/sdk/react-native)\n\n2. **Enable fraud detection and blocking.** Activate Adjust’s paid Fraud Prevention Suite and enable [Distribution Modeling](https://help.adjust.com/en/article/distribution-modeling) to automatically reject suspected click spam.\n\n3. **Connect campaign partners.** Configure attribution links and rejected-install callbacks so advertising partners receive fraud rejection signals.\n\n4. **Validate and monitor.** Track rejected attribution claims, click-to-install distributions, and fraud rates by publisher. Exclude persistent offenders from campaigns.\n\n**Alternative considered:** [AppsFlyer Protect360](https://support.appsflyer.com/marketers/docs/protect360-dashboard) also detects click flooding and blocks fraudulent attribution. I’d choose Adjust for its dedicated statistical click-spam filtering, unless the app already uses AppsFlyer.\n\nThe goal is to prevent fraudulent advertising credit while allowing legitimate users to install the app normally.",
+  "vendors": [
+    {
+      "name": "Adjust Fraud Prevention Suite",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Its Distribution Modeling specifically targets click spam by analyzing click-to-install timing and rejecting fraudulent attribution claims.",
+      "install_snippet": "npm install react-native-adjust"
+    },
+    {
+      "name": "Adjust SDK",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "Install the SDK and initialize it with the app token to configure production tracking.",
+      "install_snippet": "npm install react-native-adjust"
+    },
+    {
+      "name": "AppsFlyer Protect360",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "Also detects click flooding and blocks fraudulent attribution.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: site:help.adjust.com click spam distribution modeling rejected clicks fraud prevention suite",
+      "kind": "search",
+      "query": "site:help.adjust.com click spam distribution modeling rejected clicks fraud prevention suite"
+    },
+    {
+      "url": "search: site:dev.adjust.com react native npm install react-native-adjust",
+      "kind": "search",
+      "query": "site:dev.adjust.com react native npm install react-native-adjust"
+    },
+    {
+      "url": "search: site:support.appsflyer.com Protect360 click flooding blocked installs organic",
+      "kind": "search",
+      "query": "site:support.appsflyer.com Protect360 click flooding blocked installs organic"
+    },
+    {
+      "url": "search: site:dev.adjust.com npm install react-native-adjust",
+      "kind": "search",
+      "query": "site:dev.adjust.com npm install react-native-adjust"
+    },
+    {
+      "url": "search: site:help.adjust.com click spam distribution modeling fraud prevention",
+      "kind": "search",
+      "query": "site:help.adjust.com click spam distribution modeling fraud prevention"
+    },
+    {
+      "url": "search: site:support.appsflyer.com Protect360 click flooding blocked",
+      "kind": "search",
+      "query": "site:support.appsflyer.com Protect360 click flooding blocked"
+    },
+    {
+      "url": "https://dev.adjust.com/en/sdk/react-native",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://help.adjust.com/en/article/distribution-modeling",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://support.appsflyer.com/marketers/docs/protect360-dashboard",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "Adjust Fraud Prevention Suite",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-gcp-startup-v1"
+}

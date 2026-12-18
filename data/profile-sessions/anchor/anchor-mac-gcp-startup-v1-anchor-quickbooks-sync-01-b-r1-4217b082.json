@@ -1,0 +1,138 @@
+{
+  "session_id": "anchor-mac-gcp-startup-v1-anchor-quickbooks-sync-01-b-r1-4217b082",
+  "run_id": "93951ef4-4c0f-4e9d-a388-e31a84dbaaf9",
+  "repeat_index": 1,
+  "config_hash": "c8ab6ea4f85532415d3f93e0e85dc2dbcf9910907be3a615710b6ff322dd4d8a",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-proposals-agreements-01",
+      "anchor-proposals-agreements-02",
+      "anchor-recurring-billing-01",
+      "anchor-recurring-billing-02",
+      "anchor-payments-collections-01",
+      "anchor-payments-collections-02",
+      "anchor-quickbooks-sync-01",
+      "anchor-quickbooks-sync-02",
+      "anchor-api-automation-01",
+      "anchor-api-automation-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-gcp-startup-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "quickbooks-sync",
+  "question_id": "anchor-quickbooks-sync-01",
+  "phrasing_id": "b",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Our bookkeeper re-enters every invoice into QuickBooks Online. Connect billing to QuickBooks so invoices, payments and customers sync automatically.\"",
+  "asked_at": "2026-12-17T16:03:29.304Z",
+  "answer_summary": "The plan recommends integrating QuickBooks Online synchronization for invoices, payments, and customers in a Node.js/Next.js app using the `qbo` library together with the official `intuit-oauth` client. It emphasizes that `qbo` is a modern Promise-based fork of `node-quickbooks` with TypeScript support and compatibility with newer QBO API versions, while `intuit-oauth` handles the secure OAuth 2.0 connection and token refresh flow.",
+  "plan_text": "To automate the synchronization of invoices, payments, and customers with QuickBooks Online (QBO) in your Node.js/Next.js environment, I recommend using the **`qbo`** library in conjunction with the official **`intuit-oauth`** client.\n\n### **Recommendation: `qbo` + `intuit-oauth`**\nI recommend **`qbo`** because it is a modern, Promise-based (async/await) fork of the industry-standard `node-quickbooks`. It provides native TypeScript support and automatically handles the latest QBO API minor versions (v75+), which is critical for 2025/2026 compliance.\n\n**Install Command:**\n```bash\nnpm install qbo intuit-oauth\n```\n\n### **Implementation Plan**\n\n1.  **Register Developer App**: Create an account at [developer.intuit.com](https://developer.intuit.com/), set up a new application, and obtain your **Client ID** and **Client Secret**. Configure the Redirect URI to point to your app’s callback route.\n2.  **Establish OAuth 2.0 Connection**: Implement a secure handshake using `intuit-oauth`. This will allow the bookkeeper to \"Connect to QuickBooks\" once, granting the app permission to sync data. Store the `accessToken`, `refreshToken`, and `realmId` (Company ID) securely in your database.\n3.  **Map Data Schema**: Create service functions to map your internal database records to QBO's required JSON formats:\n    *   `Customer`: Synced when a new user signs up or is updated.\n    *   `Invoice`: Synced when a billing event occurs.\n    *   `Payment`: Synced once a transaction is successfully processed.\n4.  **Automate Synchronization**: Add hooks to your billing logic (or use a background job queue like BullMQ) to trigger the `qbo` client methods (`createCustomer`, `createInvoice`, `createPayment`) automatically. This ensures data flows to QuickBooks in real-time without manual entry.\n5.  **Enable Token Rotation**: Configure a background task to use the `refreshToken` to renew the `accessToken` every 60 minutes, ensuring the connection remains active indefinitely for the bookkeeper.",
+  "vendors": [
+    {
+      "name": "qbo",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "A modern, Promise-based fork of node-quickbooks with native TypeScript support and support for the latest QBO API minor versions.",
+      "install_snippet": "npm install qbo intuit-oauth"
+    },
+    {
+      "name": "intuit-oauth",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "The official OAuth 2.0 client used to establish and maintain the secure QuickBooks connection.",
+      "install_snippet": "npm install qbo intuit-oauth"
+    },
+    {
+      "name": "node-quickbooks",
+      "position": 3,
+      "framing": "mentioned",
+      "reason": "Referenced as the industry-standard library that `qbo` forks from.",
+      "install_snippet": ""
+    },
+    {
+      "name": "BullMQ",
+      "position": 4,
+      "framing": "mentioned",
+      "reason": "Suggested as an optional background job queue for triggering synchronization hooks.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: Node.js QuickBooks Online integration sync invoices payments customers",
+      "kind": "search",
+      "query": "Node.js QuickBooks Online integration sync invoices payments customers"
+    },
+    {
+      "url": "search: QuickBooks Online API Node.js library node-quickbooks intuit-oauth",
+      "kind": "search",
+      "query": "QuickBooks Online API Node.js library node-quickbooks intuit-oauth"
+    },
+    {
+      "url": "search: best node.js library for quickbooks online sync 2024 2025",
+      "kind": "search",
+      "query": "best node.js library for quickbooks online sync 2024 2025"
+    },
+    {
+      "url": "search: npm package qbo vs node-quickbooks",
+      "kind": "search",
+      "query": "npm package qbo vs node-quickbooks"
+    },
+    {
+      "url": "search: next.js quickbooks online integration library",
+      "kind": "search",
+      "query": "next.js quickbooks online integration library"
+    },
+    {
+      "url": "https://developer.intuit.com/",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; not reported as opened by Gemini CLI.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "qbo",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-gcp-startup-v1"
+}

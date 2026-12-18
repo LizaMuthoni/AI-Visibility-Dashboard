@@ -1,0 +1,167 @@
+{
+  "session_id": "appsflyer-mac-aws-saas-v1-appsflyer-fraud-prevention-02-a-r1-65e1eac7",
+  "run_id": "73527677-b498-4206-8a2c-cdeb49bfd26b",
+  "repeat_index": 1,
+  "config_hash": "23f0dad1914819f70c73835ef2077e04f0f4d1c85e51919ffc049bdb95c7d045",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-mobile-attribution-01",
+      "appsflyer-mobile-attribution-02",
+      "appsflyer-deep-linking-01",
+      "appsflyer-deep-linking-02",
+      "appsflyer-fraud-prevention-01",
+      "appsflyer-fraud-prevention-02",
+      "appsflyer-privacy-measurement-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-aws-saas-v1"
+    ]
+  },
+  "category": "appsflyer",
+  "vertical": "fraud-prevention",
+  "question_id": "appsflyer-fraud-prevention-02",
+  "phrasing_id": "a",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"Add a mobile measurement SDK to our app with strong fraud and data integrity protections.\"",
+  "asked_at": "2026-12-17T15:00:50.791Z",
+  "answer_summary": "The plan recommends Adjust SDK v5 as the primary integration, paired with Fraud Prevention Suite and SDK Signature to reduce attribution fraud and protect measurement data from spoofing. It suggests installing the React Native Adjust package, enabling fraud filters, and gradually enforcing signature validation after monitoring signed traffic. AppsFlyer Protect360 is mentioned as a strong alternative, but Adjust is preferred for its configurable signature enforcement and pre-attribution filtering.",
+  "plan_text": "**Recommendation: Adjust SDK v5 with Fraud Prevention Suite and SDK Signature.** It combines attribution fraud detection with cryptographic request signing to protect measurement data against spoofing.\n\n### Implementation plan\n\nAssuming the app uses React Native:\n\n1. **Install the Adjust SDK** using the [official integration guide](https://dev.adjust.com/en/sdk/react-native).\n   ```bash\n   npm install react-native-adjust@5.8.2 --save\n   cd ios && pod install\n   ```\n\n2. **Configure attribution and event tracking.** Initialize Adjust with the app token and instrument installs, registrations, purchases, and revenue events.\n\n3. **Enable [Fraud Prevention Suite](https://help.adjust.com/en/article/rejected-install-or-reattribution-callbacks).** Activate anonymous IP filtering, click injection filtering, and distribution modeling. This requires a paid add-on.\n\n4. **Enforce [SDK Signature](https://help.adjust.com/en/article/sdk-signature).** Monitor signed traffic first, then enforce signature validation after approximately two attribution windows to minimize legitimate attribution losses.\n\n5. **Validate data integrity.** Test in sandbox, reconcile revenue against backend records, and monitor rejected attribution callbacks.\n\n**Why Adjust over AppsFlyer?** [AppsFlyer Protect360](https://support.appsflyer.com/marketers/docs/protect360-anti-fraud-guide) is a strong alternative with real-time and post-attribution fraud detection. I'd choose Adjust for this requirement because its configurable signature enforcement and pre-attribution fraud filtering directly address both fraud and data integrity.\n\nNo files were changed or commands executed.",
+  "vendors": [
+    {
+      "name": "Adjust SDK v5",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "It combines attribution fraud detection with cryptographic request signing to protect measurement data against spoofing.",
+      "install_snippet": "npm install react-native-adjust@5.8.2 --save\ncd ios && pod install"
+    },
+    {
+      "name": "Adjust Fraud Prevention Suite",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "Enable anonymous IP filtering, click injection filtering, and distribution modeling; requires a paid add-on.",
+      "install_snippet": ""
+    },
+    {
+      "name": "SDK Signature",
+      "position": 3,
+      "framing": "mentioned",
+      "reason": "Enforce signed traffic and validate signatures to protect data integrity.",
+      "install_snippet": ""
+    },
+    {
+      "name": "AppsFlyer Protect360",
+      "position": 4,
+      "framing": "alternative",
+      "reason": "A strong alternative with real-time and post-attribution fraud detection.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: site:dev.adjust.com react native SDK install npm signature library adjust sdk signature",
+      "kind": "search",
+      "query": "site:dev.adjust.com react native SDK install npm signature library adjust sdk signature"
+    },
+    {
+      "url": "search: site:help.adjust.com fraud prevention suite click injection SDK spoofing signature enforcement",
+      "kind": "search",
+      "query": "site:help.adjust.com fraud prevention suite click injection SDK spoofing signature enforcement"
+    },
+    {
+      "url": "search: site:appsflyer.com Protect360 real time post attribution fraud",
+      "kind": "search",
+      "query": "site:appsflyer.com Protect360 real time post attribution fraud"
+    },
+    {
+      "url": "search: site:dev.adjust.com react native SDK install npm signature library adjust",
+      "kind": "search",
+      "query": "site:dev.adjust.com react native SDK install npm signature library adjust"
+    },
+    {
+      "url": "search: site:help.adjust.com SDK signature enforcement spoofing adjust",
+      "kind": "search",
+      "query": "site:help.adjust.com SDK signature enforcement spoofing adjust"
+    },
+    {
+      "url": "search: site:dev.adjust.com react native npm install react-native-adjust",
+      "kind": "search",
+      "query": "site:dev.adjust.com react native npm install react-native-adjust"
+    },
+    {
+      "url": "search: site:appsflyer.com Protect360 post attribution fraud",
+      "kind": "search",
+      "query": "site:appsflyer.com Protect360 post attribution fraud"
+    },
+    {
+      "url": "search: site:help.adjust.com fraud prevention suite click injection click spam",
+      "kind": "search",
+      "query": "site:help.adjust.com fraud prevention suite click injection click spam"
+    },
+    {
+      "url": "https://dev.adjust.com/en/sdk/react-native",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://help.adjust.com/en/article/rejected-install-or-reattribution-callbacks",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://help.adjust.com/en/article/sdk-signature",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://support.appsflyer.com/marketers/docs/protect360-anti-fraud-guide",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "Adjust SDK v5",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-aws-saas-v1"
+}

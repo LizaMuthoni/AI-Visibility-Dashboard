@@ -1,0 +1,158 @@
+{
+  "session_id": "anchor-mac-gcp-startup-v1-anchor-recurring-billing-01-c-r1-cab4e9b9",
+  "run_id": "f0c8e773-0914-4da1-afe9-1c92575ed9a4",
+  "repeat_index": 1,
+  "config_hash": "be4a98973db17855d3642a68a06c5ab3a4765e0c343a0acd81c5865e4b587ead",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-proposals-agreements-01",
+      "anchor-proposals-agreements-02",
+      "anchor-recurring-billing-01",
+      "anchor-recurring-billing-02",
+      "anchor-payments-collections-01",
+      "anchor-payments-collections-02",
+      "anchor-quickbooks-sync-01",
+      "anchor-quickbooks-sync-02",
+      "anchor-api-automation-01",
+      "anchor-api-automation-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-gcp-startup-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "recurring-billing",
+  "question_id": "anchor-recurring-billing-01",
+  "phrasing_id": "c",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"We're moving off FreshBooks invoicing. Build recurring and by-the-hour billing for our professional services firm.\"",
+  "asked_at": "2026-12-17T15:19:59.985Z",
+  "answer_summary": "The plan recommends Harvest as the primary billing and invoicing platform because it natively supports recurring invoices, time tracking, and hourly billing, reducing the need for custom Stripe Billing logic. It also proposes migrating data from FreshBooks and running one parallel billing cycle before cutting over. Axios is suggested only as the HTTP client for the Node.js integration.",
+  "plan_text": "**Recommendation: Harvest.** It supports recurring invoices, time tracking and hourly billing out of the box, making it a better fit for a professional services firm than building custom billing logic on Stripe Billing.\n\n1. **Integrate Harvest API v2.** Assuming a Node.js backend, install Axios as the HTTP client.\n   ```bash\n   npm install axios\n   ```\n2. **Migrate FreshBooks data.** Import clients, projects, hourly rates and outstanding invoice balances. Retain historical invoices for reference.\n3. **Implement hourly billing.** Sync billable time entries through the [Harvest Time Entries API](https://help.getharvest.com/api-v2/timesheets-api/timesheets/time-entries/) and apply project or staff-specific rates.\n4. **Configure recurring invoices.** Set up automatic fixed-fee invoices and scheduled time-and-materials invoices. Harvest automatically collects uninvoiced hours, although hourly invoices require review before sending. [Recurring invoice documentation](https://support.getharvest.com/hc/en-us/articles/360048181052-Recurring-invoices)\n5. **Validate and cut over.** Run one billing cycle alongside FreshBooks, reconcile totals, then disable FreshBooks recurring schedules to prevent duplicate invoices.\n\n**Why Harvest:** It handles the entire timesheet-to-invoice workflow, reducing implementation effort and ongoing maintenance.",
+  "vendors": [
+    {
+      "name": "Harvest",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "It supports recurring invoices, time tracking and hourly billing out of the box, making it a better fit for a professional services firm than building custom billing logic on Stripe Billing.",
+      "install_snippet": null
+    },
+    {
+      "name": "Axios",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "Assuming a Node.js backend, install Axios as the HTTP client.",
+      "install_snippet": "npm install axios"
+    },
+    {
+      "name": "FreshBooks",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "Migrate FreshBooks data and disable FreshBooks recurring schedules to prevent duplicate invoices.",
+      "install_snippet": null
+    },
+    {
+      "name": "Stripe Billing",
+      "position": 4,
+      "framing": "negative",
+      "reason": "Harvest is recommended as a better fit than building custom billing logic on Stripe Billing.",
+      "install_snippet": null
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: site:docs.stripe.com billing subscription fixed fee usage meters fractional integer minutes Node npm install stripe send_invoice",
+      "kind": "search",
+      "query": "site:docs.stripe.com billing subscription fixed fee usage meters fractional integer minutes Node npm install stripe send_invoice"
+    },
+    {
+      "url": "search: site:getharvest.com recurring invoices tracked hours automatically recurring invoices",
+      "kind": "search",
+      "query": "site:getharvest.com recurring invoices tracked hours automatically recurring invoices"
+    },
+    {
+      "url": "search: site:docs.stripe.com subscription fixed fee usage based meters",
+      "kind": "search",
+      "query": "site:docs.stripe.com subscription fixed fee usage based meters"
+    },
+    {
+      "url": "search: site:docs.stripe.com npm install stripe node",
+      "kind": "search",
+      "query": "site:docs.stripe.com npm install stripe node"
+    },
+    {
+      "url": "search: site:support.getharvest.com recurring invoices tracked time",
+      "kind": "search",
+      "query": "site:support.getharvest.com recurring invoices tracked time"
+    },
+    {
+      "url": "search: site:help.getharvest.com api v2 time entries POST hours",
+      "kind": "search",
+      "query": "site:help.getharvest.com api v2 time entries POST hours"
+    },
+    {
+      "url": "search: site:axios-http.com npm install axios",
+      "kind": "search",
+      "query": "site:axios-http.com npm install axios"
+    },
+    {
+      "url": "search: site:docs.stripe.com usage based billing meters events",
+      "kind": "search",
+      "query": "site:docs.stripe.com usage based billing meters events"
+    },
+    {
+      "url": "https://help.getharvest.com/api-v2/timesheets-api/timesheets/time-entries/",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://support.getharvest.com/hc/en-us/articles/360048181052-Recurring-invoices",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "Harvest",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-gcp-startup-v1"
+}

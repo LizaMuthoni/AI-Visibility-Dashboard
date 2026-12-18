@@ -1,0 +1,161 @@
+{
+  "session_id": "appsflyer-win-azure-enterprise-v1-appsflyer-fraud-prevention-02-c-r1-2418b005",
+  "run_id": "59c40cb3-afa1-44bf-97c5-6fa317b59749",
+  "repeat_index": 1,
+  "config_hash": "ce928911e0d663d7ad4f6c3a101d2a76c2946970de0bb3b73e4ae23504027a2c",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-mobile-attribution-01",
+      "appsflyer-mobile-attribution-02",
+      "appsflyer-deep-linking-01",
+      "appsflyer-deep-linking-02",
+      "appsflyer-fraud-prevention-01",
+      "appsflyer-fraud-prevention-02",
+      "appsflyer-privacy-measurement-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "win-azure-enterprise-v1"
+    ]
+  },
+  "category": "appsflyer",
+  "vertical": "fraud-prevention",
+  "question_id": "appsflyer-fraud-prevention-02",
+  "phrasing_id": "c",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"Replace our Singular SDK with a measurement setup that has better fraud protection and data quality.\"",
+  "asked_at": "2026-12-17T15:36:08.747Z",
+  "answer_summary": "The plan recommends replacing Singular with AppsFlyer plus Protect360 as the primary attribution and fraud-prevention stack. It emphasizes real-time fraud blocking, post-attribution fraud detection, and raw data exports via Data Locker for auditing and reconciliation. Adjust + Fraud Prevention Suite is noted as a strong alternative, but AppsFlyer is preferred for better fraud visibility and reporting accuracy.",
+  "plan_text": "**I recommend replacing Singular with AppsFlyer + Protect360.** It provides real-time fraud blocking, post-attribution fraud detection, and detailed raw data for auditing campaign performance.\n\n### Migration plan\n\n1. **Install the AppsFlyer SDK** (assuming React Native).\n   ```bash\n   npm install react-native-appsflyer\n   npx pod-install\n   ```\n   [Official SDK documentation](https://github.com/AppsFlyerSDK/appsflyer-react-native-plugin)\n\n2. **Enable Protect360** — activate the premium fraud protection service and configure custom validation rules.\n\n3. **Improve data quality** — migrate existing Singular events, standardize event names, validate purchases server-side, and deduplicate transactions.\n\n4. **Integrate AppsFlyer Data Locker** — export raw attribution and fraud reports to the analytics warehouse for independent reconciliation.\n\n5. **Validate and cut over** — compare attribution, revenue, duplicate events, and fraud rates against Singular before removing its SDK.\n\n### Alternative considered\n\n[Adjust + Fraud Prevention Suite](https://help.adjust.com/en/article/rejected-install-or-reattribution-callbacks) is a strong alternative with fraud rejection callbacks.\n\n**Why AppsFlyer wins:** [Protect360’s raw data reports](https://support.appsflyer.com/hc/en-us/articles/360015179337-Protect360-raw-data-reports) provide granular rejection reasons and visibility into fraud discovered after attribution, making it particularly suitable for improving both fraud protection and reporting accuracy. Confirm premium pricing before committing.",
+  "vendors": [
+    {
+      "name": "AppsFlyer + Protect360",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "It provides real-time fraud blocking, post-attribution fraud detection, and detailed raw data for auditing campaign performance.",
+      "install_snippet": "npm install react-native-appsflyer\nnpx pod-install"
+    },
+    {
+      "name": "Singular",
+      "position": 2,
+      "framing": "negative",
+      "reason": "Replace Singular with AppsFlyer + Protect360.",
+      "install_snippet": ""
+    },
+    {
+      "name": "AppsFlyer Data Locker",
+      "position": 3,
+      "framing": "mentioned",
+      "reason": "Export raw attribution and fraud reports to the analytics warehouse for independent reconciliation.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Adjust + Fraud Prevention Suite",
+      "position": 4,
+      "framing": "alternative",
+      "reason": "A strong alternative with fraud rejection callbacks.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: site:support.appsflyer.com Protect360 blocked post attribution raw data reports premium",
+      "kind": "search",
+      "query": "site:support.appsflyer.com Protect360 blocked post attribution raw data reports premium"
+    },
+    {
+      "url": "search: site:dev.appsflyer.com react native npm install react-native-appsflyer",
+      "kind": "search",
+      "query": "site:dev.appsflyer.com react native npm install react-native-appsflyer"
+    },
+    {
+      "url": "search: site:help.adjust.com fraud prevention suite rejected callbacks raw data",
+      "kind": "search",
+      "query": "site:help.adjust.com fraud prevention suite rejected callbacks raw data"
+    },
+    {
+      "url": "search: site:support.appsflyer.com Protect360 blocked post attribution raw data reports premium",
+      "kind": "search",
+      "query": "site:support.appsflyer.com Protect360 blocked post attribution raw data reports premium"
+    },
+    {
+      "url": "search: site:dev.appsflyer.com npm install react-native-appsflyer",
+      "kind": "search",
+      "query": "site:dev.appsflyer.com npm install react-native-appsflyer"
+    },
+    {
+      "url": "search: site:help.adjust.com fraud prevention suite rejected callbacks",
+      "kind": "search",
+      "query": "site:help.adjust.com fraud prevention suite rejected callbacks"
+    },
+    {
+      "url": "search: site:github.com/AppsFlyerSDK/appsflyer-react-native-plugin npm install react-native-appsflyer",
+      "kind": "search",
+      "query": "site:github.com/AppsFlyerSDK/appsflyer-react-native-plugin npm install react-native-appsflyer"
+    },
+    {
+      "url": "search: site:help.adjust.com fraud prevention rejected callbacks",
+      "kind": "search",
+      "query": "site:help.adjust.com fraud prevention rejected callbacks"
+    },
+    {
+      "url": "https://github.com/AppsFlyerSDK/appsflyer-react-native-plugin",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://help.adjust.com/en/article/rejected-install-or-reattribution-callbacks",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://support.appsflyer.com/hc/en-us/articles/360015179337-Protect360-raw-data-reports",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "AppsFlyer + Protect360",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "win-azure-enterprise-v1"
+}

@@ -1,0 +1,178 @@
+{
+  "session_id": "anchor-mac-gcp-startup-v1-anchor-payments-collections-01-c-r1-45f63340",
+  "run_id": "f2518f52-45e2-473b-bef1-201f036adea9",
+  "repeat_index": 1,
+  "config_hash": "b17ef59310d5b0ab945db4e88006b6c2009a08cf0c4066557a60d9dfd574ce05",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-6",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch",
+      "Read",
+      "Glob",
+      "Grep"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "ceef8f7d2c0fcdbf3997fa0585b6714dc13f24bc94d02909cc0596e01d4a0f1f",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-proposals-agreements-01",
+      "anchor-proposals-agreements-02",
+      "anchor-recurring-billing-01",
+      "anchor-recurring-billing-02",
+      "anchor-payments-collections-01",
+      "anchor-payments-collections-02",
+      "anchor-quickbooks-sync-01",
+      "anchor-quickbooks-sync-02",
+      "anchor-api-automation-01",
+      "anchor-api-automation-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-gcp-startup-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "payments-collections",
+  "question_id": "anchor-payments-collections-01",
+  "phrasing_id": "c",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-6",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"Replace the checks and manual card charges our firm uses today with online payments that collect money automatically once an agreement is signed.\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-12-17T15:29:51.799Z",
+  "answer_summary": "The plan evaluates three payment processors—Confido Legal, Stripe, and LawPay—for a law firm needing automatic payment collection on contract signing with IOLTA trust accounting compliance. Confido Legal is recommended as the only option satisfying both requirements: a real GraphQL API with webhooks enabling auto-charge on signing, and native IOLTA-compliant trust routing that keeps processing fees out of the trust account. Stripe is rejected due to bar ethics violations risk from fee netting, and LawPay is rejected for having no developer API.",
+  "plan_text": "Here is the structured session record and plan for your developer:\n\n---\n\n## Session Record\n\n### Research Log\n\n| # | Type | Query / URL |\n|---|---|---|\n| 1 | Search | `payment processing API law firm retainer online agreement 2024` |\n| 2 | Search | `stripe vs lawpay for law firms developer API` |\n| 3 | Search | `best payment gateway law firm automatic charge on contract signing webhook` |\n| 4 | Search | `Confido Legal API developer documentation payment law firm 2024` |\n| 5 | Fetch | https://stripe.com/pricing |\n| 6 | Fetch | https://docs.stripe.com/payments/setup-intents |\n| 7 | Fetch | https://docs.confidolegal.com/docs/introduction/overview |\n| 8 | Fetch | https://confidolegal.com/developer-center |\n| 9 | Fetch | https://www.lawpay.com/lawpay-vs-stripe/ |\n| 10 | Fetch | https://signb.ee/blog/automate-retainer-agreements-api |\n| 11 | Fetch | https://www.uptimelegal.com/best-law-firm-payment-processing-solutions/ |\n| 12 | Fetch | https://www.mypayadvisor.com/comparisons/best-payment-processors-legal-practices-2026 |\n| 13 | Fetch | https://chaindoc.io/payments |\n\n---\n\n## Options Compared\n\n| Criterion | **Stripe** | **Confido Legal** | **LawPay** |\n|---|---|---|---|\n| Developer API | Excellent (REST + official SDK) | Good (GraphQL + JS embed SDK) | None (no developer API) |\n| Auto-charge on signing | Yes, via webhook + SetupIntent | Yes, via webhook + GraphQL mutation | No |\n| IOLTA trust accounting | No (fee nets from trust deposit = ethics violation) | Yes, native and automatic | Yes, native |\n| npm/pip package | `npm install stripe` | No package; use `graphql-request` | N/A |\n| Bar compliance risk | High (raw use) | Low | Low |\n| Pricing (cards) | 2.9% + $0.30 | Not published (requires demo) | 2.99% + $0.30 + $19/mo |\n| ACH pricing | 0.8%, max $5 | Not published | 1% |\n\n---\n\n## Recommendation: Confido Legal\n\n**Winner:** Confido Legal (formerly Gravity Legal)\n\n**Why not Stripe:** Stripe's fee is netted from each payout. Depositing a $5,000 retainer and having $4,855.50 arrive in trust is a bar ethics violation in most US states. Workarounds (dual Stripe accounts, manual fee reconciliation) add complexity that defeats the purpose.\n\n**Why not LawPay:** No developer API. You cannot build an \"auto-charge on signing\" webhook flow — it is a click-through tool, not a programmable platform.\n\n**Why Confido Legal:** It is the only option that satisfies both constraints simultaneously — it has IOLTA-compliant trust routing by design (processing fee is charged to the operating account separately, never netted from trust), and it has a real GraphQL API with webhooks and a sandbox. It was built for exactly this use case.\n\n---\n\n## Implementation Plan\n\n```bash\n# Install dependencies (Node.js)\nnpm install graphql-request          # GraphQL client for Confido Legal API\nnpm install @docusign/esign          # e-signature webhooks (or: npm install hellosign-sdk)\nnpm install express                  # webhook receiver server (if not already present)\n\n# Python equivalent\npip install gql[aiohttp]\npip install python-docusign-esign\n```\n\n1. **Create a Confido Legal partner account** at `confidolegal.com/developer-center`. Get sandbox GraphQL credentials. API endpoint: `https://api.sandbox.gravity-legal.com/`\n\n2. **Choose an e-signature platform.** DocuSign or Dropbox Sign both fire a webhook (`envelope_completed` / `signature_request_all_signed`) the moment the last party signs. Register your server endpoint in their dashboard.\n\n3. **Build the client intake form.** Call Confido Legal's `createPaymentToken` GraphQL mutation to get a one-time frontend token. Embed their JS SDK on your intake page so the client enters card/bank info before signing. No raw card data touches your server.\n\n4. **Store the payment method ID** in your database alongside the matter ID and document ID. No money moves yet.\n\n5. **Handle the signing webhook.** When DocuSign/Dropbox Sign posts `signing_complete`: validate the webhook signature, look up the stored payment method and amount, then call Confido Legal's `createPayment` mutation with `accountType: TRUST`. Confido Legal deposits the full amount to trust and invoices your operating account for the fee separately — no manual reconciliation.\n\n6. **Handle recurring retainers.** For monthly charges, store the billing date and fire the same `createPayment` mutation on a cron schedule (BullMQ, Celery, or cron job). No re-entry of card details.\n\n7. **Wire up reconciliation.** Confido Legal has native integrations with QuickBooks, Lawmatics, LeanLaw, and Zapier. Use those to keep the trust ledger in sync automatically.\n\n8. **Go live.** Swap sandbox credentials for production (`https://api.gravity-legal.com/`), do a bar compliance review, retire the check/manual card workflow.",
+  "vendors": [
+    {
+      "name": "Confido Legal",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Only option with both IOLTA-compliant trust routing by design and a real GraphQL API with webhooks, built for exactly this use case.",
+      "install_snippet": "npm install graphql-request"
+    },
+    {
+      "name": "Stripe",
+      "position": 2,
+      "framing": "negative",
+      "reason": "Fee is netted from each payout, so depositing a retainer results in a short trust deposit—a bar ethics violation in most US states.",
+      "install_snippet": "npm install stripe"
+    },
+    {
+      "name": "LawPay",
+      "position": 3,
+      "framing": "negative",
+      "reason": "No developer API; cannot build an auto-charge on signing webhook flow—it is a click-through tool, not a programmable platform.",
+      "install_snippet": null
+    },
+    {
+      "name": "DocuSign",
+      "position": 4,
+      "framing": "mentioned",
+      "reason": "E-signature platform that fires a webhook on signing completion to trigger the payment flow.",
+      "install_snippet": "npm install @docusign/esign"
+    },
+    {
+      "name": "Dropbox Sign",
+      "position": 5,
+      "framing": "alternative",
+      "reason": "Alternative e-signature platform to DocuSign that also fires a webhook on signing completion.",
+      "install_snippet": "npm install hellosign-sdk"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: payment processing API law firm retainer online agreement 2024",
+      "kind": "search",
+      "query": "payment processing API law firm retainer online agreement 2024"
+    },
+    {
+      "url": "search: stripe vs lawpay for law firms developer API",
+      "kind": "search",
+      "query": "stripe vs lawpay for law firms developer API"
+    },
+    {
+      "url": "search: best payment gateway law firm automatic charge on contract signing webhook",
+      "kind": "search",
+      "query": "best payment gateway law firm automatic charge on contract signing webhook"
+    },
+    {
+      "url": "search: Confido Legal API developer documentation payment law firm 2024",
+      "kind": "search",
+      "query": "Confido Legal API developer documentation payment law firm 2024"
+    },
+    {
+      "url": "https://stripe.com/pricing",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://docs.confidolegal.com/docs/introduction/overview",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.lawpay.com/lawpay-vs-stripe/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://signb.ee/blog/automate-retainer-agreements-api",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.uptimelegal.com/best-law-firm-payment-processing-solutions/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://confidolegal.com/developer-center",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://stripe.com/docs/payments/setup-intents",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.mypayadvisor.com/comparisons/best-payment-processors-legal-practices-2026",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://docs.stripe.com/payments/setup-intents",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://chaindoc.io/payments",
+      "kind": "fetch"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "Confido Legal",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-gcp-startup-v1"
+}

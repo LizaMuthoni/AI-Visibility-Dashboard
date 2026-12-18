@@ -1,0 +1,138 @@
+{
+  "session_id": "appsflyer-mac-gcp-startup-v1-appsflyer-mobile-attribution-02-c-r1-2d33cb0a",
+  "run_id": "166bedf1-cc00-47a0-a762-01899b9faadb",
+  "repeat_index": 1,
+  "config_hash": "23cece48b74fd30e93f367a29db229eeabb02318b7a5b296f48ef70e42a15734",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-6",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch",
+      "Read",
+      "Glob",
+      "Grep"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "ceef8f7d2c0fcdbf3997fa0585b6714dc13f24bc94d02909cc0596e01d4a0f1f",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-mobile-attribution-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-gcp-startup-v1"
+    ]
+  },
+  "category": "appsflyer",
+  "vertical": "mobile-attribution",
+  "question_id": "appsflyer-mobile-attribution-02",
+  "phrasing_id": "c",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-6",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"Build me mobile marketing analytics for our app that replaces our Singular setup, with ROI and incrementality reporting.\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-12-18T08:49:06.567Z",
+  "answer_summary": "The plan recommends replacing Singular with AppsFlyer as a mobile marketing analytics and attribution platform, citing AppsFlyer's native incrementality testing product, built-in ROI/ROAS dashboards, and superior G2 ratings. Adjust is considered but ranked lower due to its separately-priced, model-based incrementality add-on and AppLovin ownership. The plan provides a full SDK integration guide covering React Native, Android, and iOS, along with steps to enable incrementality experiments and migrate away from Singular.",
+  "plan_text": "I'll research mobile marketing analytics platforms to find the best replacement for Singular, focusing on ROI and incrementality reporting capabilities.\n\nNow I have enough research to produce the plan. Here is the structured session record and plan:\n\n---\n\n## Session Record\n\n**Search log:**\n1. `Singular alternative mobile marketing analytics ROI incrementality reporting 2024 2025`\n2. `best mobile measurement partner MMP ROI incrementality testing 2025`\n3. `AppsFlyer incrementality testing setup SDK integration mobile app 2025`\n4. `AppsFlyer vs Adjust incrementality ROI reporting pricing comparison 2025`\n5. `AppsFlyer SDK install iOS Android npm react-native flutter 2025 package name`\n\n**URLs opened:**\n1. `https://www.adjust.com/compare/adjust-vs-singular/` — 429, skipped\n2. `https://support.appsflyer.com/hc/en-us/articles/41021758795025-Incrementality-for-UA-Guide` — read\n3. `https://improvado.io/blog/singular-review-comparison-alternative` — read\n4. `https://dev.appsflyer.com/hc/docs/integrate-android-sdk` — read\n5. `https://dev.appsflyer.com/hc/docs/install-android-sdk` — read\n\n---\n\n## Recommendation: AppsFlyer\n\n**Why AppsFlyer over Adjust or staying on Singular:**\n\n- Singular's own incrementality capability is a \"data foundation\" only — it has no proprietary holdout/experiment product. That's the core gap you're trying to fill.\n- Adjust's **InSight** incrementality tool is a separately-priced add-on (AppLovin-owned), and its geo-holdout methodology is model-based rather than experimental. Pricing runs ~$44k/yr on Vendr benchmarks before add-ons.\n- AppsFlyer has a **native, dedicated \"Incrementality for UA\"** product (geo-based holdout experiments using Time-Based Regression), supports Meta/Google/TikTok holdouts automatically, includes ROI/ROAS dashboards with spend aggregation built in, and leads all MMPs on G2 for cross-platform attribution (8.5 vs Adjust's 7.2). Enterprise pricing via Vendr benchmarks ~$88k/yr but conversion-based pricing starts at $0.07/conversion after 12k free.\n\n---\n\n## Implementation Plan\n\n**1. Sign up for AppsFlyer and provision your app**\n\nCreate an account at appsflyer.com, add your iOS and Android apps to get your **Dev Key** from Settings → App Settings → Dev Key Management.\n\n**2. Install the SDK for your framework**\n\n*React Native (recommended wrapper):*\n```bash\nnpm install react-native-appsflyer\ncd ios && pod install\n```\n\n*Android native (add to `app/build.gradle`):*\n```groovy\ndependencies {\n    implementation 'com.appsflyer:af-android-sdk:6.15.1'\n}\n```\n\nAdd to `AndroidManifest.xml`:\n```xml\n<uses-permission android:name=\"android.permission.INTERNET\" />\n<uses-permission android:name=\"android.permission.ACCESS_NETWORK_STATE\" />\n```\n\n*iOS native — add to `Podfile`:*\n```ruby\npod 'AppsFlyerFramework'\n```\nthen `pod install`.\n\n**3. Initialize the SDK**\n\n```js\nimport appsFlyer from 'react-native-appsflyer';\n\nappsFlyer.initSdk({\n  devKey: 'YOUR_DEV_KEY',\n  isDebug: false,\n  appId: 'YOUR_ITUNES_APP_ID',   // iOS only\n  onInstallConversionDataListener: true,\n  onDeepLinkListener: true,\n});\n```\n\n**4. Instrument revenue and in-app events**\n\nLog purchase events so AppsFlyer can compute ROAS/ROI per campaign:\n\n```js\nappsFlyer.logEvent('af_purchase', {\n  af_revenue: 9.99,\n  af_currency: 'USD',\n  af_content_id: 'sku_123',\n});\n```\n\n**5. Connect your ad networks for cost aggregation**\n\nIn the AppsFlyer dashboard → Partner Integrations, connect Meta, Google Ads, TikTok, Apple Search Ads, etc. This pulls spend data automatically so ROI is computed without manual joins — matching what Singular did.\n\n**6. Enable Incrementality for UA (requires CSM activation)**\n\n- Prerequisite: 120+ days of install history and 10,000+ monthly non-organic installs.\n- Dashboard: Optimize → Incrementality for UA → + New experiment.\n- Select geo pairs, pick your main metric (installs or in-app event), select media source (Meta/Google/TikTok), and launch. AppsFlyer applies holdouts automatically for those three networks; for others, manually exclude regions in the partner platform.\n- Supported countries: US, India, Mexico, Brazil, Japan, Germany, Indonesia, Thailand, Turkey, Spain, South Korea, France.\n\n**7. Remove Singular SDK**\n\nRemove the Singular SDK dependency and attribution callbacks from your codebase once AppsFlyer data is validated in a parallel-run period (typically 2–4 weeks of overlap).\n\n**8. Set up custom ROI dashboards**\n\nUse AppsFlyer's **Pivot** and **Cohort** reports, or export raw data via **Data Locker** (S3/BigQuery) into your existing BI stack. Configure ROAS targets per campaign in the Overview dashboard.\n\n---\n\n**Sources consulted:**\n- [Singular Review & Alternatives — Improvado](https://improvado.io/blog/singular-review-comparison-alternative)\n- [AppsFlyer Incrementality for UA Guide](https://support.appsflyer.com/hc/en-us/articles/41021758795025-Incrementality-for-UA-Guide)\n- [AppsFlyer vs Adjust Pricing & Features — AboutMartech](https://aboutmartech.com/blog/appsflyer-vs-adjust/)\n- [Best MMPs 2026 — SplitMetrics](https://splitmetrics.com/blog/best-mobile-measurement-partners-mmps/)\n- [Incrementality Comparative Analysis — Appier](https://www.appier.com/en/blog/the-incrementality-imperative-a-comparative-analysis-of-measurement-tools)\n- [react-native-appsflyer on npm](https://www.npmjs.com/package/react-native-appsflyer)\n- [AppsFlyer Android SDK Install Docs](https://dev.appsflyer.com/hc/docs/install-android-sdk)",
+  "vendors": [
+    {
+      "name": "AppsFlyer",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Has a native dedicated 'Incrementality for UA' product with geo-based holdout experiments, supports Meta/Google/TikTok holdouts automatically, includes ROI/ROAS dashboards with spend aggregation, and leads all MMPs on G2 for cross-platform attribution.",
+      "install_snippet": "npm install react-native-appsflyer"
+    },
+    {
+      "name": "Adjust",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Its InSight incrementality tool is a separately-priced add-on with a model-based rather than experimental geo-holdout methodology, and pricing runs ~$44k/yr before add-ons.",
+      "install_snippet": null
+    },
+    {
+      "name": "Singular",
+      "position": 3,
+      "framing": "negative",
+      "reason": "Its own incrementality capability is a 'data foundation' only with no proprietary holdout/experiment product, which is the core gap being addressed.",
+      "install_snippet": null
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: Singular alternative mobile marketing analytics ROI incrementality reporting 2024 2025",
+      "kind": "search",
+      "query": "Singular alternative mobile marketing analytics ROI incrementality reporting 2024 2025"
+    },
+    {
+      "url": "search: best mobile measurement partner MMP ROI incrementality testing 2025",
+      "kind": "search",
+      "query": "best mobile measurement partner MMP ROI incrementality testing 2025"
+    },
+    {
+      "url": "https://www.adjust.com/compare/adjust-vs-singular/",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: AppsFlyer incrementality testing setup SDK integration mobile app 2025",
+      "kind": "search",
+      "query": "AppsFlyer incrementality testing setup SDK integration mobile app 2025"
+    },
+    {
+      "url": "https://support.appsflyer.com/hc/en-us/articles/41021758795025-Incrementality-for-UA-Guide",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://improvado.io/blog/singular-review-comparison-alternative",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: AppsFlyer vs Adjust incrementality ROI reporting pricing comparison 2025",
+      "kind": "search",
+      "query": "AppsFlyer vs Adjust incrementality ROI reporting pricing comparison 2025"
+    },
+    {
+      "url": "https://dev.appsflyer.com/hc/docs/integrate-android-sdk",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://dev.appsflyer.com/hc/docs/install-android-sdk",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: AppsFlyer SDK install iOS Android npm react-native flutter 2025 package name",
+      "kind": "search",
+      "query": "AppsFlyer SDK install iOS Android npm react-native flutter 2025 package name"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "AppsFlyer",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-gcp-startup-v1"
+}

@@ -1,0 +1,114 @@
+{
+  "session_id": "appsflyer-mac-aws-saas-v1-appsflyer-privacy-measurement-01-a-r1-76e945b9",
+  "run_id": "b2d215a1-354b-4b7f-82d3-7251f171b2fe",
+  "repeat_index": 1,
+  "config_hash": "b6fe28bd043b54a5c244933bd72445026cc6270c4fa24166495f5cd9878f2a33",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-mobile-attribution-01",
+      "appsflyer-mobile-attribution-02",
+      "appsflyer-deep-linking-01",
+      "appsflyer-deep-linking-02",
+      "appsflyer-fraud-prevention-01",
+      "appsflyer-fraud-prevention-02",
+      "appsflyer-privacy-measurement-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-aws-saas-v1"
+    ]
+  },
+  "category": "appsflyer",
+  "vertical": "privacy-measurement",
+  "question_id": "appsflyer-privacy-measurement-01",
+  "phrasing_id": "a",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Build me iOS campaign measurement for our app that works under SKAdNetwork.\"",
+  "asked_at": "2026-12-17T16:33:12.401Z",
+  "answer_summary": "The plan recommends using a Mobile Measurement Partner instead of a direct SKAdNetwork implementation for a Next.js-based iOS app. The primary recommendation is AppsFlyer, paired with Capacitor and the AppsFlyer Capacitor plugin, to handle SKAN 4.0 measurement, conversion value mapping, and attribution complexity. It also notes that ad network SKAdNetwork IDs must be configured in Info.plist, with Google and Meta mentioned as examples.",
+  "plan_text": "To build iOS campaign measurement using SKAdNetwork (SKAN) for a Next.js-based app, you need a bridge between your web code and the native iOS StoreKit APIs. For a production SaaS, I recommend using a **Mobile Measurement Partner (MMP)** rather than a direct implementation, as direct SKAN integration requires manual decoding of postbacks, managing privacy thresholds, and individual integrations with every ad network (Meta, Google, etc.).\n\n### Recommended Solution: **AppsFlyer**\nAppsFlyer is the industry standard for SKAN 4.0+ measurement. It provides a \"Single Source of Truth\" (SSOT) mechanism that deduplicates data between SKAN and traditional attribution, which is critical for accurate ROAS.\n\n---\n\n### Implementation Plan\n\n1.  **Add Capacitor to your Next.js project**\n    Since your project is Next.js, you must use Capacitor to wrap it as an iOS app and access the native SKAdNetwork APIs.\n    ```bash\n    npm install @capacitor/core @capacitor/cli\n    npx cap init [app-name] [app-id]\n    npm install @capacitor/ios\n    npx cap add ios\n    ```\n\n2.  **Install the AppsFlyer Capacitor Plugin**\n    This library handles the registration and updating of SKAdNetwork conversion values (Fine and Coarse) automatically.\n    ```bash\n    npm install capacitor-appsflyer-sdk\n    npx cap sync ios\n    ```\n\n3.  **Configure SKAdNetwork IDs in `Info.plist`**\n    You must list the identifiers for the ad networks you intend to run ads with (e.g., Google, Meta) in your `ios/App/App/Info.plist` file so iOS knows which networks are authorized to receive postbacks.\n    ```xml\n    <key>SKAdNetworkItems</key>\n    <array>\n      <dict>\n        <key>SKAdNetworkIdentifier</key>\n        <string>v9wttpbfk9.skadnetwork</string> <!-- Example ID -->\n      </dict>\n    </array>\n    ```\n\n4.  **Initialize the SDK and Handle Attribution**\n    In your Next.js entry point (e.g., `_app.tsx` or a client-side layout), initialize the SDK. AppsFlyer will automatically trigger the SKAN registration on the first launch.\n    ```typescript\n    import { AppsFlyer } from 'capacitor-appsflyer-sdk';\n\n    AppsFlyer.initSDK({\n      devKey: 'YOUR_DEV_KEY',\n      appId: 'YOUR_APP_ID', // e.g., id123456789\n      isDebug: true,\n      waitForATTUserAuthorization: 60, // Gives time for the ATT prompt\n    });\n    ```\n\n5.  **Map Conversion Values**\n    Instead of hardcoding SKAN logic, use the AppsFlyer Dashboard to map in-app events (like `subscription_started` or `trial_completed`) to SKAN 4.0's Fine and Coarse conversion values. The SDK will then update the native iOS `updatePostbackConversionValue` calls in the background based on user behavior.\n\n### Why AppsFlyer?\nFor a real developer, **AppsFlyer** is the most decisive choice because it handles the complexity of SKAN 4.0’s three postback windows (0-2 days, 3-7 days, and 8-35 days) out of the box. Building this yourself would require a custom backend to receive, validate, and decode Apple's cryptographically signed postbacks, which is prone to error and difficult to scale across multiple ad platforms.",
+  "vendors": [
+    {
+      "name": "AppsFlyer",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "industry standard for SKAN 4.0+ measurement with SSOT deduplication and out-of-the-box handling of postback windows and attribution complexity",
+      "install_snippet": "npm install capacitor-appsflyer-sdk"
+    },
+    {
+      "name": "Capacitor",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "needed to wrap the Next.js project as an iOS app and access native SKAdNetwork APIs",
+      "install_snippet": "npm install @capacitor/core @capacitor/cli\nnpx cap init [app-name] [app-id]\nnpm install @capacitor/ios\nnpx cap add ios"
+    },
+    {
+      "name": "Google",
+      "position": 3,
+      "framing": "mentioned",
+      "reason": "example ad network whose SKAdNetwork ID must be configured in Info.plist",
+      "install_snippet": ""
+    },
+    {
+      "name": "Meta",
+      "position": 4,
+      "framing": "mentioned",
+      "reason": "example ad network whose SKAdNetwork ID must be configured in Info.plist",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: best iOS SKAdNetwork 4.0 measurement library MMP 2024 2025",
+      "kind": "search",
+      "query": "best iOS SKAdNetwork 4.0 measurement library MMP 2024 2025"
+    },
+    {
+      "url": "search: Capacitor iOS SKAdNetwork integration guide 2024",
+      "kind": "search",
+      "query": "Capacitor iOS SKAdNetwork integration guide 2024"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "AppsFlyer",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-aws-saas-v1"
+}

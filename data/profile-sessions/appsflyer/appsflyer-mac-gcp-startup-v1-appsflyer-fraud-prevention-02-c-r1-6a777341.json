@@ -1,0 +1,109 @@
+{
+  "session_id": "appsflyer-mac-gcp-startup-v1-appsflyer-fraud-prevention-02-c-r1-6a777341",
+  "run_id": "dea2e8b4-bc03-428c-9f13-5394c5ae7c36",
+  "repeat_index": 1,
+  "config_hash": "1b12432c37596000f0cb488b7a17ef56d193217e2de684e89a5e3a807931e297",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-fraud-prevention-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-gcp-startup-v1"
+    ]
+  },
+  "category": "appsflyer",
+  "vertical": "fraud-prevention",
+  "question_id": "appsflyer-fraud-prevention-02",
+  "phrasing_id": "c",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Replace our Singular SDK with a measurement setup that has better fraud protection and data quality.\"",
+  "asked_at": "2026-12-18T09:42:35.802Z",
+  "answer_summary": "The plan recommends replacing Singular with Adjust for a Next.js integration focused on data quality and fraud protection. It argues that Adjust’s real-time rejection model, SDK Signature v3, and official NPM package make it the best choice. The plan also includes uninstalling Singular and installing/configuring the Adjust Web SDK.",
+  "plan_text": "I recommend replacing **Singular** with **Adjust**. \n\nWhile both AppsFlyer and Adjust are industry leaders, **Adjust** is the superior choice for a Next.js environment where \"data quality\" and \"fraud protection\" are priorities. Its **Real-Time Rejection** philosophy ensures fraudulent data never contaminates your reports, and its **SDK Signature v3** provides the most robust cryptographic protection against SDK spoofing available in 2026. Furthermore, Adjust provides a first-class, official NPM package, offering a significantly better developer experience than the script-snippet approach required by competitors.\n\n### Implementation Plan\n\n1.  **Remove existing Singular integration**\n    Remove the Singular package and any initialization code in your application.\n    ```bash\n    npm uninstall singular-sdk\n    ```\n\n2.  **Install the Adjust Web SDK**\n    Install the official Adjust package for web applications.\n    ```bash\n    npm install @adjustcom/adjust-web-sdk\n    ```\n\n3.  **Initialize the SDK**\n    Configure the SDK in your main entry point (e.g., `src/app/layout.tsx` or `_app.tsx`). Ensure you use `production` for live traffic to enable full fraud filtering.\n    ```typescript\n    import Adjust from '@adjustcom/adjust-web-sdk';\n\n    Adjust.initSdk({\n      appToken: 'YOUR_ADJUST_APP_TOKEN',\n      environment: process.env.NODE_ENV === 'production' ? 'production' : 'sandbox',\n    });\n    ```\n\n4.  **Configure Fraud Protection (Dashboard)**\n    *   **Enable SDK Signature v3:** In the Adjust dashboard, enforce the SDK Signature to prevent spoofed installs from fake devices.\n    *   **Activate Fraud Prevention Suite (FPS):** Turn on filters for \"Click Injection\" and \"Distribution Modeling\" to block bot traffic in real-time.\n\n5.  **Verify Data Quality**\n    Use the Adjust **Testing Console** to trigger a test event and confirm that the \"Fraud Rejection\" flags are active and data is flowing correctly without duplication.",
+  "vendors": [
+    {
+      "name": "Adjust",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Superior for Next.js when data quality and fraud protection are priorities, with Real-Time Rejection, SDK Signature v3, and a first-class official NPM package.",
+      "install_snippet": "npm install @adjustcom/adjust-web-sdk"
+    },
+    {
+      "name": "Singular",
+      "position": 2,
+      "framing": "negative",
+      "reason": "Recommended to be removed and replaced by Adjust.",
+      "install_snippet": "npm uninstall singular-sdk"
+    },
+    {
+      "name": "AppsFlyer",
+      "position": 3,
+      "framing": "mentioned",
+      "reason": "Mentioned as another industry leader, but not chosen over Adjust.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: Singular SDK vs AppsFlyer vs Adjust fraud protection data quality 2026",
+      "kind": "search",
+      "query": "Singular SDK vs AppsFlyer vs Adjust fraud protection data quality 2026"
+    },
+    {
+      "url": "search: AppsFlyer web SDK install npm, Adjust web SDK install npm",
+      "kind": "search",
+      "query": "AppsFlyer web SDK install npm, Adjust web SDK install npm"
+    },
+    {
+      "url": "search: appsflyer-web-sdk npm package",
+      "kind": "search",
+      "query": "appsflyer-web-sdk npm package"
+    },
+    {
+      "url": "search: Singular vs Adjust vs AppsFlyer fraud and data quality 2026 reviews",
+      "kind": "search",
+      "query": "Singular vs Adjust vs AppsFlyer fraud and data quality 2026 reviews"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "Adjust",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-gcp-startup-v1"
+}

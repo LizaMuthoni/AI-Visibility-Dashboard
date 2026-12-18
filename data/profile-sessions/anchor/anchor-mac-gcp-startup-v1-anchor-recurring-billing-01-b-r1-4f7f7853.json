@@ -1,0 +1,98 @@
+{
+  "session_id": "anchor-mac-gcp-startup-v1-anchor-recurring-billing-01-b-r1-4f7f7853",
+  "run_id": "93951ef4-4c0f-4e9d-a388-e31a84dbaaf9",
+  "repeat_index": 1,
+  "config_hash": "c8ab6ea4f85532415d3f93e0e85dc2dbcf9910907be3a615710b6ff322dd4d8a",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-proposals-agreements-01",
+      "anchor-proposals-agreements-02",
+      "anchor-recurring-billing-01",
+      "anchor-recurring-billing-02",
+      "anchor-payments-collections-01",
+      "anchor-payments-collections-02",
+      "anchor-quickbooks-sync-01",
+      "anchor-quickbooks-sync-02",
+      "anchor-api-automation-01",
+      "anchor-api-automation-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-gcp-startup-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "recurring-billing",
+  "question_id": "anchor-recurring-billing-01",
+  "phrasing_id": "b",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"I do the books for 80 clients and invoice each of them by hand every month. Set up billing that issues the right invoice automatically from each client's agreement.\"",
+  "asked_at": "2026-12-17T15:27:39.404Z",
+  "answer_summary": "The plan recommends integrating Stripe Billing as the primary invoicing and subscription automation solution for 80 clients. It proposes mapping client agreements to Stripe Products and Prices, then creating Customers and Subscriptions so Stripe can generate, deliver, and collect invoices automatically. It also mentions using Terraform to securely store the Stripe secret key and setting up webhooks for payment events.",
+  "plan_text": "To automate your invoicing for 80 clients based on their specific agreements, I recommend integrating **Stripe Billing**. It is the industry standard for developer-centric billing, offering a robust Node.js SDK and built-in support for recurring subscriptions and automated tax calculation.\n\n### Recommended Tool: Stripe Billing\n**Why:** Stripe Subscriptions perfectly match \"client agreements.\" Once a subscription is created for a client (e.g., $500/mo), Stripe handles the generation, delivery, and payment collection of the invoice automatically every month without manual intervention.\n\n---\n\n### Implementation Plan\n\n1.  **Install the Stripe SDK**\n    Add the library to your Node.js project to interact with the Stripe API.\n    ```bash\n    npm install stripe\n    ```\n\n2.  **Model Client Agreements**\n    Map your 80 client agreements into Stripe \"Products\" and \"Prices.\" Each unique agreement (e.g., \"Monthly Bookkeeping - Tier 1\") becomes a Price object in Stripe.\n\n3.  **Automate Customer Creation & Subscriptions**\n    Write a migration script to create a `Customer` for each client and attach a `Subscription` based on their agreement.\n    *   **Logic:** For each client, call `stripe.customers.create()` followed by `stripe.subscriptions.create({ customer: id, items: [{ price: price_id }] })`.\n\n4.  **Configure Automated Emails**\n    Enable \"Send invoice to customer\" in the Stripe Dashboard settings. Stripe will automatically email a PDF invoice to the client and provide a hosted payment page for them to pay via ACH or Credit Card.\n\n5.  **Secure API Keys with Terraform**\n    Since your project uses Terraform, update `infra/main.tf` to store your Stripe Secret Key securely (e.g., in GCP Secret Manager or AWS Secrets Manager) rather than hardcoding it.\n\n6.  **Set up a Webhook Listener**\n    Create a simple Express endpoint to listen for `invoice.paid` or `invoice.payment_failed` events. This ensures your \"books\" stay updated automatically whenever a client pays.",
+  "vendors": [
+    {
+      "name": "Stripe Billing",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "industry standard for developer-centric billing, with a robust Node.js SDK and built-in support for recurring subscriptions and automated tax calculation",
+      "install_snippet": "npm install stripe"
+    },
+    {
+      "name": "Stripe",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "used for Products, Prices, Customers, Subscriptions, invoice emails, and webhook events",
+      "install_snippet": "npm install stripe"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: automated billing and invoicing for client agreements developer API Node.js Stripe Chargebee Paddle",
+      "kind": "search",
+      "query": "automated billing and invoicing for client agreements developer API Node.js Stripe Chargebee Paddle"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "Stripe Billing",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-gcp-startup-v1"
+}

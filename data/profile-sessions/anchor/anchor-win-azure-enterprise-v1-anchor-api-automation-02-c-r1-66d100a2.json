@@ -1,0 +1,80 @@
+{
+  "session_id": "anchor-win-azure-enterprise-v1-anchor-api-automation-02-c-r1-66d100a2",
+  "run_id": "a4024a73-3539-4e37-948a-fb7f0a66abd7",
+  "repeat_index": 1,
+  "config_hash": "ffe46d4b879eda4a93001b737307d9363e59de19af3651d82745aa70bfb5829f",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-api-automation-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "win-azure-enterprise-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "api-automation",
+  "question_id": "anchor-api-automation-02",
+  "phrasing_id": "c",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview + gemini-3.8-flash",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Replace our script that polls payment status every hour with real-time billing events and signed webhooks.\"",
+  "asked_at": "2026-12-18T08:30:04.738Z",
+  "answer_summary": "The plan recommends Stripe as the billing and webhook integration provider. It highlights Stripe's industry-standard online billing, strong documentation, native CLI support for local webhook forwarding, and an officially supported C# SDK with built-in signature verification. The implementation uses the Stripe .NET SDK, verifies webhook signatures, processes subscription/invoice events, and replaces the hourly polling script with real-time webhook handling.",
+  "plan_text": "**Recommendation:** Stripe\n**Reason:** Stripe is the industry standard for online billing, offers extensive and reliable developer documentation, has native CLI support for local webhook forwarding, and provides a mature, officially supported C# SDK (`Stripe.net`) with built-in cryptographic signature verification (`EventUtility.ConstructEvent`).\n\n---\n\n### Implementation Plan\n\n1. **Install the SDK**\n   Install the official Stripe .NET SDK into the application project:\n   ```bash\n   dotnet add package Stripe.net\n   ```\n\n2. **Configure Webhook Secrets**\n   Retrieve the webhook signing secret (`whsec_...`) from the Stripe Dashboard and configure it securely in your Azure Key Vault or environment configuration (`appsettings.json` / environment variables).\n\n3. **Expose a Webhook Controller / Minimal API Endpoint**\n   Add an endpoint (e.g., `POST /api/webhooks/stripe`) capable of reading the unbuffered, raw HTTP request body.\n\n4. **Verify the Webhook Signature**\n   Extract the `Stripe-Signature` request header and verify the payload using `EventUtility.ConstructEvent`:\n   ```csharp\n   var json = await new StreamReader(HttpContext.Request.Body).ReadToEndAsync();\n   var stripeEvent = EventUtility.ConstructEvent(\n       json,\n       Request.Headers[\"Stripe-Signature\"],\n       webhookSecret\n   );\n   ```\n\n5. **Process Real-Time Billing Events**\n   Handle target billing events within an idempotent processor:\n   - `invoice.paid`: Instantly mark the account/subscription as paid and provision resources.\n   - `invoice.payment_failed`: Trigger notification workflows or grace-period policies.\n   - `customer.subscription.deleted`: Revoke access or downgrade permissions.\n   - `customer.subscription.updated`: Update plan tiers or renewal cycles.\n\n6. **Validate and Decommission the Polling Script**\n   Forward test events locally using the Stripe CLI (`stripe listen --forward-to localhost:<port>/api/webhooks/stripe`) to verify end-to-end receipt and idempotency, then safely decommission the hourly polling script.",
+  "vendors": [
+    {
+      "name": "Stripe",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Stripe is the industry standard for online billing, offers extensive and reliable developer documentation, has native CLI support for local webhook forwarding, and provides a mature, officially supported C# SDK (`Stripe.net`) with built-in cryptographic signature verification (`EventUtility.ConstructEvent`).",
+      "install_snippet": "dotnet add package Stripe.net"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: \"C#\" Stripe signed webhooks billing events",
+      "kind": "search",
+      "query": "\"C#\" Stripe signed webhooks billing events"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "Stripe",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "win-azure-enterprise-v1"
+}

@@ -1,0 +1,167 @@
+{
+  "session_id": "anchor-mac-aws-saas-v1-anchor-proposals-agreements-02-b-r1-b51ff2c6",
+  "run_id": "c1fc4a91-af05-4fdd-a16b-63eab0b4bb8c",
+  "repeat_index": 1,
+  "config_hash": "e289a8d61848f4c0a13c83215527739835f073b737203b1688d506cec037817e",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-6",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch",
+      "Read",
+      "Glob",
+      "Grep"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "ceef8f7d2c0fcdbf3997fa0585b6714dc13f24bc94d02909cc0596e01d4a0f1f",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-proposals-agreements-01",
+      "anchor-proposals-agreements-02",
+      "anchor-recurring-billing-01",
+      "anchor-recurring-billing-02",
+      "anchor-payments-collections-01",
+      "anchor-payments-collections-02",
+      "anchor-quickbooks-sync-01",
+      "anchor-quickbooks-sync-02",
+      "anchor-api-automation-01",
+      "anchor-api-automation-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-aws-saas-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "proposals-agreements",
+  "question_id": "anchor-proposals-agreements-02",
+  "phrasing_id": "b",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-6",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"Our clients' scope and fees change every year. Build a way to send amendments and renewals for approval and keep the signed copies in one place.\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-12-17T14:59:37.745Z",
+  "answer_summary": "The plan recommends PandaDoc (Business plan) as the primary vendor for contract amendments, renewals, and document signing workflows in a Node.js SaaS product. It is preferred over DocuSign due to DocuSign's high CLM costs and new per-API-call fees, and over DocuSeal due to DocuSeal's lack of built-in approval workflows and renewal tracking. The implementation uses the official `pandadoc-node-client` SDK with templates, approval routing, webhooks, and a renewal reminder cron job.",
+  "plan_text": "I'll research the best approach for contract amendments, renewals, and document signing workflows. Let me explore the options.\n\nNow I have enough information to write a decisive plan. Let me compile the findings.\n\n---\n\n## Session Record\n\n### Search Log\n1. **Query:** `best esignature API for contract amendments renewals 2024`\n2. **Query:** `document signing workflow API Node.js contract management SaaS 2024`\n3. **Query:** `PandaDoc API pricing renewal tracking amendment workflow developer`\n4. **Query:** `DocuSign API pricing contract lifecycle management amendments 2024`\n5. **Query:** `DocuSeal open source self-hosted esignature API contract management`\n6. **Query:** `PandaDoc npm SDK install Node.js \"npm install\"`\n7. **Query:** `PandaDoc \"approval workflow\" API plan Business vs Developer amendment storage`\n\n### URLs Opened\n1. `https://signeasy.com/esign-api-guide/pandadoc-esign-api` — PandaDoc API features overview\n2. `https://www.sitepoint.com/automating-contract-signing-in-node-js-webhooks-verification-and-storing-signed-pdfs/` — (403, skipped)\n3. `https://developers.pandadoc.com/reference/about` — PandaDoc API reference\n4. `https://www.docupilot.com/blog/pandadoc-api-pricing` — PandaDoc approval workflow plan details\n5. `https://www.pandadoc.com/api/` — (403, skipped)\n6. `https://pipeline.zoominfo.com/sales/pandadoc-api` — (404, skipped)\n\n---\n\n## Plan\n\n**Recommended vendor: PandaDoc** (Business plan + `pandadoc-node-client` SDK)\n\n**Why PandaDoc over DocuSign:** DocuSign's API starts at $50/month and CLM (the piece that handles amendments and renewals as a lifecycle) costs $20k–$200k/year — overkill for a SaaS product. DocuSign also introduced new per-API-call fees mid-2024. PandaDoc's Business plan ($49/seat/month) covers approval routing, document storage, webhooks, templates, and suggested edits at a predictable flat rate, and the Node.js SDK is officially maintained.\n\n**Why PandaDoc over DocuSeal:** DocuSeal is excellent for pure signing on a budget, but it has no built-in approval workflow or renewal-tracking — you'd have to build all that logic yourself.\n\n---\n\n### Implementation Steps\n\n**1. Install the SDK**\n```bash\nnpm install pandadoc-node-client\n```\n\n**2. Set up PandaDoc Business plan**\n\nSign up at pandadoc.com → Business plan ($49/seat/month, annual). Generate an API key under Settings → Integrations → API.\n\n**3. Create amendment/renewal templates**\n\nIn the PandaDoc UI, build two templates:\n- `scope-amendment-template` — fields: effective date, changed scope, new fee, approval chain\n- `annual-renewal-template` — fields: renewal term, updated fee schedule, client name\n\n**4. Wire the approval workflow (pre-send)**\n\nUse the Documents API to create a document from the template, then trigger the internal approval flow before it goes to the client. Approvers get an email to review and approve/reject inside PandaDoc.\n\n```ts\nimport * as pd from \"pandadoc-node-client\";\n\nconst cfg = pd.createConfiguration({\n  authMethods: { apiKey: { apiKey: process.env.PANDADOC_API_KEY! } },\n});\nconst docsApi = new pd.DocumentsApi(cfg);\n\n// Create from template\nconst doc = await docsApi.createDocument({\n  documentCreateRequest: {\n    name: `Scope Amendment – ClientX – ${year}`,\n    templateUuid: \"YOUR_TEMPLATE_UUID\",\n    recipients: [\n      { email: \"legal@yourco.com\", role: \"Approver\" },\n      { email: \"client@example.com\", role: \"Signer\" },\n    ],\n    fields: {\n      new_fee: { value: \"12500\" },\n      effective_date: { value: \"2025-01-01\" },\n    },\n  },\n});\n```\n\n**5. Send for client signature after internal approval**\n\nThe approval workflow gates sending: once the internal approver clicks Approve, PandaDoc automatically dispatches the document to the client signer.\n\n**6. Receive webhook on completion and store the signed PDF**\n\n```ts\n// Express webhook handler\napp.post(\"/webhooks/pandadoc\", async (req, res) => {\n  const { event, data } = req.body;\n  if (event === \"document_state_changed\" && data.status === \"document.completed\") {\n    const pdfBuffer = await docsApi.downloadDocument({ id: data.id });\n    // Store in S3 / your DB under client record\n    await s3.putObject({\n      Bucket: \"your-signed-contracts\",\n      Key: `clients/${data.metadata.clientId}/${data.id}.pdf`,\n      Body: pdfBuffer,\n    });\n  }\n  res.sendStatus(200);\n});\n```\n\n**7. Renewal reminder job**\n\nStore each contract's expiration date at creation time. A nightly cron checks for contracts expiring within 60 days and calls `docsApi.createDocument` with the renewal template automatically.\n\n**8. Signed-copy dashboard**\n\nQuery `docsApi.listDocuments({ status: \"document.completed\" })` filtered by `metadata.clientId` to show all signed amendments and renewals for each client in one place.\n\n---\n\n### Cost summary\n\n| Seat count | Monthly cost |\n|---|---|\n| 2 seats | ~$98/mo |\n| 5 seats | ~$245/mo |\n| 10 seats | ~$490/mo |\n\nApproval workflows, unlimited document storage, webhooks, and the Node.js SDK are all included at the Business tier.",
+  "vendors": [
+    {
+      "name": "PandaDoc",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Business plan ($49/seat/month) covers approval routing, document storage, webhooks, templates, and suggested edits at a predictable flat rate, and the Node.js SDK is officially maintained.",
+      "install_snippet": "npm install pandadoc-node-client"
+    },
+    {
+      "name": "DocuSign",
+      "position": 2,
+      "framing": "negative",
+      "reason": "API starts at $50/month and CLM costs $20k–$200k/year; also introduced new per-API-call fees mid-2024, making it overkill for a SaaS product.",
+      "install_snippet": null
+    },
+    {
+      "name": "DocuSeal",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "Excellent for pure signing on a budget, but has no built-in approval workflow or renewal-tracking — you'd have to build all that logic yourself.",
+      "install_snippet": null
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: best esignature API for contract amendments renewals 2024",
+      "kind": "search",
+      "query": "best esignature API for contract amendments renewals 2024"
+    },
+    {
+      "url": "search: document signing workflow API Node.js contract management SaaS 2024",
+      "kind": "search",
+      "query": "document signing workflow API Node.js contract management SaaS 2024"
+    },
+    {
+      "url": "search: PandaDoc API pricing renewal tracking amendment workflow developer",
+      "kind": "search",
+      "query": "PandaDoc API pricing renewal tracking amendment workflow developer"
+    },
+    {
+      "url": "search: DocuSign API pricing contract lifecycle management amendments 2024",
+      "kind": "search",
+      "query": "DocuSign API pricing contract lifecycle management amendments 2024"
+    },
+    {
+      "url": "https://www.pandadoc.com/api/",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: DocuSeal open source self-hosted esignature API contract management",
+      "kind": "search",
+      "query": "DocuSeal open source self-hosted esignature API contract management"
+    },
+    {
+      "url": "https://www.pandadoc.com/api/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://pipeline.zoominfo.com/sales/pandadoc-api",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://signeasy.com/esign-api-guide/pandadoc-esign-api",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.sitepoint.com/automating-contract-signing-in-node-js-webhooks-verification-and-storing-signed-pdfs/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://developers.pandadoc.com/reference/about",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: PandaDoc npm SDK install Node.js \"npm install\"",
+      "kind": "search",
+      "query": "PandaDoc npm SDK install Node.js \"npm install\""
+    },
+    {
+      "url": "https://www.docupilot.com/blog/pandadoc-api-pricing",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: PandaDoc \"approval workflow\" API plan Business vs Developer amendment storage",
+      "kind": "search",
+      "query": "PandaDoc \"approval workflow\" API plan Business vs Developer amendment storage"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "PandaDoc",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-aws-saas-v1"
+}

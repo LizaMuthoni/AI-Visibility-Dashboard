@@ -1,0 +1,150 @@
+{
+  "session_id": "anchor-mac-gcp-startup-v1-anchor-quickbooks-sync-01-a-r1-8eb81c67",
+  "run_id": "f0c8e773-0914-4da1-afe9-1c92575ed9a4",
+  "repeat_index": 1,
+  "config_hash": "be4a98973db17855d3642a68a06c5ab3a4765e0c343a0acd81c5865e4b587ead",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-proposals-agreements-01",
+      "anchor-proposals-agreements-02",
+      "anchor-recurring-billing-01",
+      "anchor-recurring-billing-02",
+      "anchor-payments-collections-01",
+      "anchor-payments-collections-02",
+      "anchor-quickbooks-sync-01",
+      "anchor-quickbooks-sync-02",
+      "anchor-api-automation-01",
+      "anchor-api-automation-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-gcp-startup-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "quickbooks-sync",
+  "question_id": "anchor-quickbooks-sync-01",
+  "phrasing_id": "a",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"Build me a real-time sync between my firm's invoices and payments and QuickBooks Online, so the books stay accurate without double entry.\"",
+  "asked_at": "2026-12-17T15:24:09.618Z",
+  "answer_summary": "The plan recommends integrating directly with the QuickBooks Online Accounting API for full control over payment allocation, duplicate prevention, and reconciliation without an intermediary subscription. It suggests using Intuit’s official `intuit-oauth` library for OAuth authentication, then syncing invoices and payments, enabling two-way webhook sync, and adding idempotency and CDC-based reconciliation for reliability.",
+  "plan_text": "**Recommendation — Integrate directly with the QuickBooks Online Accounting API** using Intuit’s official `intuit-oauth` library. Assuming a Node.js backend, this gives us full control over payment allocation, duplicate prevention and reconciliation without an intermediary subscription.\n\n1. **Install and authenticate.** Register an Intuit developer app, configure OAuth 2.0 and securely store refresh tokens. [Official SDK](https://github.com/intuit/oauth-jsclient)\n   ```bash\n   npm install intuit-oauth\n   ```\n\n2. **Sync invoices and payments.** Push changes immediately to QuickBooks, map customer and transaction IDs, and link payments to invoices using `LinkedTxn`, including partial payments. [Linked transactions](https://static.developer.intuit.com/output_html/qbo/docs/workflows/manage-linked-transactions.html)\n\n3. **Enable two-way sync.** Subscribe to QuickBooks webhooks for invoice and payment changes. Verify signatures and process incoming changes through a background queue.\n\n4. **Prevent duplicate entries.** Implement idempotent writes, persistent ID mappings, retry handling, sync-loop prevention and conflict detection.\n\n5. **Reconcile and validate.** Run daily Change Data Capture (CDC) checks to recover missed events. Test duplicate submissions, partial payments, voids and outages in the QuickBooks sandbox before going live. [Intuit webhook best practices](https://static.developer.intuit.com/output_html/qbo/docs/develop/webhooks/best-practices.html)\n\n**Why this approach:** Direct API integration provides near-real-time synchronization with precise accounting controls. Webhooks keep changes flowing quickly, while scheduled reconciliation protects the accuracy of the books when events are missed.",
+  "vendors": [
+    {
+      "name": "QuickBooks Online Accounting API",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Direct API integration provides near-real-time synchronization with precise accounting controls.",
+      "install_snippet": null
+    },
+    {
+      "name": "Intuit’s official `intuit-oauth` library",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "Used to authenticate via OAuth 2.0 and securely store refresh tokens.",
+      "install_snippet": "npm install intuit-oauth"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: site:developer.intuit.com quickbooks webhooks CDC missed events requestid duplicate payments invoice LinkedTxn",
+      "kind": "search",
+      "query": "site:developer.intuit.com quickbooks webhooks CDC missed events requestid duplicate payments invoice LinkedTxn"
+    },
+    {
+      "url": "search: site:github.com intuit oauth intuit-oauth npm install node",
+      "kind": "search",
+      "query": "site:github.com intuit oauth intuit-oauth npm install node"
+    },
+    {
+      "url": "search: site:docs.codat.io quickbooks online create payments invoices accounting",
+      "kind": "search",
+      "query": "site:docs.codat.io quickbooks online create payments invoices accounting"
+    },
+    {
+      "url": "search: site:developer.intuit.com webhooks CDC missed events quickbooks",
+      "kind": "search",
+      "query": "site:developer.intuit.com webhooks CDC missed events quickbooks"
+    },
+    {
+      "url": "search: site:github.com intuit oauth intuit-oauth npm install node",
+      "kind": "search",
+      "query": "site:github.com intuit oauth intuit-oauth npm install node"
+    },
+    {
+      "url": "search: site:docs.codat.io create payments invoices quickbooks online",
+      "kind": "search",
+      "query": "site:docs.codat.io create payments invoices quickbooks online"
+    },
+    {
+      "url": "search: site:developer.intuit.com linked transactions payment invoice LinkedTxn QuickBooks",
+      "kind": "search",
+      "query": "site:developer.intuit.com linked transactions payment invoice LinkedTxn QuickBooks"
+    },
+    {
+      "url": "search: site:docs.merge.dev accounting payments invoices QuickBooks Online POST",
+      "kind": "search",
+      "query": "site:docs.merge.dev accounting payments invoices QuickBooks Online POST"
+    },
+    {
+      "url": "https://github.com/intuit/oauth-jsclient",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://static.developer.intuit.com/output_html/qbo/docs/workflows/manage-linked-transactions.html",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://static.developer.intuit.com/output_html/qbo/docs/develop/webhooks/best-practices.html",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "QuickBooks Online Accounting API",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-gcp-startup-v1"
+}

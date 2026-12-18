@@ -1,0 +1,130 @@
+{
+  "session_id": "anchor-mac-aws-saas-v1-anchor-proposals-agreements-02-c-r1-e51c08ee",
+  "run_id": "d7bfe7e4-aeb0-4df5-b51d-bc3c07807f42",
+  "repeat_index": 1,
+  "config_hash": "3b975e95f9c3b0470783246584079e5bf7d74ff94cc02ae79084aec19f7fc643",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-proposals-agreements-01",
+      "anchor-proposals-agreements-02",
+      "anchor-recurring-billing-01",
+      "anchor-recurring-billing-02",
+      "anchor-payments-collections-01",
+      "anchor-payments-collections-02",
+      "anchor-quickbooks-sync-01",
+      "anchor-quickbooks-sync-02",
+      "anchor-api-automation-01",
+      "anchor-api-automation-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-aws-saas-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "proposals-agreements",
+  "question_id": "anchor-proposals-agreements-02",
+  "phrasing_id": "c",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview + gemini-3.8-flash",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"We use PandaDoc and DocuSign for engagement letters and redo everything at renewal. Build a replacement made for recurring accounting engagements.\"",
+  "asked_at": "2026-12-17T14:47:50.666Z",
+  "answer_summary": "The plan recommends DocuSeal as the primary API-first document automation and e-signature platform to replace PandaDoc and DocuSign for recurring accounting engagement renewals. It emphasizes native Next.js/React embedding, programmatic template generation, webhooks, and cost predictability through open-source self-hosting or cloud usage. The implementation uses DocuSeal to automate renewal contracts, in-app signing, and downstream archival/billing workflows.",
+  "plan_text": "### Recommended Solution: **DocuSeal** (`@docuseal/api` & `@docuseal/react`)\n\nTo replace PandaDoc and DocuSign for recurring accounting engagements, you need an API-first document automation and e-signature engine that you can embed natively into your Next.js application, rather than another disjointed third-party SaaS dashboard. \n\n**DocuSeal** is the best choice: it provides an open-source, developer-friendly signing platform with full programmatic control over templates, field pre-population, embedded signing, and webhooks.\n\n---\n\n### Installation Command\n\n```bash\nnpm install @docuseal/api @docuseal/react\n```\n\n*(You can use DocuSeal Cloud via API key or self-host a DocuSeal instance via Docker).*\n\n---\n\n### Implementation Plan\n\n1. **Define Recurring Engagement Schema & DocuSeal Templates**\n   * Model engagement contracts in your database (e.g., billing cycle, services/scope, retainer amount, annual indexation/price-increase percentage, and renewal notice window).\n   * Create standardized accounting engagement letter templates in DocuSeal with dynamic merge fields (e.g., `client_name`, `effective_date`, `scope_of_services`, `monthly_retainer`).\n\n2. **Build the Automated Renewal Pipeline**\n   * Implement a scheduled background job (e.g., AWS EventBridge / daily cron handler) that scans for engagements expiring in 30–60 days.\n   * Use `@docuseal/api` (`docuseal.createSubmission`) to programmatically generate renewal engagement letters, automatically calculating updated fees and terms without manual intervention.\n\n3. **Embed In-App Client Signing**\n   * Use `@docuseal/react`'s `<DocusealForm />` to embed the renewal agreement directly inside your client portal, allowing clients to review and sign seamlessly without redirecting to external email links.\n\n4. **Webhook Processing: S3 Archival & Stripe Billing Sync**\n   * Set up a webhook handler at `/api/webhooks/docuseal` listening for `submission.completed`.\n   * On completion, stream the signed PDF into your existing AWS S3 assets bucket for audit compliance and activate/update the client's recurring subscription in Stripe.\n\n---\n\n### Why DocuSeal?\n\n* **Eliminates Manual Renewal Overhead:** PandaDoc and DocuSign treat contracts as one-off static transactions, forcing manual re-creation at renewal. DocuSeal's submission API allows you to automate the entire rollover: fetching previous engagement terms, applying indexation, and dispatching pre-filled renewal letters programmatically.\n* **Native Next.js & React Integration:** `@docuseal/react` embeds signing and template management natively into your app with zero UI friction for your accounting clients.\n* **Cost Predictability:** Unlike DocuSign's aggressive per-envelope pricing and PandaDoc's user-seat limits, DocuSeal is open-source (self-hostable) or offers flat-rate cloud tiers, making high-volume annual and quarterly renewals drastically more cost-effective.",
+  "vendors": [
+    {
+      "name": "DocuSeal",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Best choice for an open-source, developer-friendly, API-first signing platform with full programmatic control, embedded signing, and webhooks.",
+      "install_snippet": "npm install @docuseal/api @docuseal/react"
+    },
+    {
+      "name": "PandaDoc",
+      "position": 2,
+      "framing": "negative",
+      "reason": "Treats contracts as one-off static transactions, forcing manual re-creation at renewal.",
+      "install_snippet": ""
+    },
+    {
+      "name": "DocuSign",
+      "position": 3,
+      "framing": "negative",
+      "reason": "Has aggressive per-envelope pricing and is less cost-effective for high-volume renewals.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: developer friendly e-signature API open source DocuSign alternative",
+      "kind": "search",
+      "query": "developer friendly e-signature API open source DocuSign alternative"
+    },
+    {
+      "url": "search: \"engagement letters\" accounting recurring \"DocuSign\" OR \"PandaDoc\" alternative",
+      "kind": "search",
+      "query": "\"engagement letters\" accounting recurring \"DocuSign\" OR \"PandaDoc\" alternative"
+    },
+    {
+      "url": "search: npm \"@docuseal/react\" OR \"@documenso\" OR \"@anvilco/anvil\"",
+      "kind": "search",
+      "query": "npm \"@docuseal/react\" OR \"@documenso\" OR \"@anvilco/anvil\""
+    },
+    {
+      "url": "search: \"@docuseal/react\" npm",
+      "kind": "search",
+      "query": "\"@docuseal/react\" npm"
+    },
+    {
+      "url": "search: \"docuseal\" api create submission template_id values",
+      "kind": "search",
+      "query": "\"docuseal\" api create submission template_id values"
+    },
+    {
+      "url": "search: npm \"@docuseal/api\"",
+      "kind": "search",
+      "query": "npm \"@docuseal/api\""
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "DocuSeal",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-aws-saas-v1"
+}

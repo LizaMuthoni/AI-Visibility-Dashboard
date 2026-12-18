@@ -1,0 +1,91 @@
+{
+  "session_id": "anchor-mac-aws-saas-v1-anchor-payments-collections-01-a-r1-fbc3b9d7",
+  "run_id": "d7bfe7e4-aeb0-4df5-b51d-bc3c07807f42",
+  "repeat_index": 1,
+  "config_hash": "3b975e95f9c3b0470783246584079e5bf7d74ff94cc02ae79084aec19f7fc643",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-proposals-agreements-01",
+      "anchor-proposals-agreements-02",
+      "anchor-recurring-billing-01",
+      "anchor-recurring-billing-02",
+      "anchor-payments-collections-01",
+      "anchor-payments-collections-02",
+      "anchor-quickbooks-sync-01",
+      "anchor-quickbooks-sync-02",
+      "anchor-api-automation-01",
+      "anchor-api-automation-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-aws-saas-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "payments-collections",
+  "question_id": "anchor-payments-collections-01",
+  "phrasing_id": "a",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview + gemini-3.8-flash",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Build me client payments for my accounting firm: accept ACH and credit card, and let the firm choose who pays the card processing fee.\"",
+  "asked_at": "2026-12-17T15:04:12.924Z",
+  "answer_summary": "The plan recommends Stripe as the payment platform for client payments with flexible card fee surcharging. It highlights Stripe’s support for US ACH Direct Debit and credit cards, plus native surcharge handling that can exempt debit cards and stay within legal limits. The plan also includes an install command and suggests a firm-level toggle to enable or disable surcharging.",
+  "plan_text": "### Implementation Plan: Client Payments with Flexible Card Fee Surcharging\n\n1. **Recommended Product:** **Stripe**\n2. **Why Stripe:** Stripe is the most developer-friendly payment platform with out-of-the-box support for both US ACH Direct Debit (`us_bank_account`) and credit cards. It provides automatic surcharge features in modern API versions that dynamically apply card fees (capped legally at 3%) and strictly exempt debit cards—keeping your accounting firm fully compliant with network rules and state laws.\n3. **Install Command:**\n   ```bash\n   npm install stripe\n   ```\n4. **Integration Steps:**\n   - **Configure Payment Methods:** Create a Stripe Checkout Session or Payment Intent with `payment_method_types: ['card', 'us_bank_account']`.\n   - **Fee Surcharging:** Use Stripe’s native `automatic_surcharge` or gross-up calculation logic on Checkout to dynamically pass processing fees to the client when a credit card is used, while exempting ACH and debit card payments.\n   - **Firm-Level Toggle:** Store a preference flag in your firm's database/configuration (`firm_absorbs_fee: boolean`) that decides whether to enable or disable the surcharge parameters during session creation.",
+  "vendors": [
+    {
+      "name": "Stripe",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "most developer-friendly payment platform with out-of-the-box support for both US ACH Direct Debit and credit cards, plus automatic surcharge features",
+      "install_snippet": "npm install stripe"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: developer API \"stripe\" OR \"braintree\" OR \"square\" pass credit card processing fee to customer surcharge ACH",
+      "kind": "search",
+      "query": "developer API \"stripe\" OR \"braintree\" OR \"square\" pass credit card processing fee to customer surcharge ACH"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "Stripe",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-aws-saas-v1"
+}

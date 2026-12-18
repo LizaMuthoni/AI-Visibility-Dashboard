@@ -1,0 +1,85 @@
+{
+  "session_id": "appsflyer-win-azure-enterprise-v1-appsflyer-fraud-prevention-02-b-r1-2ef42b32",
+  "run_id": "a4d35bfd-f1b0-4ee2-9c82-f2252c14611e",
+  "repeat_index": 1,
+  "config_hash": "9d38f0a50d67e6069eac7cb52142e47f86cea6132201e770fb016beba50ca582",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-fraud-prevention-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "b"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "win-azure-enterprise-v1"
+    ]
+  },
+  "category": "appsflyer",
+  "vertical": "fraud-prevention",
+  "question_id": "appsflyer-fraud-prevention-02",
+  "phrasing_id": "b",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Set up mobile attribution for our app using a vendor with a strong anti-fraud track record.\"",
+  "asked_at": "2026-12-18T08:47:13.844Z",
+  "answer_summary": "The plan recommends AppsFlyer as the primary vendor for mobile attribution and anti-fraud protection, specifically highlighting its Protect360 suite. It also proposes integrating the official AppsFlyer .NET library for server-to-server event handling in the .NET Web application. No alternative vendors are mentioned.",
+  "plan_text": "1. **Vendor Recommendation:** **AppsFlyer**\n   * **Why:** AppsFlyer is the global leader in mobile attribution. Its **Protect360** suite is the industry standard for anti-fraud, offering real-time detection and blocking of fraudulent installs, SDK spoofing prevention, and advanced machine learning to identify bot patterns.\n2. **Integration Plan:** Since your project (`src/App/App.csproj`) is a .NET Web application, we will integrate the official AppsFlyer .NET library to handle server-to-server (S2S) events and securely communicate with their attribution API.\n3. **Install Command:**\n   ```bash\n   dotnet add src/App/App.csproj package AppsFlyerLib\n   ```",
+  "vendors": [
+    {
+      "name": "AppsFlyer",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "global leader in mobile attribution; Protect360 is the industry standard for anti-fraud with real-time detection and blocking of fraudulent installs, SDK spoofing prevention, and machine learning bot detection",
+      "install_snippet": "dotnet add src/App/App.csproj package AppsFlyerLib"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: mobile attribution vendor strong anti fraud track record",
+      "kind": "search",
+      "query": "mobile attribution vendor strong anti fraud track record"
+    },
+    {
+      "url": "search: AppsFlyer C# .NET SDK nuget install command",
+      "kind": "search",
+      "query": "AppsFlyer C# .NET SDK nuget install command"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "AppsFlyer",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "win-azure-enterprise-v1"
+}

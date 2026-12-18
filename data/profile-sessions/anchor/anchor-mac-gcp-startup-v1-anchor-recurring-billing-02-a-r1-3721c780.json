@@ -1,0 +1,123 @@
+{
+  "session_id": "anchor-mac-gcp-startup-v1-anchor-recurring-billing-02-a-r1-3721c780",
+  "run_id": "93951ef4-4c0f-4e9d-a388-e31a84dbaaf9",
+  "repeat_index": 1,
+  "config_hash": "c8ab6ea4f85532415d3f93e0e85dc2dbcf9910907be3a615710b6ff322dd4d8a",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-proposals-agreements-01",
+      "anchor-proposals-agreements-02",
+      "anchor-recurring-billing-01",
+      "anchor-recurring-billing-02",
+      "anchor-payments-collections-01",
+      "anchor-payments-collections-02",
+      "anchor-quickbooks-sync-01",
+      "anchor-quickbooks-sync-02",
+      "anchor-api-automation-01",
+      "anchor-api-automation-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-gcp-startup-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "recurring-billing",
+  "question_id": "anchor-recurring-billing-02",
+  "phrasing_id": "a",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Build me billing that invoices clients automatically from logged time activities for my professional services firm.\"",
+  "asked_at": "2026-12-17T15:30:54.607Z",
+  "answer_summary": "The plan recommends integrating Stripe Billing to automate invoicing from logged hours for a professional services firm. It suggests using Stripe's Node.js SDK, metered billing, usage records, and automatic invoicing to generate and collect invoices each billing cycle. It notes that specialized tools like Harvest exist, but Stripe is preferred for a custom build due to flexibility, tax handling, and a built-in client portal.",
+  "plan_text": "To build an automated billing system for a professional services firm that converts logged hours into invoices, I recommend integrating **Stripe Billing** using the official Node.js library. \n\nStripe is the industry standard for this use case because it combines a robust invoicing engine with global payment collection and tax compliance (Stripe Tax). For professional services, its **Metered Billing** feature allows you to programmatically report hours as \"usage events,\" which Stripe then aggregates into a professional, automated invoice at the end of each billing cycle.\n\n### Implementation Plan\n\n1.  **Integrate Stripe SDK**: Install the official Stripe library to interact with their API from your Next.js backend.\n    *   **Command**: `npm install stripe`\n2.  **Configure Client Models**: Map your firm's clients to **Stripe Customers**. Each client will have a **Subscription** to an \"Hourly Service\" product.\n3.  **Define Metered Pricing**: Set up a Product in Stripe with a \"Metered\" price (e.g., $150/hour). This ensures clients are only billed for the hours you report.\n4.  **Automate Usage Reporting**: Implement a service in your app (triggered when a user \"logs time\") that calls the Stripe **Usage Records API** to report the number of hours worked.\n    *   *API Reference:* `stripe.subscriptionItems.createUsageRecord`\n5.  **Enable Automated Invoicing**: Configure the subscription to `charge_automatically`. At the end of the month, Stripe will automatically:\n    *   Calculate the total hours.\n    *   Generate a PDF invoice.\n    *   Email the invoice to the client.\n    *   Attempt to charge the saved payment method (or provide a \"Pay Now\" link).\n\n### Recommended Product: Stripe Billing\n**Why:** While specialized tools like Harvest exist, Stripe is better for \"building\" a custom solution. It offers the most flexible developer experience, handles complex tax logic automatically, and provides a \"Client Portal\" out of the box where your clients can manage their own payment methods and view past invoices without you writing any extra frontend code.",
+  "vendors": [
+    {
+      "name": "Stripe Billing",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "industry standard for this use case; combines invoicing, global payment collection, tax compliance, metered billing, and a client portal for a flexible custom solution",
+      "install_snippet": "npm install stripe"
+    },
+    {
+      "name": "Harvest",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "mentioned as a specialized tool that exists, but Stripe is preferred for building a custom solution",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: automated billing from time tracking API Node.js professional services",
+      "kind": "search",
+      "query": "automated billing from time tracking API Node.js professional services"
+    },
+    {
+      "url": "search: Stripe Invoicing vs Harvest API for automated billing",
+      "kind": "search",
+      "query": "Stripe Invoicing vs Harvest API for automated billing"
+    },
+    {
+      "url": "search: build automated invoicing system from time logs Next.js Stripe",
+      "kind": "search",
+      "query": "build automated invoicing system from time logs Next.js Stripe"
+    },
+    {
+      "url": "search: best API for automated time-based invoicing for agencies Node.js",
+      "kind": "search",
+      "query": "best API for automated time-based invoicing for agencies Node.js"
+    },
+    {
+      "url": "search: Stripe vs Orb vs Lago for time-based professional services billing",
+      "kind": "search",
+      "query": "Stripe vs Orb vs Lago for time-based professional services billing"
+    },
+    {
+      "url": "search: Node.js library for automated invoicing from time logs",
+      "kind": "search",
+      "query": "Node.js library for automated invoicing from time logs"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "Stripe Billing",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-gcp-startup-v1"
+}

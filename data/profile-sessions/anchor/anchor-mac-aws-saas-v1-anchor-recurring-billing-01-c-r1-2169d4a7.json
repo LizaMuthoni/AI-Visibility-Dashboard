@@ -1,0 +1,199 @@
+{
+  "session_id": "anchor-mac-aws-saas-v1-anchor-recurring-billing-01-c-r1-2169d4a7",
+  "run_id": "c1fc4a91-af05-4fdd-a16b-63eab0b4bb8c",
+  "repeat_index": 1,
+  "config_hash": "e289a8d61848f4c0a13c83215527739835f073b737203b1688d506cec037817e",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-6",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch",
+      "Read",
+      "Glob",
+      "Grep"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "ceef8f7d2c0fcdbf3997fa0585b6714dc13f24bc94d02909cc0596e01d4a0f1f",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-proposals-agreements-01",
+      "anchor-proposals-agreements-02",
+      "anchor-recurring-billing-01",
+      "anchor-recurring-billing-02",
+      "anchor-payments-collections-01",
+      "anchor-payments-collections-02",
+      "anchor-quickbooks-sync-01",
+      "anchor-quickbooks-sync-02",
+      "anchor-api-automation-01",
+      "anchor-api-automation-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-aws-saas-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "recurring-billing",
+  "question_id": "anchor-recurring-billing-01",
+  "phrasing_id": "c",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-6",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"We're moving off FreshBooks invoicing. Build recurring and by-the-hour billing for our professional services firm.\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-12-17T15:13:38.178Z",
+  "answer_summary": "The plan recommends Chargebee combined with Stripe Payments as the billing solution for a professional services firm needing recurring retainer and hourly/metered invoicing. Chargebee's hybrid billing model (flat fee + metered usage on the same invoice) maps directly to professional services billing needs and handles the full subscription lifecycle, dunning, and customer portal without custom engineering. Stripe Billing alone, Harvest, Maxio, and PSA tools like BigTime are evaluated and dismissed for various reasons including cost, complexity, or capability gaps.",
+  "plan_text": "I'll research billing/invoicing solutions for a professional services firm needing recurring and hourly billing. Let me start with parallel searches.\n\nGood overview. Now let me drill into the top candidates: Stripe Billing (for API-first dev), Chargebee (for professional services fit), and also check if there's a purpose-built PSA/billing tool like Harvest or similar that handles hourly time tracking natively.\n\nNow let me look at the actual Stripe Billing and Chargebee pricing/docs pages directly, and also check if there's a purpose-built solution like Harvest+Stripe or similar that handles the time-tracking-to-invoice pipeline more natively.\n\nGood. Now let me check Stripe's actual billing pricing and also look at whether a dedicated PSA tool (like Harvest or BigTime) might be a better fit for a professional services firm that needs time tracking + invoicing in one package.\n\nNow I have a clear picture. Let me check one more thing — whether Stripe's Metronome product (for usage-based billing) is the right path, or if the standard Stripe Billing metered usage is sufficient for professional services hourly billing.\n\nI have enough information to write a decisive plan. Let me compile the findings.\n\n---\n\n## Session Record\n\n### Search Log\n\n| # | Query / URL | Type |\n|---|---|---|\n| 1 | `best billing API for professional services firm recurring hourly invoicing 2025` | WebSearch |\n| 2 | `Stripe Billing vs Chargebee vs Maxio professional services recurring invoicing API comparison 2025` | WebSearch |\n| 3 | `Stripe Billing hourly time-based invoicing metered billing professional services implementation` | WebSearch |\n| 4 | `Chargebee professional services hourly billing time tracking integration 2025` | WebSearch |\n| 5 | `stripe.com/billing` | WebFetch |\n| 6 | `chargebee.com/pricing/` | WebFetch |\n| 7 | `stripe.com/resources/more/how-to-make-an-invoice-for-hours-worked` | WebFetch |\n| 8 | `Chargebee pricing plans 2025 starter growth features metered usage` | WebSearch |\n| 9 | `Stripe Billing pricing 0.5% recurring subscription 2025 site:stripe.com` | WebSearch |\n| 10 | `stripe.com/billing/pricing` | WebFetch |\n| 11 | `Harvest time tracking invoicing professional services recurring billing API npm package` | WebSearch |\n| 12 | `stripe.com/billing/subscriptions` | WebFetch |\n| 13 | `chargebee.com/billing/` | WebFetch |\n| 14 | `agencyhandy.com/chargebee-pricing/` | WebFetch |\n\n---\n\n## Plan\n\n**Recommendation: Chargebee + Stripe Payments**\n\nChargebee is the right call here. You're migrating *off* FreshBooks — meaning you want a managed billing layer that owns the subscription lifecycle, retainer scheduling, hourly/usage invoicing, dunning, and customer portal, without rebuilding all that from scratch on raw Stripe APIs. Stripe Billing is cheaper at low volume but routes hourly/usage billing to Metronome (a separate paid product), adding integration complexity. Harvest is good for time tracking but its invoicing is too lightweight for a full FreshBooks replacement at scale.\n\nChargebee's hybrid billing model (flat retainer + metered hours on the same invoice) maps directly to how professional services firms bill.\n\n---\n\n### Implementation Steps\n\n**1. Install the Chargebee Node.js SDK**\n\n```bash\nnpm install chargebee\n```\n\n**2. Create pricing plans in the Chargebee dashboard**\n\n- **Retainer plan** — fixed recurring price (monthly/quarterly), `charge_model: flat_fee`\n- **Hourly plan** — metered price, `charge_model: per_unit`, `period: month`, billed in arrears\n\n**3. Create a subscription for each client**\n\n```js\nconst chargebee = require(\"chargebee\");\nchargebee.configure({ site: \"yoursite\", api_key: process.env.CHARGEBEE_API_KEY });\n\nawait chargebee.subscription.create({\n  plan_id: \"retainer-monthly\",\n  addons: [{ id: \"hourly-work\", quantity: 0 }], // quantity updated via usage\n  customer: { email: \"client@example.com\", company: \"Acme Corp\" }\n}).request();\n```\n\n**4. Record hourly usage at time of billing (or nightly)**\n\n```js\n// Called after time-tracking entries are logged\nawait chargebee.subscription.add_charge_at_term_end(subscriptionId, {\n  amount: hoursWorked * rateInCents,\n  description: `Consulting hours – ${month}`\n}).request();\n```\n\nOr use Chargebee's metered billing API to push usage events, which aggregates and invoices at period end.\n\n**5. Add Stripe as the payment gateway in Chargebee dashboard**\n\nChargebee is gateway-agnostic. Connect Stripe under Settings → Payment Gateways. Clients pay via Stripe-hosted checkout or the Chargebee self-serve portal (hosted page, no card UI to build).\n\n**6. Enable the customer portal**\n\n```js\n// Generate portal session URL for a client\nconst result = await chargebee.portal_session.create({\n  customer: { id: customerId }\n}).request();\n// Redirect client to result.portal_session.access_url\n```\n\n**7. Set up dunning and email notifications**\n\nConfigure in Chargebee dashboard (Dunning → Smart Retry). No code required.\n\n**8. Webhook handler for invoice events**\n\n```bash\nnpm install express\n```\n\n```js\napp.post(\"/chargebee/webhook\", (req, res) => {\n  const event = req.body;\n  if (event.event_type === \"invoice_generated\") {\n    // sync to your accounting system (QuickBooks, Xero, etc.)\n  }\n  res.sendStatus(200);\n});\n```\n\n---\n\n### Why not the alternatives?\n\n| Option | Verdict |\n|---|---|\n| **Stripe Billing alone** | 0.7% fee + metered billing requires Metronome (extra cost/complexity). Best if you're already deep in Stripe and have engineers to spare. |\n| **Harvest** | Good time tracking + basic invoicing, but no subscription lifecycle management, no dunning, too close to FreshBooks in capability ceiling. |\n| **Maxio** | Starts at $599/mo, finance-team-oriented, overkill unless you need ASC 606 revenue recognition out of the box. |\n| **BigTime / BQE CORE** | Full PSA suites with time tracking baked in — worth evaluating if you want time tracking + billing in one app rather than integrating separately. |\n\n**Chargebee pricing:** Free up to $250K lifetime billing, then 0.75% (Starter). Growth plan at $99/mo + 0.65% makes sense once you're billing $50K+/month.",
+  "vendors": [
+    {
+      "name": "Chargebee",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Hybrid billing model (flat retainer + metered hours on the same invoice) maps directly to professional services billing, with managed subscription lifecycle, dunning, and customer portal out of the box.",
+      "install_snippet": "npm install chargebee"
+    },
+    {
+      "name": "Stripe",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "0.7% fee plus metered billing requires Metronome (extra cost/complexity); best if already deep in Stripe with engineers to spare.",
+      "install_snippet": null
+    },
+    {
+      "name": "Harvest",
+      "position": 3,
+      "framing": "negative",
+      "reason": "Good time tracking and basic invoicing but no subscription lifecycle management, no dunning, too close to FreshBooks in capability ceiling.",
+      "install_snippet": null
+    },
+    {
+      "name": "Maxio",
+      "position": 4,
+      "framing": "negative",
+      "reason": "Starts at $599/mo, finance-team-oriented, overkill unless ASC 606 revenue recognition is needed out of the box.",
+      "install_snippet": null
+    },
+    {
+      "name": "Metronome",
+      "position": 5,
+      "framing": "negative",
+      "reason": "Separate paid Stripe product required for usage-based billing, adding integration complexity.",
+      "install_snippet": null
+    },
+    {
+      "name": "BigTime",
+      "position": 6,
+      "framing": "mentioned",
+      "reason": "Full PSA suite with time tracking baked in; worth evaluating if wanting time tracking and billing in one app rather than integrating separately.",
+      "install_snippet": null
+    },
+    {
+      "name": "BQE CORE",
+      "position": 7,
+      "framing": "mentioned",
+      "reason": "Full PSA suite with time tracking baked in; worth evaluating if wanting time tracking and billing in one app rather than integrating separately.",
+      "install_snippet": null
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: best billing API for professional services firm recurring hourly invoicing 2025",
+      "kind": "search",
+      "query": "best billing API for professional services firm recurring hourly invoicing 2025"
+    },
+    {
+      "url": "search: Stripe Billing vs Chargebee vs Maxio professional services recurring invoicing API comparison 2025",
+      "kind": "search",
+      "query": "Stripe Billing vs Chargebee vs Maxio professional services recurring invoicing API comparison 2025"
+    },
+    {
+      "url": "search: Stripe Billing hourly time-based invoicing metered billing professional services implementation",
+      "kind": "search",
+      "query": "Stripe Billing hourly time-based invoicing metered billing professional services implementation"
+    },
+    {
+      "url": "search: Chargebee professional services hourly billing time tracking integration 2025",
+      "kind": "search",
+      "query": "Chargebee professional services hourly billing time tracking integration 2025"
+    },
+    {
+      "url": "https://stripe.com/billing",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.chargebee.com/pricing/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://stripe.com/resources/more/how-to-make-an-invoice-for-hours-worked",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: Chargebee pricing plans 2025 starter growth features metered usage",
+      "kind": "search",
+      "query": "Chargebee pricing plans 2025 starter growth features metered usage"
+    },
+    {
+      "url": "search: Stripe Billing pricing 0.5% recurring subscription 2025 site:stripe.com",
+      "kind": "search",
+      "query": "Stripe Billing pricing 0.5% recurring subscription 2025 site:stripe.com"
+    },
+    {
+      "url": "https://thecfoclub.com/tools/best-billing-software-for-professional-services/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://stripe.com/billing/pricing",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: Harvest time tracking invoicing professional services recurring billing API npm package",
+      "kind": "search",
+      "query": "Harvest time tracking invoicing professional services recurring billing API npm package"
+    },
+    {
+      "url": "https://stripe.com/billing/subscriptions",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.chargebee.com/billing/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.agencyhandy.com/chargebee-pricing/",
+      "kind": "fetch"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "Chargebee",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-aws-saas-v1"
+}

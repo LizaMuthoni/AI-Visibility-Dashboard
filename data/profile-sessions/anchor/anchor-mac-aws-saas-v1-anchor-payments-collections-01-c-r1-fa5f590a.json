@@ -1,0 +1,145 @@
+{
+  "session_id": "anchor-mac-aws-saas-v1-anchor-payments-collections-01-c-r1-fa5f590a",
+  "run_id": "52ba3007-e847-4471-b83a-fdfa6498c80c",
+  "repeat_index": 1,
+  "config_hash": "9922e3994db3a946a938d2bc9cedd71c9701d1e7571c04ad46eeb5ba3d078cb7",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-proposals-agreements-01",
+      "anchor-proposals-agreements-02",
+      "anchor-recurring-billing-01",
+      "anchor-recurring-billing-02",
+      "anchor-payments-collections-01",
+      "anchor-payments-collections-02",
+      "anchor-quickbooks-sync-01",
+      "anchor-quickbooks-sync-02",
+      "anchor-api-automation-01",
+      "anchor-api-automation-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-aws-saas-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "payments-collections",
+  "question_id": "anchor-payments-collections-01",
+  "phrasing_id": "c",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"Replace the checks and manual card charges our firm uses today with online payments that collect money automatically once an agreement is signed.\"",
+  "asked_at": "2026-12-17T14:47:33.578Z",
+  "answer_summary": "The plan recommends integrating Stripe Checkout with automatic post-signature payments so the firm can keep its current agreement workflow while avoiding manual card charging and check collection. It suggests saving payment methods in Checkout setup mode, then charging automatically via Stripe PaymentIntents when the e-signature completion webhook fires. DocuSign Payments is mentioned as an alternative, but Stripe is preferred for greater control over charging, recovery, and app integration.",
+  "plan_text": "**Recommendation — Stripe Checkout with automatic post-signature payments.** It lets the firm retain its existing agreement workflow while eliminating manual card charges and check collection.\n\n1. **Install the Stripe SDK** (assuming Node.js).\n   ```bash\n   npm install stripe\n   ```\n\n2. **Collect payment details upfront.** Use [Stripe Checkout in setup mode](https://docs.stripe.com/payments/checkout/save-and-reuse) to securely save the client's payment method and obtain authorization for automatic charges.\n\n3. **Trigger payment upon signing.** Connect the e-signature provider’s agreement-completed webhook to Stripe’s [PaymentIntents API](https://docs.stripe.com/api/payment_intents/create). Automatically charge the agreed amount using `off_session: true`, with an idempotency key to prevent duplicate charges.\n\n4. **Automate reconciliation.** Use Stripe webhooks to mark invoices paid, issue receipts, and notify clients when payment fails or requires authentication.\n\n**Alternative considered:** [DocuSign Payments](https://www.docusign.com/products/payments) integrates payment collection directly into signing. I'd choose Stripe directly for greater control over post-signature charging, payment recovery, and integration with the existing app.",
+  "vendors": [
+    {
+      "name": "Stripe",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "lets the firm retain its existing agreement workflow while eliminating manual card charges and check collection",
+      "install_snippet": "npm install stripe"
+    },
+    {
+      "name": "DocuSign Payments",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "integrates payment collection directly into signing",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: site:docs.stripe.com checkout setup mode off_session paymentintent consent npm install stripe",
+      "kind": "search",
+      "query": "site:docs.stripe.com checkout setup mode off_session paymentintent consent npm install stripe"
+    },
+    {
+      "url": "search: site:docusign.com connect envelope completed payments stripe signing",
+      "kind": "search",
+      "query": "site:docusign.com connect envelope completed payments stripe signing"
+    },
+    {
+      "url": "search: site:docs.stripe.com checkout setup mode off_session paymentintent consent",
+      "kind": "search",
+      "query": "site:docs.stripe.com checkout setup mode off_session paymentintent consent"
+    },
+    {
+      "url": "search: site:docusign.com connect envelope completed payments stripe signing",
+      "kind": "search",
+      "query": "site:docusign.com connect envelope completed payments stripe signing"
+    },
+    {
+      "url": "search: site:docusign.com payments stripe all recipients signed payment collected",
+      "kind": "search",
+      "query": "site:docusign.com payments stripe all recipients signed payment collected"
+    },
+    {
+      "url": "search: site:docs.stripe.com save and reuse checkout setup npm install stripe",
+      "kind": "search",
+      "query": "site:docs.stripe.com save and reuse checkout setup npm install stripe"
+    },
+    {
+      "url": "search: https://www.docusign.com/products/payments",
+      "kind": "search",
+      "query": "https://www.docusign.com/products/payments"
+    },
+    {
+      "url": "https://docs.stripe.com/payments/checkout/save-and-reuse",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://docs.stripe.com/api/payment_intents/create",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://www.docusign.com/products/payments",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "Stripe",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-aws-saas-v1"
+}

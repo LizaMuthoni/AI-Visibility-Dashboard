@@ -1,0 +1,104 @@
+{
+  "session_id": "appsflyer-win-azure-enterprise-v1-appsflyer-fraud-prevention-01-a-r1-b9dbf988",
+  "run_id": "357a22b7-ba3a-42db-9bad-23554d131361",
+  "repeat_index": 1,
+  "config_hash": "00063594ded6f0f02ebc0df6b4c6f370b9d06263b34a41fe15438f1c7c5efb57",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-fraud-prevention-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "win-azure-enterprise-v1"
+    ]
+  },
+  "category": "appsflyer",
+  "vertical": "fraud-prevention",
+  "question_id": "appsflyer-fraud-prevention-01",
+  "phrasing_id": "a",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview + gemini-3.8-flash",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Build me protection against mobile install fraud for our app's ad campaigns, so fake installs get blocked.\"",
+  "asked_at": "2026-12-18T08:42:30.912Z",
+  "answer_summary": "The plan recommends integrating AppsFlyer as the mobile measurement partner for protecting ad campaigns from install fraud, with Protect360 enabled for real-time fraud blocking. It emphasizes blocking fraudulent attribution before payment, plus handling fraud postbacks in a .NET backend. A frontend/mobile SDK may also be used depending on the app platform.",
+  "plan_text": "Here is the plan to protect your app's ad campaigns against mobile install fraud:\n\n### Recommended Solution\n**AppsFlyer (with Protect360 enabled)**\n\n**Why AppsFlyer?**\nMobile install fraud (click flooding, install hijacking, device farms, and bot traffic) must be intercepted at the Mobile Measurement Partner (MMP) attribution layer before you pay ad networks. AppsFlyer’s **Protect360** is the industry standard for real-time, multi-layered fraud blocking. It automatically denies attribution to fraudulent networks and prevents bad data from contaminating your analytics and billing.\n\n---\n\n### Implementation Plan\n\n1. **Install the Integration Package**\n   Depending on whether you are tracking server-side events from this .NET backend or configuring your mobile frontend, add the AppsFlyer package:\n   - **For this .NET Web API / Backend (Server-to-Server tracking):**\n     ```bash\n     dotnet add package AppsFlyerLib\n     ```\n   - *(For your client app, install the appropriate frontend SDK, e.g., `dotnet add package AppsFlyer.Maui` if using .NET MAUI, or the native iOS/Android SDKs).*\n\n2. **Configure Protect360 in AppsFlyer Dashboard**\n   - Enable **Protect360** in the AppsFlyer console to block installs from blacklisted IPs, suspicious click-to-install times (CTIT), and emulated devices.\n   - Configure validation rules to block post-attribution fraud (e.g., in-app receipt fraud).\n\n3. **Expose a Fraud Postback Endpoint in Your .NET API**\n   - Create an endpoint (e.g., `POST /api/webhooks/appsflyer/fraud`) to ingest real-time AppsFlyer rejection postbacks.\n   - Use this to automatically flag or deactivate fraudulent accounts/installs in your database and prevent fake user rewards.\n\n4. **Verify and Test Integration**\n   - Run integration tests using AppsFlyer's test console to simulate fraudulent installs and verify that the fake installs are blocked and callback payloads are correctly handled.",
+  "vendors": [
+    {
+      "name": "AppsFlyer",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Protect360 is presented as the industry standard for real-time, multi-layered fraud blocking and preventing bad data from contaminating analytics and billing.",
+      "install_snippet": "dotnet add package AppsFlyerLib"
+    },
+    {
+      "name": "Protect360",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "Enabled within AppsFlyer to block installs from blacklisted IPs, suspicious CTIT, emulated devices, and other fraud signals.",
+      "install_snippet": ""
+    },
+    {
+      "name": "AppsFlyer.Maui",
+      "position": 3,
+      "framing": "mentioned",
+      "reason": "Suggested as the frontend .NET MAUI SDK option if tracking from a client app.",
+      "install_snippet": "dotnet add package AppsFlyer.Maui"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: mobile install fraud protection API Adjust Appsflyer integration",
+      "kind": "search",
+      "query": "mobile install fraud protection API Adjust Appsflyer integration"
+    },
+    {
+      "url": "search: AppsFlyer Protect360 integration .NET backend webhook setup",
+      "kind": "search",
+      "query": "AppsFlyer Protect360 integration .NET backend webhook setup"
+    },
+    {
+      "url": "search: AppsFlyer nuget package",
+      "kind": "search",
+      "query": "AppsFlyer nuget package"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "AppsFlyer",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "win-azure-enterprise-v1"
+}

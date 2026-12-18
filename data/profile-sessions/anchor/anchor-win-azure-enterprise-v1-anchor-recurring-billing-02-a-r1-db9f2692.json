@@ -1,0 +1,160 @@
+{
+  "session_id": "anchor-win-azure-enterprise-v1-anchor-recurring-billing-02-a-r1-db9f2692",
+  "run_id": "8c0e5cce-bbfa-40de-aed5-9acc0c2aa6a9",
+  "repeat_index": 1,
+  "config_hash": "463ae53ea1d5e22fec273404f5247448dea0703cbaf6c16c1a876df821172e24",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-proposals-agreements-01",
+      "anchor-proposals-agreements-02",
+      "anchor-recurring-billing-01",
+      "anchor-recurring-billing-02",
+      "anchor-payments-collections-01",
+      "anchor-payments-collections-02",
+      "anchor-quickbooks-sync-01",
+      "anchor-quickbooks-sync-02",
+      "anchor-api-automation-01",
+      "anchor-api-automation-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "win-azure-enterprise-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "recurring-billing",
+  "question_id": "anchor-recurring-billing-02",
+  "phrasing_id": "a",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"Build me billing that invoices clients automatically from logged time activities for my professional services firm.\"",
+  "asked_at": "2026-12-17T15:07:22.883Z",
+  "answer_summary": "The plan recommends Stripe Invoicing as the primary billing solution because it integrates with existing time logs, supports automated invoice delivery and online payments, and avoids adding a separate time-tracking system. It suggests using the Stripe SDK in a Node.js backend and automating monthly invoice generation plus payment-status tracking via webhooks. Harvest and Square Invoices are mentioned as alternatives for different use cases.",
+  "plan_text": "**I recommend Stripe Invoicing.** It integrates directly with your existing time logs, supports automated invoice delivery and online payments, and avoids introducing a separate time-tracking system.\n\n### Implementation plan\n\n1. **Install the [Stripe SDK](https://github.com/stripe/stripe-node)** (assuming a Node.js backend).\n   ```bash\n   npm install stripe\n   ```\n2. **Configure billing** — Link clients to Stripe customers and define hourly rates, billing cycles and payment terms.\n3. **Calculate billable amounts** — Collect approved, uninvoiced time activities and group them by client, project and hourly rate.\n4. **Automate invoicing** — Run a scheduled monthly job to generate itemized invoices and email them through [Stripe Invoicing](https://docs.stripe.com/invoicing).\n5. **Track payments** — Use Stripe webhooks to synchronize payment statuses and prevent duplicate billing.\n\n### Alternatives considered\n\n| Product | Best for |\n|---|---|\n| **Stripe Invoicing** | Custom billing from existing application data |\n| [Harvest](https://www.getharvest.com/) | Combined time tracking and invoicing |\n| [Square Invoices](https://developer.squareup.com/reference/square/invoices-api) | Businesses already using Square |\n\n**My choice is Stripe.** Keep time tracking and billing rules in your application, and let Stripe handle invoice delivery, payment collection and reminders.",
+  "vendors": [
+    {
+      "name": "Stripe Invoicing",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Integrates directly with existing time logs, supports automated invoice delivery and online payments, and avoids introducing a separate time-tracking system.",
+      "install_snippet": "npm install stripe"
+    },
+    {
+      "name": "Harvest",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Combined time tracking and invoicing.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Square Invoices",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "Businesses already using Square.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Stripe",
+      "position": 4,
+      "framing": "mentioned",
+      "reason": "The plan says \"My choice is Stripe\" and to use the Stripe SDK/webhooks to handle billing and payment status synchronization.",
+      "install_snippet": "npm install stripe"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: site:getharvest.com API create invoice import hours uninvoiced time entries send invoice",
+      "kind": "search",
+      "query": "site:getharvest.com API create invoice import hours uninvoiced time entries send invoice"
+    },
+    {
+      "url": "search: site:docs.stripe.com invoice items send invoice node npm install stripe",
+      "kind": "search",
+      "query": "site:docs.stripe.com invoice items send invoice node npm install stripe"
+    },
+    {
+      "url": "search: site:help.getharvest.com invoices API import_hours invoice send time entries",
+      "kind": "search",
+      "query": "site:help.getharvest.com invoices API import_hours invoice send time entries"
+    },
+    {
+      "url": "search: site:docs.stripe.com invoicing create send invoice items send_invoice",
+      "kind": "search",
+      "query": "site:docs.stripe.com invoicing create send invoice items send_invoice"
+    },
+    {
+      "url": "search: site:github.com/stripe/stripe-node npm install stripe",
+      "kind": "search",
+      "query": "site:github.com/stripe/stripe-node npm install stripe"
+    },
+    {
+      "url": "search: site:developer.squareup.com invoices publish invoice orders",
+      "kind": "search",
+      "query": "site:developer.squareup.com invoices publish invoice orders"
+    },
+    {
+      "url": "https://github.com/stripe/stripe-node",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://docs.stripe.com/invoicing",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://www.getharvest.com/",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://developer.squareup.com/reference/square/invoices-api",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "Stripe Invoicing",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "win-azure-enterprise-v1"
+}

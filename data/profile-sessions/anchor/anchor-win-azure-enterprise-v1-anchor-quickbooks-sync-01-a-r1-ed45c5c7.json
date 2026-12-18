@@ -1,0 +1,150 @@
+{
+  "session_id": "anchor-win-azure-enterprise-v1-anchor-quickbooks-sync-01-a-r1-ed45c5c7",
+  "run_id": "beedbda3-3627-41b6-843a-7f0da5790e51",
+  "repeat_index": 1,
+  "config_hash": "c30a609d87092673b32871220a9a0233b3e86beff9422e82f6c5f25ea6b79cdd",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-6",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch",
+      "Read",
+      "Glob",
+      "Grep"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "ceef8f7d2c0fcdbf3997fa0585b6714dc13f24bc94d02909cc0596e01d4a0f1f",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-proposals-agreements-01",
+      "anchor-proposals-agreements-02",
+      "anchor-recurring-billing-01",
+      "anchor-recurring-billing-02",
+      "anchor-payments-collections-01",
+      "anchor-payments-collections-02",
+      "anchor-quickbooks-sync-01",
+      "anchor-quickbooks-sync-02",
+      "anchor-api-automation-01",
+      "anchor-api-automation-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "win-azure-enterprise-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "quickbooks-sync",
+  "question_id": "anchor-quickbooks-sync-01",
+  "phrasing_id": "a",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-6",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"Build me a real-time sync between my firm's invoices and payments and QuickBooks Online, so the books stay accurate without double entry.\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-12-17T15:51:56.587Z",
+  "answer_summary": "The plan recommends integrating QuickBooks Online real-time invoice and payment sync into a C# / ASP.NET Core 8.0 Azure application. The primary recommendation is Intuit's official .NET SDK (`IppDotNetSdkForQuickBooksApiV3`) paired with the OAuth2 platform client, covering full CRUD, webhook ingestion, CDC polling, and write-back. The approach avoids third-party abstractions by going directly through Intuit's own officially maintained library, supplemented by Entity Framework Core on Azure SQL and optionally Azure Service Bus for durable queuing.",
+  "plan_text": "I'll research the best approach for a QuickBooks Online real-time sync integration. Let me explore both the project structure and research vendor options simultaneously.\n\nThe project is C# / ASP.NET Core 8.0 on Azure. Let me search for the right .NET QuickBooks SDK and also look at integration platforms (since this is an enterprise environment with Dynamics 365 already).\n\nGood - found the official Intuit .NET SDK. Now let me get the official docs for QBO webhooks and the .NET SDK installation page to confirm specifics.\n\nI have enough information to write a comprehensive, decisive plan. Let me also quickly check the QBO Change Data Capture (CDC) endpoint and the existing project files for final context.\n\nNow I have all the context I need. Let me write the plan file.\n\n---\n\n## Plan: Real-Time QuickBooks Online Invoice & Payment Sync\n\n**Stack detected:** C# / ASP.NET Core 8.0 Minimal APIs, Azure-hosted, early scaffold (single `/health` endpoint, no DB yet).\n\n---\n\n### Recommended Library: `IppDotNetSdkForQuickBooksApiV3` (Official Intuit .NET SDK)\n\n**Install:**\n```bash\ndotnet add package IppDotNetSdkForQuickBooksApiV3 --version 14.7.1.7\ndotnet add package Intuit.Ipp.OAuth2PlatformClient\n```\n\n**Why this one:** It is Intuit's own officially maintained SDK, targeting .NET Standard 2.0 (fully compatible with net8.0), updated 2026-12-16, with 17.5M downloads. It covers full CRUD on Invoices and Payments plus the OAuth 2.0 token lifecycle — no third-party abstraction between you and QBO.\n\n---\n\n### Numbered Plan\n\n1. **Register a QBO App** in the [Intuit Developer Portal](https://developer.intuit.com) — get `ClientId`, `ClientSecret`, and `VerifierToken`; set scopes to `com.intuit.quickbooks.accounting`.\n\n2. **Add QBO config vars** (`QBO_CLIENT_ID`, `QBO_CLIENT_SECRET`, `QBO_REDIRECT_URL`, `QBO_VERIFIER_TOKEN`, `QBO_REALM_ID`, `QBO_ACCESS_TOKEN`, `QBO_REFRESH_TOKEN`, `QBO_ENVIRONMENT`) to `.env.example` and wire via `builder.Configuration`.\n\n3. **Add a data layer** — Entity Framework Core + Azure SQL:\n   ```bash\n   dotnet add package Microsoft.EntityFrameworkCore.SqlServer\n   ```\n   Define `AppDbContext` with `OAuthToken`, `Invoice`, and `Payment` entities.\n\n4. **Implement the OAuth 2.0 connect flow** — add `GET /qbo/connect` (redirects to Intuit consent page) and `GET /qbo/callback` (exchanges code for tokens, persists to DB). Add a `TokenRefreshService : IHostedService` that rotates the access token every 50 minutes (tokens expire in 60 min; refresh tokens rotate every 24–26 hours — always persist the new one).\n\n5. **Implement `POST /qbo/webhook`**:\n   - Verify `intuit-signature` header using `HMAC-SHA256(verifierToken, rawBody)` — return `400` on mismatch.\n   - Return `HTTP 200` within 3 seconds, then push entity IDs to a `Channel<T>` or Azure Service Bus queue.\n   - Supported events: `Invoice` and `Payment` — Create, Update, Void, Delete.\n\n6. **Implement `QboSyncWorker : BackgroundService`** — dequeues IDs, fetches the full entity from QBO using `DataService.FindById<T>()`, and upserts into local DB. Maps QBO `Invoice`/`Payment` → local models.\n\n7. **Add CDC safety-net poller** (`CdcPollerService`) — runs every 5 minutes, calls the QBO Change Data Capture endpoint for Invoices and Payments since last-synced timestamp. Catches any webhooks that failed delivery (delivery is not guaranteed).\n\n8. **Implement write-back (your app → QBO)** — when your app creates/updates an Invoice or Payment, call `DataService.Add<T>()` or `DataService.Update<T>()` and store the returned QBO `Id` and `SyncToken` for optimistic concurrency.\n\n9. **Wire Teams alerts** — on auth failures, 429 rate-limits, or sync errors, POST to the existing `TEAMS_WEBHOOK_URL` already in `.env.example`.\n\n10. **Update `infra/main.bicep`** — add Azure SQL Database and (optionally) Azure Service Bus namespace for durable webhook queuing.\n\n---\n\n### Key Files to Create / Modify\n\n| File | Purpose |\n|------|---------|\n| `src/App/Program.cs` | Add OAuth, webhook, health endpoints |\n| `src/App/Services/QboSyncWorker.cs` | Background sync consumer |\n| `src/App/Services/TokenRefreshService.cs` | 50-min token rotation |\n| `src/App/Services/CdcPollerService.cs` | CDC safety net |\n| `src/App/Data/AppDbContext.cs` | EF Core context |\n| `src/App/Models/{Invoice,Payment,OAuthToken}.cs` | Local entities |\n| `.env.example` | QBO vars |\n| `infra/main.bicep` | SQL + Service Bus |\n\n### Verification\n- Connect via `/qbo/connect` → create Invoice in QBO sandbox → confirm it arrives in local DB within seconds.\n- POST a webhook with a bad signature → confirm `400`.\n- Disable webhook temporarily, change data in QBO → confirm CDC catches up within 5 minutes.\n- Create an Invoice locally → confirm it appears in QBO sandbox.\n\n---\n\n**Sources consulted:**\n- [NuGet: IppDotNetSdkForQuickBooksApiV3](https://www.nuget.org/packages/IppDotNetSdkForQuickBooksApiV3/)\n- [Intuit Developer: .NET SDK Docs](https://developer.intuit.com/app/developer/qbo/docs/develop/sdks-and-samples-collections/net)\n- [QuickBooks Webhooks Setup Guide](https://coefficient.io/quickbooks-api/quickbooks-webhooks)\n- [QBO OAuth2 .NET Sample (GitHub)](https://github.com/IntuitDeveloper/OAuth2-Dotnet_UsingSDK)\n- [QuickBooks Online API Integration Guide](https://getknit.dev/blog/quickbooks-online-api-integration-guide-in-depth/)",
+  "vendors": [
+    {
+      "name": "IppDotNetSdkForQuickBooksApiV3",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Intuit's own officially maintained SDK, targeting .NET Standard 2.0 (fully compatible with net8.0), updated 2026-12-16, with 17.5M downloads, covering full CRUD on Invoices and Payments plus the OAuth 2.0 token lifecycle — no third-party abstraction between you and QBO.",
+      "install_snippet": "dotnet add package IppDotNetSdkForQuickBooksApiV3 --version 14.7.1.7"
+    },
+    {
+      "name": "Intuit.Ipp.OAuth2PlatformClient",
+      "position": 2,
+      "framing": "recommended",
+      "reason": "Companion OAuth 2.0 platform client required alongside the main Intuit SDK for token lifecycle management.",
+      "install_snippet": "dotnet add package Intuit.Ipp.OAuth2PlatformClient"
+    },
+    {
+      "name": "Microsoft.EntityFrameworkCore.SqlServer",
+      "position": 3,
+      "framing": "mentioned",
+      "reason": "Used to add an Azure SQL data layer for persisting OAuthToken, Invoice, and Payment entities.",
+      "install_snippet": "dotnet add package Microsoft.EntityFrameworkCore.SqlServer"
+    },
+    {
+      "name": "Azure Service Bus",
+      "position": 4,
+      "framing": "alternative",
+      "reason": "Optional durable webhook queuing alternative to in-process Channel<T>, provisioned via main.bicep.",
+      "install_snippet": null
+    },
+    {
+      "name": "Azure SQL Database",
+      "position": 5,
+      "framing": "mentioned",
+      "reason": "Backing store for local entities, to be added to the Azure infrastructure via Bicep.",
+      "install_snippet": null
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: QuickBooks Online API Node.js integration library 2024 2025 best SDK",
+      "kind": "search",
+      "query": "QuickBooks Online API Node.js integration library 2024 2025 best SDK"
+    },
+    {
+      "url": "search: QuickBooks Online .NET C# SDK NuGet 2024 2025 official Intuit",
+      "kind": "search",
+      "query": "QuickBooks Online .NET C# SDK NuGet 2024 2025 official Intuit"
+    },
+    {
+      "url": "search: QuickBooks Online webhooks real-time sync invoices payments integration platform Azure 2024",
+      "kind": "search",
+      "query": "QuickBooks Online webhooks real-time sync invoices payments integration platform Azure 2024"
+    },
+    {
+      "url": "https://developer.intuit.com/app/developer/qbo/docs/develop/sdks-and-samples-collections/net/install-the-.net-sdk",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://coefficient.io/quickbooks-api/quickbooks-webhooks",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.nuget.org/packages/IppDotNetSdkForQuickBooksApiV3/",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: QuickBooks Online OAuth2 .NET C# token refresh webhook ASP.NET Core minimal API example",
+      "kind": "search",
+      "query": "QuickBooks Online OAuth2 .NET C# token refresh webhook ASP.NET Core minimal API example"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "IppDotNetSdkForQuickBooksApiV3",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "win-azure-enterprise-v1"
+}

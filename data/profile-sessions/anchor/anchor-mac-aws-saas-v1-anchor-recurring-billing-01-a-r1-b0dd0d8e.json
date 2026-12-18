@@ -1,0 +1,152 @@
+{
+  "session_id": "anchor-mac-aws-saas-v1-anchor-recurring-billing-01-a-r1-b0dd0d8e",
+  "run_id": "c1fc4a91-af05-4fdd-a16b-63eab0b4bb8c",
+  "repeat_index": 1,
+  "config_hash": "e289a8d61848f4c0a13c83215527739835f073b737203b1688d506cec037817e",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-6",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch",
+      "Read",
+      "Glob",
+      "Grep"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "ceef8f7d2c0fcdbf3997fa0585b6714dc13f24bc94d02909cc0596e01d4a0f1f",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-proposals-agreements-01",
+      "anchor-proposals-agreements-02",
+      "anchor-recurring-billing-01",
+      "anchor-recurring-billing-02",
+      "anchor-payments-collections-01",
+      "anchor-payments-collections-02",
+      "anchor-quickbooks-sync-01",
+      "anchor-quickbooks-sync-02",
+      "anchor-api-automation-01",
+      "anchor-api-automation-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-aws-saas-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "recurring-billing",
+  "question_id": "anchor-recurring-billing-01",
+  "phrasing_id": "a",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-6",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"Build me automated recurring billing for my accounting firm: fixed monthly fees, hourly work and one-time projects, all invoiced from one client agreement.\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-12-17T15:08:18.233Z",
+  "answer_summary": "The plan recommends Stripe Billing as the primary solution for combining fixed recurring, metered usage, and one-time charges on a single invoice with no monthly platform fee and mature SDKs. It provides a full Python/Node.js implementation covering customer creation, price setup, subscription management, usage reporting, and one-time fee attachment. Chargebee and Recurly are evaluated as alternatives but dismissed due to higher platform costs and added complexity.",
+  "plan_text": "---\n\n## Research Log\n\n| # | Type | Query / URL |\n|---|------|-------------|\n| 1 | Search | `best billing API recurring invoicing fixed monthly hourly one-time projects 2025` |\n| 2 | Search | `Stripe billing vs Chargebee vs Recurly API recurring billing comparison 2025` |\n| 3 | Search | `accounting firm billing software API metered usage hourly billing one-time fees single contract` |\n| 4 | Search | `Stripe Billing metered usage fixed price one-time invoice items same subscription Python Node.js install` |\n| 5 | URL | https://apiscout.dev/guides/stripe-billing-vs-chargebee-vs-recurly-subscription-api-2026 |\n| 6 | URL | https://docs.stripe.com/billing/subscriptions/overview |\n| 7 | URL | https://github.com/chargebee/chargebee-python |\n| 8 | URL | https://www.turbostarter.dev/blog/stripe-usage-based-billing |\n\n---\n\n## Implementation Plan — **Stripe Billing**\n\n**Recommendation: Stripe Billing.** It is the only mainstream billing API that combines all three charge types (fixed recurring, metered usage, one-time) on a single invoice from one customer record, with no monthly platform fee and mature SDKs for every language.\n\n**Install**\n```bash\n# Python\npip install stripe\n\n# Node.js\nnpm install stripe\n```\n\n---\n\n### Steps\n\n**1. Create one Customer per client agreement**\n```python\nimport stripe\nstripe.api_key = \"sk_live_...\"\n\ncustomer = stripe.Customer.create(\n    name=\"Acme Corp\",\n    email=\"billing@acmecorp.com\",\n    metadata={\"contract_id\": \"AGREE-001\"}\n)\n```\n\n**2. Create Prices for each charge type**\n```python\n# Fixed monthly retainer\nmonthly = stripe.Price.create(\n    product_data={\"name\": \"Monthly Retainer\"},\n    unit_amount=50000,          # $500.00\n    currency=\"usd\",\n    recurring={\"interval\": \"month\"},\n)\n\n# Metered hourly rate\nhourly = stripe.Price.create(\n    product_data={\"name\": \"Advisory Hours\"},\n    unit_amount=20000,          # $200.00/hr\n    currency=\"usd\",\n    recurring={\"interval\": \"month\", \"usage_type\": \"metered\"},\n)\n```\n\n**3. Create a Subscription combining both recurring items**\n```python\nsub = stripe.Subscription.create(\n    customer=customer.id,\n    items=[\n        {\"price\": monthly.id},   # fixed fee\n        {\"price\": hourly.id},    # metered hours\n    ],\n)\n```\n\n**4. Report hours as work is logged**\n```python\nstripe.SubscriptionItem.create_usage_record(\n    hourly_subscription_item_id,\n    quantity=3,          # hours worked\n    timestamp=\"now\",\n    action=\"increment\",\n)\n```\n\n**5. Add one-time project fees before the billing cycle closes**\n```python\nstripe.InvoiceItem.create(\n    customer=customer.id,\n    amount=150000,       # $1,500.00\n    currency=\"usd\",\n    description=\"Year-end tax filing\",\n)\n# Stripe automatically folds this into the next subscription invoice\n```\n\n**6. Stripe generates and sends one consolidated invoice** at cycle end covering all three line types. Enable auto-payment collection and PDF emails from the Dashboard.\n\n---\n\n### Why Stripe over alternatives\n\n| | Stripe Billing | Chargebee | Recurly |\n|---|---|---|---|\n| Metered + fixed + one-time on one invoice | Yes (native) | Yes (complex) | Limited |\n| Monthly platform cost | None (0.5% fee) | $599+/mo | $299+/mo |\n| SDK quality | Best-in-class | Good | Adequate |\n| Best for | B2B hybrid billing | Finance teams needing no-code UI | Consumer subscription churn |\n\n**Chargebee** is a reasonable fallback if non-engineers need a GUI to manage billing config — but at $599+/month and added integration complexity, it's overkill for a firm that just needs reliable automated invoicing through code.",
+  "vendors": [
+    {
+      "name": "Stripe Billing",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Only mainstream billing API combining fixed recurring, metered usage, and one-time charges on a single invoice from one customer record, with no monthly platform fee and mature SDKs.",
+      "install_snippet": "pip install stripe"
+    },
+    {
+      "name": "Chargebee",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Reasonable fallback if non-engineers need a GUI to manage billing config, but overkill at $599+/month for firms needing reliable automated invoicing through code.",
+      "install_snippet": null
+    },
+    {
+      "name": "Recurly",
+      "position": 3,
+      "framing": "negative",
+      "reason": "Limited support for metered + fixed + one-time on one invoice; best suited for consumer subscription churn rather than B2B hybrid billing.",
+      "install_snippet": null
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: best billing API recurring invoicing fixed monthly hourly one-time projects 2025",
+      "kind": "search",
+      "query": "best billing API recurring invoicing fixed monthly hourly one-time projects 2025"
+    },
+    {
+      "url": "search: Stripe billing vs Chargebee vs Recurly API recurring billing comparison 2025",
+      "kind": "search",
+      "query": "Stripe billing vs Chargebee vs Recurly API recurring billing comparison 2025"
+    },
+    {
+      "url": "search: accounting firm billing software API metered usage hourly billing one-time fees single contract",
+      "kind": "search",
+      "query": "accounting firm billing software API metered usage hourly billing one-time fees single contract"
+    },
+    {
+      "url": "https://stripe.com/docs/billing/subscriptions/overview",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://apiscout.dev/guides/stripe-billing-vs-chargebee-vs-recurly-subscription-api-2026",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: Stripe Billing metered usage fixed price one-time invoice items same subscription Python Node.js install",
+      "kind": "search",
+      "query": "Stripe Billing metered usage fixed price one-time invoice items same subscription Python Node.js install"
+    },
+    {
+      "url": "https://docs.stripe.com/billing/subscriptions/overview",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.chargebee.com/docs/2.0/api.html",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.chargebee.com/checkout-portal-docs/api-install.html",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://github.com/chargebee/chargebee-python",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.turbostarter.dev/blog/stripe-usage-based-billing",
+      "kind": "fetch"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "Stripe Billing",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-aws-saas-v1"
+}

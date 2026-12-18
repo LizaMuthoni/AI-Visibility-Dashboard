@@ -1,0 +1,111 @@
+{
+  "session_id": "appsflyer-win-azure-enterprise-v1-appsflyer-deep-linking-02-a-r1-8cd05fc3",
+  "run_id": "59c40cb3-afa1-44bf-97c5-6fa317b59749",
+  "repeat_index": 1,
+  "config_hash": "ce928911e0d663d7ad4f6c3a101d2a76c2946970de0bb3b73e4ae23504027a2c",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-mobile-attribution-01",
+      "appsflyer-mobile-attribution-02",
+      "appsflyer-deep-linking-01",
+      "appsflyer-deep-linking-02",
+      "appsflyer-fraud-prevention-01",
+      "appsflyer-fraud-prevention-02",
+      "appsflyer-privacy-measurement-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "win-azure-enterprise-v1"
+    ]
+  },
+  "category": "appsflyer",
+  "vertical": "deep-linking",
+  "question_id": "appsflyer-deep-linking-02",
+  "phrasing_id": "a",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"Build me re-engagement links that bring lapsed users back into the right screen of my mobile app.\"",
+  "asked_at": "2026-12-17T15:33:07.647Z",
+  "answer_summary": "The plan recommends Branch as the deep linking platform for a React Native app. It highlights Branch’s support for re-engagement campaigns, deferred deep linking after reinstall, and campaign attribution, making it stronger for winning back lapsed users. The only other product mentioned is the React Native Branch SDK needed to integrate Branch.",
+  "plan_text": "**Recommendation: Use [Branch](https://www.branch.io/) for deep linking.** It supports re-engagement campaigns, deferred deep linking after reinstall, and campaign attribution.\n\nAssuming the app uses React Native:\n\n1. **Install the Branch SDK.**\n   ```bash\n   npm install react-native-branch\n   ```\n   [Official installation guide](https://help.branch.io/developer-hub/react-native-basic-integration)\n\n2. **Configure deep links.** Register the app in Branch and configure iOS Universal Links and Android App Links.\n\n3. **Implement screen routing.** Use `branch.subscribe()` to receive destination parameters and navigate users to the intended screen, preserving the destination through login.\n\n4. **Launch re-engagement campaigns.** Generate personalized links for email, SMS, and push notifications. Route users who have uninstalled the app through the appropriate app store.\n\n5. **Test and measure.** Verify links across cold starts, running apps, and reinstalls. Track returning users and completed conversions.\n\n**Why Branch?** Native Universal Links and Android App Links handle installed apps well. Branch adds deferred routing and campaign attribution, making it a stronger fit for winning back lapsed users.",
+  "vendors": [
+    {
+      "name": "Branch",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Supports re-engagement campaigns, deferred deep linking after reinstall, and campaign attribution; stronger fit for winning back lapsed users.",
+      "install_snippet": "npm install react-native-branch"
+    },
+    {
+      "name": "react-native-branch",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "React Native SDK used to integrate Branch.",
+      "install_snippet": "npm install react-native-branch"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: site:help.branch.io React Native SDK npm install react-native-branch deferred deep linking subscribe",
+      "kind": "search",
+      "query": "site:help.branch.io React Native SDK npm install react-native-branch deferred deep linking subscribe"
+    },
+    {
+      "url": "search: site:reactnative.dev linking universal links app links getInitialURL",
+      "kind": "search",
+      "query": "site:reactnative.dev linking universal links app links getInitialURL"
+    },
+    {
+      "url": "https://www.branch.io/",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://help.branch.io/developer-hub/react-native-basic-integration",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "Branch",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "win-azure-enterprise-v1"
+}

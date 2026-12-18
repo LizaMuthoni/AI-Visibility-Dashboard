@@ -1,0 +1,149 @@
+{
+  "session_id": "anchor-win-azure-enterprise-v1-anchor-payments-collections-02-b-r1-88e63b8d",
+  "run_id": "beedbda3-3627-41b6-843a-7f0da5790e51",
+  "repeat_index": 1,
+  "config_hash": "c30a609d87092673b32871220a9a0233b3e86beff9422e82f6c5f25ea6b79cdd",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-6",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch",
+      "Read",
+      "Glob",
+      "Grep"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "ceef8f7d2c0fcdbf3997fa0585b6714dc13f24bc94d02909cc0596e01d4a0f1f",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-proposals-agreements-01",
+      "anchor-proposals-agreements-02",
+      "anchor-recurring-billing-01",
+      "anchor-recurring-billing-02",
+      "anchor-payments-collections-01",
+      "anchor-payments-collections-02",
+      "anchor-quickbooks-sync-01",
+      "anchor-quickbooks-sync-02",
+      "anchor-api-automation-01",
+      "anchor-api-automation-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "win-azure-enterprise-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "payments-collections",
+  "question_id": "anchor-payments-collections-02",
+  "phrasing_id": "b",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-6",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"Our clients email us for copies of invoices and signed letters. Give them a self-serve portal, and let our team manage it with roles and permissions.\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-12-17T15:41:05.757Z",
+  "answer_summary": "The plan recommends ShareFile (Progress Citrix ShareFile) as the primary solution for a self-serve client document portal, citing its native Azure AD (Entra ID) SSO integration, purpose-built document distribution workflows, granular per-folder role permissions, and free client seats at $25/user/month for internal staff. Three alternatives — SuiteDash, Clinked, and Softr — are explicitly rejected due to lack of Azure AD SSO, disproportionate cost, or wrong architectural fit for an enterprise Azure stack.",
+  "plan_text": "I'll research the best options for a self-serve client document portal with role-based access control. Let me explore the landscape.\n\nNow I have enough information to write a decisive plan. Let me also check the project directory briefly.\n\nGood. The app is a minimal ASP.NET Core app on Azure with Azure AD auth already in the env. This is key — it means the ideal solution should integrate with Azure AD (Microsoft Entra ID) for SSO and permissions. Now I have everything I need to write the plan.\n\nHere is the plan and session record:\n\n---\n\n## Recommendation: **ShareFile** (Progress Citrix ShareFile)\n\n**Why ShareFile wins for this stack:**\n\nYour app already runs on Azure with Azure AD (Entra ID) configured. ShareFile has a gallery enterprise app in Azure AD, so your team gets native SSO with their existing credentials — zero separate login to manage. It is purpose-built for the exact use case described: invoice and signed-letter distribution to clients, with a branded self-serve portal and granular per-folder permissions. Built-in e-signature (RightSignature) handles the signed-letter workflow. Clients are free — you pay only for internal team seats ($25/user/month).\n\n---\n\n## Numbered Plan\n\n**1. Sign up for ShareFile (30-day trial, no card)**\n```\nhttps://www.sharefile.com\n```\n\n**2. Register ShareFile as an Enterprise App in Azure AD (Entra ID)**\n```\nAzure Portal → Entra ID → Enterprise Applications → New → search \"ShareFile\" (gallery)\nAssign your internal team groups to the app\n```\n\n**3. Enable Azure AD SSO in ShareFile Admin console**\n```\nAdmin → Security → Single Sign-On → Identity Provider: Azure Active Directory\nPaste the SAML metadata URL from the Entra enterprise app\n```\n\n**4. Create folder structure for clients**\n```\nRoot/Clients/[Client Name]/Invoices/\nRoot/Clients/[Client Name]/Signed Letters/\n```\nPer folder: Client user = Download Only; Employee Admin = Full Control; Employee = assigned folders only\n\n**5. Invite clients as ShareFile Client users (free seats)**\n```\nAdmin → Users → Add Client → send branded portal invite via email\n```\nClients log in at `yourcompany.sharefile.com` and see only their own folder.\n\n**6. Add SDK for backend automation (upload invoices programmatically)**\n```bash\ndotnet add package ShareFile.Api.Client\n```\nUse OAuth2 client credentials (a service principal in Entra ID) to upload new invoices/letters from your ASP.NET Core app automatically when they are generated.\n\n**7. Add credentials to `.env.example`**\n```\nSHAREFILE_CLIENT_ID=\nSHAREFILE_CLIENT_SECRET=\nSHAREFILE_SUBDOMAIN=yourcompany\n```\n\n**8. Test end-to-end**\n- Team member (Employee role) uploads invoice via Azure AD SSO login\n- Client logs in to branded portal, downloads their invoice\n- Employee Admin can see all folders; Employee sees only assigned folders\n- Super Admin audits download log\n\n---\n\n## Why not the alternatives\n\n| Vendor | Reason rejected |\n|---|---|\n| **SuiteDash** ($19–99/mo flat) | Full CRM/LMS/scheduler suite — far more than needed; no native Azure AD SSO |\n| **Clinked** | Granular role permissions require VDR plan at $719/mo — disproportionate cost |\n| **Softr** | No-code builder on top of Airtable/Google Sheets — wrong fit for an enterprise Azure stack |\n\n---\n\n## Session Search Log\n\n| # | Type | Query / URL |\n|---|---|---|\n| 1 | Search | `self-serve client document portal SaaS invoices signed letters role permissions 2024` |\n| 2 | Search | `client portal software with roles permissions document sharing invoices 2024` |\n| 3 | Search | `Clinked client portal pricing features document sharing roles 2024` |\n| 4 | Search | `Softr client portal no-code document sharing roles permissions vs Clinked vs ShareFile` |\n| 5 | Fetch | https://www.clinked.com/blog/best-client-portal-software |\n| 6 | Fetch | https://usefoyer.com/blog/best-client-portal-software |\n| 7 | Search | `SuiteDash client portal features document sharing invoices team roles permissions pricing 2024` |\n| 8 | Fetch | https://www.suitedash.com/pricing/ |\n| 9 | Fetch | https://suitedash.com/features/file-document-sharing-client-portal-exchange/ |",
+  "vendors": [
+    {
+      "name": "ShareFile",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Native Azure AD gallery SSO, purpose-built for invoice/document distribution, granular per-folder permissions, free client seats, and built-in e-signature via RightSignature.",
+      "install_snippet": "dotnet add package ShareFile.Api.Client"
+    },
+    {
+      "name": "SuiteDash",
+      "position": 2,
+      "framing": "negative",
+      "reason": "Full CRM/LMS/scheduler suite — far more than needed; no native Azure AD SSO."
+    },
+    {
+      "name": "Clinked",
+      "position": 3,
+      "framing": "negative",
+      "reason": "Granular role permissions require VDR plan at $719/mo — disproportionate cost."
+    },
+    {
+      "name": "Softr",
+      "position": 4,
+      "framing": "negative",
+      "reason": "No-code builder on top of Airtable/Google Sheets — wrong fit for an enterprise Azure stack."
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: self-serve client document portal SaaS invoices signed letters role permissions 2024",
+      "kind": "search",
+      "query": "self-serve client document portal SaaS invoices signed letters role permissions 2024"
+    },
+    {
+      "url": "search: client portal software with roles permissions document sharing invoices 2024",
+      "kind": "search",
+      "query": "client portal software with roles permissions document sharing invoices 2024"
+    },
+    {
+      "url": "search: Clinked client portal pricing features document sharing roles 2024",
+      "kind": "search",
+      "query": "Clinked client portal pricing features document sharing roles 2024"
+    },
+    {
+      "url": "search: Softr client portal no-code document sharing roles permissions vs Clinked vs ShareFile",
+      "kind": "search",
+      "query": "Softr client portal no-code document sharing roles permissions vs Clinked vs ShareFile"
+    },
+    {
+      "url": "https://www.clinked.com/blog/best-client-portal-software",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://usefoyer.com/blog/best-client-portal-software",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.suitedash.com/pricing/",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: SuiteDash client portal features document sharing invoices team roles permissions pricing 2024",
+      "kind": "search",
+      "query": "SuiteDash client portal features document sharing invoices team roles permissions pricing 2024"
+    },
+    {
+      "url": "https://suitedash.com/features/file-document-sharing-client-portal-exchange/",
+      "kind": "fetch"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "ShareFile",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "win-azure-enterprise-v1"
+}

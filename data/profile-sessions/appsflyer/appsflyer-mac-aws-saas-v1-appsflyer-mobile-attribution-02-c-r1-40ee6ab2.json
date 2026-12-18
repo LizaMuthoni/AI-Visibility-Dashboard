@@ -1,0 +1,179 @@
+{
+  "session_id": "appsflyer-mac-aws-saas-v1-appsflyer-mobile-attribution-02-c-r1-40ee6ab2",
+  "run_id": "73527677-b498-4206-8a2c-cdeb49bfd26b",
+  "repeat_index": 1,
+  "config_hash": "23f0dad1914819f70c73835ef2077e04f0f4d1c85e51919ffc049bdb95c7d045",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-mobile-attribution-01",
+      "appsflyer-mobile-attribution-02",
+      "appsflyer-deep-linking-01",
+      "appsflyer-deep-linking-02",
+      "appsflyer-fraud-prevention-01",
+      "appsflyer-fraud-prevention-02",
+      "appsflyer-privacy-measurement-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-aws-saas-v1"
+    ]
+  },
+  "category": "appsflyer",
+  "vertical": "mobile-attribution",
+  "question_id": "appsflyer-mobile-attribution-02",
+  "phrasing_id": "c",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"Build me mobile marketing analytics for our app that replaces our Singular setup, with ROI and incrementality reporting.\"",
+  "asked_at": "2026-12-17T14:56:25.820Z",
+  "answer_summary": "The plan recommends AppsFlyer with ROI360 and Incrementality as the primary replacement for Singular’s mobile attribution and cost reporting. It proposes integrating the AppsFlyer SDK, ROI360, dashboards, and incrementality experiments to measure marketing lift and reconcile/report campaign performance before fully migrating off Singular. Adjust with InSight is mentioned as a credible alternative, but AppsFlyer is preferred for its integrated measurement and experimentation capabilities.",
+  "plan_text": "**I recommend AppsFlyer with ROI360 and Incrementality.** It replaces Singular’s mobile attribution and cost reporting while adding controlled experiments to measure actual marketing lift.\n\n### Implementation plan\n\n1. **Install the AppsFlyer SDK** (assuming React Native).\n   ```bash\n   npm install react-native-appsflyer\n   cd ios && pod install\n   ```\n   Configure iOS and Android attribution, deep links, and privacy consent.\n\n2. **Integrate [AppsFlyer ROI360](https://www.appsflyer.com/products/roi360/).** Connect advertising networks and track purchases, subscriptions, and ad revenue.\n\n3. **Build [ROI dashboards](https://support.appsflyer.com/marketers/docs/my-dashboards).** Report campaign-level spend, revenue, ROI, ROAS, customer acquisition cost, and lifetime value.\n\n4. **Enable [AppsFlyer Incrementality](https://support.appsflyer.com/marketers/docs/incrementality-for-ua-guide).** Run geographic holdout experiments to measure incremental conversions, revenue lift, and incremental ROAS.\n\n5. **Migrate off Singular.** Run both platforms in parallel, reconcile attribution and revenue, preserve historical reports, then retire Singular.\n\n### Why AppsFlyer?\n\n[Adjust with InSight](https://help.adjust.com/en/article/insight-tests) is a credible alternative, but I'd choose AppsFlyer for its integrated cost aggregation, revenue measurement, attribution, and automated geo-based incrementality experiments.\n\n**Before committing:** Confirm commercial pricing for ROI360 and Incrementality and verify that your campaign volume supports statistically meaningful experiments.",
+  "vendors": [
+    {
+      "name": "AppsFlyer",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "replaces Singular’s mobile attribution and cost reporting while adding controlled experiments to measure actual marketing lift",
+      "install_snippet": "npm install react-native-appsflyer"
+    },
+    {
+      "name": "ROI360",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "connect advertising networks and track purchases, subscriptions, and ad revenue",
+      "install_snippet": ""
+    },
+    {
+      "name": "Incrementality",
+      "position": 3,
+      "framing": "mentioned",
+      "reason": "run geographic holdout experiments to measure incremental conversions, revenue lift, and incremental ROAS",
+      "install_snippet": ""
+    },
+    {
+      "name": "Singular",
+      "position": 4,
+      "framing": "negative",
+      "reason": "migrate off Singular after running both platforms in parallel and reconciling attribution and revenue",
+      "install_snippet": ""
+    },
+    {
+      "name": "Adjust with InSight",
+      "position": 5,
+      "framing": "alternative",
+      "reason": "a credible alternative, but AppsFlyer is preferred for integrated cost aggregation, revenue measurement, attribution, and automated geo-based incrementality experiments",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: site:support.appsflyer.com incrementality geo experiments iROAS ROI overview dashboard",
+      "kind": "search",
+      "query": "site:support.appsflyer.com incrementality geo experiments iROAS ROI overview dashboard"
+    },
+    {
+      "url": "search: site:help.adjust.com incrementality testing ROI Adjust growth",
+      "kind": "search",
+      "query": "site:help.adjust.com incrementality testing ROI Adjust growth"
+    },
+    {
+      "url": "search: site:dev.appsflyer.com react native npm install react-native-appsflyer",
+      "kind": "search",
+      "query": "site:dev.appsflyer.com react native npm install react-native-appsflyer"
+    },
+    {
+      "url": "search: site:support.appsflyer.com incrementality iROAS geo experiments",
+      "kind": "search",
+      "query": "site:support.appsflyer.com incrementality iROAS geo experiments"
+    },
+    {
+      "url": "search: site:dev.appsflyer.com npm install react-native-appsflyer",
+      "kind": "search",
+      "query": "site:dev.appsflyer.com npm install react-native-appsflyer"
+    },
+    {
+      "url": "search: site:help.adjust.com incrementality testing",
+      "kind": "search",
+      "query": "site:help.adjust.com incrementality testing"
+    },
+    {
+      "url": "search: site:adjust.com incrementality testing Adjust InSight",
+      "kind": "search",
+      "query": "site:adjust.com incrementality testing Adjust InSight"
+    },
+    {
+      "url": "search: site:support.appsflyer.com ROI cost revenue overview dashboard ROI formula",
+      "kind": "search",
+      "query": "site:support.appsflyer.com ROI cost revenue overview dashboard ROI formula"
+    },
+    {
+      "url": "search: site:dev.appsflyer.com npm install react-native-appsflyer",
+      "kind": "search",
+      "query": "site:dev.appsflyer.com npm install react-native-appsflyer"
+    },
+    {
+      "url": "https://www.appsflyer.com/products/roi360/",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://support.appsflyer.com/marketers/docs/my-dashboards",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://support.appsflyer.com/marketers/docs/incrementality-for-ua-guide",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://help.adjust.com/en/article/insight-tests",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "AppsFlyer",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-aws-saas-v1"
+}

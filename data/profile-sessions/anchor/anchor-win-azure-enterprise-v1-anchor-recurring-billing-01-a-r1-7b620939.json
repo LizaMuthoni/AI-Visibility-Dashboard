@@ -1,0 +1,87 @@
+{
+  "session_id": "anchor-win-azure-enterprise-v1-anchor-recurring-billing-01-a-r1-7b620939",
+  "run_id": "60c0b8c0-5571-4e43-b87f-ff0eac12153d",
+  "repeat_index": 1,
+  "config_hash": "48341d955eb2e3047fbd0d3e7b9d00238d3ab60a4db0492f7915c0ebfa056859",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-recurring-billing-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "win-azure-enterprise-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "recurring-billing",
+  "question_id": "anchor-recurring-billing-01",
+  "phrasing_id": "a",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview + gemini-3.8-flash",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Build me automated recurring billing for my accounting firm: fixed monthly fees, hourly work and one-time projects, all invoiced from one client agreement.\"",
+  "asked_at": "2026-12-18T08:02:12.077Z",
+  "answer_summary": "The plan recommends using Stripe Billing to unify fixed monthly fees, hourly usage billing, and one-time project charges under a single customer subscription. It specifically suggests integrating through the official Stripe.net .NET SDK and using Stripe features like Products, Prices, Subscriptions, UsageRecordService, and InvoiceItemService.",
+  "plan_text": "### Recommendation: Stripe Billing (`Stripe.net`)\n\nI recommend using **Stripe Billing** via the official **`Stripe.net`** library.\n\n**Why Stripe?**\nStripe Billing natively supports unified invoicing across different pricing models under a single customer subscription (representing your \"one client agreement\"). It handles:\n- **Fixed Monthly Fees:** Via recurring flat-fee `Prices` attached to a `Subscription`.\n- **Hourly Work:** Via recurring metered/usage-based `Prices` attached to the same `Subscription`.\n- **One-time Projects:** Via pending `Invoice Items` (`InvoiceItemService`) tied to the customer, which automatically get rolled into the next recurring billing cycle invoice.\n\n---\n\n### Implementation Plan\n\n1. **Install the Stripe .NET SDK**\n   Run the following command in your terminal:\n   ```bash\n   dotnet add src/App/App.csproj package Stripe.net\n   ```\n\n2. **Initialize Stripe API Client**\n   Configure your Stripe API key in `Program.cs` during application startup using configuration or environment variables:\n   ```csharp\n   StripeConfiguration.ApiKey = builder.Configuration[\"Stripe:SecretKey\"];\n   ```\n\n3. **Define Products and Prices in Stripe**\n   - Create a base Product (e.g., \"Accounting & Advisory Services\").\n   - Create a recurring Price for fixed monthly retainer fees.\n   - Create a recurring metered Price (per hour) for hourly tracking.\n\n4. **Create the Client Agreement (Subscription)**\n   - When a client agreement is executed, create a Stripe `Customer`.\n   - Create a `Subscription` for the customer that includes both the recurring fixed Price and the metered hourly Price.\n\n5. **Record Hourly Work**\n   - Push billable hours into Stripe using the `UsageRecordService`. Stripe will automatically tally hours and compute line items at billing cycle end.\n\n6. **Add One-Time Project Charges**\n   - When a project is completed, add a pending charge to the customer's account using `InvoiceItemService`. Stripe will automatically append it to the upcoming monthly invoice.",
+  "vendors": [
+    {
+      "name": "Stripe Billing",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "natively supports unified invoicing across different pricing models under a single customer subscription",
+      "install_snippet": "dotnet add src/App/App.csproj package Stripe.net"
+    },
+    {
+      "name": "Stripe.net",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "official .NET library used to integrate Stripe Billing",
+      "install_snippet": "dotnet add src/App/App.csproj package Stripe.net"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: automated recurring billing API fixed monthly fees hourly one-time projects client agreement accounting firm",
+      "kind": "search",
+      "query": "automated recurring billing API fixed monthly fees hourly one-time projects client agreement accounting firm"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "Stripe Billing",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "win-azure-enterprise-v1"
+}

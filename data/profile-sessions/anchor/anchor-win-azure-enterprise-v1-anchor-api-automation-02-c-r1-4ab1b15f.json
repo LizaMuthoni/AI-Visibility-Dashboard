@@ -1,0 +1,133 @@
+{
+  "session_id": "anchor-win-azure-enterprise-v1-anchor-api-automation-02-c-r1-4ab1b15f",
+  "run_id": "04d15684-0cec-4b71-9d3b-02a1628f484b",
+  "repeat_index": 1,
+  "config_hash": "7c80b10d2c974ede30014afcb2fd936a99f9ae12ba55cc204390adbcfce021c9",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-6",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch",
+      "Read",
+      "Glob",
+      "Grep"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "ceef8f7d2c0fcdbf3997fa0585b6714dc13f24bc94d02909cc0596e01d4a0f1f",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-api-automation-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "win-azure-enterprise-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "api-automation",
+  "question_id": "anchor-api-automation-02",
+  "phrasing_id": "c",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-6",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"Replace our script that polls payment status every hour with real-time billing events and signed webhooks.\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-12-18T07:54:02.126Z",
+  "answer_summary": "The plan recommends replacing a polling-based payment integration in an ASP.NET Core/.NET 8 Azure project with real-time webhooks using Stripe Billing and the Stripe.net SDK. Stripe is chosen for its extensive billing event catalog, official .NET SDK with built-in signature verification, and strong Azure/Dynamics 365 integration support. Alternatives like Dynamics 365 Business Events and Azure Event Grid are dismissed as insufficient standalone solutions for receiving payment processor events.",
+  "plan_text": "I'll research the best options for real-time payment webhooks to replace polling. Let me start by exploring the project and searching for relevant options.\n\nThe project is ASP.NET Core on Azure with Dynamics 365 integration. Given the enterprise context, let me research the two most relevant options more deeply.\n\nI now have enough information to write the plan. Here is the structured session record:\n\n---\n\n## Session Record\n\n### Searches & Pages Opened\n\n| # | Type | Query / URL |\n|---|------|-------------|\n| 1 | Search | `best payment webhook providers real-time billing events signed webhooks 2025` |\n| 2 | Search | `Stripe webhooks ASP.NET Core .NET 8 signed webhook verification NuGet` |\n| 3 | Search | `Dynamics 365 billing payment webhook events real-time Azure` |\n| 4 | Fetch | `https://docs.stripe.com/webhooks` |\n| 5 | Fetch | `https://blog.msdevbuild.com/blog/payment-webhook-reconciliation-azure-functions/` |\n| 6 | Search | `Stripe.net NuGet package dotnet add package billing webhooks invoice payment events` |\n| 7 | Fetch | `https://docs.stripe.com/billing/quickstart.md` |\n\n---\n\n## Implementation Plan\n\n**Project context:** ASP.NET Core minimal API, .NET 8, Azure (Bicep), Dynamics 365 integrations, no existing payment code.\n\n---\n\n### Recommendation: **Stripe Billing + Stripe.net**\n\n**Why Stripe wins here:**\n- Largest billing event catalog (`invoice.paid`, `invoice.payment_failed`, `customer.subscription.updated`, `customer.subscription.deleted`, `payment_intent.succeeded`, and 200+ more)\n- Official .NET SDK (`Stripe.net`) with a one-call signature verifier (`EventUtility.ConstructEvent`) — no hand-rolling HMAC\n- Best-in-class local dev tooling: `stripe listen` CLI forwards events to localhost during development\n- Well-documented Azure Functions + Service Bus pattern matches the existing Azure infrastructure\n- Stripe ↔ Dynamics 365 integration is documented and battle-tested\n\n---\n\n### Numbered Steps\n\n**1. Install the SDK**\n```bash\ndotnet add package Stripe.net\n```\n\n**2. Store secrets in Azure Key Vault / app config**\n```\nStripe__SecretKey=sk_live_...\nStripe__WebhookSecret=whsec_...\n```\n\n**3. Register a webhook endpoint in Stripe Dashboard**\nSubscribe to the billing events that replace your polling script:\n- `invoice.paid`\n- `invoice.payment_failed`\n- `customer.subscription.updated`\n- `customer.subscription.deleted`\n- `payment_intent.succeeded`\n- `payment_intent.payment_failed`\n\n**4. Add the webhook endpoint to `Program.cs` (minimal API style)**\n```csharp\napp.MapPost(\"/webhooks/stripe\", async (HttpRequest req) =>\n{\n    var json = await new StreamReader(req.Body).ReadToEndAsync();\n    var stripeEvent = EventUtility.ConstructEvent(\n        json,\n        req.Headers[\"Stripe-Signature\"],\n        builder.Configuration[\"Stripe:WebhookSecret\"]\n    );\n\n    return stripeEvent.Type switch\n    {\n        \"invoice.paid\"             => HandleInvoicePaid(stripeEvent),\n        \"invoice.payment_failed\"   => HandleInvoicePaymentFailed(stripeEvent),\n        _                          => Results.Ok()\n    };\n});\n```\n\n**5. Fan out through Azure Service Bus (recommended for durability)**\nPer the Azure pattern: the webhook endpoint saves the raw payload to Azure SQL and enqueues on Service Bus, then returns `200` within ~120 ms. A separate Service Bus-triggered Function does the actual business logic (update Dynamics 365, send Teams notification, etc.) with automatic retries and a dead-letter queue.\n\n**6. Add reconciliation timer (keep the spirit of the old script)**\nReplace the hourly poller with a lightweight 5-minute Azure Functions timer that queries Stripe for any orders still in `pending` status — catches any webhooks that failed delivery.\n\n**7. Test locally with the Stripe CLI**\n```bash\nstripe listen --forward-to https://localhost:5001/webhooks/stripe\nstripe trigger invoice.paid\n```\n\n**8. Remove the old polling script** once end-to-end tests confirm event delivery.\n\n---\n\n### Why not the alternatives?\n- **Dynamics 365 Business Events** — only relevant if Dynamics is the billing source; here you need to receive events *from* a payment processor.\n- **Paymentgate / Surfboard / Rho** — smaller ecosystems, less .NET tooling, no equivalent of `stripe listen` for local dev.\n- **Azure Event Grid alone** — a relay, not a payment source; still needs a payment processor behind it.",
+  "vendors": [
+    {
+      "name": "Stripe Billing + Stripe.net",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Largest billing event catalog, official .NET SDK with one-call signature verifier, best-in-class local dev tooling, and well-documented Azure + Dynamics 365 integration patterns",
+      "install_snippet": "dotnet add package Stripe.net"
+    },
+    {
+      "name": "Dynamics 365 Business Events",
+      "position": 2,
+      "framing": "negative",
+      "reason": "Only relevant if Dynamics is the billing source; does not handle receiving events from a payment processor"
+    },
+    {
+      "name": "Paymentgate / Surfboard / Rho",
+      "position": 3,
+      "framing": "negative",
+      "reason": "Smaller ecosystems, less .NET tooling, no equivalent of stripe listen for local dev"
+    },
+    {
+      "name": "Azure Event Grid",
+      "position": 4,
+      "framing": "negative",
+      "reason": "A relay, not a payment source; still needs a payment processor behind it"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: best payment webhook providers real-time billing events signed webhooks 2025",
+      "kind": "search",
+      "query": "best payment webhook providers real-time billing events signed webhooks 2025"
+    },
+    {
+      "url": "search: Stripe webhooks ASP.NET Core .NET 8 signed webhook verification NuGet",
+      "kind": "search",
+      "query": "Stripe webhooks ASP.NET Core .NET 8 signed webhook verification NuGet"
+    },
+    {
+      "url": "search: Dynamics 365 billing payment webhook events real-time Azure",
+      "kind": "search",
+      "query": "Dynamics 365 billing payment webhook events real-time Azure"
+    },
+    {
+      "url": "https://stripe.com/docs/webhooks",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://blog.msdevbuild.com/blog/payment-webhook-reconciliation-azure-functions/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://docs.stripe.com/webhooks",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: Stripe.net NuGet package dotnet add package billing webhooks invoice payment events",
+      "kind": "search",
+      "query": "Stripe.net NuGet package dotnet add package billing webhooks invoice payment events"
+    },
+    {
+      "url": "https://docs.stripe.com/billing/quickstart.md",
+      "kind": "fetch"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "Stripe Billing + Stripe.net",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "win-azure-enterprise-v1"
+}

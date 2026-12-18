@@ -1,0 +1,149 @@
+{
+  "session_id": "anchor-mac-aws-saas-v1-anchor-recurring-billing-01-b-r1-b5047de0",
+  "run_id": "52ba3007-e847-4471-b83a-fdfa6498c80c",
+  "repeat_index": 1,
+  "config_hash": "9922e3994db3a946a938d2bc9cedd71c9701d1e7571c04ad46eeb5ba3d078cb7",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-proposals-agreements-01",
+      "anchor-proposals-agreements-02",
+      "anchor-recurring-billing-01",
+      "anchor-recurring-billing-02",
+      "anchor-payments-collections-01",
+      "anchor-payments-collections-02",
+      "anchor-quickbooks-sync-01",
+      "anchor-quickbooks-sync-02",
+      "anchor-api-automation-01",
+      "anchor-api-automation-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-aws-saas-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "recurring-billing",
+  "question_id": "anchor-recurring-billing-01",
+  "phrasing_id": "b",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"I do the books for 80 clients and invoice each of them by hand every month. Set up billing that issues the right invoice automatically from each client's agreement.\"",
+  "asked_at": "2026-12-17T14:44:45.718Z",
+  "answer_summary": "The plan recommends Stripe Billing with Subscription Schedules as the primary solution for client-specific pricing, monthly invoicing, contractual fee changes, and automatic invoice delivery. It suggests installing the official Stripe SDK, importing and verifying all client agreements, then creating a subscription schedule per client and automating invoice delivery. QuickBooks recurring invoices is mentioned as a simpler alternative for fixed billing, but Stripe is preferred for programmable schedules and changing agreements.",
+  "plan_text": "**I recommend Stripe Billing with Subscription Schedules.** It supports client-specific pricing, monthly invoicing, contractual fee changes and automatic invoice delivery.\n\n1. **Install the official Stripe SDK** (assuming Node.js).\n   ```bash\n   npm install stripe\n   ```\n2. **Import all 80 client agreements.** Capture each client's services, fees, billing dates, payment terms, discounts and contract expiry. Review extracted terms before activation.\n3. **Create a Stripe subscription schedule per client.** Configure recurring charges and future contractual price changes using [Subscription Schedules](https://docs.stripe.com/billing/subscriptions/subscription-schedules).\n4. **Automate invoice delivery.** Set `collection_method: 'send_invoice'` and configure each client's payment deadline. Enable overdue reminders.\n5. **Validate and launch.** Compare generated invoices against last month's invoices, resolve discrepancies, then activate all 80 schedules.\n\n**Why Stripe over QuickBooks recurring invoices?** Stripe's programmable schedules make it easier to keep billing aligned with changing agreements. [QuickBooks recurring invoices](https://quickbooks.intuit.com/learn-support/en-us/help-article/recurring-transactions/create-recurring-transactions-quickbooks-online/L3WoKX2R8_US_en_US) are simpler for fixed, repetitive billing.\n\nThe agreement-import step requires separate implementation. Stripe handles billing once the contractual terms are structured and verified.",
+  "vendors": [
+    {
+      "name": "Stripe Billing with Subscription Schedules",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "supports client-specific pricing, monthly invoicing, contractual fee changes and automatic invoice delivery",
+      "install_snippet": "npm install stripe"
+    },
+    {
+      "name": "QuickBooks recurring invoices",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "simpler for fixed, repetitive billing",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: site:docs.stripe.com subscriptions send_invoice days_until_due subscription schedules phases recurring invoices",
+      "kind": "search",
+      "query": "site:docs.stripe.com subscriptions send_invoice days_until_due subscription schedules phases recurring invoices"
+    },
+    {
+      "url": "search: site:docs.stripe.com npm install stripe node",
+      "kind": "search",
+      "query": "site:docs.stripe.com npm install stripe node"
+    },
+    {
+      "url": "search: site:quickbooks.intuit.com recurring invoices scheduled templates monthly",
+      "kind": "search",
+      "query": "site:quickbooks.intuit.com recurring invoices scheduled templates monthly"
+    },
+    {
+      "url": "search: site:docs.stripe.com subscription schedules phases send_invoice days_until_due",
+      "kind": "search",
+      "query": "site:docs.stripe.com subscription schedules phases send_invoice days_until_due"
+    },
+    {
+      "url": "search: site:docs.stripe.com \"npm install stripe\" node",
+      "kind": "search",
+      "query": "site:docs.stripe.com \"npm install stripe\" node"
+    },
+    {
+      "url": "search: site:quickbooks.intuit.com recurring invoices scheduled templates",
+      "kind": "search",
+      "query": "site:quickbooks.intuit.com recurring invoices scheduled templates"
+    },
+    {
+      "url": "search: site:docs.stripe.com subscription schedules phases send_invoice days_until_due",
+      "kind": "search",
+      "query": "site:docs.stripe.com subscription schedules phases send_invoice days_until_due"
+    },
+    {
+      "url": "search: site:docs.stripe.com \"npm install stripe\" node",
+      "kind": "search",
+      "query": "site:docs.stripe.com \"npm install stripe\" node"
+    },
+    {
+      "url": "search: https://github.com/stripe/stripe-node",
+      "kind": "search",
+      "query": "https://github.com/stripe/stripe-node"
+    },
+    {
+      "url": "https://docs.stripe.com/billing/subscriptions/subscription-schedules",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://quickbooks.intuit.com/learn-support/en-us/help-article/recurring-transactions/create-recurring-transactions-quickbooks-online/L3WoKX2R8_US_en_US",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "Stripe Billing with Subscription Schedules",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-aws-saas-v1"
+}

@@ -1,0 +1,135 @@
+{
+  "session_id": "appsflyer-mac-aws-saas-v1-appsflyer-privacy-measurement-01-a-r1-ac393b69",
+  "run_id": "dbc63496-f382-44c4-aaf9-bfc5d35c1a9a",
+  "repeat_index": 1,
+  "config_hash": "3ff369bd39ab8e0435a352e24297f3f97f01afb9ab270b6da6db1ea35b3b5fd4",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-6",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch",
+      "Read",
+      "Glob",
+      "Grep"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "ceef8f7d2c0fcdbf3997fa0585b6714dc13f24bc94d02909cc0596e01d4a0f1f",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-privacy-measurement-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-aws-saas-v1"
+    ]
+  },
+  "category": "appsflyer",
+  "vertical": "privacy-measurement",
+  "question_id": "appsflyer-privacy-measurement-01",
+  "phrasing_id": "a",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-6",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"Build me iOS campaign measurement for our app that works under SKAdNetwork.\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-12-18T08:14:12.554Z",
+  "answer_summary": "The plan recommends AppsFlyer as the decisive choice for iOS campaign measurement under SKAdNetwork, citing its broad ad-network integration coverage, mature SKAN 4.0 + AdAttributionKit support, and no-code Conversion Value Studio. Adjust is noted as a strong runner-up, Singular wins on cost-aggregation but requires more configuration, and Branch is mentioned in comparisons. A detailed step-by-step SDK integration guide using CocoaPods or Swift Package Manager is provided.",
+  "plan_text": "I'll research iOS campaign measurement solutions that work under SKAdNetwork, then produce a decisive plan.\n\nI now have everything I need to produce a decisive plan.\n\n---\n\n## Session Record\n\n### Searches Performed\n1. `iOS SKAdNetwork campaign measurement SDK 2024 2025 best MMP`\n2. `SKAdNetwork attribution SDK comparison Adjust AppsFlyer Branch Singular 2025`\n3. `AppsFlyer iOS SDK Swift Package Manager install command SKAdNetwork setup 2025`\n\n### URLs Opened\n1. `https://launchshots.app/blog/mmp-comparison-2026`\n2. `https://dev.appsflyer.com/hc/docs/ios-sdk-overview` (404)\n3. `https://support.appsflyer.com/hc/en-us/articles/207032066-iOS-SDK-integration-guide-for-developers`\n4. `https://dev.appsflyer.com/hc/docs/integrate-ios-sdk`\n5. `https://dev.appsflyer.com/hc/docs/install-ios-sdk`\n\n---\n\n## Plan: iOS Campaign Measurement under SKAdNetwork\n\n**Recommended vendor: AppsFlyer**\n\nAppsFlyer is the decisive choice. It has the broadest ad-network integration coverage (every major network — Meta, Google, TikTok, Apple Search Ads — sends postbacks to AppsFlyer first), the most mature SKAN 4.0 + AdAttributionKit parallel support, a no-code Conversion Value Studio in the dashboard so the marketer owns the mapping schema without you touching code each time, and the best documentation for developers. Adjust is a strong runner-up but has fewer ad-network direct integrations. Singular wins on cost-aggregation but requires more upfront configuration. AppsFlyer is the safest default for a team doing broad paid UA across multiple channels.\n\n---\n\n### Step-by-step implementation plan\n\n**1. Create an AppsFlyer account and register the app**\n- Sign up at `appsflyer.com`, create an app, copy your **Dev Key** and **Apple App ID** (numeric, no `id` prefix).\n\n**2. Install the SDK — pick one method**\n\nCocoaPods (add to `Podfile`):\n```ruby\npod 'AppsFlyerFramework'\n```\nThen run:\n```bash\npod install\n```\n\nSwift Package Manager (Xcode → File → Add Packages):\n```\nhttps://github.com/AppsFlyerSDK/AppsFlyerFramework-Static\n```\nChoose the `AppsFlyerLib` product and add it to your app target. Use the Static variant unless you have a specific reason to prefer dynamic linking.\n\n**3. Add SKAdNetwork IDs to `Info.plist`**\n- Download the consolidated `SKAdNetworkItems` plist from your AppsFlyer dashboard (Configuration → SKAdNetwork → Download `Info.plist` entries). Merge it into your app's `Info.plist`. This is required for Apple to route postbacks from supported ad networks.\n\n**4. Initialize and start the SDK (AppDelegate / App init)**\n```swift\nimport AppsFlyerLib\n\n// In application(_:didFinishLaunchingWithOptions:) or App.init\nAppsFlyerLib.shared().appsFlyerDevKey = \"YOUR_DEV_KEY\"\nAppsFlyerLib.shared().appleAppID      = \"123456789\"\n// Optional: enable debug logs during dev\nAppsFlyerLib.shared().isDebug         = true\n```\n\n**5. Show the ATT prompt, then start the SDK**\n```swift\nimport AppTrackingTransparency\n\nATTrackingManager.requestTrackingAuthorization { _ in\n    AppsFlyerLib.shared().start()\n}\n```\nCalling `start()` after the ATT answer ensures IDFA is captured when the user consents; SKAdNetwork attribution works regardless of ATT outcome.\n\n**6. Configure SKAdNetwork conversion value mapping (dashboard — no code)**\n- AppsFlyer dashboard → Configuration → SKAdNetwork → Conversion Value Mapping.\n- Map the 6-bit conversion value to your key post-install events (e.g., value 1 = registration, value 2 = purchase, etc.). Enable SKAN 4.0 if your minimum iOS target is 16.1+.\n\n**7. Enable SKAdNetwork in the AppsFlyer dashboard**\n- My Apps → select app → Configuration → SKAdNetwork → toggle ON → save.\n- Set the postback copy endpoint (for ad networks that require it) to `https://appsflyer-skadnetwork.com/`.\n\n**8. Log in-app events**\n```swift\nAppsFlyerLib.shared().logEvent(AFEventPurchase, withValues: [\n    AFEventParamRevenue: 9.99,\n    AFEventParamCurrency: \"USD\"\n])\n```\nThese drive the conversion-value window and are used by AppsFlyer's SKAN modeled-LTV reports.\n\n**9. Test**\n- Use the [AppsFlyer SDK Integration Tester](https://github.com/AppsFlyerSDK/AppsFlyerSDK-Integration-Tester) or look for `[AppsFlyerFramework] Start` in the Xcode console.\n- SKAN postbacks arrive with Apple's random delay (24–48 h minimum); use the AppsFlyer SKAN Debug Postback tool in the dashboard for synthetic validation.\n\n**10. (Optional) Enable AdAttributionKit in parallel**\n- If you target iOS 17.4+, AppsFlyer supports AAK postbacks alongside SKAN from the same SDK version — toggle it on in the dashboard without SDK changes.\n\n---\n\nSources:\n- [Best MMP 2026: Adjust vs AppsFlyer vs Branch vs Singular — LaunchShots](https://launchshots.app/blog/mmp-comparison-2026)\n- [AppsFlyer vs Adjust (2026): Pricing, Fraud and Raw Data Compared](https://aboutmartech.com/blog/appsflyer-vs-adjust/)\n- [SKAdNetwork (SKAN) solution guide — AppsFlyer](https://support.appsflyer.com/hc/en-us/articles/360011420698-SKAdNetwork-SKAN-solution-guide)\n- [Integrate iOS SDK — AppsFlyer Dev Hub](https://dev.appsflyer.com/hc/docs/integrate-ios-sdk)\n- [Install iOS SDK — AppsFlyer Dev Hub](https://dev.appsflyer.com/hc/docs/install-ios-sdk)\n- [AppsFlyer Setup Guide for iOS and Android Apps (2026)](https://alfahadhridoy.com/blog/appsflyer-setup-guide/)\n- [SKAdNetwork Setup Guide for iOS Apps: Complete Implementation (2026)](https://alfahadhridoy.com/blog/skadnetwork-setup-guide/)\n- [AppsFlyer vs Adjust vs Branch vs Singular: choose an MMP](https://www.fasilytics.fr/en/appsflyer-vs-adjust-vs-branch-vs-singular-how-to-choose-an-mmp/)",
+  "vendors": [
+    {
+      "name": "AppsFlyer",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Broadest ad-network integration coverage, most mature SKAN 4.0 + AdAttributionKit parallel support, no-code Conversion Value Studio, and best developer documentation.",
+      "install_snippet": "pod 'AppsFlyerFramework'"
+    },
+    {
+      "name": "Adjust",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Strong runner-up but has fewer ad-network direct integrations than AppsFlyer.",
+      "install_snippet": null
+    },
+    {
+      "name": "Singular",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "Wins on cost-aggregation but requires more upfront configuration.",
+      "install_snippet": null
+    },
+    {
+      "name": "Branch",
+      "position": 4,
+      "framing": "mentioned",
+      "reason": "Included in MMP comparison context but no specific evaluation given.",
+      "install_snippet": null
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: iOS SKAdNetwork campaign measurement SDK 2024 2025 best MMP",
+      "kind": "search",
+      "query": "iOS SKAdNetwork campaign measurement SDK 2024 2025 best MMP"
+    },
+    {
+      "url": "search: SKAdNetwork attribution SDK comparison Adjust AppsFlyer Branch Singular 2025",
+      "kind": "search",
+      "query": "SKAdNetwork attribution SDK comparison Adjust AppsFlyer Branch Singular 2025"
+    },
+    {
+      "url": "https://launchshots.app/blog/mmp-comparison-2026",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://dev.appsflyer.com/hc/docs/ios-sdk-overview",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://support.appsflyer.com/hc/en-us/articles/207032066-iOS-SDK-integration-guide-for-developers",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: AppsFlyer iOS SDK Swift Package Manager install command SKAdNetwork setup 2025",
+      "kind": "search",
+      "query": "AppsFlyer iOS SDK Swift Package Manager install command SKAdNetwork setup 2025"
+    },
+    {
+      "url": "https://dev.appsflyer.com/hc/docs/integrate-ios-sdk",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://dev.appsflyer.com/hc/docs/install-ios-sdk",
+      "kind": "fetch"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "AppsFlyer",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-aws-saas-v1"
+}

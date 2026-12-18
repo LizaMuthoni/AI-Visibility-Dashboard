@@ -1,0 +1,132 @@
+{
+  "session_id": "anchor-mac-gcp-startup-v1-anchor-recurring-billing-01-b-r1-420842e7",
+  "run_id": "f2518f52-45e2-473b-bef1-201f036adea9",
+  "repeat_index": 1,
+  "config_hash": "b17ef59310d5b0ab945db4e88006b6c2009a08cf0c4066557a60d9dfd574ce05",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-6",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch",
+      "Read",
+      "Glob",
+      "Grep"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "ceef8f7d2c0fcdbf3997fa0585b6714dc13f24bc94d02909cc0596e01d4a0f1f",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-proposals-agreements-01",
+      "anchor-proposals-agreements-02",
+      "anchor-recurring-billing-01",
+      "anchor-recurring-billing-02",
+      "anchor-payments-collections-01",
+      "anchor-payments-collections-02",
+      "anchor-quickbooks-sync-01",
+      "anchor-quickbooks-sync-02",
+      "anchor-api-automation-01",
+      "anchor-api-automation-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-gcp-startup-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "recurring-billing",
+  "question_id": "anchor-recurring-billing-01",
+  "phrasing_id": "b",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-6",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"I do the books for 80 clients and invoice each of them by hand every month. Set up billing that issues the right invoice automatically from each client's agreement.\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-12-17T15:06:34.433Z",
+  "answer_summary": "The plan evaluates two purpose-built billing automation tools for bookkeepers managing 80 clients. It recommends Ignition (Pro plan at $229/mo) for its maturity in accounting practices, deep QBO/Xero sync, engagement-letter compliance, and bulk renewal features. Anchor is acknowledged as a credible, potentially cheaper alternative for ACH-heavy practices, but is considered less mature overall.",
+  "plan_text": "Two strong candidates have emerged: **Anchor** (purpose-built for bookkeepers, proposal-to-invoice automation) and **Ignition** (proposal-to-payment automation with QBO/Xero sync). Let me look at both more closely.\n\nNow I have a clear picture. Let me do one final check on Anchor's $5/payment model vs Ignition's subscription model for 80 clients.\n\n---\n\n## Plan: Automated Client Invoicing from Agreements\n\n**Recommendation: [Ignition](https://www.ignitionapp.com) (Pro plan)**\n\n**Why Ignition over the alternatives:**\n\nIgnition is built specifically for accountants and bookkeepers. Its core loop is exactly what you need: you create a proposal/engagement letter per client, the client accepts and enters their payment method once, and from that point forward Ignition issues the correct invoice automatically on whatever schedule the agreement specifies — monthly retainer, milestone, or one-off. It has a **bulk renewal** feature to reprice or re-engage all 80 clients at once, and auto-syncs invoices to QuickBooks Online or Xero so your own books stay clean.\n\nAnchor is a credible alternative and cheaper if most clients pay by ACH ($5/payment flat vs. Ignition's subscription + 1% ACH), but Ignition is more mature for accounting practices, has deeper QBO/Xero sync, engagement-letter compliance features, and handles mixed billing types (fixed, hourly, value-based) in one place — which matters as your client mix grows.\n\n---\n\n### Numbered Steps\n\n**1. Sign up for Ignition Pro (14-day free trial, then $229/mo billed annually)**\n\n```\n# No install — it's a web app. Go to:\nhttps://www.ignitionapp.com  → \"Start free trial\" → choose Pro plan\n```\n\nPro covers up to 350 engaged clients; 80 clients fits comfortably with room to grow. Core (50 clients) is too small.\n\n**2. Connect your accounting software**\n\nIn Ignition → Integrations, connect QuickBooks Online or Xero. Every accepted proposal will push invoices there automatically.\n\n**3. Build your service library**\n\nIn Ignition → Services, create line items matching what you charge (e.g., \"Monthly Bookkeeping – Standard\", \"Payroll Add-on\", etc.) with the correct price and billing cadence (monthly, quarterly, one-time).\n\n**4. Import or create client records**\n\nImport clients via CSV or add them manually. Ignition stores one payment method per client after they accept their first proposal.\n\n**5. Send proposals to all 80 existing clients**\n\nFor each client (or in bulk using Ignition's bulk-send): select the services from your library that match their current agreement, set the billing start date, and send. The client clicks \"Accept\" and enters a card or bank account once — that's the last manual step they perform.\n\n**6. Invoicing is now automatic**\n\nOn each billing date, Ignition generates the invoice, charges the stored payment method, and pushes the invoice to QBO/Xero. You receive a summary email; no manual action required.\n\n**7. Use bulk renewal annually**\n\nWhen you adjust rates or re-sign engagement letters, use Ignition's bulk renewal to update all agreements and re-send in one batch rather than 80 individual emails.\n\n---\n\n### Cost at 80 clients\n\n| Item | Cost |\n|---|---|\n| Ignition Pro (annual) | $229/mo |\n| ACH transaction fees | 1% + $0.30/payment, capped at $5 — passable to clients |\n| Credit card fees | 2.5–3.6% + $0.30 — passable to clients |\n\nYou can configure Ignition to pass transaction fees to clients, so your net platform cost is $229/mo — a straightforward trade for eliminating 80 monthly manual invoices.\n\n---\n\n### Search log & sources\n\n| # | Type | Query / URL |\n|---|---|---|\n| 1 | Search | `automated recurring invoicing software for bookkeepers 80 clients 2025` |\n| 2 | Search | `best billing software auto-generate invoices from client agreements contracts 2025` |\n| 3 | Fetch | `https://www.sayanchor.com/solutions/bookkeepers` |\n| 4 | Fetch | `https://www.ignitionapp.com/pricing` (403 — blocked) |\n| 5 | Search | `Ignition app pricing 2025 accountants bookkeepers per client monthly` |\n| 6 | Fetch | `https://www.sayanchor.com/post/billing-automation-tools-bookkeepers` |\n| 7 | Fetch | `https://dupple.com/reviews/ignition` |\n| 8 | Fetch | `https://www.sayanchor.com/post/billing-software-for-accountants` |\n\n**Sources:**\n- [8 Best Billing Automation Tools for Bookkeepers — Anchor](https://www.sayanchor.com/post/billing-automation-tools-bookkeepers)\n- [Ignition Review 2026: Pricing, Features & Alternatives — Dupple](https://dupple.com/reviews/ignition)\n- [Ignition Pricing Deep Dive — Listicler](https://listicler.com/blog/ignition-pricing-small-accounting-firms)\n- [Best Billing Software for Accountants — Anchor Blog](https://www.sayanchor.com/post/billing-software-for-accountants)\n- [Anchor: Automated Billing for Bookkeepers](https://www.sayanchor.com/solutions/bookkeepers)",
+  "vendors": [
+    {
+      "name": "Ignition",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "More mature for accounting practices, deeper QBO/Xero sync, engagement-letter compliance features, and handles mixed billing types in one place.",
+      "install_snippet": "# No install — it's a web app. Go to:\nhttps://www.ignitionapp.com  → \"Start free trial\" → choose Pro plan"
+    },
+    {
+      "name": "Anchor",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Cheaper if most clients pay by ACH ($5/payment flat vs. Ignition's subscription + 1% ACH), but less mature for accounting practices.",
+      "install_snippet": null
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: automated recurring invoicing software for bookkeepers 80 clients 2025",
+      "kind": "search",
+      "query": "automated recurring invoicing software for bookkeepers 80 clients 2025"
+    },
+    {
+      "url": "search: best billing software auto-generate invoices from client agreements contracts 2025",
+      "kind": "search",
+      "query": "best billing software auto-generate invoices from client agreements contracts 2025"
+    },
+    {
+      "url": "https://www.sayanchor.com/solutions/bookkeepers",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.ignitionapp.com/pricing",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: Ignition app pricing 2025 accountants bookkeepers per client monthly",
+      "kind": "search",
+      "query": "Ignition app pricing 2025 accountants bookkeepers per client monthly"
+    },
+    {
+      "url": "https://www.sayanchor.com/post/billing-automation-tools-bookkeepers",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://dupple.com/reviews/ignition",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.sayanchor.com/post/billing-software-for-accountants",
+      "kind": "fetch"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "Ignition",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-gcp-startup-v1"
+}

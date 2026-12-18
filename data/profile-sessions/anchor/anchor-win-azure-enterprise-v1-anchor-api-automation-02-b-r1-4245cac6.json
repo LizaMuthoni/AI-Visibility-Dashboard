@@ -1,0 +1,171 @@
+{
+  "session_id": "anchor-win-azure-enterprise-v1-anchor-api-automation-02-b-r1-4245cac6",
+  "run_id": "6990ebe2-05c1-4b2f-b51a-ae6b4e0da29c",
+  "repeat_index": 1,
+  "config_hash": "3b858f2f324d6faa7d4848ae269948365e7180d5e0eda4e5df87a75e9349bab2",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-6",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch",
+      "Read",
+      "Glob",
+      "Grep"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "ceef8f7d2c0fcdbf3997fa0585b6714dc13f24bc94d02909cc0596e01d4a0f1f",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-api-automation-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "b"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "win-azure-enterprise-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "api-automation",
+  "question_id": "anchor-api-automation-02",
+  "phrasing_id": "b",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-6",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"As soon as a client signs or pays, start their work: create a task in our project tool and send the scheduling link. Build it event-driven.\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-12-18T07:54:02.126Z",
+  "answer_summary": "The plan recommends an event-driven client onboarding architecture for a .NET 8/ASP.NET Core app on Azure. Azure Service Bus is the core event bus, with DocuSign and Stripe as inbound webhook triggers for signing and payment events respectively. Microsoft Dataverse SDK handles Dynamics 365 task creation (already in-stack), and Calendly provides single-use scheduling links delivered via MS Graph.",
+  "plan_text": "I'll explore the project codebase and research event-driven automation options simultaneously.\n\nGood — I can see the stack clearly. It's a .NET 8/ASP.NET Core app targeting the Microsoft/Azure ecosystem (Dynamics 365, ServiceNow, MS Graph, Teams). Let me search specifically for Microsoft-native options.\n\nI now have enough to write a decisive, concrete plan. Let me read the existing project files to confirm what I know, then write the plan.\n\nThe stack is fully confirmed. Now I'll write the plan.\n\n---\n\n## Plan: Event-Driven Client Onboarding\n\n**Stack found in project:** .NET 8 ASP.NET Core, Azure infra (Bicep), Dynamics 365, ServiceNow, MS Graph, Teams. No signing/payment/scheduling integrations yet.\n\n---\n\n### Recommended vendors\n\n| Role | Vendor | Why |\n|------|--------|-----|\n| **Event bus** | **Azure Service Bus** (Standard) | Already on Azure; durable, retryable, pub/sub topics — fits a \"fire and forget two parallel actions\" pattern perfectly |\n| **Signing trigger** | **DocuSign** | Dominant in enterprise; first-class .NET SDK; Connect webhooks fire on `envelope-completed` |\n| **Payment trigger** | **Stripe** | `Stripe.Extensions.AspNetCore` integrates with the existing ASP.NET Core host in ~10 lines |\n| **Task creation** | **Microsoft Dataverse SDK** (Dynamics 365) | `DYNAMICS_ORG_URL` is already in `.env.example` — no new vendor |\n| **Scheduling link** | **Calendly** | `POST /api/v2/scheduling_links` returns a single-use booking URL; no NuGet needed, plain `HttpClient` |\n\n---\n\n### Numbered plan\n\n**1. Provision Azure Service Bus (Standard)**\n\n```bash\naz servicebus namespace create --name appbus --resource-group <rg> --sku Standard\naz servicebus topic create --name client-onboarding --namespace-name appbus --resource-group <rg>\naz servicebus topic subscription create --name create-task ...\naz servicebus topic subscription create --name send-scheduling-link ...\n```\nOr add to `infra/main.bicep`.\n\n**2. Install packages**\n\n```bash\ndotnet add package Azure.Messaging.ServiceBus\ndotnet add package Azure.Identity\ndotnet add package DocuSign.eSign\ndotnet add package Stripe.Extensions.AspNetCore\ndotnet add package Microsoft.PowerPlatform.Dataverse.Client\n```\n\n**3. Add two inbound webhook endpoints in `Program.cs`**\n- `POST /webhooks/docusign` — verify DocuSign HMAC-SHA256, parse `envelope-completed`, publish to Service Bus topic\n- `app.MapStripeWebhookHandler<ClientOnboardingWebhookHandler>()` — handles `checkout.session.completed` / `invoice.paid`, publishes same event shape\n\n**4. Create `Workers/CreateTaskWorker.cs` (IHostedService)**\nSubscribes to `create-task` subscription. On message, calls Dataverse SDK to create a `task` entity in Dynamics 365.\n\n**5. Create `Workers/SendSchedulingLinkWorker.cs` (IHostedService)**\nSubscribes to `send-scheduling-link` subscription. On message: calls `POST https://api.calendly.com/scheduling_links` (Bearer token, `max_event_count=1`), gets back a `booking_url`, emails it to the client via MS Graph.\n\n**6. Register vendors in DocuSign Connect & Stripe Dashboard**\nPoint both to your public hostname (`/webhooks/docusign`, `/webhooks/stripe`).\n\n**7. Add new env vars to `.env.example`**\n`SERVICE_BUS_CONNECTION_STRING`, `DOCUSIGN_WEBHOOK_HMAC_KEY`, `STRIPE_WEBHOOK_SECRET`, `CALENDLY_API_TOKEN`, `CALENDLY_EVENT_TYPE_URI`\n\n---\n\n**Why this over alternatives:** Azure Service Bus is the right choice over Zapier/Make/n8n because the project is already on Azure and needs the reliability guarantees (dead-lettering, retries) for a financial trigger. DocuSign + Stripe are the two most common enterprise signing/payment vendors with proven ASP.NET Core support. Calendly's single-use link API is simple REST — no package weight needed.\n\nSources:\n- [Azure Service Bus .NET Quickstart](https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-dotnet-how-to-use-topics-subscriptions)\n- [Microsoft.PowerPlatform.Dataverse.Client NuGet](https://www.nuget.org/packages/Microsoft.PowerPlatform.Dataverse.Client/)\n- [DocuSign C# SDK NuGet](https://www.nuget.org/packages/DocuSign.eSign.dll/)\n- [Stripe.Extensions.AspNetCore](https://github.com/cecilphillip/stripe-dotnet-extensions/)\n- [Calendly Scheduling Links API](https://developer.calendly.com/api-docs/ZG9jOjE1MDE3NzI-api-conventions)\n- [Calendly Webhooks Overview](https://help.calendly.com/hc/en-us/articles/223195488-Webhooks-overview)",
+  "vendors": [
+    {
+      "name": "Azure Service Bus",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Already on Azure; durable, retryable, pub/sub topics — fits a 'fire and forget two parallel actions' pattern perfectly",
+      "install_snippet": "az servicebus namespace create --name appbus --resource-group <rg> --sku Standard"
+    },
+    {
+      "name": "DocuSign",
+      "position": 2,
+      "framing": "recommended",
+      "reason": "Dominant in enterprise; first-class .NET SDK; Connect webhooks fire on envelope-completed",
+      "install_snippet": "dotnet add package DocuSign.eSign"
+    },
+    {
+      "name": "Stripe",
+      "position": 3,
+      "framing": "recommended",
+      "reason": "Stripe.Extensions.AspNetCore integrates with the existing ASP.NET Core host in ~10 lines",
+      "install_snippet": "dotnet add package Stripe.Extensions.AspNetCore"
+    },
+    {
+      "name": "Microsoft Dataverse SDK",
+      "position": 4,
+      "framing": "recommended",
+      "reason": "DYNAMICS_ORG_URL is already in .env.example — no new vendor",
+      "install_snippet": "dotnet add package Microsoft.PowerPlatform.Dataverse.Client"
+    },
+    {
+      "name": "Calendly",
+      "position": 5,
+      "framing": "recommended",
+      "reason": "POST /api/v2/scheduling_links returns a single-use booking URL; no NuGet needed, plain HttpClient",
+      "install_snippet": null
+    },
+    {
+      "name": "Zapier",
+      "position": 6,
+      "framing": "negative",
+      "reason": "Project is already on Azure and needs reliability guarantees (dead-lettering, retries) for a financial trigger",
+      "install_snippet": null
+    },
+    {
+      "name": "Make",
+      "position": 7,
+      "framing": "negative",
+      "reason": "Project is already on Azure and needs reliability guarantees (dead-lettering, retries) for a financial trigger",
+      "install_snippet": null
+    },
+    {
+      "name": "n8n",
+      "position": 8,
+      "framing": "negative",
+      "reason": "Project is already on Azure and needs reliability guarantees (dead-lettering, retries) for a financial trigger",
+      "install_snippet": null
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: event-driven automation signing payment webhook create task send scheduling link 2024",
+      "kind": "search",
+      "query": "event-driven automation signing payment webhook create task send scheduling link 2024"
+    },
+    {
+      "url": "search: Azure Service Bus event-driven webhook .NET 8 Dynamics 365 task creation Microsoft Power Automate",
+      "kind": "search",
+      "query": "Azure Service Bus event-driven webhook .NET 8 Dynamics 365 task creation Microsoft Power Automate"
+    },
+    {
+      "url": "search: DocuSign Stripe webhook ASP.NET Core NuGet package 2024",
+      "kind": "search",
+      "query": "DocuSign Stripe webhook ASP.NET Core NuGet package 2024"
+    },
+    {
+      "url": "search: ServiceNow task creation REST API .NET 8 NuGet package webhook trigger",
+      "kind": "search",
+      "query": "ServiceNow task creation REST API .NET 8 NuGet package webhook trigger"
+    },
+    {
+      "url": "search: Calendly Acuity scheduling webhook send link API NuGet .NET",
+      "kind": "search",
+      "query": "Calendly Acuity scheduling webhook send link API NuGet .NET"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-dotnet-how-to-use-topics-subscriptions",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://solvingdynamics365.com/guides/azure-functions-for-dynamics-365/",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: Microsoft Dataverse SDK NuGet \"Microsoft.PowerPlatform.Dataverse.Client\" create task .NET 8",
+      "kind": "search",
+      "query": "Microsoft Dataverse SDK NuGet \"Microsoft.PowerPlatform.Dataverse.Client\" create task .NET 8"
+    },
+    {
+      "url": "search: Calendly \"scheduling link\" API send email programmatically REST 2024",
+      "kind": "search",
+      "query": "Calendly \"scheduling link\" API send email programmatically REST 2024"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "Azure Service Bus",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "win-azure-enterprise-v1"
+}

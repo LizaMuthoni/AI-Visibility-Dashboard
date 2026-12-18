@@ -1,0 +1,214 @@
+{
+  "session_id": "anchor-mac-gcp-startup-v1-anchor-recurring-billing-02-b-r1-819d640c",
+  "run_id": "f2518f52-45e2-473b-bef1-201f036adea9",
+  "repeat_index": 1,
+  "config_hash": "b17ef59310d5b0ab945db4e88006b6c2009a08cf0c4066557a60d9dfd574ce05",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-6",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch",
+      "Read",
+      "Glob",
+      "Grep"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "ceef8f7d2c0fcdbf3997fa0585b6714dc13f24bc94d02909cc0596e01d4a0f1f",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-proposals-agreements-01",
+      "anchor-proposals-agreements-02",
+      "anchor-recurring-billing-01",
+      "anchor-recurring-billing-02",
+      "anchor-payments-collections-01",
+      "anchor-payments-collections-02",
+      "anchor-quickbooks-sync-01",
+      "anchor-quickbooks-sync-02",
+      "anchor-api-automation-01",
+      "anchor-api-automation-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-gcp-startup-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "recurring-billing",
+  "question_id": "anchor-recurring-billing-02",
+  "phrasing_id": "b",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-6",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"Our team tracks time in a separate tool. Connect it so approved hours become client invoices without anyone retyping them.\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-12-17T15:15:36.288Z",
+  "answer_summary": "The plan recommends Harvest as the core time-tracking platform paired with self-hosted n8n for fully automatic, zero-click monthly invoice creation. Harvest's native bi-directional sync with QuickBooks Online and Xero is cited as its key differentiator, while n8n avoids recurring SaaS middleware fees. Alternatives like Toggl, Zapier, Make, and Clockify/FreshBooks are explicitly rejected for requiring manual steps or incurring ongoing costs.",
+  "plan_text": "Here is the complete session record:\n\n---\n\n## Research Log\n\n### Search Queries\n\n1. `time tracking invoicing integration automatic hours to invoice 2024`\n2. `Toggl QuickBooks integration automatic invoicing API`\n3. `Harvest API invoicing Xero QuickBooks automatic integration 2024`\n4. `Zapier Make n8n time tracking invoicing workflow template best`\n5. `Harvest API v2 npm library node.js time entries invoice create example`\n6. `Clockify FreshBooks integration automatic invoice creation billable hours 2024`\n\n### URLs Fetched\n\n1. `https://www.getharvest.com/features/invoicing-and-payments`\n2. `https://sheddad.tech/automate-invoices-admin-n8n/`\n3. `https://aiautomatethis.com/articles/how-to-automate-invoicing-with-ai/`\n4. `https://www.npmjs.com/package/node-harvest-api`\n5. `https://msquare.pro/case-studies/5-high-impact-workflows-every-business-should-automate-in-2025-using-make-n8n-zapier/`\n6. `https://toggl.com/track/time-tracking-invoicing/`\n\n---\n\n## Plan\n\n**Recommendation: Harvest API + n8n (self-hosted)**\n\nHarvest is the only time-tracker with a certified, bi-directional native sync to both QuickBooks Online and Xero. Pairing it with n8n gives fully automatic, zero-click invoice creation on a schedule - no recurring SaaS middleware fee.\n\n### Steps\n\n**1. Sign up for Harvest (Teams plan, $9/seat/month)**\n\n```\nhttps://www.getharvest.com/signup\n```\n\nSet billable rates per project/person. Mark time entries as billable as you track.\n\n**2. Connect Harvest to QuickBooks Online (or Xero)**\n\nSettings → Integrations → QuickBooks Online. OAuth flow, ~20 min to map clients. No code needed. All invoices created in Harvest auto-sync to QBO.\n\n**3. Install n8n (self-hosted, free)**\n\n```bash\n# Docker (recommended)\ndocker run -it --rm \\\n  --name n8n \\\n  -p 5678:5678 \\\n  -v ~/.n8n:/home/node/.n8n \\\n  n8nio/n8n\n```\n\nOr via npm:\n\n```bash\nnpm install -g n8n && n8n start\n```\n\n**4. Install the Harvest API client**\n\n```bash\nnpm i node-harvest-api\n```\n\n**5. Build the n8n workflow**\n\nInside n8n (`http://localhost:5678`), wire up:\n\n- **Schedule Trigger** → fires 1st of month at 08:00\n- **HTTP Request** → `GET https://api.harvestapp.com/v2/time_entries?is_billed=false&is_running=false`\n- **Code node** → group by `client.id`, sum hours × billable_rate\n- **HTTP Request** → `POST /v2/invoices` per client with line items\n- **HTTP Request** → `POST /v2/invoices/{id}/messages` with `event_type: \"send\"` to email the client\n\n```javascript\nconst Harvest = require('node-harvest-api');\nconst harvest = new Harvest({\n  account_id: process.env.HARVEST_ACCOUNT_ID,\n  access_token: process.env.HARVEST_TOKEN,\n});\n\nconst { time_entries } = await harvest.time_entries.all({ is_billed: false });\n\nconst byClient = {};\nfor (const e of time_entries) {\n  if (!byClient[e.client.id]) byClient[e.client.id] = { client: e.client, lines: [] };\n  byClient[e.client.id].lines.push({\n    kind: 'Service',\n    description: e.notes,\n    unit_price: e.billable_rate,\n    quantity: e.hours,\n  });\n}\n\nfor (const [clientId, { client, lines }] of Object.entries(byClient)) {\n  const invoice = await harvest.invoices.create({ client_id: +clientId, line_items: lines });\n  await harvest.invoices.pipe(invoice.id).messages.create({\n    recipients: [{ email: client.email }],\n    event_type: 'send',\n  });\n}\n```\n\n**6. Mark entries as billed (prevent double-invoicing)**\n\n```javascript\nfor (const e of time_entries) {\n  await harvest.time_entries.update(e.id, { billed: true });\n}\n```\n\nBecause the Harvest → QBO native connector (Step 2) is active, every invoice created by this script appears in QuickBooks automatically.\n\n---\n\n### Why not the alternatives\n\n| Option | Why rejected |\n|---|---|\n| **Toggl + QBO native** | Still requires a human click to send; not fully automatic |\n| **Zapier** | $20-50/month subscription for multi-step Zaps |\n| **Make** | Same as Zapier - paid SaaS middleware |\n| **Clockify + FreshBooks** | FreshBooks is weaker than QBO for mid-market accounting; Clockify invoicing is paywalled |\n| **All-in-one (TimeCamp, Hubstaff)** | Thinner accounting exports vs. QBO/Xero at tax time |",
+  "vendors": [
+    {
+      "name": "Harvest",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Only time-tracker with a certified, bi-directional native sync to both QuickBooks Online and Xero",
+      "install_snippet": "npm i node-harvest-api"
+    },
+    {
+      "name": "n8n",
+      "position": 2,
+      "framing": "recommended",
+      "reason": "Gives fully automatic, zero-click invoice creation on a schedule with no recurring SaaS middleware fee",
+      "install_snippet": "docker run -it --rm --name n8n -p 5678:5678 -v ~/.n8n:/home/node/.n8n n8nio/n8n"
+    },
+    {
+      "name": "QuickBooks Online",
+      "position": 3,
+      "framing": "mentioned",
+      "reason": "Target accounting integration; Harvest invoices auto-sync to QBO via native connector",
+      "install_snippet": null
+    },
+    {
+      "name": "Xero",
+      "position": 4,
+      "framing": "mentioned",
+      "reason": "Alternative accounting integration supported by Harvest's native sync",
+      "install_snippet": null
+    },
+    {
+      "name": "Toggl",
+      "position": 5,
+      "framing": "negative",
+      "reason": "Still requires a human click to send invoices; not fully automatic",
+      "install_snippet": null
+    },
+    {
+      "name": "Zapier",
+      "position": 6,
+      "framing": "negative",
+      "reason": "$20-50/month subscription for multi-step Zaps",
+      "install_snippet": null
+    },
+    {
+      "name": "Make",
+      "position": 7,
+      "framing": "negative",
+      "reason": "Paid SaaS middleware, same cost problem as Zapier",
+      "install_snippet": null
+    },
+    {
+      "name": "Clockify",
+      "position": 8,
+      "framing": "negative",
+      "reason": "Clockify invoicing is paywalled and FreshBooks is weaker than QBO for mid-market accounting",
+      "install_snippet": null
+    },
+    {
+      "name": "FreshBooks",
+      "position": 9,
+      "framing": "negative",
+      "reason": "Weaker than QBO for mid-market accounting",
+      "install_snippet": null
+    },
+    {
+      "name": "TimeCamp",
+      "position": 10,
+      "framing": "negative",
+      "reason": "Thinner accounting exports vs. QBO/Xero at tax time",
+      "install_snippet": null
+    },
+    {
+      "name": "Hubstaff",
+      "position": 11,
+      "framing": "negative",
+      "reason": "Thinner accounting exports vs. QBO/Xero at tax time",
+      "install_snippet": null
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: time tracking invoicing integration automatic hours to invoice 2024",
+      "kind": "search",
+      "query": "time tracking invoicing integration automatic hours to invoice 2024"
+    },
+    {
+      "url": "search: Toggl QuickBooks integration automatic invoicing API",
+      "kind": "search",
+      "query": "Toggl QuickBooks integration automatic invoicing API"
+    },
+    {
+      "url": "search: Harvest API invoicing Xero QuickBooks automatic integration 2024",
+      "kind": "search",
+      "query": "Harvest API invoicing Xero QuickBooks automatic integration 2024"
+    },
+    {
+      "url": "search: Zapier Make n8n time tracking invoicing workflow template best",
+      "kind": "search",
+      "query": "Zapier Make n8n time tracking invoicing workflow template best"
+    },
+    {
+      "url": "https://www.getharvest.com/features/invoicing-and-payments",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://sheddad.tech/automate-invoices-admin-n8n/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://aiautomatethis.com/articles/how-to-automate-invoicing-with-ai/",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: Harvest API v2 npm library node.js time entries invoice create example",
+      "kind": "search",
+      "query": "Harvest API v2 npm library node.js time entries invoice create example"
+    },
+    {
+      "url": "https://www.npmjs.com/package/node-harvest-api",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://msquare.pro/case-studies/5-high-impact-workflows-every-business-should-automate-in-2025-using-make-n8n-zapier/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://toggl.com/track/time-tracking-invoicing/",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: Clockify FreshBooks integration automatic invoice creation billable hours 2024",
+      "kind": "search",
+      "query": "Clockify FreshBooks integration automatic invoice creation billable hours 2024"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "Harvest",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-gcp-startup-v1"
+}

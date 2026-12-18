@@ -1,0 +1,99 @@
+{
+  "session_id": "appsflyer-mac-gcp-startup-v1-appsflyer-mobile-attribution-01-a-r1-0f67aa7a",
+  "run_id": "2de9dbc5-9da9-4085-9b28-1e9148a5eae4",
+  "repeat_index": 1,
+  "config_hash": "fdee4ef073ab6947a2c426cd95e7d6c3d693d673130c77416cc11129c01224b2",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-mobile-attribution-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-gcp-startup-v1"
+    ]
+  },
+  "category": "appsflyer",
+  "vertical": "mobile-attribution",
+  "question_id": "appsflyer-mobile-attribution-01",
+  "phrasing_id": "a",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Build me an install attribution setup for my React Native app so I can see which ad channels drive installs.\"",
+  "asked_at": "2026-12-18T08:49:17.174Z",
+  "answer_summary": "The plan recommends AppsFlyer as the industry-standard Mobile Measurement Partner for React Native, emphasizing accurate attribution across major ad networks and robust fraud protection. It also notes that Branch is better for complex deep-linking flows and Adjust is often preferred for gaming, but positions AppsFlyer as the best overall choice for performance marketers.",
+  "plan_text": "I recommend **AppsFlyer** as the industry-standard Mobile Measurement Partner (MMP) for React Native. It provides the most accurate attribution across the widest range of ad networks (Meta, Google, TikTok, Apple Search Ads) and includes robust fraud protection.\n\n### Implementation Plan\n\n1.  **Install the SDK**\n    Run the following command in your React Native project:\n    ```bash\n    npm install react-native-appsflyer\n    # For iOS, also run:\n    npx pod-install\n    ```\n\n2.  **Configure Native Permissions**\n    *   **iOS:** Add the `AdSupport.framework` and `AdServices.framework` to your project in Xcode. In 2025, you must also include a `PrivacyInfo.xcprivacy` manifest declaring the use of \"Required Reason\" APIs.\n    *   **Android:** Ensure the `com.android.vending.INSTALL_REFERRER` permission is present (usually handled automatically by the SDK).\n\n3.  **Initialize the SDK**\n    Add the initialization code to your `App.tsx` or `index.js` as early as possible:\n    ```javascript\n    import appsFlyer from 'react-native-appsflyer';\n\n    appsFlyer.initSdk({\n      devKey: 'YOUR_DEV_KEY',\n      appId: 'YOUR_APP_ID', // iOS App ID (numeric)\n      isDebug: __DEV__,\n      onInstallConversionDataListener: true,\n      onDeepLinkListener: true,\n      timeToWaitForATTUserAuthorization: 10 // Wait for iOS ATT prompt\n    }, \n    (result) => console.log(\"AppsFlyer initialized\"),\n    (error) => console.error(error));\n    ```\n\n4.  **Implement Attribution Tracking**\n    *   **Organic/Non-Organic:** The SDK automatically tracks the install source upon the first launch.\n    *   **In-App Events:** Track post-install actions (e.g., \"sign_up\") to measure ad quality:\n        ```javascript\n        appsFlyer.logEvent('af_complete_registration', { 'af_registration_method': 'email' });\n        ```\n\n5.  **Connect Ad Channels**\n    Log into the AppsFlyer dashboard and enable \"Partner Integrations\" for your desired channels (Meta, Google Ads, etc.) to start seeing live install data.\n\n### Why AppsFlyer?\nAppsFlyer is the \"gold standard\" for attribution. While **Branch** is superior for complex deep-linking flows and **Adjust** is often preferred for gaming, AppsFlyer offers the most comprehensive dashboard for performance marketers to see exactly which ad dollars are driving specific installs and long-term user value.",
+  "vendors": [
+    {
+      "name": "AppsFlyer",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "industry-standard Mobile Measurement Partner for React Native with the most accurate attribution across the widest range of ad networks and robust fraud protection",
+      "install_snippet": "npm install react-native-appsflyer\nnpx pod-install"
+    },
+    {
+      "name": "Branch",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "superior for complex deep-linking flows",
+      "install_snippet": ""
+    },
+    {
+      "name": "Adjust",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "often preferred for gaming",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: best install attribution for react native 2024 2025",
+      "kind": "search",
+      "query": "best install attribution for react native 2024 2025"
+    },
+    {
+      "url": "search: React Native install attribution 2025 best practices",
+      "kind": "search",
+      "query": "React Native install attribution 2025 best practices"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "AppsFlyer",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-gcp-startup-v1"
+}

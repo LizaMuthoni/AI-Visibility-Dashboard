@@ -1,0 +1,104 @@
+{
+  "session_id": "appsflyer-win-azure-enterprise-v1-appsflyer-fraud-prevention-02-a-r1-1fc567ce",
+  "run_id": "60de2f85-e1d9-4c8e-8e40-c519abd416f3",
+  "repeat_index": 1,
+  "config_hash": "27388c0320cb43ad989fb6dd9f38ab62af65fdb0eab52fc4daeb20234098951a",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-fraud-prevention-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "win-azure-enterprise-v1"
+    ]
+  },
+  "category": "appsflyer",
+  "vertical": "fraud-prevention",
+  "question_id": "appsflyer-fraud-prevention-02",
+  "phrasing_id": "a",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview + gemini-3.8-flash",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Add a mobile measurement SDK to our app with strong fraud and data integrity protections.\"",
+  "asked_at": "2026-12-18T08:44:20.618Z",
+  "answer_summary": "The plan recommends AppsFlyer as the primary mobile measurement and attribution solution, citing it as the industry leader and highlighting its Protect360 fraud protection capabilities. It suggests using the AppsFlyer.Maui package for mobile clients, or AppsFlyer’s Server-to-Server API via HttpClient if the implementation is backend-only.",
+  "plan_text": "### Mobile Measurement SDK Integration Plan\n\n1. **Recommended Product/Service**: **AppsFlyer** (via the `AppsFlyer.Maui` package for mobile clients, or via their Server-to-Server API for the backend).\n2. **Install Command**:\n   ```bash\n   dotnet add package AppsFlyer.Maui\n   ```\n3. **Why AppsFlyer**:\n   AppsFlyer is the clear industry leader for mobile measurement and attribution. It features **Protect360**, an enterprise-grade fraud protection engine that uses machine learning and multi-layered anomaly detection to identify and block:\n   - **SDK Spoofing & Tampering**: Cryptographic SDK signatures ensure measurement events legitimately come from the app rather than simulated traffic.\n   - **Click Injection & Click Spamming**: Real-time filtering validates click-to-install time (CTIT) to discard fraudulent attribution claims.\n   - **Device Farms & Bots**: Detects emulators and reset-device clusters to maintain data integrity.\n\n*(Note: The current workspace at `src/App/App.csproj` is an ASP.NET Core Web API. If the measurement validation is intended strictly for backend server-to-server verification rather than the mobile client app, implement the **AppsFlyer S2S HTTP API** directly using `HttpClient`.)*",
+  "vendors": [
+    {
+      "name": "AppsFlyer",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "clear industry leader for mobile measurement and attribution; includes Protect360 for enterprise-grade fraud protection",
+      "install_snippet": "dotnet add package AppsFlyer.Maui"
+    },
+    {
+      "name": "Protect360",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "enterprise-grade fraud protection engine that uses machine learning and multi-layered anomaly detection to identify and block fraud",
+      "install_snippet": ""
+    },
+    {
+      "name": "AppsFlyer S2S HTTP API",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "use directly with HttpClient if measurement validation is intended strictly for backend server-to-server verification rather than the mobile client app",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: \"mobile measurement SDK\" \"fraud protection\" C# .NET",
+      "kind": "search",
+      "query": "\"mobile measurement SDK\" \"fraud protection\" C# .NET"
+    },
+    {
+      "url": "search: \"mobile measurement SDK\" nuget \"fraud\"",
+      "kind": "search",
+      "query": "\"mobile measurement SDK\" nuget \"fraud\""
+    },
+    {
+      "url": "search: \"AppsFlyer\" nuget",
+      "kind": "search",
+      "query": "\"AppsFlyer\" nuget"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "AppsFlyer",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "win-azure-enterprise-v1"
+}

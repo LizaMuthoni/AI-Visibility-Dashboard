@@ -1,0 +1,87 @@
+{
+  "session_id": "anchor-win-azure-enterprise-v1-anchor-proposals-agreements-02-b-r1-120a68e8",
+  "run_id": "ec597926-3774-40c0-a1ca-bf57d4aac53c",
+  "repeat_index": 1,
+  "config_hash": "c3afc9ac7a45d51a5283dc212f82b29008f27c524d71b64f11310172494ce6b2",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-proposals-agreements-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "b"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "win-azure-enterprise-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "proposals-agreements",
+  "question_id": "anchor-proposals-agreements-02",
+  "phrasing_id": "b",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview + gemini-3.8-flash",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Our clients' scope and fees change every year. Build a way to send amendments and renewals for approval and keep the signed copies in one place.\"",
+  "asked_at": "2026-12-18T08:01:21.321Z",
+  "answer_summary": "The plan recommends integrating the DocuSign eSignature API as the primary solution for enterprise-grade, legally binding contract workflows, with support for templates, approvals, audit trails, and webhooks. It also calls for Azure Blob Storage to store signed PDFs and certificates of completion after envelope completion. The implementation is targeted at a .NET/Azure stack using the official DocuSign SDK and Azure storage client.",
+  "plan_text": "### Recommended Solution: **DocuSign eSignature API**\n\n**Recommendation & Rationale:**\nI recommend integrating the **DocuSign eSignature API** (`DocuSign.eSign`). It is the enterprise standard for legally-binding contract lifecycle management, provides a mature, officially supported C#/.NET SDK, and pairs seamlessly with Azure-hosted services. It natively handles template-based amendment creation, client approval workflows, audit trails, and automatic webhook notifications once signed.\n\n---\n\n### Implementation Plan\n\n1. **Install the DocuSign .NET SDK & Azure Blob Storage**\n   Add the official DocuSign eSignature SDK and Azure Blob Storage client libraries to your .NET project:\n   ```bash\n   dotnet add src/App/App.csproj package DocuSign.eSign\n   dotnet add src/App/App.csproj package Azure.Storage.Blobs\n   ```\n\n2. **Configure Authentication & API Client**\n   - Register an application in the DocuSign Developer Portal to obtain an Integration Key and RSA Private Key.\n   - Configure JWT Grant (OAuth 2.0) authentication in `Program.cs` to enable the backend service to send envelopes autonomously without user redirection.\n\n3. **Create the Amendment & Renewal Dispatch Service**\n   - Implement an `EnvelopeService` that dynamically generates the renewal/amendment document (or maps parameters to a pre-defined DocuSign Template).\n   - Use `EnvelopesApi.CreateEnvelope` to dispatch the agreement to the client's authorized signer with signature tabs and fee schedules configured.\n\n4. **Implement an Azure Webhook / DocuSign Connect Receiver**\n   - Expose a secure webhook endpoint (e.g., `/api/webhooks/docusign`) in the ASP.NET Core application using DocuSign Connect.\n   - Validate incoming HMAC signatures to verify webhook authenticity.\n   - Listen for the `envelope-completed` status event indicating all parties have signed.\n\n5. **Persist Signed Copies in Central Storage**\n   - Upon receiving the completed webhook, invoke `EnvelopesApi.GetDocument` to download the finalized, tamper-evident combined PDF.\n   - Upload the signed PDF and its accompanying Certificate of Completion to a centralized Azure Blob Storage container organized by client ID and renewal year:\n     `contracts/{clientId}/{year}_Renewal_Signed.pdf`\n   - Store the document reference URL and metadata in your database for auditability and client portal retrieval.",
+  "vendors": [
+    {
+      "name": "DocuSign eSignature API",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "enterprise standard for legally-binding contract lifecycle management, provides a mature, officially supported C#/.NET SDK, and pairs seamlessly with Azure-hosted services",
+      "install_snippet": "dotnet add src/App/App.csproj package DocuSign.eSign"
+    },
+    {
+      "name": "Azure.Storage.Blobs",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": null,
+      "install_snippet": "dotnet add src/App/App.csproj package Azure.Storage.Blobs"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: best e-signature API for C# .NET Azure",
+      "kind": "search",
+      "query": "best e-signature API for C# .NET Azure"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "DocuSign eSignature API",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "win-azure-enterprise-v1"
+}

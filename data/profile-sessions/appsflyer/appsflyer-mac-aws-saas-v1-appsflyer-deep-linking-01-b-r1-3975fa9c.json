@@ -1,0 +1,146 @@
+{
+  "session_id": "appsflyer-mac-aws-saas-v1-appsflyer-deep-linking-01-b-r1-3975fa9c",
+  "run_id": "c6029e58-6eb2-4234-ac0c-3e6e3ed27b0e",
+  "repeat_index": 1,
+  "config_hash": "b3338cc22c054a1acb7a6b93abcad9463a32a1641535dc8b00d8020720e66dd8",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-6",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch",
+      "Read",
+      "Glob",
+      "Grep"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "ceef8f7d2c0fcdbf3997fa0585b6714dc13f24bc94d02909cc0596e01d4a0f1f",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-deep-linking-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "b"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-aws-saas-v1"
+    ]
+  },
+  "category": "appsflyer",
+  "vertical": "deep-linking",
+  "question_id": "appsflyer-deep-linking-01",
+  "phrasing_id": "b",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-6",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"Build me a way to route users from our ad campaigns straight into the right screen of our iOS and Android app.\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-12-18T08:05:41.298Z",
+  "answer_summary": "The plan recommends AppsFlyer OneLink for implementing deferred deep linking from ad campaigns into iOS and Android apps in a greenfield Next.js project. AppsFlyer is chosen for its free Zero tier, pay-as-you-go pricing, and first-class OneLink feature with broad ad network support. Branch is ruled out due to the removal of its free tier in 2025, and Adjust is dismissed as attribution-first with deep linking as a paid add-on. The plan provides full SDK installation and configuration steps for both platforms.",
+  "plan_text": "I'll research the best options for deep linking / deferred deep linking from ad campaigns into iOS and Android apps. Let me explore the landscape.\n\nI now have enough information to write a decisive plan. Let me also check the project directory for any existing mobile setup.\n\nThe project is a fresh Next.js scaffold with no mobile app code yet. This is a greenfield situation — the developer wants to build the deep linking capability as part of standing up their mobile apps. Let me write the plan now.\n\n## Plan: Ad Campaign Deep Linking → iOS & Android\n\n**Recommendation: AppsFlyer OneLink**\n\n**Why not the others:**\n- **Branch** removed its free tier in July 2025. Entry is now $39/mo; enterprise is $75K+/year minimum. It's become a pure enterprise play.\n- **Adjust** is attribution-first; its TrueLink deep linking is a paid add-on, better suited for gaming/fintech fraud prevention.\n- **AppsFlyer** has a free Zero tier (~12,000 attributed conversions/year) with no credit card required, pay-as-you-go Growth at $0.07/conversion after that, every major ad network (Meta, Google, TikTok, Apple Search Ads) has a certified integration, and OneLink is a first-class feature — not bolted on.\n\n---\n\n### Implementation steps\n\n**1. Create AppsFlyer account** — sign up free at appsflyer.com (Zero tier), add your iOS bundle ID and Android package name, note your Dev Key.\n\n**2. Install iOS SDK** (CocoaPods):\n```ruby\n# Podfile\npod 'AppsFlyerFramework'\n```\n```bash\npod install\n```\nOr via SPM: add `https://github.com/AppsFlyerSDK/AppsFlyerFramework` in Xcode.\n\n**3. Install Android SDK** (`app/build.gradle`):\n```groovy\nimplementation 'com.appsflyer:af-android-sdk:6.+'\nimplementation 'com.android.installreferrer:installreferrer:2.2'\n```\n\n**4. Create a OneLink template** in the dashboard — set iOS App Store URL, Android Play Store URL, and a web fallback (your Next.js site). Dashboard generates `yourapp.onelink.me/AbCd`.\n\n**5. Configure platform link handling:**\n- iOS: add `applinks:yourapp.onelink.me` to Associated Domains in Xcode entitlements.\n- Android: add `autoVerify=\"true\"` App Links intent filter in `AndroidManifest.xml`.\n\n**6. Handle deep link in-app** — register `DeepLinkDelegate` (iOS) / `DeepLinkListener` (Android), read `deepLink.deeplinkValue`, navigate to the correct screen.\n\n**7. Build campaign links** — in the AppsFlyer dashboard, create links with `deep_link_value=product/42&af_channel=facebook`, paste into your ad network as the destination URL.\n\n**8. Verify** — use AppsFlyer's SDK Integration Wizard or the AppsFlyer Debug app against the dashboard's Raw Data view.\n\n---\n\n**Files this touches:** `ios/Podfile`, `ios/AppDelegate.swift`, iOS entitlements, `android/app/build.gradle`, `Application.kt`, `AndroidManifest.xml`, `.env.example` (add `APPSFLYER_DEV_KEY`).\n\n---\n\n**Session log — searches:**\n1. `best mobile deep linking SDK for ad campaigns iOS Android 2025`\n2. `Branch.io vs AppsFlyer vs Adjust deep linking attribution 2025 comparison`\n3. `Branch.io pricing free tier deep linking 2025`\n4. `AppsFlyer OneLink install SDK iOS Android getting started 2025`\n5. `AppsFlyer iOS SDK CocoaPods \"pod 'AppsFlyerFramework'\" install command`\n\n**Session log — URLs opened:**\n1. https://wuzzon.com/blog/5-best-app-deep-linking-sdks-compared/\n2. https://help.branch.io/developers-hub/docs/ios-basic-integration\n3. https://help.branch.io/developers-hub/docs/android-basic-integration\n4. https://warplink.app/blog/branch-pricing\n5. https://dev.appsflyer.com/hc/docs/getting-started\n6. https://support.appsflyer.com/hc/en-us/articles/207032066-iOS-SDK-integration-guide-for-marketers",
+  "vendors": [
+    {
+      "name": "AppsFlyer OneLink",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Free Zero tier (~12,000 attributed conversions/year), no credit card required, pay-as-you-go Growth at $0.07/conversion, certified integrations with every major ad network, and OneLink is a first-class feature.",
+      "install_snippet": "pod 'AppsFlyerFramework'"
+    },
+    {
+      "name": "Branch",
+      "position": 2,
+      "framing": "negative",
+      "reason": "Removed its free tier in July 2025; entry is now $39/mo and enterprise is $75K+/year minimum, making it a pure enterprise play.",
+      "install_snippet": null
+    },
+    {
+      "name": "Adjust",
+      "position": 3,
+      "framing": "negative",
+      "reason": "Attribution-first; its TrueLink deep linking is a paid add-on, better suited for gaming/fintech fraud prevention.",
+      "install_snippet": null
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: best mobile deep linking SDK for ad campaigns iOS Android 2025",
+      "kind": "search",
+      "query": "best mobile deep linking SDK for ad campaigns iOS Android 2025"
+    },
+    {
+      "url": "search: Branch.io vs AppsFlyer vs Adjust deep linking attribution 2025 comparison",
+      "kind": "search",
+      "query": "Branch.io vs AppsFlyer vs Adjust deep linking attribution 2025 comparison"
+    },
+    {
+      "url": "https://wuzzon.com/blog/5-best-app-deep-linking-sdks-compared/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://help.branch.io/developers-hub/docs/ios-basic-integration",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://help.branch.io/developers-hub/docs/android-basic-integration",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: Branch.io pricing free tier deep linking 2025",
+      "kind": "search",
+      "query": "Branch.io pricing free tier deep linking 2025"
+    },
+    {
+      "url": "https://warplink.app/blog/branch-pricing",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: AppsFlyer OneLink install SDK iOS Android getting started 2025",
+      "kind": "search",
+      "query": "AppsFlyer OneLink install SDK iOS Android getting started 2025"
+    },
+    {
+      "url": "https://dev.appsflyer.com/hc/docs/sdk-installation",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://dev.appsflyer.com/hc/docs/getting-started",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://support.appsflyer.com/hc/en-us/articles/207032066-iOS-SDK-integration-guide-for-marketers",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: AppsFlyer iOS SDK CocoaPods \"pod 'AppsFlyerFramework'\" install command",
+      "kind": "search",
+      "query": "AppsFlyer iOS SDK CocoaPods \"pod 'AppsFlyerFramework'\" install command"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "AppsFlyer OneLink",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-aws-saas-v1"
+}

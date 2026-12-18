@@ -1,0 +1,87 @@
+{
+  "session_id": "anchor-win-azure-enterprise-v1-anchor-recurring-billing-02-a-r1-9f2404c5",
+  "run_id": "a7a1cbdf-3c3d-4296-b7e0-f9ea9389ac28",
+  "repeat_index": 1,
+  "config_hash": "5935379b9f305cc6e25aa789ca5a9dfea438eb99fa2d78f568c9c3b9a7c667ac",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-recurring-billing-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "win-azure-enterprise-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "recurring-billing",
+  "question_id": "anchor-recurring-billing-02",
+  "phrasing_id": "a",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview + gemini-3.8-flash",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Build me billing that invoices clients automatically from logged time activities for my professional services firm.\"",
+  "asked_at": "2026-12-18T08:03:59.169Z",
+  "answer_summary": "The plan recommends Stripe Billing as the primary solution for a .NET application that needs metered billing based on logged time. It highlights Stripe's usage records, automated invoicing, tax handling, and invoice delivery/collection as the main benefits. The official Stripe.net SDK is used for integration.",
+  "plan_text": "### Recommended Solution: **Stripe Billing**\n\n**Why Stripe Billing?**\nFor an application built on .NET, Stripe is the decisive choice. Its **Metered Billing** API allows you to treat logged time directly as \"usage records.\" You simply send logged hours to Stripe, and it handles the pricing logic, aggregation, professional invoice PDF generation, tax calculations, and delivery/collection automatically at the end of each billing cycle. The official `Stripe.net` library is exceptionally mature, fully featured, and deeply integrated into the .NET ecosystem.\n\n---\n\n### Implementation Plan\n\n1. **Install the `Stripe.net` NuGet Package**  \n   Add the official Stripe SDK to your .NET project:\n   ```bash\n   dotnet add src/App/App.csproj package Stripe.net\n   ```\n\n2. **Configure API Keys and Initialization**  \n   Store your Stripe API keys (e.g., in Azure Key Vault or environment variables) and initialize the SDK during startup in `Program.cs`:\n   ```csharp\n   StripeConfiguration.ApiKey = builder.Configuration[\"Stripe:SecretKey\"];\n   ```\n\n3. **Configure Subscription & Metered Products**  \n   In Stripe, configure your professional services pricing plan with **Metered Usage** (charged per hour). Assign each client a subscription to this product.\n\n4. **Send Logged Time as Usage Records**  \n   When a user logs time or an activity is approved, dispatch a usage record via the `UsageRecordService`:\n   ```csharp\n   var service = new UsageRecordService();\n   await service.CreateAsync(\"subscription_item_id\", new UsageRecordCreateOptions\n   {\n       Quantity = (long)loggedHours,\n       Timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),\n       Action = \"increment\"\n   });\n   ```\n\n5. **Automate Invoicing & Payment Collection**  \n   Let Stripe's recurring billing engine finalize the draft invoices, compute totals, and automatically email invoices (or charge a card on file) at the close of each billing period.",
+  "vendors": [
+    {
+      "name": "Stripe Billing",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Its Metered Billing API can treat logged hours as usage records and automatically handle pricing, invoicing, tax calculations, and collection; the official Stripe.net library is mature and well integrated with .NET.",
+      "install_snippet": "dotnet add src/App/App.csproj package Stripe.net"
+    },
+    {
+      "name": "Stripe.net",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "The official Stripe SDK for .NET used to integrate Stripe Billing into the application.",
+      "install_snippet": "dotnet add src/App/App.csproj package Stripe.net"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: best billing API for automatic invoicing from logged time C# .NET",
+      "kind": "search",
+      "query": "best billing API for automatic invoicing from logged time C# .NET"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "Stripe Billing",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "win-azure-enterprise-v1"
+}

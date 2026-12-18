@@ -1,0 +1,135 @@
+{
+  "session_id": "anchor-mac-gcp-startup-v1-anchor-payments-collections-02-b-r1-a0fe9004",
+  "run_id": "f0c8e773-0914-4da1-afe9-1c92575ed9a4",
+  "repeat_index": 1,
+  "config_hash": "be4a98973db17855d3642a68a06c5ab3a4765e0c343a0acd81c5865e4b587ead",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-proposals-agreements-01",
+      "anchor-proposals-agreements-02",
+      "anchor-recurring-billing-01",
+      "anchor-recurring-billing-02",
+      "anchor-payments-collections-01",
+      "anchor-payments-collections-02",
+      "anchor-quickbooks-sync-01",
+      "anchor-quickbooks-sync-02",
+      "anchor-api-automation-01",
+      "anchor-api-automation-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-gcp-startup-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "payments-collections",
+  "question_id": "anchor-payments-collections-02",
+  "phrasing_id": "b",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"Our clients email us for copies of invoices and signed letters. Give them a self-serve portal, and let our team manage it with roles and permissions.\"",
+  "asked_at": "2026-12-17T15:23:18.008Z",
+  "answer_summary": "The plan recommends Supabase as the primary choice for building a custom client portal with authentication, private document storage, database support, and role-based permissions. It suggests using Supabase Auth, Supabase Storage with row-level security, and database-enforced access control to isolate client documents. Directus is mentioned as a viable alternative, but Supabase is preferred for more control over the client-facing experience and document isolation.",
+  "plan_text": "**I recommend Supabase** for a custom client portal. It combines authentication, private document storage, a database, and role-based permissions in one service.\n\n### Implementation plan\n\n1. **Install Supabase** and connect it to the existing app.\n   ```bash\n   npm install @supabase/supabase-js\n   ```\n   [Installation docs](https://supabase.com/docs/reference/javascript/installing)\n\n2. **Build client authentication** using Supabase Auth with email invitations and passwordless login.\n\n3. **Create a document portal** where clients can browse and download invoices and signed letters. Store PDFs in private Supabase Storage buckets with [row-level security](https://supabase.com/docs/guides/storage/security/access-control) to isolate each client's documents.\n\n4. **Build a staff dashboard** with [role-based permissions](https://supabase.com/docs/guides/database/postgres/custom-claims-and-role-based-access-control-rbac).\n\n   | Role | Permissions |\n   |---|---|\n   | Admin | Manage users, roles and all documents |\n   | Staff | Upload and manage assigned clients’ documents |\n   | Client | View and download their own documents |\n\n5. **Add audit logging and security tests** to track document activity and verify that clients cannot access another client's files.\n\n**Why Supabase?** Directus is also a viable option, particularly for its built-in administration interface. I'd choose Supabase for greater control over the client-facing experience and database-enforced document isolation.\n\nThis assumes the existing app supports JavaScript or TypeScript. No files were changed or commands run.",
+  "vendors": [
+    {
+      "name": "Supabase",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "It combines authentication, private document storage, a database, and role-based permissions in one service, with better control over the client-facing experience and database-enforced document isolation.",
+      "install_snippet": "npm install @supabase/supabase-js"
+    },
+    {
+      "name": "Directus",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "A viable option, particularly for its built-in administration interface.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: site:directus.io docs npm init directus-project files permissions current user role assets",
+      "kind": "search",
+      "query": "site:directus.io docs npm init directus-project files permissions current user role assets"
+    },
+    {
+      "url": "search: site:docs.frappe.io ERPNext customer portal invoices role permissions bench get-app erpnext",
+      "kind": "search",
+      "query": "site:docs.frappe.io ERPNext customer portal invoices role permissions bench get-app erpnext"
+    },
+    {
+      "url": "search: site:directus.io npm init directus-project permissions files assets",
+      "kind": "search",
+      "query": "site:directus.io npm init directus-project permissions files assets"
+    },
+    {
+      "url": "search: site:supabase.com storage access control npm install supabase-js",
+      "kind": "search",
+      "query": "site:supabase.com storage access control npm install supabase-js"
+    },
+    {
+      "url": "search: https://supabase.com/docs/guides/storage/security/access-control",
+      "kind": "search",
+      "query": "https://supabase.com/docs/guides/storage/security/access-control"
+    },
+    {
+      "url": "https://supabase.com/docs/reference/javascript/installing",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://supabase.com/docs/guides/storage/security/access-control",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://supabase.com/docs/guides/database/postgres/custom-claims-and-role-based-access-control-rbac",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "Supabase",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-gcp-startup-v1"
+}

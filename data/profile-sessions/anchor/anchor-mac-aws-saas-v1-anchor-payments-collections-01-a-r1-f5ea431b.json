@@ -1,0 +1,135 @@
+{
+  "session_id": "anchor-mac-aws-saas-v1-anchor-payments-collections-01-a-r1-f5ea431b",
+  "run_id": "52ba3007-e847-4471-b83a-fdfa6498c80c",
+  "repeat_index": 1,
+  "config_hash": "9922e3994db3a946a938d2bc9cedd71c9701d1e7571c04ad46eeb5ba3d078cb7",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-proposals-agreements-01",
+      "anchor-proposals-agreements-02",
+      "anchor-recurring-billing-01",
+      "anchor-recurring-billing-02",
+      "anchor-payments-collections-01",
+      "anchor-payments-collections-02",
+      "anchor-quickbooks-sync-01",
+      "anchor-quickbooks-sync-02",
+      "anchor-api-automation-01",
+      "anchor-api-automation-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-aws-saas-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "payments-collections",
+  "question_id": "anchor-payments-collections-01",
+  "phrasing_id": "a",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"Build me client payments for my accounting firm: accept ACH and credit card, and let the firm choose who pays the card processing fee.\"",
+  "asked_at": "2026-12-17T14:46:43.434Z",
+  "answer_summary": "The plan recommends CPACharge for a US-based accounting firm because it supports ACH, credit cards, and built-in credit card surcharging tailored to professional firms. It suggests integrating via CPACharge’s hosted payment page, enabling payment methods, and configuring fee responsibility through its surcharge feature. Stripe is mentioned only as an alternative, with CPACharge favored for less custom development and compliance work.",
+  "plan_text": "**I recommend CPACharge**, assuming a US-based accounting firm. It supports ACH, credit cards, and built-in credit card surcharging specifically for professional firms.\n\n### Implementation plan\n\n1. **Integrate [CPACharge](https://www.cpacharge.com/)** using its hosted payment page. No SDK installation is required. [Integration guide](https://supportcenter.cpacharge.com/en/articles/9342827-how-to-add-a-payment-button-to-your-website).\n2. **Enable ACH and credit card payments** and add a Pay Now button to client invoices.\n3. **Configure fee responsibility** using CPACharge’s [surcharge feature](https://supportcenter.cpacharge.com/en/articles/16794938-billing-with-surcharge).\n   - **Firm pays:** Leave surcharging disabled.\n   - **Client pays:** Request surcharge activation through CPACharge support.\n4. **Test checkout** for both payment methods, fee disclosures, and payment reconciliation.\n\n**Why CPACharge over Stripe?** Its accounting-focused payment experience and native surcharging reduce custom development and compliance work.\n\n**Important limitation:** Surcharging requires provider activation, is subject to legal and card-network restrictions, and may not recover the full processing fee. Debit cards are excluded.",
+  "vendors": [
+    {
+      "name": "CPACharge",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "supports ACH, credit cards, and built-in credit card surcharging specifically for professional firms",
+      "install_snippet": ""
+    },
+    {
+      "name": "Stripe",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "less preferred because CPACharge offers an accounting-focused payment experience and native surcharging with less custom development and compliance work",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: site:cpacharge.com surcharge CPACharge enable surcharge ACH accounting firm payment link",
+      "kind": "search",
+      "query": "site:cpacharge.com surcharge CPACharge enable surcharge ACH accounting firm payment link"
+    },
+    {
+      "url": "search: site:ignitionapp.com pass on card processing fees ACH US surcharge payment settings",
+      "kind": "search",
+      "query": "site:ignitionapp.com pass on card processing fees ACH US surcharge payment settings"
+    },
+    {
+      "url": "search: site:cpacharge.com surcharge credit cards ACH payment link CPACharge",
+      "kind": "search",
+      "query": "site:cpacharge.com surcharge credit cards ACH payment link CPACharge"
+    },
+    {
+      "url": "search: site:supportcenter.cpacharge.com payment page link website eCheck ACH",
+      "kind": "search",
+      "query": "site:supportcenter.cpacharge.com payment page link website eCheck ACH"
+    },
+    {
+      "url": "search: site:cpacharge.com ACH credit cards echeck accounting",
+      "kind": "search",
+      "query": "site:cpacharge.com ACH credit cards echeck accounting"
+    },
+    {
+      "url": "https://www.cpacharge.com/",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://supportcenter.cpacharge.com/en/articles/9342827-how-to-add-a-payment-button-to-your-website",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://supportcenter.cpacharge.com/en/articles/16794938-billing-with-surcharge",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "CPACharge",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-aws-saas-v1"
+}

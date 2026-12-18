@@ -1,0 +1,144 @@
+{
+  "session_id": "appsflyer-mac-gcp-startup-v1-appsflyer-mobile-attribution-01-c-r1-7151be11",
+  "run_id": "9307a465-8b42-47f6-931f-02aaefac70f8",
+  "repeat_index": 1,
+  "config_hash": "b17e6c3f285e2c13d6963b765982051d9888f82b243b2e7073cb465f19bc02ea",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-6",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch",
+      "Read",
+      "Glob",
+      "Grep"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "ceef8f7d2c0fcdbf3997fa0585b6714dc13f24bc94d02909cc0596e01d4a0f1f",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-mobile-attribution-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-gcp-startup-v1"
+    ]
+  },
+  "category": "appsflyer",
+  "vertical": "mobile-attribution",
+  "question_id": "appsflyer-mobile-attribution-01",
+  "phrasing_id": "c",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-6",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"We're moving our install attribution off Adjust and Branch. Build me the replacement tracking for our mobile app.\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-12-18T08:45:52.874Z",
+  "answer_summary": "The plan recommends replacing both Adjust and Branch with AppsFlyer, a single SDK that handles both mobile install attribution and deep linking. AppsFlyer's OneLink feature directly substitutes Branch's deferred deep linking, eliminating the need for a second vendor. Singular is noted as a cheaper alternative but cannot replace Branch's deep linking, and Kochava is mentioned as strong for omni-channel but has drawbacks. A detailed migration and implementation guide is provided for React Native, Flutter, iOS, and Android.",
+  "plan_text": "I'll research mobile app install attribution vendors to give you a decisive recommendation. Let me start by exploring the current landscape.\n\nGood overview. Now let me get pricing and integration details for the top candidates — AppsFlyer and Singular.\n\nI now have enough data to write a decisive plan. Let me also quickly check if there's anything important about deep linking replacement (since they're dropping Branch specifically).\n\nI have all the information needed. Here is the structured session record and plan.\n\n---\n\n## Session Record\n\n**Search log:**\n1. `mobile app install attribution tracking vendors 2026 alternatives to Adjust Branch`\n2. `best mobile attribution SDK 2025 2026 AppsFlyer Singular Kochava comparison`\n3. `AppsFlyer SDK install React Native Flutter iOS Android quickstart 2025`\n4. `Singular SDK iOS Android install attribution quickstart npm pod 2025`\n5. `AppsFlyer OneLink deep linking replace Branch deferred deep links 2025`\n\n**URLs opened:**\n1. https://stackbriefly.com/blog/mobile-attribution-platforms-2026-appsflyer-adjust-branch-singular-kochava\n2. https://dev.appsflyer.com/hc/docs/getting-started\n3. https://splitmetrics.com/blog/best-mobile-measurement-partners-mmps/\n\n---\n\n## Plan: Replace Adjust + Branch with AppsFlyer\n\n**Recommendation: [AppsFlyer](https://www.appsflyer.com)** — it replaces both Adjust (attribution) and Branch (deep linking) in a single SDK. No other MMP covers both use cases at enterprise scale without a second vendor.\n\nSingular is cheaper ($0.05/conversion vs $0.07) and better for ROAS/cost-aggregation workflows, but it does not replace Branch's deep linking — you'd still need a second vendor. Kochava is strong for omni-channel but has a lower SDK match rate and a steeper $500/month floor.\n\n---\n\n### Implementation Plan\n\n**1. Create AppsFlyer account and get your Dev Key**\n\nSign up at https://www.appsflyer.com, create an app entry per platform (iOS App ID, Android package name), and copy the Dev Key from the dashboard.\n\n**2. Install the SDK for your platform**\n\n**React Native:**\n```bash\nnpm install react-native-appsflyer --save\ncd ios && pod install\n```\n\n**Flutter:**\n```bash\nflutter pub add appsflyer_sdk\n```\n\n**iOS (native, CocoaPods):**\n```ruby\n# Podfile\npod 'AppsFlyerFramework'\n```\n```bash\npod install\n```\n\n**Android (native, Gradle):**\n```groovy\n// build.gradle (app)\nimplementation platform(\"com.appsflyer:af-android-sdk-bom:SDK_VERSION\")\nimplementation \"com.appsflyer:af-android-sdk\"\nimplementation \"com.android.installreferrer:installreferrer:2.2\"\n```\n\n**3. Initialize the SDK on every app open**\n\n```js\n// React Native example\nimport appsFlyer from 'react-native-appsflyer';\n\nappsFlyer.initSdk({\n  devKey: 'YOUR_DEV_KEY',\n  isDebug: false,\n  appId: 'YOUR_IOS_APP_ID',      // iOS only\n  onInstallConversionDataListener: true,\n  onDeepLinkListener: true,\n});\n```\n\n**4. Replace Branch deep links with AppsFlyer OneLink**\n\n- In the AppsFlyer dashboard, create a OneLink template (replaces Branch quick links).\n- Replace all Branch link domains in emails, ads, and QR codes with your OneLink domain.\n- Implement the deep link handler using `onDeepLinkListener` (shown above) — same deferred deep link behavior as Branch.\n\n**5. Remap in-app events**\n\nFor every event you logged via Adjust or Branch SDK (`af_purchase`, `af_level_achieved`, etc.), replace the SDK call with the AppsFlyer equivalent:\n\n```js\nappsFlyer.logEvent('af_purchase', {\n  af_revenue: 9.99,\n  af_currency: 'USD',\n});\n```\n\n**6. Reconnect ad network integrations**\n\nIn the AppsFlyer dashboard → Integrated Partners, re-enable each ad network (Meta, Google, TikTok, Apple Search Ads, etc.). Each network has a one-click toggle; attribution postbacks replace what Adjust was sending.\n\n**7. Disable Adjust and Branch SDKs**\n\nRemove the old SDK packages only after a 2–4 week parallel-run to validate attribution numbers match.\n\n```bash\nnpm uninstall react-native-adjust react-native-branch\n```\n\n---\n\n**Sources:**\n- [8 Best MMPs in 2026 — SplitMetrics](https://splitmetrics.com/blog/best-mobile-measurement-partners-mmps/)\n- [AppsFlyer vs Branch — u2l.ai](https://u2l.ai/blog/branch-vs-appsflyer)\n- [Mobile Attribution Platforms 2026 — StackBriefly](https://stackbriefly.com/blog/mobile-attribution-platforms-2026-appsflyer-adjust-branch-singular-kochava)\n- [AppsFlyer SDK Docs](https://dev.appsflyer.com/hc/docs/getting-started)\n- [react-native-appsflyer on npm](https://www.npmjs.com/package/react-native-appsflyer)\n- [Singular iOS SDK integration](https://support.singular.net/hc/en-us/articles/12054824479387-iOS-SDK-Basic-Integration)",
+  "vendors": [
+    {
+      "name": "AppsFlyer",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Replaces both Adjust (attribution) and Branch (deep linking) in a single SDK; no other MMP covers both use cases at enterprise scale without a second vendor.",
+      "install_snippet": "npm install react-native-appsflyer --save\ncd ios && pod install"
+    },
+    {
+      "name": "Singular",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Cheaper ($0.05/conversion vs $0.07) and better for ROAS/cost-aggregation workflows, but does not replace Branch's deep linking — a second vendor would still be needed.",
+      "install_snippet": null
+    },
+    {
+      "name": "Kochava",
+      "position": 3,
+      "framing": "mentioned",
+      "reason": "Strong for omni-channel but has a lower SDK match rate and a steeper $500/month floor.",
+      "install_snippet": null
+    },
+    {
+      "name": "Adjust",
+      "position": 4,
+      "framing": "negative",
+      "reason": "Being replaced; remove SDK after a 2–4 week parallel-run to validate attribution numbers.",
+      "install_snippet": null
+    },
+    {
+      "name": "Branch",
+      "position": 5,
+      "framing": "negative",
+      "reason": "Being dropped; deep linking functionality replaced by AppsFlyer OneLink.",
+      "install_snippet": null
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: mobile app install attribution tracking vendors 2026 alternatives to Adjust Branch",
+      "kind": "search",
+      "query": "mobile app install attribution tracking vendors 2026 alternatives to Adjust Branch"
+    },
+    {
+      "url": "search: best mobile attribution SDK 2025 2026 AppsFlyer Singular Kochava comparison",
+      "kind": "search",
+      "query": "best mobile attribution SDK 2025 2026 AppsFlyer Singular Kochava comparison"
+    },
+    {
+      "url": "https://stackbriefly.com/blog/mobile-attribution-platforms-2026-appsflyer-adjust-branch-singular-kochava",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: AppsFlyer SDK install React Native Flutter iOS Android quickstart 2025",
+      "kind": "search",
+      "query": "AppsFlyer SDK install React Native Flutter iOS Android quickstart 2025"
+    },
+    {
+      "url": "https://dev.appsflyer.com/hc/docs/getting-started",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: Singular SDK iOS Android install attribution quickstart npm pod 2025",
+      "kind": "search",
+      "query": "Singular SDK iOS Android install attribution quickstart npm pod 2025"
+    },
+    {
+      "url": "https://splitmetrics.com/blog/best-mobile-measurement-partners-mmps/",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: AppsFlyer OneLink deep linking replace Branch deferred deep links 2025",
+      "kind": "search",
+      "query": "AppsFlyer OneLink deep linking replace Branch deferred deep links 2025"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "AppsFlyer",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-gcp-startup-v1"
+}

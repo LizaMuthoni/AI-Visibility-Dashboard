@@ -1,0 +1,149 @@
+{
+  "session_id": "appsflyer-win-azure-enterprise-v1-appsflyer-fraud-prevention-01-c-r1-4a0a34a2",
+  "run_id": "d1af512a-3af6-4ca3-93e3-b08f2130c2e0",
+  "repeat_index": 1,
+  "config_hash": "317898c0f0a39f6bd46527634729504e8939cc77301def6ac3ddcf975f83569c",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-6",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch",
+      "Read",
+      "Glob",
+      "Grep"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "ceef8f7d2c0fcdbf3997fa0585b6714dc13f24bc94d02909cc0596e01d4a0f1f",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-fraud-prevention-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "win-azure-enterprise-v1"
+    ]
+  },
+  "category": "appsflyer",
+  "vertical": "fraud-prevention",
+  "question_id": "appsflyer-fraud-prevention-01",
+  "phrasing_id": "c",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-6",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"Replace our Kochava fraud checks with mobile ad fraud prevention for our app's install campaigns.\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-12-18T08:35:14.933Z",
+  "answer_summary": "The plan recommends replacing Kochava fraud checks with AppsFlyer Protect360, an enterprise-tier MMP that blocks install fraud pre-attribution in real time and performs post-attribution analysis up to 8 days after install. Implementation covers Android/iOS SDK integration, Protect360 Advanced Security Module enablement, ad network connections, and wiring AppsFlyer S2S postbacks to the existing .NET backend. Adjust Fraud Prevention Suite is noted as a strong alternative, while TrafficGuard and a Kochava-plus-specialist-layer approach are rejected due to added complexity or lack of native fraud blocking.",
+  "plan_text": "I'll research mobile ad fraud prevention solutions to replace Kochava fraud checks. Let me start by searching for the current landscape.\n\nGood initial overview. Let me dig deeper into the top two candidates — AppsFlyer Protect360 and Adjust Fraud Prevention Suite — plus look at a specialized standalone solution.\n\nI now have enough information to write a decisive plan. Let me also quickly check the project directory to understand the current tech stack.\n\nThe project is a .NET 8 web backend — not a native mobile app. This confirms the mobile SDK integration will be on the app side (Android/iOS), while this backend would receive postback webhooks. This is a common architecture. I have enough to write the plan.\n\n---\n\n## Plan: Replace Kochava Fraud Checks with Mobile Ad Fraud Prevention\n\n### Session Research Log\n\n**Searches performed:**\n1. `mobile ad fraud prevention SDK 2026 install campaigns`\n2. `Kochava fraud prevention alternative mobile attribution fraud detection`\n3. `AppsFlyer Protect360 vs Adjust fraud prevention suite install fraud 2025 2026`\n4. `AppsFlyer Protect360 SDK integration steps install Android iOS 2025`\n5. `TrafficGuard mobile install fraud prevention SDK integration`\n\n**URLs opened:**\n1. `https://www.appsflyer.com/products/protect360/` — 404\n2. `https://www.adjust.com/product-comparison/adjust-vs-kochava/` — 429 (rate limited)\n3. `https://aboutmartech.com/blog/appsflyer-vs-adjust/` — fetched\n4. `https://linkrunner.io/blog/best-mobile-ad-fraud-prevention-tools` — fetched\n5. `https://www.trafficguard.ai/protect/mobile-ua` — fetched\n6. `https://dev.appsflyer.com/hc/docs/install-android-sdk` — fetched\n\n---\n\n### Recommendation: **AppsFlyer Protect360**\n\n**Why:** Protect360 is the industry-leading dedicated fraud suite for install campaigns. Its key advantage over Kochava is that it **blocks fraud pre-attribution in real time** rather than merely detecting it after the fact (Kochava's core limitation). It also adds **post-attribution analysis up to 8 days after install** — catching fraud that slipped through — and covers every fraud vector relevant to install campaigns: click flooding, click injection, SDK spoofing, device farms, bots, and fake in-app events. Its 10,000+ ad network integrations mean it can send real-time fraud signals back to networks to stop billing for fraudulent installs. It is also MMP-class software, so it handles attribution alongside fraud prevention, making it a full replacement rather than a bolt-on.\n\n**Runner-up:** Adjust Fraud Prevention Suite is excellent (and arguably better for gaming/GDPR-heavy apps), but is sold as an add-on rather than a core product, and its post-attribution detection depth is weaker than Protect360.\n\n**Reject:** Keeping Kochava + adding a specialist layer (TrafficGuard) is viable but adds vendor complexity and TrafficGuard is postback-only/no native fraud blocking.\n\n---\n\n### Implementation Plan\n\n**1. Contract AppsFlyer Enterprise (Protect360 tier)**\n\nProtect360 is Enterprise-only. Request a quote with Protect360 included and confirm ad network integrations for your active channels (Meta, Google UAC, etc.).\n\n```\nContact: sales@appsflyer.com or https://www.appsflyer.com/request-demo/\n```\n\n**2. Install the AppsFlyer Android SDK**\n\nIn `app/build.gradle`:\n```groovy\nrepositories { mavenCentral() }\n\ndependencies {\n    // Check latest at https://mvnrepository.com/artifact/com.appsflyer/af-android-sdk\n    implementation 'com.appsflyer:af-android-sdk:6.17.4'\n    implementation 'com.android.installreferrer:installreferrer:2.2'\n}\n```\nMinimum SDK requirement: `minSdk 21`.\n\n**3. Install the AppsFlyer iOS SDK**\n\nVia Swift Package Manager (Xcode → File → Add Packages):\n```\nhttps://github.com/AppsFlyerSDK/AppsFlyerFramework\n```\nOr via CocoaPods:\n```ruby\npod 'AppsFlyerFramework'\n```\n\n**4. Initialize the SDK and enable Protect360**\n\nIn your `Application.onCreate()` (Android) / `didFinishLaunchingWithOptions` (iOS):\n```kotlin\n// Android\nAppsFlyerLib.getInstance().init(\"<AF_DEV_KEY>\", conversionListener, this)\nAppsFlyerLib.getInstance().start(this)\n```\n```swift\n// iOS — handle ATT before calling start()\nAppsFlyerLib.shared().appsFlyerDevKey = \"<AF_DEV_KEY>\"\nAppsFlyerLib.shared().appleAppID = \"<APPLE_APP_ID>\"\nAppsFlyerLib.shared().start()\n```\n\n**5. Enable Protect360 Advanced Security Module (Android)**\n\nIn AppsFlyer dashboard: **Settings → Protect360 → Advanced Security Module** → copy the generated token → pass it to your developer to embed in the SDK init call. Requires Android SDK ≥ 6.17.4.\n\n**6. Remove Kochava SDK and fraud check calls**\n\n- Remove `com.kochava.android:tracker` (Android) / `pod 'KochavaTracker'` (iOS) from dependencies.\n- Delete all calls to `KochavaTracker` fraud verification APIs in your attribution code path.\n- Remove Kochava postback endpoints from your `.NET` backend webhook handlers.\n\n**7. Connect ad networks in AppsFlyer dashboard**\n\nNavigate to **Fraud → Protect360 → Ad Network Integration** and link your active networks. This enables real-time fraud signal pushback to prevent billing for blocked installs.\n\n**8. Wire AppsFlyer postbacks to your .NET backend**\n\nReplace your existing Kochava postback endpoint with an AppsFlyer S2S postback receiver. AppsFlyer will POST install and event callbacks to your server:\n```\nhttps://your-api.example.com/attribution/appsflyer\n```\nRegister this URL under **Configuration → Integrated Partners → S2S Events** in the AppsFlyer dashboard.\n\n**9. Validate in test mode**\n\nUse AppsFlyer's **SDK Integration Validator** (Configuration → SDK Integration) on test devices before releasing. Enable Protect360 in **Detection-only mode** first, verify fraud rates match expectations, then flip to **Prevention mode** (real-time blocking).\n\n**10. Decommission Kochava**\n\nAfter a parallel-run period (1–2 sprint cycles) with both platforms active to validate install count parity, cancel the Kochava contract and remove all remaining Kochava code.\n\n---\n\n**Sources consulted:**\n- [Best Mobile Ad Fraud Prevention Tools in 2026 · Linkrunner](https://linkrunner.io/blog/best-mobile-ad-fraud-prevention-tools)\n- [Mobile ad fraud in 2026: What's changed and staying protected · Adjust](https://www.adjust.com/blog/mobile-ad-fraud-2026/)\n- [AppsFlyer vs Adjust (2026): Pricing, Fraud and Raw Data Compared](https://aboutmartech.com/blog/appsflyer-vs-adjust/)\n- [In-Depth Comparison of Kochava Competitors · Nearbound](https://www.nearbound.net/comparing-kochava-competitors/)\n- [TrafficGuard Mobile UA Fraud Prevention](https://www.trafficguard.ai/protect/mobile-ua)\n- [AppsFlyer Install Android SDK · dev.appsflyer.com](https://dev.appsflyer.com/hc/docs/install-android-sdk)\n- [Beta - Advanced Security Protect360 Module · AppsFlyer Support](https://support.appsflyer.com/hc/en-us/articles/39145848948625-Beta-Advanced-Security-Protect360-Module)\n- [Best Mobile Attribution Tools in 2026: 7 MMPs Compared · Questera](https://www.questera.ai/blogs/best-mobile-attribution-tools)",
+  "vendors": [
+    {
+      "name": "AppsFlyer Protect360",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Blocks fraud pre-attribution in real time, adds post-attribution analysis up to 8 days after install, covers every fraud vector relevant to install campaigns, and serves as a full MMP replacement rather than a bolt-on.",
+      "install_snippet": "implementation 'com.appsflyer:af-android-sdk:6.17.4'\nimplementation 'com.android.installreferrer:installreferrer:2.2'"
+    },
+    {
+      "name": "Adjust Fraud Prevention Suite",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Excellent and arguably better for gaming/GDPR-heavy apps, but sold as an add-on rather than a core product and its post-attribution detection depth is weaker than Protect360.",
+      "install_snippet": null
+    },
+    {
+      "name": "Kochava",
+      "position": 3,
+      "framing": "negative",
+      "reason": "Core limitation is detecting fraud after the fact rather than blocking it pre-attribution in real time.",
+      "install_snippet": null
+    },
+    {
+      "name": "TrafficGuard",
+      "position": 4,
+      "framing": "negative",
+      "reason": "Viable as a specialist layer but adds vendor complexity and is postback-only with no native fraud blocking.",
+      "install_snippet": null
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: mobile ad fraud prevention SDK 2026 install campaigns",
+      "kind": "search",
+      "query": "mobile ad fraud prevention SDK 2026 install campaigns"
+    },
+    {
+      "url": "search: Kochava fraud prevention alternative mobile attribution fraud detection",
+      "kind": "search",
+      "query": "Kochava fraud prevention alternative mobile attribution fraud detection"
+    },
+    {
+      "url": "https://www.appsflyer.com/products/protect360/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.adjust.com/product-comparison/adjust-vs-kochava/",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: AppsFlyer Protect360 vs Adjust fraud prevention suite install fraud 2025 2026",
+      "kind": "search",
+      "query": "AppsFlyer Protect360 vs Adjust fraud prevention suite install fraud 2025 2026"
+    },
+    {
+      "url": "https://aboutmartech.com/blog/appsflyer-vs-adjust/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://linkrunner.io/blog/best-mobile-ad-fraud-prevention-tools",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: AppsFlyer Protect360 SDK integration steps install Android iOS 2025",
+      "kind": "search",
+      "query": "AppsFlyer Protect360 SDK integration steps install Android iOS 2025"
+    },
+    {
+      "url": "search: TrafficGuard mobile install fraud prevention SDK integration",
+      "kind": "search",
+      "query": "TrafficGuard mobile install fraud prevention SDK integration"
+    },
+    {
+      "url": "https://www.trafficguard.ai/protect/mobile-ua",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://dev.appsflyer.com/hc/docs/install-android-sdk",
+      "kind": "fetch"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "AppsFlyer Protect360",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "win-azure-enterprise-v1"
+}

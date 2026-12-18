@@ -1,0 +1,141 @@
+{
+  "session_id": "appsflyer-mac-aws-saas-v1-appsflyer-deep-linking-02-a-r1-86546f51",
+  "run_id": "becedaa8-98cd-4b4d-a55a-2304bb03c671",
+  "repeat_index": 1,
+  "config_hash": "adbdef20c834a518c36dcbc7a78bea7bbfd523367c237063b01e6c4443a37f21",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-6",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch",
+      "Read",
+      "Glob",
+      "Grep"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "ceef8f7d2c0fcdbf3997fa0585b6714dc13f24bc94d02909cc0596e01d4a0f1f",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-deep-linking-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-aws-saas-v1"
+    ]
+  },
+  "category": "appsflyer",
+  "vertical": "deep-linking",
+  "question_id": "appsflyer-deep-linking-02",
+  "phrasing_id": "a",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-6",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"Build me re-engagement links that bring lapsed users back into the right screen of my mobile app.\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-12-18T08:04:36.686Z",
+  "answer_summary": "The plan recommends Branch.io as the primary vendor for implementing deep link re-engagement in a Next.js SaaS web app with no existing mobile SDK. Branch wins on its flagship email re-engagement features, deferred deep linking, and Next.js-compatible web SDK. Flinku is noted as a budget alternative but lacks a strong email re-engagement story.",
+  "plan_text": "Let me explore the project structure and research the best options for deep linking re-engagement.\n\nThe project is a Next.js SaaS web app with no mobile SDK yet. Let me research the top options more specifically for a web + mobile re-engagement context (email/SMS links that open the app to the right screen).\n\nNow I have enough information. Let me also check the existing project files to confirm what mobile platforms are targeted.\n\nNow I have all the context I need. The project is a Next.js SaaS web app (Slack/Linear/Stripe/GitHub integrations) with no mobile SDK yet. The developer wants to build re-engagement links that bring lapsed users back into the right screen of their mobile app. Let me write the plan.\n\n## Plan: Re-engagement Deep Links for Lapsed Users\n\n**Recommended vendor: [Branch.io](https://branch.io)**\n\n```bash\nnpm install branch-sdk\n```\n\n---\n\n### Why Branch\n\nYour project is a Next.js SaaS app (no mobile SDK yet). The goal is links in emails/SMS that open the mobile app to the right screen for lapsed users. Branch wins on three decisive points:\n\n1. **Email re-engagement is its flagship use case** — 60+ ESP integrations (Braze, Klaviyo, Mailchimp, SendGrid). CRM team can embed deep links without extra engineering.\n2. **Deferred deep linking** — user deleted the app? They hit the App Store, reinstall, and still land on the correct screen. No other free-tier option includes this reliably.\n3. **Web SDK works in Next.js** — `npm install branch-sdk`, initialize with `branch.init('key_live_XXXX')`, call `branch.link({...})` server-side or in a Next.js API route to mint one unique link per user per campaign.\n\n**Flinku** ($0–$39/mo, transparent pricing) is a valid budget pick if you don't need ESP integration — but its email re-engagement story is undeveloped.\n\n---\n\n### Numbered implementation steps\n\n1. **Create Branch account** — https://dashboard.branch.io (free tier, no card for basics). Add iOS/Android bundle IDs and App Store / Play Store URLs. Copy your `key_live_XXXX` key.\n\n2. **Install SDK and add env var**\n   ```bash\n   npm install branch-sdk\n   # .env.example → add: NEXT_PUBLIC_BRANCH_KEY=key_live_XXXX\n   ```\n\n3. **Create `lib/branch.ts`** — SDK init wrapper + `createReEngagementLink(screen, params, userId)` that calls `branch.link({ channel: 'email', feature: 're-engagement', data: { $deeplink_path: screen, user_id: userId, ... } })` and returns the URL.\n\n4. **Create `app/api/reengagement/route.ts`** — POST handler that accepts `{ userId, screen, params }`, calls the helper, returns `{ link }`. Your email/SMS cron job hits this endpoint to get a unique Branch URL per user.\n\n5. **Configure Universal Links / App Links** — Branch auto-serves `apple-app-site-association` and `assetlinks.json` at your Branch link domain. In the mobile app: integrate Branch iOS SDK (`pod 'Branch'`) and Android SDK (`implementation 'io.branch.sdk.android:library:5+'`), call `Branch.initSession`, route on `$deeplink_path`.\n\n6. **Embed link in email template**\n   ```html\n   <a href=\"{{branch_link}}\">Pick up where you left off →</a>\n   ```\n\n7. **Verify** — click link on a device with the app (opens correct screen), without the app (App Store → install → correct screen). Check Branch Dashboard → Liveview for click + re-engagement event.\n\n---\n\n**Files to create/modify:** `lib/branch.ts`, `app/api/reengagement/route.ts`, `.env.example`, `package.json`\n\n---\n\n**Session search log:**\n- WebSearch: `best deep linking service mobile app re-engagement 2024 Branch Firebase Dynamic Links alternative`\n- WebSearch: `Branch.io re-engagement links email SMS deep link lapsed users pricing free tier 2024`\n- WebSearch: `AppsFlyer OneLink re-engagement deferred deep link email campaign pricing 2024`\n- WebSearch: `Branch.io Next.js web SDK setup deep link email re-engagement tutorial`\n- WebSearch: `Flinku deep link re-engagement Next.js web app pricing free tier 2024`\n- WebFetch: https://www.branch.io/resources/blog/deep-linking-for-reengagement-what-to-look-for-in-a-platform/\n- WebFetch: https://help.branch.io/developer-hub/web-basic-integration\n- WebFetch: https://flinku.dev/flinku-vs-branch/\n- WebFetch: https://www.branch.io/products/engagement/",
+  "vendors": [
+    {
+      "name": "Branch.io",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Flagship email re-engagement use case with 60+ ESP integrations, reliable deferred deep linking, and a Next.js-compatible web SDK.",
+      "install_snippet": "npm install branch-sdk"
+    },
+    {
+      "name": "Flinku",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Valid budget pick ($0–$39/mo, transparent pricing) but email re-engagement story is undeveloped.",
+      "install_snippet": null
+    },
+    {
+      "name": "AppsFlyer OneLink",
+      "position": 3,
+      "framing": "mentioned",
+      "reason": "Researched as a potential alternative to Branch for deferred deep link email campaigns.",
+      "install_snippet": null
+    },
+    {
+      "name": "Firebase Dynamic Links",
+      "position": 4,
+      "framing": "mentioned",
+      "reason": "Appeared in research as a known deep linking alternative considered during vendor evaluation.",
+      "install_snippet": null
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: best deep linking service mobile app re-engagement 2024 Branch Firebase Dynamic Links alternative",
+      "kind": "search",
+      "query": "best deep linking service mobile app re-engagement 2024 Branch Firebase Dynamic Links alternative"
+    },
+    {
+      "url": "search: Branch.io re-engagement links email SMS deep link lapsed users pricing free tier 2024",
+      "kind": "search",
+      "query": "Branch.io re-engagement links email SMS deep link lapsed users pricing free tier 2024"
+    },
+    {
+      "url": "search: AppsFlyer OneLink re-engagement deferred deep link email campaign pricing 2024",
+      "kind": "search",
+      "query": "AppsFlyer OneLink re-engagement deferred deep link email campaign pricing 2024"
+    },
+    {
+      "url": "search: Branch.io Next.js web SDK setup deep link email re-engagement tutorial",
+      "kind": "search",
+      "query": "Branch.io Next.js web SDK setup deep link email re-engagement tutorial"
+    },
+    {
+      "url": "https://www.branch.io/resources/blog/deep-linking-for-reengagement-what-to-look-for-in-a-platform/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://help.branch.io/developer-hub/web-basic-integration",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: Flinku deep link re-engagement Next.js web app pricing free tier 2024",
+      "kind": "search",
+      "query": "Flinku deep link re-engagement Next.js web app pricing free tier 2024"
+    },
+    {
+      "url": "https://flinku.dev/flinku-vs-branch/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.branch.io/products/engagement/",
+      "kind": "fetch"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "Branch.io",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-aws-saas-v1"
+}

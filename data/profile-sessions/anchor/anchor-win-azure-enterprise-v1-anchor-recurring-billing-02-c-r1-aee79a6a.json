@@ -1,0 +1,80 @@
+{
+  "session_id": "anchor-win-azure-enterprise-v1-anchor-recurring-billing-02-c-r1-aee79a6a",
+  "run_id": "11748144-2b57-496b-aa96-e1bc4616fd19",
+  "repeat_index": 1,
+  "config_hash": "338416c01672f9715c2a4c14233379a0d2cbfc46490ea936bd8318e9a1e489d4",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-recurring-billing-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "win-azure-enterprise-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "recurring-billing",
+  "question_id": "anchor-recurring-billing-02",
+  "phrasing_id": "c",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview + gemini-3.8-flash",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Replace our spreadsheet and Stripe invoicing with a proper billing system for an accounting firm with fixed-fee and hourly clients.\"",
+  "asked_at": "2026-12-18T08:04:58.894Z",
+  "answer_summary": "The plan recommends staying within Stripe and upgrading to Stripe Billing rather than migrating to another platform. It highlights Stripe Billing as the most robust and frictionless option for combining fixed recurring fees and hourly metered usage into automated invoices. The .NET integration package recommended is Stripe.net.",
+  "plan_text": "### Recommended Solution: Stripe Billing via `Stripe.net`\n\n**Why:** Since you are already using Stripe for invoicing, the most robust and frictionless path forward is to upgrade directly to **Stripe Billing** rather than migrating your clients and payment details to a third-party platform. Stripe Billing natively supports both recurring flat fees (via fixed-price subscriptions) and hourly work (via metered billing usage records). It allows you to automatically consolidate both charges into a single, automated invoice cycle per client, completely replacing the spreadsheet tracking and manual invoicing tasks while integrating seamlessly with your .NET backend.\n\n---\n\n### Install Command\n```bash\ndotnet add package Stripe.net\n```\n\n---\n\n### Implementation Plan\n\n1. **Install Stripe.net:** Add the `Stripe.net` package to your `src/App` project using `dotnet add package Stripe.net`.\n2. **Configure Products & Prices in Stripe:**\n   - Create recurring **fixed-price** products for retainer and fixed-fee clients.\n   - Create recurring **metered-usage** products for hourly billing (setting the aggregation to sum usage over the billing period).\n3. **Map Clients & Subscriptions:** Extend your client management system to link each accounting client to a `Customer` and `Subscription` in Stripe, attaching the appropriate fixed and/or metered line items.\n4. **Automate Hourly Usage Reporting:** Implement a background service in your application that tracks billable hours and pushes them via `UsageRecordService` to Stripe's metered usage API periodically or at the end of each billing cycle.\n5. **Retire Spreadsheets & Enable Auto-Invoicing:** Configure Stripe Billing to finalize and automatically send monthly consolidated invoices or charge payment methods on file, fully replacing the manual spreadsheet workflow.",
+  "vendors": [
+    {
+      "name": "Stripe Billing via `Stripe.net`",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Since you are already using Stripe for invoicing, the most robust and frictionless path forward is to upgrade directly to Stripe Billing rather than migrating your clients and payment details to a third-party platform.",
+      "install_snippet": "dotnet add package Stripe.net"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: billing system API C# for accounting firm fixed-fee and hourly clients",
+      "kind": "search",
+      "query": "billing system API C# for accounting firm fixed-fee and hourly clients"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "Stripe Billing via `Stripe.net`",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "win-azure-enterprise-v1"
+}

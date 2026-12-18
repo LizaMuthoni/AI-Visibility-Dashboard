@@ -1,0 +1,94 @@
+{
+  "session_id": "anchor-win-azure-enterprise-v1-anchor-recurring-billing-01-c-r1-d558fbe4",
+  "run_id": "cf5ebe36-7c18-4add-9445-5f13abfb397a",
+  "repeat_index": 1,
+  "config_hash": "124b2d772aa1382a0d6a05e6d9938d33b1619abf0d42246d75748b57cb3af4f6",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-recurring-billing-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "win-azure-enterprise-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "recurring-billing",
+  "question_id": "anchor-recurring-billing-01",
+  "phrasing_id": "c",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview + gemini-3.8-flash",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"We're moving off FreshBooks invoicing. Build recurring and by-the-hour billing for our professional services firm.\"",
+  "asked_at": "2026-12-18T08:04:13.605Z",
+  "answer_summary": "The plan recommends Stripe as the primary billing platform for replacing FreshBooks, using Stripe.net for a .NET integration. It highlights Stripe’s native support for both recurring subscriptions and metered hourly billing, along with enterprise features like customer portals, dunning, multi-currency, and tax support.",
+  "plan_text": "### Recommended Solution: Stripe (via `Stripe.net`)\n\n**Why Stripe?**\nFor moving off FreshBooks to build custom recurring and hourly billing into your .NET application, **Stripe** is the clear winner. \n- **Developer-First Ecosystem:** Highly mature, first-party SDK (`Stripe.net`) with strong typing and async support.\n- **Handles Both Billing Models Natively:** \n  - *Recurring billing* (e.g., monthly retainers, fixed services) is natively supported using Stripe Subscriptions.\n  - *By-the-hour billing* is cleanly implemented via Stripe's **Metered Billing** (Usage Records API), where hours logged are synced as usage increments and automatically aggregated onto the customer's billing cycle invoice.\n- **Enterprise-Ready:** Built-in customer portal, automated dunning (handling failed payments), multi-currency, and tax calculation support.\n\n---\n\n### Implementation Plan\n\n1. **Install the Stripe .NET SDK**  \n   Add the official `Stripe.net` library to the application project.\n   ```bash\n   dotnet add src/App/App.csproj package Stripe.net\n   ```\n\n2. **Configure API Keys & Dependency Injection**  \n   Store your Stripe Secret Key and Webhook Signing Secret in your configuration (`appsettings.json`, environment variables, or Azure Key Vault) and register `StripeConfiguration.ApiKey` during startup.\n\n3. **Set Up Customer & Product Catalogs**  \n   Create/map your clients to Stripe `Customer` objects and define products/prices:\n   - Fixed prices with recurring billing cycles for retainers.\n   - Metered prices (`recurring[usage_type]=metered`) configured on a per-hour rate for by-the-hour billing.\n\n4. **Implement Recurring Retainer Billing**  \n   Create and manage subscriptions using the `SubscriptionService` in `Stripe.net` to automatically charge or invoice clients on a recurring schedule.\n\n5. **Implement By-The-Hour Metered Billing**  \n   When developers/consultants log billable hours, record these increments against the client's subscription item using the `UsageRecordService` (`Quantity = hours_logged`). Stripe handles invoice generation and collection at cycle close.\n\n6. **Implement Webhook Handling**  \n   Create an endpoint using `EventUtility.ConstructEvent` to listen for critical Stripe events (e.g., `invoice.payment_succeeded`, `invoice.payment_failed`) to update internal account statuses.",
+  "vendors": [
+    {
+      "name": "Stripe",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "clear winner for moving off FreshBooks to build custom recurring and hourly billing into a .NET application; supports both billing models natively and is developer-first",
+      "install_snippet": "dotnet add src/App/App.csproj package Stripe.net"
+    },
+    {
+      "name": "Stripe.net",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "official first-party SDK used to integrate Stripe with the .NET application",
+      "install_snippet": "dotnet add src/App/App.csproj package Stripe.net"
+    },
+    {
+      "name": "FreshBooks",
+      "position": 3,
+      "framing": "mentioned",
+      "reason": "current system being moved off/replaced",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: developer api for recurring and hourly billing professional services replace freshbooks C# .NET",
+      "kind": "search",
+      "query": "developer api for recurring and hourly billing professional services replace freshbooks C# .NET"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "Stripe",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "win-azure-enterprise-v1"
+}

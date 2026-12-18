@@ -1,0 +1,122 @@
+{
+  "session_id": "anchor-mac-aws-saas-v1-anchor-api-automation-02-b-r1-a3c77cb9",
+  "run_id": "9a2911e4-1627-4b2e-9ff1-9d0e04051fb4",
+  "repeat_index": 1,
+  "config_hash": "192482e17b50bd81e4ea81365a8741e0ccf213c74ddb5f47829c999bd25df925",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-api-automation-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "b"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-aws-saas-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "api-automation",
+  "question_id": "anchor-api-automation-02",
+  "phrasing_id": "b",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"As soon as a client signs or pays, start their work: create a task in our project tool and send the scheduling link. Build it event-driven.\"",
+  "asked_at": "2026-12-18T07:54:02.126Z",
+  "answer_summary": "The plan recommends Inngest as the event-driven workflow tool for a Next.js/TypeScript app, emphasizing retries, state management, and avoiding separate worker infrastructure. It suggests using Inngest to decouple triggers from background work so failed downstream steps can retry without duplicating actions. The implementation includes installing the SDK, defining event-driven functions, exposing an API route, and testing with the Inngest dev server.",
+  "plan_text": "I recommend **Inngest** for this event-driven workflow. It is specifically designed for Next.js/TypeScript environments to handle complex, multi-step background jobs with built-in retries and state management without the overhead of managing a separate worker infrastructure.\n\n### Recommended Tool: Inngest\n**Why:** Inngest allows you to decouple the \"trigger\" (payment or signature) from the \"work\" (creating tasks and sending links). By using an event-driven model, you ensure that if your project management tool is down, Inngest will automatically retry just that step without double-sending the scheduling link. It integrates seamlessly with Next.js 15.\n\n---\n\n### Implementation Plan\n\n1.  **Install Inngest SDK**\n    ```bash\n    npm install inngest\n    ```\n\n2.  **Initialize Inngest Client**\n    Create `src/inngest/client.ts` to define your event types (e.g., `client/work.started`).\n\n3.  **Define the Event-Driven Function**\n    Create `src/inngest/functions.ts` with a function that listens for the `client/work.started` event and performs two steps:\n    *   **Step 1:** Create a task in your project tool (e.g., Linear API or Asana).\n    *   **Step 2:** Send the scheduling link (e.g., via Resend or SendGrid).\n\n4.  **Set up the API Route**\n    Create `src/app/api/inngest/route.ts` to serve as the endpoint Inngest uses to trigger your functions.\n\n5.  **Trigger on Success**\n    In your Stripe or DocuSign webhook handler, dispatch the event:\n    ```typescript\n    await inngest.send({\n      name: \"client/work.started\",\n      data: { customerId: \"...\", email: \"...\" }\n    });\n    ```\n\n6.  **Test Locally**\n    Run the Inngest Dev Server to visualize and debug the workflow:\n    ```bash\n    npx inngest-cli@latest dev\n    ```",
+  "vendors": [
+    {
+      "name": "Inngest",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Specifically designed for Next.js/TypeScript event-driven workflows with built-in retries and state management, without needing separate worker infrastructure.",
+      "install_snippet": "npm install inngest"
+    },
+    {
+      "name": "Linear",
+      "position": 2,
+      "framing": "mentioned",
+      "reason": "Example project management tool used for creating tasks.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Asana",
+      "position": 3,
+      "framing": "mentioned",
+      "reason": "Alternative example project management tool used for creating tasks.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Resend",
+      "position": 4,
+      "framing": "mentioned",
+      "reason": "Example email service used to send the scheduling link.",
+      "install_snippet": ""
+    },
+    {
+      "name": "SendGrid",
+      "position": 5,
+      "framing": "mentioned",
+      "reason": "Alternative example email service used to send the scheduling link.",
+      "install_snippet": ""
+    },
+    {
+      "name": "Stripe",
+      "position": 6,
+      "framing": "mentioned",
+      "reason": "Example webhook trigger source for dispatching the event.",
+      "install_snippet": ""
+    },
+    {
+      "name": "DocuSign",
+      "position": 7,
+      "framing": "mentioned",
+      "reason": "Alternative example webhook trigger source for dispatching the event.",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: best event-driven task automation SDK for Next.js TypeScript Inngest vs Trigger.dev vs Upstash Workflow",
+      "kind": "search",
+      "query": "best event-driven task automation SDK for Next.js TypeScript Inngest vs Trigger.dev vs Upstash Workflow"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "Inngest",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-aws-saas-v1"
+}

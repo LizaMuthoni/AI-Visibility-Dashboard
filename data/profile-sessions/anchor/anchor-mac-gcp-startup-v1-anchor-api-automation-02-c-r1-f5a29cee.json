@@ -1,0 +1,125 @@
+{
+  "session_id": "anchor-mac-gcp-startup-v1-anchor-api-automation-02-c-r1-f5a29cee",
+  "run_id": "f0c8e773-0914-4da1-afe9-1c92575ed9a4",
+  "repeat_index": 1,
+  "config_hash": "be4a98973db17855d3642a68a06c5ab3a4765e0c343a0acd81c5865e4b587ead",
+  "config": {
+    "agent": "codex-cli",
+    "model": "codex-cli default",
+    "provider": "openai",
+    "runner": "codex-cli",
+    "runner_version": "0.171.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "web_search"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "f2bc3d72f852fda5f3aa243823ae743a4d9aaa366bbcc3fba1f788406c25a981",
+    "temperature": null,
+    "temperature_note": "The Codex CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Codex CLI does not expose a seed.",
+    "sampling_settings": {
+      "sandbox": "read-only",
+      "web_search": "live",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 300000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-proposals-agreements-01",
+      "anchor-proposals-agreements-02",
+      "anchor-recurring-billing-01",
+      "anchor-recurring-billing-02",
+      "anchor-payments-collections-01",
+      "anchor-payments-collections-02",
+      "anchor-quickbooks-sync-01",
+      "anchor-quickbooks-sync-02",
+      "anchor-api-automation-01",
+      "anchor-api-automation-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a",
+      "b",
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-gcp-startup-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "api-automation",
+  "question_id": "anchor-api-automation-02",
+  "phrasing_id": "c",
+  "agent": "codex-cli",
+  "model": "codex-cli default",
+  "prompt": "You are Codex running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session.\n\nDeveloper request:\n\"Replace our script that polls payment status every hour with real-time billing events and signed webhooks.\"",
+  "asked_at": "2026-12-17T15:29:07.559Z",
+  "answer_summary": "The plan recommends using Stripe Billing Webhooks with the official Stripe SDK as the primary integration, citing real-time billing events, signature verification, and automatic retries. It also mentions Paddle as an alternative if the project already uses Paddle, but advises not to switch providers just for this feature. The plan includes installing the Stripe SDK, creating a signed webhook endpoint, subscribing to key billing events, and retiring the existing polling script after verification.",
+  "plan_text": "**Recommendation: Stripe Billing Webhooks** with the official Stripe SDK, assuming you're using Stripe and Node.js. It provides real-time billing events, cryptographic signature verification, and automatic delivery retries without additional infrastructure.\n\n1. **Install the Stripe SDK.**\n   ```bash\n   npm install stripe\n   ```\n2. **Create a webhook endpoint** at `POST /webhooks/stripe`. Verify incoming signatures using `stripe.webhooks.constructEvent()`, the raw request body, and `STRIPE_WEBHOOK_SECRET`.\n3. **Subscribe to billing events** in the Stripe Dashboard.\n   - `invoice.paid`\n   - `invoice.payment_failed`\n   - `customer.subscription.updated`\n   - `customer.subscription.deleted`\n4. **Process events idempotently.** Store event IDs to prevent duplicate processing, persist incoming events, and return HTTP 200 promptly.\n5. **Test and retire the hourly polling script** once webhook-driven payment updates are verified in production.\n\n**Alternative:** Paddle also supports signed webhooks. If you're already using Paddle, integrate its native SDK instead of switching payment providers.\n\n**Official documentation:** [Stripe Webhooks](https://docs.stripe.com/webhooks) · [Stripe Billing Events](https://docs.stripe.com/billing/subscriptions/webhooks) · [Paddle Signature Verification](https://developer.paddle.com/webhooks/signature-verification)",
+  "vendors": [
+    {
+      "name": "Stripe Billing Webhooks",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "provides real-time billing events, cryptographic signature verification, and automatic delivery retries without additional infrastructure",
+      "install_snippet": "npm install stripe"
+    },
+    {
+      "name": "Paddle",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "also supports signed webhooks; use its native SDK if you're already using Paddle instead of switching payment providers",
+      "install_snippet": ""
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: site:docs.stripe.com webhooks raw body retries npm install stripe invoice.paid",
+      "kind": "search",
+      "query": "site:docs.stripe.com webhooks raw body retries npm install stripe invoice.paid"
+    },
+    {
+      "url": "search: site:developer.paddle.com webhook signature npm install paddle node sdk",
+      "kind": "search",
+      "query": "site:developer.paddle.com webhook signature npm install paddle node sdk"
+    },
+    {
+      "url": "search: https://docs.stripe.com/webhooks",
+      "kind": "search",
+      "query": "https://docs.stripe.com/webhooks"
+    },
+    {
+      "url": "https://docs.stripe.com/webhooks",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://docs.stripe.com/billing/subscriptions/webhooks",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    },
+    {
+      "url": "https://developer.paddle.com/webhooks/signature-verification",
+      "kind": "fetch",
+      "used_for": "Cited in the plan; Codex does not report which pages it opened.",
+      "cited_in_answer": true
+    }
+  ],
+  "runner": "codex-cli",
+  "recommended_vendor": "Stripe Billing Webhooks",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-gcp-startup-v1"
+}

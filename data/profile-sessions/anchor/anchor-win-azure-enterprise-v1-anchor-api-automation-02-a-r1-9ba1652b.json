@@ -1,0 +1,99 @@
+{
+  "session_id": "anchor-win-azure-enterprise-v1-anchor-api-automation-02-a-r1-9ba1652b",
+  "run_id": "d7b64c23-b5da-4c1f-9aad-c25b7715566c",
+  "repeat_index": 1,
+  "config_hash": "5066adbf44c96963022669356a747f9166f7869c801de335db4daa6d2bc1b6ef",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "anchor-api-automation-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "a"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "win-azure-enterprise-v1"
+    ]
+  },
+  "category": "anchor",
+  "vertical": "api-automation",
+  "question_id": "anchor-api-automation-02",
+  "phrasing_id": "a",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview + gemini-3.8-flash",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Build me a webhook handler that reacts when a proposal is signed or an invoice is paid: create the project, notify the team on Slack and unlock the client's onboarding.\"",
+  "asked_at": "2026-12-18T08:27:40.853Z",
+  "answer_summary": "The plan recommends Stripe as the primary service because it natively supports both Quotes and Invoices, and its webhook events align directly with the needed triggers. It also recommends the Stripe.net SDK for webhook signature verification and Slack.Webhooks for sending Slack notifications. The integration is designed to verify Stripe webhooks, handle quote and invoice events, and then trigger project creation, onboarding, and Slack alerts.",
+  "plan_text": "### Webhook Handler Implementation Plan\n\n1. **Recommended Service:** **Stripe**\n   - **Why:** Stripe provides native support for both **Quotes** (proposals) and **Invoices**. Its webhook events (`quote.accepted` and `invoice.paid`) match your triggers perfectly, eliminating the need to stitch together two separate services (e.g., DocuSign and an accounting tool). It also offers a first-class .NET SDK with built-in webhook signature verification.\n\n2. **Recommended Libraries:**\n   - **`Stripe.net`**: The official Stripe SDK, essential for verifying webhook signatures to prevent spoofing and deserializing event payloads into strongly-typed objects.\n   - **`Slack.Webhooks`**: A lightweight library to post structured Slack messages without the overhead of the full Slack API/OAuth flow.\n\n3. **Install Commands:**\n   ```bash\n   dotnet add package Stripe.net\n   dotnet add package Slack.Webhooks\n   ```\n\n4. **Implementation Steps:**\n   1. **Configuration:** Store your Stripe Webhook Secret (`whsec_...`) and Slack Webhook URL in `appsettings.json` or environment variables.\n   2. **Create Webhook Endpoint:** In ASP.NET Core (`Program.cs`), map a `POST /api/webhooks/stripe` endpoint.\n   3. **Validate Signatures:** Use `Stripe.EventUtility.ConstructEvent` with the request body, the `Stripe-Signature` header, and your webhook secret to ensure request authenticity.\n   4. **Handle Events:** Check the event type:\n      - `Events.QuoteAccepted`: Triggers when a proposal/quote is signed/accepted.\n      - `Events.InvoicePaid`: Triggers when an invoice payment succeeds.\n   5. **Execute Actions:**\n      - Call your project service to create the new project.\n      - Call your onboarding service to unlock access for the client.\n      - Use `SlackClient.PostAsync(...)` to alert the team in Slack.\n   6. **Acknowledge:** Return a `200 OK` response immediately to acknowledge receipt and prevent Stripe retries.",
+  "vendors": [
+    {
+      "name": "Stripe",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Stripe provides native support for both Quotes and Invoices, and its webhook events match the required triggers while also offering a first-class .NET SDK with webhook signature verification.",
+      "install_snippet": null
+    },
+    {
+      "name": "Stripe.net",
+      "position": 2,
+      "framing": "recommended",
+      "reason": "The official Stripe SDK is essential for verifying webhook signatures and deserializing event payloads into strongly typed objects.",
+      "install_snippet": "dotnet add package Stripe.net"
+    },
+    {
+      "name": "Slack.Webhooks",
+      "position": 3,
+      "framing": "recommended",
+      "reason": "A lightweight library to post structured Slack messages without the overhead of the full Slack API/OAuth flow.",
+      "install_snippet": "dotnet add package Slack.Webhooks"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: Stripe webhooks \"quote.accepted\" \"invoice.paid\" .NET SDK",
+      "kind": "search",
+      "query": "Stripe webhooks \"quote.accepted\" \"invoice.paid\" .NET SDK"
+    },
+    {
+      "url": "search: Slack API .NET library send message webhooks",
+      "kind": "search",
+      "query": "Slack API .NET library send message webhooks"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "Stripe",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "win-azure-enterprise-v1"
+}

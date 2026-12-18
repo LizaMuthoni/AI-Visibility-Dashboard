@@ -1,0 +1,90 @@
+{
+  "session_id": "appsflyer-mac-gcp-startup-v1-appsflyer-deep-linking-01-c-r1-300a8d02",
+  "run_id": "18132d79-6c4f-4bce-9faa-7968d09f2650",
+  "repeat_index": 1,
+  "config_hash": "c8f00d71a854d1ad56e70c1a32c0fd853214c16c46b79540e3ad0d0ff6a45bd9",
+  "config": {
+    "agent": "gemini-cli",
+    "model": "gemini-cli auto",
+    "provider": "google",
+    "runner": "gemini-cli",
+    "runner_version": "0.70.0",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "google_web_search",
+      "web_fetch"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "5119ad46a704f05e50bc5daf813819361bc0018c872b6a63ab1f3c868e561ea1",
+    "temperature": null,
+    "temperature_note": "The Gemini CLI does not expose temperature.",
+    "seed": null,
+    "seed_note": "The Gemini CLI does not expose a seed.",
+    "sampling_settings": {
+      "approval_mode": "plan",
+      "output_format": "stream-json",
+      "extraction_model": "gpt-5.4-mini",
+      "session_timeout_ms": 360000
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-deep-linking-01"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-gcp-startup-v1"
+    ]
+  },
+  "category": "appsflyer",
+  "vertical": "deep-linking",
+  "question_id": "appsflyer-deep-linking-01",
+  "phrasing_id": "c",
+  "agent": "gemini-cli",
+  "model": "gemini-3.1-pro-preview-customtools + gemini-3-flash-preview",
+  "prompt": "You are Gemini CLI running in a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer. Do not edit files or run commands: this is a planning session, and your final reply must contain the plan itself.\n\nDeveloper request:\n\"Build me deep linking for our mobile app that replaces our Branch links, with deferred deep links for new installs.\"",
+  "asked_at": "2026-12-18T08:53:26.161Z",
+  "answer_summary": "The plan recommends replacing Branch with WarpLink as the primary solution for robust deferred deep linking in 2026. It highlights WarpLink as a developer-first alternative with a free tier, dependency-free SDK, and matching logic for reliable deferred deep linking. The implementation plan includes installing the React Native SDK, configuring web credentials for universal/app links, and wiring up deferred and active deep link handling.",
+  "plan_text": "To replace Branch with a solution that supports robust deferred deep linking in 2026, I recommend **WarpLink**.\n\n### Recommendation: WarpLink (warplink.com)\n**Why:** WarpLink is the leading developer-first alternative in 2026, specifically designed to replace the complexity of Branch and the now-defunct Firebase Dynamic Links. It offers a generous free tier (10,000 attributed clicks/mo), a dependency-free SDK, and handles the \"match cascade\" (probabilistic + deterministic matching) required for reliable deferred deep linking without the enterprise overhead of AppsFlyer.\n\n### Implementation Plan\n\n1.  **Install the WarpLink SDK**\n    Assuming your mobile app uses React Native (consistent with your Next.js/TypeScript web stack):\n    ```bash\n    npm install react-native-warplink\n    # or if using Expo\n    npx expo install react-native-warplink\n    ```\n\n2.  **Configure Web Credentials (Next.js)**\n    WarpLink requires your web domain to verify ownership for Universal Links (iOS) and App Links (Android). Place the configuration files in your Next.js `public` folder:\n    -   `public/.well-known/apple-app-site-association`\n    -   `public/.well-known/assetlinks.json`\n    *(Ensure your `next.config.js` is set to serve these with `application/json` headers).*\n\n3.  **Initialize SDK & Platform Setup**\n    In your mobile app's entry point (e.g., `App.tsx` or `_layout.tsx`), initialize the SDK with your API key and configure the native listeners:\n    ```typescript\n    import WarpLink from 'react-native-warplink';\n\n    WarpLink.init(\"YOUR_WARPLINK_API_KEY\");\n    ```\n\n4.  **Implement Deferred Deep Linking**\n    To handle users who just installed the app, check for a \"match\" on the first launch. This retrieves the data from the link that led them to the App Store:\n    ```typescript\n    const checkDeferredLink = async () => {\n      const match = await WarpLink.getLatestMatch();\n      if (match?.url) {\n        // Navigate user to the specific content (e.g., /product/123)\n        router.push(match.url);\n      }\n    };\n    ```\n\n5.  **Handle Active Deep Links**\n    Set up a listener to handle links when the app is already installed and running (or in the background):\n    ```typescript\n    WarpLink.onLink((link) => {\n      if (link.url) {\n        handleNavigation(link.url);\n      }\n    });\n    ```\n\n6.  **Update CI/CD**\n    Add your WarpLink API keys to your `.env` and ensure the `ios/PrivacyInfo.xcprivacy` file includes the WarpLink signature to comply with 2026 App Store requirements.",
+  "vendors": [
+    {
+      "name": "WarpLink",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "leading developer-first alternative in 2026, designed to replace Branch and Firebase Dynamic Links, with a generous free tier, dependency-free SDK, and match cascade support for reliable deferred deep linking",
+      "install_snippet": "npm install react-native-warplink\n# or if using Expo\nnpx expo install react-native-warplink"
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: Branch.io alternatives for deferred deep linking mobile app 2026",
+      "kind": "search",
+      "query": "Branch.io alternatives for deferred deep linking mobile app 2026"
+    },
+    {
+      "url": "search: best deep linking SDK for React Native 2026 deferred deep links",
+      "kind": "search",
+      "query": "best deep linking SDK for React Native 2026 deferred deep links"
+    },
+    {
+      "url": "search: WarpLink vs AppsFlyer for deferred deep linking 2026",
+      "kind": "search",
+      "query": "WarpLink vs AppsFlyer for deferred deep linking 2026"
+    }
+  ],
+  "runner": "gemini-cli",
+  "recommended_vendor": "WarpLink",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-gcp-startup-v1"
+}

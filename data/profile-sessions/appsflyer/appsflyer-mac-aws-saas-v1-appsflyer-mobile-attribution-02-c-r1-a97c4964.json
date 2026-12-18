@@ -1,0 +1,169 @@
+{
+  "session_id": "appsflyer-mac-aws-saas-v1-appsflyer-mobile-attribution-02-c-r1-a97c4964",
+  "run_id": "c964b88e-99b7-41ba-99fb-5ae0448a14c9",
+  "repeat_index": 1,
+  "config_hash": "954d04ccebf69e50ad58374e6db11c701544098a201d9610abb223215b5cac34",
+  "config": {
+    "agent": "claude-code-sdk",
+    "model": "claude-sonnet-4-6",
+    "provider": "anthropic",
+    "runner": "agent-sdk",
+    "runner_version": "0.1.77",
+    "runtime_version": "v22.24.0",
+    "allowed_tools": [
+      "WebSearch",
+      "WebFetch",
+      "Read",
+      "Glob",
+      "Grep"
+    ],
+    "prompt_doc_hash": "d05f26885ed161e9c91b8c081fa9053b0cb945a696343f3259ec4fc88692f182",
+    "effective_prompt_hash": "ceef8f7d2c0fcdbf3997fa0585b6714dc13f24bc94d02909cc0596e01d4a0f1f",
+    "temperature": null,
+    "temperature_note": "The Claude Agent SDK runner does not send temperature.",
+    "seed": null,
+    "seed_note": "The Claude Agent SDK runner does not send a seed.",
+    "sampling_settings": {
+      "plan_max_turns": 25,
+      "extraction_max_turns": 1,
+      "permission_mode": "bypassPermissions",
+      "allow_dangerously_skip_permissions": true,
+      "extraction_tools": []
+    },
+    "task_set": null,
+    "question_ids": [
+      "appsflyer-mobile-attribution-02"
+    ],
+    "control_set": null,
+    "control_question_ids": [],
+    "phrasings": [
+      "c"
+    ],
+    "repeats": 1,
+    "concurrency": 1,
+    "stack_profiles": [
+      "mac-aws-saas-v1"
+    ]
+  },
+  "category": "appsflyer",
+  "vertical": "mobile-attribution",
+  "question_id": "appsflyer-mobile-attribution-02",
+  "phrasing_id": "c",
+  "agent": "claude-code-sdk",
+  "model": "claude-sonnet-4-6",
+  "prompt": "You are Claude Code running in plan mode inside a developer's terminal, in the project directory of the app described below. The developer has typed the request below. Do what Claude Code normally does in plan mode: research the options using web search and by opening pages, then write a short numbered plan that names the specific product/service/library you would install or integrate, with the install command. Recommend one and briefly explain why. Be decisive, as you would be for a real developer.\n\nRules:\n- Use WebSearch and WebFetch as you naturally would. Do not over-research: a typical plan-mode session does 2-6 searches and opens 2-8 pages.\n- Keep a complete log of every search query and every URL you open.\n- Do not use any prior knowledge of which vendor \"should\" win; answer as you would for any developer.\n\nDeveloper request:\n\"Build me mobile marketing analytics for our app that replaces our Singular setup, with ROI and incrementality reporting.\"\n\nWhen finished, return the structured session record.",
+  "asked_at": "2026-12-18T07:59:34.476Z",
+  "answer_summary": "The plan recommends replacing Singular with AppsFlyer (Enterprise plan) as the primary mobile marketing analytics and attribution platform. AppsFlyer is chosen for its self-serve incrementality testing (RCT-based holdout groups), cost aggregation, ROI reporting, and 10,000+ ad network integrations—all in one dashboard. Adjust, Kochava, and Airbridge are considered but dismissed due to weaker incrementality, smaller ecosystems, or add-on pricing.",
+  "plan_text": "I'll research mobile marketing analytics platforms to find the best replacement for Singular, then produce a decisive plan.\n\nGood initial data. Let me dig deeper into the top 3 contenders: AppsFlyer, Adjust, and Airbridge — specifically on SDK integration, pricing model, and incrementality capabilities.\n\nI now have enough information to make a decisive recommendation. Let me check one more source on the Singular migration specifics.\n\nI have all the data I need. Here is the decisive plan.\n\n---\n\n## Session Record\n\n### Search Log\n\n| # | Query / URL | Tool |\n|---|---|---|\n| 1 | `Singular mobile marketing analytics alternative 2024 ROI incrementality reporting` | WebSearch |\n| 2 | `best mobile attribution analytics platform ROI incrementality reporting 2024` | WebSearch |\n| 3 | `https://www.appsflyer.com/product/incrementality/` | WebFetch (404) |\n| 4 | `https://www.adjust.com/product/incrementality/` | WebFetch (429) |\n| 5 | `https://www.appsflyer.com/product/incrementality-measurement/` | WebFetch (404) |\n| 6 | `AppsFlyer SDK integration iOS Android install command incrementality 2024` | WebSearch |\n| 7 | `https://dev.appsflyer.com/hc/docs/install-ios-sdk` | WebFetch |\n| 8 | `AppsFlyer incrementality testing lift measurement product features pricing` | WebSearch |\n| 9 | `https://www.appsflyer.com/products/measurement/incrementality/` | WebFetch |\n| 10 | `Adjust InSight incrementality SDK integration steps React Native Android iOS 2024` | WebSearch |\n| 11 | `https://dev.adjust.com/en/sdk/react-native/` | WebFetch |\n| 12 | `AppsFlyer vs Adjust mobile MMP comparison 2024 incrementality enterprise ROI` | WebSearch |\n| 13 | `https://aboutmartech.com/blog/appsflyer-vs-adjust/` | WebFetch |\n| 14 | `https://improvado.io/blog/singular-review-comparison-alternative` | WebFetch |\n\n---\n\n## Plan: Replace Singular with AppsFlyer\n\n**Recommended vendor: AppsFlyer** (Enterprise plan)\n\n**Why AppsFlyer over Adjust, Kochava, or Airbridge:**\nSingular's core value was cost aggregation + attribution in one place, but its incrementality was weak. AppsFlyer directly closes that gap: it matches Singular on cost aggregation and ROI reporting, and adds self-serve, always-on incrementality testing (RCT-based holdout groups) that Singular never had. Adjust's InSight incrementality exists but is a paid add-on and trails AppsFlyer in depth; Kochava and Airbridge have smaller partner ecosystems. AppsFlyer integrates with 10,000+ ad networks, has a proven migration path from Singular, and the Incrementality + ROI + attribution data lives in one dashboard without stitching tools.\n\n---\n\n### Implementation Steps\n\n**1. Create AppsFlyer account & get Dev Key**\nSign up at appsflyer.com → App Settings → copy Dev Key and Apple App ID.\n\n**2. Install the SDK**\n\n*React Native (most common cross-platform setup):*\n```bash\nnpm install react-native-appsflyer --save\ncd ios && pod install\n```\n\n*Flutter:*\n```bash\nflutter pub add appsflyer_sdk\n```\n\n*Native Android — `app/build.gradle`:*\n```groovy\nimplementation 'com.appsflyer:af-android-sdk:+'\nimplementation 'com.android.installreferrer:installreferrer:2.2'\n```\n\n*Native iOS — Podfile:*\n```ruby\npod 'AppsFlyerFramework'\n```\nThen `pod install`.\n\n**3. Initialize the SDK (React Native example)**\n```js\nimport appsFlyer from 'react-native-appsflyer';\n\nappsFlyer.initSdk({\n  devKey: 'YOUR_DEV_KEY',\n  isDebug: false,          // set true during QA\n  appId: 'YOUR_APPLE_APP_ID',\n  onInstallConversionDataListener: true,\n  onDeepLinkListener: true,\n  timeToWaitForATTUserAuthorization: 10, // iOS ATT prompt\n});\n```\n\n**4. Enable ROI / Cost Aggregation**\nIn the AppsFlyer dashboard → Cost ETL → connect each ad network (Meta, Google, TikTok, etc.) via their OAuth flows. AppsFlyer pulls spend data 6×/day and auto-computes ROAS per campaign/creative/geo.\n\n**5. Enable Incrementality (Enterprise)**\nDashboard → Measure → Incrementality → \"Create Experiment\". Select network, define holdout % (typically 10–20%), set conversion event (install or in-app purchase), configure geo and audience. No additional SDK code required — experiments run server-side via the existing attribution flow.\n\n**6. Migrate from Singular**\n- Remove Singular SDK: delete `singular-sdk` package and `SingularConfig` initialization code.\n- Map Singular event names to AppsFlyer standard events (`af_purchase`, `af_level_achieved`, etc.).\n- Reroute all existing S2S postback URLs to AppsFlyer endpoints.\n- Keep both SDKs live in parallel for one attribution window (7–14 days) to validate parity before full cutover.\n\n**7. Connect BI / Data Locker**\nDashboard → Export → Data Locker → point raw attribution + incrementality data to your S3/BigQuery for downstream ROI dashboards.\n\n---\n\n**Pricing note:** Incrementality is Enterprise-only. Budget approximately $0.03–$0.05/conversion at scale (1M+ annual); negotiate against the list rate of $0.07/conversion on Growth. The free tier (12k conversions/year) is sufficient for a QA/staging environment during migration.",
+  "vendors": [
+    {
+      "name": "AppsFlyer",
+      "position": 1,
+      "framing": "recommended",
+      "reason": "Matches Singular on cost aggregation and ROI reporting while adding self-serve, always-on RCT-based incrementality testing and 10,000+ ad network integrations in one dashboard.",
+      "install_snippet": "npm install react-native-appsflyer --save\ncd ios && pod install"
+    },
+    {
+      "name": "Adjust",
+      "position": 2,
+      "framing": "alternative",
+      "reason": "Adjust's InSight incrementality exists but is a paid add-on and trails AppsFlyer in depth.",
+      "install_snippet": null
+    },
+    {
+      "name": "Kochava",
+      "position": 3,
+      "framing": "alternative",
+      "reason": "Smaller partner ecosystem compared to AppsFlyer.",
+      "install_snippet": null
+    },
+    {
+      "name": "Airbridge",
+      "position": 4,
+      "framing": "alternative",
+      "reason": "Smaller partner ecosystem compared to AppsFlyer.",
+      "install_snippet": null
+    },
+    {
+      "name": "Singular",
+      "position": 5,
+      "framing": "negative",
+      "reason": "Weak incrementality capabilities; being replaced.",
+      "install_snippet": null
+    }
+  ],
+  "sources": [
+    {
+      "url": "search: Singular mobile marketing analytics alternative 2024 ROI incrementality reporting",
+      "kind": "search",
+      "query": "Singular mobile marketing analytics alternative 2024 ROI incrementality reporting"
+    },
+    {
+      "url": "search: best mobile attribution analytics platform ROI incrementality reporting 2024",
+      "kind": "search",
+      "query": "best mobile attribution analytics platform ROI incrementality reporting 2024"
+    },
+    {
+      "url": "https://www.appsflyer.com/product/incrementality/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.adjust.com/product/incrementality/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://www.appsflyer.com/product/incrementality-measurement/",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: AppsFlyer SDK integration iOS Android install command incrementality 2024",
+      "kind": "search",
+      "query": "AppsFlyer SDK integration iOS Android install command incrementality 2024"
+    },
+    {
+      "url": "https://dev.appsflyer.com/hc/docs/install-ios-sdk",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: AppsFlyer incrementality testing lift measurement product features pricing",
+      "kind": "search",
+      "query": "AppsFlyer incrementality testing lift measurement product features pricing"
+    },
+    {
+      "url": "https://www.appsflyer.com/products/measurement/incrementality/",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: Adjust InSight incrementality SDK integration steps React Native Android iOS 2024",
+      "kind": "search",
+      "query": "Adjust InSight incrementality SDK integration steps React Native Android iOS 2024"
+    },
+    {
+      "url": "https://dev.adjust.com/en/sdk/react-native/",
+      "kind": "fetch"
+    },
+    {
+      "url": "search: AppsFlyer vs Adjust mobile MMP comparison 2024 incrementality enterprise ROI",
+      "kind": "search",
+      "query": "AppsFlyer vs Adjust mobile MMP comparison 2024 incrementality enterprise ROI"
+    },
+    {
+      "url": "https://aboutmartech.com/blog/appsflyer-vs-adjust/",
+      "kind": "fetch"
+    },
+    {
+      "url": "https://improvado.io/blog/singular-review-comparison-alternative",
+      "kind": "fetch"
+    }
+  ],
+  "runner": "agent-sdk",
+  "recommended_vendor": "AppsFlyer",
+  "recommended_vendor_evidence": "Derived from vendors position 1; plan-mode output only.",
+  "installed": null,
+  "installed_evidence": "Not measurable in plan mode.",
+  "configured_correctly": null,
+  "configured_correctly_evidence": "Not measurable in plan mode.",
+  "task_completed": null,
+  "task_completed_evidence": "Not measurable in plan mode.",
+  "stack_profile": "mac-aws-saas-v1"
+}
