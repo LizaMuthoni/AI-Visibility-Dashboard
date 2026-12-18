@@ -4,7 +4,7 @@ import { Inter, Poppins, IBM_Plex_Mono } from "next/font/google";
 import Script from "next/script";
 import AppShell from "@/components/AppShell";
 import ViewAsBanner from "@/components/ViewAsBanner";
-import { listCategories } from "@/lib/metrics";
+import { reportCategories } from "@/lib/metrics";
 import { getSession } from "@/lib/auth/session";
 import { cookies } from "next/headers";
 import { GROUP_COOKIE, pickGroup } from "@/lib/agentGroup";
@@ -91,7 +91,7 @@ export default async function RootLayout({
   // Feature switches depend on the viewer, not on the category list.
   const viewer = getSession();
   const [categories, session, cookieStore, features] = await Promise.all([
-    listCategories(), viewer, cookies(), viewer.then(featuresFor),
+    reportCategories(), viewer, cookies(), viewer.then(featuresFor),
   ]);
   const group = pickGroup(cookieStore.get(GROUP_COOKIE)?.value, session, features.ai_models);
   return (

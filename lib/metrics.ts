@@ -5,6 +5,7 @@
 // Cloudflare Workers. Local SQLite (lib/db.ts) is still used by the
 // ingest/aggregate/db-init scripts, which then push their output here.
 
+import { cache } from "react";
 import { supabase } from "./supabase";
 import type { ExperimentReport } from "./experiments";
 import type { RegistryCoverage } from "./registries";
@@ -154,12 +155,15 @@ export async function getOverviewPageMetrics(category: string, group: AgentTier)
   // The date has always used the unprefixed study row. Only the legacy
   // coding-agent note uses pooled counts. All result metrics are grouped.
   const { read, pooledAgents, computedAt } = await readPageMetrics(
-    category, group, ["overview", "visibility", "visibility_by_vertical", "sources", "tag_summary"],
+    category, group, ["overview", "visibility", "visibility_by_vertical", "sources", "tag_summary", "registries"],
     group === "coding-agent" ? ["overview", "agents"] : ["overview"]
   );
   let tagSummary: TagSummaryMetrics[] = [];
   try { tagSummary = read<TagSummaryMetrics[]>("tag_summary", []); } catch { /* optional summary */ }
+  let registryCoverage: RegistryCoverage | null = null;
+  try { registryCoverage = read<RegistryCoverage | null>("registries", null); } catch { /* optional coverage */ }
   return {
+    registryCoverage,
     runDate: computedAt,
     tagSummary,
     agentCounts: group === "coding-agent" ? pooledAgents() : [],
@@ -300,3 +304,7 @@ export async function listCategories(): Promise<{ slug: string; brand: string; b
   }
   return (data ?? []).map((c) => ({ ...c, is_demo: c.is_demo ?? true }));
 }
+
+// The layout and Overview both need the category's brand domain. React
+// discards this memo after each server render.
+export const reportCategories = cache(listCategories);

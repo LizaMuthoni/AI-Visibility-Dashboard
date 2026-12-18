@@ -48,8 +48,8 @@ export const getSession = cache(async (): Promise<AuthSession | null> => {
 /** The agents granted to a client an admin is viewing as (ADM-02). Server only:
  *  it reads client_accounts through the Admin API, which the middleware can't bundle. */
 async function viewedClientAgents(category: string): Promise<string[]> {
-  const { listClientAccounts } = await import("./provisioning");
-  return (await listClientAccounts()).find((a) => a.category === category)?.allowedAgents ?? [];
+  const { clientAgentGrants } = await import("./provisioning");
+  return clientAgentGrants(category);
 }
 
 export async function requireSession(): Promise<AuthSession> {

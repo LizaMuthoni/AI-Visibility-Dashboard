@@ -16,7 +16,7 @@ import { deriveFixId } from "./fixId";
 import { getAgentTier, type AgentTier } from "./agents";
 import { builtItself } from "./builtItself";
 import { isSandboxSession, SANDBOX_RUNNER } from "./measuredInstalls";
-import { getRegistryCoverage } from "./metrics";
+import { getOverviewPageMetrics, getRegistryCoverage } from "./metrics";
 import { computePlatformActions, type Owner, type PlatformAction } from "./platformActions";
 import { TAG_LABELS } from "@/components/TagChip";
 
@@ -697,10 +697,13 @@ export function startOverviewStudy(category: string, group: AgentTier) {
       .eq("category", category).range(from, to)
   ).then(rows => rows.filter(s => s.runner != null && !isSandboxSession(s) && getAgentTier(s.agent) === group));
   const ids = sessions.then(rows => rows.map(s => s.session_id));
+  let metrics: ReturnType<typeof getOverviewPageMetrics> | undefined;
   const entities = getEntities(category);
   return {
     category,
     group,
+    // The site recommendations and headline use the same metrics batch.
+    get metrics() { return metrics ??= getOverviewPageMetrics(category, group); },
     sessions,
     entities,
     questions: getQuestions(category),
@@ -1139,7 +1142,7 @@ export async function getPlatformActions(category: string, group?: AgentTier, li
   const [entities, resolveTag, registries, rows] = await Promise.all([
     entitiesPromise,
     study?.resolveTag ?? buildDomainTagResolver(category, entitiesPromise),
-    getRegistryCoverage(category, group),
+    study ? study.metrics.then(m => m.registryCoverage) : getRegistryCoverage(category, group),
     study?.sessions ?? fetchAllRows<{ session_id: string; agent: string; vertical: string | null }>((from, to) =>
       supabase.from("sessions").select("session_id, agent, vertical").eq("category", category).neq("runner", SANDBOX_RUNNER).range(from, to)
     ),

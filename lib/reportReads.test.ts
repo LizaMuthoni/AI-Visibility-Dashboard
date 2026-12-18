@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test, { type TestContext } from "node:test";
 import { getOverviewInsights } from "./overviewInsights";
 import { getPlatformActions, getBrandOutcomeMetrics, getSessionsList, getOverviewFixes, startOverviewStudy, type OverviewStudy } from "./queries";
+import { clientAgentGrants } from "./auth/provisioning";
 import { getRunChoices } from "./run-store";
 import { getOverviewPageMetrics } from "./metrics";
 
@@ -59,6 +60,7 @@ test("Overview batches grouped metrics with only the study date and legacy agent
   const requests = fixture(t, { metrics_cache: [
     { key: "overview", computed_at: "2026-12-18", value_json: '{"n_sessions":144}' },
     { key: "coding-agent:overview", computed_at: "earlier", value_json: '{"n_sessions":42}' },
+    { key: "coding-agent:registries", value_json: '{"registries":[]}' },
     { key: "coding-agent:tag_summary", value_json: '[{"tag":"docs"}]' },
     { key: "agents", value_json: '[{"agent":"claude-code","count":2}]' },
   ] });
@@ -67,11 +69,14 @@ test("Overview batches grouped metrics with only the study date and legacy agent
   assert.equal(requests[0].searchParams.get("category"), "eq.example");
   assert.match(requests[0].searchParams.get("key")!, /coding-agent:tag_summary/);
   assert.equal(metrics.overview?.n_sessions, 42);
+  assert.match(requests[0].searchParams.get("key")!, /coding-agent:registries/);
+  assert.deepEqual(metrics.registryCoverage, { registries: [] });
   assert.equal(metrics.runDate, "2026-12-18");
   assert.deepEqual(metrics.tagSummary, [{ tag: "docs" }]);
   assert.equal(metrics.agentCounts[0].count, 2);
   const models = await getOverviewPageMetrics("example", "model");
   assert.equal(models.overview, null);
+  assert.equal(models.registryCoverage, null);
   assert.deepEqual(models.agentCounts, []);
   assert.deepEqual(models.tagSummary, []);
   assert.doesNotMatch(requests[1].searchParams.get("key")!, /agents/);
@@ -112,6 +117,7 @@ test("Overview shares session-indexed evidence across the scorecard, outcomes an
     getBrandOutcomeMetrics("sample", "coding-agent", study),
     getPlatformActions("sample", "coding-agent", 3, study),
   ]);
+  assert.equal(requests.filter(url => url.pathname.endsWith("/metrics_cache")).length, 1);
   assert.equal(insights?.sessions, 1);
   assert.equal(insights?.first, 1);
   assert.deepEqual(outcomes, { sessions: 1, installed: 1, installedWithCommand: 1 });
@@ -147,4 +153,16 @@ test("Overview evidence keeps session filters bounded for large studies", async 
     assert.deepEqual(batches.map(batch => batch.length), [100, 100, 1]);
     assert.deepEqual(batches.flat(), sessions.map(s => s.session_id));
   }
+});
+
+test("client preview requests only the selected category's agent grants", async t => {
+  const requests = fixture(t, { client_accounts: [{ allowed_agents: ["codex-cli"] }] });
+  assert.deepEqual(await clientAgentGrants("sample"), ["codex-cli"]);
+  assert.equal(requests[0].searchParams.get("select"), "allowed_agents");
+  assert.equal(requests[0].searchParams.get("category"), "eq.sample");
+});
+
+test("a missing client preview account grants no agents", async t => {
+  fixture(t, {});
+  assert.deepEqual(await clientAgentGrants("absent"), []);
 });

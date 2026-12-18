@@ -24,6 +24,14 @@ export function clientIdToEmail(clientId: string): string {
   return clientId.includes("@") ? clientId : `${clientId}@agentsquared.com`;
 }
 
+/** Client preview needs only the selected category's grants. */
+export async function clientAgentGrants(category: string): Promise<string[]> {
+  const { data, error } = await supabase.from("client_accounts")
+    .select("allowed_agents").eq("category", category).maybeSingle();
+  if (error) throw new Error(error.message);
+  return (data?.allowed_agents as string[] | null) ?? [];
+}
+
 export async function listClientAccounts(): Promise<ClientAccountInfo[]> {
   const { data, error } = await supabase
     .from("client_accounts")

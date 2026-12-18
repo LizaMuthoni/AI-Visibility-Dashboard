@@ -4,7 +4,8 @@
 // read from sessions, mentions and sources, scoped to one agent group.
 import { domainMatchesAny } from "./domains";
 import { getAgentInfo, type AgentTier } from "./agents";
-import { getCategory, startOverviewStudy } from "./queries";
+import { startOverviewStudy } from "./queries";
+import { reportCategories } from "./metrics";
 
 export interface AgentScore {
   agent: string;
@@ -42,7 +43,8 @@ export async function getOverviewInsights(category: string, group: AgentTier, st
   if (study.category !== category) throw new Error("Study category mismatch");
   if (study.group !== group) throw new Error("Study group mismatch");
   const [categoryRow, entities, questions, sessions, mentionsAll, sourcesAll, resolveTag] = await Promise.all([
-    getCategory(category), study.entities, study.questions, study.sessions, study.mentions, study.reads, study.resolveTag,
+    reportCategories().then(rows => rows.find(row => row.slug === category)),
+    study.entities, study.questions, study.sessions, study.mentions, study.reads, study.resolveTag,
   ]);
   const brand = entities.find((e) => e.role === "brand");
   if (!categoryRow || !brand) return null;

@@ -18,7 +18,6 @@ import InlineFixCard from "@/components/InlineFixCard";
 import { OverviewBriefing } from "@/components/OverviewSections";
 import UseCasesSection from "@/components/UseCasesSection";
 import { ScoreboardInsights, DiagnosisInsights, PlatformInsights, InsightsSkeleton } from "@/components/OverviewInsightsBlocks";
-import { getOverviewPageMetrics } from "@/lib/metrics";
 import { getVerticals, getOverviewFixes, getPlatformActions, startOverviewStudy, getBrandOutcomeMetrics } from "@/lib/queries";
 import { getOverviewInsights } from "@/lib/overviewInsights";
 import { getBrandTheme } from "@/lib/brandTheme";
@@ -63,13 +62,12 @@ export default async function OverviewPage({
   const group = await currentGroup();
   // Start the streamed sections alongside the summary, using the same
   // request-local reads for the scorecard, diagnosis and site evidence.
-  const summary = getOverviewPageMetrics(category, group);
   const study = startOverviewStudy(category, group);
   const insights = getOverviewInsights(category, group, study).catch(() => null);
   const platforms = getPlatformActions(category, group, 3, study).catch(() => []);
   const outcomes = getBrandOutcomeMetrics(category, group, study).catch(() => null);
   const [metrics, verticals, questions, allFixes, entities, session] = await Promise.all([
-    summary,
+    study.metrics,
     getVerticals(category),
     study.questions.catch(() => []),
     getOverviewFixes(category),
