@@ -686,32 +686,42 @@ export interface BrandOutcomeMetrics {
   installedWithCommand: number;
 }
 
-/** A fresh set of reads for one Overview request. The page, agent scores,
- * diagnosis and platform recommendations share these promises. */
-export function startOverviewStudy(category: string) {
+/** Look up the selected study once per request. Both evidence tables are
+ * indexed by session_id. Filter by category as well, since a session ID
+ * only has to be unique within its category. No user data is cached. */
+export function startOverviewStudy(category: string, group: AgentTier) {
+  const sessions = fetchAllRows<{
+    session_id: string; agent: string; question_id: string; phrasing_id: string; vertical: string; runner: string;
+  }>((from, to) =>
+    supabase.from("sessions").select("session_id, agent, question_id, phrasing_id, vertical, runner")
+      .eq("category", category).range(from, to)
+  ).then(rows => rows.filter(s => s.runner != null && !isSandboxSession(s) && getAgentTier(s.agent) === group));
+  const ids = sessions.then(rows => rows.map(s => s.session_id));
   const entities = getEntities(category);
   return {
     category,
+    group,
+    sessions,
     entities,
     questions: getQuestions(category),
     resolveTag: buildDomainTagResolver(category, entities),
-    sessions: fetchAllRows<{
-      session_id: string; agent: string; question_id: string; phrasing_id: string; vertical: string; runner: string;
-    }>((from, to) =>
-      supabase.from("sessions").select("session_id, agent, question_id, phrasing_id, vertical, runner").eq("category", category).range(from, to)
-    ),
-    mentions: fetchAllRows<RawMentionRow>((from, to) =>
-      supabase.from("mentions").select("session_id, entity_id, raw_name, position, framing").eq("category", category).range(from, to)
-    ),
-    reads: fetchAllRows<{ session_id: string; kind: string; domain: string | null }>((from, to) =>
-      supabase.from("sources").select("session_id, kind, domain").eq("category", category).eq("kind", "fetch").range(from, to)
-    ),
+    mentions: ids.then(sessionIds => fetchAllRowsIn<RawMentionRow & { install_snippet: string | null }>(
+      sessionIds, (batch, from, to) =>
+        supabase.from("mentions").select("session_id, entity_id, raw_name, position, framing, install_snippet")
+          .eq("category", category).in("session_id", batch).range(from, to)
+    )),
+    reads: ids.then(sessionIds => fetchAllRowsIn<{ url: string; domain: string | null; session_id: string }>(
+      sessionIds, (batch, from, to) =>
+        supabase.from("sources").select("url, domain, session_id")
+          .eq("category", category).in("session_id", batch).eq("kind", "fetch").range(from, to)
+    )),
   };
 }
 export type OverviewStudy = ReturnType<typeof startOverviewStudy>;
 
 export async function getBrandOutcomeMetrics(category: string, group?: AgentTier, study?: OverviewStudy): Promise<BrandOutcomeMetrics | null> {
   if (study && study.category !== category) throw new Error("Study category mismatch");
+  if (study && study.group !== group) throw new Error("Study group mismatch");
   const [brandId, allSessions] = await Promise.all([
     study ? study.entities.then((rows) => rows.find((e) => e.role === "brand")?.id) : getBrandEntityId(category),
     study?.sessions ?? fetchAllRows<{ session_id: string; agent: string; runner: string }>((from, to) =>
@@ -722,14 +732,13 @@ export async function getBrandOutcomeMetrics(category: string, group?: AgentTier
   const sessions = allSessions.filter((s) => (!group || getAgentTier(s.agent) === group) && !isSandboxSession(s));
   if (sessions.length === 0) return null;
   const ids = new Set(sessions.map((s) => s.session_id));
-  const mentions = await fetchAllRows<{ session_id: string; position: number; framing: string; install_snippet: string | null }>(
-    (from, to) =>
-      supabase
-        .from("mentions")
-        .select("session_id, position, framing, install_snippet")
-        .eq("entity_id", brandId)
-        .range(from, to)
-  );
+  const mentions = study
+    ? (await study.mentions).filter(m => m.entity_id === brandId)
+    : await fetchAllRows<{ session_id: string; position: number; framing: string; install_snippet: string | null }>(
+        (from, to) =>
+          supabase.from("mentions").select("session_id, position, framing, install_snippet")
+            .eq("entity_id", brandId).range(from, to)
+      );
   const first = new Set<string>();
   const ready = new Set<string>();
   for (const m of mentions) {
@@ -1125,16 +1134,15 @@ export async function getPagesFiltered(
 
 export async function getPlatformActions(category: string, group?: AgentTier, limit = 6, study?: OverviewStudy): Promise<PlatformAction[]> {
   if (study && study.category !== category) throw new Error("Study category mismatch");
+  if (study && study.group !== group) throw new Error("Study group mismatch");
   const entitiesPromise = study?.entities ?? getEntities(category);
   const [entities, resolveTag, registries, rows] = await Promise.all([
     entitiesPromise,
     study?.resolveTag ?? buildDomainTagResolver(category, entitiesPromise),
     getRegistryCoverage(category, group),
-    study
-      ? study.sessions.then((all) => all.filter((s) => s.runner != null && !isSandboxSession(s)))
-      : fetchAllRows<{ session_id: string; agent: string; vertical: string | null }>((from, to) =>
-          supabase.from("sessions").select("session_id, agent, vertical").eq("category", category).neq("runner", SANDBOX_RUNNER).range(from, to)
-        ),
+    study?.sessions ?? fetchAllRows<{ session_id: string; agent: string; vertical: string | null }>((from, to) =>
+      supabase.from("sessions").select("session_id, agent, vertical").eq("category", category).neq("runner", SANDBOX_RUNNER).range(from, to)
+    ),
   ]);
   const brand = entities.find((e) => e.role === "brand");
   const categorySessions = rows.filter((s) => !group || getAgentTier(s.agent) === group);
@@ -1142,12 +1150,12 @@ export async function getPlatformActions(category: string, group?: AgentTier, li
   if (sessionIds.length === 0) return [];
   const scenarioBySession = new Map(categorySessions.map((s) => [s.session_id, s.vertical]));
 
-  // Keep the grouped read order for tie-breaking in platform recommendations.
+  // Preserve the existing session-batch order for recommendation ties.
   const [reads, mentions] = await Promise.all([
-    fetchAllRowsIn<{ url: string; domain: string | null; session_id: string }>(sessionIds, (ids, from, to) =>
+    study?.reads ?? fetchAllRowsIn<{ url: string; domain: string | null; session_id: string }>(sessionIds, (ids, from, to) =>
       supabase.from("sources").select("url, domain, session_id").in("session_id", ids).eq("kind", "fetch").range(from, to)
     ),
-    fetchAllRowsIn<RawMentionRow>(sessionIds, (ids, from, to) =>
+    study?.mentions ?? fetchAllRowsIn<RawMentionRow>(sessionIds, (ids, from, to) =>
       supabase.from("mentions").select("session_id, entity_id, raw_name, position, framing").in("session_id", ids).range(from, to)
     ),
   ]);

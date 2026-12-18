@@ -64,7 +64,7 @@ export default async function OverviewPage({
   // Start the streamed sections alongside the summary, using the same
   // request-local reads for the scorecard, diagnosis and site evidence.
   const summary = getOverviewPageMetrics(category, group);
-  const study = startOverviewStudy(category);
+  const study = startOverviewStudy(category, group);
   const insights = getOverviewInsights(category, group, study).catch(() => null);
   const platforms = getPlatformActions(category, group, 3, study).catch(() => []);
   const outcomes = getBrandOutcomeMetrics(category, group, study).catch(() => null);

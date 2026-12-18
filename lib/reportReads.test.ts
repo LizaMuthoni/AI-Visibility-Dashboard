@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test, { type TestContext } from "node:test";
 import { getOverviewInsights } from "./overviewInsights";
-import { getPlatformActions, getBrandOutcomeMetrics, getSessionsList, getOverviewFixes, type OverviewStudy } from "./queries";
+import { getPlatformActions, getBrandOutcomeMetrics, getSessionsList, getOverviewFixes, startOverviewStudy, type OverviewStudy } from "./queries";
 import { getRunChoices } from "./run-store";
 import { getOverviewPageMetrics } from "./metrics";
 
@@ -89,4 +89,62 @@ test("Overview retains card content and status without loading retests", async (
   assert.equal(requests.length, 2);
   assert.ok(requests.every(url => url.searchParams.get("category") === "eq.example"));
   assert.ok(requests.every(url => !url.pathname.includes("retests")));
+});
+
+test("Overview shares session-indexed evidence across the scorecard, outcomes and site actions", async t => {
+  const requests = fixture(t, {
+    categories: [{ slug: "sample", brand: "Sample", brand_domain: "docs.sample.test" }],
+    entities: [{ id: "brand", name: "Sample", role: "brand", domains_json: '["docs.sample.test"]', aliases_json: "[]" }],
+    sessions: [
+      { session_id: "one", agent: "codex-cli", runner: "cli", question_id: "q", vertical: "sdk", phrasing_id: "a" },
+      { session_id: "other-tier", agent: "model", runner: "cli" },
+      { session_id: "sandbox", agent: "codex-cli", runner: "sandbox" },
+    ],
+    mentions: [
+      { session_id: "one", entity_id: "brand", raw_name: "Sample", position: 1, framing: "recommended", install_snippet: "npm i sample" },
+      { session_id: "one", entity_id: "other", raw_name: "Other", position: 2, framing: "considered" },
+    ],
+    sources: [{ session_id: "one", domain: "docs.sample.test", url: "https://docs.sample.test/sdk" }],
+  });
+  const study = startOverviewStudy("sample", "coding-agent");
+  const [insights, outcomes, platforms] = await Promise.all([
+    getOverviewInsights("sample", "coding-agent", study),
+    getBrandOutcomeMetrics("sample", "coding-agent", study),
+    getPlatformActions("sample", "coding-agent", 3, study),
+  ]);
+  assert.equal(insights?.sessions, 1);
+  assert.equal(insights?.first, 1);
+  assert.deepEqual(outcomes, { sessions: 1, installed: 1, installedWithCommand: 1 });
+  assert.equal(platforms[0].top_pages[0].url, "https://docs.sample.test/sdk");
+  for (const table of ["sources", "mentions"]) {
+    const calls = requests.filter(url => url.pathname.endsWith("/" + table));
+    assert.equal(calls.length, 1);
+    assert.equal(calls[0].searchParams.get("category"), "eq.sample");
+    assert.equal(calls[0].searchParams.get("session_id"), "in.(one)");
+    if (table === "sources") assert.equal(calls[0].searchParams.get("kind"), "eq.fetch");
+  }
+});
+
+test("Overview skips empty groups and never reuses a different group's evidence", async t => {
+  const requests = fixture(t, { sessions: [{ session_id: "cli", agent: "codex-cli", runner: "cli" }] });
+  const study = startOverviewStudy("sample", "model");
+  assert.deepEqual(await study.reads, []);
+  assert.deepEqual(await study.mentions, []);
+  assert.ok(!requests.some(url => /\/(sources|mentions)$/.test(url.pathname)));
+  await assert.rejects(getOverviewInsights("sample", "coding-agent", study), /group mismatch/);
+  await assert.rejects(getPlatformActions("sample", "coding-agent", 3, study), /group mismatch/);
+  await assert.rejects(getBrandOutcomeMetrics("sample", "coding-agent", study), /group mismatch/);
+});
+
+test("Overview evidence keeps session filters bounded for large studies", async t => {
+  const sessions = Array.from({ length: 201 }, (_, n) => ({ session_id: "s" + n, agent: "codex-cli", runner: "cli" }));
+  const requests = fixture(t, { sessions });
+  const study = startOverviewStudy("sample", "coding-agent");
+  await Promise.all([study.reads, study.mentions]);
+  for (const table of ["sources", "mentions"]) {
+    const batches = requests.filter(url => url.pathname.endsWith("/" + table))
+      .map(url => url.searchParams.get("session_id")!.slice(4, -1).split(","));
+    assert.deepEqual(batches.map(batch => batch.length), [100, 100, 1]);
+    assert.deepEqual(batches.flat(), sessions.map(s => s.session_id));
+  }
 });

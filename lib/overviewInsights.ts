@@ -3,9 +3,8 @@
 // read in the sessions the brand lost, and a per-agent scorecard. Computed on
 // read from sessions, mentions and sources, scoped to one agent group.
 import { domainMatchesAny } from "./domains";
-import { getAgentInfo, getAgentTier, type AgentTier } from "./agents";
+import { getAgentInfo, type AgentTier } from "./agents";
 import { getCategory, startOverviewStudy } from "./queries";
-import { SANDBOX_RUNNER } from "./measuredInstalls";
 
 export interface AgentScore {
   agent: string;
@@ -39,15 +38,15 @@ export interface OverviewInsights {
   lost: LostSession[];
 }
 
-export async function getOverviewInsights(category: string, group: AgentTier, study = startOverviewStudy(category)): Promise<OverviewInsights | null> {
+export async function getOverviewInsights(category: string, group: AgentTier, study = startOverviewStudy(category, group)): Promise<OverviewInsights | null> {
   if (study.category !== category) throw new Error("Study category mismatch");
-  const [categoryRow, entities, questions, allSessions, mentionsAll, sourcesAll, resolveTag] = await Promise.all([
+  if (study.group !== group) throw new Error("Study group mismatch");
+  const [categoryRow, entities, questions, sessions, mentionsAll, sourcesAll, resolveTag] = await Promise.all([
     getCategory(category), study.entities, study.questions, study.sessions, study.mentions, study.reads, study.resolveTag,
   ]);
   const brand = entities.find((e) => e.role === "brand");
   if (!categoryRow || !brand) return null;
 
-  const sessions = allSessions.filter((s) => s.runner != null && s.runner !== SANDBOX_RUNNER && getAgentTier(s.agent) === group);
   if (sessions.length === 0) return null;
   const ids = new Set(sessions.map((s) => s.session_id));
 
