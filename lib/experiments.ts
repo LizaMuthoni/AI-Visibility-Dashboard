@@ -3,7 +3,7 @@
  *  and report whether any version did measurably better than the docs live
  *  today.
  *
- *  Pure functions only - runner/run-experiment.ts produces the sessions and
+ *  Pure functions only - the OpenRouter experiment runner (since retired) produced the sessions and
  *  scripts/experiment-report.ts loads them, calls scoreSession and
  *  compareVariants, and writes the report. Experiments live in
  *  experiments/<id>/experiment.json with docs versions alongside. */

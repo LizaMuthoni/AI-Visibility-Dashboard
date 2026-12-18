@@ -1,8 +1,6 @@
-// Registry of tracked AI models this product can track, surfaced via
-// OpenRouter (see lib/openrouter.ts). Only sessions with a matching `agent`
-// value in metrics_cache actually have data - the rest render as "no data
-// yet" until real sessions exist for them. Keep `id` values
-// in sync with the keys used in lib/openrouter.ts's OPENROUTER_MODELS.
+// Registry of tracked agents and AI models. Only sessions with a matching
+// `agent` value in metrics_cache actually have data - the rest render as
+// "no data yet" until real sessions exist for them.
 
 export interface AgentInfo {
   id: string;
@@ -22,7 +20,8 @@ export const CODING_AGENT_REGISTRY: AgentInfo[] = [
   { id: "cursor", label: "Cursor", vendor: "Anysphere" },
 ];
 
-/** AI models run through OpenRouter, prompted to act as a coding assistant. */
+/** AI models prompted to act as a coding assistant. They ran through OpenRouter,
+ *  now retired, so their results are from earlier studies only. */
 export const AGENT_REGISTRY: AgentInfo[] = [
   { id: "deepseek-v4-flash", label: "Deepseek V4 Flash", vendor: "DeepSeek" },
   { id: "gpt-5.4-nano", label: "GPT-5.4 Nano", vendor: "OpenAI" },

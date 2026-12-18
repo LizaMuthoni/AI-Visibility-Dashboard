@@ -1,9 +1,8 @@
 // Fires a GitHub Actions repository_dispatch event - the Cloudflare-safe way
 // to kick off an ingest/aggregate run, since that work needs a local
 // filesystem (data/sessions/**) and better-sqlite3, neither of which exist
-// in a Workers isolate. Used by both /api/trigger-refresh (Agents page
-// Search) and /api/refresh (Sidebar "Refresh data") when running where
-// local ingest isn't possible.
+// in a Workers isolate. Used by /api/refresh (Sidebar "Refresh data") when
+// running where local ingest isn't possible.
 import { getEnv } from "./env";
 /** The AgentSq-owned repository every GitHub action targets. Configured
  *  only through GH_REPO - there is deliberately no fallback, so a missing

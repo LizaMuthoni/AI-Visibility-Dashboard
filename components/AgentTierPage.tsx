@@ -29,7 +29,7 @@ const TIER_COPY: Record<AgentTier, { title: string; path: string; noun: string; 
     title: "AI models",
     path: "/models",
     noun: "AI model",
-    note: "Models prompted to act as a coding assistant, run through OpenRouter. These are not the real coding-agent products.",
+    note: "Models prompted to act as a coding assistant. These are not the real coding-agent products. New runs have stopped, so these results come from earlier studies.",
     emptyAccess: "Ask your admin to assign one or more AI models to your account.",
   },
 };

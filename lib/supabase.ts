@@ -699,7 +699,7 @@ export async function deleteIntegration(category: string, provider: string): Pro
 // integrations row (no extra table/Redis/KV needed at this call volume).
 // Two tiers: a loose per-minute cap across all tools (app/api/mcp/route.ts
 // calls this on every tools/call), and a tighter per-hour cap applied only
-// to tools that cost real OpenRouter $ per call.
+// to tools that cost real LLM $ per call.
 // ---------------------------------------------------------------------------
 
 const MCP_PER_MINUTE_LIMIT = 30;
@@ -759,7 +759,7 @@ export async function checkMcpMinuteRateLimit(category: string): Promise<McpRate
   return checkMcpFixedWindow(category, "rl_minute_window_start", "rl_minute_count", 60, MCP_PER_MINUTE_LIMIT);
 }
 
-/** Only the OpenRouter-calling tools (ask_agent_squared, draft_fix_content)
+/** Only the LLM-calling tools (ask_agent_squared, draft_fix_content)
  *  are also checked against this tighter 20/hour cap. */
 export async function checkMcpHourlyRateLimit(category: string): Promise<McpRateLimitResult> {
   return checkMcpFixedWindow(category, "rl_hour_window_start", "rl_hour_count", 3600, MCP_PER_HOUR_LIMIT);
@@ -999,7 +999,7 @@ export async function getIssuedToken(provider: string, token: string): Promise<{
 }
 
 /** Reads a single provider's raw token for server-side use only (e.g. the
- *  "own_llm" OpenRouter key for "Put an agent on it" -> "Connect your own
+ *  "own_llm" key for "Put an agent on it" -> "Connect your own
  *  LLM") - null if never connected. Never exposed back to the browser. */
 export async function getIntegrationAccessToken(category: string, provider: string): Promise<string | null> {
   const { data, error } = await supabase

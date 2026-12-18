@@ -3,6 +3,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { INTEGRATIONS, isProviderConfigured, tokensVisibleTo } from "@/lib/integrations";
 import { getEnv } from "@/lib/env";
+import { parseOwnLlmConfig } from "@/lib/llm";
 import { requireCategory, requireSession, authErrorResponse } from "@/lib/auth/session";
 
 export const runtime = "nodejs";
@@ -31,7 +32,7 @@ export async function GET(req: NextRequest) {
   }
 
   // A client sees only their own connections: tokens they generated, and
-  // not the "status" providers (ChatGPT, Claude), which reflect our server's
+  // not the "status" provider (Claude), which reflect our server's
   // own model key rather than anything the client connected.
   const tokens = tokensVisibleTo(issued, viewer);
   const isClient = viewer.role === "client";
@@ -51,7 +52,9 @@ export async function GET(req: NextRequest) {
         ? configured
         : cfg.kind === "token"
           ? tokens.some((token) => token.provider === cfg.id && !token.revoked_at && Date.parse(token.expires_at) > Date.now())
-          : !!connected[cfg.id],
+          : cfg.id === "own_llm"
+            ? !!connected.own_llm && parseOwnLlmConfig(connected.own_llm.config) !== null
+            : !!connected[cfg.id],
       accountLabel: connected[cfg.id]?.account_label ?? null,
       lastUsedAt: connected[cfg.id]?.last_used_at ?? null,
       config: connected[cfg.id]?.config ?? {},
@@ -60,9 +63,9 @@ export async function GET(req: NextRequest) {
     };
   });
 
-  // Clients never see the ChatGPT/Claude status rows, so availability of the
-  // platform's own agent is reported on its own instead of being inferred from them.
-  const platformReady = isProviderConfigured("chatgpt") || isProviderConfigured("claude");
+  // Clients never see the Claude status row, so availability of the
+  // platform's own agent is reported on its own instead of being inferred from it.
+  const platformReady = isProviderConfigured("claude");
 
   return NextResponse.json({ ok: true, providers, tokens, platformReady });
 }

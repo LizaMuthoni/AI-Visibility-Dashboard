@@ -1,8 +1,7 @@
 // npm run transform -- --category <slug>
 //
 // The Data Transformer: the single entry point that takes raw agent output
-// (data/sessions/<slug>/*.json, produced by runner/run.ts + runner/run-openai.ts
-// calling the Claude/OpenAI APIs) and turns it into everything the frontend
+// (data/sessions/<slug>/*.json, produced by the runners in runner/) and turns it into everything the frontend
 // reads - //   1. ingest    -> parses + validates the raw session JSON into data/kordi.db
 //   2. aggregate -> computes the 9 metrics_cache blobs the dashboard renders
 //   3. sync      -> mirrors categories/entities/sessions/mentions/sources AND
