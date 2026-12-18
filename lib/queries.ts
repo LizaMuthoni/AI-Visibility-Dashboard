@@ -689,7 +689,7 @@ export interface BrandOutcomeMetrics {
 /** Look up the selected study once per request. Both evidence tables are
  * indexed by session_id. Filter by category as well, since a session ID
  * only has to be unique within its category. No user data is cached. */
-export function startOverviewStudy(category: string, group: AgentTier) {
+export function startOverviewStudy(category: string, group: AgentTier, summary?: ReturnType<typeof getOverviewPageMetrics>) {
   const sessions = fetchAllRows<{
     session_id: string; agent: string; question_id: string; phrasing_id: string; vertical: string; runner: string;
   }>((from, to) =>
@@ -697,7 +697,7 @@ export function startOverviewStudy(category: string, group: AgentTier) {
       .eq("category", category).range(from, to)
   ).then(rows => rows.filter(s => s.runner != null && !isSandboxSession(s) && getAgentTier(s.agent) === group));
   const ids = sessions.then(rows => rows.map(s => s.session_id));
-  let metrics: ReturnType<typeof getOverviewPageMetrics> | undefined;
+  let metrics = summary;
   const entities = getEntities(category);
   return {
     category,

@@ -146,6 +146,11 @@ async function readPageMetrics(category: string, group: AgentTier, keys: string[
   }
   return {
     read: <T>(key: string, empty: T) => value(prefix + key, empty),
+    // A missing group timestamp disables evidence reuse, even if the
+    // all-agent timestamp exists. An update to any grouped metric invalidates it.
+    revision: rows.get(prefix + "overview")?.computed_at
+      ? JSON.stringify([...keys.map(key => rows.get(prefix + key)?.computed_at), ...pooled.map(key => rows.get(key)?.computed_at)])
+      : null,
     pooledAgents: () => value<AgentMetrics[]>("agents", []),
     computedAt: (rows.get("overview")?.computed_at as string | undefined) ?? null,
   };
@@ -154,7 +159,7 @@ async function readPageMetrics(category: string, group: AgentTier, keys: string[
 export async function getOverviewPageMetrics(category: string, group: AgentTier) {
   // The date has always used the unprefixed study row. Only the legacy
   // coding-agent note uses pooled counts. All result metrics are grouped.
-  const { read, pooledAgents, computedAt } = await readPageMetrics(
+  const { read, pooledAgents, computedAt, revision } = await readPageMetrics(
     category, group, ["overview", "visibility", "visibility_by_vertical", "sources", "tag_summary", "registries"],
     group === "coding-agent" ? ["overview", "agents"] : ["overview"]
   );
@@ -165,6 +170,7 @@ export async function getOverviewPageMetrics(category: string, group: AgentTier)
   return {
     registryCoverage,
     runDate: computedAt,
+    revision,
     tagSummary,
     agentCounts: group === "coding-agent" ? pooledAgents() : [],
     overview: read<OverviewMetrics | null>("overview", null),

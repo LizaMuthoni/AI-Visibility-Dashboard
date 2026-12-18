@@ -18,8 +18,8 @@ import InlineFixCard from "@/components/InlineFixCard";
 import { OverviewBriefing } from "@/components/OverviewSections";
 import UseCasesSection from "@/components/UseCasesSection";
 import { ScoreboardInsights, DiagnosisInsights, PlatformInsights, InsightsSkeleton } from "@/components/OverviewInsightsBlocks";
-import { getVerticals, getOverviewFixes, getPlatformActions, startOverviewStudy, getBrandOutcomeMetrics } from "@/lib/queries";
-import { getOverviewInsights } from "@/lib/overviewInsights";
+import type { getBrandOutcomeMetrics } from "@/lib/queries";
+import { loadOverview } from "@/lib/overviewData";
 import { getBrandTheme } from "@/lib/brandTheme";
 import { pct } from "@/lib/format";
 import { currentGroup } from "@/lib/agentGroupServer";
@@ -60,20 +60,8 @@ export default async function OverviewPage({
 }) {
   const { category = DEFAULT_CATEGORY } = await searchParams;
   const group = await currentGroup();
-  // Start the streamed sections alongside the summary, using the same
-  // request-local reads for the scorecard, diagnosis and site evidence.
-  const study = startOverviewStudy(category, group);
-  const insights = getOverviewInsights(category, group, study).catch(() => null);
-  const platforms = getPlatformActions(category, group, 3, study).catch(() => []);
-  const outcomes = getBrandOutcomeMetrics(category, group, study).catch(() => null);
-  const [metrics, verticals, questions, allFixes, entities, session] = await Promise.all([
-    study.metrics,
-    getVerticals(category),
-    study.questions.catch(() => []),
-    getOverviewFixes(category),
-    study.entities,
-    getSession(),
-  ]);
+  const { metrics, verticals, questions, allFixes, entities, session, insights, platforms, outcomes } =
+    await loadOverview(category, group, getSession());
   const { overview, visibility, byVertical, sources, runDate, tagSummary, agentCounts } = metrics;
   const signedIn = !!session;
   const domainByName = new Map(entities.map((e) => [e.name, e.domains[0] ?? null]));

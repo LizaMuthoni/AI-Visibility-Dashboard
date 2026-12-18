@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import test, { type TestContext } from "node:test";
+import { loadOverview } from "./overviewData";
+import type { AuthSession } from "./auth/types";
 import { getOverviewInsights } from "./overviewInsights";
 import { getPlatformActions, getBrandOutcomeMetrics, getSessionsList, getOverviewFixes, startOverviewStudy, type OverviewStudy } from "./queries";
 import { clientAgentGrants } from "./auth/provisioning";
@@ -165,4 +167,51 @@ test("client preview requests only the selected category's agent grants", async 
 test("a missing client preview account grants no agents", async t => {
   fixture(t, {});
   assert.deepEqual(await clientAgentGrants("absent"), []);
+});
+
+test("refresh reuses complete evidence only for the same viewer, study revision and time window", async t => {
+  const tables = {
+    categories: [{ slug: "fresh", brand: "Sample", brand_domain: "docs.sample.test" }],
+    metrics_cache: [{ key: "coding-agent:overview", computed_at: "v1", value_json: '{"n_sessions":1}' }],
+    entities: [{ id: "brand", name: "Sample", role: "brand", domains_json: '["docs.sample.test"]', aliases_json: "[]" }],
+    questions: [{ id: "q", phrasing_a: "Install" }],
+    sessions: [{ session_id: "first", agent: "codex-cli", runner: "cli", question_id: "q", vertical: "sdk", phrasing_id: "a" }],
+    mentions: [{ session_id: "first", entity_id: "brand", raw_name: "Sample", position: 1, framing: "recommended", install_snippet: "install" }],
+    sources: [{ session_id: "first", domain: "docs.sample.test", url: "https://docs.sample.test/sdk" }],
+    fixes: [{ id: 1, rank: 1, title: "Docs", model_urls_json: "[]" }],
+    fix_status: [{ fix_title: "Docs", status: "open" }],
+  };
+  const requests = fixture(t, tables);
+  let now = Date.now();
+  t.mock.method(Date, "now", () => now);
+  const user: AuthSession = { userId: "viewer", email: "", role: "client", clientId: "fresh", category: "fresh", allowedAgents: [] };
+  async function run(viewer: AuthSession | null) {
+    requests.length = 0;
+    const result = await loadOverview("fresh", "coding-agent", Promise.resolve(viewer));
+    await Promise.all([result.insights, result.platforms, result.outcomes]);
+    assert.ok(requests.some(r => r.pathname.endsWith("/metrics_cache")));
+    assert.ok(requests.some(r => r.pathname.endsWith("/fix_status")));
+    return { loaded: requests.some(r => r.pathname.endsWith("/sources")), result };
+  }
+  const first = await run(user);
+  assert.ok(first.loaded);
+  tables.fix_status[0].status = "done";
+  const next = await run(user);
+  assert.equal(next.loaded, false);
+  assert.equal(next.result.allFixes[0].status, "done");
+  assert.deepEqual(await first.result.insights, await next.result.insights);
+  assert.deepEqual(await first.result.platforms, await next.result.platforms);
+  assert.deepEqual(await first.result.outcomes, await next.result.outcomes);
+  assert.ok((await run({ ...user, userId: "other" })).loaded);
+  assert.ok((await run({ ...user, allowedAgents: ["codex-cli"] })).loaded);
+  assert.ok((await run({ ...user, viewingAs: true })).loaded);
+  assert.ok((await run(null)).loaded);
+  tables.metrics_cache[0].computed_at = "v2";
+  assert.ok((await run(user)).loaded);
+  assert.equal((await run(user)).loaded, false);
+  now += 90_001;
+  assert.ok((await run(user)).loaded);
+  tables.metrics_cache[0].computed_at = "";
+  assert.ok((await run(user)).loaded);
+  assert.ok((await run(user)).loaded);
 });
