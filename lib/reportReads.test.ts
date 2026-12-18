@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import test, { type TestContext } from "node:test";
 import { getOverviewInsights } from "./overviewInsights";
-import { getPlatformActions, getBrandOutcomeMetrics, getSessionsList, type OverviewStudy } from "./queries";
+import { getPlatformActions, getBrandOutcomeMetrics, getSessionsList, getOverviewFixes, type OverviewStudy } from "./queries";
 import { getRunChoices } from "./run-store";
+import { getOverviewPageMetrics } from "./metrics";
 
 function fixture(t: TestContext, tables: Record<string, unknown[]>) {
   const env = { SUPABASE_URL: process.env.SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY };
@@ -52,4 +53,40 @@ test("the run picker sends only IDs, dates and display labels and falls back to 
     { run_id: "a", started_at: "2026-12-18", model: "model A" },
     { run_id: "b", started_at: "2026-12-17", model: "cli" },
   ]);
+});
+
+test("Overview batches grouped metrics with only the study date and legacy agent counts pooled", async (t) => {
+  const requests = fixture(t, { metrics_cache: [
+    { key: "overview", computed_at: "2026-12-18", value_json: '{"n_sessions":144}' },
+    { key: "coding-agent:overview", computed_at: "earlier", value_json: '{"n_sessions":42}' },
+    { key: "coding-agent:tag_summary", value_json: '[{"tag":"docs"}]' },
+    { key: "agents", value_json: '[{"agent":"claude-code","count":2}]' },
+  ] });
+  const metrics = await getOverviewPageMetrics("example", "coding-agent");
+  assert.equal(requests.length, 1);
+  assert.equal(requests[0].searchParams.get("category"), "eq.example");
+  assert.match(requests[0].searchParams.get("key")!, /coding-agent:tag_summary/);
+  assert.equal(metrics.overview?.n_sessions, 42);
+  assert.equal(metrics.runDate, "2026-12-18");
+  assert.deepEqual(metrics.tagSummary, [{ tag: "docs" }]);
+  assert.equal(metrics.agentCounts[0].count, 2);
+  const models = await getOverviewPageMetrics("example", "model");
+  assert.equal(models.overview, null);
+  assert.deepEqual(models.agentCounts, []);
+  assert.deepEqual(models.tagSummary, []);
+  assert.doesNotMatch(requests[1].searchParams.get("key")!, /agents/);
+});
+
+test("Overview retains card content and status without loading retests", async (t) => {
+  const requests = fixture(t, {
+    fixes: [{ id: 1, rank: 1, title: "Docs", model_urls_json: '[{"url":"https://example.org"}]' },
+      { id: 2, rank: 2, title: "Package", model_urls_json: "[]" }],
+    fix_status: [{ fix_title: "Docs", status: "done" }],
+  });
+  const cards = await getOverviewFixes("example");
+  assert.deepEqual(cards.map(card => card.status), ["done", "open"]);
+  assert.equal(cards[0].model_urls[0].url, "https://example.org");
+  assert.equal(requests.length, 2);
+  assert.ok(requests.every(url => url.searchParams.get("category") === "eq.example"));
+  assert.ok(requests.every(url => !url.pathname.includes("retests")));
 });

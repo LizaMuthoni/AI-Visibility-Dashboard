@@ -860,6 +860,28 @@ export interface FixRow {
 
 export type MeasuredOutcome = "not_measured" | "pending" | "improved" | "no_change" | "regressed";
 
+/** Overview only displays inline cards and counts by status. Avoid the
+ * retest history and the detail page's optional linkage column fallbacks. */
+export async function getOverviewFixes(category: string) {
+  type Card = Pick<FixRow, "id" | "rank" | "title" | "action" | "why" | "surface_tag"> & { model_urls_json: string };
+  const [cards, statuses] = await Promise.all([
+    fetchAllRows<Card>((from, to) =>
+      supabase.from("fixes").select("id, rank, title, action, why, model_urls_json, surface_tag")
+        .eq("category", category).order("rank", { ascending: true }).range(from, to)
+    ),
+    fetchAllRows<{ fix_title: string; status: FixRow["status"] }>((from, to) =>
+      supabase.from("fix_status").select("fix_title, status").eq("category", category).range(from, to)
+    ).catch(() => []), // Older databases have no fix_status table.
+  ]);
+  const states = new Map(statuses.map(row => [row.fix_title, row.status]));
+  return cards.map(({ model_urls_json, surface_tag, ...card }) => ({
+    ...card,
+    status: states.get(card.title) ?? "open",
+    placement: fixPlacement(surface_tag),
+    model_urls: JSON.parse(model_urls_json || "[]") as FixRow["model_urls"],
+  }));
+}
+
 export async function getFixes(category: string, opts: { withEvidence?: boolean } = {}): Promise<FixRow[]> {
   type RawFixRow = {
     id: number;

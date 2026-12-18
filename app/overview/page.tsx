@@ -18,12 +18,8 @@ import InlineFixCard from "@/components/InlineFixCard";
 import { OverviewBriefing } from "@/components/OverviewSections";
 import UseCasesSection from "@/components/UseCasesSection";
 import { ScoreboardInsights, DiagnosisInsights, PlatformInsights, InsightsSkeleton } from "@/components/OverviewInsightsBlocks";
-import {
-  getOverviewPageMetrics,
-  getAgents,
-  getTagSummary,
-} from "@/lib/metrics";
-import { getVerticals, getFixes, getMetricsComputedAt, getPlatformActions, startOverviewStudy, getBrandOutcomeMetrics } from "@/lib/queries";
+import { getOverviewPageMetrics } from "@/lib/metrics";
+import { getVerticals, getOverviewFixes, getPlatformActions, startOverviewStudy, getBrandOutcomeMetrics } from "@/lib/queries";
 import { getOverviewInsights } from "@/lib/overviewInsights";
 import { getBrandTheme } from "@/lib/brandTheme";
 import { pct } from "@/lib/format";
@@ -67,22 +63,20 @@ export default async function OverviewPage({
   const group = await currentGroup();
   // Start the streamed sections alongside the summary, using the same
   // request-local reads for the scorecard, diagnosis and site evidence.
+  const summary = getOverviewPageMetrics(category, group);
   const study = startOverviewStudy(category);
   const insights = getOverviewInsights(category, group, study).catch(() => null);
   const platforms = getPlatformActions(category, group, 3, study).catch(() => []);
   const outcomes = getBrandOutcomeMetrics(category, group, study).catch(() => null);
-  const [metrics, verticals, questions, allFixes, runDate, entities, tagSummary, agentCounts, session] = await Promise.all([
-    getOverviewPageMetrics(category, group),
+  const [metrics, verticals, questions, allFixes, entities, session] = await Promise.all([
+    summary,
     getVerticals(category),
     study.questions.catch(() => []),
-    getFixes(category),
-    getMetricsComputedAt(category),
+    getOverviewFixes(category),
     study.entities,
-    getTagSummary(category, group).catch(() => []),
-    group === "coding-agent" ? getAgents(category) : Promise.resolve([]),
     getSession(),
   ]);
-  const { overview, visibility, byVertical, sources } = metrics;
+  const { overview, visibility, byVertical, sources, runDate, tagSummary, agentCounts } = metrics;
   const signedIn = !!session;
   const domainByName = new Map(entities.map((e) => [e.name, e.domains[0] ?? null]));
 

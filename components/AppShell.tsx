@@ -48,8 +48,13 @@ function AppShellInner({
   const searchParams = useSearchParams();
   const [navOpen, setNavOpen] = useState(false);
 
-  // Close the phone menu after any navigation, including a category switch.
-  useEffect(() => setNavOpen(false), [pathname, searchParams]);
+  // A tap before hydration has no handler. Enable the menu when it can
+  // respond and close it on subsequent route or category changes.
+  const [menuReady, setMenuReady] = useState(false);
+  useEffect(() => {
+    setNavOpen(false);
+    setMenuReady(true);
+  }, [pathname, searchParams]);
 
   useEffect(() => {
     if (!navOpen) return;
@@ -106,6 +111,7 @@ function AppShellInner({
             type="button"
             onClick={() => setNavOpen(true)}
             aria-label="Open menu"
+            disabled={!menuReady}
             aria-expanded={navOpen}
             aria-controls="app-nav"
             className="-ml-1 rounded-md p-1.5 text-ink hover:bg-bg"

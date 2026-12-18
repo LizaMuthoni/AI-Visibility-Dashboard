@@ -88,8 +88,11 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const [categories, session, cookieStore] = await Promise.all([listCategories(), getSession(), cookies()]);
-  const features = await featuresFor(session);
+  // Feature switches depend on the viewer, not on the category list.
+  const viewer = getSession();
+  const [categories, session, cookieStore, features] = await Promise.all([
+    listCategories(), viewer, cookies(), viewer.then(featuresFor),
+  ]);
   const group = pickGroup(cookieStore.get(GROUP_COOKIE)?.value, session, features.ai_models);
   return (
     <html lang="en" className={`${inter.variable} ${poppins.variable} ${plexMono.variable}`} suppressHydrationWarning>

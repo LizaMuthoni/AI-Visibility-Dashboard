@@ -131,23 +131,38 @@ export async function getVisibilityByQuestion(category: string, group?: AgentTie
   return (await readCache<VisibilityByQuestion[]>(category, "visibility_by_question", group)) ?? [];
 }
 
-/** Read only the requested metrics for the same category and agent group. */
-async function readPageMetrics(category: string, group: AgentTier, keys: string[]) {
+/** Only explicitly requested keys may be pooled. Group totals must never
+ * fall back to the pooled row, even when the group has no data. */
+async function readPageMetrics(category: string, group: AgentTier, keys: string[], pooled: string[] = []) {
   const prefix = groupCachePrefix(group);
-  const { data, error } = await supabase.from("metrics_cache").select("key, value_json")
-    .eq("category", category).in("key", keys.map(key => prefix + key));
+  const { data, error } = await supabase.from("metrics_cache").select("key, value_json, computed_at")
+    .eq("category", category).in("key", [...keys.map(key => prefix + key), ...pooled]);
   if (error) throw new Error(`Failed to load page metrics for ${category}: ${error.message}`);
-  const rows = new Map<string, string>((data ?? []).map(r => [r.key, r.value_json]));
-  function read<T>(key: string, empty: T): T {
-    const json = rows.get(prefix + key);
+  const rows = new Map((data ?? []).map(r => [r.key as string, r] as const));
+  function value<T>(key: string, empty: T): T {
+    const json = rows.get(key)?.value_json;
     return json == null ? empty : JSON.parse(json) ?? empty;
   }
-  return read;
+  return {
+    read: <T>(key: string, empty: T) => value(prefix + key, empty),
+    pooledAgents: () => value<AgentMetrics[]>("agents", []),
+    computedAt: (rows.get("overview")?.computed_at as string | undefined) ?? null,
+  };
 }
 
 export async function getOverviewPageMetrics(category: string, group: AgentTier) {
-  const read = await readPageMetrics(category, group, ["overview", "visibility", "visibility_by_vertical", "sources"]);
+  // The date has always used the unprefixed study row. Only the legacy
+  // coding-agent note uses pooled counts. All result metrics are grouped.
+  const { read, pooledAgents, computedAt } = await readPageMetrics(
+    category, group, ["overview", "visibility", "visibility_by_vertical", "sources", "tag_summary"],
+    group === "coding-agent" ? ["overview", "agents"] : ["overview"]
+  );
+  let tagSummary: TagSummaryMetrics[] = [];
+  try { tagSummary = read<TagSummaryMetrics[]>("tag_summary", []); } catch { /* optional summary */ }
   return {
+    runDate: computedAt,
+    tagSummary,
+    agentCounts: group === "coding-agent" ? pooledAgents() : [],
     overview: read<OverviewMetrics | null>("overview", null),
     visibility: read<EntityVisibility[]>("visibility", []),
     byVertical: read<VisibilityByVertical[]>("visibility_by_vertical", []),
@@ -156,7 +171,7 @@ export async function getOverviewPageMetrics(category: string, group: AgentTier)
 }
 
 export async function getPromptsPageMetrics(category: string, group: AgentTier) {
-  const read = await readPageMetrics(category, group, ["overview", "visibility_by_vertical", "visibility_by_question"]);
+  const { read } = await readPageMetrics(category, group, ["overview", "visibility_by_vertical", "visibility_by_question"]);
   return {
     overview: read<OverviewMetrics | null>("overview", null),
     byVertical: read<VisibilityByVertical[]>("visibility_by_vertical", []),
@@ -165,7 +180,7 @@ export async function getPromptsPageMetrics(category: string, group: AgentTier) 
 }
 
 export async function getCompetitorsPageMetrics(category: string, group: AgentTier) {
-  const read = await readPageMetrics(category, group, ["overview", "visibility", "visibility_by_vertical"]);
+  const { read } = await readPageMetrics(category, group, ["overview", "visibility", "visibility_by_vertical"]);
   return {
     overview: read<OverviewMetrics | null>("overview", null),
     visibility: read<EntityVisibility[]>("visibility", []),
@@ -174,7 +189,7 @@ export async function getCompetitorsPageMetrics(category: string, group: AgentTi
 }
 
 export async function getSourcesPageMetrics(category: string, group: AgentTier) {
-  const read = await readPageMetrics(category, group, ["overview", "sources", "searches", "tag_summary", "registries"]);
+  const { read } = await readPageMetrics(category, group, ["overview", "sources", "searches", "tag_summary", "registries"]);
   return {
     overview: read<OverviewMetrics | null>("overview", null),
     allSources: read<SourceDomainMetrics[]>("sources", []),
