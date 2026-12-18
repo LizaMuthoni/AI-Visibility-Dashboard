@@ -12,7 +12,6 @@ import { currentGroup } from "@/lib/agentGroupServer";
 import { GROUP_LABELS } from "@/lib/agentGroup";
 import { getAgentTier, type AgentTier } from "@/lib/agents";
 import { getEnv } from "@/lib/env";
-import { DEFAULT_OPENROUTER_MODEL, OPENROUTER_MODELS } from "@/lib/openrouter";
 import { getTextLlmForCategory, platformLlmMissingKey } from "@/lib/llm";
 import { requireCategory, authErrorResponse, requireSession } from "@/lib/auth/session";
 import { requestAction } from "@/lib/actionService";
@@ -390,17 +389,12 @@ ${contextBlock}`;
     }
   }
 
-  // The platform's key (Claude, or OpenRouter where PLATFORM_LLM_CLAUDE says so)
-  // is checked here, after the LLM-free actions above.
-  const missingKey = platformLlmMissingKey(category);
+  // The platform's Claude key is checked here, after the LLM-free actions above.
+  const missingKey = platformLlmMissingKey();
   if (missingKey) return NextResponse.json({ ok: false, error: missingKey }, { status: 500 });
 
   try {
     const llm = await getTextLlmForCategory(category);
-    const model =
-      activeAgent?.model && activeAgent.model in OPENROUTER_MODELS
-        ? OPENROUTER_MODELS[activeAgent.model as keyof typeof OPENROUTER_MODELS]
-        : DEFAULT_OPENROUTER_MODEL;
 
     const sources = relevant.map((s, i) => ({ n: i + 1, session_id: s.session_id, agent: s.agent }));
 
@@ -409,7 +403,6 @@ ${contextBlock}`;
         system: systemPrompt,
         messages: [...history, { role: "user", content: message }],
         maxTokens: 800,
-        openRouterModel: model,
       });
 
       let answer = "";

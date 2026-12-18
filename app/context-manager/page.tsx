@@ -58,7 +58,7 @@ export default async function ContextManagerPage({
         <EmptyState title="No data yet" message={NO_STUDY_YET_MESSAGE} action={NO_STUDY_ACTION} />
       ) : showAsk ? (
         <div className="min-h-0 flex-1">
-          <ContextManagerHarness category={category} brand={categoryRow.brand} allowedAgentIds={allowedAgentIds} initialPrompt={ask?.slice(0, 500)} />
+          <ContextManagerHarness category={category} brand={categoryRow.brand} initialPrompt={ask?.slice(0, 500)} />
         </div>
       ) : (
         <ProfilesSection

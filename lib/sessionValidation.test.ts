@@ -62,7 +62,7 @@ test("a well-formed session passes, with or without run fields", () => {
   delete legacy.run_id;
   delete legacy.repeat_index;
   assert.deepEqual(validateSession(legacy, CONTEXT), []);
-  // Agents aren't limited to a fixed list - the OpenRouter runner uses model ids.
+  // Agents aren't limited to a fixed list - the AI models study used model ids.
   assert.deepEqual(validateSession({ ...valid(), agent: "gpt-5.4-mini", runner: "openai-sdk" }, CONTEXT), []);
 });
 

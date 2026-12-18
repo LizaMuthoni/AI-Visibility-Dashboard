@@ -1,10 +1,10 @@
 name: On-Demand Category Refresh
 
-# Triggered by the app itself (POST /api/trigger-refresh) via GitHub's
-# repository_dispatch API whenever someone clicks Search on the Agents page.
-# Runs the pipeline for just that one category in the background, so the
-# dashboard's Supabase-backed data gets fresh sessions within a few minutes
-# without anyone having to run scripts by hand. If the run fails, the last
+# Triggered by the app itself (POST /api/refresh, the sidebar's "Refresh
+# data" on Cloudflare) via GitHub's repository_dispatch API. Reloads the
+# session files already in the repository for one category (ingest +
+# aggregate + Supabase sync), since a Cloudflare Worker can't. It runs no
+# models: the OpenRouter study runs were retired. If the run fails, the last
 # step tells the app, which emails the team (D-02).
 
 on:
@@ -14,7 +14,7 @@ on:
 jobs:
   refresh_one_category:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 30
 
     permissions:
       contents: read
@@ -35,53 +35,12 @@ jobs:
       - name: Initialize database
         run: npm run db:init
 
-      # The 8 models run side by side; one at a time, Cloudinary alone took
-      # over an hour. The step stops at 45 minutes so the transform below
-      # still loads what finished.
-      - name: Run OpenRouter agents
-        timeout-minutes: 45
-        env:
-          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
-          CATEGORY: ${{ github.event.client_payload.category }}
-          REPEATS: ${{ github.event.client_payload.repeats || '1' }}
-          TASK_SET: ${{ github.event.client_payload.task_set || '' }}
-          CONTROL_SET: ${{ github.event.client_payload.control_set || '' }}
-        run: |
-          if [[ -z "$CONTROL_SET" && "$CATEGORY" == "cloudinary" ]]; then CONTROL_SET=control; fi
-          ARGS=(--category "$CATEGORY" --repeats "$REPEATS" --concurrency 4)
-          if [[ -n "$TASK_SET" ]]; then ARGS+=(--task-set "$TASK_SET"); fi
-          if [[ -n "$CONTROL_SET" ]]; then ARGS+=(--control-set "$CONTROL_SET"); fi
-          run_agent() {
-            local agent=$1
-            npx tsx runner/run-openai.ts "${ARGS[@]}" --agent "$agent" 2>&1 | sed -u "s|^|[$agent] |"
-            if [[ ${PIPESTATUS[0]} -ne 0 ]]; then
-              echo "agent $agent run failed, continuing"
-              echo "$agent" >> "$RUNNER_TEMP/failed-agents.txt"
-            fi
-          }
-          for agent in deepseek-v4-flash gpt-5.4-nano gpt-5.4-mini gpt-5.6-luna sonar gpt-5.6-terra claude-haiku-4.5 grok-4.3; do
-            run_agent "$agent" &
-          done
-          wait
-
       - name: Transform (ingest + aggregate + Supabase sync)
-        if: ${{ !cancelled() }}
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           CATEGORY: ${{ github.event.client_payload.category }}
         run: npm run transform -- --category "$CATEGORY"
-
-      # Failed models don't stop the others; this marks the run failed afterwards,
-      # which also sends the team email below.
-      - name: Fail if any model run failed
-        if: ${{ !cancelled() }}
-        run: |
-          if [[ -s "$RUNNER_TEMP/failed-agents.txt" ]]; then
-            echo "Model runs that wrote no sessions:"
-            cat "$RUNNER_TEMP/failed-agents.txt"
-            exit 1
-          fi
 
       - name: Tell the team the refresh failed (D-02)
         if: failure()

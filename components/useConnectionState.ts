@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 
 export interface ConnectionState {
   loaded: boolean;
-  /** The platform's own agent can run (server has its OpenRouter key). */
+  /** The platform's own agent can run (server has its Claude key). */
   platformReady: boolean;
   ownLlmConnected: boolean;
   /** The customer's own assistant (MCP): connected = used recently, waiting = token issued but never used. */
@@ -43,7 +43,7 @@ export function useConnectionState(category: string, enabled = true): Connection
           platformReady:
             typeof json.platformReady === "boolean"
               ? json.platformReady
-              : providers.some((p) => (p.id === "chatgpt" || p.id === "claude") && p.configured),
+              : providers.some((p) => p.id === "claude" && p.configured),
           ownLlmConnected: !!providers.find((p) => p.id === "own_llm")?.connected,
           assistant: { state: live.length === 0 ? "none" : lastUsed ? "connected" : "waiting", lastUsedAt: lastUsed },
         });

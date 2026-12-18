@@ -17,7 +17,7 @@ export type AgentName =
   | "codex-cli"
   | "gemini-cli"
   | "cursor"
-  // Tracked models (see lib/agents.ts AGENT_REGISTRY), all routed via OpenRouter.
+  // Tracked models (see lib/agents.ts AGENT_REGISTRY), from the retired OpenRouter study.
   | "deepseek-v4-flash"
   | "gpt-5.4-nano"
   | "gpt-5.4-mini"

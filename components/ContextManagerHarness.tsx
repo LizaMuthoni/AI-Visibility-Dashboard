@@ -26,7 +26,6 @@ import ContextManagerChat from "./ContextManagerChat";
 import ConnectToolsPanel from "./ConnectToolsPanel";
 import AnalyticsView from "./AnalyticsView";
 import { SkeletonLines } from "./Skeleton";
-import { AGENT_REGISTRY } from "@/lib/agents";
 
 const ANALYTICS_SECTIONS: { id: string; label: string; icon: ComponentType<{ className?: string }> }[] = [
   { id: "answer-engine-insights", label: "Answer engine insights", icon: Radar },
@@ -144,12 +143,10 @@ function SidebarSection({
 export default function ContextManagerHarness({
   category,
   brand,
-  allowedAgentIds = [],
   initialPrompt,
 }: {
   category: string;
   brand: string;
-  allowedAgentIds?: string[];
   /** A question to send as soon as the chat opens (from a ?ask= link). */
   initialPrompt?: string;
 }) {
@@ -177,7 +174,6 @@ export default function ContextManagerHarness({
   const [editingAgentId, setEditingAgentId] = useState<string | null>(null);
   const [agentName, setAgentName] = useState("");
   const [agentPersona, setAgentPersona] = useState("");
-  const [agentModel, setAgentModel] = useState("");
   const [agentLoading, setAgentLoading] = useState(false);
   const [agentSaving, setAgentSaving] = useState(false);
   const [agentError, setAgentError] = useState<string | null>(null);
@@ -378,7 +374,6 @@ export default function ContextManagerHarness({
     setEditingAgentId(null);
     setAgentName("");
     setAgentPersona("");
-    setAgentModel("");
     setAgentError(null);
     setAgentLoading(false);
     setBuildAgentOpen(true);
@@ -388,7 +383,6 @@ export default function ContextManagerHarness({
     setEditingAgentId(agent.id);
     setAgentName(agent.name);
     setAgentPersona(agent.persona);
-    setAgentModel(agent.model ?? "");
     setAgentError(null);
     setBuildAgentOpen(true);
   }
@@ -409,7 +403,6 @@ export default function ContextManagerHarness({
           id: editingAgentId ?? undefined,
           name: agentName || "Custom agent",
           persona: agentPersona,
-          model: agentModel || null,
         }),
       });
       const json = await res.json();
@@ -932,7 +925,7 @@ export default function ContextManagerHarness({
             ) : (
               <div className="space-y-3">
                 <p className="text-xs text-muted">
-                  Configure a custom persona and model - once saved you can chat with it right away, and find it
+                  Configure a custom persona - once saved you can chat with it right away, and find it
                   again anytime in the Agents list with its own conversation history.
                 </p>
                 <div className="space-y-1">
@@ -953,26 +946,6 @@ export default function ContextManagerHarness({
                     placeholder="e.g. Speak in a friendly, concise tone. Always suggest a next action. Mention our brand name instead of 'the brand'."
                     className="w-full resize-none rounded-md border border-border bg-bg px-2.5 py-1.5 text-sm text-ink placeholder-muted outline-none focus:border-accent"
                   />
-                </div>
-                <div className="space-y-1">
-                  <label className="text-xs font-medium text-ink">Model (optional override)</label>
-                  <select
-                    value={agentModel}
-                    onChange={(e) => setAgentModel(e.target.value)}
-                    className="w-full rounded-md border border-border bg-bg px-2.5 py-1.5 text-sm text-ink outline-none focus:border-accent"
-                  >
-                    <option value="">Use platform default</option>
-                    {AGENT_REGISTRY.filter((a) => allowedAgentIds.includes(a.id)).map((a) => (
-                      <option key={a.id} value={a.id}>
-                        {a.label} ({a.vendor})
-                      </option>
-                    ))}
-                  </select>
-                  {allowedAgentIds.length === 0 && (
-                    <p className="text-[11px] text-muted">
-                      No agents are granted to this account yet - leave this as the platform default.
-                    </p>
-                  )}
                 </div>
                 {agentError && <p className="text-xs text-warning">{agentError}</p>}
                 <div className="flex items-center justify-between gap-2 pt-1">

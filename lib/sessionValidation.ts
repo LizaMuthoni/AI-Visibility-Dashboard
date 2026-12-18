@@ -6,8 +6,8 @@
  *  Follows docs/session-schema.json, plus checks the schema can't express:
  *  the question and vertical must exist in the category file and agree with
  *  each other, and the file must be named after its session_id. The agent
- *  field isn't limited to the schema's list because the OpenRouter runner
- *  tags sessions with model ids from lib/agents.ts. */
+ *  field isn't limited to the schema's list because the AI models study
+ *  tagged sessions with model ids from lib/agents.ts. */
 import type { CategoryConfig, RunnerName } from "./types";
 import { getProfile } from "./stackProfiles";
 

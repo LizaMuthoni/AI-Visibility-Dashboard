@@ -1,26 +1,20 @@
 // Text generation for chat and fix drafts, on whichever LLM a category uses:
-// the client's own (Connect Tools > "Your own LLM": OpenRouter, OpenAI,
-// Anthropic or Gemini) or, by default, the platform's: Claude, or the shared
-// OpenRouter key where PLATFORM_LLM_CLAUDE says so (kept while OpenRouter is
-// being retired).
+// the client's own (Connect Tools > "Your own LLM": OpenAI, Anthropic or
+// Gemini) or, by default, the platform's Claude.
 // Every caller needs plain text in and text out, so this exposes just that.
 //
-// OpenRouter, OpenAI and Gemini share the OpenAI-style chat completions API
-// (Gemini through its OpenAI-compatible endpoint). Anthropic goes through
-// the official Anthropic SDK.
+// OpenAI and Gemini share the OpenAI-style chat completions API (Gemini
+// through its OpenAI-compatible endpoint). Anthropic goes through the
+// official Anthropic SDK.
 import Anthropic from "@anthropic-ai/sdk";
 import OpenAI from "openai";
 import { getEnv } from "./env";
-import { DEFAULT_OPENROUTER_MODEL, OPENROUTER_BASE_URL } from "./openrouter";
 import { OWN_LLM_PROVIDERS, isOwnLlmProvider, type OwnLlmProvider } from "./ownLlmProviders";
 
 export interface TextRequest {
   system?: string;
   messages: { role: "user" | "assistant"; content: string }[];
   maxTokens: number;
-  /** The OpenRouter model the platform would pick; used only when the call
-   *  runs through OpenRouter and the client hasn't chosen a model. */
-  openRouterModel?: string;
 }
 
 export interface TextLlm {
@@ -28,21 +22,23 @@ export interface TextLlm {
   stream(req: TextRequest): AsyncIterable<string>;
 }
 
-/** What is saved with a connected own-LLM key (integrations.config_json).
- *  Rows saved before providers existed have no config and mean OpenRouter. */
+/** What is saved with a connected own-LLM key (integrations.config_json). */
 export interface OwnLlmConfig {
   provider: OwnLlmProvider;
   model: string | null;
 }
 
-export function parseOwnLlmConfig(config: Record<string, unknown> | null | undefined): OwnLlmConfig {
-  const provider = isOwnLlmProvider(config?.provider) ? config.provider : "openrouter";
-  const model = typeof config?.model === "string" && config.model.trim() ? config.model.trim() : null;
-  return { provider, model };
+/** Null for a key that can no longer be used: OpenRouter keys (OpenRouter is
+ *  retired), including rows saved before providers existed, which have no
+ *  config and were always OpenRouter. Those categories use the platform's
+ *  Claude until the client connects another provider. */
+export function parseOwnLlmConfig(config: Record<string, unknown> | null | undefined): OwnLlmConfig | null {
+  if (!isOwnLlmProvider(config?.provider)) return null;
+  const model = typeof config.model === "string" && config.model.trim() ? config.model.trim() : null;
+  return { provider: config.provider, model };
 }
 
 const OPENAI_COMPATIBLE_BASE_URL: Record<Exclude<OwnLlmProvider, "anthropic">, string> = {
-  openrouter: OPENROUTER_BASE_URL,
   openai: "https://api.openai.com/v1",
   gemini: "https://generativelanguage.googleapis.com/v1beta/openai/",
 };
@@ -59,22 +55,22 @@ const CLAUDE_MAX_TOKENS = 16000;
 
 function openAiCompatibleClient(provider: Exclude<OwnLlmProvider, "anthropic">, apiKey: string): OpenAI {
   // The SDK's default HTTP transport is unreliable on Cloudflare Workers -
-  // use the platform's native fetch, as lib/openrouter.ts does.
+  // use the platform's native fetch.
   return new OpenAI({ apiKey, baseURL: OPENAI_COMPATIBLE_BASE_URL[provider], fetch: globalThis.fetch });
 }
 
-function openAiCompatibleLlm(client: OpenAI, pickModel: (req: TextRequest) => string): TextLlm {
+function openAiCompatibleLlm(client: OpenAI, model: string): TextLlm {
   const messages = (req: TextRequest) => [
     ...(req.system ? [{ role: "system" as const, content: req.system }] : []),
     ...req.messages,
   ];
   return {
     async complete(req) {
-      const response = await client.chat.completions.create({ model: pickModel(req), messages: messages(req), max_tokens: req.maxTokens });
+      const response = await client.chat.completions.create({ model, messages: messages(req), max_tokens: req.maxTokens });
       return response.choices[0]?.message?.content ?? "";
     },
     async *stream(req) {
-      const stream = await client.chat.completions.create({ model: pickModel(req), messages: messages(req), max_tokens: req.maxTokens, stream: true });
+      const stream = await client.chat.completions.create({ model, messages: messages(req), max_tokens: req.maxTokens, stream: true });
       for await (const chunk of stream) {
         const delta = chunk.choices[0]?.delta?.content ?? "";
         if (delta) yield delta;
@@ -128,45 +124,22 @@ export function ownLlm(apiKey: string, config: OwnLlmConfig): TextLlm {
   if (config.provider === "anthropic") {
     return claudeLlm(new Anthropic({ apiKey, baseURL: ANTHROPIC_BASE_URL, fetch: globalThis.fetch }), model ?? "claude-opus-5-5");
   }
-  const client = openAiCompatibleClient(config.provider, apiKey);
-  if (config.provider === "openrouter") {
-    // An OpenRouter key works with the platform's own model choices, unless the client named one.
-    return openAiCompatibleLlm(client, (req) => config.model ?? req.openRouterModel ?? DEFAULT_OPENROUTER_MODEL);
-  }
   if (!model) throw new Error(`No model saved for this ${OWN_LLM_PROVIDERS[config.provider].label} key. Reconnect it and name a model.`);
-  return openAiCompatibleLlm(client, () => model);
+  return openAiCompatibleLlm(openAiCompatibleClient(config.provider, apiKey), model);
 }
-
-export type PlatformLlmProvider = "openrouter" | "claude";
 
 /** The platform's Claude model; PLATFORM_CLAUDE_MODEL overrides it. */
 export const DEFAULT_PLATFORM_CLAUDE_MODEL = "claude-opus-5-5";
 
-/** Which platform LLM a category uses. PLATFORM_LLM_CLAUDE unset or "all"
- *  means Claude for every category; "none" means OpenRouter for every
- *  category; a comma list of category slugs means Claude for those only. */
-export function platformLlmProvider(category?: string): PlatformLlmProvider {
-  const raw = (getEnv("PLATFORM_LLM_CLAUDE") ?? "").trim();
-  if (!raw || raw === "all") return "claude";
-  if (raw === "none") return "openrouter";
-  const slugs = raw.split(",").map((s) => s.trim()).filter(Boolean);
-  return category && slugs.includes(category) ? "claude" : "openrouter";
+/** Why the platform's Claude can't run, or null when its key is set. */
+export function platformLlmMissingKey(): string | null {
+  return getEnv("ANTHROPIC_API_KEY") ? null : "ANTHROPIC_API_KEY is not configured on the server.";
 }
 
-/** Why the platform LLM for this category can't run, or null when its key is set. */
-export function platformLlmMissingKey(category?: string): string | null {
-  const key = platformLlmProvider(category) === "claude" ? "ANTHROPIC_API_KEY" : "OPENROUTER_API_KEY";
-  return getEnv(key) ? null : `${key} is not configured on the server.`;
-}
-
-/** The platform's shared key: Claude, or OpenRouter where PLATFORM_LLM_CLAUDE leaves a category on it. */
-export function platformLlm(category?: string): TextLlm {
-  if (platformLlmProvider(category) === "claude") {
-    const client = new Anthropic({ apiKey: getEnv("ANTHROPIC_API_KEY") ?? "", baseURL: ANTHROPIC_BASE_URL, fetch: globalThis.fetch });
-    return claudeLlm(client, getEnv("PLATFORM_CLAUDE_MODEL")?.trim() || DEFAULT_PLATFORM_CLAUDE_MODEL);
-  }
-  const client = openAiCompatibleClient("openrouter", getEnv("OPENROUTER_API_KEY") ?? "");
-  return openAiCompatibleLlm(client, (req) => req.openRouterModel ?? DEFAULT_OPENROUTER_MODEL);
+/** The platform's shared Claude key. */
+export function platformLlm(): TextLlm {
+  const client = new Anthropic({ apiKey: getEnv("ANTHROPIC_API_KEY") ?? "", baseURL: ANTHROPIC_BASE_URL, fetch: globalThis.fetch });
+  return claudeLlm(client, getEnv("PLATFORM_CLAUDE_MODEL")?.trim() || DEFAULT_PLATFORM_CLAUDE_MODEL);
 }
 
 /** The category's own LLM if it connected one, else the platform's. */
@@ -177,13 +150,14 @@ export async function getTextLlmForCategory(category: string): Promise<TextLlm> 
       const ownKey = await getIntegrationAccessToken(category, "own_llm");
       if (ownKey) {
         const connected = await listConnectedProviders(category);
-        return ownLlm(ownKey, parseOwnLlmConfig(connected.own_llm?.config));
+        const config = parseOwnLlmConfig(connected.own_llm?.config);
+        if (config) return ownLlm(ownKey, config);
       }
     } catch {
       // Fall through to the platform's shared key.
     }
   }
-  return platformLlm(category);
+  return platformLlm();
 }
 
 /** Checks a key with its provider before it is saved, and settles the model:
@@ -212,8 +186,7 @@ export async function verifyOwnLlmKey(
   if (!available.some((id) => bare(id) === bare(model))) {
     return { ok: false, error: `${info.label} doesn't list a model called "${model}" for this key.` };
   }
-  // OpenRouter without a named model follows the platform's choices per request.
-  return { ok: true, model: provider === "openrouter" && !requestedModel?.trim() ? null : bare(model) };
+  return { ok: true, model: bare(model) };
 }
 
 async function listModels(provider: OwnLlmProvider, apiKey: string): Promise<string[]> {
@@ -222,11 +195,6 @@ async function listModels(provider: OwnLlmProvider, apiKey: string): Promise<str
     const ids: string[] = [];
     for await (const m of client.models.list()) ids.push(m.id);
     return ids;
-  }
-  if (provider === "openrouter") {
-    // OpenRouter lists models without a key, so check the key on its own endpoint.
-    const res = await fetch(`${OPENROUTER_BASE_URL}/key`, { headers: { Authorization: `Bearer ${apiKey}` } });
-    if (!res.ok) throw new OpenAI.APIError(res.status, undefined, "OpenRouter key check failed", undefined);
   }
   const client = openAiCompatibleClient(provider, apiKey);
   const ids: string[] = [];

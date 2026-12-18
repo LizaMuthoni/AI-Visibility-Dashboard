@@ -18,7 +18,6 @@ export function DateFilter({ onDateChange }: DateFilterProps) {
 
   const [localFromDate, setLocalFromDate] = useState(fromDate);
   const [localToDate, setLocalToDate] = useState(toDate);
-  const [refreshMsg, setRefreshMsg] = useState<string | null>(null);
 
   const handleFromChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setLocalFromDate(e.target.value);
@@ -30,28 +29,6 @@ export function DateFilter({ onDateChange }: DateFilterProps) {
 
   const handleSearch = () => {
     updateFilter(localFromDate, localToDate);
-    triggerBackgroundRefresh();
-  };
-
-  /** Fire-and-forget: asks GitHub Actions to run fresh agent sessions for
-   *  this category in the background (see .github/workflows/on-demand-refresh.yml)
-   *  so results without an existing session still eventually populate. */
-  const triggerBackgroundRefresh = () => {
-    const category = searchParams.get("category");
-    if (!category) return;
-    setRefreshMsg(null);
-    fetch("/api/trigger-refresh", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ category }),
-    })
-      .then((res) => res.json().catch(() => ({})))
-      .then((json) => {
-        if (json?.ok) {
-          setRefreshMsg(json.alreadyRunning ? json.message : "Triggered a background agent run for this category - new sessions will appear within a few minutes.");
-        }
-      })
-      .catch(() => {});
   };
 
   const handleKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -147,7 +124,6 @@ export function DateFilter({ onDateChange }: DateFilterProps) {
         </div>
       )}
 
-      {refreshMsg && <div className="text-xs text-accent">{refreshMsg}</div>}
     </div>
   );
 }

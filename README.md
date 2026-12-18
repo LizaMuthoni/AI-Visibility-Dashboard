@@ -62,14 +62,13 @@ Supabase (Postgres + Auth)    production store; read server-side with the servic
 app/ (Next.js 15, React 19)   dashboard, deployed to Cloudflare Workers via OpenNext
 ```
 
-- `runner/run-openai.ts` (OpenRouter) and `runner/run.ts` (Claude Agent SDK)
-  produce session files. The OpenRouter runner searches with OpenRouter's own
-  web search tool (`lib/openrouterSearch.ts`: the provider's native search, or
-  Exa) and `web_fetch` opens the live page (`lib/webTools.ts`), so it needs
-  only `OPENROUTER_API_KEY`. OpenRouter doesn't return the search query text,
-  so these sessions record searches without a query. Sessions written before
-  21 Nov 2026 got placeholder search and fetch results (their config has no
-  `web_search_backend`).
+- `runner/run.ts` (Claude Agent SDK), `runner/run-codex.ts` and
+  `runner/run-gemini.ts` produce session files for the coding-agent studies.
+  The AI models study ran through OpenRouter until December 2026; OpenRouter
+  is retired, so those results stay as they are and get no new runs. Its
+  sessions record searches without a query, because OpenRouter didn't return
+  the query text. Sessions written before 21 Nov 2026 got placeholder search
+  and fetch results (their config has no `web_search_backend`).
 - `scripts/aggregate.ts` computes metrics and appends a `metrics_snapshots` row.
 - `lib/mcpTools.ts` backs the AgentSq Plugin (MCP): a connected assistant
   can read fixes, fetch a handoff, return a draft and report status. Tokens are
@@ -81,7 +80,7 @@ app/ (Next.js 15, React 19)   dashboard, deployed to Cloudflare Workers via Open
 
 ```bash
 npm install
-cp .env.example .env.local     # OPENROUTER_API_KEY, SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY
+cp .env.example .env.local     # ANTHROPIC_API_KEY, SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY
 npm run db:init
 npm run ingest -- --category cloudinary
 npm run aggregate -- --category cloudinary
