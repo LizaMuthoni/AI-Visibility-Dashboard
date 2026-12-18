@@ -133,6 +133,7 @@ export default async function PromptsPage({
                                   <span className="text-xs text-muted">no session</span>
                                 ) : (
                                   <Link
+                                    prefetch={false}
                                     href={`/sessions/${cell.session_id}?category=${category}`}
                                     className="block space-y-1 hover:underline"
                                   >

@@ -145,6 +145,16 @@ async function readPageMetrics(category: string, group: AgentTier, keys: string[
   return read;
 }
 
+export async function getOverviewPageMetrics(category: string, group: AgentTier) {
+  const read = await readPageMetrics(category, group, ["overview", "visibility", "visibility_by_vertical", "sources"]);
+  return {
+    overview: read<OverviewMetrics | null>("overview", null),
+    visibility: read<EntityVisibility[]>("visibility", []),
+    byVertical: read<VisibilityByVertical[]>("visibility_by_vertical", []),
+    sources: read<SourceDomainMetrics[]>("sources", []),
+  };
+}
+
 export async function getPromptsPageMetrics(category: string, group: AgentTier) {
   const read = await readPageMetrics(category, group, ["overview", "visibility_by_vertical", "visibility_by_question"]);
   return {

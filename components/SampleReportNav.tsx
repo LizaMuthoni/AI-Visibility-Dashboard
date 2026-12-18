@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import ReportNavLink from "./ReportNavLink";
 import { usePathname } from "next/navigation";
 import { PUBLIC_SAMPLE_CATEGORY, PUBLIC_SAMPLE_NAV } from "@/lib/publicSample";
 
@@ -15,7 +16,7 @@ export default function SampleReportNav() {
       {PUBLIC_SAMPLE_NAV.map((item) => {
         const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
         return (
-          <Link
+          <ReportNavLink
             key={item.href}
             href={`${item.href}?category=${PUBLIC_SAMPLE_CATEGORY}`}
             className={`rounded-full px-2.5 py-1 transition ${
@@ -23,7 +24,7 @@ export default function SampleReportNav() {
             }`}
           >
             {item.label}
-          </Link>
+          </ReportNavLink>
         );
       })}
       <Link href="/signin" className="ml-auto font-medium text-accent hover:underline">

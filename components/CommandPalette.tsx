@@ -6,6 +6,7 @@ import { Search } from "lucide-react";
 import { navItemsFor, type SidebarCategory } from "./Sidebar";
 import type { FeatureSet } from "@/lib/clientFeatures";
 import type { AuthSession } from "@/lib/auth/types";
+import { isReportRoute } from "@/lib/navMenu";
 import { defaultCategorySlug } from "@/lib/defaultCategory";
 
 /** Global Cmd+K / Ctrl+K palette for quick category switch + page jump -
@@ -66,7 +67,9 @@ export default function CommandPalette({
   if (!open) return null;
 
   function goToPage(href: string) {
-    router.push(`${href}?category=${encodeURIComponent(category)}`);
+    const url = `${href}?category=${encodeURIComponent(category)}`;
+    if (isReportRoute(href)) window.location.assign(url);
+    else router.push(url);
     setOpen(false);
   }
 

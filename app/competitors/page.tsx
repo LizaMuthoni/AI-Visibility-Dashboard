@@ -103,6 +103,7 @@ export default async function CompetitorsPage({
                   <TR key={e.entity_id} className={isBrand ? "bg-accent/[0.06]" : ""}>
                     <TD>
                       <Link
+                        prefetch={false}
                         href={`/competitors/${e.entity_id}?category=${category}`}
                         className={`flex items-center gap-1.5 font-medium hover:underline ${isBrand ? "text-accent" : "text-ink"}`}
                       >

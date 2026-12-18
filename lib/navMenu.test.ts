@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { ALL_FEATURES_ON, resolveFeatures } from "./clientFeatures";
-import { isMenuItemActive, menuFor, NAV_MENU } from "./navMenu";
+import { isMenuItemActive, isReportRoute, menuFor, NAV_MENU } from "./navMenu";
 
 const labels = (items: { shownLabel: string }[]) => items.map((i) => i.shownLabel);
 
@@ -50,4 +50,16 @@ test("a client's Coding agents and Sources items stay lit on the pages they hold
   assert.equal(isMenuItemActive(sources, "/pages", false), false);
   assert.equal(isMenuItemActive(sources, "/sources-extra", true), false);
   assert.equal(isMenuItemActive(NAV_MENU.find((i) => i.href === "/overview")!, "/overview/x", false), true);
+});
+
+test("the five report routes use document navigation with query and fragment intact", () => {
+  const paths = ["/overview", "/prompts", "/competitors", "/sources", "/sessions"];
+  assert.deepEqual(NAV_MENU.filter((item) => isReportRoute(item.href)).map((item) => item.href), paths);
+  for (const path of paths) {
+    assert.equal(isReportRoute(path + "?category=appsflyer&vertical=deep-linking"), true);
+    assert.equal(isReportRoute(path + "#details"), true);
+    assert.equal(isReportRoute(path + "/detail"), false);
+  }
+  assert.equal(isReportRoute("/fixes?next=/overview"), false);
+  assert.equal(isReportRoute("/context-manager"), false);
 });

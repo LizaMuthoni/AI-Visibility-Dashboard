@@ -96,6 +96,7 @@ export default async function SessionsPage({
               <TR key={s.session_id}>
                 <TD>
                   <Link
+                    prefetch={false}
                     href={`/sessions/${s.session_id}?category=${category}`}
                     className="font-mono text-xs font-medium text-accent hover:underline"
                   >

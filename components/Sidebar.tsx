@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import ReportNavLink from "./ReportNavLink";
 import { usePathname, useSearchParams, useRouter } from "next/navigation";
 import { useState, useTransition, useRef, useEffect } from "react";
 import {
@@ -269,7 +270,7 @@ export default function Sidebar({
         {navItemsFor(isClient, features).map((item) => {
           const { label, href, icon: Icon, description } = item;
           return (
-            <Link
+            <ReportNavLink
               key={label}
               href={withCategory(href)}
               onNavigate={onNavigate}
@@ -282,7 +283,7 @@ export default function Sidebar({
             >
               <Icon size={16} className="shrink-0" />
               <span>{label}</span>
-            </Link>
+            </ReportNavLink>
           );
         })}
       </nav>

@@ -16,6 +16,14 @@
 import type { FeatureSet } from "./clientFeatures";
 import { featureForHref } from "./clientFeatures";
 
+// The report menu uses document navigation for these routes. A delayed
+// client router transition could otherwise leave the previous report visible.
+const REPORT_ROUTES = new Set(["/overview", "/prompts", "/competitors", "/sources", "/sessions"]);
+
+export function isReportRoute(href: string): boolean {
+  return REPORT_ROUTES.has(href.split(/[?#]/, 1)[0]);
+}
+
 export interface NavItem {
   label: string;
   href: string;

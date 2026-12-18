@@ -19,10 +19,7 @@ import { OverviewBriefing } from "@/components/OverviewSections";
 import UseCasesSection from "@/components/UseCasesSection";
 import { ScoreboardInsights, DiagnosisInsights, PlatformInsights, InsightsSkeleton } from "@/components/OverviewInsightsBlocks";
 import {
-  getOverview,
-  getVisibility,
-  getVisibilityByVertical,
-  getSources,
+  getOverviewPageMetrics,
   getAgents,
   getTagSummary,
 } from "@/lib/metrics";
@@ -43,6 +40,23 @@ function SectionHead({ id, step, title, text }: { id: string; step: string; titl
   );
 }
 
+async function SuccessBreakdown({ pending }: { pending: ReturnType<typeof getBrandOutcomeMetrics> }) {
+  const outcomes = await pending;
+  if (!outcomes) return null;
+  return (
+    <Collapsible title="What counts as success">
+      <dl className="text-xs">
+        <dt className="font-medium text-ink">Installed: {outcomes.installed} of {outcomes.sessions} sessions</dt>
+        <dd className="mt-0.5 text-muted">
+          {outcomes.installedWithCommand} of these include the install command. Installed is the product the agent&apos;s plan chooses to
+          install; these tests run in plan mode, so the agent decides what to install but does not run the install. Real builds
+          run it in a sandbox project and count what was actually installed, configured and completed.
+        </dd>
+      </dl>
+    </Collapsible>
+  );
+}
+
 export default async function OverviewPage({
   searchParams,
 }: {
@@ -50,22 +64,22 @@ export default async function OverviewPage({
 }) {
   const { category = DEFAULT_CATEGORY } = await searchParams;
   const group = await currentGroup();
-  const signedIn = !!(await getSession());
-
-  const [overview, visibility, byVertical, verticals, questions, sources, allFixes, runDate, entities, outcomes, tagSummary, agentCounts] = await Promise.all([
-    getOverview(category, group),
-    getVisibility(category, group),
-    getVisibilityByVertical(category, group),
+  // This optional explanation scans raw sessions. Let the summary render
+  // with the study data while the detailed count finishes.
+  const outcomes = getBrandOutcomeMetrics(category, group).catch(() => null);
+  const [metrics, verticals, questions, allFixes, runDate, entities, tagSummary, agentCounts, session] = await Promise.all([
+    getOverviewPageMetrics(category, group),
     getVerticals(category),
     getQuestions(category).catch(() => []),
-    getSources(category, group),
     getFixes(category),
     getMetricsComputedAt(category),
     getEntities(category),
-    getBrandOutcomeMetrics(category, group).catch(() => null),
     getTagSummary(category, group).catch(() => []),
     group === "coding-agent" ? getAgents(category) : Promise.resolve([]),
+    getSession(),
   ]);
+  const { overview, visibility, byVertical, sources } = metrics;
+  const signedIn = !!session;
   const domainByName = new Map(entities.map((e) => [e.name, e.domains[0] ?? null]));
 
   if (!overview || overview.n_sessions === 0) {
@@ -214,18 +228,9 @@ export default async function OverviewPage({
             <ScoreboardInsights category={category} group={group} accentColor={theme.color} noun={noun} />
           </Suspense>
 
-          {outcomes && (
-            <Collapsible title="What counts as success">
-              <dl className="text-xs">
-                <dt className="font-medium text-ink">Installed: {outcomes.installed} of {outcomes.sessions} sessions</dt>
-                <dd className="mt-0.5 text-muted">
-                  {outcomes.installedWithCommand} of these include the install command. Installed is the product the agent&apos;s plan chooses to
-                  install; these tests run in plan mode, so the agent decides what to install but does not run the install. Real builds
-                  run it in a sandbox project and count what was actually installed, configured and completed.
-                </dd>
-              </dl>
-            </Collapsible>
-          )}
+          <Suspense fallback={null}>
+            <SuccessBreakdown pending={outcomes} />
+          </Suspense>
         </section>
 
         <section className="space-y-4">
