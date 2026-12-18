@@ -184,8 +184,8 @@ export async function getDomainTags(category: string): Promise<Map<string, Domai
  * competitor -> "rival", diy -> "diy") beats domain_hints (also
  * subdomain-aware) beats the built-in source type from lib/domains.ts.
  */
-export async function buildDomainTagResolver(category: string): Promise<(domain: string | null) => string> {
-  const [domainTags, entities] = await Promise.all([getDomainTags(category), getEntities(category)]);
+export async function buildDomainTagResolver(category: string, entitiesPromise = getEntities(category)): Promise<(domain: string | null) => string> {
+  const [domainTags, entities] = await Promise.all([getDomainTags(category), entitiesPromise]);
   const entityByDomain = new Map<string, EntityRow>();
   for (const e of entities) {
     for (const d of e.domains) {
@@ -1057,18 +1057,17 @@ export async function getPagesFiltered(
 // ---------------------------------------------------------------------------
 
 export async function getPlatformActions(category: string, group?: AgentTier, limit = 6): Promise<PlatformAction[]> {
-  const [entities, resolveTag, registries] = await Promise.all([
-    getEntities(category),
-    buildDomainTagResolver(category),
+  const entitiesPromise = getEntities(category);
+  const [entities, resolveTag, registries, rows] = await Promise.all([
+    entitiesPromise,
+    buildDomainTagResolver(category, entitiesPromise),
     getRegistryCoverage(category, group),
+    fetchAllRows<{ session_id: string; agent: string; vertical: string | null }>((from, to) =>
+      supabase.from("sessions").select("session_id, agent, vertical").eq("category", category).neq("runner", SANDBOX_RUNNER).range(from, to)
+    ),
   ]);
   const brand = entities.find((e) => e.role === "brand");
-
-  const categorySessions = (
-    await fetchAllRows<{ session_id: string; agent: string; vertical: string | null }>((from, to) =>
-      supabase.from("sessions").select("session_id, agent, vertical").eq("category", category).neq("runner", SANDBOX_RUNNER).range(from, to)
-    )
-  ).filter((s) => !group || getAgentTier(s.agent) === group);
+  const categorySessions = rows.filter((s) => !group || getAgentTier(s.agent) === group);
   const sessionIds = categorySessions.map((s) => s.session_id);
   if (sessionIds.length === 0) return [];
   const scenarioBySession = new Map(categorySessions.map((s) => [s.session_id, s.vertical]));

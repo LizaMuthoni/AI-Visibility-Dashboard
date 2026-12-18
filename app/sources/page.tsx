@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { DEFAULT_CATEGORY } from "@/lib/defaultCategory";
 import PageHeader from "@/components/PageHeader";
 import SourcesPagesTabs from "@/components/SourcesPagesTabs";
@@ -12,14 +13,14 @@ import SourcesTagChart from "@/components/SourcesTagChart";
 import InlineFixCard from "@/components/InlineFixCard";
 import RegistryCoverage from "@/components/RegistryCoverage";
 import { TableContainer, THead, TBody, TR, TH, TD } from "@/components/Table";
-import { getOverview, getSources, getSearches, getTagSummary, getRegistryCoverage } from "@/lib/metrics";
+import { getSourcesPageMetrics, type SourceDomainMetrics } from "@/lib/metrics";
 import { getFixes, getPlatformActions } from "@/lib/queries";
 import PlatformActions from "@/components/PlatformActions";
 import { pickRelevantFixes } from "@/lib/fixMatching";
 import { pct } from "@/lib/format";
 import { currentGroup } from "@/lib/agentGroupServer";
 
-function SourcesTable({ sources }: { sources: Awaited<ReturnType<typeof getSources>> }) {
+function SourcesTable({ sources }: { sources: SourceDomainMetrics[] }) {
   return (
     <TableContainer>
       <THead>
@@ -69,6 +70,13 @@ function SourcesTable({ sources }: { sources: Awaited<ReturnType<typeof getSourc
   );
 }
 
+async function SiteActions({ pending, brand }: {
+  pending: ReturnType<typeof getPlatformActions>;
+  brand: string;
+}) {
+  return <PlatformActions platforms={await pending} brand={brand} title="What to fix on these sites" />;
+}
+
 export default async function SourcesPage({
   searchParams,
 }: {
@@ -77,14 +85,11 @@ export default async function SourcesPage({
   const { category = DEFAULT_CATEGORY, tag } = await searchParams;
   const group = await currentGroup();
 
-  const [overview, allSources, allSearches, tagSummary, registryCoverage, fixes, platforms] = await Promise.all([
-    getOverview(category, group),
-    getSources(category, group),
-    getSearches(category, group),
-    getTagSummary(category, group),
-    getRegistryCoverage(category, group),
+  // Display the source metrics while the per-session recommendations finish.
+  const platforms = getPlatformActions(category, group).catch(() => []);
+  const [{ overview, allSources, allSearches, tagSummary, registryCoverage }, fixes] = await Promise.all([
+    getSourcesPageMetrics(category, group),
     getFixes(category),
-    getPlatformActions(category, group).catch(() => []),
   ]);
   const searches = allSearches.slice(0, 25);
   const relevantFixes = pickRelevantFixes(fixes, ["source", "citation", "domain", "cite", "backlink", "mention"]);
@@ -116,7 +121,9 @@ export default async function SourcesPage({
         right={<AssistantEntry category={category} returnPath={`/sources?category=${category}`} topic="the sources agents read" />}
       />
 
-      <PlatformActions platforms={platforms} brand={overview?.brand_name ?? category} title="What to fix on these sites" />
+      <Suspense fallback={<p role="status" className="mb-6 text-sm text-muted">Loading site recommendations…</p>}>
+        <SiteActions pending={platforms} brand={overview?.brand_name ?? category} />
+      </Suspense>
 
       {allSources.length === 0 ? (
         <EmptyState title="No sources match this filter" />

@@ -131,6 +131,27 @@ export async function getVisibilityByQuestion(category: string, group?: AgentTie
   return (await readCache<VisibilityByQuestion[]>(category, "visibility_by_question", group)) ?? [];
 }
 
+/** One request for the five cached data sets used together on Sources. */
+export async function getSourcesPageMetrics(category: string, group: AgentTier) {
+  const prefix = groupCachePrefix(group);
+  const keys = ["overview", "sources", "searches", "tag_summary", "registries"];
+  const { data, error } = await supabase.from("metrics_cache").select("key, value_json")
+    .eq("category", category).in("key", keys.map(key => prefix + key));
+  if (error) throw new Error(`Failed to load source metrics for ${category}: ${error.message}`);
+  const rows = new Map<string, string>((data ?? []).map(r => [r.key, r.value_json]));
+  function read<T>(key: string, empty: T): T {
+    const json = rows.get(prefix + key);
+    return json == null ? empty : JSON.parse(json) ?? empty;
+  }
+  return {
+    overview: read<OverviewMetrics | null>("overview", null),
+    allSources: read<SourceDomainMetrics[]>("sources", []),
+    allSearches: read<SearchMetrics[]>("searches", []),
+    tagSummary: read<TagSummaryMetrics[]>("tag_summary", []),
+    registryCoverage: read<RegistryCoverage | null>("registries", null),
+  };
+}
+
 export async function getSources(category: string, group?: AgentTier): Promise<SourceDomainMetrics[]> {
   return (await readCache<SourceDomainMetrics[]>(category, "sources", group)) ?? [];
 }
