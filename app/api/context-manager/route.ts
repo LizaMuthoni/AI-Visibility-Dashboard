@@ -390,7 +390,7 @@ ${contextBlock}`;
     }
   }
 
-  // The platform's key (OpenRouter, or Claude for the clients in PLATFORM_LLM_CLAUDE)
+  // The platform's key (Claude, or OpenRouter where PLATFORM_LLM_CLAUDE says so)
   // is checked here, after the LLM-free actions above.
   const missingKey = platformLlmMissingKey(category);
   if (missingKey) return NextResponse.json({ ok: false, error: missingKey }, { status: 500 });

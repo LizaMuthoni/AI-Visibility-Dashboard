@@ -5,8 +5,8 @@
 // ChatGPT and Claude are model families this dashboard's chat/draft features
 // can call, so they show a live "connected" status based on whether their key
 // is configured: ChatGPT through OPENROUTER_API_KEY (lib/openrouter.ts),
-// Claude directly through ANTHROPIC_API_KEY for the clients listed in
-// PLATFORM_LLM_CLAUDE (lib/llm.ts). ChatGPT is the priority environment.
+// Claude directly through ANTHROPIC_API_KEY, the platform's default for chat
+// and fix drafts (lib/llm.ts). ChatGPT is the priority environment.
 // VS Code and MCP are both token-based (see TokenIntegrationConfig below) -
 // no external app registration needed. MCP's token is used as a Bearer
 // token by a client's own Claude Desktop/Claude.ai/ChatGPT connector/Cursor

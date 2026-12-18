@@ -136,8 +136,11 @@ function withEnv(vars: Record<string, string | undefined>, run: () => Promise<vo
   return Promise.resolve().then(run).finally(restore);
 }
 
-test("platform LLM: OpenRouter unless PLATFORM_LLM_CLAUDE lists the client or says all", () =>
+test("platform LLM: Claude for every client unless PLATFORM_LLM_CLAUDE says none or lists only some", () =>
   withEnv({ PLATFORM_LLM_CLAUDE: undefined }, async () => {
+    assert.equal(platformLlmProvider("canva"), "claude");
+    assert.equal(platformLlmProvider(), "claude");
+    process.env.PLATFORM_LLM_CLAUDE = "none";
     assert.equal(platformLlmProvider("canva"), "openrouter");
     process.env.PLATFORM_LLM_CLAUDE = "appsflyer, canva";
     assert.equal(platformLlmProvider("canva"), "claude");
