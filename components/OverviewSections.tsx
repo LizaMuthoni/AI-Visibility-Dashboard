@@ -1,4 +1,4 @@
-import { considered } from "@/lib/outcomes";
+import { considered, rivalSummary, type RivalResult } from "@/lib/outcomes";
 import Link from "next/link";
 import { ArrowRight, Siren, CheckCircle2, Swords, Wrench } from "lucide-react";
 import TagChip from "@/components/TagChip";
@@ -20,7 +20,7 @@ export interface BriefingProps {
   verticals: number;
   firstPct: number;
   seenPct: number;
-  topRival: { name: string; firstPct: number } | null;
+  topRival: RivalResult | null;
   winning: { name: string; firstPct: number }[];
   losing: { name: string; brandRank: number | null; brandFirstPct: number; topName: string | null; topFirstPct: number; lostShare: number }[];
   fixes: { id: number; title: string }[];
@@ -39,6 +39,7 @@ function verdictFor(first: number, seen: number, brand: string): { headline: str
 export function OverviewBriefing(p: BriefingProps) {
   const theme = getBrandTheme(p.category);
   const verdict = verdictFor(p.firstPct, p.seenPct, p.brand);
+  const rival = p.topRival && rivalSummary(p.topRival);
   const small = p.sessions < SMALL_SAMPLE;
   return (
     <section className="overflow-hidden rounded-xl border border-border bg-surface" aria-labelledby="briefing-title">
@@ -59,9 +60,9 @@ export function OverviewBriefing(p: BriefingProps) {
           <li>
             Not considered at all: <strong>{pct(Math.max(0, 1 - p.seenPct))}</strong>
           </li>
-          {p.topRival && (
+          {rival && (
             <li>
-              {p.topRival.name} installed most often: <strong>{pct(p.topRival.firstPct)}</strong>
+              {rival.label} <strong>{rival.value}</strong>
             </li>
           )}
         </ul>

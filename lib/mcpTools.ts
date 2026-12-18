@@ -5,7 +5,7 @@
 // external-facing surface small, at the cost of a little duplication of the
 // RAG prompt. Fix drafting is the exception: it shares lib/fixDraft.ts with
 // the dashboard so tone/publishing constraints and draft storage can't drift.
-import { considered } from "./outcomes";
+import { considered, leadingRival } from "./outcomes";
 import { MCP_INSTRUCTIONS, visibilityOverviewOutput, competitorOutput, realBuildsLine } from "./mcpOutput";
 import { getCategory, getEntities, getSessionsForContext, getFixes, type FixRow, type ContextSession } from "@/lib/queries";
 import { getOverview, getAgents, getVisibility, getSources } from "@/lib/metrics";
@@ -336,7 +336,7 @@ export async function callMcpTool(category: string, name: string, args: Record<s
       case "get_visibility_overview": {
         const [categoryRow, overview, visibility] = await Promise.all([getCategory(category), getOverview(category), getVisibility(category).catch(() => [])]);
         if (!overview) return textResult("No visibility data yet for this category.");
-        const topRival = visibility.find((v) => v.entity_id !== overview.brand_entity_id) ?? null;
+        const topRival = leadingRival(visibility, overview.brand_entity_id);
         return textResult(
           JSON.stringify(visibilityOverviewOutput(categoryRow?.brand, overview, topRival), null, 2)
         );

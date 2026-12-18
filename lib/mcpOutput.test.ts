@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { leadingRival } from "./outcomes";
 import { MCP_INSTRUCTIONS, competitorOutput, realBuildsLine, visibilityOverviewOutput } from "./mcpOutput";
 
 test("overview uses Installed, Considered and Not considered, adding up to 100", () => {
@@ -48,4 +49,23 @@ test("MCP instructions carry the builds, scenarios and summary-first rules", () 
 
 test("no real-builds line until a sandbox build has run", () => {
   assert.equal(realBuildsLine(undefined), "");
+});
+
+test("the AppsFlyer overview reports both tied rivals using unrounded shares", () => {
+  const rows = [
+    { entity_id: "appsflyer", name: "AppsFlyer", first_pct: 21 / 42 },
+    { entity_id: "adjust", name: "Adjust", first_pct: 8 / 42 },
+    { entity_id: "branch", name: "Branch", first_pct: 8 / 42 },
+  ];
+  const out = visibilityOverviewOutput(
+    "AppsFlyer",
+    { brand_first_pct: 21 / 42, brand_seen_pct: 33 / 42, n_sessions: 42, n_questions: 7, n_sites_read: 15 },
+    leadingRival(rows, "appsflyer")
+  );
+  assert.equal(out.headline, "AppsFlyer was not installed in 50% of builds tested.");
+  assert.deepEqual(out.summary, ["Considered, not installed: 29%", "Not considered at all: 21%", "Adjust and Branch tied at 19% each"]);
+  assert.equal(out.brand_installed_pct, 50);
+  assert.equal(out.real_builds, null);
+  assert.equal(leadingRival([{ ...rows[1], first_pct: 0.191 }, rows[2]], "appsflyer")?.tied, false);
+  assert.equal(leadingRival([rows[0], { ...rows[1], first_pct: 0 }], "appsflyer"), null);
 });

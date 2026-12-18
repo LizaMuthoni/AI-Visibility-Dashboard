@@ -1,4 +1,4 @@
-import { considered } from "./outcomes";
+import { considered, rivalSummary, type RivalResult } from "./outcomes";
 import type { MeasuredInstalls } from "./measuredInstalls";
 
 // What the MCP tools return to a client's own Claude or ChatGPT, in the app's
@@ -23,8 +23,9 @@ export const MCP_INSTRUCTIONS = [
 export function overviewHeadline(
   brand: string | undefined,
   overview: { brand_first_pct: number; brand_seen_pct: number; n_sessions: number },
-  topRival?: { name: string; first_pct: number } | null
+  topRival?: RivalResult | null
 ) {
+  const rival = topRival && rivalSummary(topRival);
   const name = brand ?? "The brand";
   const lost = pct(Math.max(0, 1 - overview.brand_first_pct));
   return {
@@ -32,7 +33,7 @@ export function overviewHeadline(
     summary: [
       `Considered, not installed: ${pct(considered(overview.brand_seen_pct, overview.brand_first_pct))}%`,
       `Not considered at all: ${pct(Math.max(0, 1 - overview.brand_seen_pct))}%`,
-      ...(topRival ? [`${topRival.name} installed most often: ${pct(topRival.first_pct)}%`] : []),
+      ...(rival ? [`${rival.label} ${rival.value}`] : []),
     ],
   };
 }
@@ -40,7 +41,7 @@ export function overviewHeadline(
 export function visibilityOverviewOutput(
   brand: string | undefined,
   overview: { brand_first_pct: number; brand_seen_pct: number; n_sessions: number; n_questions: number; n_sites_read: number; measured_installs?: MeasuredInstalls },
-  topRival?: { name: string; first_pct: number } | null
+  topRival?: RivalResult | null
 ) {
   return {
     brand,

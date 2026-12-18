@@ -1,5 +1,5 @@
 import { DEFAULT_CATEGORY } from "@/lib/defaultCategory";
-import { considered } from "@/lib/outcomes";
+import { considered, leadingRival } from "@/lib/outcomes";
 import Link from "next/link";
 import { Suspense } from "react";
 import { ArrowRight, MessageSquareText, Users, Globe2, ListChecks, FlaskConical, Compass, FileText } from "lucide-react";
@@ -118,10 +118,7 @@ export default async function OverviewPage({
       };
     })
     .sort((a, b) => b.lostShare - a.lostShare || a.brandFirstPct - b.brandFirstPct);
-  const topRivalRow = visibility.find((e) => e.entity_id !== overview.brand_entity_id) ?? null;
-  const topRival = topRivalRow && (visibility[0]?.entity_id !== overview.brand_entity_id || topRivalRow.first_pct > 0)
-    ? { name: topRivalRow.name, firstPct: topRivalRow.first_pct }
-    : null;
+  const topRival = leadingRival(visibility, overview.brand_entity_id);
 
   const askHref = `/context-manager?category=${category}&ask=${encodeURIComponent(
     `Why are ${noun} not installing ${brand}, and what should we fix first?`
