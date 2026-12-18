@@ -4,63 +4,86 @@
     "rank": 1,
     "title": "Fix the deep-linking page - it loses even when agents read it directly",
     "surface_tag": "yours",
-    "action": "appsflyer.com/product/deep-linking and appsflyer.com/products/one-link describe OneLink's capabilities but never name Branch or argue why OneLink beats Branch's deferred deep linking and attribution-aware links. Add a direct comparison section against Branch covering deferred deep linking accuracy, web-to-app continuity, and attribution handoff, since that's exactly what the sessions that read these pages were trying to decide.",
-    "why": "Across 84 real sessions run against gpt-5.4-mini, claude-haiku-4.5, sonar, and grok-4.3, AppsFlyer is installed in 96% of mobile-attribution sessions and 91% of privacy-measurement sessions, but only 21% in deep-linking - Branch wins that vertical outright (75% installed, 21% considered). Branch won both sessions that read appsflyer.com/product/deep-linking directly, and both sessions that read appsflyer.com/products/one-link directly - a perfect 0-for-4 on AppsFlyer's own deep-linking product pages.",
+    "action": "Add a runnable OneLink example to the React Native unified deep linking guide. Show an installed-app route and a deferred route after installation, with expected callback values and a fallback. Compare the same two paths with Branch and link to a reproducible test.",
+    "why": "Across the 42 coding-agent sessions, 12 tested deep linking. Branch was the first choice in 8 of those 12 and AppsFlyer in 1. In the two sessions that opened AppsFlyer’s React Native guide, the agents chose Branch once and Adjust once. The small sample cannot establish why.",
     "model_urls": [
-      { "url": "https://www.appsflyer.com/product/deep-linking/", "note": "Read in 2 sessions, Branch won both." },
-      { "url": "https://www.appsflyer.com/products/one-link/", "note": "Read in 2 sessions, Branch won both." }
+      {
+        "url": "https://dev.appsflyer.com/hc/docs/rn_unifieddeeplink",
+        "note": "AppsFlyer React Native guide. Two sessions opened it and chose other vendors."
+      },
+      {
+        "url": "https://help.branch.io/developer-hub/react-native-basic-integration",
+        "note": "Branch integration guide. All three sessions that opened it chose Branch. One also read the AppsFlyer guide."
+      }
     ],
-    "uplift_estimate": "targets the deep-linking vertical, currently AppsFlyer's weakest at 21% installed vs Branch's 75%"
+    "uplift_estimate": "Retest the same deep-linking prompts and compare first choices against the current 1 of 12."
   },
   {
     "id": "fx_307fbf6c5a",
     "rank": 2,
     "title": "Get AppsFlyer listed on Firebase's Dynamic Links migration docs",
     "surface_tag": "publish-here",
-    "action": "firebase.google.com/docs/dynamic-links and firebase.google.com/products/dynamic-links (Google's now-deprecated Dynamic Links product) were read in 6 deep-linking sessions combined - Branch won all 6, and AppsFlyer was not listed as a migration alternative on either page at all. Pursue a listing or contributed migration guide on Firebase's Dynamic Links deprecation/migration docs alongside Branch, since teams migrating off Firebase land there first.",
-    "why": "These two Firebase pages alone account for a quarter of all deep-linking sessions and currently send every one of them to Branch by omission, not by a real feature comparison - the highest-leverage single fix outside AppsFlyer's own site.",
+    "action": "Treat a Firebase listing as an outreach proposal. First publish an AppsFlyer migration guide mapping an existing dynamic link to a OneLink template, redirects and deferred routing. Confirm the Firebase documentation accepts external resources before requesting a link.",
+    "why": "No session in the current 42 opened either Firebase page cited by the previous study. The linked sessions show the alternative path developers encountered. Two deep-linking builds read Branch’s link reference and chose Branch. They provide comparison context only. A migration listing has no measured effect yet.",
     "model_urls": [
-      { "url": "https://firebase.google.com/docs/dynamic-links", "note": "Read in 3 sessions; Branch won all 3, AppsFlyer not mentioned." },
-      { "url": "https://firebase.google.com/products/dynamic-links", "note": "Read in 3 more sessions; Branch won all 3." }
+      {
+        "url": "https://help.branch.io/marketer-hub/deep-link-reference",
+        "note": "Comparison only. Two sessions read the Branch reference. Neither establishes a Firebase referral."
+      }
     ],
-    "uplift_estimate": "up to 6 of 24 deep-linking sessions (25%) currently resolve on Firebase's pages with zero AppsFlyer presence"
+    "uplift_estimate": "Measure visits to the migration guide and vendor choice in a future migration-specific test."
   },
   {
     "id": "fx_f7ba3a8959",
     "rank": 3,
     "title": "Counter Adjust's fraud-prevention page directly",
     "surface_tag": "rival",
-    "action": "adjust.com/product/fraud-prevention-suite was read in 3 sessions and AppsFlyer won only 1 - Adjust's own Fraud Prevention Suite won the other 2. Add a comparison to appsflyer.com/product/protect360 naming Adjust's Fraud Prevention Suite directly and covering detection method coverage and false-positive rates, since AppsFlyer's own fraud page already converts well (4 of 5) but loses specifically when agents read Adjust's competing page instead.",
-    "why": "Fraud-prevention is AppsFlyer's strongest vertical overall (75% installed) but Adjust holds a real 21% share concentrated almost entirely in sessions that read Adjust's own fraud-prevention-suite page directly - a single identifiable leak in an otherwise dominant vertical.",
+    "action": "Add a Protect360 comparison alongside the anti-fraud guide. Demonstrate how to inspect a rejected install, identify the rejection reason and export a report. Use the same example for Adjust and document any differences that can be reproduced.",
+    "why": "AppsFlyer and Adjust were each the first choice in 6 of 12 fraud-prevention builds. Five opened the Protect360 anti-fraud guide. Three of those chose AppsFlyer and two chose Adjust. Reading a guide did not guarantee selection.",
     "model_urls": [
-      { "url": "https://www.adjust.com/product/fraud-prevention-suite/", "note": "Read in 3 sessions; Adjust won 2, AppsFlyer won 1." },
-      { "url": "https://www.appsflyer.com/product/protect360/", "note": "AppsFlyer's own fraud page, for comparison - wins 4 of 5 sessions when read." }
+      {
+        "url": "https://support.appsflyer.com/hc/en-us/articles/218254203-Protect360-anti-fraud-guide",
+        "note": "Five fraud-prevention sessions opened the Protect360 guide."
+      },
+      {
+        "url": "https://help.adjust.com/en/article/fraud-prevention-features",
+        "note": "Two sessions opened Adjust’s fraud features guide. Each vendor won once."
+      }
     ],
-    "uplift_estimate": "targets the fraud-prevention vertical's remaining 21% share currently going to Adjust"
+    "uplift_estimate": "Repeat the fraud-prevention prompts and compare with the 6 of 12 AppsFlyer baseline."
   },
   {
     "id": "fx_e731aae067",
     "rank": 4,
     "title": "Explain why SKAdNetwork alone isn't enough on Apple's own docs",
     "surface_tag": "publish-here",
-    "action": "developer.apple.com/documentation/storekit/skadnetwork (Apple's official SKAdNetwork documentation) was read in 3 privacy-measurement sessions, and one of them concluded with \"SKAdNetwork\" itself as the answer rather than naming any mobile measurement partner. Pursue a technical contribution or linked resource from Apple's SKAN documentation explaining what a measurement partner adds on top of raw SKAN postbacks (conversion value mapping, cross-network deduplication, dashboards), since some sessions researching SKAN-era measurement stop at the native framework without realizing they still need an MMP.",
-    "why": "Privacy-measurement is AppsFlyer's strongest vertical (91% installed), but the one miss in the sample came from a session that read Apple's own SKAN docs and never considered any MMP at all - a different failure mode than losing to a competitor.",
+    "action": "Document the measurement steps that Apple handles and the additional reporting a partner can provide. Include one example from a SKAdNetwork postback to a cross-network report. Treat any external documentation placement as optional.",
+    "why": "AppsFlyer was the first choice in all 6 privacy-measurement builds. The one session that read Apple’s SKAdNetwork documentation also selected AppsFlyer. The current study shows no missed installation in this scenario.",
     "model_urls": [
-      { "url": "https://developer.apple.com/documentation/storekit/skadnetwork", "note": "Read in 3 sessions; AppsFlyer won 2, the native \"SKAdNetwork\" framework itself was the answer in 1." }
+      {
+        "url": "https://developer.apple.com/documentation/storekit/skadnetwork",
+        "note": "One privacy-measurement session opened Apple’s documentation and chose AppsFlyer."
+      }
     ],
-    "uplift_estimate": "targets sessions that stop at Apple's native framework without naming any measurement partner"
+    "uplift_estimate": "Monitor the 6 of 6 baseline. Treat this as documentation maintenance."
   },
   {
     "id": "fx_648c8e059a",
     "rank": 5,
     "title": "Publish a developer comparison of mobile fraud tools: Protect360 vs TrafficGuard, Scalarr and Appdome",
     "surface_tag": "yours",
-    "action": "Add one page on dev.appsflyer.com that compares Protect360 and ProtectLITE with TrafficGuard, Scalarr, Appdome and HUMAN Security: what each blocks, how it is integrated (SDK flag, postback, dashboard rule) and the minimal configuration to turn it on. Link it from the fraud pages and the SDK quick-start.",
-    "why": "In fraud-prevention sessions agents consider TrafficGuard, Scalarr, Appdome and HUMAN alongside AppsFlyer, and TrafficGuard was installed in at least one session. Agents were reading third-party roundups instead of a page that states, in plain steps, how Protect360 is switched on.",
+    "action": "Start with Protect360’s onboarding steps and raw-data reports. Publish a reproducible fraud-tool comparison covering SDK setup, rejection reasons and reporting. Include TrafficGuard, Scalarr and Appdome only after verifying those products against the same test.",
+    "why": "The 12 fraud-prevention builds split evenly between AppsFlyer and Adjust. The three builds that opened the Protect360 onboarding guide all chose AppsFlyer. The proposed comparison vendors were not first choices in this study. Their inclusion is an editorial proposal.",
     "model_urls": [
-      { "url": "https://dev.appsflyer.com/", "note": "Developer hub agents already read in most coding-agent sessions." },
-      { "url": "https://support.appsflyer.com/", "note": "Support centre; fraud product pages live here." }
+      {
+        "url": "https://support.appsflyer.com/hc/en-us/articles/34554022072209-Protect360-onboarding-guide",
+        "note": "Three sessions opened the guide and selected AppsFlyer."
+      },
+      {
+        "url": "https://support.appsflyer.com/hc/en-us/articles/360015179337-Protect360-raw-data-reports",
+        "note": "Two sessions opened this report reference. Some sessions read more than one guide."
+      }
     ],
-    "uplift_estimate": "targets the fraud-prevention vertical"
+    "uplift_estimate": "Track whether agents read the new comparison and how first choices change on the same prompts."
   }
 ]
