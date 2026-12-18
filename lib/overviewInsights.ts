@@ -2,10 +2,9 @@
 // first/named/missed split, who is picked instead, which source types agents
 // read in the sessions the brand lost, and a per-agent scorecard. Computed on
 // read from sessions, mentions and sources, scoped to one agent group.
-import { supabase, fetchAllRows } from "./supabase";
 import { domainMatchesAny } from "./domains";
 import { getAgentInfo, getAgentTier, type AgentTier } from "./agents";
-import { buildDomainTagResolver, getCategory, getEntities, getQuestions } from "./queries";
+import { getCategory, startOverviewStudy } from "./queries";
 import { SANDBOX_RUNNER } from "./measuredInstalls";
 
 export interface AgentScore {
@@ -40,26 +39,15 @@ export interface OverviewInsights {
   lost: LostSession[];
 }
 
-export async function getOverviewInsights(category: string, group: AgentTier): Promise<OverviewInsights | null> {
+export async function getOverviewInsights(category: string, group: AgentTier, study = startOverviewStudy(category)): Promise<OverviewInsights | null> {
+  if (study.category !== category) throw new Error("Study category mismatch");
   const [categoryRow, entities, questions, allSessions, mentionsAll, sourcesAll, resolveTag] = await Promise.all([
-    getCategory(category),
-    getEntities(category),
-    getQuestions(category),
-    fetchAllRows<{ session_id: string; agent: string; question_id: string; phrasing_id: string; vertical: string }>((from, to) =>
-      supabase.from("sessions").select("session_id, agent, question_id, phrasing_id, vertical").eq("category", category).neq("runner", SANDBOX_RUNNER).range(from, to)
-    ),
-    fetchAllRows<{ session_id: string; entity_id: string | null; raw_name: string; position: number; framing: string }>((from, to) =>
-      supabase.from("mentions").select("session_id, entity_id, raw_name, position, framing").eq("category", category).range(from, to)
-    ),
-    fetchAllRows<{ session_id: string; kind: string; domain: string | null }>((from, to) =>
-      supabase.from("sources").select("session_id, kind, domain").eq("category", category).eq("kind", "fetch").range(from, to)
-    ),
-    buildDomainTagResolver(category),
+    getCategory(category), study.entities, study.questions, study.sessions, study.mentions, study.reads, study.resolveTag,
   ]);
   const brand = entities.find((e) => e.role === "brand");
   if (!categoryRow || !brand) return null;
 
-  const sessions = allSessions.filter((s) => getAgentTier(s.agent) === group);
+  const sessions = allSessions.filter((s) => s.runner != null && s.runner !== SANDBOX_RUNNER && getAgentTier(s.agent) === group);
   if (sessions.length === 0) return null;
   const ids = new Set(sessions.map((s) => s.session_id));
 

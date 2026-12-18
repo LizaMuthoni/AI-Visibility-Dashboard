@@ -52,6 +52,26 @@ function parseObject(value: string): Record<string, unknown> {
   }
 }
 
+/** The Sessions picker only needs its label and ID. Keep full run
+ * configurations server-side for an explicitly requested comparison. */
+export interface RunChoice {
+  run_id: string;
+  started_at: string;
+  model: string;
+}
+
+export async function getRunChoices(category: string): Promise<RunChoice[]> {
+  const { data, error } = await supabase.from("runs")
+    .select("run_id, started_at, runner, config_json")
+    .eq("category", category).order("started_at", { ascending: false });
+  if (error) throw new Error(`Failed to load runs for ${category}: ${error.message}`);
+  return (data ?? []).map((row) => ({
+    run_id: row.run_id,
+    started_at: row.started_at,
+    model: String(parseObject(row.config_json).model ?? row.runner),
+  }));
+}
+
 export async function getCategoryRuns(category: string, includeMetrics = true): Promise<RunListItem[]> {
   const { data: rows, error } = await supabase
     .from("runs")

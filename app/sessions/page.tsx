@@ -8,7 +8,7 @@ import EmptyState, { NO_STUDY_YET_MESSAGE, NO_STUDY_ACTION } from "@/components/
 import { TableContainer, THead, TBody, TR, TH, TD } from "@/components/Table";
 import { getSessionsList, getVerticals } from "@/lib/queries";
 import { getTechStack } from "@/lib/metrics";
-import { getCategoryRuns } from "@/lib/run-store";
+import { getRunChoices } from "@/lib/run-store";
 import { getSession } from "@/lib/auth/session";
 import RunsCompare from "@/components/RunsCompare";
 import { getAgentInfo, getRunnerLabel } from "@/lib/agents";
@@ -27,7 +27,7 @@ export default async function SessionsPage({
     getVerticals(category),
     group.then((tier) => getSessionsList(category, vertical, undefined, undefined, tier)),
     group.then((tier) => getTechStack(category, tier)),
-    getCategoryRuns(category, false).catch(() => []),
+    getRunChoices(category).catch(() => []),
     getSession(),
   ]);
 

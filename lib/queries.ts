@@ -321,6 +321,20 @@ interface RawMentionRow {
   framing: string;
 }
 
+/** For the full list, the category is known up front. Fetch the two
+ * supporting tables alongside sessions instead of waiting for their IDs.
+ * Filtered views still fetch just their selected IDs. */
+async function categorySessionEvidence(category: string) {
+  return Promise.all([
+    fetchAllRows<RawMentionRow>((from, to) =>
+      supabase.from("mentions").select("session_id, entity_id, raw_name, position, framing").eq("category", category).range(from, to)
+    ),
+    fetchAllRows<{ session_id: string }>((from, to) =>
+      supabase.from("sources").select("session_id").eq("category", category).range(from, to)
+    ),
+  ]);
+}
+
 export async function getSessionsList(
   category: string,
   vertical?: string,
@@ -361,11 +375,12 @@ export async function getSessionsList(
   }
 
   // Fetch both roles with the session rows, preserving the role-specific helpers elsewhere.
-  const [{ data: roles, error: roleError }, { data: sessionRows, error }] = await Promise.all([
+  const [{ data: roles, error: roleError }, { data: sessionRows, error }, evidence] = await Promise.all([
     supabase.from("entities").select("id, role").eq("category", category).in("role", ["brand", "diy"]),
     q.order("asked_at", { ascending: false })
       .order("question_id", { ascending: true })
       .order("phrasing_id", { ascending: true }),
+    !vertical && !fromDate && !toDate ? categorySessionEvidence(category) : null,
   ]);
   if (error) throw new Error(`Failed to load sessions for ${category}: ${error.message}`);
   if (roleError) throw new Error(`Failed to load session entity roles for ${category}: ${roleError.message}`);
@@ -377,7 +392,7 @@ export async function getSessionsList(
   if (sessions.length === 0) return [];
   const sessionIds = sessions.map((s) => s.session_id);
 
-  const [mentions, sourceRows] = await Promise.all([
+  const [mentions, sourceRows] = evidence ?? await Promise.all([
     fetchAllRowsIn<RawMentionRow>(sessionIds, (ids, from, to) =>
       supabase
         .from("mentions")
@@ -671,12 +686,39 @@ export interface BrandOutcomeMetrics {
   installedWithCommand: number;
 }
 
-export async function getBrandOutcomeMetrics(category: string, group?: AgentTier): Promise<BrandOutcomeMetrics | null> {
-  const brandId = await getBrandEntityId(category);
+/** A fresh set of reads for one Overview request. The page, agent scores,
+ * diagnosis and platform recommendations share these promises. */
+export function startOverviewStudy(category: string) {
+  const entities = getEntities(category);
+  return {
+    category,
+    entities,
+    questions: getQuestions(category),
+    resolveTag: buildDomainTagResolver(category, entities),
+    sessions: fetchAllRows<{
+      session_id: string; agent: string; question_id: string; phrasing_id: string; vertical: string; runner: string;
+    }>((from, to) =>
+      supabase.from("sessions").select("session_id, agent, question_id, phrasing_id, vertical, runner").eq("category", category).range(from, to)
+    ),
+    mentions: fetchAllRows<RawMentionRow>((from, to) =>
+      supabase.from("mentions").select("session_id, entity_id, raw_name, position, framing").eq("category", category).range(from, to)
+    ),
+    reads: fetchAllRows<{ session_id: string; kind: string; domain: string | null }>((from, to) =>
+      supabase.from("sources").select("session_id, kind, domain").eq("category", category).eq("kind", "fetch").range(from, to)
+    ),
+  };
+}
+export type OverviewStudy = ReturnType<typeof startOverviewStudy>;
+
+export async function getBrandOutcomeMetrics(category: string, group?: AgentTier, study?: OverviewStudy): Promise<BrandOutcomeMetrics | null> {
+  if (study && study.category !== category) throw new Error("Study category mismatch");
+  const [brandId, allSessions] = await Promise.all([
+    study ? study.entities.then((rows) => rows.find((e) => e.role === "brand")?.id) : getBrandEntityId(category),
+    study?.sessions ?? fetchAllRows<{ session_id: string; agent: string; runner: string }>((from, to) =>
+      supabase.from("sessions").select("session_id, agent, runner").eq("category", category).range(from, to)
+    ),
+  ]);
   if (!brandId) return null;
-  const allSessions = await fetchAllRows<{ session_id: string; agent: string; runner: string }>((from, to) =>
-    supabase.from("sessions").select("session_id, agent, runner").eq("category", category).range(from, to)
-  );
   const sessions = allSessions.filter((s) => (!group || getAgentTier(s.agent) === group) && !isSandboxSession(s));
   if (sessions.length === 0) return null;
   const ids = new Set(sessions.map((s) => s.session_id));
@@ -1059,15 +1101,18 @@ export async function getPagesFiltered(
 // what it installed, and who owns each site or package (lib/platformActions.ts)
 // ---------------------------------------------------------------------------
 
-export async function getPlatformActions(category: string, group?: AgentTier, limit = 6): Promise<PlatformAction[]> {
-  const entitiesPromise = getEntities(category);
+export async function getPlatformActions(category: string, group?: AgentTier, limit = 6, study?: OverviewStudy): Promise<PlatformAction[]> {
+  if (study && study.category !== category) throw new Error("Study category mismatch");
+  const entitiesPromise = study?.entities ?? getEntities(category);
   const [entities, resolveTag, registries, rows] = await Promise.all([
     entitiesPromise,
-    buildDomainTagResolver(category, entitiesPromise),
+    study?.resolveTag ?? buildDomainTagResolver(category, entitiesPromise),
     getRegistryCoverage(category, group),
-    fetchAllRows<{ session_id: string; agent: string; vertical: string | null }>((from, to) =>
-      supabase.from("sessions").select("session_id, agent, vertical").eq("category", category).neq("runner", SANDBOX_RUNNER).range(from, to)
-    ),
+    study
+      ? study.sessions.then((all) => all.filter((s) => s.runner != null && !isSandboxSession(s)))
+      : fetchAllRows<{ session_id: string; agent: string; vertical: string | null }>((from, to) =>
+          supabase.from("sessions").select("session_id, agent, vertical").eq("category", category).neq("runner", SANDBOX_RUNNER).range(from, to)
+        ),
   ]);
   const brand = entities.find((e) => e.role === "brand");
   const categorySessions = rows.filter((s) => !group || getAgentTier(s.agent) === group);
@@ -1075,6 +1120,7 @@ export async function getPlatformActions(category: string, group?: AgentTier, li
   if (sessionIds.length === 0) return [];
   const scenarioBySession = new Map(categorySessions.map((s) => [s.session_id, s.vertical]));
 
+  // Keep the grouped read order for tie-breaking in platform recommendations.
   const [reads, mentions] = await Promise.all([
     fetchAllRowsIn<{ url: string; domain: string | null; session_id: string }>(sessionIds, (ids, from, to) =>
       supabase.from("sources").select("url, domain, session_id").in("session_id", ids).eq("kind", "fetch").range(from, to)

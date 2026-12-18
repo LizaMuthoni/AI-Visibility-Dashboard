@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { ArrowRight } from "lucide-react";
-import type { RunListItem } from "@/lib/run-store";
+import type { RunChoice } from "@/lib/run-store";
 
 interface ScopeDelta {
   key: string;
@@ -79,7 +79,7 @@ function MetricRows({ title, rows }: { title: string; rows: ScopeDelta[] }) {
   );
 }
 
-export default function RunsCompare({ category, runs }: { category: string; runs: RunListItem[] }) {
+export default function RunsCompare({ category, runs }: { category: string; runs: RunChoice[] }) {
   const [baseline, setBaseline] = useState(runs[1]?.run_id ?? "");
   const [compared, setCompared] = useState(runs[0]?.run_id ?? "");
   const [result, setResult] = useState<ComparisonResponse | null>(null);
@@ -111,13 +111,13 @@ export default function RunsCompare({ category, runs }: { category: string; runs
         <label className="grid gap-1 text-xs text-muted">
           Baseline
           <select value={baseline} onChange={(event) => setBaseline(event.target.value)} className="min-w-64 rounded border border-border bg-surface px-2 py-1.5 text-ink">
-            {runs.map((run) => <option key={run.run_id} value={run.run_id}>{run.started_at.slice(0, 16).replace("T", " ")} · {String(run.config.model ?? run.runner)} · {run.run_id.slice(0, 8)}</option>)}
+            {runs.map((run) => <option key={run.run_id} value={run.run_id}>{run.started_at.slice(0, 16).replace("T", " ")} · {run.model} · {run.run_id.slice(0, 8)}</option>)}
           </select>
         </label>
         <label className="grid gap-1 text-xs text-muted">
           Compared
           <select value={compared} onChange={(event) => setCompared(event.target.value)} className="min-w-64 rounded border border-border bg-surface px-2 py-1.5 text-ink">
-            {runs.map((run) => <option key={run.run_id} value={run.run_id}>{run.started_at.slice(0, 16).replace("T", " ")} · {String(run.config.model ?? run.runner)} · {run.run_id.slice(0, 8)}</option>)}
+            {runs.map((run) => <option key={run.run_id} value={run.run_id}>{run.started_at.slice(0, 16).replace("T", " ")} · {run.model} · {run.run_id.slice(0, 8)}</option>)}
           </select>
         </label>
         <button type="button" onClick={compare} disabled={loading || !baseline || !compared || baseline === compared} className="inline-flex items-center gap-2 rounded border border-border bg-surface px-3 py-1.5 text-xs font-medium text-ink hover:bg-bg disabled:cursor-not-allowed disabled:opacity-50">

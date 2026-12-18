@@ -23,7 +23,8 @@ import {
   getAgents,
   getTagSummary,
 } from "@/lib/metrics";
-import { getVerticals, getQuestions, getFixes, getMetricsComputedAt, getEntities, getBrandOutcomeMetrics } from "@/lib/queries";
+import { getVerticals, getFixes, getMetricsComputedAt, getPlatformActions, startOverviewStudy, getBrandOutcomeMetrics } from "@/lib/queries";
+import { getOverviewInsights } from "@/lib/overviewInsights";
 import { getBrandTheme } from "@/lib/brandTheme";
 import { pct } from "@/lib/format";
 import { currentGroup } from "@/lib/agentGroupServer";
@@ -64,16 +65,19 @@ export default async function OverviewPage({
 }) {
   const { category = DEFAULT_CATEGORY } = await searchParams;
   const group = await currentGroup();
-  // This optional explanation scans raw sessions. Let the summary render
-  // with the study data while the detailed count finishes.
-  const outcomes = getBrandOutcomeMetrics(category, group).catch(() => null);
+  // Start the streamed sections alongside the summary, using the same
+  // request-local reads for the scorecard, diagnosis and site evidence.
+  const study = startOverviewStudy(category);
+  const insights = getOverviewInsights(category, group, study).catch(() => null);
+  const platforms = getPlatformActions(category, group, 3, study).catch(() => []);
+  const outcomes = getBrandOutcomeMetrics(category, group, study).catch(() => null);
   const [metrics, verticals, questions, allFixes, runDate, entities, tagSummary, agentCounts, session] = await Promise.all([
     getOverviewPageMetrics(category, group),
     getVerticals(category),
-    getQuestions(category).catch(() => []),
+    study.questions.catch(() => []),
     getFixes(category),
     getMetricsComputedAt(category),
-    getEntities(category),
+    study.entities,
     getTagSummary(category, group).catch(() => []),
     group === "coding-agent" ? getAgents(category) : Promise.resolve([]),
     getSession(),
@@ -225,7 +229,7 @@ export default async function OverviewPage({
           {group === "coding-agent" && <MeasuredInstalls measured={overview.measured_installs} brand={brand} />}
 
           <Suspense fallback={<InsightsSkeleton label="Loading the breakdown by agent..." />}>
-            <ScoreboardInsights category={category} group={group} accentColor={theme.color} noun={noun} />
+            <ScoreboardInsights pending={insights} group={group} accentColor={theme.color} noun={noun} />
           </Suspense>
 
           <Suspense fallback={null}>
@@ -241,7 +245,7 @@ export default async function OverviewPage({
             text="Every build where the agent chose another product to install, broken down by who won, what the agent read and which prompts went the other way."
           />
           <Suspense fallback={<InsightsSkeleton label="Working out why builds went elsewhere..." />}>
-            <DiagnosisInsights category={category} group={group} brand={brand} />
+            <DiagnosisInsights category={category} pending={insights} brand={brand} />
           </Suspense>
         </section>
 
@@ -272,7 +276,7 @@ export default async function OverviewPage({
           )}
           {/* SC-07: "where to fix" lives with the fixes, not as its own block under the diagnosis. */}
           <Suspense fallback={<InsightsSkeleton label="Finding the sites to fix..." />}>
-            <PlatformInsights category={category} group={group} brand={brand} />
+            <PlatformInsights category={category} pending={platforms} brand={brand} />
           </Suspense>
         </section>
 

@@ -1,12 +1,10 @@
-import { cache } from "react";
 import { ResultSplit, AgentScorecard, WhyNotPicked, type ScoreRow } from "@/components/OverviewSections";
-import { getOverviewInsights } from "@/lib/overviewInsights";
-import { getPlatformActions } from "@/lib/queries";
+import type { OverviewInsights } from "@/lib/overviewInsights";
+import type { getPlatformActions } from "@/lib/queries";
 import PlatformActions from "@/components/PlatformActions";
 import { CODING_AGENT_REGISTRY, AGENT_REGISTRY, type AgentTier } from "@/lib/agents";
 
-// Both blocks below read the same numbers; caching means one fetch per request.
-const loadInsights = cache((category: string, group: AgentTier) => getOverviewInsights(category, group).catch(() => null));
+type PendingInsights = Promise<OverviewInsights | null>;
 
 function scoreRows(group: AgentTier, perAgent: { agent: string; sessions: number; first: number; seen: number }[]): ScoreRow[] {
   const byId = new Map(perAgent.map((a) => [a.agent, a]));
@@ -25,8 +23,8 @@ function scoreRows(group: AgentTier, perAgent: { agent: string; sessions: number
   });
 }
 
-export async function ScoreboardInsights({ category, group, accentColor, noun }: { category: string; group: AgentTier; accentColor: string; noun: string }) {
-  const insights = await loadInsights(category, group);
+export async function ScoreboardInsights({ pending, group, accentColor, noun }: { pending: PendingInsights; group: AgentTier; accentColor: string; noun: string }) {
+  const insights = await pending;
   if (!insights) return null;
   const rows = scoreRows(group, insights.perAgent);
   return (
@@ -44,15 +42,15 @@ export async function ScoreboardInsights({ category, group, accentColor, noun }:
   );
 }
 
-export async function DiagnosisInsights({ category, group, brand }: { category: string; group: AgentTier; brand: string }) {
-  const insights = await loadInsights(category, group);
+export async function DiagnosisInsights({ category, pending, brand }: { category: string; pending: PendingInsights; brand: string }) {
+  const insights = await pending;
   // SC-11: no empty "not available yet" box; the section shows only what has data.
   if (!insights) return null;
   return <WhyNotPicked insights={insights} brand={brand} category={category} />;
 }
 
-export async function PlatformInsights({ category, group, brand }: { category: string; group: AgentTier; brand: string }) {
-  const platforms = await getPlatformActions(category, group, 3).catch(() => []);
+export async function PlatformInsights({ category, pending, brand }: { category: string; pending: ReturnType<typeof getPlatformActions>; brand: string }) {
+  const platforms = await pending;
   return <PlatformActions platforms={platforms} brand={brand} moreHref={`/sources?category=${category}`} />;
 }
 
