@@ -1,6 +1,7 @@
 // Shared report-building logic for the "export a report" command-center
 // feature (CSV download, PDF download, and Google Sheets export) - one
 // source of truth for report content so all three formats stay in sync.
+import { REPORT_TABLE, writeReportBatch } from "./reportBrand";
 import { considered } from "./outcomes";
 import { realBuildsOutput } from "./mcpOutput";
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
@@ -284,9 +285,9 @@ export async function exportReportToGoogleSheets(category: string): Promise<Shee
   }
 }
 
-export type AirtableExportResult = { ok: true; url: string; recordIds: string[] } | { ok: false; needsConnect?: boolean; error?: string; url?: string; recordIds?: string[] };
+export type AirtableExportResult = ({ ok: true; url: string; recordIds: string[] } | { ok: false; needsConnect?: boolean; error?: string; url?: string; recordIds?: string[] }) & { tableName?: string };
 
-/** Creates records in an "Agent Squared Report" table inside the client's
+/** Creates records in the AgentSq report table inside the client's
  *  connected Airtable base - one record per report row, tagged with which
  *  section it belongs to (Overview/Visibility/Sources/Fixes/Test results),
  *  so the raw data is queryable/filterable in Airtable instead of just a
@@ -327,16 +328,21 @@ export async function exportReportToAirtable(category: string): Promise<Airtable
     records.push({ fields });
   }
 
-  const tableName = "Agent Squared Report";
+  let tableName = REPORT_TABLE;
   const recordIds: string[] = [];
   try {
     for (let i = 0; i < records.length; i += 10) {
       const batch = records.slice(i, i + 10);
-      const res = await fetch(`https://api.airtable.com/v0/${baseId}/${encodeURIComponent(tableName)}`, {
-        method: "POST",
-        headers: { Authorization: `Bearer ${tokens.access_token}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ records: batch, typecast: true }),
-      });
+      const { response: res, table } = await writeReportBatch(
+        (name) => fetch(`https://api.airtable.com/v0/${encodeURIComponent(baseId)}/${encodeURIComponent(name)}`, {
+          method: "POST",
+          headers: { Authorization: `Bearer ${tokens.access_token}`, "Content-Type": "application/json" },
+          body: JSON.stringify({ records: batch, typecast: true }),
+        }),
+        tableName,
+        i === 0
+      );
+      tableName = table;
       if (!res.ok) {
         const text = await res.text().catch(() => "");
         throw new Error(`Airtable API returned ${res.status}: ${text}`);
@@ -344,9 +350,9 @@ export async function exportReportToAirtable(category: string): Promise<Airtable
       const created = await res.json() as { records?: Array<{ id?: string }> };
       recordIds.push(...(created.records ?? []).map((record) => record.id).filter((id): id is string => !!id));
     }
-    return { ok: true, url: `https://airtable.com/${baseId}`, recordIds };
+    return { ok: true, url: `https://airtable.com/${baseId}`, tableName, recordIds };
   } catch (err) {
-    return { ok: false, url: `https://airtable.com/${baseId}`, recordIds, error: err instanceof Error ? err.message : String(err) };
+    return { ok: false, url: `https://airtable.com/${baseId}`, tableName, recordIds, error: err instanceof Error ? err.message : String(err) };
   }
 }
 

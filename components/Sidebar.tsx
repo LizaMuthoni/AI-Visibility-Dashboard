@@ -71,11 +71,13 @@ export default function Sidebar({
   session,
   group: initialGroup,
   features,
+  onNavigate,
 }: {
   categories: SidebarCategory[];
   session: AuthSession | null;
   group: AgentTier;
   features: FeatureSet;
+  onNavigate?: () => void;
 }) {
   const [group, setGroup] = useState<AgentTier>(initialGroup);
   const groups = availableGroups(session, features.ai_models);
@@ -215,6 +217,7 @@ export default function Sidebar({
                     key={c.slug}
                     href={`${pathname}?category=${encodeURIComponent(c.slug)}`}
                     replace
+                    onNavigate={onNavigate}
                     onClick={() => setPickerOpen(false)}
                     className={`block px-3 py-1.5 text-sm hover:bg-bg ${
                       c.slug === category ? "font-semibold text-accent" : "text-ink"
@@ -269,6 +272,7 @@ export default function Sidebar({
             <Link
               key={label}
               href={withCategory(href)}
+              onNavigate={onNavigate}
               title={description}
               className={`flex items-center gap-2.5 rounded-md px-3 py-2 text-sm transition-colors ${
                 isMenuItemActive(item, pathname, isClient)

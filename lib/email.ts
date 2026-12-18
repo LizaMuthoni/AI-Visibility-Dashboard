@@ -5,6 +5,7 @@
 // throws) so a missing/misconfigured key doesn't break the page - callers
 // show the error inline instead.
 import { getEnv } from "./env";
+import { reportSender } from "./reportBrand";
 
 const RESEND_API_URL = "https://api.resend.com/emails";
 
@@ -20,7 +21,7 @@ export async function sendEmail(input: SendEmailInput): Promise<{ ok: true } | {
   if (!apiKey) {
     return { ok: false, error: "Email isn't configured on the server yet (RESEND_API_KEY missing)." };
   }
-  const from = getEnv("RESEND_FROM") || "AgentSq <notifications@app.agentsq.co>";
+  const from = reportSender(getEnv("RESEND_FROM"));
 
   try {
     const res = await fetch(RESEND_API_URL, {

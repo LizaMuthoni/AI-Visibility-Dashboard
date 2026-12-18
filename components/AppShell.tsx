@@ -91,7 +91,13 @@ function AppShellInner({
           navOpen ? "visible translate-x-0 shadow-xl" : "invisible -translate-x-full"
         }`}
       >
-        <Sidebar categories={categories} session={session} group={group} features={features} />
+        <Sidebar
+          categories={categories}
+          session={session}
+          group={group}
+          features={features}
+          onNavigate={() => setNavOpen(false)}
+        />
       </div>
       {navOpen && <button type="button" aria-label="Close menu" onClick={() => setNavOpen(false)} className="fixed inset-0 z-30 bg-black/40 md:hidden" />}
       <div className="flex min-w-0 flex-1 flex-col">

@@ -7,6 +7,7 @@ import { THead, TBody, TR, TH, TD, TableContainer } from "./Table";
 import { SkeletonLines } from "./Skeleton";
 import EmptyState from "./EmptyState";
 import StatTile from "./StatTile";
+import SalesResults from "./SalesResults";
 import { formatUsd } from "@/lib/costEstimates";
 import { pct } from "@/lib/format";
 import type { AdminOverview as Overview } from "@/lib/adminOverview";
@@ -33,7 +34,6 @@ function when(iso: string | null): string {
   const d = new Date(iso);
   return Number.isNaN(d.getTime()) ? "never" : d.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
 }
-
 
 /** ADM-01, 02, 06, 07, 09 and 11: the admin's cross-client view. */
 export default function AdminOverview() {
@@ -289,6 +289,7 @@ export default function AdminOverview() {
           </>
         ))}
 
+      {tab === "sales" && <SalesResults />}
       {tab === "sales" && (
         <TableContainer>
           <THead>
@@ -297,7 +298,7 @@ export default function AdminOverview() {
               <TH>Sessions</TH>
               <TH>Named</TH>
               <TH>Chosen first</TH>
-              <TH>What to say</TH>
+              <TH>Internal summary</TH>
             </TR>
           </THead>
           <TBody>

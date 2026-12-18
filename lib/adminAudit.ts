@@ -5,6 +5,8 @@
  *  Pure functions only. */
 
 export const ADMIN_ACTIONS = {
+  "sales.approved": "Recorded client approval for a sales quote",
+  "sales.revoked": "Revoked client approval for a sales quote",
   "client_login.created": "Created a client login",
   "client_login.password_reset": "Reset a client password",
   "client_login.agents_changed": "Changed agent access",

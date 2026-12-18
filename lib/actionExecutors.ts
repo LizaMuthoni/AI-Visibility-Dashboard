@@ -1,3 +1,4 @@
+import { rollbackTable } from "./reportBrand";
 import { getEnv } from "./env";
 import { sendEmail, TEAM_ESCALATION_EMAILS } from "./email";
 import { agentsqGithubRepo, createGithubIssue, dispatchRefreshWorkflow } from "./githubDispatch";
@@ -241,12 +242,13 @@ const EXECUTORS: Record<string, ActionExecutor> = {
           throw new ActionExecutionError(result.error || "Airtable export partially failed.", {
             url: result.url ?? null,
             base_id: result.url ? new URL(result.url).pathname.split("/").filter(Boolean).at(-1) : null,
+            table_name: result.tableName,
             record_ids: result.recordIds,
           }, { operation: "create" });
         }
         throw new Error(result.error || "Airtable export failed.");
       }
-      return { result: { ok: true, records_created: result.recordIds.length }, externalReference: { url: result.url, base_id: new URL(result.url).pathname.split("/").filter(Boolean).at(-1), record_ids: result.recordIds }, rollbackSnapshot: { operation: "create" } };
+      return { result: { ok: true, records_created: result.recordIds.length }, externalReference: { url: result.url, base_id: new URL(result.url).pathname.split("/").filter(Boolean).at(-1), table_name: result.tableName, record_ids: result.recordIds }, rollbackSnapshot: { operation: "create" } };
     },
     async rollback(context, _snapshot, reference) {
       const token = await getIntegrationAccessToken(context.category, "airtable");
@@ -254,7 +256,7 @@ const EXECUTORS: Record<string, ActionExecutor> = {
       const recordIds = Array.isArray(reference.record_ids) ? reference.record_ids.map(String) : [];
       if (!token || !baseId || recordIds.length === 0) throw new Error("Airtable records or credential are unavailable.");
       for (const id of recordIds) {
-        const response = await fetch(`https://api.airtable.com/v0/${encodeURIComponent(baseId)}/${encodeURIComponent("Agent Squared Report")}/${encodeURIComponent(id)}`, {
+        const response = await fetch(`https://api.airtable.com/v0/${encodeURIComponent(baseId)}/${encodeURIComponent(rollbackTable(reference.table_name))}/${encodeURIComponent(id)}`, {
           method: "DELETE", headers: { Authorization: `Bearer ${token}` },
         });
         if (!response.ok && response.status !== 404) throw new Error(`Airtable delete returned ${response.status} for a created record.`);

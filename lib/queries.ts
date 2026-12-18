@@ -328,8 +328,6 @@ export async function getSessionsList(
   toDate?: string,
   group?: AgentTier
 ): Promise<SessionListRow[]> {
-  const [brandEntityId, diyEntityIds] = await Promise.all([getBrandEntityId(category), getDiyEntityIds(category)]);
-
   let q = supabase
     .from("sessions")
     .select("session_id, vertical, question_id, phrasing_id, prompt, agent, model, runner, asked_at")
@@ -362,32 +360,38 @@ export async function getSessionsList(
     q = q.lte("asked_at", adjustedToDate);
   }
 
-  const { data: sessionRows, error } = await q
-    .order("asked_at", { ascending: false })
-    .order("question_id", { ascending: true })
-    .order("phrasing_id", { ascending: true });
+  // Category metadata and the session list do not depend on one another.
+  const [brandEntityId, diyEntityIds, { data: sessionRows, error }] = await Promise.all([
+    getBrandEntityId(category),
+    getDiyEntityIds(category),
+    q.order("asked_at", { ascending: false })
+      .order("question_id", { ascending: true })
+      .order("phrasing_id", { ascending: true }),
+  ]);
   if (error) throw new Error(`Failed to load sessions for ${category}: ${error.message}`);
   const sessions = ((sessionRows ?? []) as RawSessionRow[]).filter((s) => !group || getAgentTier(s.agent) === group);
 
   if (sessions.length === 0) return [];
   const sessionIds = sessions.map((s) => s.session_id);
 
-  const mentions = await fetchAllRowsIn<RawMentionRow>(sessionIds, (ids, from, to) =>
-    supabase
-      .from("mentions")
-      .select("session_id, entity_id, raw_name, position, framing")
-      .in("session_id", ids)
-      .range(from, to)
-  );
+  const [mentions, sourceRows] = await Promise.all([
+    fetchAllRowsIn<RawMentionRow>(sessionIds, (ids, from, to) =>
+      supabase
+        .from("mentions")
+        .select("session_id, entity_id, raw_name, position, framing")
+        .in("session_id", ids)
+        .range(from, to)
+    ),
+    fetchAllRowsIn<{ session_id: string }>(sessionIds, (ids, from, to) =>
+      supabase.from("sources").select("session_id").in("session_id", ids).range(from, to)
+    ),
+  ]);
   const mentionsBySession = new Map<string, RawMentionRow[]>();
   for (const m of mentions) {
     if (!mentionsBySession.has(m.session_id)) mentionsBySession.set(m.session_id, []);
     mentionsBySession.get(m.session_id)!.push(m);
   }
 
-  const sourceRows = await fetchAllRowsIn<{ session_id: string }>(sessionIds, (ids, from, to) =>
-    supabase.from("sources").select("session_id").in("session_id", ids).range(from, to)
-  );
   const sourceCountMap = new Map<string, number>();
   for (const r of sourceRows) {
     sourceCountMap.set(r.session_id, (sourceCountMap.get(r.session_id) ?? 0) + 1);
@@ -830,69 +834,79 @@ export async function getFixes(category: string, opts: { withEvidence?: boolean 
   const base = "id, rank, title, action, why, model_urls_json, uplift_estimate, surface_tag";
   const linkage = "linked_session_ids_json, linked_question_ids_json";
   const selects = [`${base}, fix_id, ${linkage}`, `${base}, ${linkage}`, base];
-  let rows: RawFixRow[] | null = null;
-  let lastError: unknown;
-  for (const select of selects) {
+  async function loadRows() {
+    let rows: RawFixRow[] | null = null;
+    let lastError: unknown;
+    for (const select of selects) {
+      try {
+        rows = (await fetchAllRows<RawFixRow>(
+          (from, to) =>
+            supabase.from("fixes").select(select).eq("category", category).order("rank", { ascending: true }).range(from, to) as unknown as PromiseLike<{
+              data: RawFixRow[] | null;
+              error: { message: string } | null;
+            }>
+        )).map((r) => ({
+          ...r,
+          linked_session_ids_json: r.linked_session_ids_json ?? null,
+          linked_question_ids_json: r.linked_question_ids_json ?? null,
+        }));
+        break;
+      } catch (err) {
+        lastError = err;
+      }
+    }
+    if (!rows) throw lastError;
+    return rows;
+  }
+
+  async function loadStatuses() {
+    let statuses: Record<
+      string,
+      {
+        status: string;
+        status_changed_at: string;
+        issue_url: string | null;
+        in_progress_note: string | null;
+        done_note: string | null;
+        execution_route: string | null;
+        change_state: string;
+        draft_returned_at: string | null;
+        implemented_at: string | null;
+        owner_id: string | null;
+      }
+    > = {};
     try {
-      rows = (await fetchAllRows<RawFixRow>(
-        (from, to) =>
-          supabase.from("fixes").select(select).eq("category", category).order("rank", { ascending: true }).range(from, to) as unknown as PromiseLike<{
-            data: RawFixRow[] | null;
-            error: { message: string } | null;
-          }>
-      )).map((r) => ({
-        ...r,
-        linked_session_ids_json: r.linked_session_ids_json ?? null,
-        linked_question_ids_json: r.linked_question_ids_json ?? null,
-      }));
-      break;
-    } catch (err) {
-      lastError = err;
+      const { getFixStatuses } = await import("./supabase");
+      statuses = await getFixStatuses(category);
+    } catch {
+      // fix_status table may not exist yet (migration not applied) - degrade
+      // to "open" for everything rather than failing the whole page.
     }
-  }
-  if (!rows) throw lastError;
-
-  let statuses: Record<
-    string,
-    {
-      status: string;
-      status_changed_at: string;
-      issue_url: string | null;
-      in_progress_note: string | null;
-      done_note: string | null;
-      execution_route: string | null;
-      change_state: string;
-      draft_returned_at: string | null;
-      implemented_at: string | null;
-      owner_id: string | null;
-    }
-  > = {};
-  try {
-    const { getFixStatuses } = await import("./supabase");
-    statuses = await getFixStatuses(category);
-  } catch {
-    // fix_status table may not exist yet (migration not applied) - degrade
-    // to "open" for everything rather than failing the whole page.
+    return statuses;
   }
 
-  // Latest retest per fix, so "done" is never read as "improved".
-  const latestRetest = new Map<string, MeasuredOutcome>();
-  try {
-    const { data } = await supabase
-      .from("fix_retests")
-      .select("fix_title, result, retest_computed_at, created_at, change_live_at, baseline_computed_at, baseline_run_id, retest_run_id")
-      .eq("category", category)
-      .order("created_at", { ascending: false });
-    for (const r of data ?? []) {
-      if (latestRetest.has(r.fix_title as string)) continue;
-      // A result that compared the data with itself (IMP-06) isn't a measurement yet.
-      const compared = !!r.retest_computed_at && r.result !== "pending" && checkRetest(r as Parameters<typeof checkRetest>[0]).reportable;
-      latestRetest.set(r.fix_title as string, compared ? (r.result as MeasuredOutcome) : "pending");
+  async function loadRetests() {
+    // Latest retest per fix, so "done" is never read as "improved".
+    const latestRetest = new Map<string, MeasuredOutcome>();
+    try {
+      const { data } = await supabase
+        .from("fix_retests")
+        .select("fix_title, result, retest_computed_at, created_at, change_live_at, baseline_computed_at, baseline_run_id, retest_run_id")
+        .eq("category", category)
+        .order("created_at", { ascending: false });
+      for (const r of data ?? []) {
+        if (latestRetest.has(r.fix_title as string)) continue;
+        // A result that compared the data with itself (IMP-06) isn't a measurement yet.
+        const compared = !!r.retest_computed_at && r.result !== "pending" && checkRetest(r as Parameters<typeof checkRetest>[0]).reportable;
+        latestRetest.set(r.fix_title as string, compared ? (r.result as MeasuredOutcome) : "pending");
+      }
+    } catch {
+      // fix_retests not migrated yet
     }
-  } catch {
-    // fix_retests not migrated yet
+    return latestRetest;
   }
 
+  const [rows, statuses, latestRetest] = await Promise.all([loadRows(), loadStatuses(), loadRetests()]);
   const mapped: FixRow[] = rows.map((r) => {
     const s = statuses[r.title];
     return {
