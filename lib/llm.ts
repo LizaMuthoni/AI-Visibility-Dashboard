@@ -1,6 +1,8 @@
 // Text generation for chat and fix drafts, on whichever LLM a category uses:
 // the client's own (Connect Tools > "Your own LLM": OpenRouter, OpenAI,
-// Anthropic or Gemini) or, by default, the platform's shared OpenRouter key.
+// Anthropic or Gemini) or, by default, the platform's: the shared OpenRouter
+// key, or Claude for the clients listed in PLATFORM_LLM_CLAUDE (while Claude
+// is tried alongside OpenRouter before replacing it).
 // Every caller needs plain text in and text out, so this exposes just that.
 //
 // OpenRouter, OpenAI and Gemini share the OpenAI-style chat completions API
@@ -45,8 +47,8 @@ const OPENAI_COMPATIBLE_BASE_URL: Record<Exclude<OwnLlmProvider, "anthropic">, s
   gemini: "https://generativelanguage.googleapis.com/v1beta/openai/",
 };
 
-/** A client's key always goes to Anthropic itself, whatever ANTHROPIC_BASE_URL
- *  the server has set for other tools. */
+/** A client's key, and the platform's own Claude calls, always go to Anthropic
+ *  itself, whatever ANTHROPIC_BASE_URL the server has set for other tools. */
 const ANTHROPIC_BASE_URL = "https://api.anthropic.com";
 
 /** Claude models that take output_config.effort and server-side fallbacks. */
@@ -135,8 +137,33 @@ export function ownLlm(apiKey: string, config: OwnLlmConfig): TextLlm {
   return openAiCompatibleLlm(client, () => model);
 }
 
-/** The platform's shared OpenRouter key. */
-export function platformLlm(): TextLlm {
+export type PlatformLlmProvider = "openrouter" | "claude";
+
+/** The platform's Claude model; PLATFORM_CLAUDE_MODEL overrides it. */
+export const DEFAULT_PLATFORM_CLAUDE_MODEL = "claude-opus-5-5";
+
+/** Which platform LLM a category uses. PLATFORM_LLM_CLAUDE is "all" or a
+ *  comma list of category slugs; unset means OpenRouter for every category. */
+export function platformLlmProvider(category?: string): PlatformLlmProvider {
+  const raw = (getEnv("PLATFORM_LLM_CLAUDE") ?? "").trim();
+  if (!raw) return "openrouter";
+  if (raw === "all") return "claude";
+  const slugs = raw.split(",").map((s) => s.trim()).filter(Boolean);
+  return category && slugs.includes(category) ? "claude" : "openrouter";
+}
+
+/** Why the platform LLM for this category can't run, or null when its key is set. */
+export function platformLlmMissingKey(category?: string): string | null {
+  const key = platformLlmProvider(category) === "claude" ? "ANTHROPIC_API_KEY" : "OPENROUTER_API_KEY";
+  return getEnv(key) ? null : `${key} is not configured on the server.`;
+}
+
+/** The platform's shared key: Claude for the categories in PLATFORM_LLM_CLAUDE, else OpenRouter. */
+export function platformLlm(category?: string): TextLlm {
+  if (platformLlmProvider(category) === "claude") {
+    const client = new Anthropic({ apiKey: getEnv("ANTHROPIC_API_KEY") ?? "", baseURL: ANTHROPIC_BASE_URL, fetch: globalThis.fetch });
+    return claudeLlm(client, getEnv("PLATFORM_CLAUDE_MODEL")?.trim() || DEFAULT_PLATFORM_CLAUDE_MODEL);
+  }
   const client = openAiCompatibleClient("openrouter", getEnv("OPENROUTER_API_KEY") ?? "");
   return openAiCompatibleLlm(client, (req) => req.openRouterModel ?? DEFAULT_OPENROUTER_MODEL);
 }
@@ -155,7 +182,7 @@ export async function getTextLlmForCategory(category: string): Promise<TextLlm> 
       // Fall through to the platform's shared key.
     }
   }
-  return platformLlm();
+  return platformLlm(category);
 }
 
 /** Checks a key with its provider before it is saved, and settles the model:

@@ -13,7 +13,7 @@ import { GROUP_LABELS } from "@/lib/agentGroup";
 import { getAgentTier, type AgentTier } from "@/lib/agents";
 import { getEnv } from "@/lib/env";
 import { DEFAULT_OPENROUTER_MODEL, OPENROUTER_MODELS } from "@/lib/openrouter";
-import { getTextLlmForCategory } from "@/lib/llm";
+import { getTextLlmForCategory, platformLlmMissingKey } from "@/lib/llm";
 import { requireCategory, authErrorResponse, requireSession } from "@/lib/auth/session";
 import { requestAction } from "@/lib/actionService";
 import type { ActionActor } from "@/lib/actionAudit";
@@ -129,13 +129,6 @@ function retrieveRelevantSessions(category: string, question: string, group?: Ag
 }
 
 export async function POST(req: NextRequest) {
-  if (!getEnv("OPENROUTER_API_KEY")) {
-    return NextResponse.json(
-      { ok: false, error: "OPENROUTER_API_KEY is not configured on the server." },
-      { status: 500 }
-    );
-  }
-
   let requestedCategory: string = DEFAULT_CATEGORY;
   let message = "";
   let sessionId: string | null = null;
@@ -205,7 +198,7 @@ export async function POST(req: NextRequest) {
 
   // "Export a report" is handled before any LLM call - it's a deterministic
   // action (not a question to answer), and keeping it LLM-free means it
-  // keeps working even if the OpenRouter key is rate/cost-limited.
+  // keeps working even if the platform's LLM key is missing or rate/cost-limited.
   const lowerMessage0 = message.toLowerCase();
   const actionVerb = /\b(export|download|send me|give me|get me|can i get|i need|i want|generate|create|pull)\b/;
   const sheetsIntent =
@@ -396,6 +389,11 @@ ${contextBlock}`;
       }
     }
   }
+
+  // The platform's key (OpenRouter, or Claude for the clients in PLATFORM_LLM_CLAUDE)
+  // is checked here, after the LLM-free actions above.
+  const missingKey = platformLlmMissingKey(category);
+  if (missingKey) return NextResponse.json({ ok: false, error: missingKey }, { status: 500 });
 
   try {
     const llm = await getTextLlmForCategory(category);

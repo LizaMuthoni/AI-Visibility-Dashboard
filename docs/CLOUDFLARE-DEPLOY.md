@@ -82,6 +82,12 @@ npx wrangler secret put SUPABASE_SERVICE_ROLE_KEY
 npx wrangler secret put OPENAI_API_KEY
 npx wrangler secret put ANTHROPIC_API_KEY
 npx wrangler secret put GH_DISPATCH_TOKEN
+# Claude for the platform's chat, fix drafts and plugin answers, next to
+# OpenRouter while it is tried: "all", or a comma list of category slugs
+# (e.g. "appsflyer,canva"); unset keeps every category on OpenRouter.
+# Uses ANTHROPIC_API_KEY above. PLATFORM_CLAUDE_MODEL overrides the model
+# (default claude-opus-5-5).
+npx wrangler secret put PLATFORM_LLM_CLAUDE
 # Only needed if you re-enable real OAuth for Slack:
 npx wrangler secret put SLACK_CLIENT_ID
 npx wrangler secret put SLACK_CLIENT_SECRET

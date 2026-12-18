@@ -3,10 +3,10 @@
 // Slack's developer console (Client ID/Secret + this app's callback URL
 // added as an allowed redirect URI).
 // ChatGPT and Claude are model families this dashboard's chat/draft features
-// can call, both routed through the single OPENROUTER_API_KEY (see
-// lib/openrouter.ts) instead of separate vendor keys, so they show a live
-// "connected" status based on whether that key is configured. ChatGPT is the
-// priority environment. v1 supports OpenRouter-hosted models only.
+// can call, so they show a live "connected" status based on whether their key
+// is configured: ChatGPT through OPENROUTER_API_KEY (lib/openrouter.ts),
+// Claude directly through ANTHROPIC_API_KEY for the clients listed in
+// PLATFORM_LLM_CLAUDE (lib/llm.ts). ChatGPT is the priority environment.
 // VS Code and MCP are both token-based (see TokenIntegrationConfig below) -
 // no external app registration needed. MCP's token is used as a Bearer
 // token by a client's own Claude Desktop/Claude.ai/ChatGPT connector/Cursor
@@ -78,8 +78,8 @@ export const INTEGRATIONS: Record<IntegrationProvider, IntegrationConfig> = {
     id: "claude",
     kind: "status",
     name: "Claude",
-    description: "Anthropic Claude models, available via OpenRouter.",
-    statusEnv: "OPENROUTER_API_KEY",
+    description: "Anthropic Claude models, called directly with Anthropic's API.",
+    statusEnv: "ANTHROPIC_API_KEY",
   },
   mcp: {
     id: "mcp",
