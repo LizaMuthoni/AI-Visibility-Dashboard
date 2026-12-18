@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test, { afterEach } from "node:test";
-import { ownLlm, parseOwnLlmConfig, verifyOwnLlmKey } from "./llm";
+import { ownLlm, parseOwnLlmConfig, platformLlm, platformLlmMissingKey, platformLlmProvider, verifyOwnLlmKey } from "./llm";
 
 const realFetch = globalThis.fetch;
 afterEach(() => {
@@ -119,3 +119,49 @@ test("an OpenAI key runs on the model saved with it", async () => {
   assert.equal(await llm.complete({ messages: [{ role: "user", content: "x" }], maxTokens: 700, openRouterModel: "openai/gpt-5.6-terra" }), "Hi");
   assert.equal((calls[0].body as { model: string }).model, "gpt-5.4-mini");
 });
+
+/** Sets env vars for one test, restoring them afterwards. */
+function withEnv(vars: Record<string, string | undefined>, run: () => Promise<void> | void) {
+  const saved = Object.fromEntries(Object.keys(vars).map((k) => [k, process.env[k]]));
+  for (const [k, v] of Object.entries(vars)) {
+    if (v === undefined) delete process.env[k];
+    else process.env[k] = v;
+  }
+  const restore = () => {
+    for (const [k, v] of Object.entries(saved)) {
+      if (v === undefined) delete process.env[k];
+      else process.env[k] = v;
+    }
+  };
+  return Promise.resolve().then(run).finally(restore);
+}
+
+test("platform LLM: Claude for every client unless PLATFORM_LLM_CLAUDE says none or lists only some", () =>
+  withEnv({ PLATFORM_LLM_CLAUDE: undefined }, async () => {
+    assert.equal(platformLlmProvider("canva"), "claude");
+    assert.equal(platformLlmProvider(), "claude");
+    process.env.PLATFORM_LLM_CLAUDE = "none";
+    assert.equal(platformLlmProvider("canva"), "openrouter");
+    process.env.PLATFORM_LLM_CLAUDE = "appsflyer, canva";
+    assert.equal(platformLlmProvider("canva"), "claude");
+    assert.equal(platformLlmProvider("asana"), "openrouter");
+    assert.equal(platformLlmProvider(), "openrouter");
+    process.env.PLATFORM_LLM_CLAUDE = "all";
+    assert.equal(platformLlmProvider("asana"), "claude");
+  }));
+
+test("platform LLM: the missing key named is the one that client's provider needs", () =>
+  withEnv({ PLATFORM_LLM_CLAUDE: "canva", ANTHROPIC_API_KEY: undefined, OPENROUTER_API_KEY: "sk-or-test" }, () => {
+    assert.equal(platformLlmMissingKey("asana"), null);
+    assert.equal(platformLlmMissingKey("canva"), "ANTHROPIC_API_KEY is not configured on the server.");
+  }));
+
+test("platform LLM on Claude calls Anthropic directly with the platform key and Claude Opus 5.5", () =>
+  withEnv({ PLATFORM_LLM_CLAUDE: "canva", ANTHROPIC_API_KEY: "sk-ant-test", PLATFORM_CLAUDE_MODEL: undefined }, async () => {
+    const calls = mockFetch({ "api.anthropic.com/v1/messages": { body: CLAUDE_MESSAGE("end_turn", "Answer") } });
+    const text = await platformLlm("canva").complete({ messages: [{ role: "user", content: "Hi" }], maxTokens: 500, openRouterModel: "openai/gpt-5.4-mini" });
+    assert.equal(text, "Answer");
+    assert.equal(calls[0].url, "https://api.anthropic.com/v1/messages");
+    assert.equal(calls[0].headers.get("authorization"), "Bearer sk-ant-test");
+    assert.equal((calls[0].body as { model: string }).model, "claude-opus-5-5");
+  }));

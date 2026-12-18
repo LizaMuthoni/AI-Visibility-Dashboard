@@ -9,7 +9,7 @@ import { considered } from "./outcomes";
 import { MCP_INSTRUCTIONS, visibilityOverviewOutput, competitorOutput, realBuildsLine } from "./mcpOutput";
 import { getCategory, getEntities, getSessionsForContext, getFixes, type FixRow, type ContextSession } from "@/lib/queries";
 import { getOverview, getAgents, getVisibility, getSources } from "@/lib/metrics";
-import { getTextLlmForCategory } from "@/lib/llm";
+import { getTextLlmForCategory, platformLlmMissingKey } from "@/lib/llm";
 import { getEnv } from "@/lib/env";
 import { generateFixDraft } from "@/lib/fixDraft";
 import { parseFixReference } from "@/lib/fixId";
@@ -25,7 +25,7 @@ export interface McpToolResult {
   isError?: boolean;
 }
 
-/** Tools that make their own OpenRouter call (real $ per call, not just a
+/** Tools that make their own LLM call (real $ per call, not just a
  *  Supabase read) - app/api/mcp/route.ts applies a tighter hourly rate
  *  limit to these on top of the per-minute cap every tool gets. */
 export const MCP_EXPENSIVE_TOOLS = new Set(["ask_agent_squared", "draft_fix_content"]);
@@ -408,12 +408,14 @@ export async function callMcpTool(category: string, name: string, args: Record<s
       case "ask_agent_squared": {
         const question = typeof args.question === "string" ? args.question.trim() : "";
         if (!question) return errorResult("question is required");
-        if (!getEnv("OPENROUTER_API_KEY")) return errorResult("OPENROUTER_API_KEY is not configured on the server.");
+        const missingKey = platformLlmMissingKey(category);
+        if (missingKey) return errorResult(missingKey);
         return textResult(await answerWithRag(category, question));
       }
 
       case "draft_fix_content": {
-        if (!getEnv("OPENROUTER_API_KEY")) return errorResult("OPENROUTER_API_KEY is not configured on the server.");
+        const missingKey = platformLlmMissingKey(category);
+        if (missingKey) return errorResult(missingKey);
         const fixes = await getFixes(category);
         const fix = findFix(fixes, category, args);
         if (!fix) return errorResult("No fix found - pass fixId (or fixTitle)");
