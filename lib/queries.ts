@@ -360,15 +360,18 @@ export async function getSessionsList(
     q = q.lte("asked_at", adjustedToDate);
   }
 
-  // Category metadata and the session list do not depend on one another.
-  const [brandEntityId, diyEntityIds, { data: sessionRows, error }] = await Promise.all([
-    getBrandEntityId(category),
-    getDiyEntityIds(category),
+  // Fetch both roles with the session rows, preserving the role-specific helpers elsewhere.
+  const [{ data: roles, error: roleError }, { data: sessionRows, error }] = await Promise.all([
+    supabase.from("entities").select("id, role").eq("category", category).in("role", ["brand", "diy"]),
     q.order("asked_at", { ascending: false })
       .order("question_id", { ascending: true })
       .order("phrasing_id", { ascending: true }),
   ]);
   if (error) throw new Error(`Failed to load sessions for ${category}: ${error.message}`);
+  if (roleError) throw new Error(`Failed to load session entity roles for ${category}: ${roleError.message}`);
+  const entities = (roles ?? []) as { id: string; role: string }[];
+  const brandEntityId = entities.find((row) => row.role === "brand")?.id ?? null;
+  const diyEntityIds = new Set(entities.filter((row) => row.role === "diy").map((row) => row.id));
   const sessions = ((sessionRows ?? []) as RawSessionRow[]).filter((s) => !group || getAgentTier(s.agent) === group);
 
   if (sessions.length === 0) return [];

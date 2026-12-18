@@ -22,12 +22,11 @@ export default async function SessionsPage({
   searchParams: Promise<{ category?: string; vertical?: string }>;
 }) {
   const { category = DEFAULT_CATEGORY, vertical } = await searchParams;
-  const group = await currentGroup();
-
+  const group = currentGroup();
   const [verticals, sessions, techStack, runs, viewer] = await Promise.all([
     getVerticals(category),
-    getSessionsList(category, vertical, undefined, undefined, group),
-    getTechStack(category, group),
+    group.then((tier) => getSessionsList(category, vertical, undefined, undefined, tier)),
+    group.then((tier) => getTechStack(category, tier)),
     getCategoryRuns(category, false).catch(() => []),
     getSession(),
   ]);

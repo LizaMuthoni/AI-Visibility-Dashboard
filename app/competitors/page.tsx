@@ -10,7 +10,7 @@ import { TableContainer, THead, TBody, TR, TH, TD } from "@/components/Table";
 import VisibilityBar from "@/components/VisibilityBar";
 import BrandLogo from "@/components/BrandLogo";
 import CompetitorsChart from "@/components/CompetitorsChart";
-import { getOverview, getVisibility, getVisibilityByVertical } from "@/lib/metrics";
+import { getCompetitorsPageMetrics } from "@/lib/metrics";
 import { getVerticals, getEntities, getFixes } from "@/lib/queries";
 import { pickRelevantFixes } from "@/lib/fixMatching";
 import { pct } from "@/lib/format";
@@ -30,10 +30,8 @@ export default async function CompetitorsPage({
   const { category = DEFAULT_CATEGORY } = await searchParams;
   const group = await currentGroup();
 
-  const [overview, visibility, byVertical, verticals, entities, fixes] = await Promise.all([
-    getOverview(category, group),
-    getVisibility(category, group),
-    getVisibilityByVertical(category, group),
+  const [{ overview, visibility, byVertical }, verticals, entities, fixes] = await Promise.all([
+    getCompetitorsPageMetrics(category, group),
     getVerticals(category),
     getEntities(category),
     getFixes(category),
