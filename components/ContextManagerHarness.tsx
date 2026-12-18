@@ -787,7 +787,7 @@ export default function ContextManagerHarness({
 
           <SidebarSection icon={FileText} title="Documents">
             {documents.length === 0 ? (
-              <p className="px-2 text-xs text-muted">No documents yet - ask a question to pull some in.</p>
+              <p className="px-2 text-xs text-muted">No documents yet. Send a prompt in the Context Manager to see the sources it cites.</p>
             ) : (
               <div className="space-y-0.5">
                 {documents.slice(0, 8).map((d) => (

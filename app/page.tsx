@@ -181,7 +181,7 @@ export default function HomePage() {
             <p className="site-mono mt-4 text-[10px]">A person reads every request · we reply within 3 working days</p>
           </div>
           <div className="flex shrink-0">
-            <a href={REQUEST_ACCESS_URL} className="site-btn site-btn-primary">
+            <a href={SAMPLE_REPORT_URL} className="site-btn site-btn-primary">
               Get your report today
             </a>
           </div>

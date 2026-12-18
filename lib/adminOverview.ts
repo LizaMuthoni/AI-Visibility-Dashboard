@@ -3,6 +3,7 @@
 // the bottom reads the rows from Supabase and feeds them in.
 
 import { getAgentTier } from "./agents";
+import { pct } from "./format";
 import { ACTIVATION_DONE } from "./clientHealth";
 import { estimateActionCostUsd, estimateSessionCostUsd } from "./costEstimates";
 import { loadUsage, type Usage } from "./usage";
@@ -43,6 +44,7 @@ export interface RawAction {
   action_type: string;
   state: string;
 }
+/** The overview cache stores shares as fractions between 0 and 1. */
 export interface RawOverviewMetrics {
   category: string;
   brand_first_pct: number | null;
@@ -270,7 +272,7 @@ export function buildSalesRows(categories: RawCategory[], metrics: RawOverviewMe
       const first = m?.brand_first_pct ?? null;
       let headline = "No study run yet.";
       if (sessions > 0 && seen != null && first != null) {
-        headline = `Agents named ${c.brand} in ${Math.round(seen)}% of ${sessions} sessions and chose it first in ${Math.round(first)}%.`;
+        headline = `Agents named ${c.brand} in ${pct(seen)} of ${sessions} sessions and chose it first in ${pct(first)}.`;
       }
       return {
         category: c.slug,

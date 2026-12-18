@@ -8,6 +8,7 @@ import { SkeletonLines } from "./Skeleton";
 import EmptyState from "./EmptyState";
 import StatTile from "./StatTile";
 import { formatUsd } from "@/lib/costEstimates";
+import { pct } from "@/lib/format";
 import type { AdminOverview as Overview } from "@/lib/adminOverview";
 
 const TABS = [
@@ -33,7 +34,6 @@ function when(iso: string | null): string {
   return Number.isNaN(d.getTime()) ? "never" : d.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
 }
 
-const pct = (v: number | null) => (v == null ? "-" : `${Math.round(v)}%`);
 
 /** ADM-01, 02, 06, 07, 09 and 11: the admin's cross-client view. */
 export default function AdminOverview() {
@@ -310,8 +310,8 @@ export default function AdminOverview() {
                   {s.isDemo && <span className="ml-1.5 text-xs text-muted">demo</span>}
                 </TD>
                 <TD className="tabular-nums">{s.sessions}</TD>
-                <TD className="tabular-nums">{pct(s.seenPct)}</TD>
-                <TD className="tabular-nums">{pct(s.installedPct)}</TD>
+                <TD className="tabular-nums">{s.seenPct == null ? "-" : pct(s.seenPct)}</TD>
+                <TD className="tabular-nums">{s.installedPct == null ? "-" : pct(s.installedPct)}</TD>
                 <TD className="max-w-md text-xs leading-snug text-muted">{s.headline}</TD>
               </TR>
             ))}

@@ -92,11 +92,20 @@ test("spend estimates sessions by agent tier and counts only paid, succeeded act
 
 test("sales rows give a sentence for studied clients and sort them first", () => {
   const rows = buildSalesRows(cats, [
-    { category: "acme", brand_first_pct: 15.2, brand_seen_pct: 40.4, n_sessions: 48, pct_reads_not_brand: 60 },
+    { category: "acme", brand_first_pct: 0.152, brand_seen_pct: 0.404, n_sessions: 48, pct_reads_not_brand: 0.6 },
   ]);
   assert.equal(rows[0].category, "acme");
   assert.match(rows[0].headline, /Acme in 40% of 48 sessions and chose it first in 15%/);
   assert.equal(rows[1].headline, "No study run yet.");
+});
+
+test("sales headlines format cached shares once, including zero and one", () => {
+  const rows = buildSalesRows(cats, [
+    { category: "acme", brand_seen_pct: 33 / 42, brand_first_pct: 21 / 42, n_sessions: 42, pct_reads_not_brand: null },
+    { category: "demo", brand_seen_pct: 1, brand_first_pct: 0, n_sessions: 8, pct_reads_not_brand: null },
+  ]);
+  assert.equal(rows[0].headline, "Agents named Acme in 79% of 42 sessions and chose it first in 50%.");
+  assert.equal(rows[1].headline, "Agents named Demo in 100% of 8 sessions and chose it first in 0%.");
 });
 
 test("cost notice is null for free actions and states the estimate for paid ones", () => {
