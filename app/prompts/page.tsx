@@ -9,7 +9,7 @@ import EmptyState, { NO_STUDY_YET_MESSAGE, NO_STUDY_ACTION } from "@/components/
 import Collapsible from "@/components/Collapsible";
 import InlineFixCard from "@/components/InlineFixCard";
 import { TableContainer, THead, TBody, TR, TH, TD } from "@/components/Table";
-import { getOverview, getVisibilityByVertical, getVisibilityByQuestion } from "@/lib/metrics";
+import { getPromptsPageMetrics } from "@/lib/metrics";
 import { getVerticals, getQuestions, getFixes } from "@/lib/queries";
 import { pickRelevantFixes } from "@/lib/fixMatching";
 import { pct } from "@/lib/format";
@@ -29,11 +29,9 @@ export default async function PromptsPage({
   const { category = DEFAULT_CATEGORY, vertical } = await searchParams;
   const group = await currentGroup();
 
-  const [overview, verticals, byVertical, byQuestion, ingested, fixes, overrides, session] = await Promise.all([
-    getOverview(category, group),
+  const [{ overview, byVertical, byQuestion }, verticals, ingested, fixes, overrides, session] = await Promise.all([
+    getPromptsPageMetrics(category, group),
     getVerticals(category),
-    getVisibilityByVertical(category, group),
-    getVisibilityByQuestion(category, group),
     getQuestions(category, vertical),
     getFixes(category),
     loadPromptOverrides(category),
